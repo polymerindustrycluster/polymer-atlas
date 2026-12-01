@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -19,7 +20,8 @@ from check_evidence_binding import (ARCHIVE_RE, PROOF_COLS, capture_text, claim_
                                      host_path, own_domain, same_page)
 
 LABEL=f"codex {HERE.name}"
-OBSERVED="2026-12-01"
+READ_DATE="2026-12-01"
+RESERVED_OFFSETS={1, 7, 8, 11}
 COLUMNS=("offer_id","from_org_id","to_org_id","producer_name_quoted","line_quoted",
          "territory_quoted","evidence_id","observed_date","created_by","notes")
 INPUTS=("ADMITTED.csv","RULING_READS.csv","HELD.csv","FRAME.csv","NEGATIVES.csv","PREREG-SCALE.md","MEASUREMENT.md")
@@ -61,9 +63,11 @@ def witness(p,captures,held):
     website=held.get("website","")
     if not website or not own_domain(host_path(source,preserve_path=True),host_path(website,preserve_path=True)):
         raise ValueError("source is outside the distributor's held website")
-    day=f"{m[1][:4]}-{m[1][4:6]}-{m[1][6:8]}"
-    if not "2024-12-01"<=day==p["capture_date"] or day>OBSERVED:
+    day=datetime.strptime(m[1], "%Y%m%d%H%M%S").date().isoformat()
+    if not "2024-12-01"<=day==p["capture_date"] or day>READ_DATE:
         raise ValueError("archive date is out of range")
+    if p["observed_date"] != day:
+        raise ValueError("offer observed_date differs from its archive capture date")
     sha=p["archive_sha256"]
     if not re.fullmatch(r"[0-9a-f]{64}",sha):
         raise ValueError("capture hash is malformed")
@@ -84,30 +88,96 @@ def witness(p,captures,held):
 def unique_pairs(rows):
     pairs=set()
     for r in rows:
-        ident=r["org_id"],key(r["producer"])
+        ident=pair(r)
         if ident in pairs:
             raise ValueError("duplicate distributor–producer")
         pairs.add(ident)
     return pairs
 
 
+def pair(row):
+    return row["org_id"], key(row["producer"])
+
+
+def whole_line(line, quote):
+    return re.search(r"(?<![\w'-])"+re.escape(line)+r"(?![\w'-])", quote) is not None
+
+
+def check_admission(p, reads, held):
+    if pair(p) in held:
+        raise ValueError("admitted pair is present in whole-pair holds")
+    cases=defaultdict(dict)
+    for r in reads:
+        if r["verdict"]!="STATED":
+            raise ValueError("admitted pair has a non-STATED reader verdict")
+        family=r["family"]
+        cell=cases[r["source"],r["case_id"]]
+        if family not in {"gemini","codex"} or family in cell:
+            raise ValueError("invalid or duplicate reader family")
+        cell[family]=r
+    witnessed=set()
+    counts=Counter()
+    published=set(p["lines"].split("; "))
+    for (source,_), cell in cases.items():
+        if cell.keys() != {"gemini","codex"}:
+            raise ValueError("measured pair lacks an independent reader")
+        common=published.copy()
+        for r in cell.values():
+            quote=r["quote"]
+            if not quote or r["url"]!=p["source_url"] or quote not in p["quote"] or PRIVATE.search(quote):
+                common.clear()
+                break
+            named={line.strip() for line in r["lines"].split(";")}
+            common.intersection_update(line for line in named if whole_line(line,quote))
+        if common:
+            witnessed.update(common)
+            counts[source]+=1
+    if witnessed != published:
+        raise ValueError("published line is not a whole line named by both readers")
+    if Counter(source for source,_ in cases)!=Counter({k:int(p[k+"_reads"]) for k in ("pilot","scale")
+                                                     if int(p[k+"_reads"])}):
+        raise ValueError("reader receipts do not cover all measured cases for the pair")
+    if counts!=Counter({k:int(p[k+"_n"]) for k in ("pilot","scale") if int(p[k+"_n"])}):
+        raise ValueError("reader support does not reconcile to the offer")
+
+
+def allocation(p, offer_max, max_id):
+    offset=int(p["offer_id"].removeprefix("OFFER-"))-offer_max
+    if offset in RESERVED_OFFSETS:
+        raise ValueError("attempted reuse of a dropped offer or evidence ID")
+    if offset<=0 or p["evidence_id"]!=f"EVD-{max_id+offset:06d}" or p["offer_id"]!=f"OFFER-{offer_max+offset:06d}":
+        raise ValueError("invalid offer and evidence allocation")
+    return p["offer_id"],p["evidence_id"]
+
+
+def rejects(action, reason):
+    try:
+        action()
+    except ValueError as e:
+        assert reason in str(e), str(e)
+    else:
+        raise AssertionError(f"plant accepted: {reason}")
+
+
 def plants(p,captures,org):
     for edits,why in (({"quote":"No such witness exists in the archived page."},"claim quote"),
                       ({"source_url":"https://outside.invalid/"}, "archive does not identify"),
                       ({"lines":"Outside line name"}, "quote lacks"),
-                      ({"capture_date":"2020-12-01"}, "archive date")):
-        try:
-            witness(dict(p,**edits),captures,org)
-        except ValueError as e:
-            assert why in str(e),str(e)
-        else:
-            raise AssertionError("bad witness accepted")
-    try:
-        unique_pairs([p,p])
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("duplicate pair accepted")
+                      ({"capture_date":"2020-12-01"}, "archive date"),
+                      ({"observed_date":"2020-12-01"}, "observed_date differs")):
+        rejects(lambda: witness(dict(p,**edits),captures,org),why)
+    rejects(lambda: unique_pairs([p,p]),"duplicate distributor")
+    rejects(lambda: allocation(dict(p,offer_id="OFFER-000001",evidence_id="EVD-483353"),0,483352),
+            "attempted reuse")
+    quote="We carry GF 218 WindowMark Blockout Gloss Vinyl."
+    full="GF 218 WindowMark Blockout Gloss Vinyl"
+    line=dict(p,lines=full,quote=quote,pilot_n="0",scale_n="1",pilot_reads="0",scale_reads="1")
+    read=dict(source="scale",case_id="fixture",verdict="STATED",url=p["source_url"],quote=quote,lines=full)
+    both=[dict(read,family=family) for family in ("gemini","codex")]
+    check_admission(line,both,set())
+    rejects(lambda: check_admission(line,[dict(both[0],verdict="NOT_STATED"),both[1]],set()),"non-STATED")
+    rejects(lambda: check_admission(line,both,{pair(p)}),"whole-pair holds")
+    rejects(lambda: check_admission(dict(line,lines="218 WindowMark Blockout"),both,set()),"whole line")
 
 
 def reproduce(ref,captures):
@@ -134,6 +204,8 @@ def reproduce(ref,captures):
         raise ValueError("pinned frame does not reconcile")
     selected=decode((HERE/"ADMITTED.csv").read_bytes())[1]
     unique_pairs(selected)
+    if len({p["offer_id"] for p in selected})!=len(selected):
+        raise ValueError("duplicate offer ID")
     if not 0 < len(selected) <= 1000:
         raise ValueError("admission packet is empty or over the evidence cap")
     control=decode((HERE/"NEGATIVES.csv").read_bytes())[1]
@@ -159,7 +231,10 @@ def reproduce(ref,captures):
     archive_fields, archives=decode(read(archive_path))
     support=defaultdict(list)
     for row in decode((HERE/"RULING_READS.csv").read_bytes())[1]:
-        support[row["org_id"],row["producer"]].append(row)
+        support[pair(row)].append(row)
+    held={pair(row) for row in decode((HERE/"HELD.csv").read_bytes())[1] if not row["line"].strip()}
+    if support.keys()!=unique_pairs(selected):
+        raise ValueError("reader receipt pairs differ from the admission packet")
     evidence=defaultdict(list)
     proofs=[]
     offers=[]
@@ -167,42 +242,31 @@ def reproduce(ref,captures):
     bases=[]
     chosen_producers=Counter()
     fknown=set()
-    for idx,p in enumerate(sorted(selected,key=lambda r:(r["org_id"],key(r["producer"]))),1):
+    for p in sorted(selected,key=lambda r:r["offer_id"]):
         oid=p["org_id"]
         if oid not in frame_ids:
             raise ValueError("distributor is outside the pinned frame")
         wanted=exact[key(p["producer"])]-{oid}
         producer=next(iter(wanted)) if len(wanted)==1 else ""
         if producer:
-            pair=oid,producer
-            if pair in fknown:
+            held_pair=oid,producer
+            if held_pair in fknown:
                 raise ValueError("two quoted producer names resolve to one held pair")
-            fknown.add(pair)
+            fknown.add(held_pair)
         day=witness(p,captures,known[oid])
-        supporting=support[(oid,p["producer"])]
-        if Counter(row["source"] for row in supporting)!=Counter({k:int(p[k+"_n"]) for k in ("pilot","scale") if int(p[k+"_n"])}):
-            raise ValueError("reader support does not reconcile to the offer")
-        observed_lines=set()
-        for row in supporting:
-            for col in ("gemini_quote","codex_quote"):
-                if not row[col] or row[col] not in p["quote"] or PRIVATE.search(row[col]):
-                    raise ValueError("reader quote does not replay inside published quote")
-            observed_lines.update(row["lines"].split("; "))
-        if observed_lines != set(p["lines"].split("; ")):
-            raise ValueError("readers do not cover each published line")
-        eid=f"EVD-{max_id+idx:06d}"
-        offer=f"OFFER-{offer_max+idx:06d}"
+        check_admission(p,support[pair(p)],held)
+        offer,eid=allocation(p,offer_max,max_id)
         row=dict(evidence_id=eid,record_table="organizations",record_id=oid,claim_type="offers_line_from",
                  claim_detail="offers_line_from; quote: "+p["quote"],source_class="own_site",source_ref=p["source_url"],
-                 observed_date=OBSERVED,tier_effect="supports_U",created_by=LABEL,notes="",address_role="")
+                 observed_date=day,tier_effect="supports_U",created_by=LABEL,notes="",address_role="")
         evidence[shards[oid]].append(row)
         url=p["archive_url"]
         archives.append(dict(evidence_id=eid,archive_ref=url.replace("id_/","/",1),captured_at=day,created_by=LABEL))
         proofs.append(dict(evidence_id=eid,record_id=oid,claim_sha256=claim_sha256(row),capture=url,capture_date=day,
-                           reader_date=OBSERVED,capture_sha256=p["archive_sha256"],quote_offset=p["quote_offset"],
+                           reader_date=READ_DATE,capture_sha256=p["archive_sha256"],quote_offset=p["quote_offset"],
                            verdict="VERIFIED",reader_family="Gemini 4 Hydrogen"))
         offers.append(dict(offer_id=offer,from_org_id=oid,to_org_id=producer,producer_name_quoted=p["producer"],
-                           line_quoted=p["lines"],territory_quoted=p["territory"],evidence_id=eid,observed_date=OBSERVED,
+                           line_quoted=p["lines"],territory_quoted=p["territory"],evidence_id=eid,observed_date=day,
                            created_by=LABEL,notes=""))
         claims.append(dict(table="line_offers",record_id=offer,field=FIELD,verdict="STATED",evidence_id=eid))
         bases.append(dict(table="line_offers",record_id=offer,field=FIELD,basis="stated",evidence_id=eid))
@@ -254,6 +318,8 @@ def main():
     p.add_argument("--apply",action="store_true")
     p.add_argument("--backups",type=Path)
     args=p.parse_args()
+    if args.apply and not args.backups:
+        p.error("--apply needs --backups")
     with tempfile.TemporaryDirectory(prefix="atlas-line-offer-replay-") as tmp:
         download = Path(tmp)
         live_hash_plant(download)
@@ -270,8 +336,6 @@ def main():
 def replay(args, captures):
     expected,counts,offers=reproduce(args.base,captures)
     if args.apply:
-        if not args.backups:
-            p.error("--apply needs --backups")
         for path in expected:
             repo=ROOT/path
             if path.startswith("data/") and repo.exists():
@@ -286,7 +350,7 @@ def replay(args, captures):
         for path,data in expected.items():
             if (ROOT/path).read_bytes()!=data:
                 raise ValueError(f"{path} differs from the expected integration")
-    print(f"{len(offers)} line-offer pairs. {len(offers)-counts['']} held producer links. {counts['']} quoted-only producer pairs. 6/6 plants caught.")
+    print(f"{len(offers)} line-offer pairs. {len(offers)-counts['']} held producer links. {counts['']} quoted-only producer pairs. 11/11 plants caught.")
     print("Offers per distributor",dict(sorted(Counter(r["from_org_id"] for r in offers).items())))
 
 
