@@ -636,6 +636,11 @@ def judge_ppp(ev, idx, quote):
 def judge(ev, idx, _alone=False):
     """(verdict, reason, detail dict) for one evidence row. _alone skips the two-records rule (used by that rule)."""
     table, rid, detail, src = ev["record_table"], ev["record_id"], ev["claim_detail"], ev["source_ref"]
+    if ev["claim_type"] == "offers_line_from" and (
+        table != "organizations" or ev["source_class"] != "own_site" or not src.startswith("https://")
+        or not detail.startswith("offers_line_from; quote: ") or not detail.partition("; quote: ")[2].strip()
+    ):
+        return "HELD", "line_offer_needs_own_site_quote", {}
     if table not in idx.tables:
         return "UNINSPECTABLE", "other_table", {}
     rec = idx.record(table, rid)
@@ -1978,6 +1983,8 @@ def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, we
         url = proof_capture(r, ev, idx, base_idx, archive, observed, website_witness=website_witness)
     except ValueError as e:
         return str(e)
+    if ev["claim_type"] == "offers_line_from" and urlsplit(url).hostname != "web.archive.org":
+        return "line offer needs an archived id_ capture"
     try:
         data = fetch(url)
     except Exception as e:  # Any fetch or decoding failure blocks admission.
@@ -2056,6 +2063,8 @@ def check_proofs(results, evs, idx, load_base, merge, pr_head, archive, read, fe
                 continue
             if eid not in proofs:
                 problems.append(f"{eid}: no proof line in {path}")
+                if evs[eid]["claim_type"] == "offers_line_from":
+                    result.update(verdict="HELD", reason="line_offer_proof_missing")
                 continue
             at, row = proofs[eid]
             held_proof = held_proofs.get(eid)
@@ -2075,6 +2084,8 @@ def check_proofs(results, evs, idx, load_base, merge, pr_head, archive, read, fe
                                 website_witness=website_witness)
             if why:
                 problems.append(f"{at}: {eid}: {why}")
+                if ev["claim_type"] == "offers_line_from":
+                    result.update(verdict="HELD", reason="line_offer_replay_failed")
             else:
                 route = result["reason"]
                 result.update(verdict="PASS", reason="web_proof_replayed" if route == "mechanics_clear"
