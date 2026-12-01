@@ -146,6 +146,7 @@
     "code",
     "existence",
     "liveness",
+    "offers_line_from",
     "parent",
     "scope",
     "size_band"

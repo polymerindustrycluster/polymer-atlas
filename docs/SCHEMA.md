@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.21.2 — 2026-12-01 (§4.13 applies strict filing and registry checks to added or changed structured evidence).
+**Version:** v1.21.3 — 2026-12-01 (§4.14.3 adds dated distributor line offers).
+
+Previous: v1.21.2 — 2026-12-01 (§4.13 applies strict filing and registry checks to added or changed structured evidence).
 
 Previous: v1.21.0 — 2026-11-25 (§4.13 adds the `linkedin_company` evidence class; §4.4 `linkedin_url` stays a navigation link; owner rulings 2026-11-24 21:26 and 2026-11-25).
 
@@ -1663,7 +1665,7 @@ verification tier. It records what a lane actually observed.
 | `evidence_id` | string, immutable, `EVD-######` | **MUST** | Never reused; allocated at integration only, next-free at application (first allocation `EVD-000001`). Evidence rows are never deleted; a superseded or refuted observation is answered by a later row (typically `tier_effect=contradicts`, or a fresher `supports_*` row), never by editing the earlier row away |
 | `record_table` | enum | **MUST** | `organizations` \| `sites` \| `ecosystem` \| `programs` \| `people` **[v1.10]** — the table the evidenced record lives in. People records (§4.9) were deliberately out of scope at v1.6 — their every field already traces to a single cited public page per record; the owner admitted the class at **[v1.10]** (ruling 2026-11-04) so the two §4.9 gates become mechanically restatable claims (V-25) instead of prose in `sources[]` |
 | `record_id` | FK → the table named in `record_table` | **MUST** | `ORG-######` for organizations and ecosystem rows (ecosystem records carry org_ids), `SITE-######` for sites, `PROG-######` for programs, `PERSON-######` for people **[v1.10]**. Validator V-22 resolves the FK against the named table only |
-| `claim_type` | enum | **MUST** | `existence` \| `activity` \| `scope` \| `address` \| `parent` \| `liveness` \| `code` \| `size_band` **[2026-11-03, owner battery B-BAND]** — exactly one per row; `size_band` = a stated employee-size band (`employee_band_site` / `employee_band_ohio`) and its source, a band only and never a headcount; source classes `government_filing` (OSHA ITA 300A, OSHA inspection, and SBA PPP loan records under §1 R13 source 4, row format below **[v1.21.1]**) or `own_site` only **[v1.19.5]**, or `linkedin_company` **[v1.21.0]** (a self-declared band, named as such in `claim_detail`); ceiling `supports_B`; not a §4.13 must-have claim; an observation bearing on two claims carries two rows. `existence` = the entity is the entity claimed (legal name / identity). `activity` = the entity performs the claimed primary activity (the §1 test evidence). `scope` = the activity is in-scope polymer work under §§1–2 (the Ring decision's evidence). `address` = a stated address (HQ or site) is the entity's address, county included. `parent` = a stated parent / operator linkage. `liveness` = the entity was operating (or had ceased) at a date. `code` = a stated code (NAICS primary; CIP at program grain) and its §2.1 provenance. At v1.7 the `code` claim type also covers `code_assignments`
+| `claim_type` | enum | **MUST** | `existence` \| `activity` \| `scope` \| `address` \| `parent` \| `liveness` \| `code` \| `offers_line_from` **[v1.21.3, §4.14.3]** \| `size_band` **[2026-11-03, owner battery B-BAND]** — exactly one per row; `size_band` = a stated employee-size band (`employee_band_site` / `employee_band_ohio`) and its source, a band only and never a headcount; source classes `government_filing` (OSHA ITA 300A, OSHA inspection, and SBA PPP loan records under §1 R13 source 4, row format below **[v1.21.1]**) or `own_site` only **[v1.19.5]**, or `linkedin_company` **[v1.21.0]** (a self-declared band, named as such in `claim_detail`); ceiling `supports_B`; not a §4.13 must-have claim; an observation bearing on two claims carries two rows. `existence` = the entity is the entity claimed (legal name / identity). `activity` = the entity performs the claimed primary activity (the §1 test evidence). `scope` = the activity is in-scope polymer work under §§1–2 (the Ring decision's evidence). `address` = a stated address (HQ or site) is the entity's address, county included. `parent` = a stated parent / operator linkage. `liveness` = the entity was operating (or had ceased) at a date. `code` = a stated code (NAICS primary; CIP at program grain) and its §2.1 provenance. At v1.7 the `code` claim type also covers `code_assignments`
 rows: a stated SIC assignment is witnessed by a `code` evidence
 row whose `claim_detail` names the assignment ("sic 3089 stated,
 EDGAR filer CIK 0001370946") — corroboration class; assignments
@@ -2508,6 +2510,38 @@ silently bridged.
 > table-native authored edge under §4.14.2, with the spin date as
 > `effective_from` and the separation source as `source_ref`.
 
+#### 4.14.3 Distributor line offers **[v1.21.3]** (`data/line_offers.csv`)
+
+Owner ruling 2026-12-01 13:31, item 1. A held distributor's public line card
+may establish a dated `offers_line_from` observation about a named producer.
+The observation concerns an offer as stated. Stock, site availability,
+authorization and transactions each require their own evidence. Store these
+observations in a separate table so a quoted outside producer can appear
+without an Atlas ID. The identity history in `relationships.csv` keeps its
+two-held-endpoint rule.
+
+| Field | Requirement |
+|---|---|
+| `offer_id` | Immutable `OFFER-######`. Allocate above the table maximum at integration. |
+| `from_org_id` | Required FK to a held distributor in the organization shards. The source must show its distributor role. |
+| `to_org_id` | FK to a held producer in organizations or ecosystem, when a unique exact held name or domain matches. Otherwise blank. |
+| `producer_name_quoted` | Required verbatim producer name, including for a held producer. An outside name creates no organization. |
+| `line_quoted` | Required verbatim named lines grouped on the pair, separated with semicolons when there is more than one. |
+| `territory_quoted` | Verbatim territory explicitly attached to the offer, or blank. |
+| `evidence_id` | Required FK to one organization-grain evidence row on the distributor, with `claim_type=offers_line_from`, `source_class=own_site`, `tier_effect=supports_U`, and `claim_detail` of the form `offers_line_from; quote: <verbatim excerpt>`. |
+| `observed_date` | Required ISO calendar date, equal to the evidence observation date. |
+| `created_by`, `notes` | Integrator and packet label required. Notes optional. |
+
+V-70 requires one row per distributor–producer pair and one offer per
+evidence row. Producer identity is the held ID when available. A repeated
+quoted producer name on the same distributor also counts as a duplicate,
+ignoring case and spacing. The excerpt includes the named producer and
+each line or territory carried on the row. Both readers must find the
+association stated. Use the §4.13 proof against the §4.22 Wayback `id_`
+capture. If the gate cannot replay the evidence, it holds the row. This
+claim does not establish the distributor's verification tier or a
+process, market or other organization field.
+
 ### 4.15 Capability records **[v1.6]** (`data/site_capabilities.csv`)
 
 One row per (site × capability): a dated, sourced claim that **this
@@ -3117,7 +3151,7 @@ files** in `data/`. Every other table stays a **single file**.
 | organizations | **sharded by HQ state** | `data/organizations_<TAG>.csv` |
 | sites | **sharded by physical state** (non-US → `INTL`) | `data/sites_<TAG>.csv` |
 | ecosystem, programs, people, people_identifiers **[v1.10]**, members, registry_links, inclusion_log | single | `data/<table>.csv` |
-| events, event_participation (v1.5); evidence, relationships, site_capabilities (v1.6) | single | `data/<table>.csv` |
+| events, event_participation (v1.5); evidence, relationships, site_capabilities (v1.6); line_offers (v1.21.3) | single | `data/<table>.csv` |
 | ipeds_institutions, ipeds_programs, ipeds_completions **[v1.14]** (generated; raw input in `data/ipeds/`) | single | `data/<table>.csv` |
 
 `<TAG>` is a USPS state code (`OH`, `PA`, … including `DC` and the
@@ -3781,3 +3815,5 @@ unchanged.
 - **v1.21.1 — 2026-11-26 (owner rulings 2026-11-26 07:20, "Same ten-year rule", and 07:36, "Gate PR for PPP first").** §1 R13 extends the ten-year age limit (v1.19.7) to source 4, SBA PPP loans: a loan dated on or after the band-write date minus ten years. §4.13 states the PPP `size_band` row format and the binding-gate route that admits it (labelled `SBA PPP ` quote family, whitelisted borrower type, name, street and locality, size_band only). The gate PR carries both lines; the data PR that re-runs the PPP pass changes no SCHEMA text. No data row changes.
 
 - **v1.21.2 — 2026-12-01 (owner rulings 2026-11-26 12:10 and 2026-12-01).** §4.13 adds the strict filing and registry defaults for added or changed structured evidence. Organization locality uses the sole active Ohio site rule, undated ECHO/FRS/GLEIF use `observed_date`, and the age window is ten years for every family. Recorded in `DECISIONS.md`. No data rows change.
+
+- **v1.21.3 — 2026-12-01 (owner ruling 13:31, item 1).** §4.14.3 adds `offers_line_from` distributor line offers with an optional held producer ID, replayed own-site evidence and V-70. The schema PR changes no data rows.
