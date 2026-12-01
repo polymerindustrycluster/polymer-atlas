@@ -15,7 +15,6 @@ import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "deefece014ce32166ceb02645ba7c0236cbd511a"
 DAY = "2026-12-01"
 LABEL = "codex " + HERE.name
 C = Path.home() / ".bb/thread-storage/thr_9i2c6byhcz/2026-11-06-atlas"
@@ -31,6 +30,7 @@ CLAIMS = ("table", "record_id", "field", "verdict", "evidence_id")
 INPUTS = ("READS.csv", "CAPTURES.csv", "HELD.csv", "PREREG.md")
 template = runpy.run_path(str(HERE.parent / "linkedin-market-ownsite-2026-11-26/build.py"))
 git, parse, encode, read_csv, write_csv = (template[k] for k in ("git", "parse", "encode", "read_csv", "write_csv"))
+BASE = git("merge-base", "HEAD", "origin/main").decode().strip()
 
 import check_evidence_binding as gate
 from export_vocab import literal_constants
@@ -126,8 +126,7 @@ def expected(folder, local):
     assert len(reads) == 2 * len(PAIRS) and {(r["owner"], r["value"]) for r in reads} == set(PAIRS)
     indexed = gate.rows(BASE, "evidence_*.csv")
     assert len(indexed) == len({r["evidence_id"] for r in indexed})
-    # PR #581 reserved twelve IDs on this same base.
-    first = 1 + max(483308, max(int(r["evidence_id"][4:]) for r in indexed))
+    first = 1 + max(int(r["evidence_id"][4:]) for r in indexed)
     ids = {pair: f"EVD-{first+i:06d}" for i, pair in enumerate(sorted(PAIRS))}
     bodies, changes, additions = {}, defaultdict(dict), defaultdict(list)
     proofs, archives, claims, basis = [], [], [], []
