@@ -41,7 +41,7 @@ def main():
     ids=(r.get('dedupe_hits') or r.get('atlas_ids')).split(';');assert len(ids)==1
     assert any(x['org_id']==ids[0] for x in tables['organizations'].rows+tables['ecosystem'].rows)
  api=json.loads((HERE/'cbp/api_totals.json').read_text());api=[dict(zip(api[0],r)) for r in api[1:]]
- bulk=list(csv.DictReader((ROOT/'docs/denominators/cbp_size_classes_polymer.csv').open()))
+ bulk=[r for r in csv.DictReader((ROOT/'docs/denominators/cbp_size_classes_polymer.csv').open()) if r.get('county_context_status')!='absent']
  codes={'005','029','043','077','139','157'}
  expected={(r['state']+r['county'],r['NAICS2017']):int(r['ESTAB']) for r in api if r['county'] in codes}
  actual={(r['geo_fips'],r['naics']):int(r['estab']) for r in bulk if r['geo_level']=='county' and r['geo_fips'][:2]=='39' and r['geo_fips'][2:] in codes and r['size_code']=='all'}
