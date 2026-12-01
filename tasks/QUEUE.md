@@ -746,3 +746,9 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 ## CBP county context (2026-12-01)
 
 - [ ] `claimed:atlas-p2-cbp-context 2026-12-01` **Publish PIC-18 CBP county industry context.** Owner approved at 12:52 EST. Branch `agent/codex/cbp-county-context-2026-12-01`. First user is the Atlas owner. Check use by 2026-12-08.
+
+- [ ] `claimed:atlas-p2-repair-batch 2026-12-01` Weekly repair batch, re-read process fills. Branch `agent/codex/pic18-reread-process-fills-2026-12-01`. First user is the PIC staff member reading the process field. Check use by 2026-12-15.
+
+## Ohio shipment and manufacturing context (2026-12-01)
+
+- [ ] `claimed:atlas-p2-valuechain-docs 2026-12-01` **Publish Ohio shipment and manufacturing context.** Owner approved at 13:31 EST. Branch `agent/codex/valuechain-context-2026-12-01`. First user is the Atlas owner. Check use by 2026-12-08.

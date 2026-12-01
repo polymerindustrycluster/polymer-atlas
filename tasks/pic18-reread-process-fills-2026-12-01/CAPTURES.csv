@@ -1,0 +1,4 @@
+owner,value,url,capture,live_sha256,archive_sha256,live_offset,archive_offset,status
+ORG-000081,hose_belting_manufacturing,https://novexinc.com/,https://web.archive.org/web/20261201181005id_/https://novexinc.com/,5d60d4c1c224dba0beebd5be30ccc8fecde31e4f685c8efb7c1ceedaba66aab4,5d60d4c1c224dba0beebd5be30ccc8fecde31e4f685c8efb7c1ceedaba66aab4,102,102,admitted
+ORG-000081,molding_unspecified,https://novexinc.com/products/,https://web.archive.org/web/20261201181031id_/https://novexinc.com/products/,69293c8e9bafd19245cfd92f2c10b0c577226a5b133ae59f1052336ed077ebbc,2abf8d4c8d94e5e11303298bbedcc9557cf718b78805ebd18b33db99c1173e07,9,,held
+ORG-000407,fabrication_unspecified,https://amisurfaces.com/,https://web.archive.org/web/20261201181050id_/https://amisurfaces.com/,973bacf06a2ba061e253b4145cea25bb2afe1d6c2b62121096c606da3ed65445,82ebe7071643a5d88913ae1cf1df077db6e049c22903c84cfe6da30b27b1f532,329,329,admitted
