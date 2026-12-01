@@ -1,0 +1,3 @@
+evidence_id,record_id,claim_sha256,capture,capture_date,capture_sha256,quote_offset,verdict,reader_family,reader_date
+EVD-483309,ORG-000081,ec5e339fc2d7e940edb39ed3c0a5be94d71ceb9aa21e76379fac7f54f5fd9ef7,https://web.archive.org/web/20261201181005id_/https://novexinc.com/,2026-12-01,5d60d4c1c224dba0beebd5be30ccc8fecde31e4f685c8efb7c1ceedaba66aab4,102,VERIFIED,Gemini 4 Hydrogen (Google),2026-12-01
+EVD-483311,ORG-000407,a5321c9eed9e59e203fb7624a1b892a9032b618704e91557591901bb256ab163,https://web.archive.org/web/20261201181050id_/https://amisurfaces.com/,2026-12-01,82ebe7071643a5d88913ae1cf1df077db6e049c22903c84cfe6da30b27b1f532,329,VERIFIED,Gemini 4 Hydrogen (Google),2026-12-01

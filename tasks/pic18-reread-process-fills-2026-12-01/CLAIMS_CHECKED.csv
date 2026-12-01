@@ -1,0 +1,4 @@
+table,record_id,field,verdict,evidence_id
+organizations,ORG-000081,processes,corrected,EVD-483309
+organizations,ORG-000081,processes,held,
+organizations,ORG-000407,processes,corrected,EVD-483311
