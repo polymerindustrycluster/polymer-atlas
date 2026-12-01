@@ -893,3 +893,12 @@ The owner resolved the three open calls from the stage 1 replay. Apply the §4.1
 - **Owner answer (12:11 EST):** Record the finished size sprint and live-site trial in AGENTS.md §2a rule 5. The national backfill freeze and its exceptions continue as adopted.
 - **Size:** PR #468 applied 50 OSHA site bands across 47 PIC-18 organizations. The later dated OSHA pass added 18 PIC-18 site bands (PR #509), and the PPP re-run added 96 bands across 59 PIC-18 owners (PR #573). See the November 22 size-sprint ruling above and the November 26 size-ceiling experiment in [ACQUISITION.md](docs/ACQUISITION.md#3-experiments-log).
 - **Live-site trial:** On November 22 the process-unknown canary found a process for 1 of 25 PIC-18 organizations, below the 5-of-25 stop line, and market statements for 7 of those organizations, including 1 market gap. The November 23 market-unknown trial verified markets for 3 of 25 PIC-18 organizations. The archive retry recovered readable pages for 6 of the 12 without a readable live page and yielded zero additional market verifications. These are packet results. The round 15 ruling above records the switch to the market-unknown frame. See the controller's November 22 web-canary result and November 23 final market-canary entry.
+
+## 2026-12-01 · CBP county industry context
+
+At 12:52 EST the owner chose “CBP county context PR”. Publish the 2023
+Census County Business Patterns county totals for PIC-18 and NAICS 3252,
+3261 and 3262 beside the denominator documentation. Keep withheld values and
+absent rows blank. Use the aggregate industry counts as context only. They
+supply no company facts and cannot fill or correct an Atlas record.
+[Published fields and replay](docs/denominators/README.md#county-business-patterns-for-pic-18)

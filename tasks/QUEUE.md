@@ -738,3 +738,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 ## Source and ideas documentation reconciliation (2026-12-01)
 
 - [ ] `claimed:atlas-p2-docs-truth 2026-12-01` **Reconcile the sources registry, ideas statuses and acquisition blockers against the held store and Atlas snapshot.** Branch `agent/codex/docs-truth-2026-12-01`. First user: the Atlas controller. Check use by 2026-12-08.
+
+## CBP county context (2026-12-01)
+
+- [ ] `claimed:atlas-p2-cbp-context 2026-12-01` **Publish PIC-18 CBP county industry context.** Owner approved at 12:52 EST. Branch `agent/codex/cbp-county-context-2026-12-01`. First user is the Atlas owner. Check use by 2026-12-08.

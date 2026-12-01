@@ -1,4 +1,36 @@
-# QCEW polymer-industry denominators (reference data)
+# Polymer-industry denominators (reference data)
+
+## County Business Patterns for PIC-18
+
+The [CBP size-class CSV](cbp_size_classes_polymer.csv) includes one 2023 county
+total row for each PIC-18 county and 2017 NAICS 3252 (resin, synthetic rubber
+and artificial fibers), 3261 (plastics products) and 3262 (rubber products).
+Filter on `size_code=all` and a populated `county_context_status`. CBP counts
+employer establishments, which are locations with paid employees during the
+reference year. The table provides industry context and supplies no evidence
+to fill or correct an Atlas record.
+
+`estab` is the published employer establishment count. `employment` is paid
+employment for the pay period including March 12. `annual_payroll_1000_usd`
+is annual payroll in thousands of dollars. The CSV retains the source's
+`emp_nf` and `ap_nf` flags separately. Census publishes numeric values with
+noise flags G, H or J for the target rows. Withheld measures stay blank with
+their original flags. An omitted source row has blank measures and source
+flags, with `county_context_status=absent`. No value is inferred from a
+ratio or substituted for a blank. The 2023 PIC-18 frame for these three NAICS
+codes has 39 published and 15 absent county–industry cells.
+
+`source_file` names the member of the held Census ZIP. `source_row_key` gives
+the lookup key as `fipstate:fipscty:naics`, including the source padding on
+NAICS. The held copy is `raw/cbp/2026-11-23-county-zip/cbp23co.zip` in the Atlas
+store. The builder checks its SHA-256 before use. [Census county ZIP](https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23co.zip) · [CBP layouts](https://www.census.gov/programs-surveys/cbp/technical-documentation/record-layouts.html) · [CBP size-class notes and file checksum](CBP_SIZE_CLASSES.md#retrieval)
+
+```sh
+python3 -I scripts/build_cbp_size_classes.py --county-context /path/to/cbp23co.zip
+python3 -I tasks/cbp-county-context-2026-12-01/check.py /path/to/cbp23co.zip
+```
+
+## Quarterly Census of Employment and Wages
 
 **Status: reference data, not canonical Atlas data.** Nothing here is merged into
 `data/`, and nothing here changes a record, tier, status or count in the Atlas.
