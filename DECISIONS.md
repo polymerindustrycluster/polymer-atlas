@@ -902,3 +902,23 @@ Census County Business Patterns county totals for PIC-18 and NAICS 3252,
 absent rows blank. Use the aggregate industry counts as context only. They
 supply no company facts and cannot fill or correct an Atlas record.
 [Published fields and replay](docs/denominators/README.md#county-business-patterns-for-pic-18)
+
+## 2026-12-01 · Owner answers 12:52: materials on the outcome line, outreach deferred
+
+At 12:52 EST the owner chose, from options put as multiple choice:
+
+- Add one more unknown count to the controller's outcome line: PIC-18 owners in rings 1, 2 and 4 with no `materials` value, beside process, market and size. On 2026-12-01 it stood at 198 of 601.
+- Put every owner that passes the materials pilot's scale step into one data PR.
+- Run four pilots: a plant-question scorecard against held public registers, certificates and establishment listings, distributor line cards, and the CBP county context (recorded above). Their results are rows in [docs/ACQUISITION.md](docs/ACQUISITION.md) §3.
+- Leave plant outreach ("confirm your record" cards) for later ("Not now").
+
+## 2026-12-01 · Ohio shipment and manufacturing context
+
+At 13:31 EST the owner chose “Publish as docs PR” (item 2). Publish the
+2022 Ohio-origin Commodity Flow Survey estimates for plastics and rubber
+(SCTG 24) and the 2022 Ohio Economic Census manufacturing cells for NAICS
+325211, 3261 and 3262 beside the PIC-18 CBP context. Carry the survey
+estimates with their coefficients of variation and preserve the Economic
+Census flags and suppression. These aggregates supply no company facts
+and cannot fill or correct an Atlas record.
+[Published tables and replay](docs/denominators/README.md#ohio-shipment-and-manufacturing-context)
