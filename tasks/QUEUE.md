@@ -734,6 +734,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `in-pr:atlas-p2-reread-labels 2026-11-26` **Re-read basis labels (ATLAS-33; owner ruling 2026-11-24 10:29 item 2):** the 2026-11-24 stored-page re-read applied as labels only: 580 `stated` and 35 `implied` PIC-18 process and market values in `data/value_basis.csv`, 0 withheld; the 392 lines that read another page of the cited site stay `not_yet_checked` (`UNBOUND.csv`). Branch `agent/claude-code/reread-labels-2026-11-26`, folder `tasks/reread-labels-2026-11-26`. Data PR; the NOT_STATED hiding PR (ruling 3) is separate.
 
 - [ ] `claimed:atlas-p2-strict-s2 2026-12-01` **Strict filing gate defaults, stage 2:** apply the owner-approved checks to changed evidence and replay the pinned main tree for the weekly repair batch. Branch `agent/codex/strict-gate-defaults-2026-12-01`. Packet `tasks/strict-gate-defaults-2026-12-01/`.
+- [ ] `claimed:atlas-p2-repair-batch 2026-12-01` Weekly repair batch, append strict filing repairs from held sources. Branch `agent/codex/strict-repair-2026-12-01`. First user is the Atlas controller. Check use by 2026-12-15.
 
 ## Source and ideas documentation reconciliation (2026-12-01)
 
