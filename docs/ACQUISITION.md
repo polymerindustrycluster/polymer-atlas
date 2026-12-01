@@ -6,12 +6,12 @@ what it yielded. `docs/SOURCES.md` and `docs/sources_registry.csv` record data s
 records ideas. This page records the acquisition stack and its test results.
 
 How to read the numbers. Every count names its unit and its filter (AGENTS.md §7). Frames differ between rows. A
-blank-street count of 155 sites is the base of the 2026-11-24 street packets. The 153 in section 5 is main today, after
-two street fills. A count of 794 owners (2026-11-23) and 792 (today) differ because two sites moved to tier U and their
+blank-street count of 155 sites is the base of the 2026-11-24 street packets. The 153 was the 2026-11-24 blocker count.
+Section 5 gives the current pinned count. The 794 owners on November 23 and the 792 at the December 1 pin differ because two sites moved to tier U and their
 owners left the frame (DECISIONS.md). This page does not reconcile other bases. Each row says which base it uses.
 
 An owner, in the PIC-18 counts below, is an organization record or an ecosystem record with at least one active tier A,
-B or C site in the 18 PIC-18 counties (AGENTS.md §8). Today that is 785 organization records and 7 ecosystem records.
+B or C site in the 18 PIC-18 counties (AGENTS.md §8). At the December 1 pin that is 785 organization records and 7 ecosystem records.
 
 ## 1. The rules that bind acquisition
 
@@ -31,7 +31,7 @@ B or C site in the 18 PIC-18 counties (AGENTS.md §8). Today that is 785 organiz
 | Each own-site web row carries a line in `tasks/<folder>/BINDING_PROOF.csv`: the capture, its SHA-256, the quote offset from `capture_text()`, a quote of at least 20 characters, and a reading by a model family other than the builder's. The proof date must fall within 30 days of the merge. | SCHEMA §4.13, own-site web proofs (v1.19.6) |
 | A Wayback capture of the company's own page may stand in for a page the lane cannot read live, if the capture falls within the two calendar years ending on the row's observed date. An older capture is a lead. | SCHEMA §4.13 (v1.19.6) |
 | An evidence row minted above EVD-400501 that cites a web page carries its Wayback archive link in the same PR. An archive link never changes a claim or a tier. | SCHEMA §4.22 (v1.17), validators V-59 and V-66 |
-| Approved and implemented: the binding gate has had this route and the next one since #549 (2026-11-24) (AGENTS.md §2a rule 3). Run in #552 on the 153 blank PIC-18 streets: 1 filled. A free-text street in a site note is not an accepted second source; 36 sites hold one that agrees with the listing and wait for an owner or gate decision on lead forms. A blank site street may be filled from a map listing (Overture Maps first, Google Places for what is left) only when the listing's name and city match the held ones and its street equals, by script, a street from a second held source. The class is `platform_category`, capped at `supports_C`. It never overwrites a street, and county still settles from the physical address. | SCHEMA §4.13, map-listing street route (v1.20.0). DECISIONS.md 2026-11-24 10:29. AGENTS.md §2a rule 3 |
+| Approved and implemented: the binding gate has had this route and the next one since #549 (2026-11-24) (AGENTS.md §2a rule 3). Run in #552 on the 153 blank PIC-18 streets: 1 filled. A free-text street in a site note stays a lead under the 2026-11-26 owner ruling. The named source can be checked for the operator at that address. A blank site street may be filled from a map listing (Overture Maps first, Google Places for what is left) only when the listing's name and city match the held ones and its street equals, by script, a street from a second held source. The class is `platform_category`, capped at `supports_C`. It never overwrites a street, and county still settles from the physical address. | SCHEMA §4.13, map-listing street route (v1.20.0). DECISIONS.md 2026-11-24 10:29. AGENTS.md §2a rule 3 |
 | Approved and implemented in the binding gate (#549, 2026-11-24). An OSHA or EPA filing's longer name for an operator may join `trade_names[]` as `(OSHA filing name)` or `(EPA filing name)` when its distinctive words match a held name, its street matches the site and its city equals the site's. A second model family reads each addition. | SCHEMA §4.13, filing name variants (v1.20.0) |
 | The registry route for a county-bearing street needs equal normalized street lines, state, full ZIP and county. A registry address alone caps at `supports_C`. | SCHEMA §4.13, evidence binding routes (2026-11-23) |
 | Source-class ceilings: `own_site` and `government_filing` up to `supports_A`. `registry`, `directory`, `press` and `harvest_roster` up to `supports_B`. `platform_category` up to `supports_C`, and no supporting effect for a `scope` claim. | SCHEMA §4.13, `tier_effect` row |
@@ -181,21 +181,20 @@ carry terms-closed verdicts. The routes below are not in that section.
 
 ## 5. Open blockers today
 
-Counts come from the CSVs on main at `6e2229ab`, read 2026-11-24, unless a row names another base. PIC-18 owner means
-the unit defined at the top of this page. Organization counts use the 785 organization owners, because the 7 ecosystem
-owners have a website and no LinkedIn or newsroom columns.
+Counts use main at `a6f8d8bc`, with data identical to `ef701956`. PIC-18 owners are the 785 organization
+records and 7 ecosystem records that own at least one active tier A, B or C site in the 18 counties. Website,
+LinkedIn and newsroom counts below use the organization records.
 
 | Blocker | Count (unit and filter) | What it stops |
 |---|---|---|
-| Blank street | 153 of 879 active tier A to C Ohio sites in PIC-18 counties (A 18, B 65, C 70), at 142 distinct owners | The street error bar and the site map. The map-listing route is implemented (#549) and ran in #552: 1 of 153 filled. The earlier measurement of 59 of 155 candidates (Overture 44, Google 45, union 59 where a listing agrees with a held lead) counted leads the gate does not accept as a second source, so it overstated the yield; the other 96 of those 155 had no agreeing listing. 36 sites hold a note street that agrees with a listing and wait for an owner or gate decision on lead forms. |
-| Owner with no website | 43 of 785 organization owners have a blank `website`. 5 more hold `none_found`. | Every own-site read, binding proof, newsroom and LinkedIn link for that owner. A blank cell means not yet searched or not yet found. |
-| Values awaiting a fresh fetch | 249 NOT_STATED and 189 NO_PAGE of 1,450 cited process and market values, for 385 PIC-18 owners (re-read of 2026-11-24) | Public labels for those values. NOT_STATED values are withheld from display under §4.24. The table `data/value_basis.csv` is not yet generated, so no label is live. |
-| Sites whose pages need JavaScript | Not measured. No folder I read counted PIC-18 sites whose pages need JavaScript to render. The crawler reads static HTML. The LinkedIn pass says it did not check a JavaScript-only footer. | Own-site reads for those sites, which show as thin or empty pages. This is unknown, not zero. |
-| LinkedIn link held and missing | 785 organization owners: 127 hold `linkedin_url`, 658 are blank. Of the 737 owners with a website, 610 are blank. | Company profile lookup by staff. The cell is navigation only. |
-| Newsroom link held and missing | 785 organization owners: 210 hold `newsroom_url`, 575 blank. 61 hold `newsroom_feed_url`, 724 blank. Of the 737 owners with a website, 527 have no newsroom URL. | The news monitor's first-look page for those owners. Press releases are the only "press" link the schema holds. |
-| Other social links | No column exists. A grep of SCHEMA.md for Facebook, X, YouTube and Instagram found no field. | Nothing is recorded, so nothing is missing from a column. Any such link would need a schema ruling first. |
-
-The 7 ecosystem owners have no `linkedin_url`, `newsroom_url` or `newsroom_feed_url` column.
+| Blank street | 151 of 879 active tier A to C Ohio sites in PIC-18 counties (A 17, B 65, C 69), across 140 distinct owners. | Street-level map placement and address-based joins. The map-listing route filled 1 of the earlier 153 blank sites (#549, #552). The dated note-street lookup filled another street (#576). Free-text note streets are still leads (2026-11-26 experiment). |
+| Owner with no website | Of 785 organization owners, 43 have a blank `website` and 5 hold `none_found`. The other 737 have a website value. | Own-site reads, website binding proof, and linked newsroom and company profiles for those owners. |
+| Unknown process, market or Ohio/site size | Process: 208 of 601 PIC-18 organization owners in rings 1, 2 and 4. Market: 301 of 792 PIC-18 owners. Ohio/site band: 335 of 792 PIC-18 owners. | Capability, market and size comparisons. The count uses PIC-18 site values first, then owner values, and excludes `unknown` and values withheld from public display. Only site or Ohio bands qualify. |
+| Process and market values awaiting verification | Of 2,880 process and market value keys on active tier A to C PIC-18 sites and their owners, 2,211 are labelled `not_yet_checked` and 37 are withheld as `not_found_pending_refetch`. | Public assessment of those values. The generated labels ship in `data/value_basis.csv` (#551, #575, #577). The November 24 re-read's NOT_STATED and NO_PAGE counts belong to that experiment's frame. |
+| Sites whose pages need JavaScript | No PIC-18 site count has been measured. The December 1 headed Chrome experiment measured curl transport failures. | Own-site reads on pages where static HTML omits company content. |
+| LinkedIn link held and missing | Of 785 organization owners, 127 hold `linkedin_url` and 658 are blank. Of 737 with a website value, 610 are blank. | Company profile lookup by staff. The cell is navigation only. |
+| Newsroom link held and missing | Of 785 organization owners, 210 hold `newsroom_url` and 575 are blank. For `newsroom_feed_url`, 61 hold a value and 724 are blank. Of 737 with a website value, 527 have no newsroom URL and 676 have no newsroom feed URL. | The news monitor's first-look page and feed for those owners. |
+| Other social links | The schema has no dedicated fields for Facebook, X, YouTube or Instagram. | Recording those links as structured fields would require a schema ruling. |
 
 ## 6. How to keep this page current
 

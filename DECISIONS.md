@@ -887,3 +887,9 @@ The owner resolved the three open calls from the stage 1 replay. Apply the §4.1
 3. Apply a ten-year window across filing and registry families. The existing OSHA ten-year window stays in force, and Form 5500 remains leads only.
 
 [Stage 2 replay and weekly repair list](tasks/strict-gate-defaults-2026-12-01/README.md).
+
+## 2026-12-01 — Correct the standing-freeze status note
+
+- **Owner answer (12:11 EST):** Record the finished size sprint and live-site trial in AGENTS.md §2a rule 5. The national backfill freeze and its exceptions continue as adopted.
+- **Size:** PR #468 applied 50 OSHA site bands across 47 PIC-18 organizations. The later dated OSHA pass added 18 PIC-18 site bands (PR #509), and the PPP re-run added 96 bands across 59 PIC-18 owners (PR #573). See the November 22 size-sprint ruling above and the November 26 size-ceiling experiment in [ACQUISITION.md](docs/ACQUISITION.md#3-experiments-log).
+- **Live-site trial:** On November 22 the process-unknown canary found a process for 1 of 25 PIC-18 organizations, below the 5-of-25 stop line, and market statements for 7 of those organizations, including 1 market gap. The November 23 market-unknown trial verified markets for 3 of 25 PIC-18 organizations. The archive retry recovered readable pages for 6 of the 12 without a readable live page and yielded zero additional market verifications. These are packet results. The round 15 ruling above records the switch to the market-unknown frame. See the controller's November 22 web-canary result and November 23 final market-canary entry.
