@@ -19,7 +19,7 @@ PACKETS = {"overture-pic18-2026-11-24", "google-places-pic18-2026-11-24", "requo
            "pic18-linkedin-2026-11-25-headed-unreviewed", "pic18-robots-off-main-2026-11-25", "pic18-linkedin-main-2026-11-25",
            "linkedin-reading-pilot-2026-11-26", "heldpage-reread-2026-12-01", "materials-pilot-2026-12-01",
            "value-chain-context-2026-12-01", "certs-listings-2026-12-01",
-           "scorecard-2026-12-01", "linecards-2026-12-01"}  # controller packets outside the repo
+           "scorecard-2026-12-01", "linecards-2026-12-01", "livesite-reads-2026-12-01"}  # controller packets outside the repo
 LEAKS = re.compile(r"thr_[a-z0-9]{6,}|/Users/|\.bb/|~/workspace|\btokens?\b|\$\d|per 1,000", re.I)
 
 
