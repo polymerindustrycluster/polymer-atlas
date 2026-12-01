@@ -30,6 +30,49 @@ python3 -I scripts/build_cbp_size_classes.py --county-context /path/to/cbp23co.z
 python3 -I tasks/cbp-county-context-2026-12-01/check.py /path/to/cbp23co.zip
 ```
 
+## Ohio shipment and manufacturing context
+
+The [2022 Commodity Flow Survey table](cfs_ohio_shipments_2022.csv) estimates
+the value and weight of shipments with a reported Ohio origin and commodity
+code SCTG 24 (plastics and rubber). The total includes exports. The table also
+gives the domestic Ohio destination and the five other reported domestic
+destination states with the largest estimated shipment values. These
+destination rows are subsets of the Ohio-origin total.
+
+The survey estimates 41.0 billion USD in 2022 Ohio-origin SCTG 24 shipments
+(14.3% coefficient of variation) and 10.6 million U.S. short tons (20.6%).
+The CSV gives finer detail in current USD and U.S. short tons. Each row
+records the source file and filter, the count of qualifying public-use sample
+shipments, and the approximate coefficient of variation (CV) as a percentage.
+The builder uses shipment weights with equations 1 and 2, then estimates
+relative error with equation 5 and the coefficients in Table 1.
+[CFS public-use ZIP](https://www2.census.gov/programs-surveys/cfs/datasets/2022/cfs_2022_pums.zip) ·
+[CFS Data Users Guide](https://www2.census.gov/programs-surveys/cfs/datasets/2022/cfs_2022_pums_users_guide.pdf)
+
+The [2022 Economic Census table](economic_census_ohio_manufacturing_2022.csv)
+gives Ohio employer establishments (`ESTAB`), their sales, value of shipments
+or revenue (`RCPTOT`), and manufacturing value added (`VALADD`) for 2022 NAICS
+325211 (plastics material and resin), 3261 (plastics products), and 3262
+(rubber products). Both money fields use thousands of current USD. The CSV
+retains each source flag, leaves suppressed values blank, and gives the source
+file, geography, year, industry and field for every cell. All nine Ohio cells
+for these industries and measures have published values in the held release.
+[Economic Census table EC2231BASIC](https://data.census.gov/table/ECNBASIC2022.EC2231BASIC)
+
+Both tables provide aggregate context. The CFS groups shipments by commodity
+and origin, while the Economic Census groups employer establishments and their
+receipts by industry and location. Neither supplies evidence to fill or
+correct an Atlas record.
+
+The builder uses Python 3.11 or later and the DuckDB CLI. Pass the Atlas store's
+`raw/` directory as `--raw-dir`. Each CSV cites its ZIP path relative to that
+directory. The builder verifies both ZIP checksums before reading them.
+
+```sh
+python3 -I scripts/build_valuechain_context.py --raw-dir /path/to/atlas-store/raw
+python3 -I tasks/valuechain-context-2026-12-01/check.py --raw-dir /path/to/atlas-store/raw
+```
+
 ## Quarterly Census of Employment and Wages
 
 **Status: reference data, not canonical Atlas data.** Nothing here is merged into
