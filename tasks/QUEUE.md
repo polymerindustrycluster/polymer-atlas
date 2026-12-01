@@ -16,6 +16,8 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [ ] `claimed:atlas-p1-website-rule 2026-11-24` **Website evidence and LinkedIn request refusal.** Record and enforce the 12:12 owner rulings. Branch `agent/codex/website-rule-2026-11-24`.
 
+- [ ] `claimed:atlas-p2-materials-pilot 2026-12-01` **PIC-18 own-site materials.** Apply approved materials where the quote replays on Wayback and record the pilot and scale.
+
 ## Phase 0 — Foundations
 - [x] `done 2026-10-28` GEON parent ruling (OPEN_ISSUES item 1): John ruled GEON is its own company (ORG-000010, HQ Westlake, ultimate parent SK Capital Partners); docs/SCHEMA.md §5.2 updated, item resolved
 - [x] `done 2026-11-03` PIC-12 vs 19-county canonical geography (OPEN_ISSUES item 2) — OWNER ONLY (John); county stored on every record meanwhile, region applied at report time (AGENTS.md §8) — RESOLVED 2026-11-03 by the PIC-18 ruling (AGENTS.md §8): PIC-18 is the canonical reporting geography, and OPEN_ISSUES item 2 is marked RESOLVED in-file
