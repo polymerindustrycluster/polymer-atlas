@@ -128,6 +128,21 @@ class CoverageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.inventory(p)
 
+    def test_line_offer_rows_accepted_but_not_coverage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)
+            for table, (pattern, id_col, _) in audit.TABLES.items():
+                (p / pattern.replace("*", "OH")).write_text(f"{id_col},verification_tier\nID-{table},A\n")
+            head = "evidence_id,record_table,record_id,claim_type,tier_effect,source_class,observed_date\n"
+            body = ("EVD-1,organizations,ID-organizations,existence,supports_A,own_site,2026-12-01\n"
+                    "EVD-2,organizations,ID-organizations,offers_line_from,supports_U,own_site,2026-12-01\n")
+            (p / "evidence_OH.csv").write_text(head + body)
+            _, rows, _ = audit.inventory(p)
+            self.assertEqual([r["evidence_id"] for r in rows], ["EVD-1"])
+            (p / "evidence_OH.csv").write_text(head + body.replace("offers_line_from", "made_up_claim"))
+            with self.assertRaises(ValueError):
+                audit.inventory(p)
+
     def test_missing_input_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(ValueError):

@@ -28,7 +28,8 @@ BASE_CLAIMS = {
     # [v1.10] mirrors validate.py MUST_HAVE for the people evidence class.
     "people": {"existence", "scope", "parent"},
 }
-CLAIMS = {"existence", "address", "scope", "code", "parent", "activity", "liveness", "size_band"}  # size_band: B-BAND 2026-11-03
+CLAIMS = {"existence", "address", "scope", "code", "parent", "activity", "liveness", "size_band",
+          "offers_line_from"}  # size_band: B-BAND 2026-11-03; offers_line_from: SCHEMA v1.21.3
 EFFECTS = {"supports_A", "supports_B", "supports_C", "supports_U", "contradicts"}  # supports_U: SCHEMA v1.13 S4
 POSTURES = ("no_rows_history_unknown", "started_with_gaps", "claim_rows_present")
 
@@ -97,6 +98,8 @@ def inventory(data_dir):
             raise ValueError(f"Evidence {eid} has unsupported claim/effect")
         if date.fromisoformat(row["observed_date"]).isoformat() != row["observed_date"]:
             raise ValueError(f"Evidence {eid} has non-ISO date")
+    # Line offers are relationship evidence and never establish a tier (SCHEMA §4.14.3; validate.py V-25 skips them too).
+    evidence = [r for r in evidence if r["claim_type"] != "offers_line_from"]
     manifest = [{"path": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(paths)]
     return records, evidence, manifest
 
