@@ -20,6 +20,8 @@ TABLES = {
           "code_assignments": "code_assignments.csv",
           "ipeds_institutions": "ipeds_institutions.csv", "ipeds_programs": "ipeds_programs.csv",
           "ipeds_completions": "ipeds_completions.csv"}
+if (ROOT / "data" / "line_offers.csv").is_file():
+    TABLES["line_offers"] = "line_offers.csv"
 
 OUT.parent.mkdir(exist_ok=True)
 if OUT.exists():

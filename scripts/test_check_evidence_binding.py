@@ -925,6 +925,20 @@ class WebProofs(unittest.TestCase):
                 self.assertIn("1 PASS", out)
                 self.fetch.assert_called_once_with(self.proof["capture"])
 
+    def test_line_offer_requires_an_archived_replaying_quote(self):
+        self.ev.update(claim_type="offers_line_from", claim_detail=f"offers_line_from; quote: {self.QUOTE}",
+                       tier_effect="supports_U")
+        self.proof["claim_sha256"] = b.claim_sha256(self.ev)
+        self.assert_held("line offer needs an archived id_ capture")
+        self.archive("20261123013000")
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 PASS", out)
+        self.capture = b"<main><p>Different text at the original source.</p></main>"
+        self.proof["capture_sha256"] = hashlib.sha256(self.capture).hexdigest()
+        self.assert_held("line_offer_replay_failed")
+        self.assert_held("the quote is not at that offset")
+
     def test_program_and_ecosystem_web_rows_require_proof_replay(self):
         for table, rid, column, values in (
             ("programs", "PROG-T1", "program_id", {"program_name": "Polymer Training Center", "url": self.SOURCE}),

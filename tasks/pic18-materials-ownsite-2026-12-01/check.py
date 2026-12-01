@@ -10,12 +10,15 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_evidence_binding as gate
+from site_corpus import Corpus, challenged
 
 spec = importlib.util.spec_from_file_location("tm_build", HERE.parent / "pic18-tm-market-ownsite-2026-12-01" / "build.py")
 tm = importlib.util.module_from_spec(spec)
@@ -133,6 +136,51 @@ def verify_pair(c, reads, website, original, archived):
     return independent
 
 
+
+def fetch_archives(rows, folder, request=None):
+    """Fetch each pinned Wayback id_ URL once and pin the decoded body before replay."""
+    pinned = {}
+    for r in rows:
+        url, digest = r["capture"], r["capture_sha256"]
+        m = gate.ARCHIVE_RE.fullmatch(url)
+        if not m or not m[2] or not re.fullmatch(r"[a-f0-9]{64}", digest):
+            raise ValueError("expected a pinned Wayback id_ URL and SHA-256")
+        if url in pinned and pinned[url] != digest:
+            raise ValueError("conflicting SHA-256 digests for one pinned Wayback URL")
+        pinned[url] = digest
+    if request is None:
+        request = Corpus(folder / "transport").request  # AtlasSiteCorpus user agent, per-host pacing.
+    for url, digest in sorted(pinned.items()):
+        response = request(url, 1)
+        if response["exit"] or response["code"] != 200:
+            raise ValueError(f"Wayback fetch failed with HTTP {response['code']}, curl exit {response['exit']}")
+        raw = gate.decode_capture(response["raw"], "")
+        if challenged(response["code"], raw.decode("utf-8", "replace")):
+            raise ValueError("Wayback fetch returned a challenge")
+        if sha(raw) != digest:
+            raise ValueError("fetched Wayback SHA-256 mismatch")
+        (folder / f"{digest}.html").write_bytes(raw)
+    return len(pinned)
+
+
+def fetched_hash_plant():
+    program = """
+import gzip
+from pathlib import Path
+import sys
+import tempfile
+sys.path.insert(0, sys.argv[1])
+from check import fetch_archives
+with tempfile.TemporaryDirectory() as folder:
+    row = {"capture": "https://web.archive.org/web/20261201120000id_/https://example.org/",
+           "capture_sha256": "0" * 64}
+    response = {"code": 200, "exit": 0, "raw": gzip.compress(b"<p>Archive body</p>")}
+    fetch_archives([row], Path(folder), lambda url, delay: response)
+"""
+    child = subprocess.run([sys.executable, "-I", "-c", program, str(HERE)], capture_output=True, text=True)
+    assert child.returncode != 0 and "fetched Wayback SHA-256 mismatch" in child.stderr
+    print(f"Plant caught: fetched archive SHA-256 mismatch (exit {child.returncode})")
+
 def plants():
     site="https://example.org/"
     cap="https://web.archive.org/web/20261201120000id_/"+site
@@ -159,7 +207,9 @@ def plants():
         else:
             raise AssertionError(f"missed plant: {name}")
         print(f"Plant caught: {name}")
-    print(f"Planted defects: {len(tests)}/{len(tests)} caught")
+    fetched_hash_plant()
+    total = len(tests) + 1
+    print(f"Planted defects: {total}/{total} caught")
 
 
 def plan(base, original, archived):
@@ -221,12 +271,25 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base",required=True)
     parser.add_argument("--held-root",type=Path)
-    parser.add_argument("--captures",type=Path)
+    source=parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--captures",type=Path)
+    source.add_argument("--fetch",action="store_true")
     parser.add_argument("--apply",action="store_true")
     parser.add_argument("--binding-gate",action="store_true")
     args=parser.parse_args()
+    if args.fetch:
+        with tempfile.TemporaryDirectory(prefix="materials-wayback-replay-") as folder:
+            captures=Path(folder)
+            count=fetch_archives(read(HERE / "BINDING_PROOF.csv"), captures)
+            print(f"Fetched and verified {count} pinned Wayback id_ copies")
+            replay(args, captures)
+    else:
+        replay(args, args.captures)
+
+
+def replay(args, captures):
     original=lambda row:(args.held_root/row["held_capture_path"]).read_bytes()
-    archived=lambda row:tm.template.pinned(row["capture_sha256"],args.captures)
+    archived=lambda row:tm.template.pinned(row["capture_sha256"],captures)
     data,proofs,claims,n=plan(args.base,original,archived)
     manifest="".join(f"{sha((HERE/name).read_bytes())}  {(HERE/name).relative_to(ROOT)}\n" for name in INPUTS)
     proof_path,claim_path=HERE/"BINDING_PROOF.csv",HERE/"CLAIMS_CHECKED.csv"

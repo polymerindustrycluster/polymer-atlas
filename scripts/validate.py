@@ -750,7 +750,8 @@ V68_TABLES = (("organizations", orgs, "org_id", ("legal_name", "hq_city", "hq_st
 def v68_key(table, rid, values):
     ident = "|".join(re.sub(r"[^a-z0-9]+", "", (v or "").lower()) for v in values)
     return f"{table}:{rid}:{hashlib.sha1(ident.encode()).hexdigest()[:8]}"
-_with_rows = {(r["record_table"].strip(), r["record_id"].strip()) for r in evidence}
+_with_rows = {(r["record_table"].strip(), r["record_id"].strip()) for r in evidence
+              if r["claim_type"] != "offers_line_from"}
 for _table, _rows, _idcol, _identcols in V68_TABLES:
     for r in _rows:
         rid, tier = r[_idcol].strip(), (r.get("verification_tier") or "").strip()
@@ -1218,7 +1219,8 @@ CAP_FIELDS = ["capability_id", "site_id", "org_id", "capability_type", "term",
               "created_by", "notes"]
 EVIDENCE_TABLES = ["organizations", "sites", "ecosystem", "programs",
                    "people"]  # [v1.10] people admitted (owner ruling 2026-11-04)
-CLAIM_TYPES = {"existence", "activity", "scope", "address", "parent", "liveness", "code", "size_band"}
+CLAIM_TYPES = {"existence", "activity", "scope", "address", "parent", "liveness", "code", "size_band",
+               "offers_line_from"}
 SIZE_BAND_CLASSES = {"government_filing", "own_site", "linkedin_company"}  # owner battery B-BAND, 2026-11-03: ceiling supports_B; linkedin_company [v1.21.0]: a self-declared band
 SOURCE_CLASSES = {"own_site", "government_filing", "registry", "directory", "press",
                   "platform_category", "harvest_roster", "linkedin_company"}
@@ -1721,6 +1723,54 @@ for i, r in enumerate(archive_links, 2):
     if aid in _seen_arc:
         errors.append(f"archive_links.csv:{i} {aid} already archived; one row per evidence id (V-59)")
     _seen_arc.add(aid)
+
+# V-70 [v1.21.3] Distributor offers share the existing own-site evidence and archive route.
+offer_evidence = {r["evidence_id"]: r for r in evidence if r["claim_type"] == "offers_line_from"}
+offer_fields = ["offer_id", "from_org_id", "to_org_id", "producer_name_quoted", "line_quoted",
+                "territory_quoted", "evidence_id", "observed_date", "created_by", "notes"]
+offers, offer_ids, used_offer_evidence, named_pairs, held_pairs = [], set(), set(), set(), set()
+if (DATA / "line_offers.csv").exists():
+    header, offers = load("line_offers.csv")
+    if header != offer_fields:
+        errors.append("line_offers.csv: header does not match the §4.14.3 field set (V-70)")
+        offers = []
+for i, r in enumerate(offers, 2):
+    at = f"line_offers.csv:{i} (V-70)"
+    if None in r or any(v is None for v in r.values()):
+        errors.append(f"{at} incomplete or oversized row")
+        continue
+    oid, src, producer, eid = (r[k] for k in ("offer_id", "from_org_id", "to_org_id", "evidence_id"))
+    if not re.fullmatch(r"OFFER-\d{6}", oid) or oid in offer_ids:
+        errors.append(f"{at} invalid or repeated offer_id")
+    offer_ids.add(oid)
+    if src not in TABLE_IDS["organizations"]:
+        errors.append(f"{at} from_org_id is not a held organization")
+    if producer and (producer == src or not any(producer in TABLE_IDS[t] for t in ("organizations", "ecosystem"))):
+        errors.append(f"{at} to_org_id must be blank or a different held organization")
+    name = r["producer_name_quoted"].strip()
+    lines = vals(r["line_quoted"])
+    if not name or not lines or not r["created_by"].strip():
+        errors.append(f"{at} missing quoted producer, line, or creator")
+    name_key = (src, " ".join(name.casefold().split()))
+    held_key = (src, producer)
+    if name_key in named_pairs or (producer and held_key in held_pairs):
+        errors.append(f"{at} duplicate distributor-producer pair")
+    named_pairs.add(name_key)
+    held_pairs.add(held_key)
+    if not _is_date(r["observed_date"]):
+        errors.append(f"{at} observed_date is not an ISO date")
+    ev = offer_evidence.get(eid, {})
+    head, marker, quote = ev.get("claim_detail", "").partition("; quote: ")
+    if (not ev or eid in used_offer_evidence or eid not in _ARCHIVED_IDS
+            or (ev["record_table"], ev["record_id"], ev["source_class"], ev["tier_effect"], ev["observed_date"], ev["created_by"])
+            != ("organizations", src, "own_site", "supports_U", r["observed_date"], r["created_by"])):
+        errors.append(f"{at} evidence_id must name unique archived own-site offer evidence for this distributor and date")
+    if head != "offers_line_from" or not marker or any(term not in quote for term in (name, *lines, r["territory_quoted"])):
+        errors.append(f"{at} quoted fields are missing from the evidence excerpt")
+    used_offer_evidence.add(eid)
+if offer_evidence.keys() - used_offer_evidence:
+    errors.append("line_offers.csv: offers_line_from evidence lacks a corresponding offer (V-70)")
+
 # V-32/V-33 site fields
 GROUP_MEMBERS = {}
 for i, s in enumerate(sites, 2):

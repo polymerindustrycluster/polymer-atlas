@@ -911,3 +911,26 @@ At 12:52 EST the owner chose, from options put as multiple choice:
 - Put every owner that passes the materials pilot's scale step into one data PR.
 - Run four pilots: a plant-question scorecard against held public registers, certificates and establishment listings, distributor line cards, and the CBP county context (recorded above). Their results are rows in [docs/ACQUISITION.md](docs/ACQUISITION.md) §3.
 - Leave plant outreach ("confirm your record" cards) for later ("Not now").
+
+## 2026-12-01 · Ohio shipment and manufacturing context
+
+At 13:31 EST the owner chose “Publish as docs PR” (item 2). Publish the
+2022 Ohio-origin Commodity Flow Survey estimates for plastics and rubber
+(SCTG 24) and the 2022 Ohio Economic Census manufacturing cells for NAICS
+325211, 3261 and 3262 beside the PIC-18 CBP context. Carry the survey
+estimates with their coefficients of variation and preserve the Economic
+Census flags and suppression. These aggregates supply no company facts
+and cannot fill or correct an Atlas record.
+[Published tables and replay](docs/denominators/README.md#ohio-shipment-and-manufacturing-context)
+
+## 2026-12-01 · Distributor line offers, 13:31
+
+Item 1, owner answer “Rule it in + scale.” A held distributor’s own public
+line card can support a dated `offers_line_from` observation with the line
+quoted. Link a producer when its held name or domain matches exactly, or
+carry its quoted name with no new organization record. Use a separate
+table because the identity relationship table requires two held endpoints.
+The pilot’s two readers accepted 12 of 12 sampled listings from three
+readable PIC-18 distributor cards and both accepted zero of three controls.
+Scale to the rest of the 27-distributor frame with two readers and replay.
+See [SCHEMA §4.14.3](docs/SCHEMA.md#4143-distributor-line-offers-v1213-dataline_offerscsv).

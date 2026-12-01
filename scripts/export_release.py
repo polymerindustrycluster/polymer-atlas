@@ -65,6 +65,7 @@ UNIT = {
     "event_participation": "event-participation rows (organization-level)",
     "evidence": "evidence rows (one claim-source observation each)",
     "relationships": "relationship edge rows",
+    "line_offers": "distributor–producer line offer observations",
     "site_capabilities": "site-capability rows",
     "registry_links": "external registry-link rows",
     "inclusion_log": "inclusion/exclusion decision rows",
