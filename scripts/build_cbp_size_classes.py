@@ -35,6 +35,9 @@ The county zip is stream-filtered row by row; it is never loaded whole.
 Stdlib only. Usage:
     python3 scripts/build_cbp_size_classes.py --raw-dir /tmp/claude-0/cbp_raw
     python3 scripts/build_cbp_size_classes.py --tables-md > tables.md
+    python3 scripts/build_cbp_size_classes.py --county-context /held/cbp23co.zip
+The --county-context path updates the PIC-18 county totals in the checked-in
+CSV using only the held county archive. Use --out-csv to replay into a copy.
 Missing raw files are downloaded into --raw-dir. A failed fetch is reported on
 stderr as BLOCKED and the script exits non-zero (nothing is filled with zeros).
 """
@@ -47,6 +50,7 @@ import sys
 import urllib.request
 import zipfile
 from collections import OrderedDict
+from pathlib import Path
 
 YEAR = 2023
 BASE = "https://www2.census.gov/programs-surveys/cbp/datasets/2023/"
@@ -86,6 +90,7 @@ BANDS = OrderedDict([
     ("20-99", ["20_49", "50_99"]),
     ("100+", ["100_249", "250_499", "500_999", "1000plus"]),
 ])
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regions import PIC18
 
 PIC_COUNTIES = OrderedDict(("39" + fips, name + " County") for fips, name in [
@@ -113,6 +118,11 @@ USPS_TO_FIPS = {v: k for k, v in STATE_FIPS_TO_USPS.items()}
 OUT_FIELDS = ("year", "geo_level", "geo_fips", "geo_usps", "geo_name", "naics", "naics_title",
               "size_code", "size_label", "estab", "estab_flag", "estab_total_row",
               "legal_form", "source_file")
+CONTEXT_NAICS = ("3252//", "3261//", "3262//")
+CONTEXT_FIELDS = ("employment", "emp_nf", "annual_payroll_1000_usd", "ap_nf",
+                  "county_context_status", "source_row_key")
+COUNTY_SHA256 = "e9539e96ceb91608ad44ab1cfc651d7c1ff9b88bddfe7a8ff64134ccde6e9603"
+OUTPUT = Path(__file__).resolve().parents[1] / "docs/denominators/cbp_size_classes_polymer.csv"
 
 
 def sha256(path):
@@ -162,6 +172,61 @@ def cell(raw):
     if v == "N" or v == "":
         return None, (v or "N")
     return int(v), ""
+
+
+def county_measures(row):
+    return {
+        "employment": row["emp"] if row["emp_nf"] in {"G", "H", "J"} else "",
+        "emp_nf": row["emp_nf"],
+        "annual_payroll_1000_usd": row["ap"] if row["ap_nf"] in {"G", "H", "J"} else "",
+        "ap_nf": row["ap_nf"],
+    }
+
+
+def add_county_context(rows, archive):
+    if sha256(archive) != COUNTY_SHA256:
+        raise ValueError("CBP county archive differs from the held 2023 snapshot")
+    _, member = FILES["county"]
+    source = {}
+    for row in stream_rows(archive, member):
+        key = row["fipstate"] + row["fipscty"], row["naics"]
+        if key[0] in PIC_COUNTIES and key[1] in CONTEXT_NAICS:
+            if key in source:
+                raise ValueError(f"Duplicate CBP county source key {key}")
+            source[key] = row
+
+    totals = {}
+    for fips, county in PIC_COUNTIES.items():
+        for padded in CONTEXT_NAICS:
+            code, title = NAICS[padded]
+            row = source.get((fips, padded))
+            est = row["est"] if row else ""
+            totals[fips, code] = dict(
+                year=YEAR, geo_level="county", geo_fips=fips, geo_usps="OH",
+                geo_name=county, naics=code, naics_title=title,
+                size_code="all", size_label="All establishments (EST)",
+                estab=est, estab_flag="", estab_total_row=est,
+                legal_form="(all; no lfo column)", source_file=member,
+                county_context_status="published" if row else "absent",
+                source_row_key=f"{fips[:2]}:{fips[2:]}:{padded}",
+                **(county_measures(row) if row else {}),
+            )
+
+    out = []
+    seen = set()
+    for row in rows:
+        key = row["geo_fips"], row["naics"]
+        if (str(row["year"]) == str(YEAR) and row["geo_level"] == "county"
+                and row["size_code"] == "all" and key in totals):
+            if key in seen:
+                raise ValueError(f"Duplicate CBP county output key {key}")
+            seen.add(key)
+            if totals[key]["estab"]:
+                out.append(totals[key])
+        else:
+            out.append(row)
+    out.extend(row for key, row in totals.items() if key not in seen or not row["estab"])
+    return out
 
 
 def build(raw_dir):
@@ -223,7 +288,7 @@ def build(raw_dir):
 
 def write_csv(out, dest):
     with open(dest, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=OUT_FIELDS, lineterminator="\n")
+        w = csv.DictWriter(f, fieldnames=OUT_FIELDS + CONTEXT_FIELDS, lineterminator="\n")
         w.writeheader()
         for r in out:
             w.writerow(r)
@@ -235,6 +300,8 @@ def index(out):
     """(level, fips, naics) -> {'est': int, 'cells': {size_code: int|None}}"""
     idx = {}
     for r in out:
+        if r.get("county_context_status") == "absent":
+            continue
         d = idx.setdefault((r["geo_level"], r["geo_fips"], r["naics"]), {"cells": {}})
         if r["size_code"] == "all":
             d["est"] = int(r["estab"])
@@ -384,10 +451,16 @@ def tables_md(out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw-dir", default="/tmp/claude-0/cbp_raw")
-    here = os.path.dirname(os.path.abspath(__file__))
-    ap.add_argument("--out-csv", default=os.path.join(here, "..", "docs", "denominators", "cbp_size_classes_polymer.csv"))
-    ap.add_argument("--tables-md", action="store_true", help="print the markdown tables to stdout instead of writing the CSV")
+    ap.add_argument("--out-csv", type=Path, default=OUTPUT)
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--tables-md", action="store_true", help="print the markdown tables to stdout instead of writing the CSV")
+    mode.add_argument("--county-context", type=Path, metavar="ZIP", help="refresh county context from the held archive")
     args = ap.parse_args()
+    if args.county_context:
+        with OUTPUT.open(encoding="utf-8", newline="") as f:
+            out = add_county_context(csv.DictReader(f), args.county_context)
+        write_csv(out, args.out_csv)
+        return
     os.makedirs(args.raw_dir, exist_ok=True)
     out, paths, names_path = build(args.raw_dir)
     for p in list(paths.values()) + [names_path]:
@@ -395,7 +468,7 @@ def main():
     if args.tables_md:
         print(tables_md(out))
         return
-    write_csv(out, args.out_csv)
+    write_csv(add_county_context(out, paths["county"]), args.out_csv)
     print("wrote %d rows to %s" % (len(out), os.path.normpath(args.out_csv)), file=sys.stderr)
 
 
