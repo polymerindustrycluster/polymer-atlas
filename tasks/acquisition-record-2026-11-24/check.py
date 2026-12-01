@@ -12,7 +12,12 @@ PACKETS = {"overture-pic18-2026-11-24", "google-places-pic18-2026-11-24", "requo
            "p1-hq-class-2026-11-24", "p1-read-contradictions-2-2026-11-24", "p3-refetch-pilot-2026-11-24",
            "p3-refetch-scale-1-2026-11-24", "p4-coverage-pilot-2026-11-24", "read-class-candidates-2026-11-24",
            "read-class-pilot-2026-11-24", "rule-repairs-2026-11-24", "stated-census-2026-11-24", "size-ceiling-census-2026-11-26",
-           "held-measures-2026-11-26"}  # controller packets outside the repo
+           "held-measures-2026-11-26",
+           "pilot-links-websites-2026-11-24", "heldpage-process-pilot-2026-11-29", "atlas-p2-chrome-transport-2026-12-01",
+           "atlas-p2-fmcsa-streets-2026-12-01", "atlas-p2-held-data-census-2026-12-01",
+           "process-ceiling-census-2026-11-25", "process-source-pilots-2026-11-25", "pic18-robots-off-2026-11-25-headed-unreviewed",
+           "pic18-linkedin-2026-11-25-headed-unreviewed", "pic18-robots-off-main-2026-11-25", "pic18-linkedin-main-2026-11-25",
+           "linkedin-reading-pilot-2026-11-26"}  # controller packets outside the repo
 LEAKS = re.compile(r"thr_[a-z0-9]{6,}|/Users/|\.bb/|~/workspace|\btokens?\b|\$\d|per 1,000", re.I)
 
 
