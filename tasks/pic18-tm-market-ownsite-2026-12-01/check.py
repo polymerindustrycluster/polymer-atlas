@@ -49,6 +49,9 @@ def template_check(base, captures):
     after = tally((build.ROOT / basis).read_bytes())
     admitted = [c for c in claims if c["verdict"] == "corrected"]
     candidates = sorted(build.read_csv(build.HERE / "CANDIDATES.csv"), key=build.key)
+    assert build.HEADING_HOLDS.isdisjoint(map(build.key, candidates))
+    assert set(map(build.key, build.read_csv(build.HERE / "HELD.csv"))) == build.HEADING_HOLDS
+    assert {"EVD-483300", "EVD-483301"}.isdisjoint(c["evidence_id"] for c in claims)
     expected = Counter(("organizations", c["record_id"], "markets_served", p["value"],
                         "stated", c["evidence_id"], build.OBSERVED) for c, p in zip(admitted, candidates, strict=True))
     assert not (before - after) and after - before == expected, "expected only one new stated basis per value"
@@ -61,7 +64,14 @@ def plants(candidate, website, captures):
     bad_quote = dict(reads[0], quote="This quote is absent from the pinned capture.")
     bad_market = dict(reads[0], value="made_up_market")
     wrong_domain = dict(reads[0], url="https://unrelated.example/")
+    # The original quote replays, but its market words are the tile heading.
+    quote = "Oil & Gas/Petrochemical When you're drilling large and deep holes, Allied Machine has the answers."
+    text = build.capture_text(build.pinned(candidate["capture_sha256"], *captures))
+    headline = dict(candidate, value="energy_oil_gas", quote=quote, quote_offset=str(text.index(quote)))
+    build.verify_witness(headline, website, captures)
+    headline_reads = [dict(r, **headline) for r in reads]
     cases = [
+        ("heading-only market", build.HEADING_REASON, lambda: build.verify_pair(headline, headline_reads, website, captures)),
         ("bad quote", "quote does not replay", lambda: build.verify_witness(bad_quote, website, captures)),
         ("one reader", "both independent readers", lambda: build.verify_pair(candidate, reads[:1], website, captures)),
         ("unknown tag", "outside MARKETS", lambda: build.verify_witness(bad_market, website, captures)),

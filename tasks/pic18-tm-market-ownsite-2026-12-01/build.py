@@ -15,6 +15,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LABEL = f"codex {HERE.name}"
 OBSERVED = "2026-12-01"
+HEADING_HOLDS = {("ORG-001494", "chemical_mining_metals_processing"), ("ORG-001494", "energy_oil_gas")}
+HEADING_REASON = "market only in a heading (2026-12-01 ruling: a title or headline is not a statement)"
 TEMPLATE = HERE.parent / "linkedin-market-ownsite-2026-11-26" / "build.py"
 spec = importlib.util.spec_from_file_location("market_packet_template", TEMPLATE)
 template = importlib.util.module_from_spec(spec)
@@ -65,6 +67,8 @@ def verify_witness(row, website, captures):
 
 
 def verify_pair(candidate, reads, website, captures):
+    if key(candidate) in HEADING_HOLDS:
+        raise ValueError(HEADING_REASON)
     if len(reads) != 2 or {family_of_text(r["reader_family"]) for r in reads} != {"google", "openai"}:
         raise ValueError(f"{candidate['owner']}: pair must have both independent readers")
     for read in reads:
@@ -89,14 +93,14 @@ def append_csv(base, path, rows):
 
 def plan(base, captures):
     frame, candidates, held, reads = (read_csv(HERE / (f + ".csv")) for f in ("SPEC", "CANDIDATES", "HELD", "READS"))
-    measured = {key(r) for r in frame}
     included, excluded = {key(r) for r in candidates}, {key(r) for r in held}
-    if len(frame) != len(measured) or len(measured) != 12 or len({o for o, _ in measured}) != 5:
-        raise ValueError("sealed measure must hold 12 unique owner-tag pairs on 5 owners")
-    if len(included) != len(candidates) or len(excluded) != len(held) or included & excluded or included | excluded != measured:
-        raise ValueError("candidate and held pairs must partition the measured set")
-    if {key(r) for r in reads} != included or any(not r["reason"] for r in held):
-        raise ValueError("reads must cover exactly the candidates and every hold needs a reason")
+    measured = included | excluded
+    if len(frame) != 10 or {key(r) for r in frame} != included or len(included) != len(candidates) or len(included) != 10:
+        raise ValueError("SPEC must match the ten unique admitted pairs")
+    if len(measured) != 12 or len({o for o, _ in measured}) != 5 or len(held) != 2 or excluded != HEADING_HOLDS:
+        raise ValueError("the two heading-only pairs must be held across the five-owner measurement")
+    if {key(r) for r in reads} != included or any(r["reason"] != HEADING_REASON for r in held):
+        raise ValueError("reads must cover exactly the candidates and the holds must state the heading reason")
     orgs = {o: template.locate(base, o) for o in {o for o, _ in included}}
     if any(org["markets_served"].strip() for _, org in orgs.values()):
         raise ValueError("a candidate owner already has markets_served on the base")
@@ -108,11 +112,13 @@ def plan(base, captures):
     greatest = max(int(r["evidence_id"].split("-")[1]) for path in evidence_paths
                    for r in csv.DictReader(io.StringIO(git("show", f"{base}:{path}").decode(), newline="")))
     data, by_shard, cells, archives, proofs, claims = {}, defaultdict(list), defaultdict(dict), [], [], []
-    for n, c in enumerate(sorted(candidates, key=key), greatest + 1):
+    # Reserve the original IDs for the two withdrawn pairs.
+    ids = {pair: n for n, pair in enumerate(sorted(measured), greatest + 1)}
+    for c in sorted(candidates, key=key):
         owner, value = key(c)
         path, org = orgs[owner]
         read = verify_pair(c, by_pair[owner, value], org["website"], captures)
-        eid = f"EVD-{n:06d}"
+        eid = f"EVD-{ids[owner, value]:06d}"
         cells[path].setdefault(owner, []).append(value)
         evidence = dict(evidence_id=eid, record_table="organizations", record_id=owner, claim_type="scope",
                         claim_detail=f"Markets served: {value} (Wayback capture); quote: {c['quote']}",
@@ -134,7 +140,6 @@ def plan(base, captures):
     for path, rows in by_shard.items():
         data[path] = append_csv(base, path, rows)
     data["data/archive_links.csv"] = append_csv(base, "data/archive_links.csv", archives)
-    claims += [dict(table="organizations", record_id=r["owner"], field="markets_served", verdict="held", evidence_id="") for r in held]
     return data, proofs, claims, orgs
 
 
