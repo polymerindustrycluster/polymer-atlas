@@ -1,0 +1,35 @@
+owner,value,ring,source_frame,locator,reason
+ORG-001461,thermoplastics,1,pilot,pic18-corpus-2026-11-16/manifest.csv:3215,SPN redirected outside the requested archive page / Wayback id_ redirected outside the requested page
+ORG-001526,other_specified_in_notes,1,pilot,pic18-corpus-2026-11-16/manifest.csv:3253,recorded quote has no confirmed literal material phrase for the sentence check
+ORG-001777,elastomers_rubber,1,pilot,pic18-corpus-2026-11-16/manifest.csv:2171,material phrase occurs only outside a usable body sentence
+ORG-001777,natural_rubber_nr,1,pilot,pic18-corpus-2026-11-16/manifest.csv:2173,recorded quote has no confirmed literal material phrase for the sentence check
+ORG-001777,sbr,1,pilot,pic18-corpus-2026-11-16/manifest.csv:2173,material phrase occurs only outside a usable body sentence
+ORG-003196,inks_colorants_masterbatch,2,pilot,pic18-corpus-2026-11-16/manifest.csv:3583,quote needs privacy review | SPN redirected outside the requested archive page / Wayback id_ redirected outside the requested page
+ORG-000078,inks_colorants_masterbatch,1,scale,pic18-corpus-2026-11-16/manifest.csv:219,material phrase occurs only outside a usable body sentence
+ORG-000278,recycled_content_pcr_pir,1,scale,pic18-corpus-2026-11-16/manifest.csv:2832,material phrase occurs only outside a usable body sentence
+ORG-000419,abs,2,scale,pic18-corpus-2026-11-16/manifest.csv:2936,material phrase occurs only outside a usable body sentence | SPN redirected outside the requested archive page / historical replay could not inspect (ValueError)
+ORG-000419,elastomers_rubber,2,scale,pic18-corpus-2026-11-16/manifest.csv:2936,material phrase occurs only outside a usable body sentence | SPN redirected outside the requested archive page / historical replay could not inspect (ValueError)
+ORG-000601,abs,1,scale,pic18-corpus-2026-11-16/manifest.csv:1291,"material phrase occurs only outside a usable body sentence | SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,coatings,1,scale,pic18-corpus-2026-11-16/manifest.csv:1288,"SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,nylon_pa,1,scale,pic18-corpus-2026-11-16/manifest.csv:1291,"material phrase occurs only outside a usable body sentence | SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,other_specified_in_notes,1,scale,pic18-corpus-2026-11-16/manifest.csv:1291,"recorded quote has no confirmed literal material phrase for the sentence check | SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,peek_high_performance,1,scale,pic18-corpus-2026-11-16/manifest.csv:1291,"SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,polycarbonate_pc,1,scale,pic18-corpus-2026-11-16/manifest.csv:1291,"material phrase occurs only outside a usable body sentence | SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,polyurethane_pu,1,scale,pic18-corpus-2026-11-16/manifest.csv:1288,"SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,thermoplastics,1,scale,pic18-corpus-2026-11-16/manifest.csv:1285,"SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000601,thermosets,1,scale,pic18-corpus-2026-11-16/manifest.csv:1285,"SPN unavailable (HTTP 429, curl exit 0)"
+ORG-000625,abs,1,scale,pic18-corpus-2026-11-16/manifest.csv:1348,material phrase occurs only outside a usable body sentence
+ORG-000625,other_specified_in_notes,1,scale,pic18-corpus-2026-11-16/manifest.csv:1348,material phrase occurs only outside a usable body sentence
+ORG-000625,polypropylene_pp,1,scale,pic18-corpus-2026-11-16/manifest.csv:1348,material phrase occurs only outside a usable body sentence
+ORG-000625,pvc,1,scale,pic18-corpus-2026-11-16/manifest.csv:1348,material phrase occurs only outside a usable body sentence
+ORG-000629,acrylic_pmma,1,scale,pic18-corpus-2026-11-16/manifest.csv:1360,material phrase occurs only outside a usable body sentence | SPN redirected outside the requested archive page / Wayback id_ redirected outside the requested page
+ORG-000629,films_flexible_packaging,1,scale,pic18-corpus-2026-11-16/manifest.csv:1360,material phrase occurs only outside a usable body sentence | SPN redirected outside the requested archive page / Wayback id_ redirected outside the requested page
+ORG-000629,polyurethane_pu,1,scale,pic18-corpus-2026-11-16/manifest.csv:1360,material phrase occurs only outside a usable body sentence | SPN redirected outside the requested archive page / Wayback id_ redirected outside the requested page
+ORG-000629,pvc,1,scale,pic18-corpus-2026-11-16/manifest.csv:1360,material phrase occurs only outside a usable body sentence | SPN redirected outside the requested archive page / Wayback id_ redirected outside the requested page
+ORG-001541,liquid_crystals,4,scale,pic18-corpus-2026-11-16/manifest.csv:1807,material phrase occurs only outside a usable body sentence
+ORG-001757,other_specified_in_notes,1,scale,pic18-corpus-2026-11-16/manifest.csv:2126,recorded quote has no confirmed literal material phrase for the sentence check
+ORG-001768,other_specified_in_notes,1,scale,pic18-corpus-2026-11-16/manifest.csv:2147,material phrase occurs only outside a usable body sentence
+ORG-001817,coatings,1,scale,pic18-corpus-2026-11-16/manifest.csv:3472,material phrase occurs only outside a usable body sentence
+ORG-001817,films_flexible_packaging,1,scale,pic18-corpus-2026-11-16/manifest.csv:3472,material phrase occurs only outside a usable body sentence
+ORG-001941,coatings,1,scale,pic18-corpus-2026-11-16/manifest.csv:3505,"SPN unavailable (HTTP 429, curl exit 0)"
+ORG-002007,other_specified_in_notes,1,scale,pic18-corpus-2026-11-16/manifest.csv:2375,recorded quote has no confirmed literal material phrase for the sentence check
