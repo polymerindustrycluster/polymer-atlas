@@ -1,0 +1,3 @@
+# Re-read process fills
+
+Use only the three owner-approved organization/value pairs from the December 1 re-read. Keep a pair only if both existing readers stated the same claim and their quotes replay in fresh own-site main body text, beyond the heading. A statement about a non-Ohio plant holds. Save and replay a dated Wayback id_ capture of the same page. Record failures in HELD.csv. Preserve every existing evidence row, and make each admitted value traceable through binding proof, archive link and stated value basis. Check the exact delta, catch the five planted defects and recompute the PIC-18 active A–C rings 1, 2 and 4 process gap.
