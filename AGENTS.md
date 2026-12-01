@@ -249,10 +249,13 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    **Standing freeze (owner policy 2026-11-22; no mechanical check).**
    National evidence backfill outside PIC-18 is frozen until the PIC-18
    unknown shares move. Exempt: repairs, re-admission of reverted rows that
-   answer a PIC-18 question, and the whole-Atlas audit. The next data work is
-   a PIC-18 size sprint from files already pulled and a 25-organization
-   live-site trial for process and markets, each as a packet through the
-   binding gate.
+   answer a PIC-18 question, and the whole-Atlas audit. The PIC-18 size sprint
+   applied 50 OSHA site bands across 47 organizations (PR #468), and later
+   dated filing passes added bands (PRs #509 and #573).
+   The 25-organization live-site trial found a process for 1 organization
+   and markets for 7 on the process-unknown frame. The process route
+   missed its stop line, and the follow-up market-unknown trial verified
+   market leads for 3 of 25 organizations (DECISIONS.md, 2026-12-01).
 6. **Raw inputs live in the shared store by checksum.** *Checked, format
    only,* by `scripts/check_pr_rules.py`: a PR adding evidence rows or
    registry links adds `tasks/<folder>/INPUTS.sha256` (lines of
@@ -361,6 +364,10 @@ name-variant route. Both were implemented in PR #549 (2026-11-24), and the
 street route ran in PR #552 (1 of 153 blank PIC-18 streets filled). The text
 now says so. No rule is amended and no data file is changed by this revision.
 Recorded in `DECISIONS.md`.*
+
+*Revision note — 2026-12-01 (correction, no rule amended; owner answer 2026-12-01 12:11 EST):
+§2a rule 5 records the outcomes of the PIC-18 size sprint and live-site trial.
+Recorded in `DECISIONS.md`. No data file is changed by this revision.*
 
 ## 3. Creating a record — the dedupe check (in order, stop at first hit)
 
