@@ -394,6 +394,43 @@ class ValidatorMutationTests(unittest.TestCase):
         self.append_row("archive_links.csv", dict(self._arc(eid, ref), archive_ref="https://archive.ph/abc"))
         self.assert_fails_with("archive_ref is not a web.archive.org capture URL (V-59)")
 
+    def test_v70_line_offer_pairs(self):
+        with (self.data / "organizations_OH.csv").open(newline="") as f:
+            distributor, producer = [r["org_id"] for r in list(csv.DictReader(f))[:2]]
+        source = "https://example.com/products"
+        fields = ["offer_id", "from_org_id", "to_org_id", "producer_name_quoted", "line_quoted",
+                  "territory_quoted", "evidence_id", "observed_date", "created_by", "notes"]
+        path = self.data / "line_offers.csv"
+        if not path.exists():
+            path.write_text(",".join(fields) + "\n", encoding="utf-8")
+        original = path.read_text(encoding="utf-8")
+        plants = [("from_org_id", "ORG-999999", "from_org_id is not a held organization"),
+                  ("to_org_id", "ORG-999999", "to_org_id must be blank or a different held organization")]
+        for eid, name, line in (("EVD-999995", "Example Materials", "Example Sheet"),
+                                ("EVD-999996", "Example Elastomers", "Example Rubber")):
+            self.append_row("evidence_organizations_OH.csv", dict(
+                evidence_id=eid, record_table="organizations", record_id=distributor, claim_type="offers_line_from",
+                claim_detail=f"offers_line_from; quote: We carry {name} {line}.", source_class="own_site",
+                source_ref=source, observed_date="2026-11-05", tier_effect="supports_U", created_by="test",
+                notes="", address_role=""))
+            self.append_row("archive_links.csv", self._arc(eid, source))
+        first = dict(offer_id="OFFER-999995", from_org_id=distributor, to_org_id=producer,
+                     producer_name_quoted="Example Materials", line_quoted="Example Sheet", territory_quoted="",
+                     evidence_id="EVD-999995", observed_date="2026-11-05", created_by="test", notes="")
+        second = dict(first, offer_id="OFFER-999996", to_org_id="", producer_name_quoted="Example Elastomers",
+                      line_quoted="Example Rubber", evidence_id="EVD-999996")
+        for column, bad, message in [(None, None, None), *plants,
+                                     ("producer_name_quoted", "example  materials", "duplicate distributor-producer pair")]:
+            with self.subTest(plant=message):
+                path.write_text(original, encoding="utf-8")
+                self.append_row("line_offers.csv", first)
+                self.append_row("line_offers.csv", dict(second, **({column: bad} if column else {})))
+                if message:
+                    self.assert_fails_with(message)
+                else:
+                    code, out = run_validator(self.data)
+                    self.assertEqual(code, 0, out[-1500:])
+
     def test_v59_archive_must_capture_the_cited_page(self):  # codex review: binding to the evidence row's URL
         eid, _ = self._an_evidence_row()
         self.append_row("archive_links.csv", self._arc(eid, "https://unrelated.example/"))

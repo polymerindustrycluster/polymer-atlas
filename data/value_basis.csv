@@ -242,6 +242,7 @@ organizations,ORG-000077,processes,rubber_molding_compression,not_yet_checked,EV
 organizations,ORG-000077,processes,rubber_molding_injection,not_yet_checked,EVD-013425,
 organizations,ORG-000077,processes,transfer_molding,not_yet_checked,EVD-013426,
 organizations,ORG-000080,processes,injection_molding,not_yet_checked,,
+organizations,ORG-000081,processes,hose_belting_manufacturing,stated,EVD-483309,2026-12-01
 organizations,ORG-000082,markets_served,electronics_electrical,stated,EVD-013429,2026-11-24
 organizations,ORG-000082,markets_served,medical_device,not_yet_checked,EVD-013430,
 organizations,ORG-000082,processes,assembly_secondary_ops,not_yet_checked,EVD-013435,
@@ -819,6 +820,7 @@ organizations,ORG-000406,markets_served,energy_renewables_battery,not_yet_checke
 organizations,ORG-000406,markets_served,infrastructure_civil,not_yet_checked,EVD-389103,
 organizations,ORG-000406,markets_served,telecom_datacom,not_yet_checked,EVD-389106,
 organizations,ORG-000406,processes,machinery_equipment,not_yet_checked,,
+organizations,ORG-000407,processes,fabrication_unspecified,stated,EVD-483311,2026-12-01
 organizations,ORG-000412,markets_served,plastics_rubber_processors,not_yet_checked,EVD-370042,
 organizations,ORG-000412,markets_served,tire_rubber_goods,not_yet_checked,EVD-370041,
 organizations,ORG-000412,processes,machinery_equipment,not_yet_checked,,
