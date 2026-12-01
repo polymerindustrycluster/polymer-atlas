@@ -1,0 +1,28 @@
+org_id,distributor,website,qualification,rank
+ORG-001454,IMCD US,https://www.imcdus.com,naics_primary=424690,155907be3dfd0be87b432492f0fe5a06eac8e569795908f924f28cea9373c424
+ORG-000360,H.B. Chemical,https://www.hbchemical.com/,naics_primary=424690; pic18-corpus-2026-11-16/ORG-000360/d7f80ce8dddb170a7e913c74709501e46bd5c06c67bef5f7a6e98124e414abbf.txt,19eeea681ba279e973237623ba3ccc8ee7ab5c9710a86ff6d941d53c4f386ff1
+ORG-000030,"Piedmont Plastics, Inc.",https://piedmontplastics.com,naics_primary=424610,260a43e2d46846ce9e7310391fd1239601451b76d02140a60625d481e1d9b9dc
+ORG-000073,Professional Plastics,https://professionalplastics.com,naics_primary=424610,2a0c2762a0074b6f2906a6cb44ac18d47b725a4dc22be6799ffc44465292585b
+ORG-000378,Infinity Composites Inc.,https://www.infinityfrp.com/,naics_primary=424690,2a683ef320e4d26974a236035e8a96dee8d72cf6f4e00ddfcaf4373251bf32b0
+ORG-001808,Eurotech,https://eurotechdirect.com,naics_primary=424610,305a48304554369c591ac018048d006caa0f8108ab13240aa8e9cffc182fadb2
+ORG-000059,Laird Plastics,https://lairdplastics.com,naics_primary=424610,361e81b88d40e969780cba847e04dca5481bb32361182b9561bf16d74bdbb67b
+ORG-001739,"API II, Inc.",http://www.api2.net/,naics_primary=424610; pic18-corpus-2026-11-16/ORG-001739/0e2cee911743709fe024c76ca7f6651f6f58ba84e16c0baa97f4c2f59925b08c.txt,4c4045641a4e1be120a5d55cbd0e9bf9e0e368ad64d4a93c6f7d99e4388b4141
+ORG-000505,Poly Source LLC,https://www.poly-source.com/,naics_primary=424690,4c6236e3fe4b1b870d1bf42de75ff9288d278c879de4832e32161fd5f320a35a
+ORG-000285,"Consolidated Plastics Co., Inc.",https://www.consolidatedplastics.com/,naics_primary=424610,4ce3d2f890e161b96f8f5320e30baca014d807621d8d67521cca6d0ca521d68e
+ORG-001892,Schibley Solvents and Chemicals Inc.,https://schibley.com,naics_primary=424690; pic18-corpus-2026-11-16/ORG-001892/054226e428624b1dc49e9d446d753ae328fc44be8655175546b5df3c928a6a40.txt,527399f995168fc84c7c3617fbbe5105da1af5a24afcf7d53b7ef31120dc5a1d
+ORG-000052,Harwick Standard Distribution Corp.,https://harwickstandard.com,naics_primary=424690,5707fd41a2b2da662ecccf2afe0e71bc32741dec0b73f47fe19df2d66ce4523f
+ORG-001883,Rezkem Chemicals,https://rezkemchemicals.com,naics_primary=424610; pic18-corpus-2026-11-16/ORG-001883/2d4156231caf2d0ea2ba848033f3525bb393e54becee8a2c9b0152a05c0283cf.txt,75ac80d564dd5ceff012919949275c94d80469df5cbd275cd559933b92ab0b28
+ORG-001938,"Stemaco U.S.A., Inc.",https://stemacos.com,naics_primary=424690,82dd8dcfebc0b2088c7f4f1f6a648dd2552bf245bfc47fb87a1cf4ff9630dc22
+ORG-000480,"Palmer Holland, Inc",https://www.palmerholland.com/,naics_primary=424690,8b521c701c5c88f2fc3a758dfcfaa1fd013caec68b519232817bdcc84284b43a
+ORG-000909,"Jerico Plastic Industries, Inc.",https://jericoplastic.com/,pic18-corpus-2026-11-16/ORG-000909/7feaa586066c7610c7d94a3c2c3a7416a49142193c2a6c7eb75934b32e1f0ed4.txt,8edc3fb5c8a8a7298134a81befff74d95dad6602409cc7861b860b7568b5f4df
+ORG-000468,"North American Seal & Supply, Inc.",https://northamericanseal.com/,naics_primary=424690,9824bdb332089038c7052766eeb98074289788e9c403d94dcf951b2caeb8db45
+ORG-001655,C4 Polymers Inc,https://c4poly.com/,pic18-corpus-2026-11-16/ORG-001655/pass2-d10a5227a0dd4fe96d521b9f34d7d7bca955493e28b9c2c752467cc277fd0a5a.txt,9f5b62659b41ba8714feb5af6b9b7fa520db44d58c5e70beeb694db631d26d2e
+ORG-000192,Triangle Chemical Co.,http://trianglechem.com/,naics_primary=424690,a41d05799ecfafdb1ec015d834e7a42abe357455511a7aab3cf668f91f0aec13
+ORG-000147,Chem-Materials Co.,https://www.chem-materials.com/,naics_primary=424690,b32b92138067624eb6cad3f69e108a278a3d1854c25f79a46280e4552199e4c0
+ORG-001501,Polymer Valley Chemicals Inc.,https://polymervalleychemicals.com/,naics_primary=424690,d35f041942923069e7667713c4a6a2d5a1052e35d556992c6ee44b85ce6eacd2
+ORG-001779,"American Sign Products, Inc.",https://americansignproducts.com,naics_primary=424610,d691eb741f989a7caa4dd6f121e9769d0bee76d5f5ee7475521a4b1e8913c7d6
+ORG-001784,BF Plastics Inc,https://bfplasticsinc.com,naics_primary=424610,e20b643a773c98199236d4f7ae650719a6ef5a36f73c6b5e49ecbb71480a6c1e
+ORG-000048,Akrochem Corp.,https://akrochem.com,naics_primary=424690,f0da76dae9acf9c9e5e4baa9de90aa8535cd6ae406e0d0e0c698e0d081fef98a
+ORG-000148,WV International,https://wvintl.com,naics_primary=424610,f89799903aa570b16ee5efd3160b5a4188bc5719522bd2971b38904c2c407e19
+ORG-000013,"E & T Plastics Mfg. Co., Inc.",https://e-tplastics.com,naics_primary=424610,f90abc6d88a01f3dd9114ae0d28c339482555c1f59f7539cfc72e0efbf0b4474
+ORG-000745,Composites One LLC,https://compositesone.com/en-us,naics_primary=424610,fd0dcd955bfaee7e0b35fbd53e637dec4e90e5081be93f86d596abe6e739e2a6
