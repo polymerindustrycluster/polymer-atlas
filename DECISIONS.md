@@ -877,3 +877,13 @@ Owner ruling of 2026-11-26 at 14:51, recorded by the controller from its board. 
 **Answer.** "Look up named source".
 
 **Effect.** Free-text note streets stay leads; no rule changes. The 6 notes that name the company's own site or an OSHA or EPA filing are looked up, and any that state the operator at that street fill through an existing route.
+
+## 2026-12-01 · Strict filing gate defaults
+
+The owner resolved the three open calls from the stage 1 replay. Apply the §4.13 strict checks to added or changed structured filing and registry evidence.
+
+1. At organization grain, compare both city and ZIP5 to the one active Ohio site under the PPP rule. Hold a row when the organization has multiple active sites.
+2. For live EPA ECHO, FRS and GLEIF records without a filing date, use the row's `observed_date` for the age check.
+3. Apply a ten-year window across filing and registry families. The existing OSHA ten-year window stays in force, and Form 5500 remains leads only.
+
+[Stage 2 replay and weekly repair list](tasks/strict-gate-defaults-2026-12-01/README.md).

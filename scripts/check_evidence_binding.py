@@ -595,6 +595,17 @@ def _iso_date(text):
         return None
 
 
+def delegated_site(idx, org_id):
+    owned = [s for s in idx.sites.values() if s.get("org_id") == org_id]
+    active = [s for s in owned if s.get("operating_status") == "active"]
+    if len(active) != 1:
+        return None, "not_one_active_site"
+    if any(s.get("state") != "OH" or (s.get("country") or "") not in ("", "US", "USA") for s in owned):
+        return None, "not_all_sites_ohio"
+    return active[0], ""
+
+
+
 def judge_ppp(ev, idx, quote):
     """SBA PPP loan rows, `quote: borrower_name: X; business_type: T; address: STREET, CITY, OH ZIP` (SCHEMA §4.13).
     size_band only (every other use of PPP data stays a lead) and only a whitelisted borrower type. Returns a verdict, or None for a
@@ -616,11 +627,10 @@ def judge_ppp(ev, idx, quote):
         return None
     if ev["record_table"] != "organizations":
         return "UNINSPECTABLE", "ppp_record_table", {}
-    owned = [s for s in idx.sites.values() if s.get("org_id") == ev["record_id"]]
-    active = [s for s in owned if s.get("operating_status") == "active"]
-    if len(active) != 1 or any(s.get("state") != "OH" or (s.get("country") or "") not in ("", "US", "USA") for s in owned):
+    site, _ = delegated_site(idx, ev["record_id"])
+    if site is None:
         return "HELD", "held_for_reading:ppp_not_single_site_ohio_organization", {}
-    return judge(dict(ev, record_table="sites", record_id=active[0]["site_id"]), idx)
+    return judge(dict(ev, record_table="sites", record_id=site["site_id"]), idx)
 
 
 def judge(ev, idx, _alone=False):
@@ -785,6 +795,243 @@ def judge(ev, idx, _alone=False):
             info["also_passes_on"] = ";".join(others)
             return "HELD", "held_for_reading:passes_on_two_records", info
     return "PASS", "", info
+
+
+# ---------------------------------------------------------------- strict filing checks (SCHEMA §4.13)
+
+
+STRICT_FILING_CLASSES = frozenset({"government_filing", "registry"})
+LIVE_REGISTRIES = frozenset({"epa_echo", "epa_frs", "gleif"})
+
+# Allowed source classes, record identifier and release period pattern, from the stage 1 replay.
+STRICT_FAMILIES = {
+    "sba_ppp": ({"government_filing"}, None, None),
+    "osha_ita": ({"government_filing"}, r"(?:establishment(?:[ _]id| ID)?|ITA record id|ITA establishment id)[ :_,]*(\d{2,9})",
+        r"\bCY(\d{4})\b|filing year (\d{4})|Form 300A (\d{4})|ITA_300A_(?:Summary_Data_)?(\d{4})|(?i:cy)(\d{4})|ITA (\d{4}) data"),
+    "osha_insp": ({"government_filing"}, r"(?:inspection|activity)[ ,#:]*(?:id=)?(\d{6,10})|inspection_detail\?id=(\d{6,10})",
+        r"opened (\d{4}-\d{2}-\d{2})"),
+    "epa_echo": (STRICT_FILING_CLASSES, r"\b([A-Z]{2,3}[A-Z0-9]?\d{6,12}|\d{9,12})\b", None),
+    "epa_frs": (STRICT_FILING_CLASSES, r"(?:registry(?: ID)?|registry_id=)[ =]*(\d{9,12})", None),
+    "epa_tri": ({"government_filing"}, r"TRIFID[ =:]*([0-9A-Z]{10,15})|(?:facility record|trifid)[ =:]*([0-9A-Z]{10,15})",
+        r"\bRY(\d{4})\b"),
+    "ohio_epa": ({"government_filing"}, r"(?:permit|Facility ID)[ ]*([A-Z]?\d{6,10})",
+        r"issued (\d{4}-\d{2}-\d{2})"),
+    "dol_efast": ({"government_filing"}, r"ACK_ID[ ]*(\d{14}[A-Z0-9]{6,})",
+        r"\bPY(\d{4})\b|ACK_ID[ ]*(\d{8})"),
+    "sec": ({"government_filing"}, r"/(\d{18})/|(\d{10}-\d{2}-\d{6})|CIK(\d{10})",
+        r"FY(\d{4})|-(\d{2})-\d{6}"),
+    "gleif": ({"registry"}, r"lei-records/([0-9A-Z]{20})", None),
+    "state_permit": ({"government_filing"}, r"(?:\d{2}-\d{5}|\bP\d{7}\b|permit|registry)[ #:]*([A-Z0-9-]{5,})", None),
+    "agency_url": (STRICT_FILING_CLASSES, None, None),
+    "other": (STRICT_FILING_CLASSES, None, None),
+}
+
+
+STRICT_RAW_LOCATOR = re.compile(r"raw/\S+@\d+")
+
+
+def strict_family(s):
+    if s.startswith("SBA PPP") or "data.sba.gov" in s:
+        return "sba_ppp"
+    if re.search(r"\bITA\b|ITA_300A", s):
+        return "osha_ita"
+    if re.search(r"OSHA .*inspection|inspection_detail|^OSHA inspection", s):
+        return "osha_insp"
+    if s.startswith("EPA ECHO") or "echo.epa.gov" in s:
+        return "epa_echo"
+    if s.startswith("EPA FRS") or "frs-public" in s or "frs_public" in s:
+        return "epa_frs"
+    if s.startswith("EPA TRI") or s.startswith("EPA Toxics") or "TRIFID" in s:
+        return "epa_tri"
+    if s.startswith("Ohio EPA") or "epa.ohio.gov" in s or "dam.assets.ohio.gov" in s:
+        return "ohio_epa"
+    if s.startswith("DOL EFAST") or "EFAST" in s:
+        return "dol_efast"
+    if edgar_ref(s) or re.search(r"\bSEC\b|10-K|sec\.gov|edgar", s, re.I):
+        return "sec"
+    if "api.gleif.org" in s:
+        return "gleif"
+    if (fam := family_of(s)) and fam[0] not in ("EPA ECHO ", "OSHA ", "SBA PPP "):
+        return "state_permit"
+    if s.startswith("http"):
+        return "agency_url"
+    return "other"
+
+
+def first_group(rx, text):
+    m = re.search(rx, text)
+    return next((g for g in m.groups() if g), None) if m else None
+
+
+def strict_citation_reason(ev, fk):
+    """Full source citation: record id AND (where the family has releases) the period, in the source_ref itself."""
+    s = ev["source_ref"]
+    if fk == "sba_ppp":
+        ref = PPP_REF.fullmatch(s)
+        if ref and _iso_date(ref[3]):
+            return ""
+        return "citation_not_loan_release" if "data.sba.gov" in s else "citation_malformed"
+    if fk == "sec":
+        return "" if edgar_ref(s) else "citation_not_edgar_accession_url"
+    _, idrx, perrx = STRICT_FAMILIES[fk]
+    if idrx is None:
+        return "no_record_id_pattern"
+    why = []
+    if not first_group(idrx, s) and not STRICT_RAW_LOCATOR.search(s):
+        why.append("record_id_missing")
+    if perrx and not first_group(perrx, s):
+        why.append("period_missing")
+    return "+".join(why)
+
+
+def dated_osha_or_ppp(ev):
+    """Filing-date conventions from the R13 PPP rerun packet's source_date."""
+    text = ev["claim_detail"] + " " + ev["source_ref"]
+    for pattern, fmt in ((r"source date (\d{4}-\d{2}-\d{2})", "{}"),
+                         (r"\bITA\b[^;]*?\bCY(\d{4})", "{}-12-31"),
+                         (r"\bITA Form 300A (\d{4})\b", "{}-12-31"),
+                         (r"\bCY(\d{4})\b", "{}-12-31"),
+                         (r"opened (\d{4}-\d{2}-\d{2})", "{}")):
+        if pattern == r"\bCY(\d{4})\b" and "ITA" not in text:
+            continue
+        if value := first_group(pattern, text):
+            return fmt.format(value)
+    observed = ev.get("observed_date", "")
+    # These existing row formats put the filing date in observed_date by contract.
+    if ("filing year" in text or "raw/osha/" in text or "SBA PPP" in ev["source_ref"]) and re.fullmatch(
+            r"\d{4}-\d{2}-\d{2}", observed):
+        return observed
+    return ""
+
+
+def strict_filing_date(ev, fk):
+    """The filing date and its basis, or the observation date for undated live registries."""
+    t = ev["claim_detail"] + " " + ev["source_ref"]
+    d = dated_osha_or_ppp(ev) if fk in ("osha_ita", "osha_insp", "sba_ppp") else ""
+    if d:
+        return d, "filing_date"
+    m = re.search(r'DateApproved="(\d{2})/(\d{2})/(\d{4})"', t)
+    if m:
+        return f"{m[3]}-{m[1]}-{m[2]}", "filing_date"
+    if fk in ("epa_tri", "dol_efast", "sec"):
+        y = first_group(r"\bRY(\d{4})\b|\bPY(\d{4})\b|\bFY(\d{4})\b", t)
+        if y:
+            return f"{y}-12-31", "period_year"
+        if fk == "dol_efast" and (a := first_group(r"ACK_ID[ ]*(\d{8})", t)):
+            return f"{a[:4]}-{a[4:6]}-{a[6:8]}", "ack_timestamp"
+        a = first_group(r"\d{10}-(\d{2})-\d{6}", t)
+        if fk == "sec" and a:
+            return f"20{a}-12-31", "accession_year"
+    m = re.search(r"(?:issued|dated|opened) (\d{4}-\d{2}-\d{2})", t)
+    if m:
+        return m[1], "filing_date"
+    if fk == "osha_ita" and (y := first_group(r"(?i:cy)(\d{4})|ITA_300A_(?:Summary_Data_)?(\d{4})|ITA (\d{4}) data", ev["source_ref"])):
+        return f"{y}-12-31", "period_year"
+    if fk in LIVE_REGISTRIES:
+        return ev.get("observed_date", ""), "observed_date"
+    return "", "none"
+
+
+def strict_age_reason(ev, family, as_of):
+    value, basis = strict_filing_date(ev, family)
+    if not value:
+        return "age_not_stated"
+    filing_date = _iso_date(value)
+    if filing_date is None:
+        return "age_unreadable"
+    if filing_date > as_of and not (basis in ("period_year", "accession_year") and filing_date.year == as_of.year):
+        return "age_in_future"
+    try:
+        cutoff = as_of.replace(year=as_of.year - 10)
+    except ValueError:  # February 29 has no counterpart ten years earlier.
+        cutoff = as_of.replace(year=as_of.year - 10, day=28)
+    return "older_than_10y" if filing_date < cutoff else ""
+
+
+def strict_quote_parts(ev):
+    """Operator fields and address from a quote already passed by judge()."""
+    q = ev["claim_detail"].partition("quote:")[2].strip()
+    src = ev["source_ref"]
+    f = labelled_fields(q)
+    if f:  # An establishment or facility label alone is not an operator field.
+        ops = ("operator", "permittee", "company_name", "legal_name", "borrower_name", "dba_name")
+        names = [f[k] for k in ops if f.get(k)]
+        addr = f.get("physical_address") or f.get("address", "")
+        return names, addr
+    if " | " in q:
+        name, _, addr = q.partition(" | ")
+        return [name.strip()], addr.strip()
+    fam = family_of(src) or FAMILIES[1]
+    if src.startswith("EPA ECHO") or src.startswith("EPA TRI"):
+        fam = FAMILIES[0]
+    p = parse_quote(q, fam)
+    return p.get("names", []), p.get("addr", "")
+
+
+def with_street_slot(addr):
+    """quoted_place treats the first comma part as the street; an address that is only 'CITY, ST ZIP' needs a placeholder part."""
+    parts = [x.strip() for x in (addr or "").split(",")]
+    return "-, " + addr if len(parts) >= 2 and not re.search(r"\d", parts[0]) else addr
+
+
+def filing_zip5(z):
+    return re.sub(r"\D", "", z or "")[:5]
+
+
+def strict_place_reason(site, addr):
+    """Require a quoted city and ZIP, and agreement with the site's city and any held ZIP."""
+    if site is None:
+        return "table_not_covered"
+    q_city, q_st, q_zip, complete = quoted_place(with_street_slot(addr))
+    why = []
+    if not squash(q_city):
+        why.append("city_missing")
+    elif squash(q_city) != squash(site.get("city")):
+        why.append("city_differs")
+    quoted_zip, held_zip = filing_zip5(q_zip), filing_zip5(site.get("zip"))
+    if not quoted_zip:
+        why.append("zip_missing")
+    elif held_zip and held_zip != quoted_zip:
+        why.append("zip_differs")
+    if q_st and site.get("state") and q_st != site["state"].strip().upper():
+        why.append("state_differs")
+    if not complete:
+        why.append("place_not_read")
+    return "+".join(why)
+
+
+def strict_operator_reason(names, org_id, idx, table, rid):
+    own = idx.org_keys(org_id)
+    quoted = name_keys(names)
+    if not quoted & own:
+        return "name_not_an_operator_name"
+    if (quoted & idx.parent_keys(table, rid)) - own:
+        return "parent_name"
+    return ""
+
+
+def strict_filing_verdict(ev, idx, as_of):
+    """Additional checks on a structured PASS. Keep the original verdict when all five clear."""
+    family = strict_family(ev["source_ref"])
+    table, rid = ev["record_table"], ev["record_id"]
+    names, addr = strict_quote_parts(ev)
+    site, delegation = (idx.record(table, rid), "") if table == "sites" else (None, "")
+    if table == "organizations":
+        site, delegation = delegated_site(idx, rid)
+    owner = site.get("org_id") if table == "sites" else rid
+    classes = STRICT_FAMILIES[family][0]
+    cls = ev["source_class"]
+    reasons = (
+        ("a", strict_citation_reason(ev, family)),
+        ("b", delegation or strict_place_reason(site, addr)),
+        ("c", strict_operator_reason(names, owner, idx, table, rid)),
+        ("d", "" if cls in classes else f"class_{cls}_not_{'/'.join(sorted(classes))}"),
+        ("e", strict_age_reason(ev, family, as_of)),
+    )
+    failed = [f"{check}:{reason}" for check, reason in reasons if reason]
+    if failed:
+        return ("HELD" if delegation else "FAIL"), "strict:" + ";".join(failed)
+    return None
 
 
 # Shared hosting where one host carries many unrelated tenants: the record's own site there is its host AND path.
@@ -1309,10 +1556,13 @@ def source_family(src):
 VERDICTS = ("PASS", "FAIL", "HELD", "READ_REQUIRED", "UNINSPECTABLE")
 
 
-def judge_all(evs, idx):
+def judge_all(evs, idx, *, strict_as_of=None):
     out = []
     for ev in evs:
         v, reason, info = judge(ev, idx)
+        if v == "PASS" and strict_as_of is not None and ev["source_class"] in STRICT_FILING_CLASSES:
+            if strict := strict_filing_verdict(ev, idx, strict_as_of):
+                v, reason = strict
         assert v in VERDICTS, v
         out.append({"evidence_id": ev["evidence_id"], "at": ev["_at"], "record_table": ev["record_table"],
                     "record_id": ev["record_id"], "claim_type": ev["claim_type"], "created_by": ev["created_by"],
@@ -2333,7 +2583,7 @@ def main(argv=None):
         return 1 if problems else 0
 
     idx = Index.load(a.head)
-    results = judge_all(evs, idx)
+    results = judge_all(evs, idx, strict_as_of=date.today() if gate or a.all else None)
     problems = []
     if gate:
         try:

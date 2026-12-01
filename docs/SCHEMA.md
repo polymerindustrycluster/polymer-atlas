@@ -1,7 +1,7 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.21.1 — 2026-11-26 (§4.13 gives SBA PPP `size_band` rows a quote format and a binding-gate route; §1 R13 extends the ten-year age limit to source 4; owner rulings 2026-11-26 07:20 and 07:36).
+**Version:** v1.21.2 — 2026-12-01 (§4.13 applies strict filing and registry checks to added or changed structured evidence).
 
 Previous: v1.21.0 — 2026-11-25 (§4.13 adds the `linkedin_company` evidence class; §4.4 `linkedin_url` stays a navigation link; owner rulings 2026-11-24 21:26 and 2026-11-25).
 
@@ -2303,8 +2303,18 @@ Company(LLC), Partnership or Limited Liability Partnership (a sole proprietor, s
 the borrower name is the operator's own legal, trade or former name (a site label, or the name plus extra words, never passes); the street
 equals the record's, with a suite on one side only HELD and a different suite FAILED; the quoted city is stated and equals the record's city
 (a quote with no city is HELD); and the quoted ZIP5 equals the record's ZIP5 where the record holds one (a quote with no ZIP is HELD). An organization row is judged on the
-organization's one active site, and only where every held site is in Ohio. The gate does not read the loan date or the job count: the pass's own check applies the ten-year limit
-and the band mapping.
+organization's one active site, and only where every held site is in Ohio. The strict date check below applies to the loan's approval date.
+The pass's own check applies the band mapping against the job count.
+
+**Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
+PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
+`source_ref`, (b) a quoted city that matches the record and a stated ZIP5 that matches any ZIP5 the record holds, (c) a quoted
+operator name held as the owning organization's legal, trade or former name, (d) the source class allowed for that family, and
+(e) a readable filing date within the last ten years for every family. Organization-grain rows use the PPP rule for locality:
+the organization's one active Ohio site, with all its held sites in Ohio. Several active sites make the row HELD. For EPA ECHO,
+FRS and GLEIF records without a filing date, use the row's `observed_date` as the as-of date. The structured checks run after
+the existing match, including street and designators where applicable. The existing proof-replay, filing name-variant and
+map-listing admission routes retain their own checks. [Owner rulings](../DECISIONS.md#2026-12-01--strict-filing-gate-defaults).
 
 ### 4.14 Relationship records **[v1.6]** (`data/relationships.csv`)
 
@@ -3769,3 +3779,5 @@ unchanged.
 - **v1.20.2 — 2026-11-24.** §4.4 and §4.13 require replayable own-site name and Ohio locality evidence for changed organization website fills. The site corpus fetcher refuses LinkedIn destinations. [Owner rulings 12:12](../DECISIONS.md#2026-11-24--owner-rulings-1212).
 - **v1.21.0 — 2026-11-25 (owner rulings 2026-11-24 21:26, "LinkedIn should not be barred.", and 2026-11-25).** §4.13 adds source class `linkedin_company`: a logged-out company page, organization grain, a replayed capture, tier ceiling `supports_A` (proposed; owner to confirm); `size_band` admits it as a self-declared band capped at `supports_B`. §4.4 `linkedin_url` stays a navigation link. The binding gate gains the route (one labelled About-section field per row, an exact capture digest, the parent rule, organization-wide size bands only) and validator V-22 the class, its ceiling and its grain rules. No data rows change.
 - **v1.21.1 — 2026-11-26 (owner rulings 2026-11-26 07:20, "Same ten-year rule", and 07:36, "Gate PR for PPP first").** §1 R13 extends the ten-year age limit (v1.19.7) to source 4, SBA PPP loans: a loan dated on or after the band-write date minus ten years. §4.13 states the PPP `size_band` row format and the binding-gate route that admits it (labelled `SBA PPP ` quote family, whitelisted borrower type, name, street and locality, size_band only). The gate PR carries both lines; the data PR that re-runs the PPP pass changes no SCHEMA text. No data row changes.
+
+- **v1.21.2 — 2026-12-01 (owner rulings 2026-11-26 12:10 and 2026-12-01).** §4.13 adds the strict filing and registry defaults for added or changed structured evidence. Organization locality uses the sole active Ohio site rule, undated ECHO/FRS/GLEIF use `observed_date`, and the age window is ten years for every family. Recorded in `DECISIONS.md`. No data rows change.
