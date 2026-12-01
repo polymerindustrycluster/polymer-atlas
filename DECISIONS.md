@@ -934,3 +934,11 @@ The pilot’s two readers accepted 12 of 12 sampled listings from three
 readable PIC-18 distributor cards and both accepted zero of three controls.
 Scale to the rest of the 27-distributor frame with two readers and replay.
 See [SCHEMA §4.14.3](docs/SCHEMA.md#4143-distributor-line-offers-v1213-dataline_offerscsv).
+
+## 2026-12-01 · Owner answers 17:23: live-site reads, strict holds, held claims
+
+At 17:23 EST the owner chose three recommended options.
+
+1. **Live-site reading lane: "Run pilot, then scale."** The held own-site pages are used up for materials. 67 of the 198 PIC-18 ring 1, 2 and 4 owners with no materials value at the 2026-12-01 pilot have no held page. One worker reads those owners' own sites for materials, process and market, with two blind readers and hidden controls. It pilots 20 owners first and stops unless at least 2 pass and no control is accepted. It produces a sealed packet only; data PRs follow.
+2. **Strict-repair holds: "Keep, re-check weekly."** Nine rows on the 2026-12-01 strict-gate repair list could not be cured from held filings (PR #587). The values whose only witness is one of those rows stay published. The weekly repair batch looks for a second source for each.
+3. **Held claims: "List them in both."** A task's CLAIMS_CHECKED.csv records every claim checked, admitted or held. A held claim carries verdict `held` and no evidence ID. HELD.csv keeps the reasons. Held rows count as checked, never as fills.
