@@ -758,6 +758,9 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-p2-valuechain-docs 2026-12-01` **Publish Ohio shipment and manufacturing context.** Owner approved at 13:31 EST. Branch `agent/codex/valuechain-context-2026-12-01`. First user is the Atlas owner. Check use by 2026-12-08.
 
+- [ ] `claimed:atlas-repair-batch-w49 2026-12-02` Record December 2 owner rulings, verify Evidence Room source register entries and log the materials ceiling census. Branch `agent/codex/repair-docs-2026-12-02`. First user: Atlas controller. Check use by 2026-12-09.
+- [ ] `claimed:atlas-repair-batch-w49 2026-12-02` Replay the weekly repair checks, record four held line offers and look for second witnesses for nine strict holds. Branch `agent/codex/repair-checks-2026-12-02`. First user: Atlas controller. Check use by 2026-12-09.
+
 ## Site phone fixes (2026-12-02)
 
 - [ ] `claimed:atlas-site-phone-fixes 2026-12-02` **Atlas site phone fixes:** first screens of the map and directory, closed folds on the long pages, 24 px link targets, 13 px table labels, Evidence Room and PIC Open footer links, a label for `offers_line_from`. Owner scope 2026-12-02. Branch `agent/claude-code/site-phone-fixes-2026-12-02`. First user is the PIC staff member opening the Atlas on a phone. Check use by 2026-12-16.
