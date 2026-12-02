@@ -975,7 +975,7 @@ The owner chose “Send its controller (Recommended)” for the six Atlas phone
 findings. Fix them within the current design. The fixes are the sole exception
 to the 06:28 ruling on new lanes.
 
-## 2026-12-02 · Owner answers 11:18: phone scope and order
+## 2026-12-02 · Owner answers 11:14: phone scope and order
 
 The owner chose “Both now (Recommended)” and “Also shorten long pages”. Run the
 weekly repair batch and phone fixes at the same time. The phone work includes
