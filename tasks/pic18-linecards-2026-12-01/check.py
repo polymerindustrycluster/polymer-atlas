@@ -218,6 +218,22 @@ def claim_rows(selected, offer_max):
 
 
 
+def check_claims(rows, selected, offer_max):
+    if rows!=claim_rows(selected,offer_max):
+        raise ValueError("claims ledger differs from admitted and held offers")
+
+
+def claims_plant(selected, offer_max):
+    """A held claim row that carries an evidence ID must fail the ledger check (PR #595 review, Gemini r1)."""
+    bad=[dict(r) for r in claim_rows(selected,offer_max)]
+    next(r for r in bad if r["verdict"]=="held")["evidence_id"]="EVD-000001"
+    try:
+        check_claims(bad,selected,offer_max)
+    except ValueError:
+        return
+    raise AssertionError("planted held claim row with an evidence ID passed the ledger check")
+
+
 def reproduce(ref,captures):
     read=lambda path: git("show",f"{ref}:{path}")
     paths=git("ls-tree","--name-only","-r",ref,"data").decode().splitlines()
@@ -316,6 +332,7 @@ def reproduce(ref,captures):
         files[str((HERE/name).relative_to(ROOT))]=encode(cols,rr)
     files[str((HERE/"INPUTS.sha256").relative_to(ROOT))]=inputs()
     plants(selected[0],captures,known[selected[0]["org_id"]])
+    claims_plant(selected,offer_max)
     return files,chosen_producers,offers
 
 
@@ -357,9 +374,9 @@ def main():
         paths=git("ls-tree", "--name-only", args.base, "data/line_offers.csv")
         previous=decode(git("show", f"{args.base}:data/line_offers.csv"))[1] if paths else []
         offer_max=max((int(row["offer_id"].split("-")[1]) for row in previous),default=0)
-        if decode((HERE/"CLAIMS_CHECKED.csv").read_bytes())[1]!=claim_rows(selected,offer_max):
-            raise ValueError("claims ledger differs from admitted and held offers")
-        print(f"{len(selected)} admitted reader receipts, {len(RESERVED_OFFSETS)} dropped offers held. 7/7 reader plants caught.")
+        check_claims(decode((HERE/"CLAIMS_CHECKED.csv").read_bytes())[1],selected,offer_max)
+        claims_plant(selected,offer_max)
+        print(f"{len(selected)} admitted reader receipts, {len(RESERVED_OFFSETS)} dropped offers held. 7/7 reader plants and 1/1 claims plant caught.")
         return
     if args.apply and not args.backups:
         p.error("--apply needs --backups")
@@ -393,7 +410,7 @@ def replay(args, captures):
         for path,data in expected.items():
             if (ROOT/path).read_bytes()!=data:
                 raise ValueError(f"{path} differs from the expected integration")
-    print(f"{len(offers)} line-offer pairs. {len(offers)-counts['']} held producer links. {counts['']} quoted-only producer pairs. 15/15 plants caught.")
+    print(f"{len(offers)} line-offer pairs. {len(offers)-counts['']} held producer links. {counts['']} quoted-only producer pairs. 16/16 plants caught.")
     print("Offers per distributor",dict(sorted(Counter(r["from_org_id"] for r in offers).items())))
 
 
