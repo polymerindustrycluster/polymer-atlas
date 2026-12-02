@@ -942,3 +942,44 @@ At 17:23 EST the owner chose three recommended options.
 1. **Live-site reading lane: "Run pilot, then scale."** The held own-site pages are used up for materials. 67 of the 198 PIC-18 ring 1, 2 and 4 owners with no materials value at the 2026-12-01 pilot have no held page. One worker reads those owners' own sites for materials, process and market, with two blind readers and hidden controls. It pilots 20 owners first and stops unless at least 2 pass and no control is accepted. It produces a sealed packet only; data PRs follow.
 2. **Strict-repair holds: "Keep, re-check weekly."** Nine rows on the 2026-12-01 strict-gate repair list could not be cured from held filings (PR #587). The values whose only witness is one of those rows stay published. The weekly repair batch looks for a second source for each.
 3. **Held claims: "List them in both."** A task's CLAIMS_CHECKED.csv records every claim checked, admitted or held. A held claim carries verdict `held` and no evidence ID. HELD.csv keeps the reasons. Held rows count as checked, never as fills.
+
+## 2026-12-02 · Owner ruling 06:28: acquisition lanes
+
+The owner chose “No new lane (Recommended)”: spend nothing beyond the repair
+batch, and the unknown counts stay where they are. This rules out more spending
+on routes that have already been measured.
+[Materials ceiling census](docs/ACQUISITION.md#3-experiments-log).
+
+## 2026-12-02 · Owner ruling 07:33: census audits
+
+The owner chose “Audit in same PR (Recommended)”, a reading of AGENTS.md §2a
+rule 5: the controller's script census `AUDIT.md` goes into the data PR at the
+reviewed head, which pr-rules already accepts. This ends follow-up audit PRs
+like #592.
+
+## 2026-12-02 · Owner ruling 07:33: docs review trial
+
+The owner chose “Extend + docs rounds”. Through 2026-12-31, a docs-only PR
+at the two-round cap gets one more regression round from the refusing family
+without an owner question. If the refusal stands, send the findings to the owner.
+
+## 2026-12-02 · Owner ruling 08:24: shared raw store
+
+The owner chose “atlas-store on NAS (Recommended)” for the one raw store of the
+Atlas and the Evidence Room: the Evidence Room files are verified and added as
+`raw/<source>/2026-12-02-er/` folders, and the Evidence Room points its builds
+there. This rules out a second copy on the Mac.
+
+## 2026-12-02 · Owner ruling 10:29: Atlas site on phones
+
+Asked by the Evidence Room controller, the owner chose “Send its controller
+(Recommended)”: the Evidence Room sends the Atlas controller its phone
+measurements and screenshots, and the Atlas fits the fixes into its own queue.
+This overrides the 06:28 “no new lane” ruling only as far as these small fixes.
+
+## 2026-12-02 · Owner answers 11:14: phone scope and order
+
+The owner chose “Both now (Recommended)”: the repair batch and the phone fixes
+run at once, each in its own thread with a budget. For scope the owner chose
+“Also shorten long pages”: the measured phone fixes plus folding sections of the
+researchers page and the county index.
