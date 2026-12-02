@@ -901,7 +901,7 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertGreater(len(self.by_key), len(self.by_org))             # some organizations have sites in two counties
         page = build_site.build_directory_page(self.ctx, rows)
         self.assertEqual(page.count("<tr data-"), 0)                       # at most 50 rows are ever drawn, by directory.js
-        self.assertEqual(self.number(r"<p class=\"lede\">([\d,]+) owners", page), len(self.by_org))
+        self.assertEqual(self.number(r"<p class=\"lede\">The Atlas holds ([\d,]+) owners", page), len(self.by_org))
         n_eco = len(set(self.by_org) & self.eco_ids)
         self.assertGreater(n_eco, 0)
         self.assertEqual(self.number(r"([\d,]+) organization records and", page), len(self.by_org) - n_eco)   # the unit's two parts
