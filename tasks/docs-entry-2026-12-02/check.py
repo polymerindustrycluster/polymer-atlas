@@ -10,6 +10,10 @@ NEW = ["Read this file first, then `docs/AGENT_QUICKSTART.md`, then the `docs/SC
 PTR = "Revision notes: docs/AGENTS_HISTORY.md."
 URL = "https://polymerindustrycluster.github.io/polymer-atlas/"
 bad = []
+if not base.strip() or subprocess.run(["git", "rev-parse", "--verify", "-q", f"{base}^{{commit}}"],
+                                      capture_output=True).returncode:
+    print(f"FAIL base ref empty or unresolvable: {base!r}")
+    sys.exit(1)
 b = subprocess.run(["git", "show", f"{base}:AGENTS.md"], capture_output=True, text=True, check=True).stdout.split("\n")
 w = open("AGENTS.md").read().split("\n")
 hist = [l for l in open("docs/AGENTS_HISTORY.md").read().split("\n") if l.strip()]
@@ -31,16 +35,29 @@ for l in difflib.unified_diff(b, w, lineterm="", n=0):
     (removed if l[0] == "-" else added).append(l[1:])
 removed = [l for l in removed if l.strip()]
 added = [l for l in added if l.strip()]
-in_order([l for l in removed if l not in OLD], "(i) removed line")
-for l in added:
-    if l not in NEW and l != PTR:
-        bad.append(f"(iii) added line not allowed: {l[:90]}")
 notes, i = [], 0
 while i < len(b):
     if b[i].startswith("*Revision note"):
         while b[i].strip():
             notes.append(b[i]); i += 1
     i += 1
+for l in removed:
+    if l not in OLD and l not in notes:
+        bad.append(f"(i) removed line is not a revision-note line: {l[:90]}")
+in_order([l for l in removed if l not in OLD], "(i) removed line")
+for l in OLD:
+    if l in w:
+        bad.append(f"(iii) old Start-here line still in AGENTS.md: {l[:90]}")
+for j in range(len(w)):
+    if w[j] == NEW[0]:
+        if w[j + 1] != NEW[1]:
+            bad.append("(iii) new Start-here text incomplete")
+        break
+else:
+    bad.append("(iii) new Start-here text missing")
+for l in added:
+    if l not in NEW and l != PTR:
+        bad.append(f"(iii) added line not allowed: {l[:90]}")
 in_order(notes, "(ii) note line")
 head = open("README.md").read().split("\n")[:10]
 if not any(URL in l for l in head):
@@ -49,4 +66,4 @@ for m in bad:
     print("FAIL", m)
 if bad:
     sys.exit(1)
-print(f"OK: {len(notes)} note lines in history; {len(removed)} lines removed, {len(added)} added; README URL in first 10 lines")
+print(f"OK: {len(notes)} note lines in history; {len(removed)} nonblank lines removed, {len(added)} nonblank added; README URL in first 10 lines")

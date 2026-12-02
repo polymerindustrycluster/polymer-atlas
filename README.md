@@ -21,7 +21,7 @@ Atlas reports those units separately. Historical external estimates are in
 
 ## History
 
-The 2026-10-31 reports ([final count and accounting reconciliation](docs/reviews/F5_FINAL_RECONCILIATION_2026-10-31.md), [source reconciliation](docs/reviews/F5_SOURCE_RECONCILIATION_2026-10-31.md)) used the 12-county region retired on 2026-11-03 (AGENTS.md §8).
+The 2026-10-31 reports ([final count and accounting reconciliation](docs/reviews/F5_FINAL_RECONCILIATION_2026-10-31.md), [source reconciliation](docs/reviews/F5_SOURCE_RECONCILIATION_2026-10-31.md)) used the 12-county PIC-12 region, which PIC-18 superseded on 2026-11-03 (AGENTS.md §8).
 
 ## How the data is organized
 
