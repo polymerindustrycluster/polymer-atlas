@@ -901,7 +901,7 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertGreater(len(self.by_key), len(self.by_org))             # some organizations have sites in two counties
         page = build_site.build_directory_page(self.ctx, rows)
         self.assertEqual(page.count("<tr data-"), 0)                       # at most 50 rows are ever drawn, by directory.js
-        self.assertEqual(self.number(r"<p class=\"lede\">([\d,]+) owners", page), len(self.by_org))
+        self.assertEqual(self.number(r"<p class=\"lede\">The Atlas holds ([\d,]+) owners", page), len(self.by_org))
         n_eco = len(set(self.by_org) & self.eco_ids)
         self.assertGreater(n_eco, 0)
         self.assertEqual(self.number(r"([\d,]+) organization records and", page), len(self.by_org) - n_eco)   # the unit's two parts
@@ -1622,6 +1622,204 @@ class RefuteFixesTest(unittest.TestCase):
         for gone in ("so a phone transfers only the small page", "The only page that loads three.js;", "all links are relative, so a project sub-path works.",
                      "keeping the query string and hash (`prospects.js`, with a refresh tag for no-JavaScript)", "the script only reads"):
             self.assertNotIn(gone, doc)
+
+
+class PhoneFixesTest(unittest.TestCase):
+    """Owner scope 2026-12-02: the measured phone fixes. Each test runs its check on the real page, then on a copy with the defect
+    planted, and the check must reject the copy."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        tmp = Path(cls.tmp.name)
+        make_directory_db(tmp / "f.db")
+        cls.out = tmp / "site"
+        build_site.build_site(tmp / "f.db", cls.out, None, repo_url="https://example.com/repo",
+                              git={"sha": "abc1234", "date": "2026-11-01", "dirty": False}, today="2026-11-01")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, rel):
+        return (self.out / rel).read_text(encoding="utf-8")
+
+    @staticmethod
+    def sentences(html, cls_name="lede"):
+        text = re.sub(r"<[^>]+>", "", re.search(rf'<p class="{cls_name}">(.*?)</p>', html, re.S).group(1))
+        return text, len(re.findall(r"[.!?](?:\s|$)", text))
+
+    def test_fold_marker_is_drawn_by_css_not_the_browser(self):
+        def ok(css):
+            return all(x in css for x in ('details.dsummary>summary::-webkit-details-marker{display:none}', "list-style:none",
+                                          'details.dsummary>summary::before{content:""', "details.dsummary[open]>summary::before{transform:rotate(45deg)}"))
+        css = self.read("style.css")
+        self.assertTrue(ok(css))
+        self.assertFalse(ok(css.replace("details.dsummary>summary::before", "details.dsummary>summary::after")))   # marker rule gone
+        self.assertFalse(ok(css.replace("::-webkit-details-marker{display:none}", "::-webkit-details-marker{display:inline}")))   # WebKit's own triangle back
+        self.assertIn('<details class="dsummary" id="counts" open><summary>Counts by county and ring</summary>', self.read("directory.html"))
+
+    @staticmethod
+    def swap(text, old, new):
+        """A planted defect: the replace must change the text, or the plant proves nothing."""
+        assert old in text, old
+        return text.replace(old, new, 1)
+
+    def test_long_pages_fold_closed_on_a_phone_and_an_anchor_opens_the_fold(self):
+        js = self.read("shell.js")
+        def script_ok(text):
+            return all(x in text for x in ("querySelectorAll('details[data-fold]')", "max-width: 719.98px", "setFolds(false)", "setFolds(!e.matches);",
+                                           "if (e.matches) window.atlasHashFolds().folds.forEach",
+                                           "for (; d; d = d.parentElement && d.parentElement.closest('details')) out.push(d);",
+                                           "(s && s.querySelector(':scope > details[data-fold]'))"))
+        self.assertTrue(script_ok(js))
+        self.assertFalse(script_ok(self.swap(js, "setFolds(false)", "setFolds(true)")))   # phones no longer start closed
+        self.assertFalse(script_ok(self.swap(js, "querySelectorAll('details[data-fold]')", "querySelectorAll('details[data-nofold]')")))
+        self.assertFalse(script_ok(self.swap(js, "setFolds(!e.matches);", "if (!e.matches) setFolds(true);")))   # turned back to a phone, every fold stays open
+        self.assertFalse(script_ok(self.swap(js, "if (e.matches) window.atlasHashFolds()", "if (false) window.atlasHashFolds()")))   # an #anchor's fold closes with the rest
+        self.assertFalse(script_ok(self.swap(js, "for (; d; d = d.parentElement && d.parentElement.closest('details')) out.push(d);", "if (d) out.push(d);")))   # only the target's own fold
+        self.assertFalse(script_ok(self.swap(js, "(s && s.querySelector(':scope > details[data-fold]'))", "null")))   # #browse and #browse-h open no fold
+        folds = {"counties/index.html": ("pic18", "other"), "experts.html": ("instfold",), "map.html": ("mapfilters",)}
+        def page_ok(html, ids):
+            return all(re.search(rf'<details class="dsummary[^"]*" id="{i}" data-fold open>', html) for i in ids)   # open without JavaScript and on desktop
+        for rel, ids in folds.items():
+            html = self.read(rel)
+            self.assertTrue(page_ok(html, ids), rel)
+            self.assertFalse(page_ok(self.swap(html, " data-fold open>", ">"), ids), rel)
+        self.assertIn("var t = window.atlasHashFolds(); if (!t.folds.length) return;", self.read("sortable.js"))   # a link to anything inside a fold opens it, and the folds around that
+        self.assertIn("@media (min-width:720px){details.dsummary.phone>summary{display:none}}", self.read("style.css"))   # phone-only folds show no summary beside it
+        ej = self.read("experts.js")
+        self.assertIn("$('instfold').open = true", ej)   # the Browse tab opens the institution fold
+        def keeps(text):   # the finder keeps a fragment that targets a fold
+            return "(u.toString() ? '?' + u.toString() : location.pathname) + keep" in text and "window.atlasHashFolds().folds.length ? location.hash : ''" in text
+        self.assertTrue(keeps(ej))
+        self.assertFalse(keeps(self.swap(ej, "location.pathname) + keep", "location.pathname)")))
+        html = self.read("experts.html")
+        def browse_ok(h):   # #browse and #browse-h sit beside the fold, so the fold must be the section's own child for the address to find it
+            return bool(re.search(r'<section id="browse"[^>]*>\s*<h2 id="browse-h"[^>]*>[^<]*</h2>\s*<details class="dsummary phone" id="instfold" data-fold open>', h))
+        self.assertTrue(browse_ok(html))
+        self.assertFalse(browse_ok(self.swap(html, '<details class="dsummary phone" id="instfold"', '<div><details class="dsummary phone" id="instfold"')))
+        dj = self.read("directory.js")
+        self.assertIn("if (summary && location.hash === '#counts') summary.open = true;", dj)   # a link straight to #counts is not left closed by the phone rule
+
+    def test_county_folds_keep_their_headings_in_heading_navigation(self):
+        def ok(html):
+            return all(f'<summary><h2>{t}</h2></summary>' in html for t in ("PIC-18 counties", "Other Ohio counties"))
+        html = self.read("counties/index.html")
+        self.assertTrue(ok(html))
+        self.assertFalse(ok(self.swap(html, "<summary><h2>PIC-18 counties</h2></summary>", "<summary>PIC-18 counties</summary>")))
+        self.assertIn("details.dsummary>summary>h2{font:inherit;margin:0;padding:0;border:0}", self.read("style.css"))   # the h2 looks like the summary text
+
+    def test_map_caveat_is_a_closed_panel_with_one_visible_line_before_the_filters(self):
+        short = "Pins are approximate (not rooftop locations)."
+        def ok(html):
+            m = re.search(r'<details class="dsummary note" id="coords"><summary>(.*?)</summary>(.*?)</details>', html, re.S)
+            return bool(m and "approximate" in m.group(1) and len(m.group(1)) <= 60   # a short line: the browser run counts rendered lines at 390 px
+                        and "interpolated from street addresses (not rooftop locations)" in " ".join(m.group(2).split())
+                        and "never evidence of a site's existence" in m.group(2) and 'class="banner note"' not in html
+                        and html.index('id="coords"') < html.index('<div class="filters">'))
+        html = self.read("map.html")
+        self.assertTrue(ok(html))
+        self.assertFalse(ok(self.swap(html, 'id="coords">', 'id="coords" open>')))   # an open panel is not the closed panel
+        self.assertFalse(ok(self.swap(html, short, "Pins are approximate: coordinates are reference data, interpolated from street addresses (not rooftop locations).")))   # three lines on a phone
+        self.assertFalse(ok(self.swap(html, '<details class="dsummary note" id="coords">', '<div class="banner note"><details class="dsummary note" id="coords">')))
+
+    def test_directory_opens_with_one_sentence_notes_fold_closed_below_it_and_search_before_the_notes(self):
+        def ok(html):
+            text, n = self.sentences(html)
+            return bool(n == 1 and re.fullmatch(r"The Atlas holds [\d,]+ owners with at least one active, tier A-C site row in the 18 PIC counties\.", text)
+                        and re.search(r'<p class="lede">[^<]*</p>\s*<details class="dsummary note" id="units"><summary>Units and filters</summary>.*?organization records and\n\d+ ecosystem records'
+                                      r'.*?counted in each.*?</details>', html, re.S)
+                        and html.index('id="dq"') < html.index('class="banner note"'))
+        html = self.read("directory.html")
+        self.assertTrue(ok(html))
+        self.assertFalse(ok(self.swap(html, "18 PIC counties.</p>", "18 PIC counties. Each count is owners.</p>")))   # two sentences
+        self.assertFalse(ok(self.swap(html, "The Atlas holds ", "")))   # no main verb
+        self.assertFalse(ok(self.swap(html, "one active, tier", "one tier")))   # the filter lost "active"
+        self.assertFalse(ok(self.swap(html, 'id="units">', 'id="units" open>')))   # not closed
+        self.assertFalse(ok(self.swap(html, '<details class="dsummary note" id="units">', '<p>x</p><details class="dsummary note" id="units">')))   # not directly under the opening
+        self.assertFalse(ok(self.swap(html, "counted in each", "counted once")))   # the note moved, it did not change
+        self.assertFalse(ok(self.swap(html, '<p><label for="dq">', '<div class="banner note"></div><p><label for="dq">')))   # search after the banner
+
+    def test_counties_index_opens_with_one_sentence_and_the_unit_notes_sit_in_a_closed_fold(self):
+        def ok(html):   # the sentence states the builder's filter, ohio_counties(): Ohio site rows or ecosystem rows with a county, any status or tier
+            text, n = self.sentences(html)
+            return bool(n == 1 and re.fullmatch(r"County one-pagers cover the 18 PIC-18 counties and every other Ohio county with at least one site row or ecosystem organization row, of any status or tier\.", text)
+                        and re.search(r'<p class="lede">[^<]*</p>\s*<details class="dsummary note" id="units"><summary>Units and filters</summary>.*?Team NEO.*?adds up to <strong>[\d,]+</strong> site rows.*?is not a zero.*?</details>', html, re.S))
+        html = self.read("counties/index.html")
+        self.assertTrue(ok(html))
+        self.assertFalse(ok(self.swap(html, "or tier.</p>", "or tier. More follows.</p>")))
+        self.assertFalse(ok(self.swap(html, "cover the", "for the")))   # no main verb
+        self.assertFalse(ok(self.swap(html, " or ecosystem organization row, of any status or tier", "")))   # the filter lost its words
+        self.assertFalse(ok(self.swap(html, "which is not a zero", "which is zero")))
+
+    def test_every_page_footer_logo_keeps_its_alt_text(self):
+        def ok(html):
+            return bool(re.search(r'<div class="footer-brand"><img [^>]*\balt="Polymer Industry Cluster"', html))
+        pages = {p.relative_to(self.out).as_posix(): p.read_text(encoding="utf-8") for p in self.out.rglob("*.html")}
+        no_footer = sorted(k for k, h in pages.items() if 'class="footer-brand"' not in h)
+        self.assertEqual(no_footer, [], "a page lost its footer")
+        for k, h in pages.items():
+            if k not in no_footer:
+                self.assertTrue(ok(h), k)
+        self.assertFalse(ok(self.swap(pages["index.html"], ' alt="Polymer Industry Cluster"', "")))
+
+    def test_county_process_cells_are_one_block_of_text_and_an_empty_one_stays_empty(self):
+        def cells(html):   # the Processes cell of each row of the Site rows table: its 7th <td>
+            t = re.search(r"<caption>Site rows \(Ohio; this county.*?</table>", html, re.S)
+            return [re.findall(r"<td>(.*?)</td>", r, re.S)[6] for r in re.findall(r"<tr><td>.*?</tr>", t.group(0), re.S)] if t else []
+        def ok(c):   # a value is one span; no value is no content, which td:empty hides on a phone (a bare label would show otherwise)
+            return c == "" or (c.startswith("<span>") and c.endswith("</span>") and c != "<span></span>")
+        pages = {p.name: p.read_text(encoding="utf-8") for p in sorted((self.out / "counties").glob("*.html"))}
+        every = [(n, c) for n, h in pages.items() for c in cells(h)]
+        for n, c in every:
+            self.assertTrue(ok(c), (n, c[:60]))
+        full, empty = [(n, c) for n, c in every if c], [(n, c) for n, c in every if not c]
+        self.assertTrue(full and empty, "the fixture needs a site row with processes and one without")
+        self.assertFalse(ok(full[0][1][len("<span>"):-len("</span>")]))   # a bare value is a flex row on a phone
+        self.assertFalse(ok("<span></span>"))   # an empty span shows a bare label
+
+    def test_footer_links_the_evidence_room_and_pic_open_once_each(self):
+        def ok(html):
+            return all(html.count(f'href="{u}"') == 1 for u in (build_site.EVIDENCE_ROOM_URL, build_site.PIC_OPEN_URL))
+        self.assertEqual(build_site.EVIDENCE_ROOM_URL, "https://polymerindustrycluster.github.io/evidence-room/")
+        self.assertEqual(build_site.PIC_OPEN_URL, "https://polymerindustrycluster.github.io/")
+        html = self.read("index.html")
+        self.assertTrue(ok(html))
+        self.assertTrue(re.search(r'<footer.*Evidence Room.*PIC Open.*</footer>', html, re.S))   # in the footer, not the body
+        self.assertFalse(ok(html.replace(build_site.PIC_OPEN_URL, "https://example.com/")))   # a link missing
+        self.assertFalse(ok(html + f'<a href="{build_site.EVIDENCE_ROOM_URL}">again</a>'))   # a link twice
+
+    def test_offers_line_from_has_a_label_in_the_house_wording(self):
+        def shows(claim):
+            row = {"claim_type": claim, "source_class": "own_site", "tier_effect": "supports_U", "observed_date": "2026-12-01", "source_ref": ""}
+            out = build_site.evidence_table([row], "cap")
+            return build_site.esc(build_site.EVIDENCE_CLAIM.get(claim, claim)) in out and claim not in out
+        self.assertTrue(shows("offers_line_from"))
+        self.assertEqual(build_site.EVIDENCE_CLAIM["offers_line_from"], "Offers a producer's line")
+        self.assertFalse(shows("made_up_claim"))   # a claim with no label would print its raw name
+        data = Path(build_site.__file__).resolve().parent.parent / "data"
+        seen = set()
+        for f in sorted(data.glob("evidence_*.csv")):
+            with f.open(encoding="utf-8") as fh:
+                seen |= {r["claim_type"] for r in csv.DictReader(fh)}
+        self.assertEqual(sorted(seen - set(build_site.EVIDENCE_CLAIM)), [])   # every claim type held in data/ has a label
+
+    def test_table_labels_are_13px_or_larger_and_standalone_links_have_24px_targets(self):
+        def px(css, selector):
+            return float(re.search(re.escape(selector) + r"\{[^}]*?font-size:([\d.]+)rem", css).group(1)) * 16
+        def target(css):
+            m = re.search(r"\.hero-links a,\.downloads a,\.flinks a\{display:inline-block;min-height:(\d+)px;line-height:(\d+)px\}", css)
+            return bool(m and int(m.group(1)) >= 24 and int(m.group(2)) >= 24)
+        css = self.read("style.css")
+        self.assertGreaterEqual(px(css, "thead th"), 13)
+        for sel in ("table.stack td::before", "table.stack td.num::before"):   # the labels a phone draws in place of the clipped header row
+            self.assertGreaterEqual(px(css, sel), 13, sel)
+        self.assertLess(px(css.replace("td.num::before{font-size:.82rem", "td.num::before{font-size:.68rem"), "table.stack td.num::before"), 13)
+        self.assertLess(px(css.replace("thead th{background:var(--panel-2);border-top:0;font-size:.82rem", "thead th{background:var(--panel-2);border-top:0;font-size:.74rem"), "thead th"), 13)
+        self.assertTrue(target(css))
+        self.assertFalse(target(css.replace("min-height:24px;line-height:24px", "min-height:17px;line-height:17px")))
+        self.assertFalse(target(css.replace(".flinks a{", ".flink a{")))   # the footer row lost its target size
 
 
 if __name__ == "__main__":
