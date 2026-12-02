@@ -945,16 +945,17 @@ At 17:23 EST the owner chose three recommended options.
 
 ## 2026-12-02 · Owner ruling 06:28: acquisition lanes
 
-The owner chose “No new lane”. The held TRI and food-contact notice routes did
-not warrant another materials lane. Continue the weekly repair batch, including
-the nine strict holds and the line-offer follow-ups.
+The owner chose “No new lane (Recommended)”: spend nothing beyond the repair
+batch, and the unknown counts stay where they are. This rules out more spending
+on routes that have already been measured.
 [Materials ceiling census](docs/ACQUISITION.md#3-experiments-log).
 
 ## 2026-12-02 · Owner ruling 07:33: census audits
 
-The owner adopted “audit in the same PR” as a reading of AGENTS.md §2a rule 5.
-Put a data PR's census `AUDIT.md` in that PR before requesting review.
-Rerun the census on each fix push.
+The owner chose “Audit in same PR (Recommended)”, a reading of AGENTS.md §2a
+rule 5: the controller's script census `AUDIT.md` goes into the data PR at the
+reviewed head, which pr-rules already accepts. This ends follow-up audit PRs
+like #592.
 
 ## 2026-12-02 · Owner ruling 07:33: docs review trial
 
@@ -964,19 +965,21 @@ without an owner question. If the refusal stands, send the findings to the owner
 
 ## 2026-12-02 · Owner ruling 08:24: shared raw store
 
-The owner chose one raw store for the Atlas and the Evidence Room,
-`atlas-store` on the NAS. New Evidence Room pulls land in
-`STORE/scratch/evidence-room/`. The controller checks them and moves the
-verified files into `STORE/raw/`.
+The owner chose “atlas-store on NAS (Recommended)” for the one raw store of the
+Atlas and the Evidence Room: the Evidence Room files are verified and added as
+`raw/<source>/2026-12-02-er/` folders, and the Evidence Room points its builds
+there. This rules out a second copy on the Mac.
 
 ## 2026-12-02 · Owner ruling 10:29: Atlas site on phones
 
-The owner chose “Send its controller (Recommended)” for the six Atlas phone
-findings. Fix them within the current design. The fixes are the sole exception
-to the 06:28 ruling on new lanes.
+Asked by the Evidence Room controller, the owner chose “Send its controller
+(Recommended)”: the Evidence Room sends the Atlas controller its phone
+measurements and screenshots, and the Atlas fits the fixes into its own queue.
+This overrides the 06:28 “no new lane” ruling only as far as these small fixes.
 
 ## 2026-12-02 · Owner answers 11:14: phone scope and order
 
-The owner chose “Both now (Recommended)” and “Also shorten long pages”. Run the
-weekly repair batch and phone fixes at the same time. The phone work includes
-folding sections of the experts and county index pages.
+The owner chose “Both now (Recommended)”: the repair batch and the phone fixes
+run at once, each in its own thread with a budget. For scope the owner chose
+“Also shorten long pages”: the measured phone fixes plus folding sections of the
+researchers page and the county index.
