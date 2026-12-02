@@ -207,7 +207,10 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    controller arranges the reviews and posts a `**Review record**` comment
    per verifier on the PR, naming the model, the verdict at the head SHA and
    what was checked. A non-data PR is capped at two review rounds; after
-   that the open findings go to the owner. On a later round only the family
+   that the open findings go to the owner. Through 2026-12-31, a docs-only
+   PR at the cap gets one more regression round from the refusing family
+   without an owner question (owner ruling 2026-12-02 07:33). If that
+   round still refuses, the findings go to the owner. On a later round only the family
    that refused re-reviews, unless the fix adds a file or changes more than
    30 lines. Every finding is marked BLOCKING (a defect that reaches data or
    users, publishes personal data, lets a check pass on what it could not
@@ -368,6 +371,11 @@ Recorded in `DECISIONS.md`.*
 *Revision note — 2026-12-01 (correction, no rule amended; owner answer 2026-12-01 12:11 EST):
 §2a rule 5 records the outcomes of the PIC-18 size sprint and live-site trial.
 Recorded in `DECISIONS.md`. No data file is changed by this revision.*
+
+*Revision note — 2026-12-02 (owner ruling 07:33, “Extend + docs rounds”):
+§2a rule 4 gives a docs-only PR one more regression round with the refusing
+family at the two-round cap, through 2026-12-31. Recorded in `DECISIONS.md`.
+No other rule is amended and no data file is changed by this revision.*
 
 ## 3. Creating a record — the dedupe check (in order, stop at first hit)
 

@@ -20,7 +20,7 @@ PACKETS = {"overture-pic18-2026-11-24", "google-places-pic18-2026-11-24", "requo
            "linkedin-reading-pilot-2026-11-26", "heldpage-reread-2026-12-01", "materials-pilot-2026-12-01",
            "value-chain-context-2026-12-01", "certs-listings-2026-12-01",
            "scorecard-2026-12-01", "linecards-2026-12-01", "linecards-scale-2026-12-01",
-           "livesite-reads-2026-12-01", "wayback-reads-2026-12-01"}  # controller packets outside the repo
+           "livesite-reads-2026-12-01", "wayback-reads-2026-12-01", "materials-ceiling-2026-12-02"}  # controller packets outside the repo
 LEAKS = re.compile(r"thr_[a-z0-9]{6,}|/Users/|\.bb/|~/workspace|\btokens?\b|\$\d|per 1,000", re.I)
 
 
@@ -59,6 +59,8 @@ if __name__ == "__main__":
     # defect injection: a missing folder and a leaked thread id must both be caught
     fake = text.replace("`tasks/websites-2026-11-04`", "`tasks/no-such-folder-2026-01-01`", 1) + " thr_abc123xyz9"
     assert len(problems(fake)) >= 2, "injected defects were not caught"
+    fake_packet = text.replace("`materials-ceiling-2026-12-02`", "`materials-ceiling-plant`", 1)
+    assert any("unknown controller packet" in issue for issue in problems(fake_packet)), "unknown packet accepted"
     print(f"{len(log_rows(text))} experiments-log rows; {len(bad)} problems")
     for b in bad:
         print("  ", b)
