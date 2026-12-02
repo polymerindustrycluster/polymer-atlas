@@ -734,9 +734,22 @@ SHELL_JS = r"""(function () {
   'use strict';
   // Folds: <details data-fold> is open in the HTML (no JavaScript, desktop) and starts closed on a phone, as the directory's counts do.
   var folds = document.querySelectorAll('details[data-fold]'), narrow = matchMedia('(max-width: 719.98px)');
+  // The element the address points at and the folds that hold it: its own <details> and the ones around it, else the fold a target section holds (#browse).
+  window.atlasHashFolds = function () {
+    var id = '', el, s, d, out = [];
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (x) {}
+    el = id && document.getElementById(id); s = el && el.closest('section');
+    d = el && (el.tagName === 'DETAILS' ? el : el.closest('details') || (s && s.querySelector(':scope > details[data-fold]')));
+    for (; d; d = d.parentElement && d.parentElement.closest('details')) out.push(d);
+    return { el: el, folds: out };
+  };
   function setFolds(open) { Array.prototype.forEach.call(folds, function (d) { d.open = open; }); }
   if (narrow.matches) setFolds(false);
-  narrow.addEventListener('change', function (e) { if (!e.matches) setFolds(true); });   // a phone turned sideways: a hidden summary must not leave a fold shut
+  // A phone turned sideways opens every fold (a hidden summary must not leave one shut); turned back, the folds close again, except those the address points into.
+  narrow.addEventListener('change', function (e) {
+    setFolds(!e.matches);
+    if (e.matches) window.atlasHashFolds().folds.forEach(function (d) { d.open = true; });
+  });
   // Phone menu: the Menu button shows and hides the main nav; Escape closes it and returns focus to the button.
   var btn = document.querySelector('.menu-btn'), nav = document.getElementById('site-nav');
   if (!btn || !nav) return;
@@ -946,7 +959,8 @@ EXPERTS_JS = r"""(function () {
     var u = new URLSearchParams(); if (q) u.set('q', $('q').value.trim()); if (st) u.set('state', st); if (inst) u.set('inst', inst);
     if (kind) u.set('kind', kind); if (show !== 'both') u.set('show', show); if ($('sort').value !== 'inst') u.set('sort', $('sort').value);
     if ($('tabs').getAttribute('data-forced')) u.set('view', $('tabs').getAttribute('data-forced'));
-    try { history.replaceState(null, '', u.toString() ? '?' + u.toString() : location.pathname); } catch (e) {}
+    var keep = window.atlasHashFolds().folds.length ? location.hash : '';   // a link into a fold keeps its fragment, so a reload opens the fold again
+    try { history.replaceState(null, '', (u.toString() ? '?' + u.toString() : location.pathname) + keep); } catch (e) {}
   }
   var t = null;
   $('q').addEventListener('input', function () { clearTimeout(t); limit = PAGE; $('tabs').removeAttribute('data-forced'); t = setTimeout(run, 120); });
@@ -1085,13 +1099,11 @@ SORTABLE_JS = r"""(function () {
       });
     });
   }
-  // A link to #SITE-... opens that collapsed site row; a link to anything inside a fold opens the fold.
+  // A link to #SITE-... opens that collapsed site row; a link to anything inside a fold opens the fold (shell.js finds the folds).
   function openTarget() {
-    var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
-    var el = document.getElementById(id), d = el && (el.tagName === 'DETAILS' ? el : el.closest('details'));
-    if (!d) return;
-    for (; d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-    el.scrollIntoView();
+    var t = window.atlasHashFolds(); if (!t.folds.length) return;
+    t.folds.forEach(function (d) { d.open = true; });
+    t.el.scrollIntoView();
   }
   var count = 0;
   window.atlasTable = function (t) { label(t); enhance(t, 'x' + count++); };   // for tables a page draws after load (experts.js)
@@ -1348,6 +1360,7 @@ details.dsummary>summary::-webkit-details-marker{display:none}
 details.dsummary>summary::before{content:"";flex:none;width:.5em;height:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
 details.dsummary[open]>summary::before{transform:rotate(45deg)}
 details.dsummary.note>summary{font:400 var(--t-sm)/1.4 var(--f-body)}
+details.dsummary>summary>h2{font:inherit;margin:0;padding:0;border:0}
 @media (min-width:720px){details.dsummary.phone>summary{display:none}}
 .downloads,.flinks{margin:.4em 0}
 .hero-links a,.downloads a,.flinks a{display:inline-block;min-height:24px;line-height:24px}
@@ -2218,7 +2231,7 @@ def build_directory_page(ctx, rows):
                               for c in counties)
     body = f"""
 <h1>Northeast Ohio polymer companies</h1>
-<p class="lede">{fmt_int(n_orgs)} owners of active, tier A-C site rows in the 18 PIC counties.</p>
+<p class="lede">The Atlas holds {fmt_int(n_orgs)} owners with at least one active, tier A-C site row in the 18 PIC counties.</p>
 <details class="dsummary note" id="units"><summary>Units and filters</summary>
 <p>The {fmt_int(n_orgs)} owners are {fmt_int(n_orgs - n_eco)} organization records and
 {fmt_int(n_eco)} ecosystem records, with {fmt_int(n_sites)} such site rows.
@@ -2516,7 +2529,7 @@ def build_map_page(ctx, data_rows):
 <p class="lede">Physical establishments (site rows) that have coordinates, colored by ring. Use the filters to
 narrow by ring, verification tier and state. Click a dot for details and a link to the parent organization.</p>
 <form id="filters" onsubmit="return false">
-<details class="dsummary note" id="coords"><summary>Pins are approximate: coordinates are reference data, interpolated from street addresses (not rooftop locations).</summary>
+<details class="dsummary note" id="coords"><summary>Pins are approximate (not rooftop locations).</summary>
 <p><strong>Coordinates are reference data.</strong> They are interpolated from street
 addresses (not rooftop locations) and are never evidence of a site's existence, scope or verification tier.
 {fmt_int(len(data_rows))} of {fmt_int(n_sites)} site rows carry coordinates; the others are not on the map.
@@ -3207,14 +3220,14 @@ that figure; it is not zero.</p>"""
 
     srows = sorted(active, key=lambda s: (s["_ring"] or "9", (s.get("site_name") or "").lower()))
     body_rows = ""
-    for s in srows:
+    for s in srows:   # the span makes a long process list one block of text: a flex cell would lay each token out in a row and push the page sideways on a phone
         parent_name = a.name_of(s["org_id"]) or s["org_id"]
         body_rows += (
             f'<tr><td><a href="../orgs/{esc(safe_id(s["org_id"]))}.html#{esc(safe_id(s["site_id"]))}">{esc(s.get("site_name") or s["site_id"])}</a></td>'
             f'<td>{a.org_link(s["org_id"], "../orgs/") if a.name_of(s["org_id"]) else esc(parent_name)}</td>'
             f'<td>{esc(str(s.get("street_address") or "").strip() or "Street not recorded")}</td>'
             f'<td>{esc(s.get("city"))}</td><td>{esc(s.get("zip"))}</td><td>{ring_badge(s["_ring"], s["_ring_inherited"])}</td>'
-            f'<td>{a.labelled("sites", s["site_id"], "processes", s.get("processes"))}</td><td>{tier_badge(s.get("verification_tier"))}</td></tr>')
+            f'<td><span>{a.labelled("sites", s["site_id"], "processes", s.get("processes"))}</span></td><td>{tier_badge(s.get("verification_tier"))}</td></tr>')
     sites_tbl = table_wrap(
         "<table><caption>Site rows (Ohio; this county; operating status active; all tiers)</caption><thead><tr>"
         "<th scope=\"col\">Site</th><th scope=\"col\">Parent organization</th><th scope=\"col\">Street address</th>"
@@ -3329,7 +3342,7 @@ def build_counties_index(ctx):
             "<th scope=\"col\" class=\"num\">QCEW 2023 private NAICS 326 establishments (benchmark)</th></tr></thead>")
     body = f"""
 <h1>Ohio counties</h1>
-<p class="lede">County one-pagers for the 18 PIC-18 counties and for every other Ohio county where the Atlas holds at least one row.</p>
+<p class="lede">County one-pagers cover the 18 PIC-18 counties and every other Ohio county with at least one site row or ecosystem organization row, of any status or tier.</p>
 <details class="dsummary note" id="units"><summary>Units and filters</summary>
 <p>The 18 PIC-18 counties are the NEO-SMART region: the 14 counties of JobsOhio's
 Team NEO region (Ashland, Cuyahoga, Erie, Geauga, Huron, Lake, Lorain, Medina, Portage, Richland, Stark, Summit,
@@ -3340,10 +3353,10 @@ candidates. All counts are Atlas database rows by the unit named in the column h
 count benchmark from BLS, not matched coverage; "n/a" means the bundled benchmark file has no row for that
 county, which is not a zero. County is taken from each site's physical address.</p>
 </details>
-<details class="dsummary" id="pic18" data-fold open><summary>PIC-18 counties</summary>
+<details class="dsummary" id="pic18" data-fold open><summary><h2>PIC-18 counties</h2></summary>
 {table_wrap(f"<table><caption>PIC-18 counties (NEO-SMART region: JobsOhio Team NEO and Lake to River)</caption>{head}<tbody>{pic_rows}</tbody></table>", "PIC-18 counties")}
 </details>
-<details class="dsummary" id="other" data-fold open><summary>Other Ohio counties</summary>
+<details class="dsummary" id="other" data-fold open><summary><h2>Other Ohio counties</h2></summary>
 {table_wrap(f"<table><caption>Other Ohio counties with at least one Atlas row</caption>{head}<tbody>{other_rows}</tbody></table>", "Other Ohio counties")}
 </details>
 """
