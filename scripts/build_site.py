@@ -3222,12 +3222,14 @@ that figure; it is not zero.</p>"""
     body_rows = ""
     for s in srows:   # the span makes a long process list one block of text: a flex cell would lay each token out in a row and push the page sideways on a phone
         parent_name = a.name_of(s["org_id"]) or s["org_id"]
+        proc = a.labelled("sites", s["site_id"], "processes", s.get("processes"))
+        proc = f"<span>{proc}</span>" if proc else ""   # an empty cell stays empty, so a phone hides it (td:empty)
         body_rows += (
             f'<tr><td><a href="../orgs/{esc(safe_id(s["org_id"]))}.html#{esc(safe_id(s["site_id"]))}">{esc(s.get("site_name") or s["site_id"])}</a></td>'
             f'<td>{a.org_link(s["org_id"], "../orgs/") if a.name_of(s["org_id"]) else esc(parent_name)}</td>'
             f'<td>{esc(str(s.get("street_address") or "").strip() or "Street not recorded")}</td>'
             f'<td>{esc(s.get("city"))}</td><td>{esc(s.get("zip"))}</td><td>{ring_badge(s["_ring"], s["_ring_inherited"])}</td>'
-            f'<td><span>{a.labelled("sites", s["site_id"], "processes", s.get("processes"))}</span></td><td>{tier_badge(s.get("verification_tier"))}</td></tr>')
+            f'<td>{proc}</td><td>{tier_badge(s.get("verification_tier"))}</td></tr>')
     sites_tbl = table_wrap(
         "<table><caption>Site rows (Ohio; this county; operating status active; all tiers)</caption><thead><tr>"
         "<th scope=\"col\">Site</th><th scope=\"col\">Parent organization</th><th scope=\"col\">Street address</th>"

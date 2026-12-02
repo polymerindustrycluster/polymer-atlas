@@ -1764,20 +1764,20 @@ class PhoneFixesTest(unittest.TestCase):
                 self.assertTrue(ok(h), k)
         self.assertFalse(ok(self.swap(pages["index.html"], ' alt="Polymer Industry Cluster"', "")))
 
-    def test_county_process_cells_are_one_block_of_text(self):
+    def test_county_process_cells_are_one_block_of_text_and_an_empty_one_stays_empty(self):
         def cells(html):   # the Processes cell of each row of the Site rows table: its 7th <td>
             t = re.search(r"<caption>Site rows \(Ohio; this county.*?</table>", html, re.S)
             return [re.findall(r"<td>(.*?)</td>", r, re.S)[6] for r in re.findall(r"<tr><td>.*?</tr>", t.group(0), re.S)] if t else []
-        seen = 0
-        for p in sorted((self.out / "counties").glob("*.html")):
-            html = p.read_text(encoding="utf-8")
-            for c in cells(html):
-                seen += 1
-                self.assertTrue(c.startswith("<span>") and c.endswith("</span>"), (p.name, c[:60]))
-        self.assertGreater(seen, 0)
-        html = next(h for h in (p.read_text(encoding="utf-8") for p in sorted((self.out / "counties").glob("*.html"))) if cells(h))
-        c = cells(html)[0]
-        self.assertFalse(cells(self.swap(html, "<td>" + c + "</td>", "<td>" + c[len("<span>"):-len("</span>")] + "</td>"))[0].startswith("<span>"))   # a bare cell is a flex row on a phone
+        def ok(c):   # a value is one span; no value is no content, which td:empty hides on a phone (a bare label would show otherwise)
+            return c == "" or (c.startswith("<span>") and c.endswith("</span>") and c != "<span></span>")
+        pages = {p.name: p.read_text(encoding="utf-8") for p in sorted((self.out / "counties").glob("*.html"))}
+        every = [(n, c) for n, h in pages.items() for c in cells(h)]
+        for n, c in every:
+            self.assertTrue(ok(c), (n, c[:60]))
+        full, empty = [(n, c) for n, c in every if c], [(n, c) for n, c in every if not c]
+        self.assertTrue(full and empty, "the fixture needs a site row with processes and one without")
+        self.assertFalse(ok(full[0][1][len("<span>"):-len("</span>")]))   # a bare value is a flex row on a phone
+        self.assertFalse(ok("<span></span>"))   # an empty span shows a bare label
 
     def test_footer_links_the_evidence_room_and_pic_open_once_each(self):
         def ok(html):
