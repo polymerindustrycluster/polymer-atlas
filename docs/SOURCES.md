@@ -30,7 +30,7 @@ kind of database should be able to reuse this page wholesale.
    is cheap to fix. Records are never deleted — closed, acquired, and merged
    entities are tombstoned with a successor pointer.
 
-Registry totals at this rendering: **87 sources** — 54 pulled, 1 in_flight, 1 registered_unverified, 7 listed_never_pulled, 4 lost_raw, 20 candidate.
+Registry totals at this rendering: **116 sources** — 92 pulled, 13 candidate, 5 listed_never_pulled, 3 lost_raw, 2 tested_and_closed, 1 registered_unverified.
 
 ## Sources pulled
 
