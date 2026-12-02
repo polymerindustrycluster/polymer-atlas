@@ -2,9 +2,9 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
-- [ ] `claimed:atlas-p2-livesite-reads 2026-12-01` **PIC-18 live-site readings.** Record the owner-approved pilot and its stop decision. First user: the Atlas controller. Check use by 2026-12-01.
+- [x] `done 2026-12-01 (PR #590, merged; Wayback follow-on in PR #593)` **PIC-18 live-site readings.** Record the owner-approved pilot and its stop decision. First user: the Atlas controller. Check use by 2026-12-01.
 
-- [ ] `claimed:atlas-p2-linecards-scale 2026-12-01` **Distributor line offers.** Apply the 13:31 owner ruling in the schema, then replay and publish the qualifying PIC-18 distributor–producer pairs in a separate PR. First user: the Atlas controller. Check use by 2026-12-20.
+- [x] `done 2026-12-01 (PRs #586 and #589, merged)` **Distributor line offers.** Apply the 13:31 owner ruling in the schema, then replay and publish the qualifying PIC-18 distributor–producer pairs in a separate PR. First user: the Atlas controller. Check use by 2026-12-20.
 
 - [ ] `claimed:atlas-p1-vocab-repair 2026-11-23` **V-55 vocabulary repair.** Replay the owner-approved process and material migration and enforce Ring 3 process subtype scope. See `tasks/p1-vocab-repair-2026-11-23/`.
 
@@ -18,7 +18,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [ ] `claimed:atlas-p1-website-rule 2026-11-24` **Website evidence and LinkedIn request refusal.** Record and enforce the 12:12 owner rulings. Branch `agent/codex/website-rule-2026-11-24`.
 
-- [ ] `claimed:atlas-p2-materials-pilot 2026-12-01` **PIC-18 own-site materials.** Apply approved materials where the quote replays on Wayback and record the pilot and scale.
+- [x] `done 2026-12-01 (PR #588, merged)` **PIC-18 own-site materials.** Apply approved materials where the quote replays on Wayback and record the pilot and scale.
 
 ## Phase 0 — Foundations
 - [x] `done 2026-10-28` GEON parent ruling (OPEN_ISSUES item 1): John ruled GEON is its own company (ORG-000010, HQ Westlake, ultimate parent SK Capital Partners); docs/SCHEMA.md §5.2 updated, item resolved
