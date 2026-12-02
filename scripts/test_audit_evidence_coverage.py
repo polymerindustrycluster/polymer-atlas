@@ -139,6 +139,9 @@ class CoverageTests(unittest.TestCase):
             (p / "evidence_OH.csv").write_text(head + body)
             _, rows, _ = audit.inventory(p)
             self.assertEqual([r["evidence_id"] for r in rows], ["EVD-1"])
+            (p / "evidence_OH.csv").write_text(head + body.replace("EVD-2", "EVD-1"))
+            with self.assertRaisesRegex(ValueError, "duplicate evidence ID EVD-1"):
+                audit.inventory(p)
             (p / "evidence_OH.csv").write_text(head + body.replace("offers_line_from", "made_up_claim"))
             with self.assertRaises(ValueError):
                 audit.inventory(p)

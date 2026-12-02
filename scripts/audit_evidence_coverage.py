@@ -98,7 +98,7 @@ def inventory(data_dir):
             raise ValueError(f"Evidence {eid} has unsupported claim/effect")
         if date.fromisoformat(row["observed_date"]).isoformat() != row["observed_date"]:
             raise ValueError(f"Evidence {eid} has non-ISO date")
-    # Line offers are relationship evidence and never establish a tier (SCHEMA §4.14.3; validate.py V-25 skips them too).
+    # Line offers are relationship evidence and never establish a tier (SCHEMA §4.14.3; validate.py V-68 excludes them from _with_rows).
     evidence = [r for r in evidence if r["claim_type"] != "offers_line_from"]
     manifest = [{"path": p.name, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(paths)]
     return records, evidence, manifest
