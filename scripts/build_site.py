@@ -616,6 +616,8 @@ VIEWS = [("map", "Street map", "map.html"), ("geo", "Map + network", "graph/map.
 # its rule of no third-party requests outside the street map (test_external_requests_only_on_map_page).
 FONT_FILES = ["lato-400-latin", "lato-700-latin"]
 THREE_JS = "vendor/three.min.js"
+EVIDENCE_ROOM_URL = "https://polymerindustrycluster.github.io/evidence-room/"
+PIC_OPEN_URL = "https://polymerindustrycluster.github.io/"
 SITE_URL = "https://polymerindustrycluster.github.io/polymer-atlas/"   # absolute base for social-preview images and the 404 page
 FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1120"/>'
            '<rect x="12" y="34" width="9" height="18" rx="2" fill="#40a6d6"/><rect x="27.5" y="14" width="9" height="38" rx="2" fill="#ffd27f"/>'
@@ -691,6 +693,7 @@ Source and data: <a href="{esc(ctx.repo_url)}" rel="noopener">{esc(ctx.repo_url)
 <p class="downloads"><strong>Take the data with you:</strong>
 <a href="{root}directory.csv">Northeast Ohio polymer companies (CSV, all rows)</a> ·
 <a href="{esc(ctx.repo_url)}/releases/latest" rel="noopener">Latest data release (GitHub)</a></p>
+<p class="flinks"><a href="{EVIDENCE_ROOM_URL}" rel="noopener">Evidence Room</a> · <a href="{PIC_OPEN_URL}" rel="noopener">PIC Open</a></p>
 <p class="muted">{ctx.asof()}</p>
 <p class="muted">Coordinates are reference data, never evidence. A missing figure is not a zero.
 Counts here are database rows, not industry totals.</p>
@@ -729,6 +732,11 @@ EXPLORER_JS = r"""(function () {
 
 SHELL_JS = r"""(function () {
   'use strict';
+  // Folds: <details data-fold> is open in the HTML (no JavaScript, desktop) and starts closed on a phone, as the directory's counts do.
+  var folds = document.querySelectorAll('details[data-fold]'), narrow = matchMedia('(max-width: 719.98px)');
+  function setFolds(open) { Array.prototype.forEach.call(folds, function (d) { d.open = open; }); }
+  if (narrow.matches) setFolds(false);
+  narrow.addEventListener('change', function (e) { if (!e.matches) setFolds(true); });   // a phone turned sideways: a hidden summary must not leave a fold shut
   // Phone menu: the Menu button shows and hides the main nav; Escape closes it and returns focus to the button.
   var btn = document.querySelector('.menu-btn'), nav = document.getElementById('site-nav');
   if (!btn || !nav) return;
@@ -948,6 +956,7 @@ EXPERTS_JS = r"""(function () {
   });
   $('tabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-view]'); if (!b) return; $('tabs').setAttribute('data-forced', b.getAttribute('data-view')); run();
+    if (b.getAttribute('data-view') === 'browse') $('instfold').open = true;
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.xchip[data-q]');
@@ -1076,10 +1085,13 @@ SORTABLE_JS = r"""(function () {
       });
     });
   }
-  // A link to #SITE-... opens that collapsed site row.
+  // A link to #SITE-... opens that collapsed site row; a link to anything inside a fold opens the fold.
   function openTarget() {
     var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
-    var el = document.getElementById(id); if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+    var el = document.getElementById(id), d = el && (el.tagName === 'DETAILS' ? el : el.closest('details'));
+    if (!d) return;
+    for (; d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    el.scrollIntoView();
   }
   var count = 0;
   window.atlasTable = function (t) { label(t); enhance(t, 'x' + count++); };   // for tables a page draws after load (experts.js)
@@ -1184,7 +1196,7 @@ h3{font:700 1.15rem/1.25 var(--f-display);margin:1.4em 0 .4em}
 table{border-collapse:collapse;width:100%;font-size:.95rem}
 caption{text-align:left;padding:10px 12px;font-weight:700;color:var(--muted)}
 th,td{padding:7px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
-thead th{background:var(--panel-2);border-top:0;font-size:.74rem;line-height:1.3;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);vertical-align:bottom}
+thead th{background:var(--panel-2);border-top:0;font-size:.82rem;line-height:1.3;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);vertical-align:bottom}
 thead th.num{max-width:10em}
 select{max-width:100%}
 @media (max-width:640px){
@@ -1196,11 +1208,11 @@ select{max-width:100%}
   table.stack tr{border-top:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:1fr 1fr}
   table.stack tbody th,table.stack td:not(.num){grid-column:1/-1}
   table.stack td.num{flex-direction:column;align-items:flex-start;gap:0;text-align:left;padding:4px 14px}
-  table.stack td.num::before{font-size:.68rem;line-height:1.25}
+  table.stack td.num::before{font-size:.82rem;line-height:1.25}
   table.stack th,table.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border:0;padding:3px 14px;text-align:right;white-space:normal}
   table.stack tbody th{font-size:1rem;text-align:left;padding-top:4px;justify-content:flex-start;flex-wrap:wrap}
   table.stack tbody th[data-label]::before{display:none}
-  table.stack td::before{content:attr(data-label);flex:0 1 auto;text-align:left;color:var(--muted);font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;font-weight:400}
+  table.stack td::before{content:attr(data-label);flex:0 1 auto;text-align:left;color:var(--muted);font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;font-weight:400}
   table.stack td:empty{display:none}
   table.stack tr.total{background:var(--panel-2)}
 }
@@ -1331,8 +1343,14 @@ th[aria-sort=descending] button.sort::after{opacity:.9}
 .tfilter input{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font:inherit;min-width:0;width:16em;max-width:60%;min-height:40px}
 
 .tdl{margin:-.6em 0 1.2em}
-details.dsummary>summary{font:700 1.15rem/1.25 var(--f-display);margin:.6em 0;min-height:44px;display:flex;align-items:center}
-.downloads{margin:.4em 0}
+details.dsummary>summary{font:700 1.15rem/1.25 var(--f-display);margin:.6em 0;min-height:44px;display:flex;align-items:center;gap:.7em;list-style:none}
+details.dsummary>summary::-webkit-details-marker{display:none}
+details.dsummary>summary::before{content:"";flex:none;width:.5em;height:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details.dsummary[open]>summary::before{transform:rotate(45deg)}
+details.dsummary.note>summary{font:400 var(--t-sm)/1.4 var(--f-body)}
+@media (min-width:720px){details.dsummary.phone>summary{display:none}}
+.downloads,.flinks{margin:.4em 0}
+.hero-links a,.downloads a,.flinks a{display:inline-block;min-height:24px;line-height:24px}
 .facets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:.6em 0}
 details.facet{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 12px;margin:0}
 details.facet summary{font-weight:700;min-height:32px;display:flex;align-items:center;gap:4px}
@@ -1671,6 +1689,7 @@ DIRECTORY_JS = r"""(function () {
   if (matchMedia('(max-width: 719.98px)').matches) {   // phones: the list first (closed blocks hold no tab stops), the filters and the county counts on tap
     Array.prototype.forEach.call(form.querySelectorAll('details.facet'), function (d) { d.open = false; });
     if (summary) summary.open = false;
+    if (summary && location.hash === '#counts') summary.open = true;   // a link straight to the counts opens them
   }
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#counts"]'), function (a) { a.addEventListener('click', function () { if (summary) summary.open = true; }); });
   status.textContent = 'Loading the list...';
@@ -2199,18 +2218,24 @@ def build_directory_page(ctx, rows):
                               for c in counties)
     body = f"""
 <h1>Northeast Ohio polymer companies</h1>
-<p class="lede">{fmt_int(n_orgs)} owners of active, tier A-C site rows in the 18 PIC counties: {fmt_int(n_orgs - n_eco)} organization records and
-{fmt_int(n_eco)} ecosystem records, with {fmt_int(n_sites)} such site rows. Each count below is owners with an active tier A-C site row in that county or ring.</p>
+<p class="lede">{fmt_int(n_orgs)} owners of active, tier A-C site rows in the 18 PIC counties.</p>
+<details class="dsummary note" id="units"><summary>Units and filters</summary>
+<p>The {fmt_int(n_orgs)} owners are {fmt_int(n_orgs - n_eco)} organization records and
+{fmt_int(n_eco)} ecosystem records, with {fmt_int(n_sites)} such site rows.
+Each count below is owners with an active tier A-C site row in that county or ring.</p>
+<p>An owner with site rows in more than one county or ring is counted in each, so the columns below can
+add up to more than the All PIC-18 line. Counts are owners, not unique ultimate parents.</p>
+</details>
 <p class="small"><a href="#counts">Counts by county and ring</a> · <a href="search.html">Search every organization, any state</a></p>
 <details class="dsummary" id="counts" open><summary>Counts by county and ring</summary>
 {summary}
-<p class="small muted">An owner with site rows in more than one county or ring is counted in each, so these columns can
-add up to more than the All PIC-18 line. Counts are owners, not unique ultimate parents.</p>
 </details>
 <noscript><p>Search, filters and the paged list need JavaScript. Without it, browse by county, {DIRECTORY_PAGE} rows a page, with street addresses:
 {county_links}. Every row is also in <a href="directory.csv">directory.csv</a>.</p></noscript>
 <div id="dfind" hidden>
 <h2 id="find">Find a company</h2>
+<form id="dfilters" onsubmit="return false" role="search" aria-label="Find a company">
+<p><label for="dq"><strong>Name, street or city contains</strong></label><br><input type="search" id="dq" autocomplete="off"></p>
 <p>Search by name, narrow with the filters, and download what you see. The address bar holds your choices, so you can send the link.
 A <span class="badge">PIC member</span> badge marks an owner on PIC's public member list.</p>
 <div class="banner note"><p><strong>Unknown means nothing is recorded: not zero, not small.</strong> "{MEMBER_NO}" is not the same as "not a member".</p></div>
@@ -2224,8 +2249,6 @@ filter the choices are "or", across filters "and". Street addresses are as recor
 <p><strong>Employees</strong> is the band recorded on the site rows in that county, otherwise the organization's Ohio band, and each row
 says which (site or org record). Process, material and market follow the same rule and say so when they come from the organization's
 own row. Bands are bands, never headcounts. "N or more" means the band starts at N or higher.</p></details>
-<form id="dfilters" onsubmit="return false" role="search" aria-label="Find a company">
-<p><label for="dq"><strong>Name, street or city contains</strong></label><br><input type="search" id="dq" autocomplete="off"></p>
 <div class="facets">{facets}</div>
 <p><a href="directory.html">Clear all filters</a></p>
 </form>
@@ -2492,13 +2515,16 @@ def build_map_page(ctx, data_rows):
 <h1>Map of sites</h1>
 <p class="lede">Physical establishments (site rows) that have coordinates, colored by ring. Use the filters to
 narrow by ring, verification tier and state. Click a dot for details and a link to the parent organization.</p>
-<div class="banner note"><strong>Coordinates are reference data.</strong> They are interpolated from street
+<form id="filters" onsubmit="return false">
+<details class="dsummary note" id="coords"><summary>Pins are approximate: coordinates are reference data, interpolated from street addresses (not rooftop locations).</summary>
+<p><strong>Coordinates are reference data.</strong> They are interpolated from street
 addresses (not rooftop locations) and are never evidence of a site's existence, scope or verification tier.
 {fmt_int(len(data_rows))} of {fmt_int(n_sites)} site rows carry coordinates; the others are not on the map.
 By default only sites with operating status active are shown. Dots for Ring 5 are
 ecosystem organizations. A ring marked with an asterisk in a popup is inherited from the parent
-organization because the site row has no ring of its own.</div>
-<form id="filters" onsubmit="return false">
+organization because the site row has no ring of its own.</p>
+</details>
+<details class="dsummary phone" id="mapfilters" data-fold open><summary>Filters</summary>
 <div class="filters">
 <fieldset><legend>Ring</legend>{rings_cb}</fieldset>
 <fieldset><legend>Verification tier</legend>{tiers_cb}
@@ -2510,6 +2536,7 @@ organization because the site row has no ring of its own.</div>
 <div class="scroll">{states_cb}</div></fieldset>
 </div>
 <div class="btn-row"><button type="button" id="fit">Zoom to visible sites</button></div>
+</details>
 </form>
 <p id="map-status" role="status" aria-live="polite">Loading map data...</p>
 <div id="map" role="application" aria-label="Map of polymer industry sites"></div>
@@ -2685,7 +2712,8 @@ Try a specialty such as <a href="?q=rheology">rheology</a>, <a href="?q=elastome
 or <button type="button" class="xchip" id="clear">clear the search and filters</button></div>
 <nav class="xtabs" aria-label="View" id="tabs"><button type="button" data-view="browse" aria-pressed="true">Browse by institution</button><button type="button" data-view="results" aria-pressed="false">Results list</button></nav>
 <div class="tbar" id="xbar" hidden><button type="button" id="xcsv">Download these rows (CSV)</button><button type="button" id="xcopy">Copy link</button><span class="tmsg" id="xmsg" role="status"></span></div>
-<section id="browse" aria-labelledby="browse-h"><h2 id="browse-h" class="sr-only">Institutions</h2><div id="insts"></div></section>
+<section id="browse" aria-labelledby="browse-h"><h2 id="browse-h" class="sr-only">Institutions</h2>
+<details class="dsummary phone" id="instfold" data-fold open><summary>Institutions with polymer records</summary><div id="insts"></div></details></section>
 <section id="ppl" aria-labelledby="ppl-h" hidden><h2 id="ppl-h">Researchers</h2><div id="people"></div></section>
 <section id="prg" aria-labelledby="prg-h" hidden><h2 id="prg-h">Programs</h2><div id="programs"></div></section>
 <p class="small muted">Researchers appear with their publicly stated name, role, research specialties and
@@ -2755,7 +2783,8 @@ EVIDENCE_CLASS = {"own_site": "Company's own site", "government_filing": "Govern
                   "directory": "Directory listing", "press": "News or trade press",
                   "platform_category": "Platform category (a lead, not proof)", "harvest_roster": "Roster list (a lead, not proof)"}
 EVIDENCE_CLAIM = {"existence": "Exists", "activity": "Does the work", "scope": "Polymer scope", "address": "Address",
-                  "parent": "Parent link", "liveness": "Operating", "code": "Code", "size_band": "Size band"}
+                  "parent": "Parent link", "liveness": "Operating", "code": "Code", "size_band": "Size band",
+                  "offers_line_from": "Offers a producer's line"}
 
 
 def evidence_strength(effect):
@@ -3300,19 +3329,23 @@ def build_counties_index(ctx):
             "<th scope=\"col\" class=\"num\">QCEW 2023 private NAICS 326 establishments (benchmark)</th></tr></thead>")
     body = f"""
 <h1>Ohio counties</h1>
-<p class="lede">County one-pagers for the 18 PIC-18 counties, the NEO-SMART region: the 14 counties of JobsOhio's
+<p class="lede">County one-pagers for the 18 PIC-18 counties and for every other Ohio county where the Atlas holds at least one row.</p>
+<details class="dsummary note" id="units"><summary>Units and filters</summary>
+<p>The 18 PIC-18 counties are the NEO-SMART region: the 14 counties of JobsOhio's
 Team NEO region (Ashland, Cuyahoga, Erie, Geauga, Huron, Lake, Lorain, Medina, Portage, Richland, Stark, Summit,
-Tuscarawas, Wayne) and the 4 of its Lake to River region (Ashtabula, Columbiana, Mahoning, Trumbull). The same
-one-pager exists for every other Ohio county where the Atlas holds at least one row.</p>
+Tuscarawas, Wayne) and the 4 of its Lake to River region (Ashtabula, Columbiana, Mahoning, Trumbull).</p>
 <p>The PIC-18 counties' "tiers A-C" column adds up to <strong>{fmt_int(pic_ac)}</strong> site rows: the PIC-18 headline on the
 home page (Ohio county in PIC-18; operating status active; verification tiers A-C). The "all tiers" column also counts tier U
 candidates. All counts are Atlas database rows by the unit named in the column heading. The QCEW column is a
 count benchmark from BLS, not matched coverage; "n/a" means the bundled benchmark file has no row for that
 county, which is not a zero. County is taken from each site's physical address.</p>
-<h2>PIC-18 counties</h2>
+</details>
+<details class="dsummary" id="pic18" data-fold open><summary>PIC-18 counties</summary>
 {table_wrap(f"<table><caption>PIC-18 counties (NEO-SMART region: JobsOhio Team NEO and Lake to River)</caption>{head}<tbody>{pic_rows}</tbody></table>", "PIC-18 counties")}
-<h2>Other Ohio counties</h2>
+</details>
+<details class="dsummary" id="other" data-fold open><summary>Other Ohio counties</summary>
 {table_wrap(f"<table><caption>Other Ohio counties with at least one Atlas row</caption>{head}<tbody>{other_rows}</tbody></table>", "Other Ohio counties")}
+</details>
 """
     return page(ctx, "Ohio counties", body, "../", "counties")
 
