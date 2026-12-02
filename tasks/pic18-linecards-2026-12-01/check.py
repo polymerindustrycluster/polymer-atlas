@@ -100,12 +100,15 @@ def pair(row):
 
 
 def whole_line(line, quote):
-    return re.search(r"(?<![\w'-])"+re.escape(line)+r"(?![\w'-])", quote) is not None
+    return bool(line) and re.search(r"(?<![\w'-])"+re.escape(line)+r"(?![\w'-])", quote) is not None
 
 
 def check_admission(p, reads, held):
-    if pair(p) in held:
+    blocked=held.get(pair(p), set())
+    if "" in blocked:
         raise ValueError("admitted pair is present in whole-pair holds")
+    if any(key(line) in blocked for line in p["lines"].split("; ")):
+        raise ValueError("published line is present in line-level holds")
     cases=defaultdict(dict)
     for r in reads:
         if r["verdict"]!="STATED":
@@ -169,15 +172,50 @@ def plants(p,captures,org):
     rejects(lambda: unique_pairs([p,p]),"duplicate distributor")
     rejects(lambda: allocation(dict(p,offer_id="OFFER-000001",evidence_id="EVD-483353"),0,483352),
             "attempted reuse")
+
+
+def reader_plants(p):
     quote="We carry GF 218 WindowMark Blockout Gloss Vinyl."
     full="GF 218 WindowMark Blockout Gloss Vinyl"
     line=dict(p,lines=full,quote=quote,pilot_n="0",scale_n="1",pilot_reads="0",scale_reads="1")
     read=dict(source="scale",case_id="fixture",verdict="STATED",url=p["source_url"],quote=quote,lines=full)
     both=[dict(read,family=family) for family in ("gemini","codex")]
-    check_admission(line,both,set())
-    rejects(lambda: check_admission(line,[dict(both[0],verdict="NOT_STATED"),both[1]],set()),"non-STATED")
-    rejects(lambda: check_admission(line,both,{pair(p)}),"whole-pair holds")
-    rejects(lambda: check_admission(dict(line,lines="218 WindowMark Blockout"),both,set()),"whole line")
+    check_admission(line,both,{})
+    rejects(lambda: check_admission(line,[dict(both[0],verdict="NOT_STATED"),both[1]],{}),"non-STATED")
+    rejects(lambda: check_admission(line,both,{pair(p): {""}}),"whole-pair holds")
+    rejects(lambda: check_admission(dict(line,lines="218 WindowMark Blockout"),both,{}),"whole line")
+    rejects(lambda: check_admission(line,[dict(both[0],lines=""),both[1]],{}),"whole line")
+    fragment="WindowMar"
+    rejects(lambda: check_admission(dict(line,lines=fragment),
+                                    [dict(row,lines=fragment) for row in both],{}),"whole line")
+    assert not whole_line("",quote), "empty line accepted"
+    assert all(whole_line("Acme",f"Acme{mark} line") for mark in ("®","™"))
+    rejects(lambda: check_admission(line,both,{pair(p): {key(full)}}),"line-level holds")
+
+
+def packet_admissions(selected):
+    support=defaultdict(list)
+    for row in decode((HERE/"RULING_READS.csv").read_bytes())[1]:
+        support[pair(row)].append(row)
+    held=defaultdict(set)
+    for row in decode((HERE/"HELD.csv").read_bytes())[1]:
+        held[pair(row)].update(key(item) for item in row["line"].split(";"))
+    if support.keys()!=unique_pairs(selected):
+        raise ValueError("reader receipt pairs differ from the admission packet")
+    for row in selected:
+        check_admission(row,support[pair(row)],held)
+    reader_plants(selected[0])
+
+
+def claim_rows(selected, offer_max):
+    claims=[dict(table="line_offers",record_id=p["offer_id"],field=FIELD,
+                 verdict="STATED",evidence_id=p["evidence_id"])
+            for p in sorted(selected,key=lambda row: row["offer_id"])]
+    claims.extend(dict(table="line_offers",record_id=f"OFFER-{offer_max+offset:06d}",
+                       field=FIELD,verdict="held",evidence_id="")
+                  for offset in sorted(RESERVED_OFFSETS))
+    return claims
+
 
 
 def reproduce(ref,captures):
@@ -229,16 +267,10 @@ def reproduce(ref,captures):
         raise ValueError("selected pair is already present in the base")
     archive_path="data/archive_links.csv"
     archive_fields, archives=decode(read(archive_path))
-    support=defaultdict(list)
-    for row in decode((HERE/"RULING_READS.csv").read_bytes())[1]:
-        support[pair(row)].append(row)
-    held={pair(row) for row in decode((HERE/"HELD.csv").read_bytes())[1] if not row["line"].strip()}
-    if support.keys()!=unique_pairs(selected):
-        raise ValueError("reader receipt pairs differ from the admission packet")
+    packet_admissions(selected)
     evidence=defaultdict(list)
     proofs=[]
     offers=[]
-    claims=[]
     bases=[]
     chosen_producers=Counter()
     fknown=set()
@@ -254,7 +286,6 @@ def reproduce(ref,captures):
                 raise ValueError("two quoted producer names resolve to one held pair")
             fknown.add(held_pair)
         day=witness(p,captures,known[oid])
-        check_admission(p,support[pair(p)],held)
         offer,eid=allocation(p,offer_max,max_id)
         row=dict(evidence_id=eid,record_table="organizations",record_id=oid,claim_type="offers_line_from",
                  claim_detail="offers_line_from; quote: "+p["quote"],source_class="own_site",source_ref=p["source_url"],
@@ -268,7 +299,6 @@ def reproduce(ref,captures):
         offers.append(dict(offer_id=offer,from_org_id=oid,to_org_id=producer,producer_name_quoted=p["producer"],
                            line_quoted=p["lines"],territory_quoted=p["territory"],evidence_id=eid,observed_date=day,
                            created_by=LABEL,notes=""))
-        claims.append(dict(table="line_offers",record_id=offer,field=FIELD,verdict="STATED",evidence_id=eid))
         bases.append(dict(table="line_offers",record_id=offer,field=FIELD,basis="stated",evidence_id=eid))
         chosen_producers[producer]+=1
     archive_raw=read(archive_path)
@@ -281,7 +311,7 @@ def reproduce(ref,captures):
         assert old_raw.endswith(b"\n")
         files[path]=old_raw+encode(cols,new).split(b"\n",1)[1]
     for name,cols,rr in (("BINDING_PROOF.csv",PROOF_COLS,proofs),
-                         ("CLAIMS_CHECKED.csv",("table","record_id","field","verdict","evidence_id"),claims),
+                         ("CLAIMS_CHECKED.csv",("table","record_id","field","verdict","evidence_id"),claim_rows(selected,offer_max)),
                          ("BASIS.csv",("table","record_id","field","basis","evidence_id"),bases)):
         files[str((HERE/name).relative_to(ROOT))]=encode(cols,rr)
     files[str((HERE/"INPUTS.sha256").relative_to(ROOT))]=inputs()
@@ -317,7 +347,20 @@ def main():
     p.add_argument("--base",default=(HERE/"BASE").read_text().strip())
     p.add_argument("--apply",action="store_true")
     p.add_argument("--backups",type=Path)
+    p.add_argument("--packet-only", action="store_true", help="check reader receipts, holds and claims without capture replay")
     args=p.parse_args()
+    if args.packet_only:
+        if args.apply or args.captures:
+            p.error("--packet-only cannot apply data or replay captures")
+        selected=decode((HERE/"ADMITTED.csv").read_bytes())[1]
+        packet_admissions(selected)
+        paths=git("ls-tree", "--name-only", args.base, "data/line_offers.csv")
+        previous=decode(git("show", f"{args.base}:data/line_offers.csv"))[1] if paths else []
+        offer_max=max((int(row["offer_id"].split("-")[1]) for row in previous),default=0)
+        if decode((HERE/"CLAIMS_CHECKED.csv").read_bytes())[1]!=claim_rows(selected,offer_max):
+            raise ValueError("claims ledger differs from admitted and held offers")
+        print(f"{len(selected)} admitted reader receipts, {len(RESERVED_OFFSETS)} dropped offers held. 7/7 reader plants caught.")
+        return
     if args.apply and not args.backups:
         p.error("--apply needs --backups")
     with tempfile.TemporaryDirectory(prefix="atlas-line-offer-replay-") as tmp:
@@ -350,7 +393,7 @@ def replay(args, captures):
         for path,data in expected.items():
             if (ROOT/path).read_bytes()!=data:
                 raise ValueError(f"{path} differs from the expected integration")
-    print(f"{len(offers)} line-offer pairs. {len(offers)-counts['']} held producer links. {counts['']} quoted-only producer pairs. 11/11 plants caught.")
+    print(f"{len(offers)} line-offer pairs. {len(offers)-counts['']} held producer links. {counts['']} quoted-only producer pairs. 15/15 plants caught.")
     print("Offers per distributor",dict(sorted(Counter(r["from_org_id"] for r in offers).items())))
 
 
