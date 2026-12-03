@@ -1002,7 +1002,7 @@ Asked by the controller, the owner chose "Route through site_corpus": one fetche
 
 ## 2026-12-02 · 18:41 Muse capture pilot: a one-pilot exception to the declared user agent
 
-Asked by the controller, the owner chose "Capture-only pilot, 20 owners (Recommended)": Muse saves raw own-site pages
+Asked by the controller, the owner chose (answered by 18:41) "Capture-only pilot, 20 owners (Recommended)": Muse saves raw own-site pages
 (rendered HTML, a screenshot, SHA-256 sums) for 15 PIC-18 owners in rings 1, 2 and 4 with no materials value and no
 held page, and for 5 controls with a held page. Muse reads nothing and opens no PR; the 2026-11-22 pause on minting
 stands. Muse fetches under its own browser, an exception to the one-identity fetch rule for this pilot only. Stop
@@ -1023,17 +1023,22 @@ that event for `.github/workflows/pr-rules.yml` only; it was created turned off,
   the git hooks, the documented tools and the controller harness: 24 live, 38 reached only from tests, 18 documented
   tools run by hand, 3 kept as producers of data rows, 3 unsure, 0 unused.
 - 11:30, "Small PR": remove the dead code the census confirmed, including `validate.py`'s always-true
-  `if evidence or True:`; Codex alone reviews, since the change is mechanical (PR #599).
+  `if evidence or True:`, and retire three one-off tools; Codex alone reviews, since the change is mechanical
+  (PR #599). Before work the controller kept `integrate/repro_main_push.py`, which a test runs.
 - 11:30, "Route through site_corpus": the binding gate reads cited pages under the declared user agent (PR #598;
   see the entry above, "route the binding gate through site_corpus").
 - 12:10, after the builder found the census wrong on two tools: keep `scripts/apply_p1_crm_scrub.py` (the integrator's
-  apply tool, used by 20 task folders); keep `scripts/build_changelog.py` as parked (IDEAS C-04: built, never
+  apply tool, named in 20 task folders); keep `scripts/build_changelog.py` as parked (IDEAS C-04: built, never
   published).
-- 12:35, "Fix, then round 3": PR #598 was past its two-round cap. Its builder fixed both Codex round-2 findings in one
-  push, and Codex alone re-checked them; Codex refused again.
+- 12:35, "Fix, then round 3": PR #598 was past its two-round cap. Its builder pushed fixes for both Codex round-2
+  findings in one push. In round 3 Codex confirmed one and refused on the other, one folder level down.
 - 14:41, "Push fix, Codex re-checks", for PR #598 (round 4) and PR #599 (round 3): the controller fixed the open
   findings, all silent passes in the PRs' own check scripts, and Codex alone re-checked them. PR #598 merged on
-  approval (241fd620).
+  approval (241fd620). PR #599's round 3 refused again: an entry that cannot be inspected still passed.
+- 15:23, for PR #599, "Check the commit": its check searches the committed head with git, as it already searched the
+  base, and stops walking the local folder; Codex checks only that change. And "Merge, list as follow-up": if Codex
+  refuses again with findings only in the task check script, the PR merges with checks green and the findings go to
+  the review record and the board.
 
 ## 2026-12-03 · Correction to the 2026-12-02 14:19 entry
 
