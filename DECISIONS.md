@@ -999,3 +999,42 @@ Asked by the controller, the owner chose "README, quickstart, AGENTS.md (Recomme
 ## 2026-12-03 · Owner ruling: route the binding gate through site_corpus
 
 Asked by the controller, the owner chose "Route through site_corpus": one fetcher and one user agent everywhere, with the robots and LinkedIn rules applied. Since PR #490 (2026-11-23) the binding gate (`fetch_url` in `scripts/check_evidence_binding.py`, run by `pr-rules` with `--verify-proofs`) sent its own agent, `evidence-check/1`. It now reads each cited page under `site_corpus.UA` and refuses a LinkedIn page that is not a company page, as `site_corpus` does. Robots does not block a fetch (ruling 2026-11-24), and the gate reads each cited URL once per replay pass, so it needs no robots read. The agent `evidence-check/1` is retired. Address vetting, the pinned connection, status 200 only and no redirects are unchanged. `scripts/liveness_sweep.py` keeps its own agent; nothing runs it. Making it follow this ruling is a follow-up, not part of this change. This is a gate change: it carries planted tests and two-family review. No `data/` file changed. Check: `python3 tasks/gate-declared-ua-2026-12-03/check.py` (`--plants` breaks a copy eleven ways and shows each fail).
+
+## 2026-12-02 · 18:41 Muse capture pilot: a one-pilot exception to the declared user agent
+
+Asked by the controller, the owner chose "Capture-only pilot, 20 owners (Recommended)": Muse saves raw own-site pages
+(rendered HTML, a screenshot, SHA-256 sums) for 15 PIC-18 owners in rings 1, 2 and 4 with no materials value and no
+held page, and for 5 controls with a held page. Muse reads nothing and opens no PR; the 2026-11-22 pause on minting
+stands. Muse fetches under its own browser, an exception to the one-identity fetch rule for this pilot only. Stop
+unless at least 4 of 15 owners are named, located in Ohio and unreadable by our fetcher, and at least 4 of 5 controls
+are named. Scored 2026-12-02 23:24: 1 of 15 and 3 of 5, so the pilot stopped and the exception ended with it. Detail:
+`docs/ACQUISITION.md`, experiments log.
+
+## 2026-12-02 · 23:15 Actions policy for `pr-rules`
+
+GitHub's default policy of 2026-12-02 blocks `pull_request_target` on public repositories, so the required `pr-rules`
+workflow stopped starting. The owner asked for the fix ("Fix it?", then "Try again"). Repository policy 20157 allows
+that event for `.github/workflows/pr-rules.yml` only; it was created turned off, read back, then turned on. Undo:
+`gh api -X DELETE repos/polymerindustrycluster/polymer-atlas/actions/policies/20157`. Detail: `docs/ci/README.md`.
+
+## 2026-12-03 · Owner rulings: the scripts audit and cleanup
+
+- 10:57, "Audit scripts/ now": a read-only census of the 86 Python files in `scripts/`. It traced calls from CI,
+  the git hooks, the documented tools and the controller harness: 24 live, 38 reached only from tests, 18 documented
+  tools run by hand, 3 kept as producers of data rows, 3 unsure, 0 unused.
+- 11:30, "Small PR": remove the dead code the census confirmed, including `validate.py`'s always-true
+  `if evidence or True:`; Codex alone reviews, since the change is mechanical (PR #599).
+- 11:30, "Route through site_corpus": the binding gate reads cited pages under the declared user agent (PR #598;
+  see the entry above, "route the binding gate through site_corpus").
+- 12:10, after the builder found the census wrong on two tools: keep `scripts/apply_p1_crm_scrub.py` (the integrator's
+  apply tool, used by 20 task folders); keep `scripts/build_changelog.py` as parked (IDEAS C-04: built, never
+  published).
+- 12:35, "Fix, then round 3": PR #598 was past its two-round cap. Its builder fixed both Codex round-2 findings in one
+  push, and Codex alone re-checked them; Codex refused again.
+- 14:41, "Push fix, Codex re-checks", for PR #598 (round 4) and PR #599 (round 3): the controller fixed the open
+  findings, all silent passes in the PRs' own check scripts, and Codex alone re-checked them. PR #598 merged on
+  approval (241fd620).
+
+## 2026-12-03 · Correction to the 2026-12-02 14:19 entry
+
+The owner made that decision ("Review now, merge on green"); the entry names the reviewers but not the decider.

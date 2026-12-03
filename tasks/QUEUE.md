@@ -769,3 +769,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 ## Binding gate user agent (2026-12-03)
 
 - [ ] `claimed:atlas-gate-ua 2026-12-03` **Binding gate reads cited pages under the declared user agent** (`site_corpus.UA`) and refuses LinkedIn pages other than company pages, as `site_corpus` does. Owner ruling 2026-12-03, "Route through site_corpus". Branch `agent/claude-code/gate-declared-ua-2026-12-03`. First user is the Atlas controller reading `pr-rules` runs. Check use by 2026-12-17.
+
+## W50 docs (2026-12-03)
+
+- [ ] `claimed:atlas-w50-docs 2026-12-03` **W50 docs:** the Muse capture pilot result in `docs/ACQUISITION.md`, the Actions policy line in `docs/ci/README.md`, DECISIONS entries for the 2026-12-02 Muse exception and Actions policy, the 2026-12-03 scripts rulings and a correction to the 14:19 entry, and a count fix in `tasks/docs-entry-2026-12-02/README.md`. Branch `agent/claude-code/w50-docs-2026-12-03`. First user: Atlas controller. Check use by 2026-12-10.

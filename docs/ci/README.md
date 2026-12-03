@@ -113,6 +113,12 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
   job that posts it is `evaluate`) and exactly one is named `binding-gate` (posted by `publish-binding-gate`; the job
   that does the work is `gate-run`). If `gate-run` fails on a fresh head, nothing is posted under that name and the merge waits; a repeat run on a head that already has a green `binding-gate` posts no replacement.
 
+  **Actions policy since 2026-12-02** (repository policy 20157, "Allow pull_request_target for pr-rules.yml only"):
+  on 2026-12-02 GitHub began blocking `pull_request_target` on public repositories unless a policy allows it, and
+  `pr-rules` ended in `startup_failure` with no jobs. The policy allows that event for `.github/workflows/pr-rules.yml`
+  and no other workflow. List policies with `gh api 'repos/polymerindustrycluster/polymer-atlas/actions/policies?has_parents=true'`.
+  Pull requests from forks are untested under GitHub's new checkout protection; expect `binding-gate` to fail closed.
+
 Preview the site locally with
 `python3 scripts/build_pages.py && python3 -m http.server -d build/pages 8000`, then open http://localhost:8000.
 

@@ -11,7 +11,7 @@ Results:
 - Plant A, one note line deleted from AGENTS_HISTORY.md: `exit 1`, FAIL (i) and (ii) name the note.
 - Plant B, one rule line changed in AGENTS.md: `exit 1`, FAIL (i) and (iii) name the line.
 - Plant C, site URL moved to README line 15: `exit 1`, FAIL (iv).
-- Real change: `exit 0`, 114 note lines in history, 116 lines removed, 5 added.
+- Real change: `exit 0`, 114 note lines in history, 116 nonblank lines removed (132 counting blank lines), 5 nonblank added.
 
 Round 1 fixes (Codex REFUTE at 58e1df3a), plants each `exit 1` and the real change `exit 0`:
 - B1: `check.py ''` and `check.py nosuchref` fail with "base ref empty or unresolvable".
