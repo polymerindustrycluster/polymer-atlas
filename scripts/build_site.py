@@ -56,7 +56,7 @@ DEFAULT_REPO = "https://github.com/polymerindustrycluster/polymer-atlas"
 VENDOR_LIBS = ("3d-force-graph", "d3", "graphology", "graphology-library", "leaflet", "sigma", "topojson-client")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from regions import PIC18, JOBSOHIO_REGION, REGION_LABEL  # noqa: E402  (AGENTS.md section 8)
+from regions import PIC18, JOBSOHIO_REGION  # noqa: E402  (AGENTS.md section 8)
 import value_basis  # noqa: E402  (SCHEMA 4.24: per-value basis labels; withheld values never reach a page)
 PIC12 = PIC18  # the reporting region: PIC-18 since the owner ruling of 2026-11-03 (name kept for callers)
 
@@ -619,9 +619,6 @@ THREE_JS = "vendor/three.min.js"
 EVIDENCE_ROOM_URL = "https://polymerindustrycluster.github.io/evidence-room/"
 PIC_OPEN_URL = "https://polymerindustrycluster.github.io/"
 SITE_URL = "https://polymerindustrycluster.github.io/polymer-atlas/"   # absolute base for social-preview images and the 404 page
-FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1120"/>'
-           '<rect x="12" y="34" width="9" height="18" rx="2" fill="#40a6d6"/><rect x="27.5" y="14" width="9" height="38" rx="2" fill="#ffd27f"/>'
-           '<rect x="43" y="26" width="9" height="26" rx="2" fill="#7fb0ff"/></svg>')   # three.js r128 (MIT), scripts/assets/three/
 
 
 class Ctx:
