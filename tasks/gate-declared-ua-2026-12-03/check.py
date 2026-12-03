@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Check the gate-UA PR: the binding gate's fetch_url reads under site_corpus.UA and refuses LinkedIn pages site_corpus
 refuses. Fails unless (1) every path under scripts/ is read and none holds the old agent string 'evidence-check/1' (a
-directory that cannot be listed, a dangling or directory symlink, a file that cannot be read all fail, naming the path),
-(2) fetch_url's source names site_corpus.UA and site_corpus.linkedin_blocked, (3) the unittest run of the four named
-tests exits 0 and shows each one ok.
+directory that cannot be listed, a dangling or directory symlink, a file that cannot be read all fail, naming the path;
+a __pycache__ directory is listed but its bytecode is not read, and it must not be a symlink), (2) fetch_url's source
+names site_corpus.UA and site_corpus.linkedin_blocked, (3) the unittest run of the four named tests exits 0 and shows
+each one ok.
 
     python3 tasks/gate-declared-ua-2026-12-03/check.py            check this tree
-    python3 tasks/gate-declared-ua-2026-12-03/check.py --plants   break a copy eleven ways; each must fail as listed
+    python3 tasks/gate-declared-ua-2026-12-03/check.py --plants   break a copy thirteen ways; each must fail as listed
+        [--old-checks REF,REF]    which earlier versions of this file to run beside the new one (default OLD_CHECKS);
+                                  a ref that git cannot load makes --plants exit 1 before any plant runs
 """
 import ast
 import os
@@ -21,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OLD_UA = "evidence-check/1"
 OLD_SHA = "592bcc73"  # origin/main before this PR: fetch_url sent OLD_UA and had no LinkedIn rule
-OLD_CHECK_SHA = "ac033cba"  # this file before review round 1; the plants run it beside the new one
+OLD_CHECKS = ("ac033cba", "b215f32b")  # this file before review rounds 1 and 2; the plants run each beside the new one
 SOURCE = "scripts/check_evidence_binding.py"
 CHECK = "tasks/gate-declared-ua-2026-12-03/check.py"
 CLASS = "test_check_evidence_binding.DeclaredUserAgent"
@@ -39,12 +42,22 @@ def run_tests(tree):
 
 def scan(tree):
     """Read every file under tree/scripts. A path that cannot be listed, stat'd or read, or that is a symlink to a
-    directory (os.walk does not enter it), is a problem, not a skip."""
+    directory (os.walk does not enter it), is a problem, not a skip. A __pycache__ directory is listed but its bytecode
+    is not read: a stale .pyc can hold the old string."""
     bad, read, top = [], 0, tree / "scripts"
     cannot_list = lambda e: bad.append(f"(1) cannot list {e.filename}: {e.strerror}")
     for here, dirs, names in os.walk(top, onerror=cannot_list):
-        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
-        bad += [f"(1) directory symlink not scanned: {os.path.join(here, d)}" for d in dirs if os.path.islink(os.path.join(here, d))]
+        dirs.sort()
+        for d in list(dirs):
+            path = os.path.join(here, d)
+            if os.path.islink(path):
+                bad.append(f"(1) directory symlink not scanned: {path}")
+            elif d == "__pycache__":
+                dirs.remove(d)
+                try:
+                    os.listdir(path)
+                except OSError as e:
+                    cannot_list(e)
         for name in sorted(names):
             path = os.path.join(here, name)
             try:
@@ -74,12 +87,20 @@ def problems(tree):
     return bad + ([f"(3) unittest exited {code}"] if code else [])
 
 
-def plants():
+def load(ref, path):
+    """The text of path at ref, or exit 1 naming why not (a shallow clone has no old commits)."""
+    run = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(f"FAIL cannot load {path} at {ref}: git exit {run.returncode}: {run.stderr.strip()}")
+    return run.stdout
+
+
+def plants(old_refs):
     """Each plant edits a copy of the tree. The new check must fail it, with the failing tests exactly those listed.
-    Each line also shows the exit code of the check as it stood at OLD_CHECK_SHA, run on the same copy."""
-    git = lambda ref: subprocess.run(["git", "show", ref], cwd=ROOT, capture_output=True, text=True)
-    old_gate, old_check = git(f"{OLD_SHA}:{SOURCE}"), git(f"{OLD_CHECK_SHA}:{CHECK}")
-    assert old_gate.returncode == 0, f"{OLD_SHA} is not in this clone"
+    Each line also shows the exit code of each earlier check in old_refs, run on the same copy. Every earlier check
+    and the old gate file must load before any plant runs."""
+    old_gate = load(OLD_SHA, SOURCE)
+    old_checks = {ref: load(ref, CHECK) for ref in old_refs}
     head = (ROOT / SOURCE).read_text()
 
     def gate(edit):  # an edit to the head copy of the gate file
@@ -94,6 +115,24 @@ def plants():
         (tree / "scripts/hidden.py").write_text(f"UA = '{OLD_UA}'\n")
         (tree / "scripts/hidden.py").chmod(0o000)
 
+    def elsewhere(tree):  # a directory outside scripts/ that holds the old string, for a symlink to point at
+        (tree / "elsewhere").mkdir()
+        (tree / "elsewhere/stale.py").write_text(f"UA = '{OLD_UA}'\n")
+
+    def pycache_unlistable(tree):  # bytecode is not read, but the directory must be listable
+        (tree / "scripts/fixture/__pycache__").mkdir(parents=True)
+        (tree / "scripts/fixture/__pycache__/stale.pyc").write_text(f"UA = '{OLD_UA}'\n")
+        (tree / "scripts/fixture/__pycache__").chmod(0o000)
+
+    def pycache_symlink(tree):
+        elsewhere(tree)
+        (tree / "scripts/fixture").mkdir()
+        os.symlink("../../elsewhere", tree / "scripts/fixture/__pycache__")
+
+    def directory_symlink(tree):
+        elsewhere(tree)
+        os.symlink("../elsewhere", tree / "scripts/linked")
+
     def teardown_raises(tree):  # four ok lines, then the run exits 1
         with open(tree / "scripts/test_check_evidence_binding.py", "a") as f:
             f.write('\n\ndef tearDownModule():\n    raise RuntimeError("planted teardown error")\n')
@@ -105,12 +144,14 @@ def plants():
         "no address vetting": (gate(lambda s: s.replace(
             "if not addresses or any(not ip.is_global or ip.is_multicast for ip in addresses):", "if False:")), {PRIV_T}),
         "follows redirects": (gate(lambda s: s.replace("if response.status != 200:", "if response.status >= 400:")), {REDIR_T}),
-        f"fetch_url as of {OLD_SHA}": (gate(lambda s: old_gate.stdout), {UA_T, LI_T}),
+        f"fetch_url as of {OLD_SHA}": (gate(lambda s: old_gate), {UA_T, LI_T}),
         "directory chmod 000 holding the old string": (lock, set()),
         "directory chmod 100 (no listing) holding the old string": (lambda tree: lock(tree, "noread", 0o100), set()),
         "dangling symlink": (lambda tree: os.symlink("nowhere.py", tree / "scripts/dangling.py"), set()),
         "file chmod 000 holding the old string": (unreadable_file, set()),
-        "directory symlink": (lambda tree: os.symlink("../data", tree / "scripts/linked"), set()),
+        "directory symlink to an existing directory": (directory_symlink, set()),
+        "unlistable __pycache__ (chmod 000) holding the old string": (pycache_unlistable, set()),
+        "__pycache__ symlink to an existing directory": (pycache_symlink, set()),
         "teardown raises after four ok lines": (teardown_raises, set()),
     }
     failed = False
@@ -122,15 +163,15 @@ def plants():
             code, shown = run_tests(tmp)
             got = {t for t, ok in shown.items() if not ok}
             caught = bool(problems(tmp))
-            old = "n/a"
-            if old_check.returncode == 0:
-                (tmp / CHECK).parent.mkdir(parents=True)
-                (tmp / CHECK).write_text(old_check.stdout)
-                old = subprocess.run([sys.executable, str(tmp / CHECK)], capture_output=True, text=True).returncode
+            (tmp / CHECK).parent.mkdir(parents=True)
+            old = []
+            for ref, text in old_checks.items():
+                (tmp / CHECK).write_text(text)
+                old.append(f"{ref} exit {subprocess.run([sys.executable, str(tmp / CHECK)], capture_output=True, text=True).returncode}")
             ok = caught and got == expect
             failed |= not ok
-            print(f"{'PLANT OK  ' if ok else 'PLANT BAD '} {name}: new check {'exit 1' if caught else 'PASSES'}, "
-                  f"old check exit {old}; tests failing: {sorted(got)}; unittest exit {code}")
+            print(f"{'PLANT OK  ' if ok else 'PLANT BAD '} {name}: new check {'exit 1' if caught else 'PASSES'}; "
+                  f"earlier checks: {', '.join(old)}; tests failing: {sorted(got)}; unittest exit {code}")
         finally:
             subprocess.run(["chmod", "-R", "u+rwx", str(tmp)])  # a locked plant directory would block the cleanup
             shutil.rmtree(tmp)
@@ -139,7 +180,8 @@ def plants():
 
 if __name__ == "__main__":
     if "--plants" in sys.argv:
-        sys.exit(1 if plants() else 0)
+        refs = sys.argv[sys.argv.index("--old-checks") + 1].split(",") if "--old-checks" in sys.argv else OLD_CHECKS
+        sys.exit(1 if plants(refs) else 0)
     bad = problems(ROOT)
     print("\n".join(f"FAIL {b}" for b in bad) or f"OK: no {OLD_UA!r} under scripts/; fetch_url names site_corpus.UA and "
           f"linkedin_blocked; {len(TESTS)} tests pass")
