@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Check the scripts-cleanup PR. Usage: python3 tasks/scripts-cleanup-2026-12-03/check.py [base-ref]  (run at the repo root)
 
-(i)   the retired files exist at base and not at head
-(ii)  nothing in scripts/, .github/, AGENTS.md, README.md or an undated docs/*.md names a retired tool
+(i)   the two tools the owner kept (ruling 2026-12-03 12:10) are byte-identical to base at head
+(ii)  docs/IDEAS_AND_RESOURCES.md row C-04 marks the change feed parked and names scripts/build_changelog.py
 (iii) each removed name had no reader at base (a match in its own file, or in a file that names its module, fails;
       the other matches are listed) and has no new match at head in scripts/ and tasks/**/*.py
 (iv)  python3 -m compileall -q scripts passes
-(v)   the diff touches only the named files, this folder and one added line in tasks/QUEUE.md
+(v)   the diff touches only the named files, this folder, one added line in tasks/QUEUE.md and one changed line
+      in docs/IDEAS_AND_RESOURCES.md
+(scan) any file or directory the head scan cannot read fails the check; nothing is skipped
 (vi)  validate.py at head is its base AST minus the `if evidence or True` wrapper and two names turned into `_`
 Exit 1, naming each problem, if any check fails."""
 import ast, collections, os, re, subprocess, sys
 
 FOLDER = "tasks/scripts-cleanup-2026-12-03/"
-RETIRED = ["scripts/build_changelog.py", "scripts/test_build_changelog.py", "scripts/apply_p1_crm_scrub.py"]
+KEPT = ["scripts/build_changelog.py", "scripts/test_build_changelog.py", "scripts/apply_p1_crm_scrub.py"]
 MODIFIED = ["atlas.py", "build_echo_spine.py", "build_graph.py", "build_indicators.py", "build_osha_ita.py", "build_site.py",
             "liveness_sweep.py", "test_build_site.py", "test_check_pr_rules.py", "validate.py"]
 REMOVED = [  # (file in scripts/, name, line at base)
@@ -22,8 +24,6 @@ REMOVED = [  # (file in scripts/, name, line at base)
     ("test_build_site.py", "_li_depth", 1015), ("test_check_pr_rules.py", "OLD", 15),
     ("validate.py", "link_fields", 219), ("validate.py", "member_fields", 220)]
 DECLARED = {("scripts/" + f, n, name) for f, name, n in REMOVED}   # lines this PR removes
-RETIRED_NAME = re.compile(r"build_changelog|apply_p1_crm_scrub")
-DATED = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 def sh(*a, check=True):
     return subprocess.run(a, capture_output=True, text=True, check=check).stdout
@@ -37,7 +37,7 @@ bad = []
 def text_files(roots, pred=lambda p: True):
     """Head files under roots (skipping assets, caches and this folder) as (path, lines)."""
     for root in roots:
-        for d, dirs, names in os.walk(root):
+        for d, dirs, names in os.walk(root, onerror=lambda e: bad.append(f"(scan) cannot list {e.filename}: {e}")):
             dirs[:] = [x for x in dirs if x not in ("__pycache__", ".git", "assets")]
             for n in names:
                 p = os.path.join(d, n).replace(os.sep, "/")
@@ -45,29 +45,40 @@ def text_files(roots, pred=lambda p: True):
                     continue
                 try:
                     yield p, open(p, encoding="utf-8").read().split("\n")
-                except (UnicodeDecodeError, OSError):
-                    pass
+                except (UnicodeDecodeError, OSError) as e:
+                    bad.append(f"(scan) cannot read {p}: {e}")
 
 # (i)
-for f in RETIRED:
-    if subprocess.run(["git", "cat-file", "-e", f"{mb}:{f}"], capture_output=True).returncode:
+for f in KEPT:
+    at_base = subprocess.run(["git", "show", f"{mb}:{f}"], capture_output=True)
+    if at_base.returncode:
         bad.append(f"(i) {f} is not at base")
-    if os.path.exists(f):
-        bad.append(f"(i) {f} still exists at head")
-print(f"(i) {len(RETIRED)} files checked at base {mb[:8]} and head")
+        continue
+    try:
+        if open(f, "rb").read() != at_base.stdout:
+            bad.append(f"(i) {f} differs from base")
+    except OSError as e:
+        bad.append(f"(i) {f} cannot be read at head: {e}")
+print(f"(i) {len(KEPT)} kept files compared with base {mb[:8]}")
 
 # (ii)
-scan = list(text_files(["scripts", ".github"])) + list(text_files(["docs"], lambda p: p.count("/") == 1 and p.endswith(".md") and not DATED.search(p)))
-scan += [(p, open(p, encoding="utf-8").read().split("\n")) for p in ("AGENTS.md", "README.md") if os.path.exists(p)]
-hits = [f"(ii) {p}:{i} names a retired tool: {l.strip()[:80]}" for p, ls in scan for i, l in enumerate(ls, 1) if RETIRED_NAME.search(l)]
-bad += hits
-print(f"(ii) {len(scan)} standing files scanned, {len(hits)} mention a retired tool")
+try:
+    rows = [l for l in open("docs/IDEAS_AND_RESOURCES.md", encoding="utf-8") if l.startswith("| C-04 |")]
+except OSError as e:
+    rows = []; bad.append(f"(ii) docs/IDEAS_AND_RESOURCES.md cannot be read: {e}")
+if len(rows) != 1 or "Parked 2026-12-03" not in rows[0] or "scripts/build_changelog.py" not in rows[0]:
+    bad.append(f"(ii) C-04 row: want exactly one row saying 'Parked 2026-12-03' and naming scripts/build_changelog.py; found {len(rows)}")
+print("(ii) C-04 row checked")
 
 # (iii)
 head = [(p, ls) for p, ls in list(text_files(["scripts"])) + list(text_files(["tasks"], lambda p: p.endswith(".py")))]
 for f, name, line in REMOVED:
     path, other, found, before = "scripts/" + f, collections.Counter(), False, len(bad)
-    for m in sh("git", "grep", "-nwFI", "--no-color", "-e", name, mb, "--", "scripts", ":!scripts/assets", "tasks/*.py", check=False).split("\n"):
+    g = subprocess.run(["git", "grep", "-nwFI", "--no-color", "-e", name, mb, "--", "scripts", ":!scripts/assets", "tasks/*.py"],
+                       capture_output=True, text=True)
+    if g.returncode not in (0, 1):   # 1 = no match; anything else = git grep could not search
+        bad.append(f"(iii) {name}: git grep failed: {g.stderr.strip()[:120]}")
+    for m in g.stdout.split("\n"):
         if not m:
             continue
         p, n, txt = m.split(":", 3)[1:]
@@ -100,13 +111,15 @@ for l in sh("git", "diff", "--name-status", "--no-renames", mb).split("\n"):
 for p in sh("git", "ls-files", "--others", "--exclude-standard").split("\n"):
     if p:
         changed[p] = "A"
-want = {**{f: "D" for f in RETIRED}, **{"scripts/" + f: "M" for f in MODIFIED}, "tasks/QUEUE.md": "M"}
+want = {**{"scripts/" + f: "M" for f in MODIFIED}, "tasks/QUEUE.md": "M", "docs/IDEAS_AND_RESOURCES.md": "M"}
 for p, s in changed.items():
     if not (p.startswith(FOLDER) or want.get(p) == s):
         bad.append(f"(v) {p} changed ({s}) outside the named files")
 bad += [f"(v) {p} is named but not changed" for p in want if p not in changed]
 if changed.get("tasks/QUEUE.md") == "M" and sh("git", "diff", "--numstat", mb, "--", "tasks/QUEUE.md").split()[:2] != ["1", "0"]:
     bad.append("(v) tasks/QUEUE.md changed by more than one added line")
+if changed.get("docs/IDEAS_AND_RESOURCES.md") == "M" and sh("git", "diff", "--numstat", mb, "--", "docs/IDEAS_AND_RESOURCES.md").split()[:2] != ["1", "1"]:
+    bad.append("(v) docs/IDEAS_AND_RESOURCES.md changed by more than one line")
 print(f"(v) {len(changed)} changed paths, {len(want)} named")
 
 # (vi)
