@@ -86,6 +86,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from atlas import (LOCALITY_SEP_RE, PLATFORM_HOSTS, SUFFIX, name_key, org_name_fields,  # noqa: E402
                    site_name_key, squash, street_key, tokens_semicolon)
 from build_echo_spine import STATE_NAMES  # noqa: E402
+import site_corpus  # noqa: E402
 from site_corpus import linkedin_url  # noqa: E402
 from matching import (DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
                       generic_label, has_civic_number, route_street_key, same_locality, same_street, units)  # (PR #463)
@@ -1770,6 +1771,8 @@ def decode_capture(data, encoding):
 def fetch_url(url):
     """Read from a vetted public destination. The vetted IP is also the connection IP."""
     u = capture_url(url)
+    if site_corpus.linkedin_blocked(url):
+        raise ValueError("LinkedIn pages other than company pages are not read")
     port = 443 if u.scheme == "https" else 80
     addresses = [ipaddress.ip_address(item[4][0])
                  for item in socket.getaddrinfo(u.hostname, port, type=socket.SOCK_STREAM)]
@@ -1784,7 +1787,7 @@ def fetch_url(url):
         target = u.path or "/"
         if u.query:
             target += "?" + u.query
-        conn.request("GET", target, headers={"Accept-Encoding": "gzip", "User-Agent": "evidence-check/1"})
+        conn.request("GET", target, headers={"Accept-Encoding": "gzip", "User-Agent": site_corpus.UA})
         with conn.getresponse() as response:
             if response.status != 200:
                 # A redirect must be resolved by the lane and cited as its own reviewed URL.
