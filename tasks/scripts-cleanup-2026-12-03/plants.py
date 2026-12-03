@@ -31,40 +31,52 @@ def locked_docs_dir():
     d = os.path.join(clone, "docs", "zz_locked"); os.mkdir(d)
     open(os.path.join(d, "extra.md"), "w").write("plant\n"); os.chmod(d, 0)
 
-saved = {}   # pack or loose-object path -> pristine copy outside the clone
-def corrupt_base_blob():
-    """Make mb:scripts/run_tests.py unreadable, so git grep at mb reports it on stderr and still exits 0 or 1. The file is
-    copied before writing (a --local clone hardlinks objects, and the source repo must not change)."""
+aside = os.path.join(tmp, "aside")   # the clone's own object store while plant h runs
+def drop_base_blob():
+    """Repack the clone without the blob mb:scripts/run_tests.py, so git grep at mb warns 'unable to read' and still
+    exits 0 (it finds coreP elsewhere). The clone's object files are moved aside, never written (a --local clone
+    hardlinks them to the source repo)."""
     sha = sh("git", "rev-parse", f"{mb}:scripts/run_tests.py", cwd=clone, check=True).stdout.strip()
     objs = os.path.join(clone, ".git", "objects")
-    loose = os.path.join(objs, sha[:2], sha[2:])
-    if os.path.exists(loose):
-        path, start, end = loose, 2, os.path.getsize(loose)
-    else:
-        for idx in glob.glob(os.path.join(objs, "pack", "*.idx")):
-            offs = {l.split()[1]: int(l.split()[0]) for l in sh("git", "show-index", stdin=open(idx, "rb")).stdout.splitlines()}
-            if sha in offs:
-                path = idx[:-4] + ".pack"
-                start = offs[sha]
-                end = min([o for o in offs.values() if o > start] or [os.path.getsize(path) - 20])
-                break
-    saved[path] = os.path.join(tmp, f"saved{len(saved)}")
-    shutil.copy2(path, saved[path])
-    work = path + ".tmp"; shutil.copy2(path, work); os.chmod(work, 0o644)
-    with open(work, "r+b") as f:
-        f.seek(start + (end - start) // 2); f.write(b"\xff" * min(8, max(1, (end - start) // 4)))
-    os.replace(work, path)
-    assert sh("git", "cat-file", "-p", sha, cwd=clone).returncode != 0, "plant did not take: the blob still reads"
+    keep = [l.split()[0] for l in sh("git", "rev-list", "--objects", "--all", cwd=clone, check=True).stdout.splitlines()]
+    os.makedirs(os.path.join(tmp, "newpack"))
+    sh("git", "pack-objects", "-q", os.path.join(tmp, "newpack", "pack"), input="\n".join(o for o in keep if o != sha) + "\n",
+       cwd=clone, check=True)
+    os.makedirs(aside)
+    for e in os.listdir(objs):
+        if e == "pack" or re.fullmatch(r"[0-9a-f]{2}", e):
+            os.rename(os.path.join(objs, e), os.path.join(aside, e))
+    os.rename(os.path.join(tmp, "newpack"), os.path.join(objs, "pack"))
+    g = sh("git", "grep", "-nwFI", "-e", "coreP", mb, "--", "scripts", cwd=clone)
+    assert g.returncode == 0 and "unable to read" in g.stderr, f"plant h did not take: git grep exit {g.returncode}: {g.stderr[:200]}"
+
+def cache_helper(locked):
+    d = os.path.join(clone, "tasks/scripts-cleanup-2026-12-03/__pycache__"); os.makedirs(d, exist_ok=True)
+    f = os.path.join(d, "review_helper.py"); open(f, "w").write("from build_site import FAVICON\n")
+    if locked:
+        os.chmod(f, 0)
+def link_to_gone():
+    target = os.path.join(tmp, "gone"); os.makedirs(target); open(os.path.join(target, "h.py"), "w").write("from build_site import FAVICON\n")
+    os.symlink(target, os.path.join(clone, "tasks/scripts-cleanup-2026-12-03/review_helpers")); shutil.rmtree(target)
+def link_to_locked():
+    target = os.path.join(tmp, "outside", "inner"); os.makedirs(target); open(os.path.join(target, "h.py"), "w").write("from build_site import FAVICON\n")
+    os.symlink(target, os.path.join(clone, "tasks/scripts-cleanup-2026-12-03/review_helpers")); os.chmod(os.path.join(tmp, "outside"), 0)
 
 def cleanup():
-    for path, copy in list(saved.items()):
-        shutil.copy2(copy, path + ".tmp"); os.replace(path + ".tmp", path); del saved[path]
-    for d in ("scripts/zz_locked", "docs/zz_locked"):
+    objs = os.path.join(clone, ".git", "objects")
+    if os.path.isdir(aside):
+        shutil.rmtree(os.path.join(objs, "pack"))
+        for e in os.listdir(aside):
+            os.rename(os.path.join(aside, e), os.path.join(objs, e))
+        os.rmdir(aside)
+    if os.path.isdir(os.path.join(tmp, "outside")):
+        os.chmod(os.path.join(tmp, "outside"), 0o755); shutil.rmtree(os.path.join(tmp, "outside"))
+    for d in ("scripts/zz_locked", "docs/zz_locked", "tasks/scripts-cleanup-2026-12-03/__pycache__"):
         d = os.path.join(clone, d)
         if os.path.isdir(d):
-            os.chmod(d, 0o755); shutil.rmtree(d)
+            subprocess.run(["chmod", "-R", "u+rwx", d]); shutil.rmtree(d)
     os.chmod(os.path.join(clone, "tasks/scripts-cleanup-2026-12-03/plants.py"), 0o644)
-    for f in ("scripts/zz_dangling.py", "tasks/scripts-cleanup-2026-12-03/zz_helper.py"):
+    for f in ("scripts/zz_dangling.py", "tasks/scripts-cleanup-2026-12-03/zz_helper.py", "tasks/scripts-cleanup-2026-12-03/review_helpers"):
         if os.path.lexists(os.path.join(clone, f)):
             os.remove(os.path.join(clone, f))
 
@@ -77,10 +89,14 @@ PLANTS = [
      lambda: edit("scripts/validate.py", 'header does not match the \\u00a74.13 field set (V-22)', 'header differs (V-22)')),
     ("an unreadable directory scripts/zz_locked (chmod 000)", {"(scan)"}, locked_dir),
     ("a dangling link scripts/zz_dangling.py", {"(scan)"}, dangling),
-    ("an unreadable base blob, mb:scripts/run_tests.py (git grep warns, exits 0 or 1)", {"(iii)"}, corrupt_base_blob),
+    ("base blob mb:scripts/run_tests.py missing (git grep warns 'unable to read' and exits 0)", {"(iii)"}, drop_base_blob),
     ("this folder's plants.py made unreadable (chmod 000)", {"(scan)"}, locked_plants),
     ("a new helper in this folder that imports FAVICON", {"(iii)"}, helper),
     ("an untracked file in an unreadable docs/zz_locked", {"(v)"}, locked_docs_dir),
+    ("a .py in this folder's __pycache__ that imports FAVICON", {"(iii)"}, lambda: cache_helper(False)),
+    ("the same file made unreadable (chmod 000)", {"(scan)"}, lambda: cache_helper(True)),
+    ("a directory symlink review_helpers whose target was removed", {"(scan)"}, link_to_gone),
+    ("a directory symlink review_helpers whose target's parent is chmod 000", {"(scan)"}, link_to_locked),
 ]
 run = lambda: sh(sys.executable, "tasks/scripts-cleanup-2026-12-03/check.py", mb, cwd=clone)
 ok = True
@@ -91,8 +107,9 @@ for i, (what, tags, plant) in enumerate(PLANTS):
     failed = set(re.findall(r"^FAIL (\(\w+\))", r.stdout, re.M))
     good = r.returncode == 1 and tags <= failed
     ok &= good
-    print(f"plant {'abcdefghijk'[i]}: {what}: exit {r.returncode}, fails {sorted(failed)} -> {'caught' if good else 'WRONG'}")
+    print(f"plant {'abcdefghijklmno'[i]}: {what}: exit {r.returncode}, fails {sorted(failed)} -> {'caught' if good else 'WRONG'}")
 cleanup(); sh("git", "checkout", "-q", "--", ".", cwd=clone)
 r = run(); ok &= r.returncode == 0
 print(f"real change (clean clone): exit {r.returncode}, {r.stdout.strip().splitlines()[-1]}")
+shutil.rmtree(tmp)
 sys.exit(0 if ok else 1)

@@ -8,9 +8,9 @@
 (iv)  python3 -m compileall -q scripts passes
 (v)   the diff touches only the named files, this folder, one added line in tasks/QUEUE.md and one changed line
       in docs/IDEAS_AND_RESOURCES.md
-(scan) any file or directory the head scan cannot read fails the check: an unlistable directory (__pycache__ included,
-      whose bytecode is not read), a directory symlink, a dangling link, a non-regular or unreadable file. Binary files
-      (a NUL in the first 8000 bytes, as git grep -I decides) are read but not searched
+(scan) any file or directory the head scan cannot read fails the check: an unlistable directory, any symlink (the repo
+      tracks none; checked before the .py name filter), a non-regular or unreadable file. __pycache__ is walked like any
+      other directory. Binary files (a NUL in the first 8000 bytes, as git grep -I decides) are read but not searched
 (git)  any git command that exits non-zero or writes to stderr fails the check (a partial result is not a result)
 (vi)  validate.py at head is its base AST minus the `if evidence or True` wrapper and two names turned into `_`
 Exit 1, naming each problem, if any check fails."""
@@ -43,23 +43,17 @@ if not base.strip() or subprocess.run(["git", "rev-parse", "--verify", "-q", f"{
 mb = sh("git", "merge-base", base, "HEAD").strip()   # the fork point, so a newer origin/main does not count as this PR's diff
 
 def text_files(roots, pred=lambda p: True):
-    """Every head file under roots that pred accepts, as (path, lines); binary files yield no lines. Nothing is skipped
-    silently: what cannot be listed or read is a problem."""
+    """Every head file under roots that pred accepts, as (path, lines); binary files (bytecode included) yield no lines.
+    Nothing is skipped silently: a symlink of any kind (the repo tracks none), or what cannot be listed or read, is a
+    problem. __pycache__ is walked like any other directory."""
     for root in roots:
-        if not os.path.isdir(root):
+        if not os.path.isdir(root) or os.path.islink(root):
             bad.append(f"(scan) {root} is not a directory"); continue
         for d, dirs, names in os.walk(root, onerror=lambda e: bad.append(f"(scan) cannot list {e.filename}: {e.strerror}")):
-            for x in dirs:
-                full = os.path.join(d, x)
-                if os.path.islink(full):
-                    bad.append(f"(scan) directory symlink not scanned: {full}")
-                elif x == "__pycache__":
-                    try:
-                        os.listdir(full)
-                    except OSError as e:
-                        bad.append(f"(scan) cannot list {full}: {e.strerror}")
-            dirs[:] = sorted(x for x in dirs if x != "__pycache__" and not os.path.islink(os.path.join(d, x)))
-            for n in sorted(names):
+            links = {x for x in dirs + names if os.path.islink(os.path.join(d, x))}   # before any name filter
+            bad.extend(f"(scan) symlink not scanned: {os.path.join(d, x)}" for x in sorted(links))
+            dirs[:] = sorted(set(dirs) - links)
+            for n in sorted(set(names) - links):
                 p = os.path.join(d, n).replace(os.sep, "/")
                 if not pred(p):
                     continue
