@@ -195,7 +195,7 @@ def cmd_next_id(a, tables):
                   "(the folder holding tasks/**/REMOVALS.csv), or --no-reservation-floor for a fresh tree that has retired no ids.", file=sys.stderr)
             return 3
         reserved = reserved_ids(tasks_dir)
-    for p_, ids_ in reserved.items():
+    for p_, _ in reserved.items():
         info[p_]                                  # a prefix that only REMOVALS.csv knows is still served
     if a.all:
         prefixes = sorted(info)

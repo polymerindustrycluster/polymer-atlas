@@ -12,7 +12,6 @@ from unittest import mock
 import check_pr_rules as c
 
 HEAD = "a" * 40
-OLD = "b" * 40
 AUDIT = "Label: {label}\nResult: {result}\nSample: 50 rows read\nReviewers: Codex, Gemini\n"
 
 

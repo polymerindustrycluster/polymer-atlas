@@ -1012,7 +1012,7 @@ class ShellParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.css, self.skip, self.nav, self.menu_buttons, self.landmarks, self.ids = [], [], [], 0, set(), set()
-        self.scripts, self._in_nav, self._li_depth, self._text, self.headers = [], False, 0, None, 0
+        self.scripts, self._in_nav, self._text, self.headers = [], False, None, 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)

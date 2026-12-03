@@ -735,8 +735,6 @@ def write_report(a, A, st, facs, recs, rows_out, by_state, gaps, ordered, notes_
     multi = {s for s in matched_sites if sum(1 for r in recs if r["verdict"] == "MATCH_SITE" and r["site_id"] == s) > 1}
     # Atlas denominators for match-rate context
     sites_total = len(A.sites)
-    core_codes_sites = [s for s in A.sites if (s.get("naics_primary") or "").startswith(CORE_PREFIXES)
-                        and s.get("operating_status") in ("active", "unknown")]
     sites_with_street = sum(1 for p in A.site_prof.values() if p["street_key"])
     sites_street_field = sum(1 for p in A.site_prof.values() if p["street_src"] == "street_address")
     sites_street_notes = sum(1 for p in A.site_prof.values() if p["street_src"] == "notes")

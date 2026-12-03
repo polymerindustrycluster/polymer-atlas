@@ -475,7 +475,6 @@ def pull_eia(http, keys, col):
     series = eia_facets(http, keys, "petroleum/pri/spt", "series")
     if EIA_PROPANE not in series:
         raise SystemExit("error: EIA propane spot series not found")
-    col.eia_spot_series = sorted(series.values())
     col.ethane_available = any("thane" in v and "Propane" not in v for v in series.values())
     facets = {"series": [EIA_PROPANE]}
     rows = eia_data(http, keys, "petroleum/pri/spt", eia_params("value", facets))

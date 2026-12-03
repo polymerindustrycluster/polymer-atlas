@@ -997,7 +997,6 @@ def write_report(c):
     mb = {m["establishment_id"]: m for m in mrows}
     verd = Counter(e["rec"]["verdict"] for e in ests)
     core = [e for e in ests if e["scope_class"] in CORE_SCOPES]
-    coreP = [e for e in ests if e["scope_class"] == "core_P"]
     sc_cnt = Counter(e["scope_class"] for e in ests)
 
     P("# OSHA ITA Form 300A (CY2025) polymer value-chain establishments - 2026-11-01\n")
@@ -1324,7 +1323,6 @@ def write_report(c):
     P("")
     both = [e for e in cnmP if mb[e["establishment_id"]]["cross_source"] == "BOTH_SOURCES"]
     both_new = [e for e in both if e["rec"]["lead"] == "NET_NEW_LEAD"]
-    both_nn_re = [e for e in both if e["avg_emp_usable"]]
     addr_only = [e for e in cnmP if mb[e["establishment_id"]]["cross_source"] == "BOTH_ADDRESS_NAME_DIFFERS"]
     P("**Leads seen in both OSHA sources (stronger leads).** core_P NO_MATCH establishments that the inspection lane also lists (same address and name, or name + zip): **%s of %s** (%s); %s of those are NET_NEW_LEAD. "
       "A further %s core_P NO_MATCH share an address with an inspection-lane establishment under a different name (`BOTH_ADDRESS_NAME_DIFFERS`; co-tenant, rebrand or successor - weaker). "

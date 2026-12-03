@@ -378,7 +378,7 @@ def probe(domain: str, ctx, timeout: float) -> dict:
         dns, dd = resolve(host)
     if dns == "nxdomain":
         www = "www." + domain
-        d2, dd2 = resolve(www)
+        d2, _ = resolve(www)
         if d2 == "ok":                      # apex absent, www present
             dns, dd, host = "ok", "apex NXDOMAIN; used www.", www
     res["dns"], res["dns_detail"], res["host_used"] = dns, dd, host

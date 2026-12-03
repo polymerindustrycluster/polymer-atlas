@@ -216,8 +216,8 @@ def load_union(prefix):
 org_fields, orgs, ORG_SHARDS = load_union("organizations")
 site_fields, sites, SITE_SHARDS = load_union("sites")
 eco_fields, eco = load("ecosystem.csv")
-link_fields, links = load("registry_links.csv", new_file=True)
-member_fields, members = load("members.csv", new_file=True)
+_, links = load("registry_links.csv", new_file=True)
+_, members = load("members.csv", new_file=True)
 people_fields, people = load("people.csv", new_file=True)
 prog_fields, programs = load("programs.csv", new_file=True)
 event_fields, events = load("events.csv", new_file=True)
@@ -1318,109 +1318,108 @@ def must_have_for(table, rid):
         mh |= {"activity", "liveness"}
     return mh
 # V-22 evidence structural
-if evidence or True:
-    if evd_fields != EVD_FIELDS:
-        errors.append("evidence.csv: header does not match the \u00a74.13 field set (V-22)")
-    evd_ids = set()
-    for i, r in enumerate(evidence, 2):
-        eid = r["evidence_id"]
-        if not re.fullmatch(r"EVD-\d{6}", eid or ""):
-            errors.append(f"evidence.csv:{i} {eid} evidence_id does not match EVD-###### (V-22)")
-        if eid in evd_ids:
-            errors.append(f"evidence.csv:{i} {eid} duplicate evidence_id (V-22)")
-        evd_ids.add(eid)
-        rt = r["record_table"]
-        if rt not in EVIDENCE_TABLES:
-            errors.append(f"evidence.csv:{i} {eid} bad record_table (V-22)")
-        elif r["record_id"] not in TABLE_IDS[rt]:
-            errors.append(f"evidence.csv:{i} {eid} record_id does not resolve in {rt} (V-22)")
-        if r["claim_type"] not in CLAIM_TYPES:
-            errors.append(f"evidence.csv:{i} {eid} bad claim_type (V-22)")
-        # [v1.19] §4.13 address_role: a role is meaningful only on an address
-        # claim; empty = unspecified (the value on every pre-v1.19 row).
-        arole = (r.get("address_role") or "").strip()
-        if arole:
-            if arole not in ADDRESS_ROLES:
-                errors.append(f"evidence.csv:{i} {eid} address_role {arole!r} not in §4.13 vocabulary (V-22)")
-            elif r["claim_type"] != "address":
-                warnings.append(f"evidence.csv:{i} {eid} address_role set on a {r['claim_type']} claim — roles attach to address claims (V-22, v1.19)")
-        sc = r["source_class"]
-        if sc not in SOURCE_CLASSES:
-            errors.append(f"evidence.csv:{i} {eid} bad source_class (V-22)")
-        te = r["tier_effect"]
-        if te not in TIER_EFFECTS:
-            errors.append(f"evidence.csv:{i} {eid} bad tier_effect (V-22)")
-        elif te != "contradicts" and sc in CLASS_CEIL and EFF_RANK[te] > EFF_RANK[CLASS_CEIL[sc]]:
-            errors.append(f"evidence.csv:{i} {eid} tier_effect {te} exceeds the {sc} ceiling {CLASS_CEIL[sc]} (V-22)")
-        if r["claim_type"] == "size_band" and (sc not in SIZE_BAND_CLASSES or te == "supports_A"):
-            errors.append(f"evidence.csv:{i} {eid} size_band needs government_filing, own_site or linkedin_company and caps at supports_B (V-22)")
-        if sc == "linkedin_company":
-            # [v1.21.0] §4.13: a logged-out company page, organization grain, one labelled field of the subject's About section, a capture named by sha256
-            detail, ct = (r["claim_detail"] or ""), r["claim_type"]
-            head = detail.partition("; quote:")[0].strip()
-            if rt != "organizations":
-                errors.append(f"evidence.csv:{i} {eid} linkedin_company supports organization facts only, never {rt} (V-22, v1.21.0)")
-            if ct not in ("activity", "scope", "size_band", "existence", "address"):
-                errors.append(f"evidence.csv:{i} {eid} linkedin_company cannot carry a {ct} claim (V-22, v1.21.0)")
-            if ct == "address" and (not re.fullmatch(r"hq_city [^\W\d_][\w .'\u2019-]{0,60}", head) or re.search(r"\bcounty\b|\d", detail, re.I)):
-                errors.append(f"evidence.csv:{i} {eid} a linkedin_company address claim is the HQ city only: claim_detail is 'hq_city <City>; quote: ...', no street, county, number or ZIP (V-22, v1.21.0)")
-            if ct == "size_band" and not re.fullmatch(r"(?:employee_band_global (?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+)|linkedin_size_bracket [\d,+-]+) \(self-declared\)", head):
-                errors.append(f"evidence.csv:{i} {eid} a linkedin_company size_band is an organization-wide self-declared band (employee_band_global) or a bracket (linkedin_size_bracket), never an Ohio or site band (V-22, v1.21.0)")
-            if ct == "existence" and not re.fullmatch(r"founded: (?:1[89]|20)\d{2}", head):
-                errors.append(f"evidence.csv:{i} {eid} a linkedin_company existence claim is the founding year: 'founded: YYYY' (V-22, v1.21.0)")
-            if not re.fullmatch(r"capture_sha256: [0-9a-f]{64}; acquisition: guest(?:, logged out)?", (r["notes"] or "").strip()):
-                errors.append(f"evidence.csv:{i} {eid} a linkedin_company row names its capture and its guest acquisition in notes: 'capture_sha256: <hex>; acquisition: guest' (V-22, v1.21.0)")
-            if not re.fullmatch(r"https://(?:[a-z0-9-]+\.)?linkedin\.com/company/[A-Za-z0-9._~-]+(?:/about)?/?", (r["source_ref"] or "").strip(), re.I):
-                errors.append(f"evidence.csv:{i} {eid} linkedin_company source_ref must be a logged-out https://www.linkedin.com/company/<slug> page, never /in/ or /pub/ (V-22, v1.21.0)")
-        if rt == "people":
-            # [v1.10] §4.13 people grain: existence and scope are observations on the institution's own page;
-            # address, code and size_band have no people-grain referent. (Cross-family review of #125, 2026-11-05.)
-            if r["claim_type"] in ("address", "code", "size_band"):
-                errors.append(f"evidence.csv:{i} {eid} claim_type {r['claim_type']} has no people-grain referent (V-22)")
-            elif r["claim_type"] in ("existence", "scope") and sc != "own_site":
-                errors.append(f"evidence.csv:{i} {eid} people {r['claim_type']} must be observed on the institution's own page (own_site) (V-22)")
-        if sc in ("registry", "directory") and r["claim_type"] == "address" and te == "supports_B":
-            errors.append(f"evidence.csv:{i} {eid} registry/directory address alone caps at supports_C (V-22)")
-        if not (r["source_ref"] or "").strip() or not (r["claim_detail"] or "").strip():
-            errors.append(f"evidence.csv:{i} {eid} source_ref and claim_detail must be non-empty (V-22)")
-        if not _is_date(r["observed_date"]) or r["observed_date"] > "2026-12-31":
-            errors.append(f"evidence.csv:{i} {eid} observed_date invalid or in the future (V-22)")
-        if not (r["created_by"] or "").strip():
-            errors.append(f"evidence.csv:{i} {eid} created_by empty (V-22)")
-        # V-23 admissibility
-        sref = (r["source_ref"] or "")
-        if re.search(r"verdict|working/|packets/|integration-pass", sref, re.I):
-            errors.append(f"evidence.csv:{i} {eid} source_ref points at our own verdict/packet/journal files \u2014 phantom shape (V-23)")
-        if re.search(r"plastics news|rubber news|dun & bradstreet|\bD&B\b|data axle|zoominfo", sref, re.I):
-            errors.append(f"evidence.csv:{i} {eid} source_ref names a licensed-class source \u2014 discovery provenance belongs in notes (V-23)")
-        if sc == "registry" and "raw/" not in (sref + " " + (r["notes"] or "")) and not re.search(r"fetched \d{4}-\d{2}-\d{2}", r["notes"] or ""):
-            errors.append(f"evidence.csv:{i} {eid} registry source_ref carries no raw/ extract pointer and no dated live-fetch marker (V-23)")
-    # V-23(b) PMIR bar + V-25 tier restatement
-    from collections import defaultdict as _dd
-    by_record = _dd(list)
-    for r in evidence:
-        by_record[(r["record_table"], r["record_id"])].append(r)
-    for (rt, rid), rows_ in by_record.items():
-        scope_rows = [x for x in rows_ if x["claim_type"] == "scope"]
-        if scope_rows and all(x["source_class"] == "platform_category" for x in scope_rows):
-            errors.append(f"evidence: {rt} {rid} scope claim rests on platform_category rows alone \u2014 unevidenced (V-23, PMIR bar)")
-        tier = TABLE_TIER.get((rt, rid), "")
-        if tier in ("A", "B"):
-            for claim in must_have_for(rt, rid):
-                crows = [x for x in rows_ if x["claim_type"] == claim]
-                sup = [x for x in crows if x["tier_effect"] != "contradicts"]
-                con = [x for x in crows if x["tier_effect"] == "contradicts"]
-                if con:
-                    newest_sup = max((x["observed_date"] for x in sup), default="")
-                    if any(x["observed_date"] >= newest_sup for x in con):
-                        errors.append(f"evidence: {rt} {rid} must-have claim {claim} is contradicted at tier {tier} \u2014 cap is C until resolved (V-25)")
-                        continue
-                if sup:
-                    strongest = max(EFF_RANK[x["tier_effect"]] for x in sup)
-                    if strongest == 1 and tier in ("A", "B"):
-                        errors.append(f"evidence: {rt} {rid} must-have claim {claim} supported only at C strength but tier is {tier} (V-25)")
-                    elif strongest == 2 and tier == "A":
-                        errors.append(f"evidence: {rt} {rid} must-have claim {claim} supported only at B strength but tier is A (V-25)")
+if evd_fields != EVD_FIELDS:
+    errors.append("evidence.csv: header does not match the \u00a74.13 field set (V-22)")
+evd_ids = set()
+for i, r in enumerate(evidence, 2):
+    eid = r["evidence_id"]
+    if not re.fullmatch(r"EVD-\d{6}", eid or ""):
+        errors.append(f"evidence.csv:{i} {eid} evidence_id does not match EVD-###### (V-22)")
+    if eid in evd_ids:
+        errors.append(f"evidence.csv:{i} {eid} duplicate evidence_id (V-22)")
+    evd_ids.add(eid)
+    rt = r["record_table"]
+    if rt not in EVIDENCE_TABLES:
+        errors.append(f"evidence.csv:{i} {eid} bad record_table (V-22)")
+    elif r["record_id"] not in TABLE_IDS[rt]:
+        errors.append(f"evidence.csv:{i} {eid} record_id does not resolve in {rt} (V-22)")
+    if r["claim_type"] not in CLAIM_TYPES:
+        errors.append(f"evidence.csv:{i} {eid} bad claim_type (V-22)")
+    # [v1.19] §4.13 address_role: a role is meaningful only on an address
+    # claim; empty = unspecified (the value on every pre-v1.19 row).
+    arole = (r.get("address_role") or "").strip()
+    if arole:
+        if arole not in ADDRESS_ROLES:
+            errors.append(f"evidence.csv:{i} {eid} address_role {arole!r} not in §4.13 vocabulary (V-22)")
+        elif r["claim_type"] != "address":
+            warnings.append(f"evidence.csv:{i} {eid} address_role set on a {r['claim_type']} claim — roles attach to address claims (V-22, v1.19)")
+    sc = r["source_class"]
+    if sc not in SOURCE_CLASSES:
+        errors.append(f"evidence.csv:{i} {eid} bad source_class (V-22)")
+    te = r["tier_effect"]
+    if te not in TIER_EFFECTS:
+        errors.append(f"evidence.csv:{i} {eid} bad tier_effect (V-22)")
+    elif te != "contradicts" and sc in CLASS_CEIL and EFF_RANK[te] > EFF_RANK[CLASS_CEIL[sc]]:
+        errors.append(f"evidence.csv:{i} {eid} tier_effect {te} exceeds the {sc} ceiling {CLASS_CEIL[sc]} (V-22)")
+    if r["claim_type"] == "size_band" and (sc not in SIZE_BAND_CLASSES or te == "supports_A"):
+        errors.append(f"evidence.csv:{i} {eid} size_band needs government_filing, own_site or linkedin_company and caps at supports_B (V-22)")
+    if sc == "linkedin_company":
+        # [v1.21.0] §4.13: a logged-out company page, organization grain, one labelled field of the subject's About section, a capture named by sha256
+        detail, ct = (r["claim_detail"] or ""), r["claim_type"]
+        head = detail.partition("; quote:")[0].strip()
+        if rt != "organizations":
+            errors.append(f"evidence.csv:{i} {eid} linkedin_company supports organization facts only, never {rt} (V-22, v1.21.0)")
+        if ct not in ("activity", "scope", "size_band", "existence", "address"):
+            errors.append(f"evidence.csv:{i} {eid} linkedin_company cannot carry a {ct} claim (V-22, v1.21.0)")
+        if ct == "address" and (not re.fullmatch(r"hq_city [^\W\d_][\w .'\u2019-]{0,60}", head) or re.search(r"\bcounty\b|\d", detail, re.I)):
+            errors.append(f"evidence.csv:{i} {eid} a linkedin_company address claim is the HQ city only: claim_detail is 'hq_city <City>; quote: ...', no street, county, number or ZIP (V-22, v1.21.0)")
+        if ct == "size_band" and not re.fullmatch(r"(?:employee_band_global (?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+)|linkedin_size_bracket [\d,+-]+) \(self-declared\)", head):
+            errors.append(f"evidence.csv:{i} {eid} a linkedin_company size_band is an organization-wide self-declared band (employee_band_global) or a bracket (linkedin_size_bracket), never an Ohio or site band (V-22, v1.21.0)")
+        if ct == "existence" and not re.fullmatch(r"founded: (?:1[89]|20)\d{2}", head):
+            errors.append(f"evidence.csv:{i} {eid} a linkedin_company existence claim is the founding year: 'founded: YYYY' (V-22, v1.21.0)")
+        if not re.fullmatch(r"capture_sha256: [0-9a-f]{64}; acquisition: guest(?:, logged out)?", (r["notes"] or "").strip()):
+            errors.append(f"evidence.csv:{i} {eid} a linkedin_company row names its capture and its guest acquisition in notes: 'capture_sha256: <hex>; acquisition: guest' (V-22, v1.21.0)")
+        if not re.fullmatch(r"https://(?:[a-z0-9-]+\.)?linkedin\.com/company/[A-Za-z0-9._~-]+(?:/about)?/?", (r["source_ref"] or "").strip(), re.I):
+            errors.append(f"evidence.csv:{i} {eid} linkedin_company source_ref must be a logged-out https://www.linkedin.com/company/<slug> page, never /in/ or /pub/ (V-22, v1.21.0)")
+    if rt == "people":
+        # [v1.10] §4.13 people grain: existence and scope are observations on the institution's own page;
+        # address, code and size_band have no people-grain referent. (Cross-family review of #125, 2026-11-05.)
+        if r["claim_type"] in ("address", "code", "size_band"):
+            errors.append(f"evidence.csv:{i} {eid} claim_type {r['claim_type']} has no people-grain referent (V-22)")
+        elif r["claim_type"] in ("existence", "scope") and sc != "own_site":
+            errors.append(f"evidence.csv:{i} {eid} people {r['claim_type']} must be observed on the institution's own page (own_site) (V-22)")
+    if sc in ("registry", "directory") and r["claim_type"] == "address" and te == "supports_B":
+        errors.append(f"evidence.csv:{i} {eid} registry/directory address alone caps at supports_C (V-22)")
+    if not (r["source_ref"] or "").strip() or not (r["claim_detail"] or "").strip():
+        errors.append(f"evidence.csv:{i} {eid} source_ref and claim_detail must be non-empty (V-22)")
+    if not _is_date(r["observed_date"]) or r["observed_date"] > "2026-12-31":
+        errors.append(f"evidence.csv:{i} {eid} observed_date invalid or in the future (V-22)")
+    if not (r["created_by"] or "").strip():
+        errors.append(f"evidence.csv:{i} {eid} created_by empty (V-22)")
+    # V-23 admissibility
+    sref = (r["source_ref"] or "")
+    if re.search(r"verdict|working/|packets/|integration-pass", sref, re.I):
+        errors.append(f"evidence.csv:{i} {eid} source_ref points at our own verdict/packet/journal files \u2014 phantom shape (V-23)")
+    if re.search(r"plastics news|rubber news|dun & bradstreet|\bD&B\b|data axle|zoominfo", sref, re.I):
+        errors.append(f"evidence.csv:{i} {eid} source_ref names a licensed-class source \u2014 discovery provenance belongs in notes (V-23)")
+    if sc == "registry" and "raw/" not in (sref + " " + (r["notes"] or "")) and not re.search(r"fetched \d{4}-\d{2}-\d{2}", r["notes"] or ""):
+        errors.append(f"evidence.csv:{i} {eid} registry source_ref carries no raw/ extract pointer and no dated live-fetch marker (V-23)")
+# V-23(b) PMIR bar + V-25 tier restatement
+from collections import defaultdict as _dd
+by_record = _dd(list)
+for r in evidence:
+    by_record[(r["record_table"], r["record_id"])].append(r)
+for (rt, rid), rows_ in by_record.items():
+    scope_rows = [x for x in rows_ if x["claim_type"] == "scope"]
+    if scope_rows and all(x["source_class"] == "platform_category" for x in scope_rows):
+        errors.append(f"evidence: {rt} {rid} scope claim rests on platform_category rows alone \u2014 unevidenced (V-23, PMIR bar)")
+    tier = TABLE_TIER.get((rt, rid), "")
+    if tier in ("A", "B"):
+        for claim in must_have_for(rt, rid):
+            crows = [x for x in rows_ if x["claim_type"] == claim]
+            sup = [x for x in crows if x["tier_effect"] != "contradicts"]
+            con = [x for x in crows if x["tier_effect"] == "contradicts"]
+            if con:
+                newest_sup = max((x["observed_date"] for x in sup), default="")
+                if any(x["observed_date"] >= newest_sup for x in con):
+                    errors.append(f"evidence: {rt} {rid} must-have claim {claim} is contradicted at tier {tier} \u2014 cap is C until resolved (V-25)")
+                    continue
+            if sup:
+                strongest = max(EFF_RANK[x["tier_effect"]] for x in sup)
+                if strongest == 1 and tier in ("A", "B"):
+                    errors.append(f"evidence: {rt} {rid} must-have claim {claim} supported only at C strength but tier is {tier} (V-25)")
+                elif strongest == 2 and tier == "A":
+                    errors.append(f"evidence: {rt} {rid} must-have claim {claim} supported only at B strength but tier is A (V-25)")
 # V-24 liveness (organizations)
 for i, r in enumerate(orgs, 2):
     sig = (r.get("liveness_signal") or "").strip()
