@@ -13,7 +13,7 @@ unless:
     names looked up in the HEAD tree (never the working folder).
 
     python3 tasks/w50-docs-2026-12-03/check.py [base-ref]     default origin/main; compares with the fork point
-    python3 tasks/w50-docs-2026-12-03/check.py --plants       nine defects in a temp clone; each must fail
+    python3 tasks/w50-docs-2026-12-03/check.py --plants       ten defects in a temp clone; each must fail
 """
 import os, re, shutil, subprocess, sys, tempfile, types
 
@@ -111,7 +111,7 @@ def problems(base):
             bad.append(f"(3) the new experiments-log row ({len(extra[0])} cells) has no Where cell naming {PACKET}")
         found = mod.problems(head_text, root=TreePath("", bad))
         bad += [f"(4) acquisition checker at HEAD: {x}" for x in found]
-    except Exception as e:   # an unreadable or broken checker, or a missing section, must fail, never pass
+    except (Exception, SystemExit) as e:   # a broken checker, an exit at import or a missing section must fail, never pass
         bad.append(f"(4) acquisition checker at HEAD could not run: {type(e).__name__}: {str(e)[:160]}")
     return bad
 
@@ -126,7 +126,7 @@ def plants(base):
     clone = os.path.join(tmp, "p")
     aside = os.path.join(tmp, "aside")
     try:
-        subprocess.run(["git", "clone", "-q", "--no-hardlinks", ".", clone], check=True)
+        subprocess.run(["git", "clone", "-q", "--no-local", ".", clone], check=True)   # own object store, no alternates
         g = lambda *a: subprocess.run(["git", "-c", "user.name=plant", "-c", "user.email=plant@invalid", *a],
                                       cwd=clone, capture_output=True, text=True, check=True)
         start = g("rev-parse", "HEAD").stdout.strip()
@@ -203,6 +203,8 @@ def plants(base):
             ("committed checker rejects the packet, masked by assume-unchanged", "(4)", masked_checker),
             ("the Muse row split by a bare carriage return before its Where cell", "(3)", cr_split_row),
             ("HEAD's acquisition checker blob unreadable, working copy intact", "(4)", checker_blob_missing),
+            ("the committed acquisition checker exits 0 at import", "(4)",
+             lambda: (open(os.path.join(clone, CHECKER), "a").write("\nsys.exit(0)\n"), commit())),
         ]
         ok = True
         for what, tag, plant in cases:
