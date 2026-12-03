@@ -24,11 +24,12 @@ Source: audit `scripts-unused-2026-12-03` (controller folder), sections 6 and 7 
 
 - (i) the three kept files (`apply_p1_crm_scrub.py`, `build_changelog.py`, `test_build_changelog.py`) are byte-identical to base;
 - (ii) the C-04 row says "Parked 2026-12-03" and names `scripts/build_changelog.py`;
-- (iii) each removed name had no reader at base and has no new match at head in scripts/ and tasks/**/*.py. A match in its own file, or in a file that names its module, is a reader; the other matches are only listed. A `git grep` error fails the check;
+- (iii) each removed name had no reader at base and has no new match at head in scripts/ and tasks/**/*.py. A match in its own file, or in a file that names its module, is a reader; the other matches are only listed. This folder is searched too, except `check.py` and `plants.py`, which name the removed names on purpose. A `git grep` error or warning fails the check;
 - (iv) `python3 -m compileall -q scripts` passes;
 - (v) the diff touches only the named files, this folder, one added line in `tasks/QUEUE.md` and one changed line in `docs/IDEAS_AND_RESOURCES.md`;
 - (vi) `validate.py` equals its base AST minus the wrapper and two names turned into `_`;
-- (scan) every file and directory the head scan meets can be read. The first version skipped unreadable files silently; that is fixed.
+- (scan) every file and directory the head scan meets can be read: an unlistable directory (`__pycache__` included), a directory symlink, a dangling link or an unreadable file fails. Binary files are read but not searched, as `git grep -I` does;
+- (git) every git command exits 0 with nothing on stderr. Codex round 1 found three silent passes (a `git grep` that exits 0 after an unreadable blob, a skipped task folder, `git ls-files` warnings from an unreadable directory); plants h to k cover them.
 
 `plants.py` plants one defect at a time in a temp clone of HEAD. `check.py` must exit 1 and fail at least the check the plant targets.
 
@@ -44,6 +45,10 @@ Source: audit `scripts-unused-2026-12-03` (controller folder), sections 6 and 7 
 | plant e: a changed message inside the dedented `validate.py` block | 1 | fails (vi) |
 | plant f: an unreadable directory `scripts/zz_locked` (chmod 000) | 1 | fails (scan) |
 | plant g: a dangling link `scripts/zz_dangling.py` | 1 | fails (scan), (v) |
+| plant h: an unreadable base blob, `mb:scripts/run_tests.py` (`git grep` warns, exits 0 or 1) | 1 | fails (iii) |
+| plant i: this folder's `plants.py` made unreadable | 1 | fails (scan) |
+| plant j: a new helper in this folder that imports `FAVICON` | 1 | fails (iii) |
+| plant k: an untracked file in an unreadable `docs/zz_locked` | 1 | fails (v) |
 | `plants.py`, clean clone of the real change | 0 | PASS |
 | `python3 scripts/validate.py` | 0 | OK, validation passed |
 | `python3 scripts/run_tests.py` | 0 | 888 tests in 10 shards, 0 shards failed (same count as origin/main) |
