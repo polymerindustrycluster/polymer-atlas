@@ -42,7 +42,7 @@ import value_basis  # noqa: E402  (SCHEMA 4.24: withheld values are not graph ta
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from regions import PIC18, REGION_LABEL  # noqa: E402  (AGENTS.md section 8; owner ruling 2026-11-03)
+from regions import PIC18  # noqa: E402  (AGENTS.md section 8; owner ruling 2026-11-03)
 PIC12 = set(PIC18)  # the reporting region; the name is kept because the explorers' "p" flag and tests use it
 TOMBSTONE = {"merged", "acquired", "closed"}
 FREE_MIN = 3   # a free-text tag must be shared by this many organizations to appear
