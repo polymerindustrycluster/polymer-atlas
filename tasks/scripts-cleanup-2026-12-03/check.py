@@ -8,10 +8,13 @@
 (iv)  python3 -m compileall -q scripts passes
 (v)   the diff touches only the named files, this folder, one added line in tasks/QUEUE.md and one changed line
       in docs/IDEAS_AND_RESOURCES.md
-(scan) any file or directory the head scan cannot read fails the check; nothing is skipped
+(scan) any file or directory the head scan cannot read fails the check: an unlistable directory (__pycache__ included,
+      whose bytecode is not read), a directory symlink, a dangling link, a non-regular or unreadable file. Binary files
+      (a NUL in the first 8000 bytes, as git grep -I decides) are read but not searched
+(git)  any git command that exits non-zero or writes to stderr fails the check (a partial result is not a result)
 (vi)  validate.py at head is its base AST minus the `if evidence or True` wrapper and two names turned into `_`
 Exit 1, naming each problem, if any check fails."""
-import ast, collections, os, re, subprocess, sys
+import ast, collections, os, re, stat, subprocess, sys
 
 FOLDER = "tasks/scripts-cleanup-2026-12-03/"
 KEPT = ["scripts/build_changelog.py", "scripts/test_build_changelog.py", "scripts/apply_p1_crm_scrub.py"]
@@ -25,28 +28,48 @@ REMOVED = [  # (file in scripts/, name, line at base)
     ("validate.py", "link_fields", 219), ("validate.py", "member_fields", 220)]
 DECLARED = {("scripts/" + f, n, name) for f, name, n in REMOVED}   # lines this PR removes
 
-def sh(*a, check=True):
-    return subprocess.run(a, capture_output=True, text=True, check=check).stdout
+bad = []
+SELF = {FOLDER + "check.py", FOLDER + "plants.py"}   # they name the removed names on purpose: read, but not searched
+
+def sh(*a, tag="(git)"):
+    r = subprocess.run(a, capture_output=True, text=True)
+    if r.returncode or r.stderr.strip():
+        bad.append(f"{tag} {' '.join(a[:4])}: exit {r.returncode}: {r.stderr.strip()[:160]}")
+    return r.stdout
 
 base = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
 if not base.strip() or subprocess.run(["git", "rev-parse", "--verify", "-q", f"{base}^{{commit}}"], capture_output=True).returncode:
     print(f"FAIL base ref empty or unresolvable: {base!r}"); sys.exit(1)
 mb = sh("git", "merge-base", base, "HEAD").strip()   # the fork point, so a newer origin/main does not count as this PR's diff
-bad = []
 
 def text_files(roots, pred=lambda p: True):
-    """Head files under roots (skipping assets, caches and this folder) as (path, lines)."""
+    """Every head file under roots that pred accepts, as (path, lines); binary files yield no lines. Nothing is skipped
+    silently: what cannot be listed or read is a problem."""
     for root in roots:
-        for d, dirs, names in os.walk(root, onerror=lambda e: bad.append(f"(scan) cannot list {e.filename}: {e}")):
-            dirs[:] = [x for x in dirs if x not in ("__pycache__", ".git", "assets")]
-            for n in names:
+        if not os.path.isdir(root):
+            bad.append(f"(scan) {root} is not a directory"); continue
+        for d, dirs, names in os.walk(root, onerror=lambda e: bad.append(f"(scan) cannot list {e.filename}: {e.strerror}")):
+            for x in dirs:
+                full = os.path.join(d, x)
+                if os.path.islink(full):
+                    bad.append(f"(scan) directory symlink not scanned: {full}")
+                elif x == "__pycache__":
+                    try:
+                        os.listdir(full)
+                    except OSError as e:
+                        bad.append(f"(scan) cannot list {full}: {e.strerror}")
+            dirs[:] = sorted(x for x in dirs if x != "__pycache__" and not os.path.islink(os.path.join(d, x)))
+            for n in sorted(names):
                 p = os.path.join(d, n).replace(os.sep, "/")
-                if p.startswith(FOLDER) or not pred(p):
+                if not pred(p):
                     continue
                 try:
-                    yield p, open(p, encoding="utf-8").read().split("\n")
-                except (UnicodeDecodeError, OSError) as e:
-                    bad.append(f"(scan) cannot read {p}: {e}")
+                    if not stat.S_ISREG(os.stat(p).st_mode):
+                        raise OSError("not a regular file")
+                    data = open(p, "rb").read()
+                except OSError as e:
+                    bad.append(f"(scan) cannot read {p}: {e.strerror or e}"); continue
+                yield p, [] if b"\0" in data[:8000] else data.decode("utf-8", "replace").split("\n")
 
 # (i)
 for f in KEPT:
@@ -71,13 +94,13 @@ if len(rows) != 1 or "Parked 2026-12-03" not in rows[0] or "scripts/build_change
 print("(ii) C-04 row checked")
 
 # (iii)
-head = [(p, ls) for p, ls in list(text_files(["scripts"])) + list(text_files(["tasks"], lambda p: p.endswith(".py")))]
+head = [(p, ls) for p, ls in list(text_files(["scripts"])) + list(text_files(["tasks"], lambda p: p.endswith(".py"))) if p not in SELF]
 for f, name, line in REMOVED:
     path, other, found, before = "scripts/" + f, collections.Counter(), False, len(bad)
-    g = subprocess.run(["git", "grep", "-nwFI", "--no-color", "-e", name, mb, "--", "scripts", ":!scripts/assets", "tasks/*.py"],
+    g = subprocess.run(["git", "grep", "-nwFI", "--no-color", "-e", name, mb, "--", "scripts", "tasks/*.py"],
                        capture_output=True, text=True)
-    if g.returncode not in (0, 1):   # 1 = no match; anything else = git grep could not search
-        bad.append(f"(iii) {name}: git grep failed: {g.stderr.strip()[:120]}")
+    if g.returncode not in (0, 1) or g.stderr.strip():   # 1 = no match; an error or any warning = a partial search
+        bad.append(f"(iii) {name}: git grep incomplete (exit {g.returncode}): {g.stderr.strip()[:120]}")
     for m in g.stdout.split("\n"):
         if not m:
             continue
@@ -105,10 +128,10 @@ print("(iv) compileall ran")
 
 # (v)
 changed = {}
-for l in sh("git", "diff", "--name-status", "--no-renames", mb).split("\n"):
+for l in sh("git", "diff", "--name-status", "--no-renames", mb, tag="(v)").split("\n"):
     if l:
         s, p = l.split("\t"); changed[p] = s
-for p in sh("git", "ls-files", "--others", "--exclude-standard").split("\n"):
+for p in sh("git", "ls-files", "--others", "--exclude-standard", tag="(v)").split("\n"):
     if p:
         changed[p] = "A"
 want = {**{"scripts/" + f: "M" for f in MODIFIED}, "tasks/QUEUE.md": "M", "docs/IDEAS_AND_RESOURCES.md": "M"}
