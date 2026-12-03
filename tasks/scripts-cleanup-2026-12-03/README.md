@@ -10,11 +10,11 @@ Source: audit `scripts-unused-2026-12-03`, sections 6 and 7 and "Proposed deleti
 - 13 dead names and the always-true `if evidence or True:` (validate.py), listed in `check.py` (`REMOVED`) with their base lines.
 - Retired: `scripts/build_changelog.py` with `scripts/test_build_changelog.py` (9 tests); `scripts/apply_p1_crm_scrub.py` (own commit, so it can be dropped alone).
 - Left alone by order: `regions.py`, `value_basis.py`, `site_corpus.py`, `check_evidence_binding.py`, `test_check_evidence_binding.py`, `build_ipeds_completions.py`, the unused-parameter items, and the PROVENANCE and UNSURE files.
-- No standing doc (AGENTS.md, README.md, undated `docs/*.md`, `.github/`) gives a command for either retired tool, so no doc line changed. Frozen `tasks/` files that name them stay as history.
+- No standing doc (AGENTS.md, README.md, undated `docs/*.md`, `.github/`), script, test or CI step names either retired tool, so no doc line changed. Frozen `tasks/` files that name them stay as history. One of them imports `build_changelog`: `tasks/change-feed-2026-11-06/check_real_history.py`. It is not named `check.py`, so `run_task_checks.py` does not run it; at the task's own pass the file still exists.
 
 ## Finding for the owner: apply_p1_crm_scrub.py is not a one-off
 
-The audit called it "likely a one-off CRM scrub" with one root (`tasks/QUEUE.md:249`). It is the `--packet-dir` apply route for hash-checked cell edits: 20 frozen task folders name it, from 2026-11-01 to 2026-11-22 (`pic18-size-sprint-2026-11-22/build_apply.py` says "the 2026-11-02 band pass's route"). No script, test, doc or CI step runs it, and git history keeps it. The ruling stands as written; drop the commit `Retire apply_p1_crm_scrub.py` to keep the tool.
+The audit called it "likely a one-off CRM scrub" with one root (`tasks/QUEUE.md:249`). It is the `--packet-dir` apply route for hash-checked cell edits: 20 frozen task folders name it, from 2026-11-01 to 2026-11-22 (`pic18-size-sprint-2026-11-22/build_apply.py` says "the 2026-11-02 band pass's route"). No script, test, doc or CI step runs it, and git history keeps it. The ruling stands as written. To keep the tool: revert the commit `Retire apply_p1_crm_scrub.py` and take the file out of `RETIRED` in `check.py`.
 
 ## Check
 
@@ -33,15 +33,15 @@ The audit called it "likely a one-off CRM scrub" with one root (`tasks/QUEUE.md:
 
 | command | exit | result |
 |---|---|---|
-| `check.py origin/main` | 0 | PASS, 0 problems: (i) 3 files, (ii) 114 standing files, 0 mentions, (iii) 13 names, none a reader, (iv) compileall ran, (v) 15 changed paths, 14 named, (vi) AST equal |
+| `check.py origin/main` | 0 | PASS, 0 problems: (i) 3 files, (ii) 114 standing files, 0 mentions, (iii) 13 names, none a reader, (iv) compileall ran, (v) 17 changed paths, 14 named, (vi) AST equal |
 | `plants.py origin/main`, plant a: `import build_changelog` left in scripts/atlas.py | 1 | fails (ii) only |
 | plant b: second use of `coreP` in scripts/build_osha_ita.py | 1 | fails (iii) only |
 | plant c: extra changed file scripts/regions.py | 1 | fails (v) only |
 | plant d: changed message inside the dedented validate.py block | 1 | fails (vi) only |
 | `plants.py`, clean clone of the real change | 0 | PASS |
 | `python3 scripts/validate.py` | 0 | OK — validation passed (5026 organizations, 7196 sites, 47899 evidence rows) |
-| `python3 scripts/run_tests.py` | 0 | 879 tests in 10 shards, 0 failed, 1 skipped. `test_build_changelog.py` held 9 tests, so base listed 888 (counted, base suite not re-run) |
+| `python3 scripts/run_tests.py` | 0 | 879 tests in 10 shards, 0 failed, 1 skipped. `test_build_changelog.py` held 9 tests, so the suite drops by 9 (measured: 888 discovered at origin/main, 879 at head) |
 
 ## Lines removed (git diff against the fork point, whitespace ignored)
 
-Code (non-test scripts): 607 net = 598 from the two retired tools (315 + 283) + 9 dead lines. Tests: 279 net = 278 (`test_build_changelog.py`) + 1. In-place edits keep their line: 8 names renamed to `_` or trimmed from an import or tuple.
+Code (non-test scripts): 607 net = 598 from the two retired tools (315 + 283) + 9 dead lines. Tests: 279 net = 278 (`test_build_changelog.py`) + 1. In-place edits keep their line: 7 names renamed to `_` or trimmed from an import or tuple.
