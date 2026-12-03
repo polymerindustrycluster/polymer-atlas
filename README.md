@@ -1,13 +1,11 @@
 # Polymer Industry Atlas — Ohio & Northeast Ohio
 
-> **Final F5 reconciliation, 2026-10-31:** [Completed count/accounting report](docs/reviews/F5_FINAL_RECONCILIATION_2026-10-31.md) reproduces PIC-12 326 = 367 and resolves all seven link cases as six documented freeze holds plus one corrected applied link—not missing facilities. The 3252/3259 values 52/62 are incomplete published-cell sums. Earlier blocker statements below are historical.
-
-> **2026-10-31 source update:** [Reconciliation results](docs/reviews/F5_SOURCE_RECONCILIATION_2026-10-31.md) now reproduce PA/OH state benchmarks, the 1,797-facility ledger and all 2,199 creation-map rows. PIC-12 aggregate cells and seven ledger link-outcome discrepancies remain open. Earlier missing-source statements below are historical.
-
 An open, source-backed database of the polymer / plastics / rubber industry:
 companies, plants, materials producers, the value chain, downstream OEMs, and
 the ecosystem (universities, associations, nonprofits, economic development)
 that supports them.
+
+Live site: https://polymerindustrycluster.github.io/polymer-atlas/
 
 Built for the Polymer Industry Cluster (PIC), Greater Akron Chamber — and
 built to be built *by many hands*: human researchers and multiple AI agent
@@ -20,6 +18,10 @@ Reported industry totals depend on geography, year, industrial definition and
 whether the unit is a parent organization or a physical establishment. This
 Atlas reports those units separately. Historical external estimates are in
 `docs/SOURCE_COUNT_RECONCILIATION.md`; they are not current Atlas totals.
+
+## History
+
+The 2026-10-31 reports ([final count and accounting reconciliation](docs/reviews/F5_FINAL_RECONCILIATION_2026-10-31.md), [source reconciliation](docs/reviews/F5_SOURCE_RECONCILIATION_2026-10-31.md)) used the 12-county PIC-12 region, which PIC-18 superseded on 2026-11-03 (AGENTS.md §8).
 
 ## How the data is organized
 

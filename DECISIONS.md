@@ -983,3 +983,15 @@ The owner chose “Both now (Recommended)”: the repair batch and the phone fix
 run at once, each in its own thread with a budget. For scope the owner chose
 “Also shorten long pages”: the measured phone fixes plus folding sections of the
 researchers page and the county index.
+
+## 2026-12-02 · 14:19 CI outage: "Review now, merge on green"
+
+While hosted CI was down, the controller ran the checks locally. Gemini 4 Hydrogen (#594, #595) and Codex (#596) reviewed on those runs. Each PR merges only after hosted CI is green at the reviewed head.
+
+## 2026-12-02 · 15:46 PR #596 "Merge now, fix scripts"
+
+PR #596 (site phone fixes) Codex round 2 confirmed all six round-1 fixes but REFUTEd on two BLOCKING findings in packet scripts outside the repo (compare.py, plant-defects.py). The owner authorized the merge with those two findings open ("Merge now, fix scripts"). The controller fixed both after the merge, with planted tests. Second witnesses for SITE-000042 and SITE-000610 go to the 2026-W50 repair batch ("Next week's batch").
+
+## 2026-12-02 · 18:20 Owner ruling: docs entry points
+
+Asked by the controller, the owner chose "README, quickstart, AGENTS.md (Recommended)": the README leads with the live-site link and the old notices become one history line; the quickstart states the right size of SCHEMA.md; AGENTS.md "Start here" points to the quickstart and the SCHEMA sections a task needs; the revision notes move to `docs/AGENTS_HISTORY.md`. This rules out keeping the read-all-SCHEMA rule. The owner changed the required reading order in "Start here" and kept every numbered rule. No data file changed. The 19 revision notes moved word for word; `AGENTS.md` went from 610 to 483 lines. Check: `python3 tasks/docs-entry-2026-12-02/check.py`.
