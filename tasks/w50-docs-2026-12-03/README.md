@@ -12,7 +12,7 @@ Claimed `atlas-w50-docs` 2026-12-03 (`tasks/QUEUE.md`). Branch `agent/claude-cod
 
 ## Check
 
-`python3 tasks/w50-docs-2026-12-03/check.py [base-ref]` (default `origin/main`, compared at the fork point) judges the commit `HEAD`, never the working folder. It fails unless the working tree is clean (no uncommitted, untracked or unreadable file); every git call exits 0 with nothing on stderr; `HEAD:DECISIONS.md` is the base bytes plus appended UTF-8 text holding each new heading as a whole line; `mb..HEAD` changes only the named files and this folder; the experiments-log table is the base table plus one row whose last cell names the packet; and the acquisition-record check exits 0 reporting exactly that many rows.
+`python3 tasks/w50-docs-2026-12-03/check.py [base-ref]` (default `origin/main`, compared at the fork point) judges the commit `HEAD`, never the working folder. It fails unless `git status` reports nothing and writes no warning (files git ignores are not part of the commit); every git call exits 0 with nothing on stderr; `HEAD:DECISIONS.md` is the base bytes plus appended UTF-8 text holding each new heading as a whole line; `mb..HEAD` changes only the named files and this folder; the experiments-log table is the base table plus one row whose last cell names the packet; and the acquisition-record check exits 0 reporting exactly that many rows.
 
 `python3 tasks/w50-docs-2026-12-03/check.py --plants` refuses to start unless `git status` succeeds on a clean tree. It then commits six defects, one at a time, in a temp clone of HEAD; each must fail its check, and the clean clone must pass. The temp clone is removed even when a plant fails.
 

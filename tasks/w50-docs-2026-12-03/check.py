@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Check the W50 docs PR. It judges the commit HEAD, never the working folder, and fails (exit 1, naming each problem)
 unless:
-(tree) the working tree is clean: no uncommitted, untracked or unreadable file (a PASS must not cover local edits);
+(tree) `git status` reports nothing and writes no warning (a PASS must not cover local edits; files git ignores are
+       not part of the commit);
 (git)  every git call exits 0 with nothing on stderr;
 (1) HEAD:DECISIONS.md is the fork point's bytes plus appended UTF-8 text holding each new heading as a whole line;
 (2) mb..HEAD changes exactly the named files, plus this folder;
-(3) HEAD:docs/ACQUISITION.md gains one line and loses none, and its experiments-log table is the base table plus one
-    row whose last cell names `muse-capture-pilot-2026-12-02`;
-(4) tasks/acquisition-record-2026-11-24/check.py exits 0 and reports exactly as many rows as the HEAD table holds.
+(3) HEAD:docs/ACQUISITION.md gains one line and loses none; parsed by the acquisition checker's own parser as
+    committed at HEAD, its experiments log is the base log plus one 7-cell row whose Where cell names
+    `muse-capture-pilot-2026-12-02`;
+(4) the acquisition checker as committed at HEAD finds no problem in HEAD:docs/ACQUISITION.md, with every path it
+    names looked up in the HEAD tree (never the working folder).
 
     python3 tasks/w50-docs-2026-12-03/check.py [base-ref]     default origin/main; compares with the fork point
-    python3 tasks/w50-docs-2026-12-03/check.py --plants       six committed defects in a temp clone; each must fail
+    python3 tasks/w50-docs-2026-12-03/check.py --plants       nine defects in a temp clone; each must fail
 """
-import os, re, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile, types
 
 FOLDER = "tasks/w50-docs-2026-12-03/"
 PACKET = "`muse-capture-pilot-2026-12-02`"
@@ -24,12 +27,24 @@ HEADINGS = ["## 2026-12-02 · 18:41 Muse capture pilot: a one-pilot exception to
             "## 2026-12-03 · Correction to the 2026-12-02 14:19 entry"]
 
 
-def log_rows(text):
-    """Data rows of the section 3 experiments-log table."""
-    start = text.index("\n## 3. Experiments log\n")
-    end = text.index("\n## ", start + 1)
-    return [l for l in text[start:end].split("\n")
-            if l.startswith("| ") and not l.startswith("| Date |") and not l.startswith("|---")]
+CHECKER = "tasks/acquisition-record-2026-11-24/check.py"
+
+
+class TreePath:
+    """A path in the HEAD tree; exists() asks git, never the working folder."""
+    def __init__(self, p, bad):
+        self.p, self.bad = p, bad
+
+    def __truediv__(self, p):
+        return TreePath(f"{self.p}/{p}".lstrip("/"), self.bad)
+
+    def exists(self):
+        r = subprocess.run(["git", "cat-file", "-t", f"HEAD:{self.p}"], capture_output=True, text=True)
+        if r.returncode == 0 and not r.stderr.strip():
+            return True
+        if "does not exist" not in r.stderr and "exists on disk, but not in" not in r.stderr:
+            self.bad.append(f"(4) git cat-file HEAD:{self.p}: exit {r.returncode}: {r.stderr.strip()[:120]}")
+        return False
 
 
 def problems(base):
@@ -78,27 +93,26 @@ def problems(base):
     bad += [f"(2) unexpected change: {s} {p}" for p, s in sorted(changed.items())
             if not p.startswith(FOLDER) and want.get(p) != s]
     bad += [f"(2) named file not changed: {p}" for p in sorted(set(want) - set(changed))]
-    # (3)
+    # (3) and (4) use the acquisition checker as committed at HEAD
     stat = git("diff", "--numstat", mb, "HEAD", "--", "docs/ACQUISITION.md").split()
     if stat[:2] != ["1", "0"]:
         bad.append(f"(3) docs/ACQUISITION.md: want 1 line added, 0 removed; got {stat[:2]}")
-    head_rows = []
+    src = blob("show", f"HEAD:{CHECKER}")
+    mod = types.ModuleType("acquisition_check_at_head")
+    mod.__file__ = os.path.abspath(CHECKER)
     try:
-        base_rows = log_rows(text_at(mb, "docs/ACQUISITION.md", "(3)"))
-        head_rows = log_rows(text_at("HEAD", "docs/ACQUISITION.md", "(3)"))
+        exec(compile(src.decode("utf-8"), f"HEAD:{CHECKER}", "exec"), mod.__dict__)
+        base_text, head_text = text_at(mb, "docs/ACQUISITION.md", "(3)"), text_at("HEAD", "docs/ACQUISITION.md", "(3)")
+        base_rows, head_rows = mod.log_rows(base_text), mod.log_rows(head_text)
         extra = [r for r in head_rows if r not in base_rows]
-        if [r for r in head_rows if r in base_rows] != base_rows or len(head_rows) != len(base_rows) + 1:
+        if [r for r in head_rows if r in base_rows] != base_rows or len(head_rows) != len(base_rows) + 1 or len(extra) != 1:
             bad.append(f"(3) experiments log: want the {len(base_rows)} base rows in order plus one; HEAD has {len(head_rows)}")
-        elif len(extra) != 1 or PACKET not in extra[0].rstrip(" |").rsplit("|", 1)[-1]:
-            bad.append(f"(3) the new experiments-log row's last cell does not name {PACKET}")
-    except ValueError as e:
-        bad.append(f"(3) experiments-log section not found: {e}")
-    # (4) the working tree equals HEAD here, or (tree) has already failed
-    r = subprocess.run([sys.executable, "tasks/acquisition-record-2026-11-24/check.py"], capture_output=True, text=True)
-    m = re.search(r"^(\d+) experiments-log rows; 0 problems$", r.stdout, re.M)
-    if r.returncode or r.stderr.strip() or not m or int(m.group(1)) != len(head_rows):
-        bad.append(f"(4) acquisition-record check: exit {r.returncode}, want '{len(head_rows)} experiments-log rows; "
-                   f"0 problems', got {(r.stdout + r.stderr).strip()[-160:]!r}")
+        elif len(extra[0]) != 7 or PACKET.strip("`") not in re.findall(r"`([^`]+)`", extra[0][6]):
+            bad.append(f"(3) the new experiments-log row ({len(extra[0])} cells) has no Where cell naming {PACKET}")
+        found = mod.problems(head_text, root=TreePath("", bad))
+        bad += [f"(4) acquisition checker at HEAD: {x}" for x in found]
+    except Exception as e:   # an unreadable or broken checker, or a missing section, must fail, never pass
+        bad.append(f"(4) acquisition checker at HEAD could not run: {type(e).__name__}: {str(e)[:160]}")
     return bad
 
 
@@ -110,6 +124,7 @@ def plants(base):
     mb = subprocess.run(["git", "merge-base", base, "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     tmp = tempfile.mkdtemp()
     clone = os.path.join(tmp, "p")
+    aside = os.path.join(tmp, "aside")
     try:
         subprocess.run(["git", "clone", "-q", "--no-hardlinks", ".", clone], check=True)
         g = lambda *a: subprocess.run(["git", "-c", "user.name=plant", "-c", "user.email=plant@invalid", *a],
@@ -136,6 +151,40 @@ def plants(base):
             open(p, "w", encoding="utf-8").write("\n".join(lines))
             commit()
 
+        def masked_checker():   # committed checker rejects the packet; the working copy hides it from git status
+            edit(CHECKER, ',\n           "muse-capture-pilot-2026-12-02"}', "}"); commit()
+            edit(CHECKER, '"materials-ceiling-2026-12-02"}', '"materials-ceiling-2026-12-02",\n           "muse-capture-pilot-2026-12-02"}')
+            g("update-index", "--assume-unchanged", CHECKER)
+            assert not g("status", "--porcelain").stdout.strip(), "plant did not take: status not clean"
+
+        def cr_split_row():   # the packet name pushed past a bare carriage return
+            edit("docs/ACQUISITION.md", "| Rejected. Under both stop lines (4 of 15; 4 of 5). | controller packet",
+                 "| Rejected. Under both stop lines (4 of 15; 4 of 5). | controller packet\r")
+            commit()
+
+        def checker_blob_missing():   # git cannot read HEAD's acquisition checker; the working copy is intact
+            sha = g("rev-parse", f"HEAD:{CHECKER}").stdout.strip()
+            objs = os.path.join(clone, ".git", "objects")
+            keep = [l.split()[0] for l in g("rev-list", "--objects", "--all").stdout.splitlines()]
+            os.makedirs(os.path.join(tmp, "newpack"))
+            subprocess.run(["git", "pack-objects", "-q", os.path.join(tmp, "newpack", "pack")], cwd=clone, check=True,
+                           input="\n".join(o for o in keep if o != sha) + "\n", text=True, capture_output=True)
+            os.makedirs(aside)
+            for e in os.listdir(objs):
+                if e == "pack" or re.fullmatch(r"[0-9a-f]{2}", e):
+                    os.rename(os.path.join(objs, e), os.path.join(aside, e))
+            os.rename(os.path.join(tmp, "newpack"), os.path.join(objs, "pack"))
+            r = subprocess.run(["git", "show", f"HEAD:{CHECKER}"], cwd=clone, capture_output=True)
+            assert r.returncode != 0, "plant did not take: the checker blob still reads"
+
+        def restore_objects():
+            objs = os.path.join(clone, ".git", "objects")
+            if os.path.isdir(aside):
+                shutil.rmtree(os.path.join(objs, "pack"))
+                for e in os.listdir(aside):
+                    os.rename(os.path.join(aside, e), os.path.join(objs, e))
+                os.rmdir(aside)
+
         def restored_locally():
             edit("DECISIONS.md", "Append-only record of why", "Append-only record of how"); commit()
             edit("DECISIONS.md", "Append-only record of how", "Append-only record of why")   # left uncommitted
@@ -151,15 +200,22 @@ def plants(base):
             ("an earlier entry edited in the commit, restored only in the working folder", "(tree)", restored_locally),
             ("an invalid UTF-8 byte in the appended Muse entry", "(1)",
              lambda: (edit("DECISIONS.md", "Muse reads nothing", "", data=b"Muse reads \xff nothing"), commit())),
+            ("committed checker rejects the packet, masked by assume-unchanged", "(4)", masked_checker),
+            ("the Muse row split by a bare carriage return before its Where cell", "(3)", cr_split_row),
+            ("HEAD's acquisition checker blob unreadable, working copy intact", "(4)", checker_blob_missing),
         ]
         ok = True
         for what, tag, plant in cases:
+            restore_objects()
+            g("update-index", "--no-assume-unchanged", CHECKER)
             g("reset", "-q", "--hard", start)
             plant()
             r = subprocess.run([sys.executable, FOLDER + "check.py", mb], cwd=clone, capture_output=True, text=True)
             good = r.returncode == 1 and f"FAIL {tag}" in r.stdout
             ok &= good
             print(f"plant: {what}: exit {r.returncode} -> {'caught ' + tag if good else 'WRONG: ' + r.stdout.strip()[-200:]}")
+        restore_objects()
+        g("update-index", "--no-assume-unchanged", CHECKER)
         g("reset", "-q", "--hard", start)
         r = subprocess.run([sys.executable, FOLDER + "check.py", mb], cwd=clone, capture_output=True, text=True)
         ok &= r.returncode == 0
