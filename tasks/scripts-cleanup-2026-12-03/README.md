@@ -28,8 +28,8 @@ Source: audit `scripts-unused-2026-12-03` (controller folder), sections 6 and 7 
 - (iv) `python3 -m compileall -q scripts` passes;
 - (v) the diff touches only the named files, this folder, one added line in `tasks/QUEUE.md` and one changed line in `docs/IDEAS_AND_RESOURCES.md`;
 - (vi) `validate.py` equals its base AST minus the wrapper and two names turned into `_`;
-- (scan) every file and directory the head scan meets can be read: an unlistable directory (`__pycache__` included), a directory symlink, a dangling link or an unreadable file fails. Binary files are read but not searched, as `git grep -I` does;
-- (git) every git command exits 0 with nothing on stderr. Codex round 1 found three silent passes (a `git grep` that exits 0 after an unreadable blob, a skipped task folder, `git ls-files` warnings from an unreadable directory); plants h to k cover them.
+- (scan) every file and directory the head scan meets can be read: an unlistable directory, any symlink (the repo tracks none; checked before the `.py` name filter) or an unreadable file fails. `__pycache__` is walked like any other directory. Binary files, bytecode included, are read but not searched, as `git grep -I` does;
+- (git) every git command exits 0 with nothing on stderr. Codex round 1 found three silent passes (a `git grep` that exits 0 after an unreadable blob, a skipped task folder, `git ls-files` warnings from an unreadable directory); plants h to k cover them. Codex round 2 found two more (a `.py` inside `__pycache__` was never read; a directory symlink with an unreachable target fell into the `.py` name filter); plants l to o cover them, and plant h now asserts that `git grep` exits 0 with `unable to read` before the check runs.
 
 `plants.py` plants one defect at a time in a temp clone of HEAD. `check.py` must exit 1 and fail at least the check the plant targets.
 
@@ -45,10 +45,14 @@ Source: audit `scripts-unused-2026-12-03` (controller folder), sections 6 and 7 
 | plant e: a changed message inside the dedented `validate.py` block | 1 | fails (vi) |
 | plant f: an unreadable directory `scripts/zz_locked` (chmod 000) | 1 | fails (scan) |
 | plant g: a dangling link `scripts/zz_dangling.py` | 1 | fails (scan), (v) |
-| plant h: an unreadable base blob, `mb:scripts/run_tests.py` (`git grep` warns, exits 0 or 1) | 1 | fails (iii) |
+| plant h: base blob `mb:scripts/run_tests.py` missing from a repack of the clone (`git grep` warns `unable to read`, exits 0) | 1 | fails (iii) |
 | plant i: this folder's `plants.py` made unreadable | 1 | fails (scan) |
 | plant j: a new helper in this folder that imports `FAVICON` | 1 | fails (iii) |
 | plant k: an untracked file in an unreadable `docs/zz_locked` | 1 | fails (v) |
+| plant l: a `.py` in this folder's `__pycache__` that imports `FAVICON` | 1 | fails (iii) |
+| plant m: the same file made unreadable | 1 | fails (scan) |
+| plant n: a directory symlink `review_helpers` whose target was removed | 1 | fails (scan) |
+| plant o: a directory symlink `review_helpers` whose target's parent is unreadable | 1 | fails (scan) |
 | `plants.py`, clean clone of the real change | 0 | PASS |
 | `python3 scripts/validate.py` | 0 | OK, validation passed |
 | `python3 scripts/run_tests.py` | 0 | 888 tests in 10 shards, 0 shards failed (same count as origin/main) |
