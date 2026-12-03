@@ -9,16 +9,21 @@ import contextlib
 import csv
 import gzip
 import hashlib
+import http.server
 import io
 import json
 import os
+import socket
 import subprocess
 import tempfile
+import threading
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import check_evidence_binding as b
+import site_corpus
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -2067,6 +2072,97 @@ class SbaPppRoute(unittest.TestCase):
                  None, claim="size_band", table="organizations", cls="government_filing")
         row["claim_detail"] = 'employee_band_ohio=10-49; SBA PPP BorrowerName="HARBOR RUBBER PRODUCTS INC"; JobsReported="24"'
         self.check(row, "UNINSPECTABLE", "no_quote")
+
+
+class _Public(str):
+    """Stands in for ipaddress.ip_address: calls every address public so a loopback server can play a web host."""
+    is_global, is_multicast, version = True, False, 4
+
+
+class DeclaredUserAgent(unittest.TestCase):
+    """fetch_url reads under site_corpus.UA and refuses LinkedIn pages site_corpus refuses (owner ruling 2026-12-03,
+    "Route through site_corpus"); vetting, pinning, status 200 only and no redirects stay as they were."""
+    parallel_safe = True
+    URL = "http://pages.example/ua"
+
+    @contextlib.contextmanager
+    def web(self, vetted=True):
+        """A real HTTP server on 127.0.0.1; `seen` lists the (path, User-Agent, Host) of each request it gets.
+        Every name resolves to loopback and every connection goes to that server. With vetted=True the address
+        check is patched to call loopback public, for this test only; vetted=False leaves the real check in place."""
+        seen = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append((self.path, self.headers.get("User-Agent"), self.headers.get("Host")))
+                self.send_response(301 if self.path == "/moved" else 200)
+                if self.path == "/moved":
+                    self.send_header("Location", "/final")
+                self.send_header("Content-Length", "2")
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def dial(addr, timeout=None, source=None):
+            conn = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            conn.settimeout(timeout)
+            conn.connect(("127.0.0.1", server.server_address[1]))
+            return conn
+
+        try:
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(patch.object(
+                    b.socket, "getaddrinfo", lambda host, port, type=0: [(None, None, None, None, ("127.0.0.1", port))]))
+                stack.enter_context(patch.object(b.socket, "create_connection", dial))
+                if vetted:
+                    stack.enter_context(patch.object(b, "ipaddress", types.SimpleNamespace(ip_address=_Public)))
+                yield seen
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_declared_user_agent_is_sent(self):
+        with self.web() as seen:
+            self.assertEqual(b.fetch_url(self.URL), b"ok")
+        # The Host header keeps the URL's hostname while the connection goes to the vetted address.
+        self.assertEqual(seen, [("/ua", site_corpus.UA, "pages.example")])
+
+    def test_linkedin_non_company_pages_refused_before_any_call(self):
+        refused = ("https://www.linkedin.com/in/someone", "https://www.linkedin.com/pub/someone/1/2/3",
+                   "https://www.linkedin.com/company/", "https://lnkd.in/abc", "https://r.jina.ai/https://www.linkedin.com/in/x")
+        with (patch.object(b.socket, "getaddrinfo", side_effect=AssertionError("DNS call")) as dns,
+              patch.object(b.socket, "create_connection", side_effect=AssertionError("socket call")) as dial,
+              patch.object(b.http.client, "HTTPSConnection") as https, patch.object(b.http.client, "HTTPConnection") as http_):
+            for url in refused:
+                with self.subTest(url=url), self.assertRaisesRegex(ValueError, "LinkedIn"):
+                    b.fetch_url(url)
+            for call in (dns, dial, https, http_):
+                call.assert_not_called()
+            # A company page is not refused by this rule: the fetch goes on to the address check and the connection.
+            dns.side_effect = None
+            dns.return_value = [(None, None, None, None, ("93.184.216.34", 443))]
+            response = https.return_value.getresponse.return_value.__enter__.return_value
+            response.status, response.read.return_value = 200, b"<p>x</p>"
+            response.getheader.return_value = ""
+            self.assertEqual(b.fetch_url("https://www.linkedin.com/company/acme-polymer/about"), b"<p>x</p>")
+            https.assert_called_once()
+
+    def test_private_address_still_refused(self):
+        with self.web(vetted=False) as seen:
+            with self.assertRaisesRegex(ValueError, "public unicast"):
+                b.fetch_url(self.URL)
+            self.assertEqual(seen, [], "the server was contacted")
+
+    def test_redirect_still_not_followed(self):
+        with self.web() as seen:
+            with self.assertRaisesRegex(ValueError, "capture returned HTTP 301"):
+                b.fetch_url("http://pages.example/moved")
+        self.assertEqual([path for path, _, _ in seen], ["/moved"])
 
 
 if __name__ == "__main__":

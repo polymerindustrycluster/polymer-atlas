@@ -765,3 +765,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-site-phone-fixes 2026-12-02` **Atlas site phone fixes:** first screens of the map and directory, closed folds on the long pages, 24 px link targets, 13 px table labels, Evidence Room and PIC Open footer links, a label for `offers_line_from`. Owner scope 2026-12-02. Branch `agent/claude-code/site-phone-fixes-2026-12-02`. First user is the PIC staff member opening the Atlas on a phone. Check use by 2026-12-16.
 - [ ] `claimed:atlas-docs-entry 2026-12-02` **Docs entry points:** README live-site link and history line, quickstart SCHEMA size, AGENTS.md Start here, revision notes moved to `docs/AGENTS_HISTORY.md`. Owner ruling 2026-12-02 18:20. Branch `agent/claude-code/docs-entry-2026-12-02`. First user is a new agent or researcher opening the repo. Check use by 2026-12-16.
+
+## Binding gate user agent (2026-12-03)
+
+- [ ] `claimed:atlas-gate-ua 2026-12-03` **Binding gate reads cited pages under the declared user agent** (`site_corpus.UA`) and refuses LinkedIn pages other than company pages, as `site_corpus` does. Owner ruling 2026-12-03, "Route through site_corpus". Branch `agent/claude-code/gate-declared-ua-2026-12-03`. First user is the Atlas controller reading `pr-rules` runs. Check use by 2026-12-17.
