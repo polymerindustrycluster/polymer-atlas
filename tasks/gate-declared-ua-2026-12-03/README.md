@@ -12,7 +12,7 @@ no robots read (robots does not block a fetch; ruling 2026-11-24).
 ## Check
 
     python3 tasks/gate-declared-ua-2026-12-03/check.py            # head: must print OK, exit 0
-    python3 tasks/gate-declared-ua-2026-12-03/check.py --plants   # thirteen broken copies: each must print PLANT OK, exit 0
+    python3 tasks/gate-declared-ua-2026-12-03/check.py --plants   # sixteen broken copies: each must print PLANT OK, exit 0
 
 It fails (exit 1) unless (1) every path under `scripts/` is read and none holds `evidence-check/1` (a directory that
 cannot be listed, a dangling symlink, a symlink to a directory, a file that cannot be read or is not a regular file
@@ -40,23 +40,26 @@ their plants are edits to the head file, not the old file.
 ## Plant results
 
 `python3 tasks/gate-declared-ua-2026-12-03/check.py --plants` at the round 2 fix head, exit 0. Each line: the new
-check's exit code on the broken copy; the exit code of the check at ac033cba and at b215f32b on the same copy (loaded
+check's exit code on the broken copy; the exit code of the check at ac033cba, b215f32b and 614e7e73 on the same copy (loaded
 with `git show <sha>:tasks/gate-declared-ua-2026-12-03/check.py`); the tests that failed; the unittest exit code.
 
 ```
-PLANT OK   old header string: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1; tests failing: ['test_declared_user_agent_is_sent']; unittest exit 1
-PLANT OK   no LinkedIn rule: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1; tests failing: ['test_linkedin_non_company_pages_refused_before_any_call']; unittest exit 1
-PLANT OK   no address vetting: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1; tests failing: ['test_private_address_still_refused']; unittest exit 1
-PLANT OK   follows redirects: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1; tests failing: ['test_redirect_still_not_followed']; unittest exit 1
-PLANT OK   fetch_url as of 592bcc73: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1; tests failing: ['test_declared_user_agent_is_sent', 'test_linkedin_non_company_pages_refused_before_any_call']; unittest exit 1
-PLANT OK   directory chmod 000 holding the old string: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1; tests failing: []; unittest exit 0
-PLANT OK   directory chmod 100 (no listing) holding the old string: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1; tests failing: []; unittest exit 0
-PLANT OK   dangling symlink: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1; tests failing: []; unittest exit 0
-PLANT OK   file chmod 000 holding the old string: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1; tests failing: []; unittest exit 0
-PLANT OK   directory symlink to an existing directory: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1; tests failing: []; unittest exit 0
-PLANT OK   unlistable __pycache__ (chmod 000) holding the old string: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 0; tests failing: []; unittest exit 0
-PLANT OK   __pycache__ symlink to an existing directory: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 0; tests failing: []; unittest exit 0
-PLANT OK   teardown raises after four ok lines: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1; tests failing: []; unittest exit 1
+PLANT OK   old header string: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1, 614e7e73 exit 1; tests failing: ['test_declared_user_agent_is_sent']; unittest exit 1
+PLANT OK   no LinkedIn rule: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1, 614e7e73 exit 1; tests failing: ['test_linkedin_non_company_pages_refused_before_any_call']; unittest exit 1
+PLANT OK   no address vetting: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1, 614e7e73 exit 1; tests failing: ['test_private_address_still_refused']; unittest exit 1
+PLANT OK   follows redirects: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1, 614e7e73 exit 1; tests failing: ['test_redirect_still_not_followed']; unittest exit 1
+PLANT OK   fetch_url as of 592bcc73: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1, 614e7e73 exit 1; tests failing: ['test_declared_user_agent_is_sent', 'test_linkedin_non_company_pages_refused_before_any_call']; unittest exit 1
+PLANT OK   directory chmod 000 holding the old string: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1, 614e7e73 exit 1; tests failing: []; unittest exit 0
+PLANT OK   directory chmod 100 (no listing) holding the old string: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1, 614e7e73 exit 1; tests failing: []; unittest exit 0
+PLANT OK   dangling symlink: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1, 614e7e73 exit 1; tests failing: []; unittest exit 0
+PLANT OK   file chmod 000 holding the old string: new check exit 1; earlier checks: ac033cba exit 1, b215f32b exit 1, 614e7e73 exit 1; tests failing: []; unittest exit 0
+PLANT OK   directory symlink to an existing directory: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1, 614e7e73 exit 1; tests failing: []; unittest exit 0
+PLANT OK   unlistable __pycache__ (chmod 000) holding the old string: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 0, 614e7e73 exit 1; tests failing: []; unittest exit 0
+PLANT OK   __pycache__ symlink to an existing directory: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 0, 614e7e73 exit 1; tests failing: []; unittest exit 0
+PLANT OK   unlistable __pycache__ inside a __pycache__: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 0, 614e7e73 exit 0; tests failing: []; unittest exit 0
+PLANT OK   __pycache__ symlink inside a __pycache__: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 0, 614e7e73 exit 0; tests failing: []; unittest exit 0
+PLANT OK   unreadable marker.txt inside a __pycache__: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 0, 614e7e73 exit 0; tests failing: []; unittest exit 0
+PLANT OK   teardown raises after four ok lines: new check exit 1; earlier checks: ac033cba exit 0, b215f32b exit 1, 614e7e73 exit 1; tests failing: []; unittest exit 1
 ```
 
 Check plant (the old header string restored in a copy): the first line above; the check fails on criteria (1), (2) and test (a).
@@ -93,6 +96,13 @@ Round 2 (Codex REFUTE at b215f32b, two BLOCKING findings and one FOLLOW-UP, all 
 3. FOLLOW-UP: the directory-symlink plant pointed at a path that does not exist, so it repeated the dangling-link plant.
    It now points at an existing directory (outside `scripts/`, holding the old string) and fails with
    `directory symlink not scanned`.
+
+Round 3 (Codex REFUTE at 614e7e73, one BLOCKING finding; owner ruling needed for round 4):
+
+1. The scan listed each `__pycache__` but did not walk into it, so a `chmod 000` or symlinked `__pycache__` inside a
+   `__pycache__`, or an unreadable non-bytecode file in one, passed (614e7e73 exit 0 on all three plants). Now
+   `__pycache__` directories are walked like any other; a `.pyc` in one must be readable, but its bytes are not
+   searched. A readable `__pycache__/*.pyc` holding the old string still passes (checked by hand, as the control).
 
 ## FOLLOW-UP (not blocking, gate unchanged)
 

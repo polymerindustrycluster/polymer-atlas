@@ -7,7 +7,7 @@ names site_corpus.UA and site_corpus.linkedin_blocked, (3) the unittest run of t
 each one ok.
 
     python3 tasks/gate-declared-ua-2026-12-03/check.py            check this tree
-    python3 tasks/gate-declared-ua-2026-12-03/check.py --plants   break a copy thirteen ways; each must fail as listed
+    python3 tasks/gate-declared-ua-2026-12-03/check.py --plants   break a copy sixteen ways; each must fail as listed
         [--old-checks REF,REF]    which earlier versions of this file to run beside the new one (default OLD_CHECKS);
                                   a ref that git cannot load makes --plants exit 1 before any plant runs
 """
@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OLD_UA = "evidence-check/1"
 OLD_SHA = "592bcc73"  # origin/main before this PR: fetch_url sent OLD_UA and had no LinkedIn rule
-OLD_CHECKS = ("ac033cba", "b215f32b")  # this file before review rounds 1 and 2; the plants run each beside the new one
+OLD_CHECKS = ("ac033cba", "b215f32b", "614e7e73")  # this file before review rounds 1, 2 and 3; the plants run each beside the new one
 SOURCE = "scripts/check_evidence_binding.py"
 CHECK = "tasks/gate-declared-ua-2026-12-03/check.py"
 CLASS = "test_check_evidence_binding.DeclaredUserAgent"
@@ -42,8 +42,8 @@ def run_tests(tree):
 
 def scan(tree):
     """Read every file under tree/scripts. A path that cannot be listed, stat'd or read, or that is a symlink to a
-    directory (os.walk does not enter it), is a problem, not a skip. A __pycache__ directory is listed but its bytecode
-    is not read: a stale .pyc can hold the old string."""
+    directory (os.walk does not enter it), is a problem, not a skip. __pycache__ directories are walked like any other;
+    a .pyc file in one must be readable, but its bytes are not searched: a stale .pyc can hold the old string."""
     bad, read, top = [], 0, tree / "scripts"
     cannot_list = lambda e: bad.append(f"(1) cannot list {e.filename}: {e.strerror}")
     for here, dirs, names in os.walk(top, onerror=cannot_list):
@@ -52,12 +52,7 @@ def scan(tree):
             path = os.path.join(here, d)
             if os.path.islink(path):
                 bad.append(f"(1) directory symlink not scanned: {path}")
-            elif d == "__pycache__":
-                dirs.remove(d)
-                try:
-                    os.listdir(path)
-                except OSError as e:
-                    cannot_list(e)
+        cache = "__pycache__" in Path(here).relative_to(top).parts
         for name in sorted(names):
             path = os.path.join(here, name)
             try:
@@ -69,7 +64,7 @@ def scan(tree):
                 bad.append(f"(1) cannot read {path}: {e.strerror or e}")
                 continue
             read += 1
-            if OLD_UA.encode() in data:
+            if OLD_UA.encode() in data and not (cache and name.endswith(".pyc")):
                 bad.append(f"(1) {OLD_UA!r} is in {path}")
     return bad or ([] if read else [f"(1) no file read under {top}"])
 
@@ -124,6 +119,20 @@ def plants(old_refs):
         (tree / "scripts/fixture/__pycache__/stale.pyc").write_text(f"UA = '{OLD_UA}'\n")
         (tree / "scripts/fixture/__pycache__").chmod(0o000)
 
+    def nested_pycache(tree, how):  # the walk must go below a __pycache__ too
+        outer = tree / "scripts/fixture/__pycache__"
+        outer.mkdir(parents=True)
+        if how == "unlistable":
+            (outer / "__pycache__").mkdir()
+            (outer / "__pycache__/stale.pyc").write_text(f"UA = '{OLD_UA}'\n")
+            (outer / "__pycache__").chmod(0o000)
+        elif how == "symlink":
+            elsewhere(tree)
+            os.symlink("../../../elsewhere", outer / "__pycache__")
+        else:  # an unreadable file that is not bytecode
+            (outer / "marker.txt").write_text(f"UA = '{OLD_UA}'\n")
+            (outer / "marker.txt").chmod(0o000)
+
     def pycache_symlink(tree):
         elsewhere(tree)
         (tree / "scripts/fixture").mkdir()
@@ -152,6 +161,9 @@ def plants(old_refs):
         "directory symlink to an existing directory": (directory_symlink, set()),
         "unlistable __pycache__ (chmod 000) holding the old string": (pycache_unlistable, set()),
         "__pycache__ symlink to an existing directory": (pycache_symlink, set()),
+        "unlistable __pycache__ inside a __pycache__": (lambda tree: nested_pycache(tree, "unlistable"), set()),
+        "__pycache__ symlink inside a __pycache__": (lambda tree: nested_pycache(tree, "symlink"), set()),
+        "unreadable marker.txt inside a __pycache__": (lambda tree: nested_pycache(tree, "file"), set()),
         "teardown raises after four ok lines": (teardown_raises, set()),
     }
     failed = False
