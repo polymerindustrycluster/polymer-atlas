@@ -2112,8 +2112,9 @@ class LibraryDirectoryRoute(unittest.TestCase):
 
     def held(self, row, reason, **kw):
         verdict, why = self.gate(row, **kw)
-        self.assertEqual(verdict, "HELD", why)
-        self.assertIn(reason, why)
+        wanted = f"wanted HELD {reason}, got {verdict} {why}"
+        self.assertEqual(verdict, "HELD", wanted)
+        self.assertIn(reason, why, wanted)
 
     def test_correct_row_passes_only_on_the_base_revision(self):
         self.assertEqual(self.gate(self.row()), ("PASS", "directory_band_bound"))

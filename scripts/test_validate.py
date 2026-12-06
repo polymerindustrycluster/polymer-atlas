@@ -342,7 +342,7 @@ class ValidatorMutationTests(unittest.TestCase):
 
     def test_v22_v23_the_clean_directory_row_passes_the_whole_validator(self):
         code, lines, out = self.directory_rows(*self.DIRECTORY_GOOD)
-        self.assertEqual(lines, [[], []])
+        self.assertEqual(lines, [[], []], f"the clean rows raised V-22 or V-23 messages: {lines}")
         self.assertEqual(code, 0, out[-1500:])
 
     def test_v110_people_address_has_no_referent(self):
