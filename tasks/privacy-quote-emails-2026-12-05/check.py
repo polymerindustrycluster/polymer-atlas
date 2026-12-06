@@ -12,7 +12,8 @@ import ast, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EM = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")  # every local-part character (RFC 5322 atext), as the binding gate
+EM = re.compile(r"(?<![A-Za-z0-9.!#$%&'*+/=?^_`{|}~-])[A-Za-z0-9.!#$%&'*+=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-])")  # a whole address, as the binding gate's EMAIL_TEXT
+ANY = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")  # the left-over scan: any address-shaped text
 # cut.py runs on import, so read its ROLE set as text
 ROLE = ast.literal_eval(re.search(r"^ROLE = (\{.*?\})", (HERE / "cut.py").read_text(), re.S | re.M)[1])
 CUT = "[email removed]"
@@ -52,7 +53,7 @@ left = []
 for path in git("ls-tree", "--name-only", "HEAD", "data/").split():
     if re.fullmatch(r"data/evidence_[A-Za-z0-9_]+\.csv", path):
         for i, line in enumerate(git("show", f"HEAD:{path}").splitlines(), 1):
-            if any(m.split("@")[0].lower() not in ROLE for m in EM.findall(line)):
+            if any(m.split("@")[0].lower() not in ROLE for m in ANY.findall(line)):
                 left.append(f"{path}:{i}")
 bad += [f"{x}: an email address that is not a role address" for x in left]
 print(f"base {base[:10]}: {len(files)} evidence files changed, {cut_lines} lines changed only by the email cut, "

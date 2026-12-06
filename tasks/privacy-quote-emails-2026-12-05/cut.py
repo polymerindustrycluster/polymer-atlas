@@ -8,7 +8,7 @@ An address outside ROLE is treated as an individual's: cutting a role address by
 section 6 protects; leaving an individual's address publishes it."""
 import csv, glob, io, re, sys
 
-EM = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")  # every local-part character (RFC 5322 atext), as the binding gate
+EM = re.compile(r"(?<![A-Za-z0-9.!#$%&'*+/=?^_`{|}~-])[A-Za-z0-9.!#$%&'*+=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-])")  # a whole address, as the binding gate's EMAIL_TEXT
 ROLE = {"info", "sales", "contact", "contactus", "office", "admin", "hello", "support", "service", "services", "orders",
         "order", "customerservice", "custserv", "inquiries", "inquiry", "enquiries", "marketing", "hr", "careers", "jobs",
         "webmaster", "press", "media", "quotes", "quote", "rfq", "purchasing", "accounting", "billing", "help", "general",
