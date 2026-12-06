@@ -68,8 +68,9 @@ defects Codex's round 3 found in `plants.py` (its report unmasked; `cut.py` read
 - The site shows only the URLs in `sources`; none of these addresses sat inside a URL, so the site showed none of them.
 - The binding gate compares parsed rows, so it cannot see a byte change that parses the same (a moved row, added quotes,
   a CR for an LF inside a cell). `check.py` guards those bytes for this PR; the gate's blindness is a follow-up.
-- Outside the evidence shards and this folder, tracked files hold 136 address-shaped strings (97 in `tasks/`, 39 in
-  `scripts/`, fixtures included; this folder's own scripts add 3). 63 remain (61 in `tasks/`, 2 in `scripts/`) after
-  dropping local parts in `ROLE` or `SHARED`, no-reply addresses, and domains with an `example` label. Which are
+- Outside the evidence shards and this folder, tracked files hold 160 address-shaped strings, matched line by line with
+  `check.py`'s two patterns (97 in `tasks/`, 63 in `scripts/`, test fixtures included, 24 of them from #606's gate
+  tests; this folder's own files add 6). 83 remain (61 in `tasks/`, 22 in `scripts/`) after dropping local parts in
+  `ROLE` or `SHARED`, no-reply addresses, and domains with an `example` label. Which are
   individuals' needs a reading. A follow-up.
 - `EVD-003526`, the row that rests on OpenCorporates alone, is a separate repair.
