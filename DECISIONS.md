@@ -1108,13 +1108,15 @@ All three were the recommended option (AskUserQuestion).
 3. "Sonnet worker, after trade press (Recommended)": Data Axle exports for the other 15 PIC-18 counties, one worker at a
    time on the library login.
 
-## 2026-12-05 · Owner rulings, about 21:16 to 22:14: data licence, Data Axle leads, gate fix rounds
+## 2026-12-05 · Owner rulings, about 21:16 to 22:37: data licence, Data Axle leads, gate fix rounds, emails in quotes
 
 Asked as multiple choice (AskUserQuestion).
 
-1. Data licence: "Switch data/ to CC BY-NC now". The files under `data/` are licensed CC BY-NC 4.0 from 2026-12-05
-   (root `LICENSE`, README, CONTRIBUTING, the release how-to, the site footer and the release `datapackage.json`).
-   Earlier versions, including release v2026.11.14, stay CC BY 4.0. The owner first proposed showing Data Axle and
+1. Data licence: "Switch data/ to CC BY-NC now". The files under `data/` are licensed CC BY-NC 4.0 from the commit that
+   adds the new licence text to `main` (root `LICENSE`, README, CONTRIBUTING, the release how-to, the site footer and the release `datapackage.json`).
+   Earlier commits and releases, including release v2026.11.14, stay CC BY 4.0. Follow-on rulings, same evening: "Say
+   'public data' (Recommended)" (the site and release text drop "open data", which the Open Definition does not grant a
+   non-commercial licence) and "Merge after a small fix (Recommended)" for this PR. The owner first proposed showing Data Axle and
    OpenCorporates values with the source shown only as "private source", then answered "well, maybe we change the
    license then. these are not commercial uses, nor will they ever be". The recommended option was to keep CC BY and ask
    the library first. The question named three risks: a for-profit member using the data in its business is arguably
@@ -1131,4 +1133,11 @@ Asked as multiple choice (AskUserQuestion).
 3. Gate PR #602, round 1: "New Sonnet fix worker (Recommended)" for Codex's 8 BLOCKING findings. At the two-round cap
    (Codex round 2 REFUTE with 6 BLOCKING, Gemini Hydrogen APPROVE): "One more fix round (Recommended)", a fresh Sonnet
    worker with an 8M budget, then a Codex-only regression review; if Codex still refuses, the findings return to the
-   owner.
+   owner. The worker passed 8M with five of six fixes committed; "Raise to 12M (Recommended)".
+4. Individual email addresses in evidence quotes: "Cut the address in place (Recommended)". This settles the remedy the
+   2026-11-22 ruling left open. A repair PR replaces each individual's email address in `data/evidence_*.csv` with
+   `[email removed]` and changes nothing else in the row; a script check fails on any individual address left. This is
+   a narrow privacy exception to append-only evidence, for AGENTS.md section 6 only. Basis: Codex's review of the licence
+   PR found 15 such rows in `data/evidence_people.csv` (confirmed by count) and 19 rows in 10 other evidence shards with
+   addresses still to sort into role and individual; all ship in the release, the database and the live site. Release
+   v2026.11.14 cannot be recalled; the next release replaces it.

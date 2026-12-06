@@ -3,8 +3,9 @@ Polymer Atlas: data license
 
 Scope. The original database content compiled in this repository, the files under data/, is licensed under the
 Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0), reproduced below. Attribution:
-"Polymer Atlas, Polymer Industry Cluster", with a link to this repository. This license applies from 2026-12-05 (owner ruling).
-Earlier versions of these files, including release v2026.11.14, stay under CC BY 4.0.
+"Polymer Atlas, Polymer Industry Cluster", with a link to this repository. This license applies to data/ from the commit that adds this text to main
+(owner ruling 2026-12-05) and to every later release. Earlier commits and releases, including release v2026.11.14,
+stay under CC BY 4.0.
 
 Not covered. Facts are cited to their primary or public sources; this license grants nothing in those sources.
 Licensed third-party datasets (Plastics News, Rubber News, D&B and similar) are never republished here

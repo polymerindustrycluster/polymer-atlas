@@ -349,8 +349,9 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_index_provenance_and_license(self):
         idx = self.read("index.html")
-        self.assertIn("CC BY-NC 4.0", idx)
-        self.assertNotIn("licenses/by/4.0", idx)
+        nc = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>'
+        self.assertEqual(idx.count(nc), 2)  # the footer and the index licence section, label and link together
+        self.assertEqual(idx.count("creativecommons.org/licenses/"), 2)  # no other licence link anywhere on the page
         self.assertIn("abc1234", idx)
         self.assertIn("2026-11-01", idx)
         self.assertIn("https://example.com/repo", idx)

@@ -563,7 +563,7 @@ def build_descriptor(version, created, tables, counts):
         "name": "polymer-atlas",
         "title": "Polymer Industry Atlas",
         "description": (
-            "Open, source-backed database of the US polymer / plastics / "
+            "Public, source-backed database of the US polymer / plastics / "
             "rubber industry: parent organizations, physical establishments, "
             "the ecosystem that supports them, evidence, relationships and "
             "capabilities. Built for the Polymer Industry Cluster (PIC), "
