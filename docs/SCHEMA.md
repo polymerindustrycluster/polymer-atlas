@@ -2337,9 +2337,10 @@ label, a parent name, or the name plus extra words never passes); the street equ
 HELD and a different suite FAILED; the city equals the record's; the ZIP5 equals the record's (a quote with no ZIP is HELD); the
 name, street, city and ZIP5 compared are the record's values at the base revision (a PR that adds or changes any of them for the
 same site is HELD); and the site's band is blank at the base. The gate cannot read the private store, so it cannot check the band
-itself: the fill pass's own check reads each cited row in the store, maps its location size range to one §4.4 band and requires
-that band to equal the row's (an unreadable row, a missing range or a range across two bands is HELD), and the reviewing family
-re-runs that check against the store. **The gate route is not built.** A later gate PR adds `judge_directory` beside `judge_ppp`
+itself: the fill pass's own check reads each cited row in the store, requires its company name, street, city and ZIP5 to equal
+the quote's, maps its location size range to one §4.4 band and requires that band to equal the row's (an unreadable row, an
+identity mismatch, a missing range or a range across two bands is HELD), and the reviewing family re-runs that check against the
+store. **The gate route is not built.** A later gate PR adds `judge_directory` beside `judge_ppp`
 in `scripts/check_evidence_binding.py`, with planted defects, and the exceptions this form needs in V-22 (its `size_band` class
 list omits `directory`) and V-23 (it refuses a licensed name in `source_ref`). Until it merges, no such row is admitted and no
 band is filled.
