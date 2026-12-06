@@ -687,7 +687,8 @@ def zip5(z):
 
 
 def fold(s):
-    """Lowercase and collapse whitespace: the only normalisation a directory quote gets before it must equal a held value."""
+    """Lowercase and collapse whitespace: all a directory quote's city gets before it must equal a held value (name_spelling and
+    street_spelling read the name and the street)."""
     return " ".join((s or "").lower().split())
 
 
@@ -761,11 +762,35 @@ def directory_names(idx, org_id):
     return {fold(n) for n in (org.get("legal_name"), *tokens_semicolon(org.get("trade_names"))) if fold(n)}
 
 
+NAME_ENDINGS = {"incorporated": "inc", "corporation": "corp", "company": "co", "limited": "ltd"}  # the long spelling of a company ending, by its short one
+ENDING_WORDS = NAME_ENDINGS.keys() | set(NAME_ENDINGS.values())
+
+
+def name_spelling(s):
+    """A company name as spelled, not as worded (SCHEMA §4.13, v1.22.1): lowercase, an apostrophe joined, any other punctuation a
+    space, "&" as "and", and a long company ending (Incorporated, Corporation, Company, Limited) as its short form, only at the end.
+    An ending on one side only, a different ending, or an extra, missing or reordered word still differs. Unicode letters stay."""
+    words = re.sub(r"[^\w\s]|_", " ", fold(re.sub(r"['\u2019]", "", (s or "").replace("&", " and ")))).split()
+    end = len(words)
+    while end and words[end - 1] in ENDING_WORDS:
+        end -= 1
+    return " ".join(words[:end] + [NAME_ENDINGS.get(w, w) for w in words[end:]])
+
+
+def street_spelling(s):
+    """A street line as spelled (SCHEMA §4.13, v1.22.1): fold, periods cut, and each word read through atlas.SUFFIX, the street leg's own
+    token map ("N. Main Rd." equals "North Main Road"). Not street_key: that drops a suite, an ordinal's suffix and a comma part, which
+    are words. A different suffix kind, a different direction, an extra, missing or reordered word still differs."""
+    return " ".join(SUFFIX.get(t, t) for t in fold((s or "").replace(".", "")).split())
+
+
 def directory_values_held(ev, rec, idx):
-    """Each quoted value equals one the record holds, after fold only: the company name one of the operator's stored legal or trade
-    names, the street the site's street_address, the city the site's city, the ZIP5 the site's ZIP read by matching.zip5."""
+    """Each quoted value equals one the record holds: the company name one of the operator's stored legal or trade names after
+    name_spelling, the street the site's street_address after street_spelling, the city the site's city after fold only, the ZIP5
+    the site's ZIP read by matching.zip5."""
     form = DIRECTORY_DETAIL.fullmatch(ev["claim_detail"])
-    return bool(form) and (fold(form["name"]) in directory_names(idx, rec.get("org_id")) and fold(form["street"]) == fold(rec.get("street_address"))
+    held = {w for w in map(name_spelling, directory_names(idx, rec.get("org_id"))) if w}
+    return bool(form) and (name_spelling(form["name"]) in held and street_spelling(form["street"]) == street_spelling(rec.get("street_address"))
                            and fold(form["city"]) == fold(rec.get("city")) and form["zip"] == record_zip5(rec.get("zip")))
 
 
@@ -977,7 +1002,7 @@ def judge(ev, idx, _alone=False, final=False):
     if holds:
         return "HELD", "held_for_reading:" + "+".join(holds), info
     if directory and not directory_values_held(ev, rec, idx):
-        return "HELD", "directory_quote_not_held_value", info  # the legs passed on a folded form: the quote must equal what the record holds
+        return "HELD", "directory_quote_not_held_value", info  # the legs passed on a folded form: the quote must equal what the record holds, spelling apart
     if table == "sites" and not _alone:
         # Two records: the same quote passing on another site record passes on neither (Codex r3 finding 2).
         others = sorted(sid for sid in idx.street_sites(quote_street(p["addr"])) - {rid}

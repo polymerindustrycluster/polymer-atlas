@@ -2282,7 +2282,7 @@ class LibraryDirectoryRoute(unittest.TestCase):
         self.assertEqual(self.gate(self.row(name="Lakeside Rubber Works")), ("PASS", "directory_band_bound"))  # a trade name
         self.assertEqual(self.gate(self.row(), base=[self.site(zip_="44305-1234")]), ("PASS", "directory_band_bound"))  # ZIP+4 held, ZIP5 quoted
         self.assertEqual(self.gate(self.row(name="HARBOR  rubber products inc", addr="88 quillfeather AVE, AKRON, OH 44305")),
-                         ("PASS", "directory_band_bound"))  # case and spacing are the only folds
+                         ("PASS", "directory_band_bound"))  # case and spacing, and since v1.22.1 spelling (test_spelling_...)
         both = [self.site(street="200 Quillfeather Ave Suite 500")]
         self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500, Akron, OH 44305"), base=both), ("PASS", "directory_band_bound"))
         for tier in "ABC":
@@ -2325,13 +2325,73 @@ class LibraryDirectoryRoute(unittest.TestCase):
         slash = [self.site(street="200 Quillfeather Ave Suite 500/A")]
         self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/B, Akron, OH 44305"), base=slash), ("FAIL", "unit_differs"),
                          "a different suite (500/B for 500/A) FAILs, never HELD")  # Codex #602 round 2, finding 5
-        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave., Akron, OH 44305")), ("HELD", value))  # a street the legs read as equal
-        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Akron., OH 44305")), ("HELD", value))  # a city the legs read as equal
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Akron., OH 44305")), ("HELD", value))  # a city the legs read as equal: the city folds case and spacing only
         self.assertEqual(self.gate(self.row(name="Harbor Rubber Company Products Inc")), ("HELD", value))  # a word inserted in the held name
-        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products, Inc")), ("HELD", value))  # punctuation is not folded away
-        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Inc.")), ("HELD", value))
+        # v1.22.1: a period in the street and punctuation in the name are spelling (they were HELD at v1.22.0)
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave., Akron, OH 44305")), ("PASS", "directory_band_bound"))
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products, Inc")), ("PASS", "directory_band_bound"))
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Inc.")), ("PASS", "directory_band_bound"))
         # the PPP legs keep their own FAIL and HELD: the value check runs after them
         self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Holdings Inc")), ("FAIL", "name_not_held"))
+
+    def spelled(self, held_street="88 Quillfeather Ave", quote_street="88 Quillfeather Ave", held_name="Harbor Rubber Products Inc",
+                quote_name="Harbor Rubber Products Inc"):
+        """gate() on a row quoting quote_name and quote_street against a site and operator holding held_street and held_name."""
+        return self.gate(self.row(name=quote_name, addr=f"{quote_street}, Akron, OH 44305"), base=[self.site(street=held_street)],
+                         orgs=[dict(org_id="O-ONE", legal_name=held_name, trade_names="")])
+
+    def test_spelling_passes(self):  # Owner ruling 2026-12-06 14:33; SCHEMA v1.22.1. Each plant fails on the v1.22.0 gate (case: it already passed)
+        passed = ("PASS", "directory_band_bound")
+        for kind, kw in (("street suffix, held long", dict(held_street="88 Quillfeather Avenue")),
+                         ("street suffix, quoted long", dict(quote_street="88 Quillfeather Avenue")),
+                         ("street direction", dict(held_street="412 North Harlow Rd", quote_street="412 N Harlow Rd")),
+                         ("street suffix and direction", dict(held_street="412 N Harlow Rd", quote_street="412 North Harlow Road")),
+                         ("street periods", dict(held_street="412 N Harlow Rd", quote_street="412 N. Harlow Rd.")),
+                         ("case, street and name", dict(quote_street="88 QUILLFEATHER AVE", quote_name="HARBOR RUBBER PRODUCTS INC")),
+                         ("name punctuation", dict(quote_name="Harbor Rubber Products, Inc.")),
+                         ("name hyphen", dict(quote_name="Harbor-Rubber Products Inc")),
+                         ("& for and", dict(held_name="Harbor and Rubber Products Inc", quote_name="Harbor & Rubber Products Inc")),
+                         ("and for &", dict(held_name="Harbor & Rubber Products Inc", quote_name="Harbor and Rubber Products Inc")),
+                         ("Incorporated for Inc", dict(quote_name="Harbor Rubber Products Incorporated")),
+                         ("Inc for Incorporated", dict(held_name="Harbor Rubber Products Incorporated")),
+                         ("Corp for Corporation", dict(held_name="Harbor Rubber Products Corporation", quote_name="Harbor Rubber Products Corp")),
+                         ("Company for Co", dict(held_name="Harbor Rubber Products Co", quote_name="Harbor Rubber Products Company")),
+                         ("two endings", dict(held_name="Harbor Rubber Co., Inc.", quote_name="Harbor Rubber Company Incorporated"))):
+            with self.subTest(kind):
+                self.assertEqual(self.spelled(**kw), passed, kind)
+
+    def test_what_spelling_does_not_fold_stays_held_or_fails(self):  # the guards the fold must not loosen; the same on v1.22.0
+        value = "directory_quote_not_held_value"
+        for kind, kw in (("an ending on the held side only", dict(quote_name="Harbor Rubber Products")),
+                         ("an ending on the quoted side only", dict(held_name="Harbor Rubber Products", quote_name="Harbor Rubber Products Inc")),
+                         ("a different ending", dict(quote_name="Harbor Rubber Products LLC")),
+                         ("a long ending that is not at the end", dict(held_name="Harbor Company Rubber Inc", quote_name="Harbor Co Rubber Inc")),
+                         ("a leading word added", dict(quote_name="The Harbor Rubber Products Inc")),
+                         ("an ordinal's suffix cut", dict(held_street="300 5th Ave", quote_street="300 5 Ave")),
+                         ("a suite cut with the words after it", dict(held_street="200 Quillfeather Ave Suite 500", quote_street="200 Quillfeather Ave Suite 500 Bay 3"))):
+            with self.subTest(kind):
+                self.assertEqual(self.spelled(**kw), ("HELD", value), kind)
+        for kind, kw, reason in (("a different suffix kind", dict(quote_street="88 Quillfeather St"), "street_differs"),
+                                 ("a different direction", dict(held_street="412 N Harlow Rd", quote_street="412 S Harlow Rd"), "street_differs"),
+                                 ("a different street number", dict(quote_street="90 Quillfeather Ave"), "street_differs"),
+                                 ("a reordered street", dict(held_street="412 N Harlow Rd", quote_street="412 Harlow Rd N"), "street_differs"),
+                                 ("a reordered name", dict(quote_name="Rubber Harbor Products Inc"), "name_not_held"),
+                                 ("a missing name word", dict(quote_name="Harbor Products Inc"), "name_not_held")):
+            with self.subTest(kind):
+                self.assertEqual(self.spelled(**kw), ("FAIL", reason), kind)
+
+    def test_the_spelling_keys(self):  # reached by no gate row where an earlier leg (name_key) rejects first: Limited and Ltd, an apostrophe
+        for a, c in (("Harbor Rubber Products Limited", "harbor rubber products ltd"), ("Harbor's Rubber Inc", "HARBORS RUBBER INC"),
+                     ("Harbor \u2019s Rubber Inc", "Harbor s Rubber Inc"), ("Harbor Rubber Co., Inc.", "Harbor Rubber Company Incorporated")):
+            self.assertEqual(b.name_spelling(a), b.name_spelling(c), (a, c))
+        for a, c in (("Harbor Rubber Inc", "Harbor Rubber LLC"), ("Harbor Rubber", "Harbor Rubber Inc"), ("Harbor Company Rubber", "Harbor Co Rubber"),
+                     ("Muller Inc", "M\u00fcller Inc"), ("M\u00fcller Inc", "M\u00f6ller Inc"), ("Harbor Rubber Inc", "Rubber Harbor Inc")):
+            self.assertNotEqual(b.name_spelling(a), b.name_spelling(c), (a, c))
+        self.assertEqual(b.name_spelling("..."), "")  # a name of marks only is empty, and an empty name equals no held name
+        self.assertEqual(b.street_spelling("412 N. Harlow Rd."), b.street_spelling("412 North Harlow Road"))
+        for a, c in (("88 Main St", "88 Main Rd"), ("88 N Main St", "88 S Main St"), ("88 N Main St", "88 Main St N"), ("200 Main St Suite 5", "200 Main St"),
+                     ("200 Main St, Suite 5", "200 Main St Suite 5"), ("300 5th Ave", "300 5 Ave")):
+            self.assertNotEqual(b.street_spelling(a), b.street_spelling(c), (a, c))
 
     def test_a_different_suite_fails_and_the_same_suite_does_not(self):  # Codex #602 round 2, finding 5; SCHEMA §4.13
         slash_a = [self.site(street="200 Quillfeather Ave Suite 500/A")]

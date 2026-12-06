@@ -1216,3 +1216,30 @@ address written `name [at] host` and a labelled mobile number cut in place, and 
 Codex's round-2 read of #605 found 2 more rows (`EVD-423902`, `EVD-423903`) that quote an individual's number labelled
 `Mob.`, which the first pattern missed. The gate PR this ruling authorises covers them too, so the cut that follows is 5
 rows (`EVD-399726` and 4 mobile rows), not 3.
+
+## 2026-12-06 · Owner ruling 14:33: directory band route, spelling fold
+
+The 2026-12-05 dry run of the library directory band route passed 4 of 70 candidate record–site pairs (the pairs are the unit
+of every count here). 23 of the 70 were HELD with `directory_quote_not_held_value` and nothing else: `directory_values_held`
+compared the quoted name and street to the held values after lowercase and whitespace only. The controller's count over those
+23, counts only, the pairs not re-read: 9 differ only in the street's suffix or direction word or case ("Rd" and "Road", "N"
+and "North"); 5 only in the company name's case or punctuation; 3 only in the spelling of the same company ending ("Inc." and
+"Incorporated", "&" and "and"); 6 carry a company ending on one side only (5) or a different ending (1, Inc and LLC). Main's
+`fold` already lowercased, so case alone never held a pair; the fix is for the abbreviations and punctuation.
+
+Owner ruling, answered by 2026-12-06 14:33 (multiple choice): "Spelling fix, then fill (Recommended)". The gate fix comes
+first; the fill is a later PR.
+
+Scope, set by the controller within the ruling: the fold reads spelling only. The company name folds case, punctuation, "&"
+and "and", and the long and short spelling of the same ending at the end of the name (Incorporated and Inc, Corporation and
+Corp, Company and Co, Limited and Ltd). The street folds case, a period, and the suffix and direction words that `atlas.SUFFIX`
+already maps for the street leg. An ending on one side only and a different ending stay HELD: an ending is a legal-form fact
+the quote would add from the directory, and SCHEMA §4.13 says the quote adds no directory fact beyond the band. A word added to
+the name, an ordinal's suffix cut, extra text after a suite, Ste for Suite and a hyphen for a space also stay HELD at the value
+check. A different suffix kind, direction or street number, a reordered street, a reordered or missing name word and a
+different city keep the FAIL the earlier legs give; none of them reaches the value check. The 6 ending pairs stay HELD, so the
+fold clears at most the other 17, and a pair that also differs another way stays held. Limited and Ltd, and an apostrophe, are
+in the fold as the ruling lists them, but the earlier name leg (`name_key`) FAILs those pairs first, so they do not pass; that leg
+is outside this PR. SCHEMA v1.22.1 records the rule. No data row changes.
+
+The sealed dry run is re-run after this PR merges, under its sealed stop line (at least 10 site bands and 5 PIC-18 owners).
