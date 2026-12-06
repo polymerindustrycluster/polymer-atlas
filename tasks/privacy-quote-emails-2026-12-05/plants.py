@@ -55,7 +55,7 @@ def plant_restore(wt, base):
 def plant_line_end(wt):
     path = "data/evidence_programs.csv"  # a shard the cut does not touch
     ls = lines(wt, path)
-    ls[4] += "\r"
+    ls[4] = ls[4].replace(" ", "\r", 1)  # a lone CR inside a cell: git's eol=lf keeps it (it rewrites only CRLF)
     write(wt, path, ls)
     return f"{path}: differs from the email cut of BASE at line(s) 5"
 
@@ -126,7 +126,7 @@ def main():
         code0, out0 = check(wt)
         before = {l for l in out0.splitlines() if l.startswith("FAIL ")}
         committed = {"role address cut": plant_role_cut, "one individual's address restored": lambda w: plant_restore(w, base),
-                     "line ending in a shard the cut leaves alone": plant_line_end, "two cut rows swapped": plant_swap,
+                     "lone CR in a shard the cut leaves alone": plant_line_end, "two cut rows swapped": plant_swap,
                      "quotes added around a field of a cut row": plant_quote, "extra space in a cut line": plant_extra_space,
                      "edit to a line with no address": plant_no_address_line,
                      "a shard left uncut": lambda w: plant_shard_left_uncut(w, base), "DECISIONS.md changed": plant_decisions,
