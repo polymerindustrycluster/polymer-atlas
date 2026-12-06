@@ -1163,5 +1163,7 @@ passes over a row whose only change from the base is one or more email addresses
 exact text: any other change in the row is re-judged as before. The gate prints how many rows it passed over and lists
 them, every one. Codex round 1 tightened "exact text": the same columns, empty ones included; an address is matched with
 every local-part character, so a partial cut is a change; a row with a line break in any cell is never a cut; the
-marker's case is exact; and the loader fails closed on a repeated header name or an `_at` column. The 33-row repair
-is a separate PR that applies the cut by script.
+marker's case is exact; and the loader fails closed on a repeated header name or an `_at` column. Round 2: an address
+is whole only where it starts after no address character and its local part holds no "/", so text inside a URL is
+never cut as an address; header names must be plain words. The 33-row repair is a separate PR that applies the cut
+by script.

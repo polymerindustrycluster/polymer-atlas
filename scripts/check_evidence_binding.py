@@ -148,8 +148,9 @@ def rows(ref, pattern):
     for path, text in data_files(ref, pattern):
         reader = csv.DictReader(io.StringIO(text))
         header = reader.fieldnames or []
-        if len(set(header)) != len(header) or "_at" in header:  # a repeated name or "_at" would hide a cell from every check
-            raise subprocess.CalledProcessError(2, "rows", stderr=f"{path} has a repeated header name or an _at column")
+        if (len(set(header)) != len(header) or "_at" in header  # a repeated name or "_at" would hide a cell from every check
+                or not all(re.fullmatch(r"[A-Za-z0-9_]+", h or "") for h in header)):  # so would a CR or LF read as the other
+            raise subprocess.CalledProcessError(2, "rows", stderr=f"{path} has a repeated, _at or non-word header name")
         for r in reader:
             r["_at"] = f"{path}:{reader.line_num}"
             out.append(r)
@@ -1611,7 +1612,11 @@ def write_csv(results, path):
 
 
 EMAIL_CUT = "[email removed]"
-EMAIL_TEXT = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")  # every local-part character (RFC 5322 atext)
+ADDRESS_CHAR = r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]"  # RFC 5322 atext: any character a local part may hold
+# A whole address: it starts after no address character (so "pat.o'neil@" is one address, and "…/42?to=pat@…" inside a URL
+# is none: its host and path cannot be cut with it), its local part holds no "/", and its domain is not followed by more
+# domain characters. A cut of anything this does not match is a change, and the row is re-gated.
+EMAIL_TEXT = re.compile(rf"(?<!{ADDRESS_CHAR})[A-Za-z0-9.!#$%&'*+=?^_`{{|}}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}(?![A-Za-z0-9-])")
 
 
 def email_cut_only(base, head):
@@ -1663,9 +1668,9 @@ def email_cut_rows(base_evs, head_evs):
 
 def email_cut_report(cuts):
     """Every row changed_rows passed over, by ID and place: none is left out. A website witness among them is still
-    replayed by --verify-proofs, which reports it there."""
+    replayed where the gate replays website proofs (--new-since, --verify-proofs), which reports it there."""
     return (f"email cut: {len(cuts)} evidence rows changed only by email addresses replaced with {EMAIL_CUT!r}; "
-            "not judged as edits (a website witness among them is still replayed below)"
+            "not judged as edits (a website witness among them is still replayed wherever the gate replays website proofs)"
             + "".join(f"\n  {e['evidence_id']} {e.get('_at', '')}" for e in cuts))
 
 
