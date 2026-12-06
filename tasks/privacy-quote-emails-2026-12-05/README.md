@@ -44,8 +44,11 @@ a CR; each of the 7 company-mailbox rows cut, one plant per row; an address in a
 on disk behind `git update-index --assume-unchanged` (the result does not change).
 
 `python3 tasks/privacy-quote-emails-2026-12-05/controls.py` undoes one fix at a time, as the reviewers did, and requires
-`plants.py` to fail: `check.py` reading with newline translation; `check.py` printing unmasked; the round-1 classifier
-with its 33 cuts. A `cut.py` edit hidden behind `assume-unchanged` must change nothing.
+`plants.py` to fail without printing any address-shaped text: `check.py` reading with newline translation; `check.py`
+printing unmasked; the round-1 classifier with its 33 cuts. HEAD as committed must pass, masked, and a `cut.py` edit
+hidden behind `assume-unchanged` must leave `plants.py`'s whole output unchanged. `controls.py --selftest` plants the two
+defects Codex's round 3 found in `plants.py` (its report unmasked; `cut.py` read from the working copy) and requires
+`controls.py` to fail on each.
 
 `cut.py` works on the raw file text, so quoting, line endings and row order stay as they are; run again, it cuts nothing.
 
@@ -65,7 +68,8 @@ with its 33 cuts. A `cut.py` edit hidden behind `assume-unchanged` must change n
 - The site shows only the URLs in `sources`; none of these addresses sat inside a URL, so the site showed none of them.
 - The binding gate compares parsed rows, so it cannot see a byte change that parses the same (a moved row, added quotes,
   a CR for an LF inside a cell). `check.py` guards those bytes for this PR; the gate's blindness is a follow-up.
-- Outside the evidence shards, tracked files hold 138 address-shaped strings (99 in `tasks/`, 39 in `scripts/`, fixtures
-  included); 73 remain after dropping role local parts, example domains and no-reply addresses. Which are individuals'
-  needs a reading. A follow-up.
+- Outside the evidence shards and this folder, tracked files hold 136 address-shaped strings (97 in `tasks/`, 39 in
+  `scripts/`, fixtures included; this folder's own scripts add 3). 63 remain (61 in `tasks/`, 2 in `scripts/`) after
+  dropping local parts in `ROLE` or `SHARED`, no-reply addresses, and domains with an `example` label. Which are
+  individuals' needs a reading. A follow-up.
 - `EVD-003526`, the row that rests on OpenCorporates alone, is a separate repair.
