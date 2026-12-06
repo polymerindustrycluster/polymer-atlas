@@ -1353,7 +1353,7 @@ for i, r in enumerate(evidence, 2):
     elif te != "contradicts" and sc in CLASS_CEIL and EFF_RANK[te] > EFF_RANK[CLASS_CEIL[sc]]:
         errors.append(f"evidence.csv:{i} {eid} tier_effect {te} exceeds the {sc} ceiling {CLASS_CEIL[sc]} (V-22)")
     # [v1.22.0] §4.13: a library directory size_band row, in its one form, is the only directory row that may carry a band
-    directory_band = sc == "directory" and r["claim_type"] == "size_band" and not gate.directory_form_problem(r)
+    directory_band = sc == "directory" and r["claim_type"] == "size_band" and not gate.directory_form_problem(r, zip_required=True)
     if directory_band and te not in ("supports_C", "supports_U"):
         errors.append(f"evidence.csv:{i} {eid} a library directory size_band row carries supports_C (supports_U on a tier-U record), never {te} (V-22, v1.22.0)")
     elif r["claim_type"] == "size_band" and not directory_band and (sc not in SIZE_BAND_CLASSES or te == "supports_A"):

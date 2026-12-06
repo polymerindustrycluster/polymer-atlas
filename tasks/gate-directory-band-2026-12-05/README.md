@@ -7,5 +7,5 @@ Code: `judge_directory`, `directory_result` and `directory_form_problem` in `scr
 exceptions in `scripts/validate.py`; tests `LibraryDirectoryRoute` (gate) and two `test_v22_v23_*` tests (validator).
 
 `mutations.py` turns each guarding leg off in a temp copy of `scripts/`, runs the tests, and requires the named test to fail
-(the unmodified copy must pass first). `python3 tasks/gate-directory-band-2026-12-05/mutations.py` runs all 31 mutations;
+(the unmodified copy must pass first). `python3 tasks/gate-directory-band-2026-12-05/mutations.py` runs all 33 mutations;
 name one or more to run those. Most of the four minutes is `validate.py`.

@@ -284,12 +284,13 @@ class ValidatorMutationTests(unittest.TestCase):
                dict(source_ref=D["source_ref"].replace("raw/data-axle/", "raw/other/")),
                dict(claim_detail=D["claim_detail"] + "; employees: 25"), dict(claim_detail=D["claim_detail"].replace("10-49", "unknown")),
                dict(claim_detail=D["claim_detail"].replace("OH 44305", "OH 44305-1234")),
+               dict(claim_detail=D["claim_detail"].replace("OH 44305", "OH")),  # the gate holds a quote with no ZIP; the validator does not admit it
                dict(claim_type="address", claim_detail="1 Invented Way; quote: x"),  # the name is licensed on every other claim
                dict(claim_type="existence", claim_detail="exists; quote: x"),
                dict(source_class="government_filing", tier_effect="supports_A"),  # a filing may not carry the directory's name either
                dict(source_class="press", tier_effect="supports_B", claim_type="scope", claim_detail="scope; quote: x"),
                dict(source_ref="Plastics News Data Center, list 993")]
-        good = [dict(), dict(tier_effect="supports_U"), dict(claim_detail=D["claim_detail"].replace("OH 44305", "OH"))]
+        good = [dict(), dict(tier_effect="supports_U")]
         code, lines, out = self.directory_rows(*good, *bad)
         for n in range(len(good)):
             self.assertEqual(lines[n], [], f"a clean row {n} raised a V-22 or V-23 message")

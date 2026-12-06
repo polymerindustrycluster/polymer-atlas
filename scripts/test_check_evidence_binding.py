@@ -2120,8 +2120,9 @@ class LibraryDirectoryRoute(unittest.TestCase):
         self.assertEqual(self.gate(self.row(), base=[self.site(zip_="44305-1234")]), ("PASS", "directory_band_bound"))  # ZIP+4 held, ZIP5 quoted
         both = [self.site(street="1200 Evans Ave, Suite 500")]
         self.assertEqual(self.gate(self.row(addr="1200 Evans Ave Suite 500, Akron, OH 44305"), base=both), ("PASS", "directory_band_bound"))
-        for effect, tier in (("supports_U", "U"), ("supports_C", "U")):
-            self.assertEqual(self.gate(self.row(effect=effect), base=[self.site(tier=tier)]), ("PASS", "directory_band_bound"), (effect, tier))
+        for tier in "ABC":
+            self.assertEqual(self.gate(self.row(), base=[self.site(tier=tier)]), ("PASS", "directory_band_bound"), tier)  # supports_C
+        self.assertEqual(self.gate(self.row(effect="supports_U"), base=[self.site(tier="U")]), ("PASS", "directory_band_bound"))
 
     def test_parent_name_fails(self):
         base = [self.site("S-KID", "O-KID")]
@@ -2178,7 +2179,8 @@ class LibraryDirectoryRoute(unittest.TestCase):
 
     def test_tier_effect_ceiling(self):
         for effect in ("supports_B", "supports_A"):
-            self.assertEqual(self.gate(self.row(effect=effect)), ("FAIL", "directory_tier_effect_above_c"), effect)
+            self.assertEqual(self.gate(self.row(effect=effect)), ("FAIL", "directory_tier_effect_above_ceiling"), effect)
+        self.assertEqual(self.gate(self.row(effect="supports_C"), base=[self.site(tier="U")]), ("FAIL", "directory_tier_effect_above_ceiling"))  # a tier-U record takes supports_U
         self.assertEqual(self.gate(self.row(effect="contradicts")), ("UNINSPECTABLE", "directory_tier_effect"))
         self.held(self.row(effect="supports_U"), "directory_supports_u_off_tier_u")  # tier C record
 

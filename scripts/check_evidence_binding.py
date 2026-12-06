@@ -652,17 +652,18 @@ def zip5(z):
     return re.sub(r"\D", "", z or "")[:5]
 
 
-def directory_form_problem(ev):
+def directory_form_problem(ev, zip_required=False):
     """"" when a source_class `directory` size_band row has SCHEMA §4.13's one admitted form (site row, exact source_ref with a valid
     date and a raw/data-axle/ path, exact claim_detail with a §4.4 band on employee_band_site); else the reason it has not.
-    validate.py V-22 and V-23 use it for their two exceptions."""
+    A quote with no ZIP5 has the form only for the gate, which HELDs it; validate.py V-22 and V-23 use it, with zip_required, for
+    their two exceptions."""
     if ev["record_table"] != "sites":  # an organization row, or any other table, never passes
         return "directory_record_table"
     ref = DIRECTORY_REF.fullmatch(ev["source_ref"])
     if not ref or not _iso_date(ref[1]):
         return "directory_source_ref"
     form = DIRECTORY_DETAIL.fullmatch(ev["claim_detail"])  # employee_band_ohio, a headcount or any extra field fails here
-    if not form or form["band"] not in {name for name, _, _ in ATLAS_BANDS}:
+    if not form or form["band"] not in {name for name, _, _ in ATLAS_BANDS} or zip_required and not form["zip"]:
         return "directory_claim_detail"
     return ""
 
@@ -672,12 +673,12 @@ def judge_directory(ev, rec):
     legs in judge() should run. rec is the site as read (head or base)."""
     if problem := directory_form_problem(ev):
         return "UNINSPECTABLE", problem, {}
-    effect = ev.get("tier_effect")
-    if effect in ("supports_A", "supports_B"):
-        return "FAIL", "directory_tier_effect_above_c", {}
+    effect, tier_u = ev.get("tier_effect"), (rec.get("verification_tier") or "").strip() == "U"
+    if effect in ("supports_A", "supports_B") or effect == "supports_C" and tier_u:  # the ceiling is supports_C, and supports_U on a tier-U record
+        return "FAIL", "directory_tier_effect_above_ceiling", {}
     if effect not in ("supports_C", "supports_U"):
         return "UNINSPECTABLE", "directory_tier_effect", {}
-    if effect == "supports_U" and (rec.get("verification_tier") or "").strip() != "U":
+    if effect == "supports_U" and not tier_u:
         return "HELD", "held_for_reading:directory_supports_u_off_tier_u", {}
     if not all((rec.get(k) or "").strip() for k in ("street_address", "city")) or not zip5(rec.get("zip")):
         return "HELD", "held_for_reading:directory_record_street_city_or_zip_blank", {}  # the quote may add no fact the record lacks
