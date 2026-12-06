@@ -1223,8 +1223,7 @@ The 2026-12-05 dry run of the library directory band route passed 4 of 70 candid
 of every count here). 23 of the 70 were HELD with `directory_quote_not_held_value` and nothing else: `directory_values_held`
 compared the quoted name and street to the held values after lowercase and whitespace only. The controller's count over those
 23, counts only, the pairs not re-read: 9 differ only in the street's suffix or direction word or case ("Rd" and "Road", "N"
-and "North"); 5 only in the company name's case or punctuation; 3 only in the spelling of the same company ending ("Inc." and
-"Incorporated", "&" and "and"); 6 carry a company ending on one side only (5) or a different ending (1, Inc and LLC). Main's
+and "North"); 5 only in the company name's case or punctuation; 3 only in the spelling of the same company ending ("Inc." and "Incorporated") or of the conjunction ("&" and "and"); 6 carry a company ending on one side only (5) or a different ending (1, Inc and LLC). Main's
 `fold` already lowercased, so case alone never held a pair; the fix is for the abbreviations and punctuation.
 
 Owner ruling, answered by 2026-12-06 14:33 (multiple choice): "Spelling fix, then fill (Recommended)". The gate fix comes
@@ -1234,12 +1233,12 @@ Scope, set by the controller within the ruling: the fold reads spelling only. Th
 and "and", and the long and short spelling of the same ending at the end of the name (Incorporated and Inc, Corporation and
 Corp, Company and Co, Limited and Ltd). The street folds case, a period, and the suffix and direction words that `atlas.SUFFIX`
 already maps for the street leg. An ending on one side only and a different ending stay HELD: an ending is a legal-form fact
-the quote would add from the directory, and SCHEMA §4.13 says the quote adds no directory fact beyond the band. A word added to
-the name, an ordinal's suffix cut, extra text after a suite, Ste for Suite and a hyphen for a space also stay HELD at the value
-check. A different suffix kind, direction or street number, a reordered street, a reordered or missing name word and a
-different city keep the FAIL the earlier legs give; none of them reaches the value check. The 6 ending pairs stay HELD, so the
-fold clears at most the other 17, and a pair that also differs another way stays held. Limited and Ltd, and an apostrophe, are
-in the fold as the ruling lists them, but the earlier name leg (`name_key`) FAILs those pairs first, so they do not pass; that leg
-is outside this PR. SCHEMA v1.22.1 records the rule. No data row changes.
+the quote would add from the directory, and SCHEMA §4.13 says the quote adds no directory fact beyond the band. An ordinal's suffix cut, extra text after a suite, a period or suffix word that differs inside a suite or unit part, Ste for Suite and a hyphen for a space in the street also stay HELD at the value check. A name takes only ASCII punctuation as a space; a symbol or an accent mark stays in it. A different suffix kind, direction or street number, a reordered street, an added, missing or reordered name word and a different city keep the FAIL the earlier legs give; none of them reaches the value check. The 6 ending pairs stay HELD, so the
+fold clears at most the other 17, and a pair that also differs another way stays held. Gate results for the name, the same on main and on this branch: a name word added ("Holdings") or missing gives FAIL
+`name_not_held`; a leading "The" added or dropped, or an ending word inserted inside the name ("Company"), gives HELD
+`directory_quote_not_held_value`; "Limited" against "Ltd" and an apostrophe on one side only ("Harbor's", "Harbors") give FAIL
+`name_not_held`, because the name leg (`name_key`) keeps "Limited", drops "Ltd" and reads the two apostrophe forms as different
+words. `name_spelling` folds Limited and Ltd as the ruling lists them, but no row reaches it. One result differs: an apostrophe
+typed ' against ’ is HELD on main and passes on this branch. The two-records check runs after the value check. SCHEMA v1.22.1 records the rule. No data row changes.
 
 The sealed dry run is re-run after this PR merges, under its sealed stop line (at least 10 site bands and 5 PIC-18 owners).

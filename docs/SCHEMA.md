@@ -2347,21 +2347,29 @@ store. **The gate route is built** (#602, merged 2026-12-05): `judge_directory` 
 `directory` `size_band` form and its tier pairing) and V-23 (it admits that form's licensed name in `source_ref`). The 2026-12-05 dry run
 passed 4 site bands, under its sealed stop line, so no band has been filled (docs/ACQUISITION.md experiments log).
 
-**Spelling [v1.22.1]** (owner ruling 2026-12-06 14:33, "Spelling fix, then fill (Recommended)"). The value check, the last step
-before a directory row passes, reads these as equal and no more. *Company name:* case; punctuation (an apostrophe is cut, any
-other mark is a space); "&" and "and"; and, at the end of the name only, the long and the short spelling of the same ending:
-Incorporated and Inc, Corporation and Corp, Company and Co, Limited and Ltd. *Street:* case; a period cut; and the suffix and
-direction words the street leg already reads as one (`atlas.SUFFIX`: Road and Rd, Avenue and Ave, North and N, and the rest of
-that table). The city folds case and spacing only, and the ZIP5 is unchanged. Everything else keeps the verdict it had:
-HELD `directory_quote_not_held_value` at the value check: an ending on one side only (a legal-form fact the quote would add from
-the directory), a different ending (Inc and LLC), a word added or inserted in the name, an ordinal's suffix cut ("5th" and "5"),
-extra text after a suite, Ste for Suite, a hyphen for a space, and a city that differs in spelling only ("Akron."). FAIL
-`street_differs` at the street leg: a different suffix kind (Rd and St), a different direction (N and S), a reordered street, a
-different street number. FAIL `name_not_held` at the name leg: a reordered name or a missing name word. A suite on one side only
-is HELD and a different suite or city FAILs, as above. The name leg reads "Limited" as a name word and "Harbor's" and "Harbors"
-as different, so a Limited and Ltd pair or an apostrophe pair stops there and never reaches the value check. The value check does not
-use `street_key`, because that key drops a suite, an ordinal's suffix and a comma part, and these are words. The sealed 2026-12-05
-dry run is re-run after this revision under its stop line.
+**Spelling [v1.22.1]** (owner ruling 2026-12-06 14:33, "Spelling fix, then fill (Recommended)"). The value check reads these as equal
+and no more. It runs after the legs that read the record and before the two-records check, which can still hold the row. *Company
+name:* case; ASCII punctuation (an apostrophe is cut, any other ASCII mark is a space); the conjunction "&" and "and"; and, at the
+end of the name only, the long and the short spelling of the same ending: Incorporated and Inc, Corporation and Corp, Company and
+Co, Limited and Ltd. Any other character that is not a letter, digit or space (a symbol such as U+337F, a combining accent) stays
+in the name, so the name differs. *Street:* split where the street leg finds a suite, unit, floor or building. The street part
+folds case, cuts a period, and reads the suffix and direction words the street leg already reads as one (`atlas.SUFFIX`: Road and
+Rd, Avenue and Ave, North and N, and the rest of that table). The unit part folds case and spacing only and must then be equal: a
+period or a suffix word in it is a different unit ("Suite B.1.23" and "B.12.3", "Bay AV" and "Bay AVE"). The city folds case and
+spacing only, and the ZIP5 is unchanged. Everything else keeps the verdict it had, on main and on this branch.
+HELD `directory_quote_not_held_value` at the value check: an ending on one side only (a legal-form fact the quote would add from the
+directory), a different ending (Inc and LLC), a leading "The" added or dropped, an ending word such as "Company" inserted inside
+the name, a symbol or accent mark in the name on one side only, an ordinal's suffix cut ("5th" and "5"), extra text after a suite,
+a period or suffix word that differs inside a suite or unit part, Ste for Suite, a hyphen for a space in the street, an apostrophe
+against a space ("Harbor's" and "Harbor s"), and a city that differs in spelling only ("Akron.").
+FAIL `name_not_held` at the name leg: a name word added or missing (a dropped or added "Holdings"), a reordered name, "Limited" against
+"Ltd" in either order, and an apostrophe on one side only ("Harbor's" and "Harbors"): the name leg (`name_key`) keeps "Limited" and
+drops "Ltd", and reads "Harbor's" and "Harbors" as different words. `name_spelling` folds Limited and Ltd as the ruling lists
+them, but that leg stops such a pair first, so no row passes on it. An apostrophe typed ' on one side and \u2019 on the other reads as
+equal at the name leg: HELD on main, PASS on this branch. FAIL `street_differs` at the street leg: a different suffix kind (Rd and
+St), a different direction (N and S), a reordered street, a different street number. A suite on one side only is HELD and a
+different suite or city FAILs, as above. The value check does not use `street_key`, because that key drops a suite, an ordinal's
+suffix and a comma part, and these are words. The sealed 2026-12-05 dry run is re-run after this revision under its stop line.
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
@@ -3875,4 +3883,4 @@ unchanged.
 
 - **v1.22.0 — 2026-12-05 (owner rulings 2026-12-04 17:00, "Allow a labelled fill now"; 2026-12-05 by 08:06, "PPP-style rule (Recommended)"; 2026-12-05 about 19:14, "Docs PR now, bands only (Recommended)").** §1 R13 gains source 5: a library business directory's size range fills a blank `employee_band_site` only, where name, street, city and ZIP5 equal the site's, lowest in precedence. §4.13 admits `source_class=directory` for `size_band` rows from source 5 alone, capped at `supports_C`, and states the row format and the gate conditions. The owner's option text said "tier C ceiling" and named no source class; the revision reads it as `directory` with ceiling `supports_C` (the controller's reading, as the map-listing route was read). No vocabulary changes. The gate route (`judge_directory`) is not built, so no row is admitted and no data row changes. Streets stay parked: of 24 blank-street sites a directory record reaches, 1 has a second held source that agrees, below the 3 needed. Recorded in `DECISIONS.md`.
 
-- **v1.22.1 — 2026-12-06 (owner ruling 2026-12-06 14:33, "Spelling fix, then fill (Recommended)").** §1 R13 source 5 and §4.13: the directory band route reads a spelling difference in the company name (case, punctuation, "&" and "and", the long and short spelling of the same company ending) and in the street (case, a period, the suffix and direction words of `atlas.SUFFIX`) as equal. An ending on one side only, a different ending and an added word stay HELD at the value check; a different suffix kind or direction, a reordered or missing word and a different city keep the FAIL the earlier legs give (§4.13 lists each). No vocabulary change; no data row changes. Recorded in `DECISIONS.md`.
+- **v1.22.1 — 2026-12-06 (owner ruling 2026-12-06 14:33, "Spelling fix, then fill (Recommended)").** §1 R13 source 5 and §4.13: the directory band route reads a spelling difference in the company name (case, punctuation, "&" and "and", the long and short spelling of the same company ending) and in the street (case, a period, the suffix and direction words of `atlas.SUFFIX`) as equal. An ending on one side only, a different ending and a leading "The" added or dropped stay HELD at the value check; a different suffix kind or direction, an added, missing or reordered name word, "Limited" against "Ltd" and a different city keep the FAIL the earlier legs give (§4.13 lists each). Only ASCII punctuation is a space in a name, and a suite or unit part compares as folded text. No vocabulary change; no data row changes. Recorded in `DECISIONS.md`.

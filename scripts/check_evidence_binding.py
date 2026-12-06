@@ -75,6 +75,7 @@ import ipaddress
 import json
 import re
 import socket
+import string
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -92,7 +93,7 @@ from atlas import (LOCALITY_SEP_RE, PLATFORM_HOSTS, SUFFIX, name_key, org_name_f
 from build_echo_spine import STATE_NAMES  # noqa: E402
 import site_corpus  # noqa: E402
 from site_corpus import linkedin_url  # noqa: E402
-from matching import (DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
+from matching import (_DESIG as DESIGNATOR_RE, DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
                       generic_label, has_civic_number, route_street_key, same_locality, same_street, units)  # (PR #463)
 from matching import zip5 as record_zip5  # noqa: E402  # the directory legs' ZIP5 of a held ZIP: "00000" and a malformed ZIP read as ""
 
@@ -767,10 +768,12 @@ ENDING_WORDS = NAME_ENDINGS.keys() | set(NAME_ENDINGS.values())
 
 
 def name_spelling(s):
-    """A company name as spelled, not as worded (SCHEMA §4.13, v1.22.1): lowercase, an apostrophe joined, any other punctuation a
+    """A company name as spelled, not as worded (SCHEMA §4.13, v1.22.1): lowercase, an apostrophe joined, any other ASCII punctuation a
     space, "&" as "and", and a long company ending (Incorporated, Corporation, Company, Limited) as its short form, only at the end.
-    An ending on one side only, a different ending, or an extra, missing or reordered word still differs. Unicode letters stay."""
-    words = re.sub(r"[^\w\s]|_", " ", fold(re.sub(r"['\u2019]", "", (s or "").replace("&", " and ")))).split()
+    Any other character that is not a letter, digit or space (a symbol such as U+337F, a combining accent) stays, so the name differs.
+    An ending on one side only, a different ending, or an extra, missing or reordered word still differs."""
+    marks = "[" + re.escape(string.punctuation) + "]"
+    words = re.sub(marks, " ", fold(re.sub(r"['\u2019]", "", (s or "").replace("&", " and ")))).split()
     end = len(words)
     while end and words[end - 1] in ENDING_WORDS:
         end -= 1
@@ -778,10 +781,15 @@ def name_spelling(s):
 
 
 def street_spelling(s):
-    """A street line as spelled (SCHEMA §4.13, v1.22.1): fold, periods cut, and each word read through atlas.SUFFIX, the street leg's own
-    token map ("N. Main Rd." equals "North Main Road"). Not street_key: that drops a suite, an ordinal's suffix and a comma part, which
-    are words. A different suffix kind, a different direction, an extra, missing or reordered word still differs."""
-    return " ".join(SUFFIX.get(t, t) for t in fold((s or "").replace(".", "")).split())
+    """A street line as spelled (SCHEMA §4.13, v1.22.1): (street part, unit part), split where the street leg finds a suite, unit,
+    floor or building (matching's DESIGNATOR_RE). The street part: fold, periods cut, each word read through atlas.SUFFIX, the street
+    leg's own token map ("N. Main Rd." equals "North Main Road"). The unit part: fold only, so a period or a suffix word in it is a
+    different unit ("Suite B.1.23" and "B.12.3", "Bay AV" and "Bay AVE"). Not street_key: that drops a suite, an ordinal's suffix and
+    a comma part, which are words. A different suffix kind, direction, extra, missing or reordered word still differs."""
+    line = fold(s)
+    unit = DESIGNATOR_RE.search(line)
+    cut = unit.start() if unit else len(line)
+    return " ".join(SUFFIX.get(t, t) for t in line[:cut].replace(".", "").split()), line[cut:]
 
 
 def directory_values_held(ev, rec, idx):
