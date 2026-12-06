@@ -87,7 +87,6 @@ def plant_extra_field(wt):
 
 def plant_no_site_change(wt):
     f = fills(wt)[3]
-    b_fields = None
     base_rows = list(csv.reader(io.StringIO(git(wt, "show", f"{BASE}:{SITES}"), newline="")))
     col = {k: i for i, k in enumerate(base_rows[0])}
     base_row = next(r for r in base_rows[1:] if r[col["site_id"]] == f["site_id"])
