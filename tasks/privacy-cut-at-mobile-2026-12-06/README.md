@@ -31,19 +31,24 @@ and refuses a tree with an uncommitted or untracked file. It fails when:
 - a changed shard is not, byte for byte, its base text with each `name [at] host` address and labelled mobile number
   (the gate's `cut_spans`, judged as a named row; plain addresses excepted) replaced by its marker;
 - the rows changed are not exactly the 5 the rulings name, or the gate at HEAD would re-gate one;
-- any evidence shard at HEAD still holds such an address or number;
+- any decoded cell of any evidence shard at HEAD still holds such an address or number (a form can open a cell);
+- a file's mode changed;
 - it read no evidence shard.
 
-It prints counts, evidence IDs and `path:line` only, masked.
+It prints counts, evidence IDs and `path:line` only, with address- and number-shaped text masked, and removes the gate
+it extracted when it exits.
 
 `python3 tasks/privacy-cut-at-mobile-2026-12-06/plants.py` plants each defect in a throwaway worktree and requires its
 own new FAIL line, run from the repository root and from this folder, with no address or number in the output: the
 `Telefon` number cut too, one of the 5 left uncut, the label cut with the number, the wrong marker, a sixth row changed,
 two cut rows swapped, a lone CR, an LF made a CR inside a quoted cell, an `[at]` address or a labelled mobile number in
-another row, an edited `DECISIONS.md` line, a file outside the scope, and an untracked shard; and an edit to the gate
-behind `assume-unchanged` must change nothing. `python3 tasks/privacy-cut-at-mobile-2026-12-06/controls.py` undoes each
-of `check.py`'s guards in turn (the gate from HEAD's archive, byte reads, the expected rows) and requires `plants.py` to
-fail.
+another row, an edited `DECISIONS.md` line, a file outside the scope, two evidence IDs replaced by an address and a
+number (the summary must stay masked), a labelled mobile number opening a cell, a data file's mode changed, and an
+untracked shard (refused, masked); HEAD without plants must pass, masked; and an edit to the gate behind
+`assume-unchanged` must change nothing. `python3 tasks/privacy-cut-at-mobile-2026-12-06/controls.py` undoes each of
+`check.py`'s guards in turn (the gate from HEAD's archive, byte reads of files, the expected rows, the masked summary, the
+decoded-cell scan, the mode check, a masked refusal) and requires `plants.py` to run to its end and miss at least one
+plant, printing no address or number; HEAD as committed must pass every plant.
 
 ## Limits
 
@@ -51,3 +56,6 @@ fail.
   before #606 merged: they match only these 5.
 - `check.py` and the gate use the same `cut_spans`, so a defect in it would reach both. #606's tests and its review cover
   the forms; this folder covers the cut.
+- Main's binding gate compares parsed rows, so it passes over a byte change that parses the same (rows swapped, a stray
+  quote the lenient parser accepts). `check.py` compares bytes and catches both for this PR; the gate's blindness is a
+  follow-up for a gate PR.
