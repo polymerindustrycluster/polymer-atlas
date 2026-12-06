@@ -1,0 +1,39 @@
+{
+  "base": "7b2267c28292ad0b580998f807b4e80c98743953",
+  "label": "claude-code band-fill-directory-2026-12-06",
+  "unit": "Ohio site records with employee_band_site blank at base; one directory size_band evidence row per band",
+  "export_rows": 748,
+  "pairs_site_and_export_row": 70,
+  "pairs_range_blank_or_across_two_bands": 0,
+  "gate_verdicts": {
+    "FAIL:name_not_held": 10,
+    "FAIL:parent_name_lead": 1,
+    "FAIL:street_differs": 5,
+    "HELD:directory_locator_cited_for_another_record": 3,
+    "HELD:directory_quote_not_held_value": 7,
+    "HELD:held_for_reading:designator_not_on_both_sides": 2,
+    "HELD:held_for_reading:directory_record_street_city_or_zip_unreadable": 12,
+    "PASS:directory_band_bound": 18,
+    "UNINSPECTABLE:directory_claim_detail": 12
+  },
+  "evidence_rows": 18,
+  "sites_filled": 18,
+  "tiers": {
+    "supports_C": 17,
+    "supports_U": 1
+  },
+  "bands": {
+    "1-9": 3,
+    "10-49": 7,
+    "100-249": 2,
+    "50-99": 6
+  },
+  "sites_in_pic18_active_tier_ABC": 17,
+  "owners_unit": "PIC-18 owners (organizations and ecosystem entities) of active tier A-C Ohio sites, 792 in all",
+  "owners_size_unknown_at_base": 335,
+  "owners_moved_out_of_size_unknown": 13,
+  "owners_size_unknown_after": 322,
+  "fills_whose_owner_holds_a_different_ohio_band": 3,
+  "first_evidence_id": "EVD-483370",
+  "last_evidence_id": "EVD-483387"
+}
