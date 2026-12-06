@@ -1167,3 +1167,9 @@ marker's case is exact; and the loader fails closed on a repeated header name or
 is whole only where it starts after no address character and its local part holds no "/", so text inside a URL is
 never cut as an address; header names must be plain words. The 33-row repair is a separate PR that applies the cut
 by script.
+
+Owner rulings, answered by 2026-12-05 23:28 (multiple choice, batched): this PR, at its two-round cap after Codex
+round 2 refused (4 BLOCKING, all fixed with planted tests), "Merge on green CI (Recommended)", with no third read;
+the 33-row repair PR gets its own Codex review. Gate PR #602, after a fourth Codex read refused (a `created_by` harness
+word that only contains a model name; an extra `_at` column the loader overwrites): "Fix both, merge on green
+(Recommended)", with no fifth read; the band fill PR still gets a two-family review.
