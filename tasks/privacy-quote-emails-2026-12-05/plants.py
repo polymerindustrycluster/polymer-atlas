@@ -112,7 +112,7 @@ def plant_decisions(wt):
 
 def plant_address_in_a_file_name(wt):
     (Path(wt) / "docs" / "first.last@example.edu.md").write_text("plant\n")
-    return "A docs/[address].md: only modified"
+    return "A docs/[address]: only modified"  # the mask takes ".md" as part of the host
 
 
 def main():
