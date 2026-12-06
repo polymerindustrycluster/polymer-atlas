@@ -27,10 +27,10 @@ changed = git("diff", "--name-status", base, "HEAD").splitlines()
 files = []
 for line in changed:
     st, path = line.split("\t", 1)
-    if path.startswith(folder):
+    if path.startswith(folder) or (path, st) == ("tasks/QUEUE.md", "M"):  # the claim line
         continue
     if not re.fullmatch(r"data/evidence_[A-Za-z0-9_]+\.csv", path) or st != "M":
-        bad.append(f"{st} {path}: only modified data/evidence_*.csv files and this folder may change")
+        bad.append(f"{st} {path}: only modified data/evidence_*.csv files, tasks/QUEUE.md and this folder may change")
     else:
         files.append(path)
 cut_lines = 0

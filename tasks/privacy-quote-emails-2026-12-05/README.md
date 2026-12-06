@@ -21,7 +21,7 @@ quote. No row is added or removed and no other cell changes.
 `python3 tasks/privacy-quote-emails-2026-12-05/check.py` judges the commit (it fails on a dirty tree) against the merge
 base with `origin/main`. It fails when an evidence shard at HEAD holds any address-shaped text whose local part is not a
 role word; when any changed line differs from the base other than by whole addresses replaced with `[email removed]`;
-when a line count changes; or when a file other than a modified `data/evidence_*.csv` or this folder changes. It prints
+when a line count changes; or when a file other than a modified `data/evidence_*.csv`, `tasks/QUEUE.md` or this folder changes. It prints
 counts and `path:line` only, never values. Four planted defects each fail it: one address restored, an extra space in a
 cut line, an edit to `README.md`, and an edit to a line with no address.
 
