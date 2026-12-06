@@ -112,7 +112,7 @@ def plant_decisions(wt):
 
 def plant_address_in_a_file_name(wt):
     (Path(wt) / "docs" / "first.last@example.edu.md").write_text("plant\n")
-    return "A docs/[address]: only modified"  # the mask takes ".md" as part of the host
+    return "A [address]: only modified"  # the mask takes the whole path: "/" and "." are address characters
 
 
 def main():
@@ -141,7 +141,7 @@ def main():
                 code, out = check(wt, where)
                 new = [l for l in out.splitlines() if l.startswith("FAIL ") and l not in before]
                 ok = code == 1 and any(want in l for l in new) and "@" not in out
-                results.append((ok, name + ("" if where == wt else ", run from the task folder"), want))
+                results.append((ok, name + ("" if where == wt else ", run from the task folder"), want if ok else f"{want} | got: {new}"))
         git(wt, "reset", "-q", "--hard", head)
         git(wt, "clean", "-qfd")
         (Path(wt) / "data" / "evidence_zz.csv").write_text("evidence_id\n")
