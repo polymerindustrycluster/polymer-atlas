@@ -3,7 +3,8 @@
 
 Judges the commit: every file is read with `git show` from the repository root, as bytes, wherever the caller stands;
 ROLE and SHARED come from cut.py as committed. Fails (exit 1) on any uncommitted or untracked file, and when:
-  1. a file other than a modified data/evidence_*.csv, tasks/QUEUE.md or this folder changed;
+  1. a file other than a modified data/evidence_*.csv, tasks/QUEUE.md, DECISIONS.md (appended to only) or this folder
+     changed;
   2. a changed evidence shard at HEAD is not byte for byte its BASE text with each individual's address (not a ROLE or
      SHARED local part) replaced by "[email removed]": a role address cut, a partial cut, a moved row, a changed line
      ending or quote all fail;
@@ -22,7 +23,7 @@ FOLDER = f"tasks/{HERE.name}/"
 EM = re.compile(r"(?<![A-Za-z0-9.!#$%&'*+/=?^_`{|}~-])[A-Za-z0-9.!#$%&'*+=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?![A-Za-z0-9-])")  # the binding gate's EMAIL_TEXT
 ANY = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")  # the left-over scan: any address-shaped text
 AT = re.compile(r"[A-Za-z0-9._%+-]+\s*[\[({<]\s*at\s*[\])}>]\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", re.I)  # "name [at] host.edu"
-PARKED = {}  # evidence_id -> owner ruling; empty until a ruling parks a row
+PARKED = {"EVD-399726": "owner ruling 2026-12-06 07:16, 'Park it, gate change next' (DECISIONS.md)"}  # bracketed-at rows only
 CUT = "[email removed]"
 EVIDENCE = re.compile(r"data/evidence_[A-Za-z0-9_]+\.csv")
 
@@ -53,8 +54,11 @@ def main():
             continue
         if st == "M" and EVIDENCE.fullmatch(path):
             files.append(path)
+        elif (st, path) == ("M", "DECISIONS.md"):  # the ruling's entry: appended, never an edit
+            if not git("show", f"HEAD:{path}").startswith(git("show", f"{base}:{path}")):
+                bad.append(f"{path}: changed other than by appending")
         else:
-            bad.append(f"{st} {path}: only modified data/evidence_*.csv files, tasks/QUEUE.md and this folder may change")
+            bad.append(f"{st} {path}: only modified data/evidence_*.csv files, tasks/QUEUE.md, DECISIONS.md and this folder may change")
     per_file = Counter()
     for path in files:
         old = git("show", f"{base}:{path}")

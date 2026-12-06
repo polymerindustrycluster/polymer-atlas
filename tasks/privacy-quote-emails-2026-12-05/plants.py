@@ -105,9 +105,17 @@ def plant_shard_left_uncut(wt, base):
 
 
 def plant_decisions(wt):
-    with open(Path(wt) / "DECISIONS.md", "a", encoding="utf-8") as fh:
-        fh.write("\nplant\n")
-    return "M DECISIONS.md: only modified"
+    p = Path(wt) / "DECISIONS.md"
+    p.write_text(p.read_text(encoding="utf-8").replace("\n", "\nplant ", 1), encoding="utf-8")  # an edit, not an append
+    return "DECISIONS.md: changed other than by appending"
+
+
+def plant_at_form(wt):
+    path = "data/evidence_programs.csv"  # not EVD-399726, the parked row
+    ls = lines(wt, path)
+    ls[5] = ls[5].replace(" ", " jane.roe [at] example.edu ", 1)
+    write(wt, path, ls)
+    return f"{path}:6: an individual's address is left"
 
 
 def plant_address_in_a_file_name(wt):
@@ -129,7 +137,8 @@ def main():
                      "lone CR in a shard the cut leaves alone": plant_line_end, "two cut rows swapped": plant_swap,
                      "quotes added around a field of a cut row": plant_quote, "extra space in a cut line": plant_extra_space,
                      "edit to a line with no address": plant_no_address_line,
-                     "a shard left uncut": lambda w: plant_shard_left_uncut(w, base), "DECISIONS.md changed": plant_decisions,
+                     "a shard left uncut": lambda w: plant_shard_left_uncut(w, base), "an existing DECISIONS.md line edited": plant_decisions,
+                     "a bracketed-at address in a row not parked": plant_at_form,
                      "an address in a file name": plant_address_in_a_file_name}
         for name, plant in committed.items():
             git(wt, "reset", "-q", "--hard", head)

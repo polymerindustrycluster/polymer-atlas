@@ -1173,3 +1173,17 @@ round 2 refused (4 BLOCKING, all fixed with planted tests), "Merge on green CI (
 the 33-row repair PR gets its own Codex review. Gate PR #602, after a fourth Codex read refused (a `created_by` harness
 word that only contains a model name; an extra `_at` column the loader overwrites): "Fix both, merge on green
 (Recommended)", with no fifth read; the band fill PR still gets a two-family review.
+
+## 2026-12-06 · Owner ruling: the email cut parks one bracketed address
+
+Codex's round-1 review of the email-cut repair (#605) refused it: 6 of its 33 cuts had removed company mailboxes, not
+individuals' addresses, and the check missed defects it existed to catch. The controller's own read of the 33 found a
+seventh company mailbox (`welcome@`). The cut now keeps role words and 4 company mailboxes named in `cut.py`, so 26
+individuals' addresses are cut and 7 rows keep `main`'s text. Codex also found one individual's address written
+`name [at] host` (`EVD-399726`). The gate's cut route knows only plain addresses, so cutting it would fail the gate.
+The pattern that found it also found 2 rows (`EVD-423801`, `EVD-423802`) that quote an individual's mobile number.
+
+Owner ruling, answered by 2026-12-06 07:16 (multiple choice): "Park it, gate change next (Recommended)". #605 merges with the 26 cuts
+and lists `EVD-399726` as parked by this ruling, after a Codex regression read and a Gemini Hydrogen read (a reading
+decides what is kept, so two families). Next, one small gate PR, with one Codex review, lets the cut route pass over an
+address written `name [at] host` and a labelled mobile number cut in place, and a 3-row cut follows.
