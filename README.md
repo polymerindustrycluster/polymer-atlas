@@ -1,6 +1,6 @@
 # Polymer Industry Atlas — Ohio & Northeast Ohio
 
-An open, source-backed database of the polymer / plastics / rubber industry:
+A public, source-backed database of the polymer / plastics / rubber industry:
 companies, plants, materials producers, the value chain, downstream OEMs, and
 the ecosystem (universities, associations, nonprofits, economic development)
 that supports them.
@@ -82,8 +82,9 @@ contact data, tombstone — never delete.
 
 ## Licensing — read this before reusing
 
-- Original database content compiled here: **CC BY 4.0** (same model as
-  PIC's Evidence Room; scripts MIT).
+- Original database content compiled here: **CC BY-NC 4.0** (non-commercial
+  use) from the commit that adds it to main (owner ruling 2026-12-05); earlier
+  commits and release v2026.11.14 stay CC BY 4.0. Scripts MIT.
 - **Licensed sources (Plastics News, Rubber News, D&B, etc.) are discovery
   leads only.** Their datasets, rankings, and text are *not* republished
   here. Facts are independently verified against primary/public sources

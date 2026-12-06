@@ -645,7 +645,7 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
         views = ('<nav class="views" aria-label="Views"><div class="wrap"><ul>' + "".join(
             '<li><a href="%s%s"%s>%s</a></li>' % (root, href, ' aria-current="page"' if key == active else "", esc(label))
             for key, label, href in VIEWS) + "</ul></div></nav>")
-    desc = esc(description or "Open, source-backed database of the US polymer, plastics and rubber industry.")
+    desc = esc(description or "Public, source-backed database of the US polymer, plastics and rubber industry.")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -683,9 +683,9 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 <footer class="site-footer">
 <div class="wrap">
 <div class="footer-brand"><img src="{root}brand/pic-logo-white-no-tagline.svg" alt="Polymer Industry Cluster" width="105" height="56">
-<span>The Atlas is an open-data project of the Polymer Industry Cluster,<br>powered by the Greater Akron Chamber.</span></div>
+<span>The Atlas is a public data project of the Polymer Industry Cluster,<br>powered by the Greater Akron Chamber.</span></div>
 <p>Polymer Industry Atlas, built for the Polymer Industry Cluster (PIC), Greater Akron Chamber.
-Data license: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.
+Data license: <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>.
 Source and data: <a href="{esc(ctx.repo_url)}" rel="noopener">{esc(ctx.repo_url)}</a>.</p>
 <p class="downloads"><strong>Take the data with you:</strong>
 <a href="{root}directory.csv">Northeast Ohio polymer companies (CSV, all rows)</a> ·
@@ -2397,7 +2397,7 @@ def build_index(ctx):
     body = f"""
 <section class="hero-static" aria-labelledby="hero-title">
 <div class="wrap">
-<div class="eyebrow">Open data · Polymer Industry Cluster</div>
+<div class="eyebrow">Public data · Polymer Industry Cluster</div>
 <h1 id="hero-title">The polymer industry, <em>mapped.</em></h1>
 <p class="lede">Plants, processors, materials makers, OEMs and the schools and groups behind them,
 every fact tied to a public source. Built in Akron for Northeast Ohio, growing nationally.</p>
@@ -2453,7 +2453,7 @@ To request a correction or removal, open an issue in the repository.</li>
 </details>
 <details class="more"><summary>License and attribution</summary>
 <p>Original database content compiled here is licensed
-<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>; scripts are MIT.
+<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>; scripts are MIT.
 Please attribute "Polymer Industry Atlas, Polymer Industry Cluster (PIC), Greater Akron Chamber".</p>
 </details>
 """
