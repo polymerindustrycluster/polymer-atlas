@@ -831,26 +831,38 @@ class GateMechanics(unittest.TestCase):
             self.assertNotEqual(cut, regated, new)  # a row is one or the other, never both
             return "cut" if cut else "regated"
         at = "Lab | jo.roe [at] uni.edu | Polymer synthesis"
-        self.assertEqual(judge("notes", at, "Lab | [email removed] | Polymer synthesis"), "cut")
-        self.assertEqual(judge("notes", "Write jo.roe[at]uni.edu.", "Write [email removed]."), "cut")  # no spaces; the full stop stays
-        for new in ("Lab | jo.[email removed] | Polymer synthesis",  # part of the name stays
-                    "Lab | [email removed] uni.edu | Polymer synthesis",  # the host stays
-                    "Lab | [phone removed] | Polymer synthesis",  # the wrong marker
-                    "Lab | [email removed] | Polymer"):  # a cut plus another change
-            self.assertEqual(judge("notes", at, new), "regated", new)
-        self.assertEqual(judge("notes", "Lab | jo.roe (at) uni.edu", "Lab | [email removed]"), "regated")  # only "[at]"
-        url = "https://uni.example/plant/42?to=jo[at]uni.edu"  # the whole-name rule: a URL's path is no name
-        for new in ("https://uni.example/plant/[email removed]", "https://uni.example/plant/42?to=[email removed]"):
-            self.assertEqual(judge("source_ref", url, new), "regated", new)
-        self.assertEqual(judge("notes", "jo[at]x.com@y.com", "[email removed][email removed]"), "regated")  # two forms overlap
+        for old, new in ((at, "Lab | [email removed] | Polymer synthesis"),
+                         ("Write jo.roe [at] uni.edu.", "Write [email removed]."),  # the full stop stays
+                         ("jo.roe [at] mail.uni.edu", "[email removed]"),  # starts the cell
+                         ('Contact,"jo [at] uni.edu"', 'Contact,"[email removed]"')):  # after a comma or a quote
+            self.assertEqual(judge("notes", old, new), "cut", new)
+        for old, new in ((at, "Lab | jo.[email removed] | Polymer synthesis"),  # part of the name stays
+                         (at, "Lab | [email removed] uni.edu | Polymer synthesis"),  # the host stays
+                         (at, "Lab | [phone removed] | Polymer synthesis"),  # the wrong marker
+                         (at, "Lab | [email removed] | Polymer"),  # a cut plus another change
+                         ("Lab | jo.roe (at) uni.edu", "Lab | [email removed]"),  # only "[at]"
+                         ("Write jo.roe[at]uni.edu.", "Write [email removed]."),  # "[at]" needs a space each side
+                         ("https://uni.example/plant/42?to=jo [at] uni.edu", "https://uni.example/plant/42?to=[email removed]"),
+                         ("https://x.example/a:jo [at] uni.edu", "https://x.example/a:[email removed]"),  # Codex #606 r1, 3
+                         ("aa\u2019jo [at] uni.edu", "aa\u2019[email removed]"),  # 5: a curly apostrophe before the name
+                         ("jo [at] mail.uni.xn--80a1b", "[email removed].xn--80a1b"),  # 5: a host label left
+                         ("jo [at] uni..edu", "[email removed]"),  # 6: an empty host label
+                         ("jo [at] uni.edu9", "[email removed]9"),  # 8: the host's end guard
+                         ("jo [at] x.Mobile: 330-555-0199", "[email removed]: [phone removed]"),  # 7: the label taken as host
+                         ("jo [at] x.com@y.com", "[email removed]@y.com")):  # two forms overlap: neither is a cut
+            self.assertEqual(judge("notes", old, new), "regated", new)
 
         tel = "Head of sales Telefon: 330-555-0100 Mobil: 330-555-0199 E-Mail: [email removed]"
-        self.assertEqual(judge("claim_detail", tel, tel.replace("330-555-0199", "[phone removed]")), "cut")  # the label stays
         tx = "Mob. +1 (281) 5550199 jo.doe@example.com"
-        self.assertEqual(judge("claim_detail", tx, "Mob. [phone removed] [email removed]"), "cut")  # both forms in one cell
-        self.assertEqual(judge("claim_detail", tx, "Mob. [phone removed] jo.doe@example.com"), "cut")
-        self.assertEqual(judge("claim_detail", "Cell: 330.555.0199", "Cell: [phone removed]"), "cut")
-        self.assertEqual(judge("claim_detail", "Mob. 330 555 0199 9 to 5", "Mob. [phone removed] 9 to 5"), "cut")
+        for old, new in ((tel, tel.replace("330-555-0199", "[phone removed]")),  # the label stays
+                         (tx, "Mob. [phone removed] [email removed]"),  # both forms in one cell
+                         (tx, "Mob. [phone removed] jo.doe@example.com"),
+                         ("Mobile: 330-555-0199", "Mobile: [phone removed]"),  # 8: each spelling
+                         ("Cell: 330.555.0199", "Cell: [phone removed]"),
+                         ("Cell: (330) 555-0199", "Cell: [phone removed]"),  # an area code in brackets, no country code
+                         ("Mob. +49 171 1234567, Fax", "Mob. [phone removed], Fax"),
+                         ("Mobile: 3305550199@example.com, jo@example.com", "Mobile: 3305550199@example.com, [email removed]")):
+            self.assertEqual(judge("claim_detail", old, new), "cut", new)  # last: an overlap blocks only its own forms
         for old, new in ((tel, tel.replace("330-555-0100", "[phone removed]")),  # a number not labelled mobile
                          (tel, tel.replace("Mobil: 330-555-0199", "[phone removed]")),  # the label cut with it
                          (tel, tel.replace("330-555-0199", "330-[phone removed]")),  # part of the number stays
@@ -858,9 +870,18 @@ class GateMechanics(unittest.TestCase):
                          (tel, tel.replace("330-555-0199", "[email removed]")),  # the wrong marker
                          ("Call 330-555-0199", "Call [phone removed]"),  # no label
                          ("Fuel cell 2000-3000 hours", "Fuel cell [phone removed] hours"),  # a label word without "." or ":"
+                         ("Mob.3305550199", "Mob.[phone removed]"),  # no space after the label
                          ("Mob. 55-0199", "Mob. [phone removed]"),  # 6 digits: not a phone number
                          ("Mob. 1234 5678 9012 3456", "Mob. [phone removed]"),  # 16 digits: not a phone number
-                         ("Mob. 330 555 0199 9 to 5", "Mob. [phone removed] to 5")):  # a digit after the number stays
+                         ("Mobil: 330-5550-1", "Mobil: [phone removed]-1"),  # Codex #606 r1, 1: a digit left
+                         ("Mobil: 330-5550-1", "Mobil: [phone removed]"),  # a number the form cannot end cleanly
+                         ("Mob. 330 555 0199 9 to 5", "Mob. [phone removed] 9 to 5"),
+                         ("Mob. +1 (281) 555-0199 99%", "Mob. [phone removed]%"),  # 2: a percentage taken
+                         ("Mob. +1 (281) 555-0199 99%", "Mob. [phone removed] 99%"),
+                         ("Mob. 3305550199ext", "Mob. [phone removed]ext"),
+                         ("https://x.example/Mob. 3305550199", "https://x.example/Mob. [phone removed]"),  # 3: a URL path
+                         ("aaa_cell: 3305550199", "aaa_cell: [phone removed]"),  # 4: a field name
+                         ("aaaaMobile: 330-555-0199", "aaaaMobile: [phone removed]")):  # 8: the label's left guard
             self.assertEqual(judge("claim_detail", old, new), "regated", new)
 
     def test_label_names_its_folder_exactly(self):  # ruling E

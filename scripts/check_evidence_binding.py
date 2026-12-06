@@ -1798,29 +1798,34 @@ ADDRESS_CHAR = r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]"  # RFC 5322 atext: any charact
 # is none: its host and path cannot be cut with it), its local part holds no "/", and its domain is not followed by more
 # domain characters. A cut of anything this does not match is a change, and the row is re-gated.
 EMAIL_TEXT = re.compile(rf"(?<!{ADDRESS_CHAR})[A-Za-z0-9.!#$%&'*+=?^_`{{|}}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}(?![A-Za-z0-9-])")
-# Owner ruling 2026-12-06, "Park it, gate change next": the same cut for an address written "name [at] host" (the same
-# whole-address rule, "[at]" for the "@"), and for a labelled mobile number. The label (Mobile, Mobil, Mob or Cell, then
-# "." or ":") stays; only the number is cut: digit groups with at most one separator between them, 7 to 15 digits
-# (E.164), ending before any further digit. An unlabelled number, or a label without its "." or ":", is never a cut.
+# Owner ruling 2026-12-06, "Park it, gate change next": the same cut for an address written "name [at] host" and for a
+# labelled mobile number. Both forms start a cell or follow whitespace, a comma or a double quote (so no URL path, no
+# field name such as "aaa_cell", no "’" or ":" before the name). An address: "[at]" with one space each side, then a host
+# of non-empty labels with a letter TLD, followed by no host character and no further ".label". A mobile number: the
+# label Mobile, Mobil, Mob or Cell, then "." or ":" and one space (the label stays; only the number is cut), then digit
+# groups of 2 or more with at most one separator, an optional country code and "(area)", 7 to 15 digits (E.164), and
+# no digit, letter, "_" or "%" after it, even across one separator: a number the form cannot end cleanly is never a cut.
 PHONE_CUT = "[phone removed]"
-AT_TEXT = re.compile(rf"(?<!{ADDRESS_CHAR})[A-Za-z0-9.!#$%&'*+=?^_`{{|}}~-]+ ?\[at\] ?[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}(?![A-Za-z0-9-])",
-                     re.I)
-MOBILE_TEXT = re.compile(r"(?<![A-Za-z])(?:mobile|mobil|mob|cell)[.:] ?(?P<cut>\+?\d{1,4}(?: ?\(\d{1,5}\))?(?:[ ./-]?\d{2,})+)(?!\d)",
-                         re.I)
+CUT_LEFT = r'(?<![^\s,"])'
+AT_TEXT = re.compile(CUT_LEFT + r"[A-Za-z0-9.!#$%&'*+=?^_`{|}~-]+ \[at\] [A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
+                     r"(?![A-Za-z0-9-]|\.[A-Za-z0-9])", re.I)
+MOBILE_TEXT = re.compile(CUT_LEFT + r"(?:mobile|mobil|mob|cell)[.:] (?P<cut>(?:\+?\d{1,4}[ .-]?)?(?:\(\d{1,5}\)[ .-]?)?"
+                         r"\d{2,}(?:[ ./-]?\d{2,})*)(?![ ./-]?\d)(?![\w%])", re.I)
 CUT_FORMS = ((EMAIL_TEXT, EMAIL_CUT), (AT_TEXT, EMAIL_CUT), (MOBILE_TEXT, PHONE_CUT))
 
 
 def cut_spans(text):
-    """(start, end, marker) for each stretch of text the privacy cut may replace, in order; [] when two overlap."""
-    spans = []
+    """(start, end, marker) for each stretch of text the privacy cut may replace, in order. Two forms whose whole matches
+    overlap (a mobile label included) allow no cut in either; other stretches in the text still may be cut."""
+    found = []
     for rx, marker in CUT_FORMS:
         for m in rx.finditer(text):
             start, end = m.span("cut") if "cut" in rx.groupindex else m.span()
             if marker == PHONE_CUT and not 7 <= sum(c.isdigit() for c in text[start:end]) <= 15:
                 continue
-            spans.append((start, end, marker))
-    spans.sort()
-    return [] if any(a[1] > b[0] for a, b in zip(spans, spans[1:])) else spans
+            found.append((start, end, marker, *m.span()))
+    clash = {i for i, a in enumerate(found) for j, b in enumerate(found) if i != j and a[3] < b[4] and b[3] < a[4]}
+    return sorted(f[:3] for i, f in enumerate(found) if i not in clash)
 
 
 def email_cut_only(base, head):
