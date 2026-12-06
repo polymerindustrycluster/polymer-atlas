@@ -3,7 +3,7 @@
 detached worktree of HEAD, commit, and require plants.py to fail there; an edit hidden by assume-unchanged must change
 nothing. Usage: python3 tasks/privacy-quote-emails-2026-12-05/controls.py. Exit 1 if plants.py misses an undone fix.
 Prints only control names, plants.py's exit code and its last line (plants.py masks what it prints)."""
-import re, shutil, subprocess, sys, tempfile
+import shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
