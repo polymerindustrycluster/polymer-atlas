@@ -574,11 +574,11 @@ def build_descriptor(version, created, tables, counts):
         "created": created,
         "homepage": REPO_URL,
         "licenses": [{
-            "name": "CC-BY-4.0",
-            "title": "Creative Commons Attribution 4.0 International",
-            "path": "https://creativecommons.org/licenses/by/4.0/",
+            "name": "CC-BY-NC-4.0",
+            "title": "Creative Commons Attribution-NonCommercial 4.0 International",
+            "path": "https://creativecommons.org/licenses/by-nc/4.0/",
         }],
-        "notes": ("The data is licensed CC BY 4.0 (README.md, Licensing). The "
+        "notes": ("The data is licensed CC BY-NC 4.0 (README.md, Licensing). The "
                   "scripts that build the database and this bundle are MIT "
                   "licensed and are not part of the data license above."),
         "sources": [{"title": "polymer-atlas (canonical CSVs, schema and "

@@ -82,8 +82,9 @@ contact data, tombstone — never delete.
 
 ## Licensing — read this before reusing
 
-- Original database content compiled here: **CC BY 4.0** (same model as
-  PIC's Evidence Room; scripts MIT).
+- Original database content compiled here: **CC BY-NC 4.0** from 2026-12-05
+  (non-commercial use; earlier versions and release v2026.11.14 stay CC BY 4.0);
+  scripts MIT.
 - **Licensed sources (Plastics News, Rubber News, D&B, etc.) are discovery
   leads only.** Their datasets, rankings, and text are *not* republished
   here. Facts are independently verified against primary/public sources

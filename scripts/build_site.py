@@ -685,7 +685,7 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 <div class="footer-brand"><img src="{root}brand/pic-logo-white-no-tagline.svg" alt="Polymer Industry Cluster" width="105" height="56">
 <span>The Atlas is an open-data project of the Polymer Industry Cluster,<br>powered by the Greater Akron Chamber.</span></div>
 <p>Polymer Industry Atlas, built for the Polymer Industry Cluster (PIC), Greater Akron Chamber.
-Data license: <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>.
+Data license: <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>.
 Source and data: <a href="{esc(ctx.repo_url)}" rel="noopener">{esc(ctx.repo_url)}</a>.</p>
 <p class="downloads"><strong>Take the data with you:</strong>
 <a href="{root}directory.csv">Northeast Ohio polymer companies (CSV, all rows)</a> ·
@@ -2453,7 +2453,7 @@ To request a correction or removal, open an issue in the repository.</li>
 </details>
 <details class="more"><summary>License and attribution</summary>
 <p>Original database content compiled here is licensed
-<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>; scripts are MIT.
+<a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>; scripts are MIT.
 Please attribute "Polymer Industry Atlas, Polymer Industry Cluster (PIC), Greater Akron Chamber".</p>
 </details>
 """

@@ -349,7 +349,8 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_index_provenance_and_license(self):
         idx = self.read("index.html")
-        self.assertIn("CC BY 4.0", idx)
+        self.assertIn("CC BY-NC 4.0", idx)
+        self.assertNotIn("licenses/by/4.0", idx)
         self.assertIn("abc1234", idx)
         self.assertIn("2026-11-01", idx)
         self.assertIn("https://example.com/repo", idx)

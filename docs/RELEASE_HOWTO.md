@@ -66,9 +66,9 @@ moving a tag. Release notes should state the git commit, the date, the counts
 
 ### Licensing in the bundle
 
-`datapackage.json` declares the **data** as CC BY 4.0 (README, Licensing
+`datapackage.json` declares the **data** as CC BY-NC 4.0 (README, Licensing
 section) and notes that the **scripts** are MIT. The root `LICENSE`
-file (added 2026-11-06) puts the files under `data/` under CC BY 4.0. The licensed-source rule (AGENTS.md section 5)
+file (added 2026-11-06; CC BY-NC 4.0 from 2026-12-05) puts the files under `data/` under CC BY-NC 4.0; release v2026.11.14 stays CC BY 4.0. The licensed-source rule (AGENTS.md section 5)
 applies to releases as much as to the repo: nothing from Plastics News, D&B
 and similar sources may ride in a public bundle, and neither may any
 information that exists only in the PIC CRM (AGENTS.md sections 5.1 and 6).
@@ -100,7 +100,7 @@ that the repo owner has to choose. Nothing here is automated.
 2. Upload the contents of `build/release/` (the `data/` folder,
    `datapackage.json`, `COUNTS.md`, `MANIFEST.sha256`, and optionally
    `polymer-atlas.db`) with `hf upload` or the web UI, and set the dataset card
-   license to `cc-by-4.0`. For example, from the repository root,
+   license to `cc-by-nc-4.0`. For example, from the repository root,
    `hf upload <owner>/<dataset> build/release . --repo-type dataset` uploads the bundle folder to the
    root of the dataset repository. The `huggingface-cli` command was removed in
    `huggingface_hub` v1.0 and replaced by `hf` ("The deprecated huggingface-cli has been

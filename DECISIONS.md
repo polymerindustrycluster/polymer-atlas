@@ -1107,3 +1107,28 @@ All three were the recommended option (AskUserQuestion).
    instead of Muse; the readers stay as they were.
 3. "Sonnet worker, after trade press (Recommended)": Data Axle exports for the other 15 PIC-18 counties, one worker at a
    time on the library login.
+
+## 2026-12-05 · Owner rulings, about 21:16 to 22:14: data licence, Data Axle leads, gate fix rounds
+
+Asked as multiple choice (AskUserQuestion).
+
+1. Data licence: "Switch data/ to CC BY-NC now". The files under `data/` are licensed CC BY-NC 4.0 from 2026-12-05
+   (root `LICENSE`, README, CONTRIBUTING, the release how-to, the site footer and the release `datapackage.json`).
+   Earlier versions, including release v2026.11.14, stay CC BY 4.0. The owner first proposed showing Data Axle and
+   OpenCorporates values with the source shown only as "private source", then answered "well, maybe we change the
+   license then. these are not commercial uses, nor will they ever be". The recommended option was to keep CC BY and ask
+   the library first. The question named three risks: a for-profit member using the data in its business is arguably
+   commercial use, which NC forbids; NC may not settle the directory's terms, since library notices for the same data
+   say redistribution is prohibited and this library's own licence is unread; OpenCorporates' ODbL share-alike cannot
+   sit under NC either. This ruling changes the licence only. AGENTS.md section 5 and SCHEMA v1.22.0 stand: no Data
+   Axle value beyond the ruled blank-band fill enters `data/`, no row carries a "private source" label, and OpenCorporates
+   stays leads only (2026-11-23).
+2. Data Axle leads: "Both". First a script check, with no model reading: for the 32 listings whose name or website
+   matches one Atlas organization with no site in the listing's ZIP or city, fetch the organization's own website under
+   the declared user agent and search for the listed street and city. Hits become candidates for a reviewed create PR
+   with own-site evidence; misses stay leads. Then a Sonnet pilot reads 25 of the 139 unmatched listings against public
+   sources (about 10M Anthropic tokens), with a sealed pre-registration first.
+3. Gate PR #602, round 1: "New Sonnet fix worker (Recommended)" for Codex's 8 BLOCKING findings. At the two-round cap
+   (Codex round 2 REFUTE with 6 BLOCKING, Gemini Hydrogen APPROVE): "One more fix round (Recommended)", a fresh Sonnet
+   worker with an 8M budget, then a Codex-only regression review; if Codex still refuses, the findings return to the
+   owner.
