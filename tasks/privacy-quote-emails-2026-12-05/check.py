@@ -27,9 +27,8 @@ CUT = "[email removed]"
 EVIDENCE = re.compile(r"data/evidence_[A-Za-z0-9_]+\.csv")
 
 
-def git(*a, raw=False):
-    out = subprocess.run(["git", "-C", TOP, *a], capture_output=True, check=True).stdout
-    return out if raw else out.decode("utf-8")
+def git(*a):
+    return subprocess.run(["git", "-C", TOP, *a], capture_output=True, check=True).stdout.decode("utf-8")  # bytes decoded: no newline translation
 
 
 def mask(s):
@@ -58,8 +57,8 @@ def main():
             bad.append(f"{st} {path}: only modified data/evidence_*.csv files, tasks/QUEUE.md and this folder may change")
     per_file = Counter()
     for path in files:
-        old = git("show", f"{base}:{path}", raw=True).decode("utf-8")
-        new = git("show", f"HEAD:{path}", raw=True).decode("utf-8")
+        old = git("show", f"{base}:{path}")
+        new = git("show", f"HEAD:{path}")
         want = EM.sub(lambda m: m.group() if is_kept(m.group()) else CUT, old)
         if new != want:
             o, w = new.split("\n"), want.split("\n")
@@ -69,7 +68,7 @@ def main():
     shards = [p for p in git("ls-tree", "-r", "--name-only", "HEAD", "--", "data/").split() if EVIDENCE.fullmatch(p)]
     left = Counter()
     for path in shards:
-        for i, line in enumerate(git("show", f"HEAD:{path}", raw=True).decode("utf-8").split("\n"), 1):
+        for i, line in enumerate(git("show", f"HEAD:{path}").split("\n"), 1):
             if any(not is_kept(a) for a in ANY.findall(line)) or AT.search(line) and line.split(",", 1)[0] not in PARKED:
                 left[f"{path}:{i}"] += 1
     bad += [f"{x}: an individual's address is left" for x in left]
