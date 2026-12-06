@@ -17,7 +17,9 @@ kind of database should be able to reuse this page wholesale.
    database from them. Every fact is verified against a primary or public
    source — the company's own website, a government filing or dataset, an
    association directory, or trade-press reporting of a specific event — and
-   cited to that source.
+   cited to that source. One exception: a library directory's size range may
+   fill a blank site size band, with the directory named (SCHEMA §1 R13
+   source 5, v1.22.0).
 2. **Existence is not activity.** Registries and directories keep listing
    facilities after they close. A record is only as current as its most recent
    dated evidence of operation.
@@ -30,7 +32,7 @@ kind of database should be able to reuse this page wholesale.
    is cheap to fix. Records are never deleted — closed, acquired, and merged
    entities are tombstoned with a successor pointer.
 
-Registry totals at this rendering: **116 sources** — 92 pulled, 13 candidate, 5 listed_never_pulled, 3 lost_raw, 2 tested_and_closed, 1 registered_unverified.
+Registry totals at this rendering: **119 sources** — 93 pulled, 13 candidate, 7 listed_never_pulled, 3 lost_raw, 2 tested_and_closed, 1 registered_unverified.
 
 ## Sources pulled
 
@@ -38,6 +40,7 @@ The shared store is `atlas-store` on the NAS. It replaced the staging copy on No
 
 | Source | Operator | Access | Credential | Citation class (§4.13) | Last pull | Raw location | Used for | Coverage notes |
 |---|---|---|---|---|---|---|---|---|
+| Commercial directories, licensed (Data Axle / AtoZ Databases / Crain's Book of Lists) | Data Axle / AtoZ Databases / Crain's | web_per_record — Licensed directory data via public-library access (Data Axle through the Toledo-Lucas County Public Library, OPLIN gateway, 2026-12-04) | library login held by the owner; not recorded here | directory (§1 R13 source 5 `size_band` rows only, ceiling supports_C; no gate route yet); otherwise n/a — licensed, leads only (Principle 1) | 2026-12-04 | STORE/raw/data-axle/2026-12-04/ | leads_only; size_band | Three county exports (Summit, Cuyahoga, Stark; 372 records, primary NAICS 325 or 326) sit in the private store and never in the repo. Reached 2026-12-04 under the owner rulings of 2026-12-04 and 2026-12-05, which reopen the route the 2026-10-29 decision (D1) closed. Used for leads, and from SCHEMA v1.22.0 for blank site size bands under R13 source 5; no band is filled until the gate route merges. |
 | Freight Analysis Framework 6.0 | BTS / FHWA | bulk_download — [FAF](https://www.bts.gov/faf) | keyless | n/a — government statistics | 2026-12-02 | STORE/raw/faf/2026-12-02-er/ | Regional freight by commodity and mode | 2022 modeled domestic legs across 134 zones. The estimates have no county flows or sampling errors. |
 | Commodity Flow Survey aggregate tables | US Census Bureau / BTS | bulk_download — [2022 final tables](https://www.census.gov/data/tables/2022/econ/cfs/aff-2022.html) | keyless | n/a — government statistics | 2026-12-02 | STORE/raw/census-cfs/2026-12-02-er/ | Shipment estimates and cell coefficients of variation | 2022 final GAS06 and GAS17, with area definitions and distance bands. |
 | DOL OFLC disclosure data (H-1B LCA, PERM, H-2B) | US DOL, ETA, OFLC | bulk_download — [Annual disclosure XLSX and layouts](https://www.dol.gov/agencies/eta/foreign-labor/performance) | keyless | government_filing | 2026-12-02 | STORE/raw/dol-oflc/2026-12-02-er/ | Aggregate sponsorship analysis | FY2024 Q4 old form and FY2025 Q4 full-year releases. Use distinct case IDs and separate certified from expired cases. Use business columns only. The H-1B LCA and H-2B pulls remain open. |
@@ -104,7 +107,9 @@ Named here so the gap is a decision on record, not a silent omission.
 
 | Source | Operator | Access | Credential | Citation class (§4.13) | Last pull | Raw location | Used for | Coverage notes |
 |---|---|---|---|---|---|---|---|---|
-| Commercial directories, licensed (Data Axle / AtoZ Databases / Crain's Book of Lists) | Data Axle / AtoZ Databases / Crain's | web_per_record — Licensed directory data via public-library access | none | n/a — licensed; discovery leads only, NEVER cited (Principle 1) | — | n/a — zero downloads exist; there is no raw/data-axle/ directory | leads_only | Gap-filling leads only — every lead re-verified publicly before use. Data Axle library-proxy access was suspended 2026-10-28 before any pull; the Data Axle/OPLIN route was declined by owner ruling 2026-10-29 (D1) — do not retry. |
+| Mergent Intellect (D&B) | Dun & Bradstreet (Mergent Intellect) | web_per_record — Licensed business database via public-library access | library login held by the owner; not recorded here | n/a — licensed; discovery leads only, NEVER cited (Principle 1) | — | n/a — nothing pulled | leads_only | A library business database named in the owner ruling of 2026-12-04 16:39. Leads only; nothing pulled. |
+| Capital IQ | S&P Global Market Intelligence | web_per_record — Licensed business database via public-library access | library login held by the owner; not recorded here | n/a — licensed; discovery leads only, NEVER cited (Principle 1) | — | n/a — nothing pulled | leads_only | A library business database named in the owner ruling of 2026-12-04 16:39. Leads only; nothing pulled. |
+| Business Source Premier | EBSCO | web_per_record — Licensed article database via public-library access | library login held by the owner; not recorded here | n/a — licensed; discovery leads only, NEVER cited (Principle 1) | — | n/a — nothing pulled | leads_only | A library business database named in the owner ruling of 2026-12-04 16:39. Leads only; nothing pulled. Dated trade-press articles may become a source only after their pilot passes and a dated SCHEMA revision (owner ruling 2026-12-04 16:39, "Dated event articles as witness"). |
 | IAF CertSearch | International Accreditation Forum | web_per_record — Public certificate lookup; authorized enterprise API is a separate route | none | n/a — terms-closed for public extraction | — | n/a — closed before any sampling | existence | CLOSED for public extraction (scout-3, 2026-11-06): terms restrict copying/redistribution; stopped before certificate sampling. Count/yield unavailable. |
 | Ohio TechCred | State of Ohio (TechCred program) | web_per_record — Program web pages | none | n/a — no name-level data published | — | Page captures at ~/workspace/polymer-atlas-staging/raw/discovery/techcred/; no extract exists (0 rows) | discovery | Investigated under the Ohio public-lists lane; the program publishes no name-level recipient list, so no extract exists. |
 | US bills of lading (ImportYeti) | ImportYeti | web_per_record — Free-tier web service; account-gated | gap_not_registered | n/a — trade data, leads class | — | n/a — account-gated; no pull performed | discovery, liveness | Importer/distributor discovery and shipment-recency activity evidence for import-dependent firms. |

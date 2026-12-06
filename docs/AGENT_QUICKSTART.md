@@ -3,7 +3,7 @@
 For any harness (Grok, Muse, Dot, Duet, Claude Code, Codex, …) and for humans.
 This is a **map, not a substitute**. AGENTS.md is binding and wins every conflict.
 Read it in full before your first edit. Read the SCHEMA sections your task touches.
-You do not need all 350 KB of SCHEMA.md (350,063 bytes).
+You do not need all 355 KB of SCHEMA.md (354,569 bytes).
 
 ## 1. Orient (5 minutes)
 
