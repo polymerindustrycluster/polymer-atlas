@@ -822,6 +822,84 @@ class GateMechanics(unittest.TestCase):
             finally:
                 b.TREE = old_tree
 
+    def test_a_bracketed_at_address_and_a_labelled_mobile_number_are_cuts(self):  # owner rulings 2026-12-06 07:16, 08:54
+        def judge(column, old, new, eid="EVD-423801"):  # a row the ruling names, unless eid says otherwise
+            base = [dict(ev("S-PROS", ITA, "q", eid=eid), **{column: old})]
+            head = [dict(base[0], **{column: new})]
+            cut = [e["evidence_id"] for e in b.email_cut_rows(base, head)]
+            regated = [e["evidence_id"] for e in b.changed_rows(base, head)]
+            self.assertNotEqual(cut, regated, new)  # a row is one or the other, never both
+            return "cut" if cut else "regated"
+        at = "Lab | jo.roe [at] uni.edu | Polymer synthesis"
+        tel = "Head of sales Telefon: 330-555-0100 Mobil: 330-555-0199 E-Mail: [email removed]"
+        tx = "Mob. +1 (281) 5550199 jo.doe@example.com"
+        cuts = ((at, "Lab | [email removed] | Polymer synthesis"),
+                ("Write jo.roe [at] uni.edu.", "Write [email removed]."),  # the full stop stays
+                ("jo-roe [at] mail.uni-x.edu", "[email removed]"),  # starts the cell; inner hyphens
+                (tel, tel.replace("330-555-0199", "[phone removed]")),  # the label stays
+                (tx, "Mob. [phone removed] [email removed]"),  # both forms in one cell
+                (tx, "Mob. [phone removed] jo.doe@example.com"),
+                ("Mob. +1 (281) 5550199 [email removed]", "Mob. [phone removed] [email removed]"),  # after #605's cut
+                ("Mobile: 330.555.0199", "Mobile: [phone removed]"),  # each spelling
+                ("Cell: (330) 555-0199", "Cell: [phone removed]"),
+                ("Mob. 330 555 0199, office", "Mob. [phone removed], office"),
+                ("Mobil: 3305550199 | x", "Mobil: [phone removed] | x"))
+        for old, new in cuts:
+            self.assertEqual(judge("notes", old, new), "cut", new)
+            self.assertEqual(judge("notes", old, new, eid="EVD-1"), "regated", new)  # only the 5 rows the ruling names
+        named = ("EVD-399726", "EVD-423801", "EVD-423802", "EVD-423902", "EVD-423903")  # the 07:16 ruling, DECISIONS.md
+        self.assertEqual(b.NAMED_CUT_ROWS, frozenset(named))
+        for eid in named:
+            self.assertEqual(judge("notes", at, "Lab | [email removed] | Polymer synthesis", eid=eid), "cut", eid)
+        self.assertEqual(judge("notes", "Write jo@example.com", "Write [email removed]", eid="EVD-1"), "cut")  # #604 in any row
+        for old, new in ((at, "Lab | jo.[email removed] | Polymer synthesis"),  # part of the name stays
+                         (at, "Lab | [email removed] uni.edu | Polymer synthesis"),  # the host stays
+                         (at, "Lab | [phone removed] | Polymer synthesis"),  # the wrong marker
+                         (at, "Lab | [email removed] | Polymer"),  # a cut plus another change
+                         ("Lab | jo.roe (at) uni.edu", "Lab | [email removed]"),  # only "[at]"
+                         ("Write jo.roe[at]uni.edu.", "Write [email removed]."),  # "[at]" needs a space each side
+                         ("Write jo.roe[at] uni.edu", "Write [email removed]"),  # Codex #606 round 2, FOLLOW-UP
+                         ("Write jo.roe [at]uni.edu", "Write [email removed]"),
+                         ("https://uni.example/plant/42?to=jo [at] uni.edu", "https://uni.example/plant/42?to=[email removed]"),
+                         ("https://x.example/a:jo [at] uni.edu", "https://x.example/a:[email removed]"),  # round 1, 3
+                         ("https://x.example/a,jo [at] uni.edu", "https://x.example/a,[email removed]"),  # round 2, 3
+                         ("aa\u2019jo [at] uni.edu", "aa\u2019[email removed]"),  # round 1, 5: a curly apostrophe
+                         ("jo [at] mail.uni.xn--80a1b", "[email removed].xn--80a1b"),  # round 1, 5: a host label left
+                         ("jo [at] a.example.xn--99a9a", "[email removed]--99a9a"),  # round 2, FOLLOW-UP
+                         ("jo [at] uni..edu", "[email removed]"),  # round 1, 6: an empty host label
+                         ("jo [at] uni.edu..edu", "[email removed]..edu"),  # round 2, 5-6
+                         ("jo [at] uni.edu\u0301x", "[email removed]\u0301x"),  # round 2, 5-6: a combining accent
+                         ("jo [at] uni.edu9", "[email removed]9"),  # round 1, 8: the host's end
+                         ("jo [at] uni-.edu", "[email removed]"),  # a host label ending in a hyphen
+                         ("jo [at] x.Mobile: 330-555-0199", "[email removed]: [phone removed]"),  # round 1, 7
+                         ("jo [at] x.Mobile: 330-555-0199", "[email removed]: 330-555-0199"),  # round 2, 7
+                         ("jo [at] x.com@y.com", "[email removed]@y.com"),
+                         (tel, tel.replace("330-555-0100", "[phone removed]")),  # a number not labelled mobile
+                         (tel, tel.replace("Mobil: 330-555-0199", "[phone removed]")),  # the label cut with it
+                         (tel, tel.replace("330-555-0199", "330-[phone removed]")),  # part of the number stays
+                         (tel, tel.replace("330-555-0199", "[PHONE REMOVED]")),  # the marker is exact text
+                         (tel, tel.replace("330-555-0199", "[email removed]")),  # the wrong marker
+                         ("Call 330-555-0199", "Call [phone removed]"),  # no label
+                         ("mobile: 330-555-0199", "mobile: [phone removed]"),  # the label's case is exact
+                         ("Fuel cell 2000-3000 hours", "Fuel cell [phone removed] hours"),  # a label word without "." or ":"
+                         ("Mob.3305550199", "Mob.[phone removed]"),  # no space after the label
+                         ("Mob. 55-0199", "Mob. [phone removed]"),  # too short
+                         ("Mob. +49 171 1234567", "Mob. [phone removed]"),  # not a US number
+                         ("Mobil: 330-5550-1", "Mobil: [phone removed]-1"),  # round 1, 1
+                         ("Mobil: 330-555-01999", "Mobil: [phone removed]"),  # a number that runs on
+                         ("Mobil: 330-555-0199\u20119", "Mobil: [phone removed]\u20119"),  # round 2, 1: U+2011
+                         ("Mob. 330 555 0199 9 to 5", "Mob. [phone removed] 9 to 5"),  # a number that cannot end cleanly
+                         ("Mob. 330-555-0199 99%", "Mob. [phone removed]%"),  # round 1, 2
+                         ("Mob. 330-555-0199 99 %", "Mob. [phone removed] %"),  # round 2, 2
+                         ("Mob. 330-555-0199 99 %", "Mob. [phone removed] 99 %"),
+                         ("Mob. 3305550199ext", "Mob. [phone removed]ext"),
+                         ("https://x.example/Mob. 3305550199", "https://x.example/Mob. [phone removed]"),  # round 1, 3
+                         ("aaa_cell: 3305550199", "aaa_cell: [phone removed]"),  # round 1, 4: a field name
+                         ("aaaaMobile: 330-555-0199", "aaaaMobile: [phone removed]")):  # round 1, 8: the label's left
+            self.assertEqual(judge("claim_detail", old, new), "regated", new)
+        with mock.patch.object(b, "CUT_FORMS", ((b.re.compile("ab"), "X"), (b.re.compile("bc"), "Y"))):
+            self.assertEqual(b.cut_spans("abc", named=True), [])  # overlapping stretches: none is a cut
+
     def test_label_names_its_folder_exactly(self):  # ruling E
         self.assertEqual(b.label_folder("lane-a-2026-11-22"), "lane-a-2026-11-22")
         self.assertEqual(b.label_folder("claude-code lane-a-2026-11-22"), "lane-a-2026-11-22")
