@@ -19,6 +19,7 @@ import tempfile
 import threading
 import types
 import unittest
+from unittest import mock
 from pathlib import Path
 from unittest.mock import patch
 
@@ -739,6 +740,87 @@ class GateMechanics(unittest.TestCase):
         self.assertEqual(b.changed_rows(base, migrated), [])
         migrated[0]["address_role"] = "plant"  # filling it does
         self.assertEqual([e["evidence_id"] for e in b.changed_rows(base, migrated)], ["EVD-1"])
+
+    def test_an_email_cut_alone_is_not_regated(self):  # owner ruling 2026-12-05 "Cut the address in place"
+        base = [ev("S-PROS", ITA, "q", eid=f"EVD-{n}") for n in range(1, 8)]
+        base[0]["claim_detail"] = "Sales: jo.lee@example.com, (330) 555-0100"
+        base[1]["claim_detail"] = "Contact a.b@example.com or c.d@example.com today"
+        base[2]["notes"] = "asked x.y@example.com"
+        base[3]["claim_detail"] = "Contact a.b@example.com"
+        base[4]["claim_detail"] = "Contact a.b@example.com"
+        base[5]["claim_detail"] = "no address here"
+        base[6]["source_ref"] = "TRI 12345 (public contact p.q@example.com)"
+        head = [dict(base[0], claim_detail="Sales: [email removed], (330) 555-0100"),  # cut alone: passed over
+                dict(base[1], claim_detail="Contact [email removed] or c.d@example.com today"),  # one of two cut: passed over
+                dict(base[2], notes="asked [email removed]"),  # notes: passed over
+                dict(base[3], claim_detail="Contact [email removed] at 9 Elm St"),  # cut plus a new fact: re-gated
+                dict(base[4], claim_detail="Contact [email removed]", record_id="S-CARN"),  # cut plus another column: re-gated
+                dict(base[5], claim_detail="no address [email removed]"),  # nothing to cut: re-gated
+                dict(base[6], source_ref="TRI 12346 (public contact [email removed])")]  # cut plus a changed ID: re-gated
+        self.assertEqual([e["evidence_id"] for e in b.changed_rows(base, head)], ["EVD-4", "EVD-5", "EVD-6", "EVD-7"])
+        self.assertEqual([e["evidence_id"] for e in b.email_cut_rows(base, head)], ["EVD-1", "EVD-2", "EVD-3"])
+        self.assertFalse(b.email_cut_only(None, b.changed_rows(base, head)[0]))  # a new row is never a cut
+
+    def test_the_cli_lists_every_cut_row(self):  # Codex round 2 on PR #604, finding 3: main's own output, not the helper
+        base = [dict(ev("S-PROS", ITA, "q", eid=f"EVD-{n}"), claim_detail=f"Write jo{n}@example.com") for n in range(1, 202)]
+        head = [dict(e, claim_detail="Write [email removed]") for e in base]
+        load = lambda ref, pattern: (base if ref == "BASE" else head) if pattern == "evidence_*.csv" else []
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(b, "rows", load), \
+                mock.patch.object(b, "resolve_base", lambda *a: "BASE"), mock.patch.object(b, "git", lambda *a, **k: ""), \
+                contextlib.redirect_stdout(out):
+            code = b.main(["--provenance-since", "main", "--tree", d])
+        text = out.getvalue()
+        self.assertIn("email cut: 201 evidence rows", text)
+        self.assertEqual(sum(f"\n  EVD-{n} " in text for n in range(1, 202)), 201, "a passed-over row missing from main's list")
+        self.assertIn("wherever the gate replays website proofs", text)
+        self.assertEqual(code, 0, text)
+
+    def test_a_cut_that_hides_another_change_is_regated(self):  # Codex round 1 on PR #604, findings 1-7
+        def pair(base_changes, head_changes, drop=()):
+            base = dict(ev("S-PROS", ITA, "q", eid="EVD-1"), **base_changes)
+            head = {k: v for k, v in dict(base, **head_changes).items() if k not in drop}
+            return [base], [head]
+        cut = lambda *a, **k: [e["evidence_id"] for e in b.email_cut_rows(*pair(*a, **k))]
+        regated = lambda *a, **k: [e["evidence_id"] for e in b.changed_rows(*pair(*a, **k))]
+        mail = {"claim_detail": "Write pat.o'neil@example.com"}
+        self.assertEqual(cut(mail, {"claim_detail": "Write [email removed]"}), ["EVD-1"])  # the whole address: a cut
+        self.assertEqual(regated(mail, {"claim_detail": "Write pat.o'[email removed]"}), ["EVD-1"])  # 1: part of it stays
+        url = {"source_ref": "https://acmepolymer.example/plant/42?to=pat@example.org"}
+        self.assertEqual(regated(url, {"source_ref": "https:[email removed]"}), ["EVD-1"])  # round 2: a URL's host and path
+        self.assertEqual(regated(url, {"source_ref": "https://acmepolymer.example/plant/42?to=[email removed]"}), ["EVD-1"])
+        text = {"source_ref": "Public contact jo@example.com; parent X"}  # the repair's source_ref form: an address in text
+        self.assertEqual(cut(text, {"source_ref": "Public contact [email removed]; parent X"}), ["EVD-1"])
+        self.assertEqual(regated(mail, {"claim_detail": "Write [EMAIL REMOVED]"}), ["EVD-1"])  # 7: the marker is exact text
+        self.assertEqual(regated(mail, {"claim_detail": "Write [email removed]", "address_role": ""}), ["EVD-1"])  # 2: added empty column
+        self.assertEqual(regated(dict(mail, address_role=""), {"claim_detail": "Write [email removed]"}, drop=("address_role",)),
+                         ["EVD-1"])  # 2: removed empty column
+        self.assertEqual(regated(dict(mail, notes="A\nB"), {"claim_detail": "Write [email removed]"}), ["EVD-1"])  # 3: a line break
+        for b_changes, h_changes, drop in ((mail, {"claim_detail": "Write pat.o'[email removed]"}, ()),
+                                           (mail, {"claim_detail": "Write [EMAIL REMOVED]"}, ()),
+                                           (mail, {"claim_detail": "Write [email removed]", "address_role": ""}, ()),
+                                           (dict(mail, address_role=""), {"claim_detail": "Write [email removed]"}, ("address_role",)),
+                                           (dict(mail, notes="A\nB"), {"claim_detail": "Write [email removed]"}, ()),
+                                           (url, {"source_ref": "https:[email removed]"}, ())):
+            self.assertEqual(cut(b_changes, h_changes, drop=drop), [], h_changes)  # round 2: re-gated is never also listed as a cut
+        cuts = [dict(ev("S-PROS", ITA, "q", eid=f"EVD-{n}"), _at=f"data/evidence_x.csv:{n}") for n in range(1, 202)]
+        report = b.email_cut_report(cuts)  # 5: every row, none left out
+        self.assertTrue(report.startswith("email cut: 201 evidence rows"))
+        self.assertEqual(report.count("\n  EVD-"), 201)
+        self.assertIn("still replayed", report)  # 6: the line says a website witness is still read
+        with tempfile.TemporaryDirectory() as tmp:  # 4: a header the loader cannot map one-to-one fails closed
+            (Path(tmp) / "data").mkdir()
+            old_tree = b.TREE
+            try:
+                b.TREE = Path(tmp)
+                for header in ("evidence_id,notes,notes", "evidence_id,_at,notes", 'evidence_id,"old\rnote"', 'evidence_id,"old\nnote"'):
+                    (Path(tmp) / "data" / "evidence_t.csv").write_text(header + "\nEVD-1,a,b\n", encoding="utf-8")
+                    with self.assertRaises(subprocess.CalledProcessError, msg=header):
+                        b.rows(None, "evidence_*.csv")
+                (Path(tmp) / "data" / "evidence_t.csv").write_text("evidence_id,notes\nEVD-1,a\n", encoding="utf-8")
+                self.assertEqual([r["evidence_id"] for r in b.rows(None, "evidence_*.csv")], ["EVD-1"])
+            finally:
+                b.TREE = old_tree
 
     def test_label_names_its_folder_exactly(self):  # ruling E
         self.assertEqual(b.label_folder("lane-a-2026-11-22"), "lane-a-2026-11-22")
