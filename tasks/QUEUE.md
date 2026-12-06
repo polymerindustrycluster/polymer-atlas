@@ -779,7 +779,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 ## Directory band fill, docs (2026-12-05)
 
-- [x] `claimed:atlas-docs-band-fill 2026-12-05` done 2026-12-06 (#601) **Directory band fill, docs only:** SCHEMA v1.22.0 (§1 R13 source 5, §4.13 `directory` `size_band` rows), the AGENTS.md section 5 exception, DECISIONS entries for 2026-12-04 and 2026-12-05, three ACQUISITION rows, and the licensed-directories registry rows. Owner rulings 2026-12-04 16:39 and 17:00, 2026-12-05 08:06 and 19:14 ("Docs PR now, bands only"). Branch `agent/claude/docs-band-fill-2026-12-05`. No data row changes; the gate route (`judge_directory`) and any fill are later PRs. First user: Atlas controller. Check use by 2026-12-12.
+- [x] `claimed:atlas-docs-band-fill 2026-12-05` done 2026-12-05 (#601) **Directory band fill, docs only:** SCHEMA v1.22.0 (§1 R13 source 5, §4.13 `directory` `size_band` rows), the AGENTS.md section 5 exception, DECISIONS entries for 2026-12-04 and 2026-12-05, three ACQUISITION rows, and the licensed-directories registry rows. Owner rulings 2026-12-04 16:39 and 17:00, 2026-12-05 08:06 and 19:14 ("Docs PR now, bands only"). Branch `agent/claude/docs-band-fill-2026-12-05`. No data row changes; the gate route (`judge_directory`) and any fill are later PRs. First user: Atlas controller. Check use by 2026-12-12.
 
 ## Email addresses cut from evidence quotes (2026-12-05)
 

@@ -24,13 +24,17 @@ PACKETS = {"overture-pic18-2026-11-24", "google-places-pic18-2026-11-24", "requo
            "muse-capture-pilot-2026-12-02", "library-leads-pilot-2026-12-04", "data-axle-pilots-2026-12-04",
            "trade-press-pilot-2026-12-04", "data-axle-leads-2026-12-05", "band-fill-dryrun-2026-12-05",
            "dalookup-pilot-2026-12-06", "daaddress-pilot-2026-12-06", "tradepress-count-2026-12-06"}  # controller packets outside the repo
-LEAKS = re.compile(r"thr_[a-z0-9]{6,}|/Users/|\.bb/|~/workspace|\btokens?\b|\$\d|per 1,000", re.I)
+LEAKS = re.compile(r"thr_[a-z0-9]{6,}|/Users/|\.bb/|~/workspace|\btokens?\b|\$\d|per 1,000"
+                   r"|(?<![\w.~])/(?:tmp|private|Volumes|home|var|opt)/|\b[A-Z]:\\", re.I)  # local absolute paths too
 
 
 def log_rows(text):
     sec = text.split("## 3. Experiments log", 1)[1].split("\n## ", 1)[0]
-    rows = [l for l in sec.splitlines() if l.startswith("| 20")]
-    return [[c.strip() for c in l.strip().strip("|").split(" | ")] for l in rows]
+    table = [l for l in sec.splitlines() if l.lstrip().startswith("|")]
+    if len(table) < 2 or not table[0].startswith("| Date |") or set(table[1]) - set("|-: "):
+        sys.exit("the experiments-log table has no Date header and separator line")
+    table = table[2:]  # every table line after the header and separator is a row
+    return [[c.strip() for c in l.strip().strip("|").split("|")] for l in table]
 
 
 def problems(text, root=ROOT):
@@ -39,6 +43,8 @@ def problems(text, root=ROOT):
     if not rows:
         return ["no experiments-log rows found"]
     for r in rows:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}( to \d{4}-\d{2}-\d{2})?", r[0]):
+            out.append(f"{r[0][:40]}: a table row without an ISO date or date range in its first cell")
         if len(r) != 7:
             out.append(f"{r[0]}: expected 7 columns, got {len(r)}")
             continue
@@ -51,7 +57,8 @@ def problems(text, root=ROOT):
         paths = re.findall(r"`([^`]+)`", where)
         if not paths:
             out.append(f"{r[0]}: where names no folder or file")
-        out += [f"{r[0]}: {p} does not exist" for p in paths if not (root / p).exists()]
+        out += [f"{r[0]}: {p} does not exist in the repo" for p in paths
+                if not (root / p).exists() or not (root / p).resolve().is_relative_to(root.resolve())]
     out += [f"leak pattern: {m.group(0)}" for m in LEAKS.finditer(text)]
     return out
 
@@ -64,7 +71,17 @@ if __name__ == "__main__":
     assert len(problems(fake)) >= 2, "injected defects were not caught"
     fake_packet = text.replace("`materials-ceiling-2026-12-02`", "`materials-ceiling-plant`", 1)
     assert any("unknown controller packet" in issue for issue in problems(fake_packet)), "unknown packet accepted"
-    print(f"{len(log_rows(text))} experiments-log rows; {len(bad)} problems")
+    nopad = text.replace("| 2026-12-06 | Can a Data Axle search by company name", "|2026-12-06 | Can a Data Axle search by company name", 1)
+    nopad = nopad.replace("`dalookup-pilot-2026-12-06`", "`no-such-packet`", 1)
+    assert "\n|2026-12-06 | Can a" in nopad and "`no-such-packet`" in nopad, "the no-space plant did not take"
+    assert any("unknown controller packet" in i for i in problems(nopad)), "a row with no space after its opening pipe was skipped"
+    assert any("leak pattern" in i for i in problems(text + " /tmp/checkout")), "a local absolute path was accepted"
+    escape = text.replace("`tasks/websites-2026-11-04`", "`..`", 1)
+    assert "`..`" in escape, "the outside-path plant did not take"
+    assert any("does not exist in the repo" in i for i in problems(escape)), "a path outside the repo was accepted"
+    packets = sum("controller packet" in r[6] for r in log_rows(text) if len(r) == 7)
+    print(f"{len(log_rows(text))} experiments-log rows; {len(bad)} problems; {packets} rows cite a known controller packet "
+          "name (the packet itself and which row it belongs to: NOT_INSPECTED, it lives outside the repo)")
     for b in bad:
         print("  ", b)
     sys.exit(1 if bad else 0)

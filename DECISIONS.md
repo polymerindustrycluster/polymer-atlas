@@ -1248,7 +1248,7 @@ The sealed dry run is re-run after this PR merges, under its sealed stop line (a
 
 PR #610 fills 18 blank site size bands on 18 Ohio sites from the library directory (SCHEMA §1 R13 source 5). Round 1 at
 fc4d5593: Gemini Hydrogen approved; Codex refused, with 6 BLOCKING findings about the PR's own scripts, not its rows. A quote
-could be the vendor's legal-name column; the size-range parse checked neither form nor order; the scripts fell back to a
+could be the vendor's legal-name column; the size-range parse accepted a malformed thousands grouping and a range whose low end was above its high end; the scripts fell back to a
 local store path; the check did not pin the task folder's files, the QUEUE append or AUDIT.md; it did not catch a surplus
 CLAIMS_CHECKED cell or a repeated export heading; it read INPUTS.sha256 as a dict and took the expected inputs from the
 store's own listing. The controller found none of the six in the 18 rows.
