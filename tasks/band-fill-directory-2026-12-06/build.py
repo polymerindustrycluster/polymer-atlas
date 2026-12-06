@@ -2,7 +2,7 @@
 """Library directory band fill (SCHEMA §1 R13 source 5 and §4.13; owner rulings 2026-12-04, 2026-12-05, 2026-12-06 14:33).
 
 Candidates are built as the controller's dry run built them (zero model tokens): each blank-band Ohio site is paired with a Data
-Axle county export row whose city and ZIP5 equal the site's and whose name is a name the operator holds, or whose street equals
+Axle county export row whose city and ZIP5 equal the site's and whose Company Name (never Legal Name) is a name the operator holds, or whose street equals
 the site's. Main's binding gate judges each candidate (judge, then directory_result, base = head = the pinned base, with every
 candidate among the evidence rows); only PASS (directory_band_bound) is kept. Each kept pair becomes one `size_band` evidence row
 in SCHEMA §4.13's exact form, a blank `employee_band_site` filled with the band, and a `BAND-SOURCE` site note.
@@ -25,7 +25,7 @@ import check_evidence_binding as g  # noqa: E402  (the gate and the schema bands
 from regions import PIC18  # noqa: E402
 
 BASE = json.loads((D / "base.json").read_text())["base"]
-STORE = Path(os.environ.get("ATLAS_STORE", "/Volumes/johnpswan/work/GAC/polymer-atlas/atlas-store"))
+STORE = Path(os.environ.get("ATLAS_STORE") or sys.exit("ATLAS_STORE is not set: point it at the private store"))
 SNAPSHOTS = ("2026-12-04", "2026-12-05")
 LABEL = "claude-code band-fill-directory-2026-12-06"
 SITE_SHARD, EVIDENCE_SHARD = "data/sites_OH.csv", "data/evidence_sites_OH.csv"
@@ -44,18 +44,29 @@ def export_files():
     return [(snap, f) for snap in SNAPSHOTS for f in sorted(os.listdir(STORE / "raw/data-axle" / snap)) if f.endswith(EXPORT_GLOB)]
 
 
+class HeadingError(Exception):
+    pass
+
+
 def read_export(snap, f):
     with open(STORE / "raw/data-axle" / snap / f, encoding="utf-8-sig", newline="") as fh:
-        return list(csv.DictReader(fh))
+        rd = csv.DictReader(fh)
+        if len(set(rd.fieldnames or [])) != len(rd.fieldnames or []):
+            raise HeadingError(f"{snap}/{f}: a column heading repeats")
+        return list(rd)
+
+
+RANGE = re.compile(r"([0-9]{1,3}(?:,[0-9]{3})*) to ([0-9]{1,3}(?:,[0-9]{3})*)")
 
 
 def band_of_range(rng):
-    """The one §4.4 band a vendor range 'A to B' lies inside, else None (blank, malformed or across two bands)."""
-    p = (rng or "").replace(",", "").split(" to ")
-    if len(p) != 2 or not all(x.strip().isdigit() for x in p):
+    """The one §4.4 band a vendor range 'A to B' lies inside, else None. The whole value must be 'A to B' with thousands grouping and
+    A <= B; blank, malformed, reversed or across two bands maps to no band."""
+    m = RANGE.fullmatch(rng or "")
+    if not m:
         return None
-    lo, hi = int(p[0]), int(p[1])
-    hit = [n for n, a, b in g.ATLAS_BANDS if a <= lo and hi <= b]
+    lo, hi = (int(x.replace(",", "")) for x in m.groups())
+    hit = [n for n, a, b in g.ATLAS_BANDS if a <= lo <= hi <= b]
     return hit[0] if len(hit) == 1 else None
 
 
@@ -89,7 +100,7 @@ def plan(top, base):
                 if g.fold(r["City"]) != g.fold(s.get("city")):
                     continue
                 held = g.directory_names(idx, s.get("org_id"))
-                names = [v for v in (r["Company Name"], r["Legal Name"]) if g.fold(v) in held]
+                names = [v for v in (r["Company Name"],) if g.fold(v) in held]
                 if not names and g.fold(r["Address"]) != g.fold(s.get("street_address")):
                     continue  # neither the name nor the street ties this record to the site
                 c["pairs_zip_city_and_name_or_street"] += 1

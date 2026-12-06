@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """check.py [BASE] -- the named check for the library directory band fill (SCHEMA §1 R13 source 5, §4.13; owner rulings 2026-12-04,
-2026-12-05, 2026-12-06 14:33). Run: python3 -I -B tasks/band-fill-directory-2026-12-06/check.py
+2026-12-05, 2026-12-06 14:33). Run: ATLAS_STORE=<private store> python3 -I -B tasks/band-fill-directory-2026-12-06/check.py (fails at once when ATLAS_STORE is unset)
 
 Judges the COMMIT: every file is read with `git show` from the repository top, as bytes; the binding gate and build.py are loaded from
 `git archive HEAD`, never the working copy. Fails (exit 1) on an uncommitted or untracked file, any git stderr, a mode other than
 100644 or 100755 anywhere in HEAD's tree or changed against BASE, and when:
-  1. a file other than data/sites_OH.csv, data/evidence_sites_OH.csv, tasks/QUEUE.md (appended to only) or this folder changed;
+  1. the diff against BASE is not exactly: data/sites_OH.csv, data/evidence_sites_OH.csv and tasks/QUEUE.md modified, this folder's 10 named
+     files added (any other added, changed or removed path fails); QUEUE.md is BASE plus one appended block whose sha256 is pinned here;
+     AUDIT.md lacks its `Label:`, `Result: PASS`, `Sample:` or `Reviewers:` line;
   2. a changed site row differs from BASE in any cell but employee_band_site (blank to a band) and notes (BASE notes plus the
      BAND-SOURCE note), or a site with a band at BASE changed, or a planned fill left its row unchanged;
   3. an added evidence row is not SCHEMA §4.13's one form for its site, or an existing evidence row changed;
-  4. the store row an added row cites cannot be read, or its company name, street, city or ZIP5 differ from the quote's, or its size
-     range is not inside exactly one §4.4 band equal to the row's and the site's;
+  4. the store row an added row cites cannot be read, or its Company Name (never Legal Name), street, city or ZIP5 differ from the
+     quote's, or its size range is not 'A to B' (thousands grouping, A <= B) inside exactly one §4.4 band equal to the row's and the site's;
+     an export with a repeated column heading fails;
   5. main's binding gate (loaded from HEAD) does not pass each added row (judge, then directory_result, base and head);
   6. either shard is not byte for byte the BASE text plus the plan build.py re-derives (so a PASS pair left out, or a byte changed
-     anywhere, fails); fills.csv, counts.json or CLAIMS_CHECKED.csv differ from that plan or from the changed cells;
-  7. INPUTS.sha256 differs from the 18 exports in the store or from each snapshot's SHA256SUMS.
+     anywhere, fails); fills.csv, counts.json or CLAIMS_CHECKED.csv differ from that plan or from the changed cells (every
+     CLAIMS_CHECKED.csv row has exactly 5 cells);
+  7. INPUTS.sha256, read as a list, differs from the 18 exports pinned in this file (a repeated path fails), or a pinned export is missing
+     from the store or its hash differs from INPUTS.sha256 or the snapshot's SHA256SUMS.
 Prints counts, record ids and evidence ids only; never a quoted value. BASE defaults to base.json's `base`.
 Limits: it cannot see a Data Axle row the store does not hold, files git ignores, or the owner's reading of a band."""
 import atexit
@@ -23,6 +28,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -40,6 +46,13 @@ FOLDER = f"tasks/{HERE.name}/"
 SITES, EVIDENCE = "data/sites_OH.csv", "data/evidence_sites_OH.csv"
 LABEL = "claude-code band-fill-directory-2026-12-06"
 BAD = []
+QUEUE = "tasks/QUEUE.md"
+QUEUE_BLOCK_SHA256 = "ae71fe26349e2ae85d43ebd054c86dd5ac4157af8af5f599801b4f6eca3e23a7"  # the 780-byte claim block appended to BASE's QUEUE.md
+FOLDER_FILES = ("AUDIT.md", "CLAIMS_CHECKED.csv", "INPUTS.sha256", "README.md", "base.json", "build.py", "check.py", "counts.json", "fills.csv", "plants.py")
+INPUT_COUNTIES = {"2026-12-04": ("cuyahoga", "stark", "summit"),
+                  "2026-12-05": ("ashland", "ashtabula", "columbiana", "erie", "geauga", "huron", "lake", "lorain", "mahoning", "medina",
+                                 "portage", "richland", "trumbull", "tuscarawas", "wayne")}
+EXPECTED_INPUTS = sorted(f"raw/data-axle/{s}/{c}-naics325-326-primary.csv" for s, cs in INPUT_COUNTIES.items() for c in cs)
 
 
 def fail(code, msg):
@@ -87,12 +100,15 @@ def band_table(gate):
     return out
 
 
+RANGE = re.compile(r"([0-9]{1,3}(?:,[0-9]{3})*) to ([0-9]{1,3}(?:,[0-9]{3})*)")
+
+
 def range_band(bands, rng):
-    p = (rng or "").replace(",", "").split(" to ")
-    if len(p) != 2 or not all(x.strip().isdigit() for x in p):
+    m = RANGE.fullmatch(rng or "")
+    if not m:
         return None
-    lo, hi = int(p[0]), int(p[1])
-    hit = [n for n, a, b in bands if a <= lo and hi <= b]
+    lo, hi = (int(x.replace(",", "")) for x in m.groups())
+    hit = [n for n, a, b in bands if a <= lo <= hi <= b]
     return hit[0] if len(hit) == 1 else None
 
 
@@ -102,6 +118,9 @@ DETAIL = re.compile(r"employee_band_site=([^;]+); directory location employee si
 
 
 def main():
+    if not os.environ.get("ATLAS_STORE"):
+        fail("store_unset", "ATLAS_STORE is not set; point it at the private store")
+        return finish("")
     if git("status", "--porcelain", "--untracked-files=all").strip():
         fail("tree_not_clean", "uncommitted or untracked files; this check judges the commit")
         return finish("")
@@ -122,19 +141,23 @@ def main():
         o, n = meta.split()[0].lstrip(":"), meta.split()[1]
         if o != n and "000000" not in (o, n):
             fail("mode_changed", path)
-    for line in git("diff", "--name-status", "--no-renames", base, "HEAD").splitlines():
-        st, path = line.split("\t", 1)
-        if path.startswith(FOLDER) and st == "A" or (st, path) in (("M", SITES), ("M", EVIDENCE)):
-            continue
-        if (st, path) == ("M", "tasks/QUEUE.md"):
-            if not git("show", f"HEAD:{path}").startswith(git("show", f"{base}:{path}")):
-                fail("queue_edited", "tasks/QUEUE.md changed other than by appending")
-            continue
+    allowed = {("A", FOLDER + n) for n in FOLDER_FILES} | {("M", SITES), ("M", EVIDENCE), ("M", QUEUE)}
+    changed_paths = {tuple(ln.split("\t", 1)) for ln in git("diff", "--name-status", "--no-renames", base, "HEAD").splitlines()}
+    for st, path in sorted(changed_paths - allowed):
         fail("file_scope", f"{st} {path}")
+    for st, path in sorted(allowed - changed_paths):
+        fail("file_scope", f"expected change missing: {st} {path}")
+    q_old, q_new = git_bytes("show", f"{base}:{QUEUE}"), git_bytes("show", f"HEAD:{QUEUE}")
+    if not q_new.startswith(q_old) or hashlib.sha256(q_new[len(q_old):]).hexdigest() != QUEUE_BLOCK_SHA256:
+        fail("queue_edited", f"{QUEUE} is not the base plus the one pinned claim block")
 
     # -- the plan, re-derived from the base tree and the store
     top = Path(TOP)
-    plan = build.plan(top, base)
+    try:
+        plan = build.plan(top, base)
+    except build.HeadingError as exc:
+        fail("export_header", str(exc))
+        return finish(base)
     fills = [{k: str(v) for k, v in f.items()} for f in plan["fills"]]
     counts = plan["counts"]
     if parse(git("show", f"HEAD:{FOLDER}fills.csv")) != fills:
@@ -192,8 +215,7 @@ def main():
             fail("fills_differ", f"{eid}: the cited locator is not fills.csv's")
         try:
             if (snap, fname) not in cache:
-                with open(store_root / snap / fname, encoding="utf-8-sig", newline="") as fh:
-                    cache[snap, fname] = list(csv.DictReader(fh))
+                cache[snap, fname] = build.read_export(snap, fname)
             row = cache[snap, fname][n - 1] if n <= len(cache[snap, fname]) else None
         except OSError:
             fail("store_unreadable", f"{eid}: the store file for {snap} cannot be read")
@@ -202,7 +224,7 @@ def main():
             fail("store_row_missing", f"{eid}: the cited row is past the end of its store file")
             continue
         reread += 1
-        if (d[2] not in (row["Company Name"], row["Legal Name"]) or d[3] != row["Address"] or d[4] != row["City"]
+        if (d[2] != row["Company Name"] or d[3] != row["Address"] or d[4] != row["City"]
                 or d[5] != gate.record_zip5(row["ZIP Code"])):
             fail("quote_vs_store", f"{eid}: the quoted name, street, city or ZIP5 differs from the store row")
         sb = range_band(bands, row["Location Employee Size Range"])
@@ -226,8 +248,13 @@ def main():
     if len(ids) != len(set(ids)):
         fail("evidence_id_collision", "a tree-wide evidence id repeats")
 
-    # -- claims, inputs
+    # -- audit record, claims, inputs
+    audit = git("show", f"HEAD:{FOLDER}AUDIT.md").splitlines()
+    if f"Label: {LABEL}" not in audit or "Result: PASS" not in audit or not all(any(ln.startswith(k) and ln[len(k):].strip() for ln in audit) for k in ("Sample:", "Reviewers:")):
+        fail("audit_form", "AUDIT.md lacks its Label, Result: PASS, Sample: or Reviewers: line")
     c_rows = parse(git("show", f"HEAD:{FOLDER}CLAIMS_CHECKED.csv"))
+    if any(None in r or None in r.values() for r in c_rows):
+        fail("claims_checked", "a CLAIMS_CHECKED.csv row does not have exactly 5 cells")
     got = {(r["table"], r["record_id"], r["field"], r["verdict"], r["evidence_id"]) for r in c_rows}
     changed = {("sites", sid, "employee_band_site", "corrected", next((i for i, e in new_ev.items() if e["record_id"] == sid), "")) for sid in new
                if new[sid].get("employee_band_site") != old.get(sid, {}).get("employee_band_site")}
@@ -235,14 +262,17 @@ def main():
         fail("claims_checked", "CLAIMS_CHECKED.csv differs from the changed cells")
     if got != claims_want:
         fail("claims_checked", "CLAIMS_CHECKED.csv differs from the planned fills")
-    listed = {}
+    entries = []
     for line in git("show", f"HEAD:{FOLDER}INPUTS.sha256").splitlines():
-        digest, path = line.split("  ", 1)
-        listed[path] = digest
-    exports = {f"raw/data-axle/{s}/{f}" for s, f in build.export_files()}
-    if set(listed) != exports:
-        fail("inputs", f"INPUTS.sha256 lists {len(listed)} files; the store holds {len(exports)} exports")
-    for path, digest in sorted(listed.items()):
+        m = re.fullmatch(r"([0-9a-f]{64})  (raw/data-axle/[0-9-]+/[A-Za-z0-9_.-]+)", line)
+        if m:
+            entries.append(m.groups())
+        else:
+            fail("inputs", "INPUTS.sha256 has a line that is not '<sha256>  <path>'")
+    paths = [p for _, p in entries]
+    if sorted(paths) != EXPECTED_INPUTS:
+        fail("inputs", f"INPUTS.sha256 differs from the {len(EXPECTED_INPUTS)} pinned exports ({len(paths)} lines, {len(set(paths))} distinct paths)")
+    for digest, path in entries:
         snap = path.split("/")[2]
         try:
             actual = hashlib.sha256((build.STORE / path).read_bytes()).hexdigest()

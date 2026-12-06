@@ -3,7 +3,7 @@
   "label": "claude-code band-fill-directory-2026-12-06",
   "unit": "Ohio site records with employee_band_site blank at base; one directory size_band evidence row per band",
   "export_rows": 748,
-  "pairs_site_and_export_row": 70,
+  "pairs_site_and_export_row": 68,
   "pairs_range_blank_or_across_two_bands": 0,
   "gate_verdicts": {
     "FAIL:name_not_held": 10,
@@ -12,7 +12,7 @@
     "HELD:directory_locator_cited_for_another_record": 3,
     "HELD:directory_quote_not_held_value": 7,
     "HELD:held_for_reading:designator_not_on_both_sides": 2,
-    "HELD:held_for_reading:directory_record_street_city_or_zip_unreadable": 12,
+    "HELD:held_for_reading:directory_record_street_city_or_zip_unreadable": 10,
     "PASS:directory_band_bound": 18,
     "UNINSPECTABLE:directory_claim_detail": 12
   },
