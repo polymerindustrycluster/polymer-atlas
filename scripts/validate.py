@@ -238,6 +238,8 @@ def load_evidence():
         flds, rows = load(f.name)
         if all_fields is None:
             all_fields = flds
+        elif flds != all_fields:  # V-22 checks the first shard's header against EVD_FIELDS; every other shard must equal it
+            errors.append(f"{f.name}: header differs from {files[0].name} (V-22)")
         all_rows.extend(rows)
     return all_fields, all_rows
 evd_fields, evidence = load_evidence()

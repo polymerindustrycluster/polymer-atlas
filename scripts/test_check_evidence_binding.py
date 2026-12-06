@@ -2196,6 +2196,33 @@ class LibraryDirectoryRoute(unittest.TestCase):
             with self.subTest(what):
                 self.assertEqual(self.gate(row), ("UNINSPECTABLE", reason), what)
 
+    def test_a_named_column_or_a_value_in_created_by_is_off_form(self):  # Codex #602 round 3, finding G1
+        for what, row, reason in (("named column", dict(self.row(), employee_count="25"), "directory_row_width"),
+                                  ("headcount in created_by", dict(self.row(), created_by="employee_count=25 review-fixture"), "directory_created_by"),
+                                  ("harness word naming no family", dict(self.row(), created_by="employees-25 review-fixture"), "directory_created_by"),
+                                  ("ftp URL in created_by", dict(self.row(), created_by="ftp://example.org/profile review-fixture"), "directory_url"),
+                                  ("mailto in created_by", dict(self.row(), created_by="mailto:desk review-fixture"), "directory_url")):
+            with self.subTest(what):
+                self.assertEqual(self.gate(row), ("UNINSPECTABLE", reason), what)
+        for label in ("claude dataaxle-band-fill-2026-12-06", "codex lane-a", "review-fixture"):
+            self.assertEqual(self.gate(dict(self.row(), created_by=label)), ("PASS", "directory_band_bound"), f"plain label {label}")
+
+    def test_every_cited_row_counts_whatever_the_order(self):  # Codex #602 round 3, finding G2
+        other, path = self.site("S-TWO", street="90 Quillfeather Ave"), "raw/data-axle/snap-2026-12-05/oh-akron.csv"
+        for what, theirs in (("row 18 then row 17", self.REF.replace("row 17)", f"row 18; {path} row 17)")),
+                             ("row 17 then row 18", self.REF.replace("row 17)", f"row 17; {path} row 18)"))):
+            with self.subTest(what):
+                elsewhere = dict(self.row(rid="S-TWO", eid="EVD-T2"), source_ref=theirs)
+                self.held(self.row(), "directory_locator_cited_for_another_record", base=[self.site(), other], base_rows=[elsewhere])
+
+    def test_fullwidth_digits_and_the_placeholder_never_bind(self):  # Codex #602 round 3, finding G4
+        fw_zero, fw_44305 = "\uff10" * 5, "\uff14\uff14\uff13\uff10\uff15"
+        self.assertEqual(self.gate(self.row(addr=f"88 Quillfeather Ave, Akron, OH {fw_zero}"), base=[self.site(zip_=fw_zero)]),
+                         ("UNINSPECTABLE", "directory_claim_detail"), "fullwidth zeros quoted")
+        self.held(self.row(), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_=fw_44305)])  # a fullwidth ZIP held
+        self.assertEqual(b.directory_form_problem(self.row(addr="88 Quillfeather Ave, Akron, OH 00000"), zip_required=True),
+                         "directory_claim_detail", "the placeholder quoted gets no validator exception")
+
     def test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling(self):  # Codex #602 round 2, finding 2
         other = self.site("S-TWO", street="90 Quillfeather Ave")
         two = dict(base=[self.site(), other])

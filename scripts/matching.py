@@ -152,7 +152,7 @@ def zip5(z: str) -> str:
     """The 5-digit ZIP of "44139", "44139-1234", "44139 1234", "441391234" or "44139-"; "" for anything else (a 4-digit
     ZIP that lost its leading zero, "317E6", a Canadian postcode, the "00000" placeholder): an unreadable ZIP never
     matches."""
-    m = re.fullmatch(r"\s*(\d{5})(?:[-\s]?\d{4})?-?\s*", z or "")
+    m = re.fullmatch(r"\s*([0-9]{5})(?:[-\s]?[0-9]{4})?-?\s*", z or "")  # ASCII digits: \d also takes fullwidth digits
     return m[1] if m and m[1] != "00000" else ""
 
 

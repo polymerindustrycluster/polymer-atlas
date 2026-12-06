@@ -32,10 +32,12 @@ V = "test_validate.ValidatorMutationTests"
 V22 = f"{V}.test_v22_the_library_directory_band_row_is_the_only_directory_size_band_form_admitted"
 V23 = f"{V}.test_v23_the_library_directory_row_names_data_axle_only_in_its_literal_prefix"
 V2223 = f"{V}.test_v22_v23_the_clean_directory_row_passes_the_whole_validator"
-VAL_TESTS = [V22, V23, V2223]
+VH = f"{V}.test_v22_every_evidence_shard_has_the_same_header"
+VAL_TESTS = [V22, V23, V2223, VH]
 g = lambda old, new: (GATE, old, new)
 v = lambda old, new: (VAL, old, new)
 t = lambda old, new: (TEST, old, new)
+mt = lambda old, new: ("matching.py", old, new)
 CONTROL_TESTS = [T, *VAL_TESTS]
 FORM_LEG = 'not gate.directory_form_problem(r, zip_required=True)'
 PAIR = 'directory_band = directory_form and (te == "supports_C" and site_tier in ("A", "B", "C") or te == "supports_U" and site_tier == "U")'
@@ -105,7 +107,7 @@ M = {
     "two_records_off": ([g('        if others:\n            info["also_passes_on"]', '        if False:\n            info["also_passes_on"]')],
                         [('test_the_same_quote_on_two_sites_is_held', 'wanted HELD passes_on_two_records')], [T]),
     "two_records_tier_off": ([g('tier_legs=not _alone', 'tier_legs=True')], [('test_the_same_quote_on_a_site_of_another_tier_is_held', 'wanted HELD passes_on_two_records')], [T]),
-    "locator_off": ([g('if any(e["record_id"] != rid and directory_locator(e.get("source_ref")) == directory_locator(ev["source_ref"]) for e in all_evs):', 'if False:')],
+    "locator_off": ([g('if any(e["record_id"] != rid and directory_locators(e.get("source_ref")) & directory_locators(ev["source_ref"]) for e in all_evs):', 'if False:')],
                     [('test_one_cited_row_fills_one_site', 'wanted HELD directory_locator_cited_for_another_record'), ('test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling', 'wanted HELD directory_locator_cited_for_another_record')], [T]),
     "locator_base_rows_off": ([g('[*base_evs, *head_evs]', '[*head_evs]')], [('test_one_cited_row_fills_one_site', 'wanted HELD directory_locator_cited_for_another_record'), ('test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling', 'wanted HELD directory_locator_cited_for_another_record')], [T]),
     "locator_head_rows_off": ([g('[*base_evs, *head_evs]', '[*base_evs]')], [('test_one_cited_row_fills_one_site', 'wanted HELD directory_locator_cited_for_another_record'), ('test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling', 'wanted HELD directory_locator_cited_for_another_record')], [T]),
@@ -124,12 +126,12 @@ M = {
                                        g(' or LICENSED_SOURCE.search(ref[2])', '')], [(V23, 'names a licensed source and raised no V-23 message')], VAL_TESTS),
 
     # round 2 (Codex #602, findings 1-5): each leg is turned off alone
-    "width_off": ([g('if None in ev or None in ev.values():', 'if False:')], [('test_nothing_rides_along_in_any_cell', '13th cell'), (V22, "'_extra': ['employee count: 25']")], CONTROL_TESTS),
+    "width_off": ([g('if None in ev or None in ev.values():', 'if False:')], [('test_nothing_rides_along_in_any_cell', 'short row')], CONTROL_TESTS),  # a 13th cell is also off columns_off's leg since round 3
     "url_off": ([g('if any(URL_IN_CELL.search(v) for v in ev.values() if isinstance(v, str)):', 'if False:')],
-                [('test_nothing_rides_along_in_any_cell', 'URL leading created_by'), (V22, 'https://example.org/profile by test')], CONTROL_TESTS),
-    "www_off": ([g('r"https?://|\\bwww\\.", re.I)', 'r"https?://", re.I)')], [('test_nothing_rides_along_in_any_cell', 'bare www in created_by')], [T]),
+                [('test_nothing_rides_along_in_any_cell', 'URL leading created_by'), (V22, 'https://example.org Invented Resin Works Inc')], CONTROL_TESTS),  # created_by URLs also fail directory_label since round 3
+    "www_off": ([g('r"\\b[a-z][a-z0-9+.-]*://|\\bwww\\.|\\bmailto:", re.I)', 'r"\\b[a-z][a-z0-9+.-]*://|\\bmailto:", re.I)')], [('test_nothing_rides_along_in_any_cell', 'bare www in created_by')], [T]),
     "row_leading_zero_off": ([g('row (?:0|[1-9][0-9]*)\\)")', 'row [0-9]+\\)")')], [('test_source_ref_form', 'row 017)')], [T]),
-    "locator_whole_ref": ([g('directory_locator(e.get("source_ref")) == directory_locator(ev["source_ref"])', 'e.get("source_ref") == ev["source_ref"]')],
+    "locator_whole_ref": ([g('directory_locators(e.get("source_ref")) & directory_locators(ev["source_ref"])', 'e.get("source_ref") == ev["source_ref"]')],
                           [('test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling', 'another read date')], [T]),
     "locator_form_only": ([g('row ([0-9]+)")  # looser', 'row ([1-9][0-9]*)")  # looser')],
                              [('test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling', 'row 41 and row 041')], [T]),
@@ -142,6 +144,21 @@ M = {
                             [('test_the_unknown_zip_placeholder_is_unreadable', 'wanted HELD directory_record_street_city_or_zip_unreadable')], [T]),
     "suite_slash_off": ([g('return (street or "").replace("/", "-") if directory else street', 'return street')],
                         [('test_a_different_suite_fails_and_the_same_suite_does_not', '500/B for 500/A')], [T]),
+    # Codex #602 round 3 (G1, G2, G4): each new leg off in turn
+    "columns_off": ([g('if set(ev) - {"_at"} != set(EVIDENCE_HEADER):', 'if False:')], [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'named column')], [T]),
+    "created_by_off": ([g('if not directory_label(ev.get("created_by") or ""):', 'if False:')],
+                       [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'headcount in created_by'), (V22, "'created_by': 'employee_count=25 review-fixture'")], CONTROL_TESTS),
+    "harness_family_off": ([g('and (len(t) == 1 or bool(family_of_text(t[0]))))', ')')], [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'harness word naming no family')], [T]),
+    "scheme_off": ([g('r"\\b[a-z][a-z0-9+.-]*://|\\bwww\\.|\\bmailto:", re.I)', 'r"https?://|\\bwww\\.", re.I)')],
+                   [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'ftp URL in created_by')], [T]),
+    "locators_first_only": ([g('return {(m[1], int(m[2])) for m in DIRECTORY_LOCATOR.finditer(ref or "")}', 'return {(m[1], int(m[2])) for m in [DIRECTORY_LOCATOR.search(ref or "")] if m}')],
+                            [('test_every_cited_row_counts_whatever_the_order', 'wanted HELD directory_locator_cited_for_another_record')], [T]),
+    "zip_ascii_off": ([g('OH(?: (?P<zip>[0-9]{5}))?")', 'OH(?: (?P<zip>\\d{5}))?")')], [('test_fullwidth_digits_and_the_placeholder_never_bind', 'fullwidth zeros quoted')], [T]),
+    "matching_zip_ascii_off": ([mt('([0-9]{5})(?:[-\\s]?[0-9]{4})', '(\\d{5})(?:[-\\s]?\\d{4})')],
+                               [('test_fullwidth_digits_and_the_placeholder_never_bind', 'wanted HELD directory_record_street_city_or_zip_unreadable')], [T]),
+    "zip_required_placeholder_off": ([g('zip_required and not record_zip5(form["zip"] or "")', 'zip_required and not form["zip"]')],
+                                     [('test_fullwidth_digits_and_the_placeholder_never_bind', 'the placeholder quoted gets no validator exception'), (V22, "OH 00000")], CONTROL_TESTS),
+    "validator_header_off": ([v('elif flds != all_fields:', 'elif False:')], [(VH, 'a named extra column in one evidence shard raised no V-22 message')], VAL_TESTS),
 }
 
 
@@ -218,6 +235,8 @@ def judge(result, ids, expect, control=False):
         for kind, text in outcomes:
             if kind in ("skip", "error"):
                 problems.append(f"{kind.upper()} {tid}: {text.strip().splitlines()[-1][:160] if text.strip() else ''}")
+            elif kind == "fail" and "VALIDATOR_INCOMPLETE" in text:  # a crash or a parse error: the check under test never ran
+                problems.append(f"INCOMPLETE {tid}: the validator did not run to its end")
             elif kind == "fail" and control:
                 problems.append(f"FAIL {tid}")
     problems += [f"MISSING {tid}" for tid in sorted(set(ids or result["loaded"]) - set(seen))]
@@ -230,7 +249,7 @@ def judge(result, ids, expect, control=False):
             problems.append(f"NAMED TEST {short} did not run exactly once")
         elif not text:
             problems.append(f"NO FAILURE TEXT named for {short}")
-        elif not any(kind == "fail" and text in msg for kind, msg in seen[found[0]]):
+        elif not any(kind == "fail" and text in msg and "VALIDATOR_INCOMPLETE" not in msg for kind, msg in seen[found[0]]):
             caught = False
     return problems, caught
 
@@ -239,7 +258,9 @@ def judge(result, ids, expect, control=False):
 RUNNER_PLANTS = [
     ("validator_raises_before_v22_v23", [v("if evd_fields != EVD_FIELDS:", 'raise RuntimeError("planted")\nif evd_fields != EVD_FIELDS:')],
      [(V23, "names a licensed source and raised no V-23 message")],
-     VAL_TESTS, "survived", ""),
+     VAL_TESTS, "error", "INCOMPLETE"),
+    ("validator_syntax_error_on_the_v23_line", [v('belongs in notes (V-23)")', 'belongs in notes (V-23)"))')],  # Codex #602 round 3, G6
+     [(V23, "names a licensed source and raised no V-23 message")], VAL_TESTS, "error", "INCOMPLETE"),
     ("end_to_end_test_skipped", [t("    def test_the_pr_gate_end_to_end(self):", '    @unittest.skip("planted")\n    def test_the_pr_gate_end_to_end(self):')],
      [], CONTROL_TESTS, "error", "SKIP"),
     ("named_test_missing", [t("    def test_zip(self):", "    def test_zipped(self):"), g('holds.append(f"{tag}_quote_zip_missing")', "pass")],

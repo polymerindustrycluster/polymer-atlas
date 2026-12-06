@@ -644,20 +644,33 @@ def judge_ppp(ev, idx, quote):
 DIRECTORY_PREFIX = "Data Axle U.S. Businesses "
 DIRECTORY_REF_PREFIX = "Data Axle U.S. Businesses (library access, read "  # the one literal validate.py V-23 lets through
 DIRECTORY_FAMILY = (DIRECTORY_PREFIX, "labelled", ("company_name",), "address", "entity")  # only judge_directory reaches it
-DIRECTORY_REF = re.compile(re.escape(DIRECTORY_REF_PREFIX) + r"(\d{4}-\d{2}-\d{2}); "
+DIRECTORY_REF = re.compile(re.escape(DIRECTORY_REF_PREFIX) + r"([0-9]{4}-[0-9]{2}-[0-9]{2}); "
                            r"(raw/data-axle/[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*) row (?:0|[1-9][0-9]*)\)")  # no leading zero
 DIRECTORY_DETAIL = re.compile(
     r"employee_band_site=(?P<band>[^;]+); directory location employee size range, band only; quote: "
-    r"company_name: (?P<name>[^;]+); address: (?P<street>[^;,]+?), (?P<city>[^,;]+), OH(?: (?P<zip>\d{5}))?")  # the street group holds no comma
+    r"company_name: (?P<name>[^;]+); address: (?P<street>[^;,]+?), (?P<city>[^,;]+), OH(?: (?P<zip>[0-9]{5}))?")  # the street group holds no comma; ASCII digits only (\d also takes fullwidth digits)
 LICENSED_SOURCE = re.compile(r"plastics news|rubber news|dun & bradstreet|\bD&B\b|data axle|zoominfo", re.I)  # validate.py V-23's names
-URL_IN_CELL = re.compile(r"https?://|\bwww\.", re.I)  # the scheme test of validate.py V-66 and V-67, and a bare www host: the row has no URL
+URL_IN_CELL = re.compile(r"\b[a-z][a-z0-9+.-]*://|\bwww\.|\bmailto:", re.I)  # the scheme test of validate.py V-66 and V-67, and a bare www host: the row has no URL
 DIRECTORY_LOCATOR = re.compile(r"(raw/data-axle/\S+?) row ([0-9]+)")  # looser than DIRECTORY_REF: any row that cites a private row, on form or not
 
 
-def directory_locator(ref):
-    """(snapshot path and file, integer row) a source_ref cites, whatever its read date or the spelling of the row number; else None."""
-    m = DIRECTORY_LOCATOR.search(ref or "")
-    return (m[1], int(m[2])) if m else None
+def directory_locators(ref):
+    """Every (snapshot path and file, integer row) a source_ref cites, whatever its read date, the spelling of the row number
+    or the order of the citations."""
+    return {(m[1], int(m[2])) for m in DIRECTORY_LOCATOR.finditer(ref or "")}
+
+
+EVIDENCE_HEADER = ("evidence_id", "record_table", "record_id", "claim_type", "claim_detail", "source_class", "source_ref",
+                   "observed_date", "tier_effect", "created_by", "notes", "address_role")  # validate.py EVD_FIELDS, SCHEMA §4.13
+
+
+def directory_label(label):
+    """True when created_by is a plain label naming its task folder: one folder word, or a harness word that names a model
+    family and one folder word (label_folder), each of letters, digits, '.', '_' or '-', one space between. So no headcount,
+    URL or other value rides in it."""
+    t = label.split(" ")
+    return (bool(label_folder(label)) and len(t) in (1, 2) and all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", w) for w in t)
+            and (len(t) == 1 or bool(family_of_text(t[0]))))
 
 
 def zip5(z):
@@ -678,13 +691,15 @@ def directory_form_problem(ev, zip_required=False):
     their two exceptions."""
     if None in ev or None in ev.values():  # csv.DictReader keeps a surplus cell under None and fills a missing one with None (validate.py V-61, V-70)
         return "directory_row_width"
+    if set(ev) - {"_at"} != set(EVIDENCE_HEADER):  # a named extra column (a header with employee_count) carries a cell too
+        return "directory_row_width"
     if ev["record_table"] != "sites":  # an organization row, or any other table, never passes
         return "directory_record_table"
     ref = DIRECTORY_REF.fullmatch(ev["source_ref"])
     if not ref or not _iso_date(ref[1]) or LICENSED_SOURCE.search(ref[2]):
         return "directory_source_ref"
     form = DIRECTORY_DETAIL.fullmatch(ev["claim_detail"])  # employee_band_ohio, a headcount or any extra field fails here
-    if (not form or form["band"] not in {name for name, _, _ in ATLAS_BANDS} or zip_required and not form["zip"]
+    if (not form or form["band"] not in {name for name, _, _ in ATLAS_BANDS} or zip_required and not record_zip5(form["zip"] or "")
             or not all(form[k].strip() for k in ("name", "street", "city"))):
         return "directory_claim_detail"
     if ev.get("notes"):  # the one row carries no free text: a URL or a headcount in notes would publish what §4.13 excludes
@@ -695,6 +710,8 @@ def directory_form_problem(ev, zip_required=False):
         return "directory_observed_date"
     if any(URL_IN_CELL.search(v) for v in ev.values() if isinstance(v, str)):  # §4.13: the row has no URL, in any cell
         return "directory_url"
+    if not directory_label(ev.get("created_by") or ""):
+        return "directory_created_by"
     return ""
 
 
@@ -776,7 +793,7 @@ def directory_result(ev, base_idx, idx, all_evs):
         verdict, reason, _ = judge(ev, index, final=True)
         if verdict != "PASS":
             return verdict, reason
-    if any(e["record_id"] != rid and directory_locator(e.get("source_ref")) == directory_locator(ev["source_ref"]) for e in all_evs):
+    if any(e["record_id"] != rid and directory_locators(e.get("source_ref")) & directory_locators(ev["source_ref"]) for e in all_evs):
         return "HELD", "directory_locator_cited_for_another_record"  # one cited row fills one site
     return "PASS", "directory_band_bound"
 

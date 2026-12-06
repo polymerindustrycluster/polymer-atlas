@@ -286,6 +286,9 @@ class ValidatorMutationTests(unittest.TestCase):
                 dict(claim_detail=detail + "; employees: 25"), dict(claim_detail=detail.replace("10-49", "unknown")),
                 dict(claim_detail=detail.replace("OH 44305", "OH 44305-1234")),
                 dict(claim_detail=detail.replace("OH 44305", "OH")),  # the gate holds a quote with no ZIP; the validator does not admit it
+                dict(claim_detail=detail.replace("OH 44305", "OH 00000")),  # the unknown-ZIP placeholder (Codex #602 round 3, finding G4)
+                dict(claim_detail=detail.replace("OH 44305", "OH \uff10\uff10\uff10\uff10\uff10")),  # fullwidth zeros
+                dict(created_by="employee_count=25 review-fixture"), dict(created_by="ftp://example.org/profile review-fixture"),  # G1
                 dict(claim_detail=detail.replace("Invented Resin Works Inc", " ")),  # a whitespace-only company
                 dict(claim_detail=detail.replace("1 Invented Way", " ")),  # a whitespace-only street
                 dict(source_ref=ref.replace("2026-12-05;", "2026-13-45;")), dict(source_ref=ref.replace("raw/data-axle/", "raw/other/")),
@@ -305,6 +308,10 @@ class ValidatorMutationTests(unittest.TestCase):
                 dict(tier_effect="supports_U"),  # supports_U on a tier-B site
                 dict(tier_effect="supports_B"), dict(tier_effect="supports_A"), dict(record_id="SITE-999999")]
 
+    def assert_validator_completed(self, out):
+        if "Traceback" in out or not re.search(r"(?m)^(?:OK \u2014 validation passed\.|FAILED with \d+ error\(s\)\.)$", out):
+            self.fail("VALIDATOR_INCOMPLETE: the validator raised or did not run to its last line")
+
     def directory_rows(self, *rows):
         """Append one directory row per change set (EVD-9999NN); return the exit code, the V-22 and V-23 lines each row raised, and the output."""
         for n, changes in enumerate(rows):
@@ -312,9 +319,10 @@ class ValidatorMutationTests(unittest.TestCase):
             extra = changes.pop("_extra", [])
             self.append_row("evidence_sites_OH.csv", dict(self.EVD_DIRECTORY, evidence_id=f"EVD-9999{80 + n}", **changes), extra)
         code, out = run_validator(self.data)
-        # a validator that raised before V-22 and V-23 ran says nothing about them: no message is no proof, and a crash is not a catch
-        self.assertNotIn("Traceback", out, "the validator raised an exception")
-        self.assertRegex(out, r"(?m)^(?:OK \u2014 validation passed\.|FAILED with \d+ error\(s\)\.)$", "the validator did not run to its last line")
+        # a validator that raised or did not parse says nothing about V-22 and V-23: no message is no proof, and a crash is not a
+        # catch. The message names no output, so a source line the crash echoes cannot pass for a check's own failure text; the
+        # mutation runner reads VALIDATOR_INCOMPLETE as an error, never a catch.
+        self.assert_validator_completed(out)
         return code, [[ln for ln in out.splitlines() if f"EVD-9999{80 + n} " in ln and re.search(r"\(V-2[23]", ln)] for n in range(len(rows))], out
 
     def test_v22_the_library_directory_band_row_is_the_only_directory_size_band_form_admitted(self):
@@ -339,6 +347,26 @@ class ValidatorMutationTests(unittest.TestCase):
         for n, changes in enumerate(bad, len(good)):
             self.assertTrue(any(self.V23 in ln and "(V-23)" in ln for ln in lines[n]), f"row {changes} names a licensed source and raised no V-23 message: {lines[n]}")
         self.assertEqual(code, 1)
+
+    def test_v22_every_evidence_shard_has_the_same_header(self):  # Codex #602 round 3, finding G1: a named extra column
+        path = self.data / "evidence_sites_OH.csv"
+        original = path.read_bytes()
+        try:
+            with path.open(newline="", encoding="utf-8") as handle:
+                reader = csv.DictReader(handle)
+                fields, rows = reader.fieldnames, list(reader)
+            with path.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=[*fields, "employee_count"], lineterminator="\n")
+                writer.writeheader()
+                writer.writerows(rows)
+                writer.writerow(dict(self.EVD_DIRECTORY, employee_count="25"))
+            code, out = run_validator(self.data)
+            self.assert_validator_completed(out)
+            self.assertTrue(any("evidence_sites_OH.csv: header differs from" in ln for ln in out.splitlines()),
+                            "a named extra column in one evidence shard raised no V-22 message")
+            self.assertEqual(code, 1)
+        finally:
+            path.write_bytes(original)
 
     def test_v22_v23_the_clean_directory_row_passes_the_whole_validator(self):
         code, lines, out = self.directory_rows(*self.DIRECTORY_GOOD)
