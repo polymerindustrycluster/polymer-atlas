@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
-"""controls.py -- the reviewers' regression controls (Codex #605 rounds 1 and 2): undo one fix at a time in a throwaway
-detached worktree of HEAD, commit, and require plants.py to fail there; an edit hidden by assume-unchanged must change
-nothing. Usage: python3 tasks/privacy-quote-emails-2026-12-05/controls.py. Exit 1 if plants.py misses an undone fix.
+"""controls.py [--selftest] -- the reviewers' regression controls (Codex #605 rounds 1 to 3): undo one fix at a time in
+a throwaway detached worktree of HEAD, commit, and require plants.py to fail there without printing any address-shaped
+text; an edit to cut.py hidden by assume-unchanged must leave plants.py's whole output unchanged.
+--selftest plants the two defects round 3 found in plants.py (its report unmasked; cut.py read from the working copy),
+each in its own commit, and requires this script to fail on each.
+Usage: python3 tasks/privacy-quote-emails-2026-12-05/controls.py [--selftest]. Exit 1 if a control is missed.
 Prints only control names, plants.py's exit code and its last line (plants.py masks what it prints)."""
-import shutil, subprocess, sys, tempfile
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOP = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE, capture_output=True, text=True, check=True).stdout.strip()
 REL = HERE.relative_to(TOP)
 git = lambda wt, *a: subprocess.run(["git", "-C", wt, *a], capture_output=True, text=True, check=True).stdout
+LEAK = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"  # check.py's two patterns
+                  r"|[A-Za-z0-9._%+-]+\s*[\[({<]\s*at\s*[\])}>]\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", re.I)
 
 
 def edit(wt, name, old, new):
@@ -30,41 +39,84 @@ CONTROLS = {
         edit(wt, "cut.py", ',\n        "welcome"}', "}"),
         subprocess.run([sys.executable, str(Path(wt) / REL / "cut.py")], cwd=wt, capture_output=True, check=True)),
 }
+SELFTEST = {  # Codex #605 round 3: each must make this script fail
+    "plants.py prints its report unmasked": ("plants.py", 'print("\\n".join(mask(line) for line in report))',
+                                             'print("\\n".join(report))'),
+    "plants.py reads cut.py from the working copy": ("plants.py", 'git(TOP, "show", f"HEAD:{REL}/cut.py")',
+                                                     '(HERE / "cut.py").read_text()'),
+}
 
 
 def plants(wt):
     r = subprocess.run([sys.executable, str(Path(wt) / REL / "plants.py")], cwd=wt, capture_output=True, text=True)
-    out = (r.stdout + r.stderr).strip().splitlines()
-    return r.returncode, out[-1] if out else ""
+    return r.returncode, r.stdout + r.stderr
 
 
-def main():
+def last(out):
+    lines = out.strip().splitlines()
+    return lines[-1] if lines else ""
+
+
+def commit(wt, message):
+    git(wt, "add", "-A")
+    git(wt, "-c", "user.name=control", "-c", "user.email=control@example.invalid", "commit", "-qm", message)
+
+
+def controls(wt):
+    """(held, name, plants.py exit, note) for HEAD as committed, each control, and the hidden cut.py edit."""
+    head = git(wt, "rev-parse", "HEAD").strip()
+    code0, out0 = plants(wt)
+    rows = [(code0 == 0 and not LEAK.search(out0), "HEAD as committed (plants pass, nothing unmasked)", code0, last(out0))]
+    for name, undo in CONTROLS.items():
+        git(wt, "reset", "-q", "--hard", head)
+        undo(wt)
+        commit(wt, f"control: {name}")
+        code, out = plants(wt)
+        leaked = bool(LEAK.search(out))
+        rows.append((code != 0 and not leaked, name, code, "ADDRESS-SHAPED TEXT PRINTED" if leaked else last(out)))
+    git(wt, "reset", "-q", "--hard", head)
+    git(wt, "update-index", "--assume-unchanged", f"{REL}/cut.py")
+    p = Path(wt) / REL / "cut.py"
+    p.write_text(p.read_text().replace('"info", ', "", 1).replace('"runi-us", ', "", 1))
+    code, out = plants(wt)
+    rows.append((code == code0 and out == out0, "cut.py edited on disk behind assume-unchanged (whole output unchanged)",
+                 code, "same output as HEAD" if out == out0 else "OUTPUT CHANGED"))
+    git(wt, "update-index", "--no-assume-unchanged", f"{REL}/cut.py")
+    git(wt, "reset", "-q", "--hard", head)
+    return rows
+
+
+def in_worktree(fn):
     tmp = tempfile.mkdtemp(prefix="privacy-controls-")
     wt = str(Path(tmp) / "wt")
     git(TOP, "worktree", "add", "--detach", wt, "HEAD")
-    head = git(wt, "rev-parse", "HEAD").strip()
-    rows = []
     try:
-        for name, undo in CONTROLS.items():
-            git(wt, "reset", "-q", "--hard", head)
-            undo(wt)
-            git(wt, "add", "-A")
-            git(wt, "-c", "user.name=control", "-c", "user.email=control@example.invalid", "commit", "-qm", f"control: {name}")
-            code, last = plants(wt)
-            rows.append((code != 0, name, code, last))
-        git(wt, "reset", "-q", "--hard", head)
-        git(wt, "update-index", "--assume-unchanged", f"{REL}/cut.py")
-        p = Path(wt) / REL / "cut.py"
-        p.write_text(p.read_text().replace('"info", ', "", 1).replace('"runi-us", ', "", 1))
-        code, last = plants(wt)
-        rows.append((code == 0, "cut.py edited on disk behind assume-unchanged (must change nothing)", code, last))
+        return fn(wt)
     finally:
         subprocess.run(["git", "-C", TOP, "worktree", "remove", "--force", wt], capture_output=True)
         shutil.rmtree(tmp, ignore_errors=True)
-    for ok, name, code, last in rows:
-        print("held   " if ok else "MISSED ", f"{name}: plants.py exit {code}; {last}")
+
+
+def selftest(wt):
+    rows = []
+    head = git(wt, "rev-parse", "HEAD").strip()
+    for name, (file, old, new) in SELFTEST.items():
+        git(wt, "reset", "-q", "--hard", head)
+        edit(wt, file, old, new)
+        commit(wt, f"selftest: {name}")
+        r = subprocess.run([sys.executable, str(Path(wt) / REL / "controls.py")], cwd=wt, capture_output=True, text=True)
+        missed = [l.split(":")[0].strip() for l in r.stdout.splitlines() if l.startswith("MISSED")]
+        rows.append((r.returncode != 0 and not LEAK.search(r.stdout + r.stderr), f"selftest, {name}", r.returncode,
+                     f"controls.py missed: {'; '.join(missed)}" if missed else last(r.stdout + r.stderr)))
+    return rows
+
+
+def main():
+    rows = in_worktree(selftest if "--selftest" in sys.argv[1:] else controls)
+    for ok, name, code, note in rows:
+        print("held   " if ok else "MISSED ", f"{name}: exit {code}; {note}")
     missed = sum(1 for ok, *_ in rows if not ok)
-    print(f"{len(rows) - missed} of {len(rows)} controls held")
+    print(f"{len(rows) - missed} of {len(rows)} held")
     return 1 if missed else 0
 
 
