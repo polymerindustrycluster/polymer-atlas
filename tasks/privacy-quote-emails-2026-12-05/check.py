@@ -12,7 +12,7 @@ import ast, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EM = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+EM = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")  # every local-part character (RFC 5322 atext), as the binding gate
 # cut.py runs on import, so read its ROLE set as text
 ROLE = ast.literal_eval(re.search(r"^ROLE = (\{.*?\})", (HERE / "cut.py").read_text(), re.S | re.M)[1])
 CUT = "[email removed]"
