@@ -2,8 +2,10 @@
 """controls.py [--selftest] -- the reviewers' regression controls (Codex #605 rounds 1 to 3): undo one fix at a time in
 a throwaway detached worktree of HEAD, commit, and require plants.py to fail there without printing any address-shaped
 text; an edit to cut.py hidden by assume-unchanged must leave plants.py's whole output unchanged.
---selftest plants the two defects round 3 found in plants.py (its report unmasked; cut.py read from the working copy),
-each in its own commit, and requires this script to fail on each.
+--selftest plants the two defects round 3 found in plants.py (its report unmasked; the role plant reading cut.py from
+the working copy), each in its own commit, and requires this script to fail on each.
+The hidden edit drops, from ROLE and SHARED in the working copy, the word that keeps the role plant's address (the first
+address the committed classifier keeps), so a plant that read the working copy would move (Codex #605 round 4).
 Usage: python3 tasks/privacy-quote-emails-2026-12-05/controls.py [--selftest]. Exit 1 if a control is missed.
 Prints only control names, plants.py's exit code and its last line (plants.py masks what it prints)."""
 import re
@@ -42,8 +44,10 @@ CONTROLS = {
 SELFTEST = {  # Codex #605 round 3: each must make this script fail
     "plants.py prints its report unmasked": ("plants.py", 'print("\\n".join(mask(line) for line in report))',
                                              'print("\\n".join(report))'),
-    "plants.py reads cut.py from the working copy": ("plants.py", 'git(TOP, "show", f"HEAD:{REL}/cut.py")',
-                                                     '(HERE / "cut.py").read_text()'),
+    "the role plant reads cut.py from the working copy": (
+        "plants.py", "def plant_role_cut(wt):\n",
+        'def plant_role_cut(wt):\n    ns = {"__name__": "working copy"}\n    exec((HERE / "cut.py").read_text(), ns)\n'
+        '    keep = ns["keep"]\n'),
 }
 
 
@@ -62,6 +66,27 @@ def commit(wt, message):
     git(wt, "-c", "user.name=control", "-c", "user.email=control@example.invalid", "commit", "-qm", message)
 
 
+def hide_role_word(wt):
+    """Drop from ROLE and SHARED, in the working copy only, the word that keeps the role plant's address."""
+    p = Path(wt) / REL / "cut.py"
+    text = p.read_text()
+    committed = {"__name__": "committed"}
+    exec(text, committed)
+    address = next((m.group() for f in sorted((Path(wt) / "data").glob("evidence_*.csv"))
+                    for line in f.read_text(encoding="utf-8").split("\n") for m in committed["EM"].finditer(line)
+                    if committed["keep"](m.group())), None)
+    if address is None:
+        raise SystemExit("controls.py: no kept address in the evidence shards; the hidden-edit control would prove nothing")
+    word = address.split("@")[0].lower()
+    edited = text.replace('CUT = "[email removed]"\n',
+                          f'CUT = "[email removed]"\nROLE, SHARED = ROLE - {{{word!r}}}, SHARED - {{{word!r}}}\n', 1)
+    hidden = {"__name__": "hidden"}
+    exec(edited, hidden)
+    if edited == text or hidden["keep"](address):
+        raise SystemExit("controls.py: the hidden edit leaves the role plant's address kept; the control would prove nothing")
+    p.write_text(edited)
+
+
 def controls(wt):
     """(held, name, plants.py exit, note) for HEAD as committed, each control, and the hidden cut.py edit."""
     head = git(wt, "rev-parse", "HEAD").strip()
@@ -76,8 +101,7 @@ def controls(wt):
         rows.append((code != 0 and not leaked, name, code, "ADDRESS-SHAPED TEXT PRINTED" if leaked else last(out)))
     git(wt, "reset", "-q", "--hard", head)
     git(wt, "update-index", "--assume-unchanged", f"{REL}/cut.py")
-    p = Path(wt) / REL / "cut.py"
-    p.write_text(p.read_text().replace('"info", ', "", 1).replace('"runi-us", ', "", 1))
+    hide_role_word(wt)
     code, out = plants(wt)
     rows.append((code == code0 and out == out0, "cut.py edited on disk behind assume-unchanged (whole output unchanged)",
                  code, "same output as HEAD" if out == out0 else "OUTPUT CHANGED"))

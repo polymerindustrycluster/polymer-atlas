@@ -45,22 +45,24 @@ on disk behind `git update-index --assume-unchanged` (the result does not change
 
 `python3 tasks/privacy-quote-emails-2026-12-05/controls.py` undoes one fix at a time, as the reviewers did, and requires
 `plants.py` to fail without printing any address-shaped text: `check.py` reading with newline translation; `check.py`
-printing unmasked; the round-1 classifier with its 33 cuts. HEAD as committed must pass, masked, and a `cut.py` edit
-hidden behind `assume-unchanged` must leave `plants.py`'s whole output unchanged. `controls.py --selftest` plants the two
-defects Codex's round 3 found in `plants.py` (its report unmasked; `cut.py` read from the working copy) and requires
-`controls.py` to fail on each.
+printing unmasked; the round-1 classifier with its 33 cuts. HEAD as committed must pass, masked. A `cut.py` edit hidden
+behind `assume-unchanged`, which drops the word that keeps the role plant's address, must leave `plants.py`'s whole
+output unchanged. `controls.py --selftest` plants the two defects Codex's rounds 3 and 4 found in `plants.py` (its report
+unmasked; the role plant reading `cut.py` from the working copy, which moves the plant to another row and still scores
+33 of 33) and requires `controls.py` to fail on each.
 
 `cut.py` works on the raw file text, so quoting, line endings and row order stay as they are; run again, it cuts nothing.
 
 ## Parked (owner ruling 2026-12-06, "Park it, gate change next")
 
-- `EVD-399726` (`evidence_people.csv`) holds one individual's address written `name [at] host`. The gate's cut route
-  knows only plain addresses, so cutting it fails the gate. `check.py` lists it in `PARKED`. No other evidence row holds
+- `EVD-399726` (`evidence_people.csv`) holds one individual's address written `name [at] host`. When the ruling was
+  made, the gate's cut route knew only plain addresses, so cutting it would have failed the gate; #606 has since added
+  the route for this row. The ruling keeps it out of this PR, and `check.py` lists it in `PARKED`. No other evidence row holds
   an address in that form; 22 "word at host" phrases are prose.
 - `EVD-423801`, `EVD-423802` (`evidence_sites_NJ.csv`) and `EVD-423902`, `EVD-423903` (`evidence_sites_TX.csv`, labelled
   `Mob.`, found by Codex's round 2) also quote an individual's mobile number. The email ruling does not cover them.
-- Next, per the ruling: one small gate PR (one Codex review) lets the cut route pass over a `name [at] host` address and
-  a labelled mobile number cut in place; a 5-row cut follows. The ruling is in `DECISIONS.md`.
+- Per the ruling, a small gate PR (#606, merged) lets the cut route pass over a `name [at] host` address and a labelled
+  mobile number cut in place, only in these 5 rows; the 5-row cut follows this PR. The rulings are in `DECISIONS.md`.
 
 ## Limits
 
