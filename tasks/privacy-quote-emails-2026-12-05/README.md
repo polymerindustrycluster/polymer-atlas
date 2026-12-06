@@ -22,8 +22,8 @@ quote. No row is added or removed and no other cell changes.
 base with `origin/main`. It fails when an evidence shard at HEAD holds any address-shaped text whose local part is not a
 role word; when any changed line differs from the base other than by whole addresses replaced with `[email removed]`;
 when a line count changes; or when a file other than a modified `data/evidence_*.csv`, `tasks/QUEUE.md` or this folder changes. It prints
-counts and `path:line` only, never values. Four planted defects each fail it: one address restored, an extra space in a
-cut line, an edit to `README.md`, and an edit to a line with no address.
+counts and `path:line` only, never values. Five planted defects each fail it: one address restored, an extra space in a
+cut line, an uncommitted edit to `README.md`, an edit to a line with no address, and a change to `DECISIONS.md`.
 
 `cut.py` applies the cut; run again on the result, it cuts nothing. It uses the binding gate's whole-address pattern
 (`EMAIL_TEXT`); `check.py` uses that pattern for the cut test and a wider one for the scan for leftover addresses.
