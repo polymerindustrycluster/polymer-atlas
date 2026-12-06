@@ -263,45 +263,74 @@ class ValidatorMutationTests(unittest.TestCase):
         self.assertIn("size_band needs government_filing, own_site or linkedin_company and caps at supports_B", out)
 
     # [v1.22.0] §4.13 library directory size_band row: the one place V-22 accepts class `directory` on a size_band and V-23 lets the Data Axle name into source_ref.
+    # SITE-000001 is tier B and SITE-000015 tier U in data/: supports_C pairs with the first, supports_U with the second.
     EVD_DIRECTORY = {"evidence_id": "EVD-999980", "record_table": "sites", "record_id": "SITE-000001", "claim_type": "size_band",
                      "claim_detail": "employee_band_site=10-49; directory location employee size range, band only; quote: company_name: Invented Resin Works Inc; address: 1 Invented Way, Akron, OH 44305",
                      "source_class": "directory", "source_ref": "Data Axle U.S. Businesses (library access, read 2026-12-05; raw/data-axle/snap-2026-12-05/oh-akron.csv row 17)",
                      "observed_date": "2026-12-05", "tier_effect": "supports_C", "created_by": "test", "notes": "", "address_role": ""}
+    DIRECTORY_GOOD = [dict(), dict(tier_effect="supports_U", record_id="SITE-000015")]
+    V22_FORM = "size_band needs government_filing, own_site or linkedin_company and caps at supports_B (V-22)"
+    V22_TIER = "a library directory size_band row carries supports_C on a site of tier A, B or C, or supports_U on a tier-U site"
+    V23 = "source_ref names a licensed-class source"
+
+    def directory_off_form(self):
+        """size_band rows that miss one leg of the §4.13 form: V-22 gives each its generic size_band message."""
+        D = self.EVD_DIRECTORY
+        ref, detail = D["source_ref"], D["claim_detail"]
+        return [dict(record_table="organizations", record_id="ORG-000001"),  # an organization row
+                dict(claim_detail=detail.replace("employee_band_site", "employee_band_ohio")),
+                dict(claim_detail=detail + "; employees: 25"), dict(claim_detail=detail.replace("10-49", "unknown")),
+                dict(claim_detail=detail.replace("OH 44305", "OH 44305-1234")),
+                dict(claim_detail=detail.replace("OH 44305", "OH")),  # the gate holds a quote with no ZIP; the validator does not admit it
+                dict(claim_detail=detail.replace("Invented Resin Works Inc", " ")),  # a whitespace-only company
+                dict(claim_detail=detail.replace("1 Invented Way", " ")),  # a whitespace-only street
+                dict(source_ref=ref.replace("2026-12-05;", "2026-13-45;")), dict(source_ref=ref.replace("raw/data-axle/", "raw/other/")),
+                dict(source_ref=ref.replace(" row 17", " row ten")),
+                dict(source_ref=ref.replace("oh-akron.csv", "ZoomInfo.csv")),  # a licensed name in the locator
+                dict(notes="https://example.org/profile"), dict(notes="employee count: 25"), dict(address_role="physical"),
+                dict(observed_date="2026-12-04"),
+                dict(source_class="government_filing", tier_effect="supports_A"),  # a filing may not carry the directory's name either
+                dict(source_ref="Plastics News Data Center, list 993")]
+
+    def directory_wrong_tier(self):
+        """The form holds; the tier_effect and the referenced site's tier do not pair."""
+        return [dict(tier_effect="supports_C", record_id="SITE-000015"),  # supports_C on a tier-U site
+                dict(tier_effect="supports_U"),  # supports_U on a tier-B site
+                dict(tier_effect="supports_B"), dict(tier_effect="supports_A"), dict(record_id="SITE-999999")]
 
     def directory_rows(self, *rows):
-        """Append one directory row per change set (EVD-9999NN); return the V-22 and V-23 lines each row raised, and the run's exit code."""
+        """Append one directory row per change set (EVD-9999NN); return the exit code, the V-22 and V-23 lines each row raised, and the output."""
         for n, changes in enumerate(rows):
             self.append_row("evidence_sites_OH.csv", dict(self.EVD_DIRECTORY, evidence_id=f"EVD-9999{80 + n}", **changes))
         code, out = run_validator(self.data)
         return code, [[ln for ln in out.splitlines() if f"EVD-9999{80 + n} " in ln and re.search(r"\(V-2[23]", ln)] for n in range(len(rows))], out
 
-    def test_v22_v23_library_directory_band_row_is_the_only_directory_form_admitted(self):
-        D = self.EVD_DIRECTORY
-        bad = [dict(record_table="organizations", record_id="ORG-000001"),  # an organization row
-               dict(claim_detail=D["claim_detail"].replace("employee_band_site", "employee_band_ohio")),
-               dict(tier_effect="supports_B"), dict(tier_effect="supports_A"),
-               dict(source_ref=D["source_ref"].replace("2026-12-05;", "2026-13-45;")),
-               dict(source_ref=D["source_ref"].replace("raw/data-axle/", "raw/other/")),
-               dict(claim_detail=D["claim_detail"] + "; employees: 25"), dict(claim_detail=D["claim_detail"].replace("10-49", "unknown")),
-               dict(claim_detail=D["claim_detail"].replace("OH 44305", "OH 44305-1234")),
-               dict(claim_detail=D["claim_detail"].replace("OH 44305", "OH")),  # the gate holds a quote with no ZIP; the validator does not admit it
-               dict(claim_type="address", claim_detail="1 Invented Way; quote: x"),  # the name is licensed on every other claim
-               dict(claim_type="existence", claim_detail="exists; quote: x"),
-               dict(source_class="government_filing", tier_effect="supports_A"),  # a filing may not carry the directory's name either
-               dict(source_class="press", tier_effect="supports_B", claim_type="scope", claim_detail="scope; quote: x"),
-               dict(source_ref="Plastics News Data Center, list 993")]
-        good = [dict(), dict(tier_effect="supports_U")]
+    def test_v22_the_library_directory_band_row_is_the_only_directory_size_band_form_admitted(self):
+        good, off, tier = self.DIRECTORY_GOOD, self.directory_off_form(), self.directory_wrong_tier()
+        code, lines, out = self.directory_rows(*good, *off, *tier)
+        for n in range(len(good)):
+            self.assertEqual([ln for ln in lines[n] if "(V-22" in ln], [], f"a clean row {n} raised a V-22 message")
+        for n, changes in enumerate(off, len(good)):
+            self.assertTrue(any(self.V22_FORM in ln for ln in lines[n]), f"off-form row {changes} raised no V-22 size_band message: {lines[n]}")
+        for n, changes in enumerate(tier, len(good) + len(off)):
+            self.assertTrue(any(self.V22_TIER in ln for ln in lines[n]), f"mispaired row {changes} raised no V-22 tier-pairing message: {lines[n]}")
+        self.assertEqual(code, 1)
+
+    def test_v23_the_library_directory_row_names_data_axle_only_in_its_literal_prefix(self):
+        good = self.DIRECTORY_GOOD
+        bad = [*self.directory_off_form(), *self.directory_wrong_tier(), dict(claim_type="address", claim_detail="1 Invented Way; quote: x"),
+               dict(claim_type="existence", claim_detail="exists; quote: x"),  # the name is licensed on every other claim
+               dict(source_class="press", tier_effect="supports_B", claim_type="scope", claim_detail="scope; quote: x")]
         code, lines, out = self.directory_rows(*good, *bad)
         for n in range(len(good)):
-            self.assertEqual(lines[n], [], f"a clean row {n} raised a V-22 or V-23 message")
-        for n, changes in enumerate(bad):
-            self.assertTrue(lines[len(good) + n], f"bad row {n} {changes} raised no V-22 or V-23 message")
-        self.assertIn("a library directory size_band row carries supports_C (supports_U on a tier-U record), never supports_B (V-22, v1.22.0)", out)
+            self.assertEqual([ln for ln in lines[n] if "(V-23" in ln], [], f"a clean row {n} raised a V-23 message")
+        for n, changes in enumerate(bad, len(good)):
+            self.assertTrue(any(self.V23 in ln and "(V-23)" in ln for ln in lines[n]), f"row {changes} names a licensed source and raised no V-23 message: {lines[n]}")
         self.assertEqual(code, 1)
 
     def test_v22_v23_the_clean_directory_row_passes_the_whole_validator(self):
-        code, lines, out = self.directory_rows(dict())
-        self.assertEqual(lines, [[]])
+        code, lines, out = self.directory_rows(*self.DIRECTORY_GOOD)
+        self.assertEqual(lines, [[], []])
         self.assertEqual(code, 0, out[-1500:])
 
     def test_v110_people_address_has_no_referent(self):

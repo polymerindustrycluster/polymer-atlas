@@ -1352,10 +1352,12 @@ for i, r in enumerate(evidence, 2):
         errors.append(f"evidence.csv:{i} {eid} bad tier_effect (V-22)")
     elif te != "contradicts" and sc in CLASS_CEIL and EFF_RANK[te] > EFF_RANK[CLASS_CEIL[sc]]:
         errors.append(f"evidence.csv:{i} {eid} tier_effect {te} exceeds the {sc} ceiling {CLASS_CEIL[sc]} (V-22)")
-    # [v1.22.0] §4.13: a library directory size_band row, in its one form, is the only directory row that may carry a band
-    directory_band = sc == "directory" and r["claim_type"] == "size_band" and not gate.directory_form_problem(r, zip_required=True)
-    if directory_band and te not in ("supports_C", "supports_U"):
-        errors.append(f"evidence.csv:{i} {eid} a library directory size_band row carries supports_C (supports_U on a tier-U record), never {te} (V-22, v1.22.0)")
+    # [v1.22.0] §4.13: a library directory size_band row, in its one form and with its tier pairing, is the only directory row that may carry a band
+    directory_form = sc == "directory" and r["claim_type"] == "size_band" and not gate.directory_form_problem(r, zip_required=True)
+    site_tier = TABLE_TIER.get(("sites", r["record_id"]))
+    directory_band = directory_form and (te == "supports_C" and site_tier in ("A", "B", "C") or te == "supports_U" and site_tier == "U")
+    if directory_form and not directory_band:
+        errors.append(f"evidence.csv:{i} {eid} a library directory size_band row carries supports_C on a site of tier A, B or C, or supports_U on a tier-U site; not {te} on tier {site_tier!r} (V-22, v1.22.0)")
     elif r["claim_type"] == "size_band" and not directory_band and (sc not in SIZE_BAND_CLASSES or te == "supports_A"):
         errors.append(f"evidence.csv:{i} {eid} size_band needs government_filing, own_site or linkedin_company and caps at supports_B (V-22)")
     if sc == "linkedin_company":
@@ -1395,7 +1397,8 @@ for i, r in enumerate(evidence, 2):
     sref = (r["source_ref"] or "")
     if re.search(r"verdict|working/|packets/|integration-pass", sref, re.I):
         errors.append(f"evidence.csv:{i} {eid} source_ref points at our own verdict/packet/journal files \u2014 phantom shape (V-23)")
-    if not directory_band and re.search(r"plastics news|rubber news|dun & bradstreet|\bD&B\b|data axle|zoominfo", sref, re.I):  # [v1.22.0] the one form names Data Axle
+    # [v1.22.0] the one form names Data Axle: only its literal prefix is exempt, the locator after it still meets the licensed-name test
+    if gate.LICENSED_SOURCE.search(sref.removeprefix(gate.DIRECTORY_REF_PREFIX) if directory_band else sref):
         errors.append(f"evidence.csv:{i} {eid} source_ref names a licensed-class source \u2014 discovery provenance belongs in notes (V-23)")
     if sc == "registry" and "raw/" not in (sref + " " + (r["notes"] or "")) and not re.search(r"fetched \d{4}-\d{2}-\d{2}", r["notes"] or ""):
         errors.append(f"evidence.csv:{i} {eid} registry source_ref carries no raw/ extract pointer and no dated live-fetch marker (V-23)")
