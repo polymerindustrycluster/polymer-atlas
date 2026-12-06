@@ -35,11 +35,17 @@ uncommitted or untracked file. It fails when:
 It prints counts and `path:line` only, and masks any address-shaped text in what it prints.
 
 `python3 tasks/privacy-quote-emails-2026-12-05/plants.py` plants each defect in a throwaway worktree and requires the
-expected new FAIL line, from the repository root and from this folder, with no `@` in the output. 24 of 24 are caught:
+expected new FAIL line, run from the repository root and (all but the per-row plants) from this folder, with no `@` in
+the output. It takes `cut.py` as committed and masks everything it prints. 33 of 33 are caught:
 a role address cut; one individual's address restored; a lone CR in a shard the cut leaves alone; two cut rows swapped;
 quotes added around a field; an extra space in a cut line; an edit to a line with no address; a shard left uncut;
-an existing `DECISIONS.md` line edited; a `name [at] host` address in a row not parked; an address in a file name (masked in the output); an untracked evidence shard; and `ROLE` edited
+an existing `DECISIONS.md` line edited; a `name [at] host` address in a row not parked; an LF inside a quoted cell made
+a CR; each of the 7 company-mailbox rows cut, one plant per row; an address in a file name (masked in the output); an untracked evidence shard; and `ROLE` edited
 on disk behind `git update-index --assume-unchanged` (the result does not change).
+
+`python3 tasks/privacy-quote-emails-2026-12-05/controls.py` undoes one fix at a time, as the reviewers did, and requires
+`plants.py` to fail: `check.py` reading with newline translation; `check.py` printing unmasked; the round-1 classifier
+with its 33 cuts. A `cut.py` edit hidden behind `assume-unchanged` must change nothing.
 
 `cut.py` works on the raw file text, so quoting, line endings and row order stay as they are; run again, it cuts nothing.
 
@@ -48,10 +54,10 @@ on disk behind `git update-index --assume-unchanged` (the result does not change
 - `EVD-399726` (`evidence_people.csv`) holds one individual's address written `name [at] host`. The gate's cut route
   knows only plain addresses, so cutting it fails the gate. `check.py` lists it in `PARKED`. No other evidence row holds
   an address in that form; 22 "word at host" phrases are prose.
-- `EVD-423801` and `EVD-423802` (`evidence_sites_NJ.csv`) also quote an individual's mobile number; the pattern found
-  these 2 rows. The ruling covers email addresses only.
+- `EVD-423801`, `EVD-423802` (`evidence_sites_NJ.csv`) and `EVD-423902`, `EVD-423903` (`evidence_sites_TX.csv`, labelled
+  `Mob.`, found by Codex's round 2) also quote an individual's mobile number. The email ruling does not cover them.
 - Next, per the ruling: one small gate PR (one Codex review) lets the cut route pass over a `name [at] host` address and
-  a labelled mobile number cut in place; a 3-row cut follows. The ruling is in `DECISIONS.md`.
+  a labelled mobile number cut in place; a 5-row cut follows. The ruling is in `DECISIONS.md`.
 
 ## Limits
 
@@ -59,6 +65,7 @@ on disk behind `git update-index --assume-unchanged` (the result does not change
 - The site shows only the URLs in `sources`; none of these addresses sat inside a URL, so the site showed none of them.
 - The binding gate compares parsed rows, so it cannot see a byte change that parses the same (a moved row, added quotes,
   a CR for an LF inside a cell). `check.py` guards those bytes for this PR; the gate's blindness is a follow-up.
-- 73 address-shaped strings sit outside `data/` evidence, 68 in `tasks/` files and 5 in `scripts/`; which are
-  individuals' needs a reading. A follow-up.
+- Outside the evidence shards, tracked files hold 138 address-shaped strings (99 in `tasks/`, 39 in `scripts/`, fixtures
+  included); 73 remain after dropping role local parts, example domains and no-reply addresses. Which are individuals'
+  needs a reading. A follow-up.
 - `EVD-003526`, the row that rests on OpenCorporates alone, is a separate repair.

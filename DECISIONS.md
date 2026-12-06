@@ -1187,3 +1187,7 @@ Owner ruling, answered by 2026-12-06 07:16 (multiple choice): "Park it, gate cha
 and lists `EVD-399726` as parked by this ruling, after a Codex regression read and a Gemini Hydrogen read (a reading
 decides what is kept, so two families). Next, one small gate PR, with one Codex review, lets the cut route pass over an
 address written `name [at] host` and a labelled mobile number cut in place, and a 3-row cut follows.
+
+Codex's round-2 read of #605 found 2 more rows (`EVD-423902`, `EVD-423903`) that quote an individual's number labelled
+`Mob.`, which the first pattern missed. The gate PR this ruling authorises covers them too, so the cut that follows is 5
+rows (`EVD-399726` and 4 mobile rows), not 3.
