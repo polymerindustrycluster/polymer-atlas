@@ -491,7 +491,7 @@ R11. **No data row is changed by this revision.**
   nothing. No headcount is published. Source 5 ranks lowest: it never supersedes a filing or a PPP band, whatever its
   date, and any admissible filing replaces it without the correction review. The `BAND-SOURCE` site note names the
   vendor and the read date. Organization `employee_band_ohio` is out of scope. The row format and gate conditions are
-  in §4.13, with the replay of each cited row against its band. The gate route is built (#602); no band has been filled.
+  in §4.13, with the replay of each cited row against its band. The gate route is built (#602); the first fill, 18 bands on 18 sites, merged 2026-12-06 (#610).
   **[v1.22.1]** *Equal* means equal in spelling for the company name and the street (owner ruling 2026-12-06 14:33,
   "Spelling fix, then fill"), as §4.13 lists. The city and the ZIP5 compare as before.
 
@@ -2345,7 +2345,7 @@ identity mismatch, a missing range or a range across two bands is HELD), and the
 store. **The gate route is built** (#602, merged 2026-12-05): `judge_directory` beside `judge_ppp` in
 `scripts/check_evidence_binding.py`, with planted defects, and the exceptions this form needs in V-22 (it admits the one
 `directory` `size_band` form and its tier pairing) and V-23 (it admits that form's licensed name in `source_ref`). The 2026-12-05 dry run
-passed 4 site bands, under its sealed stop line, so no band has been filled (docs/ACQUISITION.md experiments log).
+passed 4 site bands, under its sealed stop line; re-run after the spelling fold (#609), it passed 18, and #610 filled those 18 bands on 2026-12-06 (docs/ACQUISITION.md experiments log).
 
 **Spelling [v1.22.1]** (owner ruling 2026-12-06 14:33, "Spelling fix, then fill (Recommended)"). The value check reads these as equal
 and no more. It runs after the legs that read the record and before the two-records check, which can still hold the row. *Company
