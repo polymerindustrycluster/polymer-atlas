@@ -40,6 +40,10 @@ Every verdict other than PASS fails the PR; FAIL, HELD and the rest differ only 
 
 SBA PPP rows (SCHEMA §4.13, v1.21.1): `size_band` only, source_ref `SBA PPP LoanNumber ...`, quote `borrower_name; business_type; address`;
 judge_ppp refuses a borrower type off the privacy whitelist and judges an organization row on its one active site (all held sites in Ohio).
+Library directory rows (SCHEMA §4.13, v1.22.0): `size_band` on `employee_band_site` only, source_ref `Data Axle U.S. Businesses (library access, ...)`,
+quote `company_name; address`. judge_directory checks the row's form; every row that clears it goes to directory_result, which runs the
+legs on the BASE and the head revision. Each quoted value must equal a value the record holds; a PR that adds or changes the site's
+operator names, street, city, state, ZIP5 or tier, or fills a non-blank band, is HELD (never FAIL); one locator fills one site.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -90,6 +94,7 @@ import site_corpus  # noqa: E402
 from site_corpus import linkedin_url  # noqa: E402
 from matching import (DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
                       generic_label, has_civic_number, route_street_key, same_locality, same_street, units)  # (PR #463)
+from matching import zip5 as record_zip5  # noqa: E402  # the directory legs' ZIP5 of a held ZIP: "00000" and a malformed ZIP read as ""
 
 csv.field_size_limit(10**9)
 ARCHIVE_RE = re.compile(r"https://web\.archive\.org/web/([0-9]{14})(id_)?/(https?://[^\s]+)")
@@ -638,8 +643,174 @@ def judge_ppp(ev, idx, quote):
     return judge(dict(ev, record_table="sites", record_id=site["site_id"]), idx)
 
 
-def judge(ev, idx, _alone=False):
-    """(verdict, reason, detail dict) for one evidence row. _alone skips the two-records rule (used by that rule)."""
+# Library directory size_band rows (SCHEMA §1 R13 source 5 and §4.13, v1.22.0). The raw export stays in the private store, so the
+# gate checks the row's form and that every quoted value equals one the record holds; the band replay is the fill pass's.
+DIRECTORY_PREFIX = "Data Axle U.S. Businesses "
+DIRECTORY_REF_PREFIX = "Data Axle U.S. Businesses (library access, read "  # the one literal validate.py V-23 lets through
+DIRECTORY_FAMILY = (DIRECTORY_PREFIX, "labelled", ("company_name",), "address", "entity")  # only judge_directory reaches it
+DIRECTORY_REF = re.compile(re.escape(DIRECTORY_REF_PREFIX) + r"([0-9]{4}-[0-9]{2}-[0-9]{2}); "
+                           r"(raw/data-axle/[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*) row (?:0|[1-9][0-9]*)\)")  # no leading zero
+DIRECTORY_DETAIL = re.compile(
+    r"employee_band_site=(?P<band>[^;]+); directory location employee size range, band only; quote: "
+    r"company_name: (?P<name>[^;]+); address: (?P<street>[^;,]+?), (?P<city>[^,;]+), OH(?: (?P<zip>[0-9]{5}))?")  # the street group holds no comma; ASCII digits only (\d also takes fullwidth digits)
+LICENSED_SOURCE = re.compile(r"plastics news|rubber news|dun & bradstreet|\bD&B\b|data axle|zoominfo", re.I)  # validate.py V-23's names
+URL_IN_CELL = re.compile(r"\b[a-z][a-z0-9+.-]*://|\bwww\.|\bmailto:", re.I)  # the scheme test of validate.py V-66 and V-67, and a bare www host: the row has no URL
+DIRECTORY_LOCATOR = re.compile(r"(raw/data-axle/\S+?) row ([0-9]+)")  # looser than DIRECTORY_REF: any row that cites a private row, on form or not
+
+
+def directory_locators(ref):
+    """Every (snapshot path and file, integer row) a source_ref cites, whatever its read date, the spelling of the row number
+    or the order of the citations."""
+    return {(m[1], int(m[2])) for m in DIRECTORY_LOCATOR.finditer(ref or "")}
+
+
+EVIDENCE_HEADER = ("evidence_id", "record_table", "record_id", "claim_type", "claim_detail", "source_class", "source_ref",
+                   "observed_date", "tier_effect", "created_by", "notes", "address_role")  # validate.py EVD_FIELDS, SCHEMA §4.13
+
+
+def directory_label(label):
+    """True when created_by is a plain label naming its task folder: one folder word, or a harness word that names a model
+    family and one folder word (label_folder), each of letters, digits, '.', '_' or '-', one space between; the harness word
+    is made only of family names and "code" or "cli", split on "-". So no headcount, URL or other value rides in it."""
+    t = label.split(" ")
+    return (bool(label_folder(label)) and len(t) in (1, 2) and all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", w) for w in t)
+            and (len(t) == 1 or bool(family_of_text(t[0])) and all(w in harness_words() for w in t[0].lower().split("-"))))
+
+
+def harness_words():
+    """The words a harness word may be made of: model family names, plus "code" and "cli" ("claude-code", "gemini-cli")."""
+    return set().union(*MODEL_FAMILIES.values()) | {"code", "cli"}
+
+
+def zip5(z):
+    return re.sub(r"\D", "", z or "")[:5]
+
+
+def fold(s):
+    """Lowercase and collapse whitespace: the only normalisation a directory quote gets before it must equal a held value."""
+    return " ".join((s or "").lower().split())
+
+
+def directory_form_problem(ev, zip_required=False):
+    """"" when a source_class `directory` size_band row has SCHEMA §4.13's one admitted form (site row, exact source_ref with a valid
+    date and a raw/data-axle/ path that names no licensed source, exact claim_detail with a §4.4 band on employee_band_site and
+    a non-blank name, street and city, no notes or address_role, observed_date the read date, exactly the header's cells and no URL
+    in any of them); else the reason it has not.
+    A quote with no ZIP5 has the form only for the gate, which HELDs it; validate.py V-22 and V-23 use it, with zip_required, for
+    their two exceptions."""
+    if None in ev or None in ev.values():  # csv.DictReader keeps a surplus cell under None and fills a missing one with None (validate.py V-61, V-70)
+        return "directory_row_width"
+    if set(ev) - {"_at"} != set(EVIDENCE_HEADER):  # a named extra column (a header with employee_count) carries a cell too
+        return "directory_row_width"
+    if ev["record_table"] != "sites":  # an organization row, or any other table, never passes
+        return "directory_record_table"
+    ref = DIRECTORY_REF.fullmatch(ev["source_ref"])
+    if not ref or not _iso_date(ref[1]) or LICENSED_SOURCE.search(ref[2]):
+        return "directory_source_ref"
+    form = DIRECTORY_DETAIL.fullmatch(ev["claim_detail"])  # employee_band_ohio, a headcount or any extra field fails here
+    if (not form or form["band"] not in {name for name, _, _ in ATLAS_BANDS} or zip_required and not record_zip5(form["zip"] or "")
+            or not all(form[k].strip() for k in ("name", "street", "city"))):
+        return "directory_claim_detail"
+    if ev.get("notes"):  # the one row carries no free text: a URL or a headcount in notes would publish what §4.13 excludes
+        return "directory_notes"
+    if ev.get("address_role"):
+        return "directory_address_role"
+    if ev.get("observed_date") != ref[1]:
+        return "directory_observed_date"
+    if any(URL_IN_CELL.search(v) for v in ev.values() if isinstance(v, str)):  # §4.13: the row has no URL, in any cell
+        return "directory_url"
+    if not directory_label(ev.get("created_by") or ""):
+        return "directory_created_by"
+    return ""
+
+
+def judge_directory(ev):
+    """The legs of a source_class `directory` size_band row that read no record: form, then the tier_effect value. None when
+    they hold; the legs that read the site (judge_directory_record) and the name, street, city and ZIP5 legs follow."""
+    if problem := directory_form_problem(ev):
+        return "UNINSPECTABLE", problem, {}
+    effect = ev.get("tier_effect")
+    if effect in ("supports_A", "supports_B"):  # the ceiling is supports_C, and supports_U on a tier-U record
+        return "FAIL", "directory_tier_effect_above_ceiling", {}
+    if effect not in ("supports_C", "supports_U"):
+        return "UNINSPECTABLE", "directory_tier_effect", {}
+    return None
+
+
+def judge_directory_record(ev, rec, tier_legs=True):
+    """The legs of a directory row that read the site as idx holds it (head or base). tier_legs False for the other site in the
+    two-records check: a quote that would pass there on identity is a collision whatever that site's tier."""
+    tier, effect = (rec.get("verification_tier") or "").strip(), ev["tier_effect"]
+    if tier_legs:
+        if tier not in ("A", "B", "C", "U"):
+            return "HELD", "held_for_reading:directory_record_tier_unreadable", {}
+        if effect == "supports_C" and tier == "U":
+            return "FAIL", "directory_tier_effect_above_ceiling", {}
+        if effect == "supports_U" and tier != "U":
+            return "HELD", "held_for_reading:directory_supports_u_off_tier_u", {}
+    if (not all((rec.get(k) or "").strip() for k in ("street_address", "city"))
+            or not record_zip5(rec.get("zip"))):
+        return "HELD", "held_for_reading:directory_record_street_city_or_zip_unreadable", {}  # the quote may add no fact the record lacks
+    return None
+
+
+def directory_names(idx, org_id):
+    """The operator's own legal name and trade names as the record stores them, split on ";" and folded. Former names live in
+    trade_names (SCHEMA §4.1). Never a name derived from one (record_names, org_name_fields) and never an ecosystem office_name."""
+    org = idx.orgs.get(org_id) or {}
+    return {fold(n) for n in (org.get("legal_name"), *tokens_semicolon(org.get("trade_names"))) if fold(n)}
+
+
+def directory_values_held(ev, rec, idx):
+    """Each quoted value equals one the record holds, after fold only: the company name one of the operator's stored legal or trade
+    names, the street the site's street_address, the city the site's city, the ZIP5 the site's ZIP read by matching.zip5."""
+    form = DIRECTORY_DETAIL.fullmatch(ev["claim_detail"])
+    return bool(form) and (fold(form["name"]) in directory_names(idx, rec.get("org_id")) and fold(form["street"]) == fold(rec.get("street_address"))
+                           and fold(form["city"]) == fold(rec.get("city")) and form["zip"] == record_zip5(rec.get("zip")))
+
+
+def unit_text(street, directory):
+    """The street as designators_compare reads it. A directory suite "500/A" is one suite: matching reads it as "500", so "500/A"
+    and "500/B" would be equal; "-" joins the parts it reads as one value, and a different suite then FAILs (SCHEMA §4.13)."""
+    return (street or "").replace("/", "-") if directory else street
+
+
+def directory_ident(idx, site):
+    """Every input of a directory verdict that the site row or its operator carries: the PR may not change one for the same site."""
+    held = tuple(sorted(directory_names(idx, site.get("org_id"))))
+    return (tuple((site.get(k) or "").strip() for k in ("org_id", "street_address", "city", "state", "verification_tier")),
+            record_zip5(site.get("zip")), held)
+
+
+def directory_result(ev, base_idx, idx, all_evs):
+    """The final verdict of a directory row judge() stopped at directory_needs_base (SCHEMA §4.13): the site exists at the base
+    and head with its band field present and blank at the base; the PR changed none of its identity inputs (else HELD, never
+    FAIL: the quote may match the base); the legs then give the same verdict at the base and at the head, and PASS needs PASS
+    at both; and no evidence row anywhere cites the same locator for another record. all_evs: every base and head evidence row."""
+    rid = ev["record_id"]
+    base, head = base_idx.sites.get(rid), idx.sites.get(rid)
+    if base is None or head is None:
+        return "HELD", "directory_site_not_at_base"
+    band = base.get("employee_band_site")
+    if band is None:  # the base site has no such field: nothing shows the band was blank
+        return "HELD", "directory_band_field_absent_at_base"
+    if band.strip():
+        return "HELD", "directory_band_not_blank_at_base"
+    if directory_ident(base_idx, base) != directory_ident(idx, head):
+        return "HELD", "directory_identity_changed_in_pr"
+    for index in (base_idx, idx):
+        verdict, reason, _ = judge(ev, index, final=True)
+        if verdict != "PASS":
+            return verdict, reason
+    if any(e["record_id"] != rid and directory_locators(e.get("source_ref")) & directory_locators(ev["source_ref"]) for e in all_evs):
+        return "HELD", "directory_locator_cited_for_another_record"  # one cited row fills one site
+    return "PASS", "directory_band_bound"
+
+
+def judge(ev, idx, _alone=False, final=False):
+    """(verdict, reason, detail dict) for one evidence row. _alone skips the two-records rule (used by that rule). final: a directory
+    row gets the legs' own verdict, as directory_result asks for it on the base and the head index (SCHEMA §4.13); otherwise a
+    directory row that clears its row-only legs stops at directory_needs_base, whatever its identity verdict would be."""
     table, rid, detail, src = ev["record_table"], ev["record_id"], ev["claim_detail"], ev["source_ref"]
     if ev["claim_type"] == "offers_line_from" and (
         table != "organizations" or ev["source_class"] != "own_site" or not src.startswith("https://")
@@ -660,12 +831,20 @@ def judge(ev, idx, _alone=False):
     i = detail.find("quote:")
     if i < 0 or not detail[i + 6:].strip():
         return "UNINSPECTABLE", "no_quote", {}
+    directory = ev["source_class"] == "directory" and ev["claim_type"] == "size_band"
+    if directory:
+        if early := judge_directory(ev):
+            return early
+        if not final and not _alone:
+            return "HELD", "directory_needs_base", {}  # directory_result decides on the base and head revisions
+        if early := judge_directory_record(ev, rec, tier_legs=not _alone):
+            return early
     if src.startswith("http") or (ev["source_class"] == "government_filing" and edgar_ref(src)):
         return judge_web(ev, rec, idx, detail[i + 6:].strip())
     claim = ev["claim_type"]
     if table in PROGRAM_ECOSYSTEM_TABLES and claim not in PROGRAM_ECOSYSTEM_CLAIMS:
         return "UNINSPECTABLE", "claim_untested", {}
-    fam = family_of(src)
+    fam = DIRECTORY_FAMILY if directory else family_of(src)
     if fam is None:
         return "UNINSPECTABLE", "unknown_source_family", {}
     quote = detail[i + 6:].strip()
@@ -695,8 +874,9 @@ def judge(ev, idx, _alone=False):
     held = idx.held_keys(table, rid)
     own_org = rec.get("org_id") if table == "sites" else rid
     ppp = src.startswith(PPP_PREFIX)
-    if ppp:
-        held = idx.org_keys(own_org)  # the operator's legal, trade and former names: never a site label (SCHEMA §1 R13 source 4)
+    strict, tag = ppp or directory, "ppp" if ppp else "directory"  # one name, street, city and ZIP5 rule for both (SCHEMA §4.13)
+    if strict:
+        held = idx.org_keys(own_org)  # the operator's legal, trade and former names: never a site label (SCHEMA §1 R13 sources 4, 5)
     if table in PROGRAM_ECOSYSTEM_TABLES:
         own, own_texts = held, {squash(v) for v in record_names(rec) if squash(v)}
     else:
@@ -720,7 +900,7 @@ def judge(ev, idx, _alone=False):
         # Inc" for subsidiary "Acme Polymer LLC"): never PASS (Codex r3 finding 5), but no demonstrated conflict either,
         # because most such parents are the organization itself spelled another way ("... Co" against "... Company").
         holds.append("name_equals_parent_key")
-    elif not ppp and not qkeys & held and table == "sites" and not street_reason(rec.get("street_address"), p["addr"]) and any(
+    elif not strict and not qkeys & held and table == "sites" and not street_reason(rec.get("street_address"), p["addr"]) and any(
             corporate_form_extension(h, q) for h in held for q in qkeys):
         info["name_basis"] = "corporate_form"  # owner ruling 2026-11-22: held name + corporate-form words, street passes
     elif not qkeys & held:
@@ -743,20 +923,19 @@ def judge(ev, idx, _alone=False):
             rec = dict(rec, street_address=re.sub(r"\s+", " ", PAREN_RE.sub(" ", rec.get("street_address") or "")).strip())
         why = street_reason(rec.get("street_address"), p["addr"])
         q_city, q_st, q_zip, complete = quoted_place(p["addr"])
-        if ppp:  # strict name, street and city (owner ruling 2026-11-16): the city must match, and a held ZIP5 must agree
-            zip5 = lambda z: re.sub(r"\D", "", z or "")[:5]
+        if strict:  # strict name, street and city (owner ruling 2026-11-16): the city must match, and a held ZIP5 must agree
             if not zip5(q_zip):
-                holds.append("ppp_quote_zip_missing")
+                holds.append(f"{tag}_quote_zip_missing")
             elif zip5(rec.get("zip")) and zip5(rec.get("zip")) != zip5(q_zip):
-                reasons.append("ppp_zip_differs")
+                reasons.append(f"{tag}_zip_differs")
         if q_st and rec.get("state") and q_st != rec["state"].strip().upper():
             reasons.append("state_differs")  # an explicit other state is contrary evidence (Codex review, PR #467)
         if city_differs(rec.get("city"), rec.get("zip"), q_city, q_zip):
             reasons.append("city_differs")  # an explicit other city and ZIP too (controller rulings 2026-11-22, Codex r2 finding 2)
-        if ppp and not squash(q_city):
-            holds.append("ppp_quote_city_missing")  # no city stated: the generic leg would let a matching ZIP stand in for it
-        elif ppp and squash(q_city) != squash(rec.get("city")) and "city_differs" not in reasons:
-            reasons.append("ppp_city_differs")  # the city alone differs: the generic leg would let a matching ZIP stand in for it
+        if strict and not squash(q_city):
+            holds.append(f"{tag}_quote_city_missing")  # no city stated: the generic leg would let a matching ZIP stand in for it
+        elif strict and squash(q_city) != squash(rec.get("city")) and "city_differs" not in reasons:
+            reasons.append(f"{tag}_city_differs")  # the city alone differs: the generic leg would let a matching ZIP stand in for it
         if why == "no_civic_number" and not reasons:
             return "UNINSPECTABLE", why, info
         if why and why != "no_civic_number":
@@ -764,7 +943,7 @@ def judge(ev, idx, _alone=False):
         if why == "street_differs":
             info["street_limit"] = street_limit(street_key(rec.get("street_address")), quote_street(p["addr"]))
         # Owner ruling 2026-11-22, "strict floor, then merge": PASS only when every leg matches positively.
-        units_seen = designators_compare(rec.get("street_address"), street_part(p["addr"]))
+        units_seen = designators_compare(unit_text(rec.get("street_address"), directory), unit_text(street_part(p["addr"]), directory))
         if units_seen == "conflict" and "unit_differs" not in reasons:
             reasons.append("unit_differs")  # one designator kind on both sides with different values (Codex r3 finding 3)
         elif units_seen == "unequal":
@@ -797,6 +976,8 @@ def judge(ev, idx, _alone=False):
         return "FAIL", "+".join(reasons), info
     if holds:
         return "HELD", "held_for_reading:" + "+".join(holds), info
+    if directory and not directory_values_held(ev, rec, idx):
+        return "HELD", "directory_quote_not_held_value", info  # the legs passed on a folded form: the quote must equal what the record holds
     if table == "sites" and not _alone:
         # Two records: the same quote passing on another site record passes on neither (Codex r3 finding 2).
         others = sorted(sid for sid in idx.street_sites(quote_street(p["addr"])) - {rid}
@@ -2532,7 +2713,7 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
     return "PASS", "filing_name_variant_bound"
 
 
-def check_address_routes(results, evs, idx, base_idx, base_evs, store):
+def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs):
     additions = set()
     for oid, org in idx.tables["organizations"].items():
         held = base_idx.orgs.get(oid, {}).get("trade_names")
@@ -2547,6 +2728,8 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store):
         ev = evs[result["evidence_id"]]
         if result["reason"] == "map_listing_needs_base":
             verdict, reason = map_listing_result(ev, base_idx, idx, evidence, store)
+        elif result["reason"] == "directory_needs_base":
+            verdict, reason = directory_result(ev, base_idx, idx, [*base_evs, *head_evs])
         elif result["reason"] == "filing_variant_needs_base":
             verdict, reason = filing_variant_result(ev, base_idx, idx, base_sites, additions)
             if verdict == "PASS":
@@ -2664,7 +2847,7 @@ def main(argv=None):
             if not problems:
                 base_idx = Index.load(base)
                 evidence_by_id = {e["evidence_id"]: e for e in evs}
-                problems = check_address_routes(results, evidence_by_id, idx, base_idx, base_evs, a.map_store)
+                problems = check_address_routes(results, evidence_by_id, idx, base_idx, base_evs, a.map_store, head_evs)
                 check_linkedin_routes(results, evidence_by_id, idx, a.map_store, lambda path: tasks_file(a.head, path))
                 fills = changed_websites(base_idx, idx)
                 candidates, reasons = website_witnesses(fills, idx, head_evs) if fills else ({}, {})

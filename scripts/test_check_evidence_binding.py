@@ -2089,7 +2089,7 @@ class SbaPppRoute(unittest.TestCase):
                 self.check(self.row(rid, self.OK, table=table, src=ref), "UNINSPECTABLE", "ppp_source_ref")
 
     def test_source_class_must_be_government_filing(self):  # Codex #572 r1: own_site passed without an own-site URL or capture
-        for cls in ("own_site", "registry", "directory", "press", "platform_category", "linkedin_company"):
+        for cls in ("own_site", "registry", "press", "platform_category", "linkedin_company"):  # directory: LibraryDirectoryRoute
             for rid, table in (("O-ONE", "organizations"), ("S-ONE", "sites")):
                 v, why, _ = b.judge(self.row(rid, self.OK, table=table, cls=cls), self.idx)
                 self.assertEqual((v, why), ("UNINSPECTABLE", "ppp_source_class") if cls != "linkedin_company" else (v, why))
@@ -2154,6 +2154,339 @@ class SbaPppRoute(unittest.TestCase):
                  None, claim="size_band", table="organizations", cls="government_filing")
         row["claim_detail"] = 'employee_band_ohio=10-49; SBA PPP BorrowerName="HARBOR RUBBER PRODUCTS INC"; JobsReported="24"'
         self.check(row, "UNINSPECTABLE", "no_quote")
+
+
+class LibraryDirectoryRoute(unittest.TestCase):
+    """Library directory size_band rows (SCHEMA §1 R13 source 5, §4.13, v1.22.0): `company_name; address`, judged on the base revision.
+    Invented names and addresses only. gate() is what the PR gate does: judge_all on the head, then the base pass. Each test plants
+    one defect the spec names; scripts/../tasks/gate-directory-band-2026-12-05/mutations.py turns each guarding leg off in turn
+    and requires the matching test to fail."""
+    REF = "Data Axle U.S. Businesses (library access, read 2026-12-05; raw/data-axle/snap-2026-12-05/oh-akron.csv row 17)"
+    NAME, ADDR = "Harbor Rubber Products Inc", "88 Quillfeather Ave, Akron, OH 44305"
+    ORGS = [dict(org_id="O-ONE", legal_name="Harbor Rubber Products Inc", trade_names="Lakeside Rubber Works"),
+            dict(org_id="O-TWO", legal_name="Harbor Rubber Products Inc", trade_names=""),
+            dict(org_id="O-KID", legal_name="Kestrel Polymer Works LLC", trade_names="", ultimate_parent_name="Kestrel Holdings Inc")]
+
+    @classmethod
+    def detail(cls, name=None, addr=None, band="10-49", field="employee_band_site", label="directory location employee size range, band only", tail=""):
+        return f"{field}={band}; {label}; quote: company_name: {name or cls.NAME}; address: {addr or cls.ADDR}{tail}"
+
+    @staticmethod
+    def site(sid="S-ONE", oid="O-ONE", street="88 Quillfeather Ave", city="Akron", zip_="44305", tier="C", band="", name="Plant"):
+        return dict(site_id=sid, org_id=oid, site_name=name, city=city, state="OH", zip=zip_, street_address=street,
+                    verification_tier=tier, employee_band_site=band, operating_status="active", country="US")
+
+    def row(self, detail=None, ref=None, rid="S-ONE", table="sites", effect="supports_C", cls="directory", claim="size_band", eid="EVD-T",
+            observed="2026-12-05", notes="", role="", **kw):
+        row = ev(rid, ref or self.REF, "q", claim=claim, table=table, cls=cls, eid=eid)
+        row.update(claim_detail=detail or self.detail(**kw), tier_effect=effect, observed_date=observed, notes=notes, address_role=role)
+        return row
+
+    def gate(self, row, base=None, head=None, orgs=None, head_orgs=None, others=(), base_rows=(), eco=()):
+        """(verdict, reason) the PR gate gives: judge_all on the head index, then check_address_routes on the base. others and
+        base_rows: other evidence rows in the head and base trees. eco: ecosystem records, at both revisions."""
+        base = [self.site()] if base is None else base
+        orgs = self.ORGS if orgs is None else orgs
+        idx, base_idx = b.Index(base if head is None else head, head_orgs or orgs, eco), b.Index(base, orgs, eco)
+        results = b.judge_all([row], idx)
+        b.check_address_routes(results, {row["evidence_id"]: row}, idx, base_idx, list(base_rows), None, [row, *others])
+        return results[0]["verdict"], results[0]["reason"]
+
+    def held(self, row, reason, **kw):
+        verdict, why = self.gate(row, **kw)
+        wanted = f"wanted HELD {reason}, got {verdict} {why}"
+        self.assertEqual(verdict, "HELD", wanted)
+        self.assertIn(reason, why, wanted)
+
+    def test_correct_row_passes_only_on_the_base_revision(self):
+        self.assertEqual(self.gate(self.row()), ("PASS", "directory_band_bound"))
+        self.assertEqual(b.judge(self.row(), b.Index([self.site()], self.ORGS))[:2], ("HELD", "directory_needs_base"))  # no base, no PASS
+        self.assertEqual(self.gate(self.row(name="Lakeside Rubber Works")), ("PASS", "directory_band_bound"))  # a trade name
+        self.assertEqual(self.gate(self.row(), base=[self.site(zip_="44305-1234")]), ("PASS", "directory_band_bound"))  # ZIP+4 held, ZIP5 quoted
+        self.assertEqual(self.gate(self.row(name="HARBOR  rubber products inc", addr="88 quillfeather AVE, AKRON, OH 44305")),
+                         ("PASS", "directory_band_bound"))  # case and spacing are the only folds
+        both = [self.site(street="200 Quillfeather Ave Suite 500")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500, Akron, OH 44305"), base=both), ("PASS", "directory_band_bound"))
+        for tier in "ABC":
+            self.assertEqual(self.gate(self.row(), base=[self.site(tier=tier)]), ("PASS", "directory_band_bound"), tier)  # supports_C
+        self.assertEqual(self.gate(self.row(effect="supports_U"), base=[self.site(tier="U")]), ("PASS", "directory_band_bound"))
+
+    def test_parent_name_fails(self):
+        base = [self.site("S-KID", "O-KID")]
+        row = self.row(rid="S-KID", name="Kestrel Holdings Inc")
+        self.assertEqual(self.gate(row, base=base), ("FAIL", "parent_name_lead"))
+        self.assertEqual(self.gate(self.row(rid="S-KID", name="Kestrel Polymer Works LLC"), base=base), ("PASS", "directory_band_bound"))
+
+    def test_name_plus_extra_words_or_a_site_label_fails(self):
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Holdings Inc")), ("FAIL", "name_not_held"))
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Evans Avenue Plant")), ("FAIL", "name_not_held"))
+        label = [self.site(name="Kestrel Molding")]  # a site label that is not the operator's name
+        self.assertEqual(self.gate(self.row(name="Kestrel Molding"), base=label), ("FAIL", "name_not_held"))
+
+    def test_street_and_suite(self):
+        self.assertEqual(self.gate(self.row(addr="90 Quillfeather Ave, Akron, OH 44305")), ("FAIL", "street_differs"))
+        suite = [self.site(street="200 Quillfeather Ave Suite 500")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 110, Akron, OH 44305"), base=suite), ("FAIL", "unit_differs"))  # different suite
+        self.held(self.row(addr="200 Quillfeather Ave, Akron, OH 44305"), "designator_not_on_both_sides", base=suite)  # record has a suite, quote none
+        self.held(self.row(addr="88 Quillfeather Ave Suite 110, Akron, OH 44305"), "designator_not_on_both_sides")  # quote has a suite, record none
+
+    def test_zip(self):
+        self.held(self.row(addr="88 Quillfeather Ave, Akron, OH"), "directory_quote_zip_missing")  # no ZIP in the quote
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Akron, OH 44302")), ("FAIL", "directory_zip_differs"))
+        self.held(self.row(), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_="")])  # a record with no ZIP cannot equal the quote's
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Akron, OH 44305-1234"))[0], "UNINSPECTABLE")  # the form is ZIP5
+
+    def test_city(self):
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Canton, OH 44305")), ("FAIL", "directory_city_differs"))  # right ZIP, wrong city
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Canton, OH 44702"))[0], "FAIL")
+
+    def test_each_quoted_value_equals_a_held_value(self):  # Codex #602 finding 1: the folded legs let extra text and suffixes through
+        value = "directory_quote_not_held_value"
+        suite = [self.site(street="200 Quillfeather Ave Suite 500")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500 headcount 25, Akron, OH 44305"), base=suite), ("HELD", value))
+        slash = [self.site(street="200 Quillfeather Ave Suite 500/A")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/B, Akron, OH 44305"), base=slash), ("FAIL", "unit_differs"),
+                         "a different suite (500/B for 500/A) FAILs, never HELD")  # Codex #602 round 2, finding 5
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave., Akron, OH 44305")), ("HELD", value))  # a street the legs read as equal
+        self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Akron., OH 44305")), ("HELD", value))  # a city the legs read as equal
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Company Products Inc")), ("HELD", value))  # a word inserted in the held name
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products, Inc")), ("HELD", value))  # punctuation is not folded away
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Inc.")), ("HELD", value))
+        # the PPP legs keep their own FAIL and HELD: the value check runs after them
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Holdings Inc")), ("FAIL", "name_not_held"))
+
+    def test_a_different_suite_fails_and_the_same_suite_does_not(self):  # Codex #602 round 2, finding 5; SCHEMA §4.13
+        slash_a = [self.site(street="200 Quillfeather Ave Suite 500/A")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/B, Akron, OH 44305"), base=slash_a), ("FAIL", "unit_differs"), "500/B for 500/A")
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/A, Akron, OH 44305"), base=slash_a), ("PASS", "directory_band_bound"), "500/A for 500/A")
+        suite = [self.site(street="200 Quillfeather Ave Suite 500")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500 headcount 25, Akron, OH 44305"), base=suite),
+                         ("HELD", "directory_quote_not_held_value"), "the same suite with extra words stays HELD")
+        self.held(self.row(addr="200 Quillfeather Ave, Akron, OH 44305"), "designator_not_on_both_sides", base=slash_a)  # a suite on the record side only
+        self.held(self.row(addr="200 Quillfeather Ave Suite 500/A, Akron, OH 44305"), "designator_not_on_both_sides", base=[self.site(street="200 Quillfeather Ave")])
+        self.assertNotEqual(self.gate(self.row(addr="200 Quillfeather Ave Ste. 500, Akron, OH 44305"), base=suite)[0], "FAIL", "Ste. 500 is Suite 500")
+
+    def test_nothing_rides_along_in_any_cell(self):  # Codex #602 round 2, finding 1
+        wide = self.row()
+        wide[None] = ["employee count: 25"]  # csv.DictReader keeps a 13th cell under the None key
+        short = self.row(role=None)  # and a missing cell is None
+        for what, row, reason in (("13th cell", wide, "directory_row_width"), ("short row", short, "directory_row_width"),
+                                  ("URL leading created_by", dict(self.row(), created_by="https://example.org/profile test"), "directory_url"),
+                                  ("URL in created_by", dict(self.row(), created_by="test; see http://example.org"), "directory_url"),
+                                  ("bare www in created_by", dict(self.row(), created_by="www.example.org"), "directory_url"),
+                                  ("URL in the company name", self.row(name="https://example.org Harbor Rubber Products Inc"), "directory_url")):
+            with self.subTest(what):
+                self.assertEqual(self.gate(row), ("UNINSPECTABLE", reason), what)
+
+    def test_a_named_column_or_a_value_in_created_by_is_off_form(self):  # Codex #602 round 3, finding G1
+        for what, row, reason in (("named column", dict(self.row(), employee_count="25"), "directory_row_width"),
+                                  ("headcount in created_by", dict(self.row(), created_by="employee_count=25 review-fixture"), "directory_created_by"),
+                                  ("harness word naming no family", dict(self.row(), created_by="employees-25 review-fixture"), "directory_created_by"),
+                                  ("ftp URL in created_by", dict(self.row(), created_by="ftp://example.org/profile review-fixture"), "directory_url"),
+                                  ("mailto in created_by", dict(self.row(), created_by="mailto:desk review-fixture"), "directory_url"),
+                                  ("harness words of no family", dict(self.row(), created_by="code-cli review-fixture"), "directory_created_by"),
+                                  ("model name inside a harness word", dict(self.row(), created_by="codex-employees-25 review-fixture"), "directory_created_by")):
+            with self.subTest(what):
+                self.assertEqual(self.gate(row), ("UNINSPECTABLE", reason), what)
+        for label in ("claude dataaxle-band-fill-2026-12-06", "codex lane-a", "claude-code lane-b", "gemini-cli lane-c", "review-fixture"):
+            self.assertEqual(self.gate(dict(self.row(), created_by=label)), ("PASS", "directory_band_bound"), f"plain label {label}")
+
+    def test_an_at_column_fails_closed(self):  # Codex #602 round 4, finding 2: the loader overwrote an _at column
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "data").mkdir()
+            old_tree = b.TREE
+            try:
+                b.TREE = Path(tmp)
+                header = ",".join([*b.EVIDENCE_HEADER, "_at"])
+                (Path(tmp) / "data" / "evidence_t.csv").write_text(header + "\n" + ",".join(["x"] * 12 + ["employee_count=25"]) + "\n", encoding="utf-8")
+                with self.assertRaises(subprocess.CalledProcessError, msg="an _at column was read"):
+                    b.rows(None, "evidence_*.csv")
+                (Path(tmp) / "data" / "evidence_t.csv").write_text(",".join(b.EVIDENCE_HEADER) + "\n" + ",".join(["x"] * 12) + "\n", encoding="utf-8")
+                self.assertEqual(len(b.rows(None, "evidence_*.csv")), 1)
+            finally:
+                b.TREE = old_tree
+
+    def test_every_cited_row_counts_whatever_the_order(self):  # Codex #602 round 3, finding G2
+        other, path = self.site("S-TWO", street="90 Quillfeather Ave"), "raw/data-axle/snap-2026-12-05/oh-akron.csv"
+        for what, theirs in (("row 18 then row 17", self.REF.replace("row 17)", f"row 18; {path} row 17)")),
+                             ("row 17 then row 18", self.REF.replace("row 17)", f"row 17; {path} row 18)"))):
+            with self.subTest(what):
+                elsewhere = dict(self.row(rid="S-TWO", eid="EVD-T2"), source_ref=theirs)
+                self.held(self.row(), "directory_locator_cited_for_another_record", base=[self.site(), other], base_rows=[elsewhere])
+
+    def test_fullwidth_digits_and_the_placeholder_never_bind(self):  # Codex #602 round 3, finding G4
+        fw_zero, fw_44305 = "\uff10" * 5, "\uff14\uff14\uff13\uff10\uff15"
+        self.assertEqual(self.gate(self.row(addr=f"88 Quillfeather Ave, Akron, OH {fw_zero}"), base=[self.site(zip_=fw_zero)]),
+                         ("UNINSPECTABLE", "directory_claim_detail"), "fullwidth zeros quoted")
+        self.held(self.row(), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_=fw_44305)])  # a fullwidth ZIP held
+        self.assertEqual(b.directory_form_problem(self.row(addr="88 Quillfeather Ave, Akron, OH 00000"), zip_required=True),
+                         "directory_claim_detail", "the placeholder quoted gets no validator exception")
+
+    def test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling(self):  # Codex #602 round 2, finding 2
+        other = self.site("S-TWO", street="90 Quillfeather Ave")
+        two = dict(base=[self.site(), other])
+        for what, ours, theirs in (("another read date", self.REF, self.REF.replace("read 2026-12-05;", "read 2026-12-04;")),
+                                   ("row 41 and row 041", self.REF.replace("row 17", "row 41"), self.REF.replace("row 17", "row 041")),
+                                   ("row 17 and row 0017", self.REF, self.REF.replace("row 17", "row 0017"))):
+            with self.subTest(what):
+                elsewhere = dict(self.row(rid="S-TWO", eid="EVD-T2"), source_ref=theirs)
+                self.held(self.row(ref=ours), "directory_locator_cited_for_another_record", others=[elsewhere], **two)
+                self.held(self.row(ref=ours), "directory_locator_cited_for_another_record", base_rows=[elsewhere], **two)
+        self.assertEqual(self.gate(self.row(ref=self.REF.replace("row 17", "row 41")), base=[self.site(), other],
+                                   others=[dict(self.row(rid="S-TWO", eid="EVD-T2"), source_ref=self.REF.replace("row 17", "row 42"))]),
+                         ("PASS", "directory_band_bound"), "row 42 is another row")
+        self.assertEqual(self.gate(self.row(ref=self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "raw/data-axle/snap-2026-12-05/oh-canton.csv")),
+                                   base=[self.site(), other], others=[dict(self.row(rid="S-TWO", eid="EVD-T2"))]),
+                         ("PASS", "directory_band_bound"), "the same row number in another file is another row")
+
+    def test_the_name_is_a_literal_held_name_never_a_derived_alias_or_an_office_name(self):  # Codex #602 round 2, finding 3
+        held = [dict(org_id="O-ONE", legal_name="Quillfeather Resin LLC dba Quill (East) Works", trade_names="")]
+        self.held(self.row(name="Quill Works"), "directory_quote_not_held_value", orgs=held)  # the alias helper makes "Quill Works" out of the DBA
+        self.assertEqual(self.gate(self.row(name="Quillfeather Resin LLC dba Quill (East) Works"), orgs=held), ("PASS", "directory_band_bound"), "the stored text")
+        trade = [dict(org_id="O-ONE", legal_name="Quillfeather Resin LLC", trade_names="Old Quill Works;  Quill  Works ; ")]
+        self.assertEqual(self.gate(self.row(name="quill works"), orgs=trade), ("PASS", "directory_band_bound"), "a trade name, split on ';' and folded")
+        office = [dict(org_id="O-ONE", legal_name="Quillfeather Institute", record_grain="office", office_name="Quill Works")]
+        self.held(self.row(name="Quill Works"), "directory_quote_not_held_value", orgs=[], eco=office)  # held only as an ecosystem office_name
+        self.assertEqual(self.gate(self.row(name="Quillfeather Institute"), orgs=[], eco=office), ("PASS", "directory_band_bound"), "its legal name")
+
+    def test_the_unknown_zip_placeholder_is_unreadable(self):  # Codex #602 round 2, finding 4
+        self.held(self.row(addr="88 Quillfeather Ave, Akron, OH 00000"), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_="00000")])
+        for zip_ in ("0000", "00000-0000", "4430", "ABCDE", " "):
+            with self.subTest(zip_):
+                self.held(self.row(), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_=zip_)])
+
+    def test_the_street_group_holds_no_comma(self):
+        for addr in ("88 Quillfeather Ave, Akron, Township of, OH 44305", "88 Quillfeather Ave, Suite 500, Akron, OH 44305"):
+            self.assertEqual(self.gate(self.row(addr=addr)), ("UNINSPECTABLE", "directory_claim_detail"), addr)
+        comma = [self.site(street="200 Quillfeather Ave, Suite 500")]  # a held street with a comma has no quote that can equal it
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500, Akron, OH 44305"), base=comma)[0], "HELD")
+
+    def test_the_name_must_be_held_at_the_base_and_at_the_head(self):  # Codex #602 finding 2
+        llc = [dict(self.ORGS[0], legal_name="Harbor Rubber Products LLC")]
+        self.held(self.row(name="Harbor Rubber Products LLC"), "directory_identity_changed_in_pr", orgs=self.ORGS, head_orgs=llc + self.ORGS[1:])
+        self.held(self.row(name="Harbor Rubber Products Inc"), "directory_identity_changed_in_pr", orgs=self.ORGS, head_orgs=llc + self.ORGS[1:])
+        added = [dict(self.ORGS[0], trade_names="Lakeside Rubber Works; Anchor Tire")]  # a name added for the operator in this PR
+        self.held(self.row(), "directory_identity_changed_in_pr", orgs=self.ORGS, head_orgs=added + self.ORGS[1:])  # the quote uses a name held at both
+        self.held(self.row(name="Anchor Tire"), "directory_identity_changed_in_pr", orgs=self.ORGS, head_orgs=added + self.ORGS[1:])
+
+    def test_a_record_field_that_cannot_be_read_never_passes(self):  # Codex #602 finding 3
+        self.held(self.row(), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_="44x305")])  # zip5 would read 44305
+        self.held(self.row(), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_="44305-12")])
+        no_band = self.site()
+        del no_band["employee_band_site"]
+        self.held(self.row(), "directory_band_field_absent_at_base", base=[no_band])
+        for tier in ("", " ", "X", "u"):
+            self.held(self.row(), "directory_record_tier_unreadable", base=[self.site(tier=tier)])
+
+    def test_one_cited_row_fills_one_site(self):  # Codex #602 finding 4
+        other = self.site("S-TWO", street="90 Quillfeather Ave")
+        elsewhere = dict(self.row(rid="S-TWO", eid="EVD-T2"))  # the same locator cited for another record, in this tree
+        self.held(self.row(), "directory_locator_cited_for_another_record", base=[self.site(), other], others=[elsewhere])
+        self.held(self.row(), "directory_locator_cited_for_another_record", base=[self.site(), other], others=[dict(elsewhere, record_id="S-NONE")])
+        self.held(self.row(), "directory_locator_cited_for_another_record", base=[self.site(), other], base_rows=[elsewhere])  # a base row counts too
+        self.assertEqual(self.gate(self.row(), base=[self.site(), other], others=[dict(elsewhere, source_ref=self.REF.replace("row 17", "row 18"))]),
+                         ("PASS", "directory_band_bound"))  # another locator is another row
+        self.assertEqual(self.gate(self.row(), base=[self.site(), other], others=[dict(elsewhere, record_id="S-ONE")]), ("PASS", "directory_band_bound"))
+
+    def test_the_same_quote_on_a_site_of_another_tier_is_held(self):  # Codex #602 finding 4: the other site is judged on identity alone
+        for tier, effect in (("U", "supports_C"), ("C", "supports_U")):
+            twin = self.site("S-TWO", tier=tier)
+            self.held(self.row(effect="supports_C"), "passes_on_two_records", base=[self.site(), twin])
+        self.held(self.row(effect="supports_U"), "passes_on_two_records", base=[self.site(tier="U"), self.site("S-TWO", tier="C")])
+
+    def test_nothing_rides_along_in_notes_role_or_date(self):  # Codex #602 finding 5
+        for what, row in (("a URL in notes", self.row(notes="https://example.org/profile")), ("a headcount in notes", self.row(notes="employee count: 25")),
+                          ("address_role", self.row(role="physical")), ("another observed date", self.row(observed="2026-12-04")),
+                          ("no observed date", self.row(observed=""))):
+            with self.subTest(what):
+                self.assertEqual(self.gate(row)[0], "UNINSPECTABLE")
+        self.assertEqual(self.gate(self.row(notes="https://example.org/profile")), ("UNINSPECTABLE", "directory_notes"))
+        self.assertEqual(self.gate(self.row(role="physical")), ("UNINSPECTABLE", "directory_address_role"))
+        self.assertEqual(self.gate(self.row(observed="2026-12-04")), ("UNINSPECTABLE", "directory_observed_date"))
+
+    def test_a_blank_quoted_field_is_off_form(self):
+        for kw in (dict(name=" "), dict(addr=" , Akron, OH 44305"), dict(addr="88 Quillfeather Ave,  , OH 44305")):
+            self.assertEqual(self.gate(self.row(**kw)), ("UNINSPECTABLE", "directory_claim_detail"), kw)
+
+    def test_a_same_pr_edit_of_the_site_or_operator_is_held_never_failed(self):
+        for what, base, head in (
+                ("street supplied", [self.site(street="")], [self.site()]), ("street changed", [self.site(street="89 Quillfeather Ave")], [self.site()]),
+                ("city supplied", [self.site(city="")], [self.site()]), ("city changed", [self.site(city="Canton")], [self.site()]),
+                ("zip supplied", [self.site(zip_="")], [self.site()]), ("zip changed", [self.site(zip_="44306")], [self.site()]),
+                ("tier changed", [self.site(tier="C")], [self.site(tier="B")]), ("state changed", [self.site()], [dict(self.site(), state="PA")])):
+            with self.subTest(what):
+                self.held(self.row(), "directory_identity_changed_in_pr", base=base, head=head)
+        # Codex #602 finding 7: the quote equals the base and the head street changed: HELD, not FAIL street_differs
+        self.held(self.row(), "directory_identity_changed_in_pr", base=[self.site()], head=[self.site(street="90 Quillfeather Ave")])
+        self.held(self.row(addr="90 Quillfeather Ave, Akron, OH 44305"), "directory_identity_changed_in_pr", base=[self.site()],
+                  head=[self.site(street="90 Quillfeather Ave")])  # the quote equals the head and not the base
+        self.held(self.row(), "directory_identity_changed_in_pr", base=[self.site()], head=[self.site(oid="O-TWO")])  # same name, another operator
+
+    def test_the_base_verdict_stands_when_nothing_in_the_identity_changed(self):
+        self.assertEqual(self.gate(self.row(addr="90 Quillfeather Ave, Akron, OH 44305")), ("FAIL", "street_differs"))
+        twin = [self.site(), self.site("S-TWO")]  # a twin site at the base that the head no longer holds: the base verdict (HELD) stands
+        self.held(self.row(), "passes_on_two_records", base=twin, head=[self.site()])
+        self.held(self.row(), "passes_on_two_records", base=[self.site()], head=twin)  # a twin added at the head: PASS needs PASS at both
+
+    def test_band_already_set_at_the_base_is_held(self):
+        for band in ("10-49", "50-99", "unknown"):
+            self.held(self.row(), "directory_band_not_blank_at_base", base=[self.site(band=band)])
+
+    def test_site_not_held_at_the_base_is_held(self):
+        other = self.site("S-OTHER", street="5 Other Rd")
+        self.held(self.row(), "directory_site_not_at_base", base=[other], head=[other, self.site()])  # S-ONE is new in this PR
+
+    def test_only_employee_band_site_on_a_site_row(self):
+        self.assertEqual(self.gate(self.row(field="employee_band_ohio")), ("UNINSPECTABLE", "directory_claim_detail"))
+        self.assertEqual(self.gate(self.row(rid="O-ONE", table="organizations")), ("UNINSPECTABLE", "directory_record_table"))
+        self.assertEqual(self.gate(self.row(band="unknown")), ("UNINSPECTABLE", "directory_claim_detail"))  # a §4.4 band, not "unknown"
+
+    def test_tier_effect_ceiling(self):
+        for effect in ("supports_B", "supports_A"):
+            self.assertEqual(self.gate(self.row(effect=effect)), ("FAIL", "directory_tier_effect_above_ceiling"), effect)
+        self.assertEqual(self.gate(self.row(effect="supports_C"), base=[self.site(tier="U")]), ("FAIL", "directory_tier_effect_above_ceiling"))  # a tier-U record takes supports_U
+        self.assertEqual(self.gate(self.row(effect="contradicts")), ("UNINSPECTABLE", "directory_tier_effect"))
+        self.held(self.row(effect="supports_U"), "directory_supports_u_off_tier_u")  # tier C record
+
+    def test_source_ref_form(self):
+        for ref in (self.REF.replace("2026-12-05;", "2026-13-45;"), self.REF.replace("2026-12-05;", "2026-02-30;"),  # not a date
+                    self.REF.replace("raw/data-axle/", "raw/other/"), self.REF.replace("raw/data-axle/snap-2026-12-05", "raw/data-axle/.."),
+                    self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "oh-akron.csv"), "https://example.org/raw/data-axle/x/y",
+                    self.REF.replace(" row 17", ""), self.REF.replace("library access", "web"), self.REF + " extra",
+                    self.REF.replace(" row 17", " row ten"), self.REF.replace(" row 17", " row 1x"), self.REF.replace(" row 17", " row -3"),  # the row number is digits
+                    self.REF.replace(" row 17", " row 017"), self.REF.replace(" row 17", " row 00"),  # without a leading zero
+                    self.REF.replace("oh-akron.csv", "ZoomInfo.csv"), self.REF.replace("snap-2026-12-05", "zoominfo-2026"),  # no licensed name in the locator
+                    self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "raw/data-axle/a/b/c.csv")):
+            self.assertEqual(self.gate(self.row(ref=ref)), ("UNINSPECTABLE", "directory_source_ref"), ref)
+
+    def test_a_headcount_or_any_extra_field_in_the_quote(self):
+        for tail in ("; employees: 25", "; location_employee_size_range: 20 to 49", " (25 employees)", "; naics: 326199", "; sales_volume: 1000000"):
+            self.assertEqual(self.gate(self.row(tail=tail)), ("UNINSPECTABLE", "directory_claim_detail"), tail)
+        self.assertEqual(self.gate(self.row(label="directory location employee size range 20 to 49"))[0], "UNINSPECTABLE")
+
+    def test_the_same_quote_on_two_sites_is_held(self):
+        two = [self.site(), self.site("S-TWO")]
+        self.held(self.row(), "passes_on_two_records", base=two)
+
+    def test_other_directory_rows_stay_unread(self):  # the Data Axle prefix alone opens nothing
+        self.assertEqual(self.gate(self.row(claim="address"))[:1], ("UNINSPECTABLE",))
+        self.assertEqual(self.gate(self.row(cls="registry")), ("UNINSPECTABLE", "unknown_source_family"))
+        self.assertEqual(self.gate(self.row(cls="registry", claim="address")), ("UNINSPECTABLE", "unknown_source_family"))
+        self.assertEqual(self.gate(self.row(ref=SbaPppRoute.SRC, detail="synthetic; quote: " + SbaPppRoute.OK))[0], "UNINSPECTABLE")
+
+    def test_the_pr_gate_end_to_end(self):
+        def run(row, base_sites, head_sites):
+            base, head = b.Index(base_sites, self.ORGS), b.Index(head_sites, self.ORGS)
+            rows = lambda ref, table: [] if table == "archive_links.csv" or ref == "base" else [row]
+            with (patch.object(b, "resolve_base", return_value="base"), patch.object(b, "rows", side_effect=rows),
+                  patch.object(b.Index, "load", side_effect=lambda ref=None: base if ref == "base" else head),
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                return b.main(["--verify-proofs", "base"]), out.getvalue()
+        filled = [self.site(band="10-49")]  # the fill PR sets the band
+        self.assertEqual(run(self.row(), [self.site()], filled)[0], 0)
+        status, out = run(self.row(), [self.site(street="")], filled[:1])  # the same PR supplies the street
+        self.assertEqual(status, 1, out)
+        self.assertIn("directory_identity_changed_in_pr", out)
 
 
 class _Public(str):
