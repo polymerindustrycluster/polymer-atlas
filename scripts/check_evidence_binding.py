@@ -1607,14 +1607,50 @@ def write_csv(results, path):
         w.writerows(results)
 
 
+EMAIL_CUT = "[email removed]"
+EMAIL_TEXT = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def email_cut_only(base, head):
+    """True when head differs from base only in that one or more email addresses are replaced by "[email removed]":
+    the privacy cut of owner ruling 2026-12-05 ("Cut the address in place"; AGENTS.md section 6). Exact text: every
+    other character of every column is unchanged, so a row that changes anything else is re-gated as before."""
+    if base is None or set(base) != set(head) or base == head:
+        return False
+    for k, old in base.items():
+        new = head[k]
+        if new == old:
+            continue
+        parts = EMAIL_TEXT.split(old)
+        if len(parts) == 1:
+            return False
+        found = EMAIL_TEXT.findall(old)
+        pattern = re.escape(parts[0]) + "".join(f"(?:{re.escape(m)}|{re.escape(EMAIL_CUT)}){re.escape(p)}"
+                                                for m, p in zip(found, parts[1:]))
+        if not re.fullmatch(pattern, new):
+            return False
+    return True
+
+
 def changed_rows(base_evs, head_evs):
     """Head rows that are new, or differ from the base row with the same id in ANY column: every edit re-gates the row
     (Codex review of PR #467: an edit to source_class or created_by changes the verdict or the proof it needs).
-    A column absent on one side counts as empty, so a migration that adds an empty column edits no row."""
+    A column absent on one side counts as empty, so a migration that adds an empty column edits no row. The one
+    exception is a row whose only change is the email cut (email_cut_only): it adds no fact, so it is not re-gated;
+    the caller reports how many such rows it passed over."""
     def strip(e):
         return {k: v for k, v in e.items() if k != "_at" and v}
     base = {e["evidence_id"]: strip(e) for e in base_evs}
-    return [e for e in head_evs if base.get(e["evidence_id"]) != strip(e)]
+    return [e for e in head_evs if base.get(e["evidence_id"]) != strip(e)
+            and not email_cut_only(base.get(e["evidence_id"]), strip(e))]
+
+
+def email_cut_rows(base_evs, head_evs):
+    """The head rows changed_rows passes over as email cuts, for the gate's report."""
+    def strip(e):
+        return {k: v for k, v in e.items() if k != "_at" and v}
+    base = {e["evidence_id"]: strip(e) for e in base_evs}
+    return [e for e in head_evs if email_cut_only(base.get(e["evidence_id"]), strip(e))]
 
 
 # ---------------------------------------------------------------- tree, labels, folders
@@ -2582,6 +2618,10 @@ def main(argv=None):
         print("binding gate: duplicate evidence_id on the head tree; failing closed")
         return 2
     evs = head_evs if base is None else changed_rows(base_evs, head_evs)
+    if base is not None:
+        cuts = email_cut_rows(base_evs, head_evs)
+        print(f"email cut: {len(cuts)} evidence rows changed only by email addresses replaced with {EMAIL_CUT!r}; not re-gated"
+              + "".join(f"\n  {e['evidence_id']} {e.get('_at', '')}" for e in cuts[:200]))
 
     if a.provenance_since:
         base_paths = set(git("ls-tree", "-r", "--name-only", base, "tasks/").split())

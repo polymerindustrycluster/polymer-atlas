@@ -1107,3 +1107,12 @@ All three were the recommended option (AskUserQuestion).
    instead of Muse; the readers stay as they were.
 3. "Sonnet worker, after trade press (Recommended)": Data Axle exports for the other 15 PIC-18 counties, one worker at a
    time on the library login.
+
+## 2026-12-05 · Owner ruling: the binding gate passes over an email cut
+
+"Small gate route first (Recommended)", multiple choice, after the ruling "Cut the address in place (Recommended)" for
+individual email addresses in evidence quotes. The binding gate re-judges every edited evidence row from scratch, so it
+held all 33 rows of the cut (a cut quote no longer matches its page; people rows have no gate route). `changed_rows` now
+passes over a row whose only change from the base is one or more email addresses replaced by `[email removed]`, by
+exact text: any other change in the row is re-judged as before. The gate prints how many rows it passed over and lists
+them. The 33-row repair is a separate PR that applies the cut by script.

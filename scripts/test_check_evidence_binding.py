@@ -740,6 +740,26 @@ class GateMechanics(unittest.TestCase):
         migrated[0]["address_role"] = "plant"  # filling it does
         self.assertEqual([e["evidence_id"] for e in b.changed_rows(base, migrated)], ["EVD-1"])
 
+    def test_an_email_cut_alone_is_not_regated(self):  # owner ruling 2026-12-05 "Cut the address in place"
+        base = [ev("S-PROS", ITA, "q", eid=f"EVD-{n}") for n in range(1, 8)]
+        base[0]["claim_detail"] = "Sales: jo.lee@example.com, (330) 555-0100"
+        base[1]["claim_detail"] = "Contact a.b@example.com or c.d@example.com today"
+        base[2]["notes"] = "asked x.y@example.com"
+        base[3]["claim_detail"] = "Contact a.b@example.com"
+        base[4]["claim_detail"] = "Contact a.b@example.com"
+        base[5]["claim_detail"] = "no address here"
+        base[6]["source_ref"] = "TRI 12345 (public contact p.q@example.com)"
+        head = [dict(base[0], claim_detail="Sales: [email removed], (330) 555-0100"),  # cut alone: passed over
+                dict(base[1], claim_detail="Contact [email removed] or c.d@example.com today"),  # one of two cut: passed over
+                dict(base[2], notes="asked [email removed]"),  # notes: passed over
+                dict(base[3], claim_detail="Contact [email removed] at 9 Elm St"),  # cut plus a new fact: re-gated
+                dict(base[4], claim_detail="Contact [email removed]", record_id="S-CARN"),  # cut plus another column: re-gated
+                dict(base[5], claim_detail="no address [email removed]"),  # nothing to cut: re-gated
+                dict(base[6], source_ref="TRI 12346 (public contact [email removed])")]  # cut plus a changed ID: re-gated
+        self.assertEqual([e["evidence_id"] for e in b.changed_rows(base, head)], ["EVD-4", "EVD-5", "EVD-6", "EVD-7"])
+        self.assertEqual([e["evidence_id"] for e in b.email_cut_rows(base, head)], ["EVD-1", "EVD-2", "EVD-3"])
+        self.assertFalse(b.email_cut_only(None, b.changed_rows(base, head)[0]))  # a new row is never a cut
+
     def test_label_names_its_folder_exactly(self):  # ruling E
         self.assertEqual(b.label_folder("lane-a-2026-11-22"), "lane-a-2026-11-22")
         self.assertEqual(b.label_folder("claude-code lane-a-2026-11-22"), "lane-a-2026-11-22")
