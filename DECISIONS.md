@@ -1198,3 +1198,21 @@ address with `[at]` between single spaces and a host of plain labels; both start
 route passes over such a cut only in `EVD-399726`, `EVD-423801`, `EVD-423802`, `EVD-423902` and `EVD-423903`;
 anything else is re-gated. Plain addresses keep the #604 route in every row. One more Codex regression read follows;
 if it still refuses, #606 is parked.
+
+## 2026-12-06 · Owner ruling: the email cut parks one bracketed address
+
+Codex's round-1 review of the email-cut repair (#605) refused it: 6 of its 33 cuts had removed company mailboxes, not
+individuals' addresses, and the check missed defects it existed to catch. The controller's own read of the 33 found a
+seventh company mailbox (`welcome@`). The cut now keeps role words and 4 company mailboxes named in `cut.py`, so 26
+individuals' addresses are cut and 7 rows keep `main`'s text. Codex also found one individual's address written
+`name [at] host` (`EVD-399726`). The gate's cut route knows only plain addresses, so cutting it would fail the gate.
+The pattern that found it also found 2 rows (`EVD-423801`, `EVD-423802`) that quote an individual's mobile number.
+
+Owner ruling, answered by 2026-12-06 07:16 (multiple choice): "Park it, gate change next (Recommended)". #605 merges with the 26 cuts
+and lists `EVD-399726` as parked by this ruling, after a Codex regression read and a Gemini Hydrogen read (a reading
+decides what is kept, so two families). Next, one small gate PR, with one Codex review, lets the cut route pass over an
+address written `name [at] host` and a labelled mobile number cut in place, and a 3-row cut follows.
+
+Codex's round-2 read of #605 found 2 more rows (`EVD-423902`, `EVD-423903`) that quote an individual's number labelled
+`Mob.`, which the first pattern missed. The gate PR this ruling authorises covers them too, so the cut that follows is 5
+rows (`EVD-399726` and 4 mobile rows), not 3.
