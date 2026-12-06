@@ -1108,7 +1108,7 @@ All three were the recommended option (AskUserQuestion).
 3. "Sonnet worker, after trade press (Recommended)": Data Axle exports for the other 15 PIC-18 counties, one worker at a
    time on the library login.
 
-## 2026-12-05 · Owner rulings, about 21:16 to 22:37: data licence, Data Axle leads, gate fix rounds, emails in quotes
+## 2026-12-05 · Owner rulings, about 21:16 to 23:03: data licence, Data Axle leads, gate fix rounds, emails in quotes
 
 Asked as multiple choice (AskUserQuestion).
 
@@ -1139,5 +1139,17 @@ Asked as multiple choice (AskUserQuestion).
    `[email removed]` and changes nothing else in the row; a script check fails on any individual address left. This is
    a narrow privacy exception to append-only evidence, for AGENTS.md section 6 only. Basis: Codex's review of the licence
    PR found 15 such rows in `data/evidence_people.csv` (confirmed by count) and 19 rows in 10 other evidence shards with
-   addresses still to sort into role and individual; all ship in the release, the database and the live site. Release
-   v2026.11.14 cannot be recalled; the next release replaces it.
+   addresses still to sort into role and individual. They ship in the release CSVs and the database; the live site shows
+   no quote text. Release v2026.11.14 cannot be recalled; the next release replaces it. The binding gate re-judges every
+   edited row, so a small gate route lands first (owner "Small gate route first (Recommended)"; its own PR and entry),
+   then the repair PR. `EVD-003526`, the row that rests on OpenCorporates alone, gets its own repair.
+5. Gate PR #602, round 3 (Codex REFUTE at `e9d7cce7`, 5 BLOCKING: a named extra column passes because `validate.py`
+   reads only the first evidence shard's header; `created_by` can carry a headcount or a non-HTTP URL; citation order
+   changes the one-row-one-site verdict; fullwidth zeros pass the unknown-ZIP test; the mutation runner credits a planted
+   syntax error): "I fix all 5, one Codex read (Recommended)". The controller fixes all five in one push, each with a
+   planted test, the header check covering every evidence shard; then one Codex regression read on those plants; a
+   fourth refusal returns to the owner.
+6. This PR at its two-round cap (Codex round 2 REFUTE at `43ba2e94`: the default page description still said "Open,
+   source-backed database"): "Merge at the fix head (Recommended)", with no third review. The fix applies item 1's
+   wording ruling ("Say 'public data'") to the page description default and `README.md`, with a test that fails on the
+   old wording.

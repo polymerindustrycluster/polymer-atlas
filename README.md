@@ -1,6 +1,6 @@
 # Polymer Industry Atlas — Ohio & Northeast Ohio
 
-An open, source-backed database of the polymer / plastics / rubber industry:
+A public, source-backed database of the polymer / plastics / rubber industry:
 companies, plants, materials producers, the value chain, downstream OEMs, and
 the ecosystem (universities, associations, nonprofits, economic development)
 that supports them.

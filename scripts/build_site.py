@@ -645,7 +645,7 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
         views = ('<nav class="views" aria-label="Views"><div class="wrap"><ul>' + "".join(
             '<li><a href="%s%s"%s>%s</a></li>' % (root, href, ' aria-current="page"' if key == active else "", esc(label))
             for key, label, href in VIEWS) + "</ul></div></nav>")
-    desc = esc(description or "Open, source-backed database of the US polymer, plastics and rubber industry.")
+    desc = esc(description or "Public, source-backed database of the US polymer, plastics and rubber industry.")
     return f"""<!doctype html>
 <html lang="en">
 <head>
