@@ -25,29 +25,33 @@ cuts; the controller read all 33 and found a seventh (`welcome@`). Those 7 rows 
 It reads every file with `git show`, takes `ROLE` and `SHARED` from `cut.py` as committed, and refuses a tree with an
 uncommitted or untracked file. It fails when:
 
-- a file other than a modified `data/evidence_*.csv`, `tasks/QUEUE.md` or this folder changed;
+- a file other than a modified `data/evidence_*.csv`, `tasks/QUEUE.md`, `DECISIONS.md` (appended to only) or this folder
+  changed;
 - a changed shard is not, byte for byte, its base text with each individual's address replaced by `[email removed]`;
-- any evidence shard at HEAD holds an individual's address, in plain form or written `name [at] host`;
+- any evidence shard at HEAD holds an individual's address, in plain form or written `name [at] host` (`PARKED` rows
+  excepted, by owner ruling);
 - it read no evidence shard.
 
 It prints counts and `path:line` only, and masks any address-shaped text in what it prints.
 
 `python3 tasks/privacy-quote-emails-2026-12-05/plants.py` plants each defect in a throwaway worktree and requires the
-expected new FAIL line, from the repository root and from this folder, with no `@` in the output. 22 of 22 are caught:
+expected new FAIL line, from the repository root and from this folder, with no `@` in the output. 24 of 24 are caught:
 a role address cut; one individual's address restored; a lone CR in a shard the cut leaves alone; two cut rows swapped;
 quotes added around a field; an extra space in a cut line; an edit to a line with no address; a shard left uncut;
-`DECISIONS.md` changed; an address in a file name (masked in the output); an untracked evidence shard; and `ROLE` edited
+an existing `DECISIONS.md` line edited; a `name [at] host` address in a row not parked; an address in a file name (masked in the output); an untracked evidence shard; and `ROLE` edited
 on disk behind `git update-index --assume-unchanged` (the result does not change).
 
 `cut.py` works on the raw file text, so quoting, line endings and row order stay as they are; run again, it cuts nothing.
 
-## Open
+## Parked (owner ruling 2026-12-06, "Park it, gate change next")
 
 - `EVD-399726` (`evidence_people.csv`) holds one individual's address written `name [at] host`. The gate's cut route
-  knows only plain addresses, so cutting it fails the gate. `check.py` fails on it until it is cut or an owner ruling
-  parks it.
-- `EVD-423801` and `EVD-423802` (`evidence_sites_NJ.csv`) also quote an individual's mobile number. The ruling covers
-  email addresses only.
+  knows only plain addresses, so cutting it fails the gate. `check.py` lists it in `PARKED`. No other evidence row holds
+  an address in that form; 22 "word at host" phrases are prose.
+- `EVD-423801` and `EVD-423802` (`evidence_sites_NJ.csv`) also quote an individual's mobile number; the pattern found
+  these 2 rows. The ruling covers email addresses only.
+- Next, per the ruling: one small gate PR (one Codex review) lets the cut route pass over a `name [at] host` address and
+  a labelled mobile number cut in place; a 3-row cut follows. The ruling is in `DECISIONS.md`.
 
 ## Limits
 
