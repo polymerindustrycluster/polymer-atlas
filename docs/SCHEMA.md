@@ -491,7 +491,7 @@ R11. **No data row is changed by this revision.**
   nothing. No headcount is published. Source 5 ranks lowest: it never supersedes a filing or a PPP band, whatever its
   date, and any admissible filing replaces it without the correction review. The `BAND-SOURCE` site note names the
   vendor and the read date. Organization `employee_band_ohio` is out of scope. The row format and gate conditions are
-  in §4.13, with the replay of each cited row against its band; the gate route is not built, so no band is filled.
+  in §4.13, with the replay of each cited row against its band. The gate route is built (#602); no band has been filled.
 
   **[v1.19.7]** **Age limit (owner ruling 2026-11-23, “10 years, dated”).** A filing under sources 1 and 2
   can set a band when its date is on or after the band-write date minus ten years. For ITA 300A use 31 December
@@ -2340,10 +2340,10 @@ same site is HELD); and the site's band is blank at the base. The gate cannot re
 itself: the fill pass's own check reads each cited row in the store, requires its company name, street, city and ZIP5 to equal
 the quote's, maps its location size range to one §4.4 band and requires that band to equal the row's (an unreadable row, an
 identity mismatch, a missing range or a range across two bands is HELD), and the reviewing family re-runs that check against the
-store. **The gate route is not built.** A later gate PR adds `judge_directory` beside `judge_ppp`
-in `scripts/check_evidence_binding.py`, with planted defects, and the exceptions this form needs in V-22 (its `size_band` class
-list omits `directory`) and V-23 (it refuses a licensed name in `source_ref`). Until it merges, no such row is admitted and no
-band is filled.
+store. **The gate route is built** (#602, merged 2026-12-05): `judge_directory` beside `judge_ppp` in
+`scripts/check_evidence_binding.py`, with planted defects, and the exceptions this form needs in V-22 (it admits the one
+`directory` `size_band` form and its tier pairing) and V-23 (it admits that form's licensed name in `source_ref`). The 2026-12-05 dry run
+passed 4 site bands, under its sealed stop line, so no band has been filled (docs/ACQUISITION.md experiments log).
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
