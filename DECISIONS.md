@@ -1090,7 +1090,7 @@ All four were the recommended option (AskUserQuestion).
    none of 47.
 3. Exports: "Land in private raw/ (Recommended)": the exports sit in the private store at `raw/data-axle/2026-12-04/`,
    never in the repo.
-4. Ring 2: one Pilot N lead, a maker of polymer emulsions, is Ring 2 under the written test question 1 (option "Ring 2
+4. Ring 2: a polymer-emulsion soil stabilizer maker is Ring 2 under the written test question 1 (option "Ring 2
    (Recommended)").
 
 Revision: SCHEMA v1.22.0 and AGENTS.md section 5.
