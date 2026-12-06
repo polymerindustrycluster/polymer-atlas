@@ -491,7 +491,7 @@ R11. **No data row is changed by this revision.**
   nothing. No headcount is published. Source 5 ranks lowest: it never supersedes a filing or a PPP band, whatever its
   date, and any admissible filing replaces it without the correction review. The `BAND-SOURCE` site note names the
   vendor and the read date. Organization `employee_band_ohio` is out of scope. The row format and gate conditions are
-  in §4.13; the gate route is not built, so no band is filled.
+  in §4.13, with the replay of each cited row against its band; the gate route is not built, so no band is filled.
 
   **[v1.19.7]** **Age limit (owner ruling 2026-11-23, “10 years, dated”).** A filing under sources 1 and 2
   can set a band when its date is on or after the band-write date minus ten years. For ITA 300A use 31 December
@@ -2326,15 +2326,20 @@ The pass's own check applies the band mapping against the job count.
 **Library directory `size_band` rows [v1.22.0]** (§1 R13 source 5; owner rulings 2026-12-04, "Allow a labelled fill now", and
 2026-12-05, "PPP-style rule (Recommended)"). A row is `source_class=directory`, `claim_type=size_band`, `source_ref`
 `Data Axle U.S. Businesses (library access, read <yyyy-mm-dd>; raw/data-axle/<snapshot>/<file> row <n>)`, `observed_date` the read
-date, `tier_effect` `supports_C`, and `claim_detail`
+date, `tier_effect` `supports_C` (`supports_U` on a tier-U record), and `claim_detail`
 `employee_band_site=<band>; directory location employee size range, band only; quote: company_name: <name>; address: <street>, <city>, OH <zip5>`.
-The quote holds exactly those two labelled fields: no headcount, range, code, ranking or description. The row has no URL. The
+The quote holds exactly those two labelled fields: no headcount, range, code, ranking or description. The gate requires each
+quoted value to equal one the record already holds, so the quote adds no directory fact beyond the band. The row has no URL. The
 export stays in the private store, and the row locator lets a reviewer replay it there. The binding gate will pass a row only if
 the source class is `directory`; the `source_ref` is exactly that form, with a valid ISO date and a path under `raw/data-axle/`;
 the claim is `size_band` on `employee_band_site`; the company name is the operator's own legal, trade or former name (a site
 label, a parent name, or the name plus extra words never passes); the street equals the record's, with a suite on one side only
-HELD and a different suite FAILED; the city equals the record's; the ZIP5 equals the record's (a quote with no ZIP is HELD); and
-the site's band is blank at the base. **The gate route is not built.** A later gate PR adds `judge_directory` beside `judge_ppp`
+HELD and a different suite FAILED; the city equals the record's; the ZIP5 equals the record's (a quote with no ZIP is HELD); the
+name, street, city and ZIP5 compared are the record's values at the base revision (a PR that adds or changes any of them for the
+same site is HELD); and the site's band is blank at the base. The gate cannot read the private store, so it cannot check the band
+itself: the fill pass's own check reads each cited row in the store, maps its location size range to one §4.4 band and requires
+that band to equal the row's (an unreadable row, a missing range or a range across two bands is HELD), and the reviewing family
+re-runs that check against the store. **The gate route is not built.** A later gate PR adds `judge_directory` beside `judge_ppp`
 in `scripts/check_evidence_binding.py`, with planted defects, and the exceptions this form needs in V-22 (its `size_band` class
 list omits `directory`) and V-23 (it refuses a licensed name in `source_ref`). Until it merges, no such row is admitted and no
 band is filled.
