@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """controls.py [BASE] -- undo one of check.py's guards at a time in a throwaway detached worktree of HEAD, commit, and
-require plants.py to fail there. Usage: python3 tasks/privacy-cut-at-mobile-2026-12-06/controls.py [BASE].
-Exit 1 if plants.py misses an undone guard. Prints only control names, plants.py's exit code and its last line."""
+require plants.py to run to its end and miss at least one plant there, printing no address or number. HEAD as
+committed must pass every plant. Usage: python3 tasks/privacy-cut-at-mobile-2026-12-06/controls.py [BASE].
+Exit 1 if a control is not held. Prints only control names, plants.py's exit code and its last line."""
+import re
 import shutil
 import subprocess
 import sys
@@ -12,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 TOP = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE, capture_output=True, text=True, check=True).stdout.strip()
 REL = HERE.relative_to(TOP)
 git = lambda wt, *a: subprocess.run(["git", "-C", wt, *a], capture_output=True, text=True, check=True).stdout
+LEAK = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+(?:@|\s*\[at\]\s*)[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\+?\d[\d ()./-]{5,}\d", re.I)
+SCORE = re.compile(r"(\d+) of (\d+) caught")
 
 
 def edit(wt, old, new):
@@ -27,11 +31,27 @@ CONTROLS = {
         wt, 'sys.path.insert(0, str(Path(tmp) / "scripts"))\n    import check_evidence_binding as gate\n'
             '    if not str(Path(gate.__file__).resolve()).startswith(str(Path(tmp).resolve())):',
         'sys.path.insert(0, str(Path(TOP) / "scripts"))\n    import check_evidence_binding as gate\n    if False:'),
-    "files read with newline translation": lambda wt: edit(
-        wt, 'return subprocess.run(["git", "-C", TOP, *a], capture_output=True, check=True).stdout',
-        'return subprocess.run(["git", "-C", TOP, *a], capture_output=True, check=True, text=True).stdout.encode()'),
+    "files read with newline translation": lambda wt: edit(  # file reads only; the gate's archive stays bytes
+        wt, 'return git_bytes(*a).decode("utf-8")  # bytes decoded: no newline translation',
+        'return subprocess.run(["git", "-C", TOP, *a], capture_output=True, check=True, text=True).stdout'),
     "the expected rows not compared": lambda wt: edit(wt, "    if set(changed) != EXPECTED:", "    if False:"),
+    "the summary printed unmasked": lambda wt: edit(wt, 'print(mask(f"base {base[:10]}', 'print((f"base {base[:10]}'),
+    "forms left scanned by physical line": lambda wt: edit(
+        wt, 'left = [x for path in shards for x in forms_left(path, git("show", f"HEAD:{path}"), targets)]',
+        'left = [f"{path}:{i}" for path in shards for i, line in enumerate(git("show", f"HEAD:{path}").split("\\n"), 1) '
+        'if targets(line)]'),
+    "mode changes ignored": lambda wt: edit(wt, 'bad.append(f"{path}: mode changed")', "pass"),
+    "the untracked refusal prints a number": lambda wt: edit(
+        wt, 'sys.exit("check.py: the tree has uncommitted', 'sys.exit("check.py: 330-555-0199 the tree has uncommitted'),
 }
+
+
+def plants(wt, base):
+    r = subprocess.run([sys.executable, str(Path(wt) / REL / "plants.py"), base], cwd=wt, capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    lines = out.splitlines()
+    score = SCORE.fullmatch(lines[-1]) if lines else None
+    return r.returncode, (int(score[1]), int(score[2])) if score else None, bool(LEAK.search(out)), lines[-1] if lines else ""
 
 
 def main():
@@ -42,21 +62,25 @@ def main():
     head = git(wt, "rev-parse", "HEAD").strip()
     rows = []
     try:
+        code, score, leaked, last = plants(wt, base)
+        rows.append((code == 0 and score is not None and score[0] == score[1] and not leaked,
+                     "HEAD as committed (every plant caught)", code, "OUTPUT LEAKED" if leaked else last))
         for name, undo in CONTROLS.items():
             git(wt, "reset", "-q", "--hard", head)
             undo(wt)
             git(wt, "add", "-A")
             git(wt, "-c", "user.name=control", "-c", "user.email=control@example.invalid", "commit", "-qm", f"control: {name}")
-            r = subprocess.run([sys.executable, str(Path(wt) / REL / "plants.py"), base], cwd=wt, capture_output=True, text=True)
-            out = (r.stdout + r.stderr).strip().splitlines()
-            rows.append((r.returncode != 0, name, r.returncode, out[-1] if out else ""))
+            code, score, leaked, last = plants(wt, base)
+            ran = score is not None and score[0] < score[1]  # plants.py reached its end and missed a plant
+            rows.append((code == 1 and ran and not leaked, name, code,
+                         "OUTPUT LEAKED" if leaked else last if ran else f"plants.py did not reach its end: {last[:80]}"))
     finally:
         subprocess.run(["git", "-C", TOP, "worktree", "remove", "--force", wt], capture_output=True)
         shutil.rmtree(tmp, ignore_errors=True)
-    for ok, name, code, last in rows:
-        print("held   " if ok else "MISSED ", f"{name}: plants.py exit {code}; {last}")
+    for ok, name, code, note in rows:
+        print("held   " if ok else "MISSED ", f"{name}: plants.py exit {code}; {LEAK.sub('[masked]', note)}")
     missed = sum(1 for ok, *_ in rows if not ok)
-    print(f"{len(rows) - missed} of {len(rows)} controls held")
+    print(f"{len(rows) - missed} of {len(rows)} held")
     return 1 if missed else 0
 
 

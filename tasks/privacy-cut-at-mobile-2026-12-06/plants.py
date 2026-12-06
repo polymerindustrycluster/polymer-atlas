@@ -3,6 +3,9 @@
 that it adds the expected FAIL line to check.py's output, run from the repository root and from this folder, with no
 address or number in the output; and that an edit check.py must ignore changes nothing. Prints masked output only.
 Usage: python3 tasks/privacy-cut-at-mobile-2026-12-06/plants.py [BASE]. Exit 1 if any plant is missed."""
+import csv
+import io
+import os
 import re
 import shutil
 import subprocess
@@ -126,6 +129,33 @@ def plant_mobile_elsewhere(wt):
     return f"{PROGRAMS}:7: a name [at] host address or a labelled mobile number is left"
 
 
+def plant_ids_as_contact(wt):
+    """Two evidence IDs replaced by a synthetic address and number: the check's summary must stay masked (Codex #608)."""
+    ls = lines(wt, NJ)
+    for eid, fake in (("EVD-423801", "jane.roe [at] example.edu"), ("EVD-423802", "330-555-0199")):
+        i = row(ls, eid)
+        ls[i] = fake + ls[i][len(eid):]
+    write(wt, NJ, ls)
+    return "rows changed are not the 5 the ruling names"
+
+
+def plant_form_opening_a_cell(wt):
+    """A labelled mobile number as a whole cell, right after the delimiter (Codex #608)."""
+    ls = lines(wt, PROGRAMS)
+    fields = next(csv.reader([ls[7]]))
+    fields[4] = "Mobile: 330-555-0199"
+    out = io.StringIO()
+    csv.writer(out, lineterminator="").writerow(fields)
+    ls[7] = out.getvalue()
+    write(wt, PROGRAMS, ls)
+    return f"{PROGRAMS}:8: a name [at] host address or a labelled mobile number is left"
+
+
+def plant_mode(wt):
+    os.chmod(Path(wt) / PROGRAMS, 0o755)
+    return f"{PROGRAMS}: mode changed"
+
+
 def plant_decisions(wt):
     p = Path(wt) / "DECISIONS.md"
     p.write_text(p.read_text(encoding="utf-8").replace("\n", "\nplant ", 1), encoding="utf-8")
@@ -158,7 +188,10 @@ def main():
                   "a lone CR in a shard the cut leaves alone": plant_lone_cr, "an LF inside a quoted cell made a CR": plant_lf_to_cr_in_a_cell,
                   "a name [at] host address in another row": plant_at_form_elsewhere,
                   "a labelled mobile number in another row": plant_mobile_elsewhere,
-                  "an existing DECISIONS.md line edited": plant_decisions, "a file outside the scope": plant_outside_file}
+                  "an existing DECISIONS.md line edited": plant_decisions, "a file outside the scope": plant_outside_file,
+                  "two evidence IDs replaced by an address and a number": plant_ids_as_contact,
+                  "a labelled mobile number opening a cell": plant_form_opening_a_cell,
+                  "a data file's mode changed": plant_mode}
         for name, plant in plants.items():
             git(wt, "reset", "-q", "--hard", head)
             git(wt, "clean", "-qfd")
@@ -174,7 +207,8 @@ def main():
         git(wt, "clean", "-qfd")
         (Path(wt) / "data" / "evidence_zz.csv").write_text("evidence_id\n")
         code, out = check(wt, base)
-        results.append((code == 1 and "untracked" in out, "an untracked evidence shard", "refused: uncommitted or untracked"))
+        results.append((code == 1 and "untracked" in out and mask(out) == out, "an untracked evidence shard",
+                        "refused: uncommitted or untracked, masked"))
         (Path(wt) / "data" / "evidence_zz.csv").unlink()
         git(wt, "update-index", "--assume-unchanged", "scripts/check_evidence_binding.py")
         p = Path(wt) / "scripts" / "check_evidence_binding.py"
@@ -184,6 +218,7 @@ def main():
         p.write_text(s.replace("(?:Mobile|Mobil|Mob|Cell)", "(?:Mobile|Mobil|Mob|Cell|Telefon)"))
         code, out = check(wt, base)
         results.append((code == code0 and out == out0, "the gate edited on disk behind assume-unchanged", "same result as HEAD"))
+        results.insert(0, (code0 == 0 and mask(out0) == out0, "HEAD without plants (passes, masked)", f"exit {code0}"))
     finally:
         subprocess.run(["git", "-C", TOP, "worktree", "remove", "--force", wt], capture_output=True)
         shutil.rmtree(tmp, ignore_errors=True)
