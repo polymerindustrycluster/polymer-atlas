@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """plants.py -- plant each defect check.py exists to catch, in a throwaway detached worktree of HEAD, and require that it
 adds the expected FAIL line to check.py's output (a bare FAIL proves nothing: HEAD may already fail on a parked or open
-row), that nothing check.py prints holds an "@", and that a change check.py must ignore changes nothing.
+row), that nothing check.py prints holds an "@", and that a change check.py must ignore changes nothing. The plants take
+cut.py as committed at HEAD, never the working copy, and everything this script prints is masked.
 Usage: python3 tasks/privacy-quote-emails-2026-12-05/plants.py (from anywhere in the repo). Exit 1 if any plant is missed."""
 import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -9,10 +10,28 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE, capture_output=True, text=True, check=True).stdout.strip()
 REL = HERE.relative_to(TOP)
-sys.path.insert(0, str(HERE))
-from cut import CUT, EM, keep  # noqa: E402
-
 git = lambda wt, *a: subprocess.run(["git", "-C", wt, *a], capture_output=True, text=True, check=True).stdout
+ANY = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")  # check.py's two patterns, for masking
+AT = re.compile(r"[A-Za-z0-9._%+-]+\s*[\[({<]\s*at\s*[\])}>]\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", re.I)
+# the rows Codex's round 1 found cut though they hold a company mailbox, and the one the controller found
+COMPANY_ROWS = {"EVD-007509": "data/evidence_sites_FL.csv", "EVD-007441": "data/evidence_sites_TN.csv",
+                "EVD-423799": "data/evidence_sites_IL.csv", "EVD-423800": "data/evidence_sites_IL.csv",
+                "EVD-422471": "data/evidence_sites_OH.csv", "EVD-422472": "data/evidence_sites_OH.csv",
+                "EVD-424277": "data/evidence_organizations_PA.csv"}
+
+
+def committed_cut():
+    """cut.py as committed at HEAD: an edit to the working copy, hidden or not, cannot move a plant."""
+    ns = {"__name__": "committed_cut"}
+    exec(compile(git(TOP, "show", f"HEAD:{REL}/cut.py"), "cut.py at HEAD", "exec"), ns)
+    return ns["CUT"], ns["EM"], ns["keep"]
+
+
+CUT, EM, keep = committed_cut()
+
+
+def mask(s):
+    return AT.sub("[address]", ANY.sub("[address]", s))
 
 
 def check(wt, cwd=None):
@@ -50,6 +69,31 @@ def plant_restore(wt, base):
     ls[i] = git(wt, "show", f"{base}:{path}").split("\n")[i]
     write(wt, path, ls)
     return f"{path}:{i + 1}: an individual's address is left"
+
+
+def plant_company_row(wt, eid):
+    path = COMPANY_ROWS[eid]
+    ls = lines(wt, path)
+    i = next(k for k, l in enumerate(ls) if l.startswith(eid + ","))
+    if not any(keep(m.group()) for m in EM.finditer(ls[i])):
+        raise SystemExit(f"plants.py: {eid} holds no kept address; the plant would prove nothing")
+    ls[i] = EM.sub(CUT, ls[i])
+    write(wt, path, ls)
+    return f"{path}: differs from the email cut of BASE at line(s) {i + 1}"
+
+
+def plant_lf_to_cr_in_a_cell(wt):
+    """An LF inside a quoted cell becomes a CR: a reader that translates newlines sees no change."""
+    for path in ("data/evidence_programs.csv", *sorted(f"data/{p.name}" for p in (Path(wt) / "data").glob("evidence_*.csv"))):
+        text = open(Path(wt) / path, newline="", encoding="utf-8").read()
+        quoted = False
+        for pos, ch in enumerate(text):
+            if ch == '"':
+                quoted = not quoted
+            elif ch == "\n" and quoted:
+                open(Path(wt) / path, "w", newline="", encoding="utf-8").write(text[:pos] + "\r" + text[pos + 1:])
+                return f"{path}: differs from the email cut of BASE at line(s) {text[:pos].count(chr(10)) + 1}"
+    raise SystemExit("plants.py: no quoted cell holds a line break; the plant would prove nothing")
 
 
 def plant_line_end(wt):
@@ -139,17 +183,19 @@ def main():
                      "edit to a line with no address": plant_no_address_line,
                      "a shard left uncut": lambda w: plant_shard_left_uncut(w, base), "an existing DECISIONS.md line edited": plant_decisions,
                      "a bracketed-at address in a row not parked": plant_at_form,
+                     "an LF inside a quoted cell made a CR": plant_lf_to_cr_in_a_cell,
                      "an address in a file name": plant_address_in_a_file_name}
+        committed |= {f"company mailbox cut in {eid}": (lambda e: lambda w: plant_company_row(w, e))(eid) for eid in COMPANY_ROWS}
         for name, plant in committed.items():
             git(wt, "reset", "-q", "--hard", head)
             git(wt, "clean", "-qfd")
             want = plant(wt)
             git(wt, "add", "-A")
             git(wt, "-c", "user.name=plant", "-c", "user.email=plant@example.invalid", "commit", "-qm", f"plant: {name}")
-            for where in (wt, str(Path(wt) / REL)):  # from the root and from the task folder
+            for where in (wt, str(Path(wt) / REL)) if not name.startswith("company") else (wt,):  # root and task folder
                 code, out = check(wt, where)
                 new = [l for l in out.splitlines() if l.startswith("FAIL ") and l not in before]
-                ok = code == 1 and any(want in l for l in new) and "@" not in out
+                ok = code == 1 and any(re.search(re.escape(want) + r"(?![0-9])", l) for l in new) and "@" not in out
                 results.append((ok, name + ("" if where == wt else ", run from the task folder"), want if ok else f"{want} | got: {new}"))
         git(wt, "reset", "-q", "--hard", head)
         git(wt, "clean", "-qfd")
@@ -165,11 +211,11 @@ def main():
     finally:
         subprocess.run(["git", "-C", TOP, "worktree", "remove", "--force", wt], capture_output=True)
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f"HEAD without plants: exit {code0}, {len(before)} FAIL line(s)")
-    for ok, name, want in results:
-        print("caught " if ok else "MISSED ", f"{name}: {want}")
+    report = [f"HEAD without plants: exit {code0}, {len(before)} FAIL line(s)"]
+    report += [("caught  " if ok else "MISSED  ") + f"{name}: {want}" for ok, name, want in results]
     missed = sum(1 for ok, *_ in results if not ok)
-    print(f"{len(results) - missed} of {len(results)} caught")
+    report.append(f"{len(results) - missed} of {len(results)} caught")
+    print("\n".join(mask(line) for line in report))
     return 1 if missed else 0
 
 
