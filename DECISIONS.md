@@ -1236,9 +1236,10 @@ already maps for the street leg. An ending on one side only and a different endi
 the quote would add from the directory, and SCHEMA §4.13 says the quote adds no directory fact beyond the band. An ordinal's suffix cut, extra text after a suite, a period or suffix word that differs inside a suite or unit part, Ste for Suite and a hyphen for a space in the street also stay HELD at the value check. A name takes only ASCII punctuation as a space; a symbol or an accent mark stays in it. A different suffix kind, direction or street number, a reordered street, an added, missing or reordered name word and a different city keep the FAIL the earlier legs give; none of them reaches the value check. The 6 ending pairs stay HELD, so the
 fold clears at most the other 17, and a pair that also differs another way stays held. Gate results for the name, the same on main and on this branch: a name word added ("Holdings") or missing gives FAIL
 `name_not_held`; a leading "The" added or dropped, or an ending word inserted inside the name ("Company"), gives HELD
-`directory_quote_not_held_value`; "Limited" against "Ltd" and an apostrophe on one side only ("Harbor's", "Harbors") give FAIL
-`name_not_held`, because the name leg (`name_key`) keeps "Limited", drops "Ltd" and reads the two apostrophe forms as different
-words. `name_spelling` folds Limited and Ltd as the ruling lists them, but no row reaches it. One result differs: an apostrophe
-typed ' against ’ is HELD on main and passes on this branch. The two-records check runs after the value check. SCHEMA v1.22.1 records the rule. No data row changes.
+`directory_quote_not_held_value`; "Limited" against "Ltd", where the operator holds no name without the ending, and an apostrophe on
+one side only ("Harbor's", "Harbors") give FAIL `name_not_held`, because the name leg (`name_key`) keeps "Limited", drops "Ltd" and
+reads the two apostrophe forms as different words. Two results differ: an apostrophe typed ' against ’ is HELD on main and passes on
+this branch, and so does "X Ltd" against the legal name "X Limited" where the operator also holds the trade name "X" (the name leg
+matches the trade name; the value check folds Ltd and Limited, as the ruling lists them). The two-records check runs after the value check. SCHEMA v1.22.1 records the rule. No data row changes.
 
 The sealed dry run is re-run after this PR merges, under its sealed stop line (at least 10 site bands and 5 PIC-18 owners).

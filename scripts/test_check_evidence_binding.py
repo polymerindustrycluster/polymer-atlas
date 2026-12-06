@@ -2335,10 +2335,10 @@ class LibraryDirectoryRoute(unittest.TestCase):
         self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Holdings Inc")), ("FAIL", "name_not_held"))
 
     def spelled(self, held_street="88 Quillfeather Ave", quote_street="88 Quillfeather Ave", held_name="Harbor Rubber Products Inc",
-                quote_name="Harbor Rubber Products Inc"):
-        """gate() on a row quoting quote_name and quote_street against a site and operator holding held_street and held_name."""
+                quote_name="Harbor Rubber Products Inc", held_trade=""):
+        """gate() on a row quoting quote_name and quote_street against a site and operator holding held_street, held_name and held_trade."""
         return self.gate(self.row(name=quote_name, addr=f"{quote_street}, Akron, OH 44305"), base=[self.site(street=held_street)],
-                         orgs=[dict(org_id="O-ONE", legal_name=held_name, trade_names="")])
+                         orgs=[dict(org_id="O-ONE", legal_name=held_name, trade_names=held_trade)])
 
     def test_spelling_passes(self):  # Owner ruling 2026-12-06 14:33; SCHEMA v1.22.1. Each plant fails on the v1.22.0 gate (case: it already passed)
         passed = ("PASS", "directory_band_bound")
@@ -2396,12 +2396,15 @@ class LibraryDirectoryRoute(unittest.TestCase):
                                  ("an ending word inside the name", dict(quote_name="Harbor Rubber Company Products Inc"), ("HELD", "directory_quote_not_held_value")),
                                  ("Limited against Ltd", dict(held_name="Harbor Rubber Products Limited", quote_name="Harbor Rubber Products Ltd"), ("FAIL", "name_not_held")),
                                  ("Ltd against Limited", dict(held_name="Harbor Rubber Products Ltd", quote_name="Harbor Rubber Products Limited"), ("FAIL", "name_not_held")),
+                                 # Codex #609 round 2, S5: a trade name without the ending lets name_key match; the value check then folds Ltd/Limited (HELD on main)
+                                 ("Ltd against Limited, trade name held", dict(held_name="Harbor Rubber Products Limited", held_trade="Harbor Rubber Products",
+                                                                             quote_name="Harbor Rubber Products Ltd"), ("PASS", "directory_band_bound")),
                                  ("an apostrophe on one side only", dict(held_name="Harbor's Rubber Products Inc", quote_name="Harbors Rubber Products Inc"), ("FAIL", "name_not_held")),
                                  ("an apostrophe against a space", dict(held_name="Harbor's Rubber Products Inc", quote_name="Harbor s Rubber Products Inc"), ("HELD", "directory_quote_not_held_value"))):
             with self.subTest(kind):
                 self.assertEqual(self.spelled(**kw), result, kind)
 
-    def test_the_spelling_keys(self):  # reached by no gate row where an earlier leg (name_key) rejects first: Limited and Ltd, an apostrophe
+    def test_the_spelling_keys(self):  # the keys alone; Limited/Ltd reaches the gate only with a trade name without the ending held (above)
         for a, c in (("Harbor Rubber Products Limited", "harbor rubber products ltd"), ("Harbor's Rubber Inc", "HARBORS RUBBER INC"),
                      ("Harbor \u2019s Rubber Inc", "Harbor s Rubber Inc"), ("Harbor Rubber Co., Inc.", "Harbor Rubber Company Incorporated")):
             self.assertEqual(b.name_spelling(a), b.name_spelling(c), (a, c))
