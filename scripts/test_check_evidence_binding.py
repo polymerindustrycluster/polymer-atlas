@@ -2007,7 +2007,7 @@ class SbaPppRoute(unittest.TestCase):
                 self.check(self.row(rid, self.OK, table=table, src=ref), "UNINSPECTABLE", "ppp_source_ref")
 
     def test_source_class_must_be_government_filing(self):  # Codex #572 r1: own_site passed without an own-site URL or capture
-        for cls in ("own_site", "registry", "directory", "press", "platform_category", "linkedin_company"):
+        for cls in ("own_site", "registry", "press", "platform_category", "linkedin_company"):  # directory: LibraryDirectoryRoute
             for rid, table in (("O-ONE", "organizations"), ("S-ONE", "sites")):
                 v, why, _ = b.judge(self.row(rid, self.OK, table=table, cls=cls), self.idx)
                 self.assertEqual((v, why), ("UNINSPECTABLE", "ppp_source_class") if cls != "linkedin_company" else (v, why))
@@ -2072,6 +2072,152 @@ class SbaPppRoute(unittest.TestCase):
                  None, claim="size_band", table="organizations", cls="government_filing")
         row["claim_detail"] = 'employee_band_ohio=10-49; SBA PPP BorrowerName="HARBOR RUBBER PRODUCTS INC"; JobsReported="24"'
         self.check(row, "UNINSPECTABLE", "no_quote")
+
+
+class LibraryDirectoryRoute(unittest.TestCase):
+    """Library directory size_band rows (SCHEMA §1 R13 source 5, §4.13, v1.22.0): `company_name; address`, judged on the base revision.
+    Invented names and addresses only. gate() is what the PR gate does: judge_all on the head, then the base pass. Each test plants
+    one defect the spec names; scripts/../tasks/gate-directory-band-2026-12-05/mutations.py turns each guarding leg off in turn
+    and requires the matching test to fail."""
+    REF = "Data Axle U.S. Businesses (library access, read 2026-12-05; raw/data-axle/snap-2026-12-05/oh-akron.csv row 17)"
+    NAME, ADDR = "Harbor Rubber Products Inc", "1070 Evans Ave, Akron, OH 44305"
+    ORGS = [dict(org_id="O-ONE", legal_name="Harbor Rubber Products Inc", trade_names="Lakeside Rubber Works"),
+            dict(org_id="O-TWO", legal_name="Harbor Rubber Products Inc", trade_names=""),
+            dict(org_id="O-KID", legal_name="Kestrel Polymer Works LLC", trade_names="", ultimate_parent_name="Kestrel Holdings Inc")]
+
+    @classmethod
+    def detail(cls, name=None, addr=None, band="10-49", field="employee_band_site", label="directory location employee size range, band only", tail=""):
+        return f"{field}={band}; {label}; quote: company_name: {name or cls.NAME}; address: {addr or cls.ADDR}{tail}"
+
+    @staticmethod
+    def site(sid="S-ONE", oid="O-ONE", street="1070 Evans Ave", city="Akron", zip_="44305", tier="C", band="", name="Plant"):
+        return dict(site_id=sid, org_id=oid, site_name=name, city=city, state="OH", zip=zip_, street_address=street,
+                    verification_tier=tier, employee_band_site=band, operating_status="active", country="US")
+
+    def row(self, detail=None, ref=None, rid="S-ONE", table="sites", effect="supports_C", cls="directory", claim="size_band", **kw):
+        row = ev(rid, ref or self.REF, "q", claim=claim, table=table, cls=cls)
+        row.update(claim_detail=detail or self.detail(**kw), tier_effect=effect)
+        return row
+
+    def gate(self, row, base=None, head=None, orgs=None, head_orgs=None):
+        """(verdict, reason) the PR gate gives: judge_all on the head index, then check_address_routes on the base."""
+        base = [self.site()] if base is None else base
+        orgs = self.ORGS if orgs is None else orgs
+        idx, base_idx = b.Index(base if head is None else head, head_orgs or orgs), b.Index(base, orgs)
+        results = b.judge_all([row], idx)
+        b.check_address_routes(results, {row["evidence_id"]: row}, idx, base_idx, [], None)
+        return results[0]["verdict"], results[0]["reason"]
+
+    def held(self, row, reason, **kw):
+        verdict, why = self.gate(row, **kw)
+        self.assertEqual(verdict, "HELD", why)
+        self.assertIn(reason, why)
+
+    def test_correct_row_passes_only_on_the_base_revision(self):
+        self.assertEqual(self.gate(self.row()), ("PASS", "directory_band_bound"))
+        self.assertEqual(b.judge(self.row(), b.Index([self.site()], self.ORGS))[:2], ("HELD", "directory_needs_base"))  # no base, no PASS
+        self.assertEqual(self.gate(self.row(name="Lakeside Rubber Works LLC")), ("PASS", "directory_band_bound"))  # a trade name
+        self.assertEqual(self.gate(self.row(), base=[self.site(zip_="44305-1234")]), ("PASS", "directory_band_bound"))  # ZIP+4 held, ZIP5 quoted
+        both = [self.site(street="1200 Evans Ave, Suite 500")]
+        self.assertEqual(self.gate(self.row(addr="1200 Evans Ave Suite 500, Akron, OH 44305"), base=both), ("PASS", "directory_band_bound"))
+        for effect, tier in (("supports_U", "U"), ("supports_C", "U")):
+            self.assertEqual(self.gate(self.row(effect=effect), base=[self.site(tier=tier)]), ("PASS", "directory_band_bound"), (effect, tier))
+
+    def test_parent_name_fails(self):
+        base = [self.site("S-KID", "O-KID")]
+        row = self.row(rid="S-KID", name="Kestrel Holdings Inc")
+        self.assertEqual(self.gate(row, base=base), ("FAIL", "parent_name_lead"))
+        self.assertEqual(self.gate(self.row(rid="S-KID", name="Kestrel Polymer Works LLC"), base=base), ("PASS", "directory_band_bound"))
+
+    def test_name_plus_extra_words_or_a_site_label_fails(self):
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Holdings Inc")), ("FAIL", "name_not_held"))
+        self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Evans Avenue Plant")), ("FAIL", "name_not_held"))
+        label = [self.site(name="Kestrel Molding")]  # a site label that is not the operator's name
+        self.assertEqual(self.gate(self.row(name="Kestrel Molding"), base=label), ("FAIL", "name_not_held"))
+
+    def test_street_and_suite(self):
+        self.assertEqual(self.gate(self.row(addr="1090 Evans Ave, Akron, OH 44305")), ("FAIL", "street_differs"))
+        suite = [self.site(street="1200 Evans Ave, Suite 500")]
+        self.assertEqual(self.gate(self.row(addr="1200 Evans Ave Suite 110, Akron, OH 44305"), base=suite), ("FAIL", "unit_differs"))  # different suite
+        self.held(self.row(addr="1200 Evans Ave, Akron, OH 44305"), "designator_not_on_both_sides", base=suite)  # record has a suite, quote none
+        self.held(self.row(addr="1070 Evans Ave Suite 110, Akron, OH 44305"), "designator_not_on_both_sides")  # quote has a suite, record none
+
+    def test_zip(self):
+        self.held(self.row(addr="1070 Evans Ave, Akron, OH"), "directory_quote_zip_missing")  # no ZIP in the quote
+        self.assertEqual(self.gate(self.row(addr="1070 Evans Ave, Akron, OH 44302")), ("FAIL", "directory_zip_differs"))
+        self.held(self.row(), "directory_record_street_city_or_zip_blank", base=[self.site(zip_="")])  # a record with no ZIP cannot equal the quote's
+        self.assertEqual(self.gate(self.row(addr="1070 Evans Ave, Akron, OH 44305-1234"))[0], "UNINSPECTABLE")  # the form is ZIP5
+
+    def test_city(self):
+        self.assertEqual(self.gate(self.row(addr="1070 Evans Ave, Canton, OH 44305")), ("FAIL", "directory_city_differs"))  # right ZIP, wrong city
+        self.assertEqual(self.gate(self.row(addr="1070 Evans Ave, Canton, OH 44702"))[0], "FAIL")
+
+    def test_street_city_zip_or_name_added_or_changed_in_the_same_pr_is_held(self):
+        for what, base, head in (
+                ("street supplied", [self.site(street="")], [self.site()]), ("street changed", [self.site(street="1071 Evans Ave")], [self.site()]),
+                ("city supplied", [self.site(city="")], [self.site()]), ("city changed", [self.site(city="Canton")], [self.site()]),
+                ("zip supplied", [self.site(zip_="")], [self.site()]), ("zip changed", [self.site(zip_="44306")], [self.site()])):
+            with self.subTest(what):
+                self.held(self.row(), "directory_not_bound_at_base", base=base, head=head)
+        added = [dict(self.ORGS[0], trade_names="Lakeside Rubber Works; Anchor Tire")]  # the name the quote uses arrives in this PR
+        self.held(self.row(name="Anchor Tire"), "directory_not_bound_at_base:name_not_held", orgs=self.ORGS, head_orgs=added + self.ORGS[1:])
+        self.held(self.row(), "directory_identity_changed_in_pr", base=[self.site()], head=[self.site(oid="O-TWO")])  # same name, another operator
+
+    def test_band_already_set_at_the_base_is_held(self):
+        for band in ("10-49", "50-99", "unknown"):
+            self.held(self.row(), "directory_band_not_blank_at_base", base=[self.site(band=band)])
+
+    def test_site_not_held_at_the_base_is_held(self):
+        other = self.site("S-OTHER", street="5 Other Rd")
+        self.held(self.row(), "directory_site_not_at_base", base=[other], head=[other, self.site()])  # S-ONE is new in this PR
+
+    def test_only_employee_band_site_on_a_site_row(self):
+        self.assertEqual(self.gate(self.row(field="employee_band_ohio")), ("UNINSPECTABLE", "directory_claim_detail"))
+        self.assertEqual(self.gate(self.row(rid="O-ONE", table="organizations")), ("UNINSPECTABLE", "directory_record_table"))
+        self.assertEqual(self.gate(self.row(band="unknown")), ("UNINSPECTABLE", "directory_claim_detail"))  # a §4.4 band, not "unknown"
+
+    def test_tier_effect_ceiling(self):
+        for effect in ("supports_B", "supports_A"):
+            self.assertEqual(self.gate(self.row(effect=effect)), ("FAIL", "directory_tier_effect_above_c"), effect)
+        self.assertEqual(self.gate(self.row(effect="contradicts")), ("UNINSPECTABLE", "directory_tier_effect"))
+        self.held(self.row(effect="supports_U"), "directory_supports_u_off_tier_u")  # tier C record
+
+    def test_source_ref_form(self):
+        for ref in (self.REF.replace("2026-12-05;", "2026-13-45;"), self.REF.replace("2026-12-05;", "2026-02-30;"),  # not a date
+                    self.REF.replace("raw/data-axle/", "raw/other/"), self.REF.replace("raw/data-axle/snap-2026-12-05", "raw/data-axle/.."),
+                    self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "oh-akron.csv"), "https://example.org/raw/data-axle/x/y",
+                    self.REF.replace(" row 17", ""), self.REF.replace("library access", "web"), self.REF + " extra",
+                    self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "raw/data-axle/a/b/c.csv")):
+            self.assertEqual(self.gate(self.row(ref=ref)), ("UNINSPECTABLE", "directory_source_ref"), ref)
+
+    def test_a_headcount_or_any_extra_field_in_the_quote(self):
+        for tail in ("; employees: 25", "; location_employee_size_range: 20 to 49", " (25 employees)", "; naics: 326199", "; sales_volume: 1000000"):
+            self.assertEqual(self.gate(self.row(tail=tail)), ("UNINSPECTABLE", "directory_claim_detail"), tail)
+        self.assertEqual(self.gate(self.row(label="directory location employee size range 20 to 49"))[0], "UNINSPECTABLE")
+
+    def test_the_same_quote_on_two_sites_is_held(self):
+        two = [self.site(), self.site("S-TWO")]
+        self.held(self.row(), "passes_on_two_records", base=two)
+
+    def test_other_directory_rows_stay_unread(self):  # the Data Axle prefix alone opens nothing
+        self.assertEqual(self.gate(self.row(claim="address"))[:1], ("UNINSPECTABLE",))
+        self.assertEqual(self.gate(self.row(cls="registry")), ("UNINSPECTABLE", "unknown_source_family"))
+        self.assertEqual(self.gate(self.row(cls="registry", claim="address")), ("UNINSPECTABLE", "unknown_source_family"))
+        self.assertEqual(self.gate(self.row(ref=SbaPppRoute.SRC, detail="synthetic; quote: " + SbaPppRoute.OK))[0], "UNINSPECTABLE")
+
+    def test_the_pr_gate_end_to_end(self):
+        def run(row, base_sites, head_sites):
+            base, head = b.Index(base_sites, self.ORGS), b.Index(head_sites, self.ORGS)
+            rows = lambda ref, table: [] if table == "archive_links.csv" or ref == "base" else [row]
+            with (patch.object(b, "resolve_base", return_value="base"), patch.object(b, "rows", side_effect=rows),
+                  patch.object(b.Index, "load", side_effect=lambda ref=None: base if ref == "base" else head),
+                  contextlib.redirect_stdout(io.StringIO()) as out):
+                return b.main(["--verify-proofs", "base"]), out.getvalue()
+        filled = [self.site(band="10-49")]  # the fill PR sets the band
+        self.assertEqual(run(self.row(), [self.site()], filled)[0], 0)
+        status, out = run(self.row(), [self.site(street="")], filled[:1])  # the same PR supplies the street
+        self.assertEqual(status, 1, out)
+        self.assertIn("directory_not_bound_at_base", out)
 
 
 class _Public(str):

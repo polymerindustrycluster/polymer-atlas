@@ -12,6 +12,7 @@ import csv
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -260,6 +261,47 @@ class ValidatorMutationTests(unittest.TestCase):
         self.assertIn("linkedin_company cannot carry a parent claim (V-22, v1.21.0)", out)
         self.assertIn("never an Ohio or site band (V-22, v1.21.0)", out)
         self.assertIn("size_band needs government_filing, own_site or linkedin_company and caps at supports_B", out)
+
+    # [v1.22.0] §4.13 library directory size_band row: the one place V-22 accepts class `directory` on a size_band and V-23 lets the Data Axle name into source_ref.
+    EVD_DIRECTORY = {"evidence_id": "EVD-999980", "record_table": "sites", "record_id": "SITE-000001", "claim_type": "size_band",
+                     "claim_detail": "employee_band_site=10-49; directory location employee size range, band only; quote: company_name: Invented Resin Works Inc; address: 1 Invented Way, Akron, OH 44305",
+                     "source_class": "directory", "source_ref": "Data Axle U.S. Businesses (library access, read 2026-12-05; raw/data-axle/snap-2026-12-05/oh-akron.csv row 17)",
+                     "observed_date": "2026-12-05", "tier_effect": "supports_C", "created_by": "test", "notes": "", "address_role": ""}
+
+    def directory_rows(self, *rows):
+        """Append one directory row per change set (EVD-9999NN); return the V-22 and V-23 lines each row raised, and the run's exit code."""
+        for n, changes in enumerate(rows):
+            self.append_row("evidence_sites_OH.csv", dict(self.EVD_DIRECTORY, evidence_id=f"EVD-9999{80 + n}", **changes))
+        code, out = run_validator(self.data)
+        return code, [[ln for ln in out.splitlines() if f"EVD-9999{80 + n} " in ln and re.search(r"\(V-2[23]", ln)] for n in range(len(rows))], out
+
+    def test_v22_v23_library_directory_band_row_is_the_only_directory_form_admitted(self):
+        D = self.EVD_DIRECTORY
+        bad = [dict(record_table="organizations", record_id="ORG-000001"),  # an organization row
+               dict(claim_detail=D["claim_detail"].replace("employee_band_site", "employee_band_ohio")),
+               dict(tier_effect="supports_B"), dict(tier_effect="supports_A"),
+               dict(source_ref=D["source_ref"].replace("2026-12-05;", "2026-13-45;")),
+               dict(source_ref=D["source_ref"].replace("raw/data-axle/", "raw/other/")),
+               dict(claim_detail=D["claim_detail"] + "; employees: 25"), dict(claim_detail=D["claim_detail"].replace("10-49", "unknown")),
+               dict(claim_detail=D["claim_detail"].replace("OH 44305", "OH 44305-1234")),
+               dict(claim_type="address", claim_detail="1 Invented Way; quote: x"),  # the name is licensed on every other claim
+               dict(claim_type="existence", claim_detail="exists; quote: x"),
+               dict(source_class="government_filing", tier_effect="supports_A"),  # a filing may not carry the directory's name either
+               dict(source_class="press", tier_effect="supports_B", claim_type="scope", claim_detail="scope; quote: x"),
+               dict(source_ref="Plastics News Data Center, list 993")]
+        good = [dict(), dict(tier_effect="supports_U"), dict(claim_detail=D["claim_detail"].replace("OH 44305", "OH"))]
+        code, lines, out = self.directory_rows(*good, *bad)
+        for n in range(len(good)):
+            self.assertEqual(lines[n], [], f"a clean row {n} raised a V-22 or V-23 message")
+        for n, changes in enumerate(bad):
+            self.assertTrue(lines[len(good) + n], f"bad row {n} {changes} raised no V-22 or V-23 message")
+        self.assertIn("a library directory size_band row carries supports_C (supports_U on a tier-U record), never supports_B (V-22, v1.22.0)", out)
+        self.assertEqual(code, 1)
+
+    def test_v22_v23_the_clean_directory_row_passes_the_whole_validator(self):
+        code, lines, out = self.directory_rows(dict())
+        self.assertEqual(lines, [[]])
+        self.assertEqual(code, 0, out[-1500:])
 
     def test_v110_people_address_has_no_referent(self):
         self.append_row("evidence_people.csv", dict(self.EVD_PEOPLE_OK, claim_type="address"))
