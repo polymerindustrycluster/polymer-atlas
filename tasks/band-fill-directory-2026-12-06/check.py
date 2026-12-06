@@ -154,6 +154,14 @@ def main():
     # -- the plan, re-derived from the base tree and the store
     top = Path(TOP)
     try:
+        read = sorted(f"raw/data-axle/{snap}/{f}" for snap, f in build.export_files())
+    except OSError:
+        fail("store_unreadable", "the store's export folders cannot be listed")
+        return finish(base)
+    if read != EXPECTED_INPUTS:  # build.py reads every export it lists; an unpinned one would feed the plan unhashed
+        fail("inputs", f"the store holds {len(read)} exports that build.py reads, not the {len(EXPECTED_INPUTS)} pinned")
+        return finish(base)
+    try:
         plan = build.plan(top, base)
     except build.HeadingError as exc:
         fail("export_header", str(exc))
@@ -252,9 +260,11 @@ def main():
     audit = git("show", f"HEAD:{FOLDER}AUDIT.md").splitlines()
     if f"Label: {LABEL}" not in audit or "Result: PASS" not in audit or not all(any(ln.startswith(k) and ln[len(k):].strip() for ln in audit) for k in ("Sample:", "Reviewers:")):
         fail("audit_form", "AUDIT.md lacks its Label, Result: PASS, Sample: or Reviewers: line")
-    c_rows = parse(git("show", f"HEAD:{FOLDER}CLAIMS_CHECKED.csv"))
-    if any(None in r or None in r.values() for r in c_rows):
-        fail("claims_checked", "a CLAIMS_CHECKED.csv row does not have exactly 5 cells")
+    c_text = git("show", f"HEAD:{FOLDER}CLAIMS_CHECKED.csv")
+    c_raw = list(csv.reader(io.StringIO(c_text, newline="")))  # raw rows: DictReader would fold a repeated heading
+    if not c_raw or c_raw[0] != ["table", "record_id", "field", "verdict", "evidence_id"] or any(len(r) != 5 for r in c_raw):
+        fail("claims_checked", "CLAIMS_CHECKED.csv is not the 5-name header with exactly 5 cells in every row")
+    c_rows = parse(c_text)
     got = {(r["table"], r["record_id"], r["field"], r["verdict"], r["evidence_id"]) for r in c_rows}
     changed = {("sites", sid, "employee_band_site", "corrected", next((i for i, e in new_ev.items() if e["record_id"] == sid), "")) for sid in new
                if new[sid].get("employee_band_site") != old.get(sid, {}).get("employee_band_site")}

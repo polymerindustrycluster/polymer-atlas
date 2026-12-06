@@ -253,7 +253,7 @@ def plant_audit_label(wt, store):
 def plant_claims_cell(wt, store):
     p = Path(wt) / REL / "CLAIMS_CHECKED.csv"
     p.write_text(p.read_text().rstrip("\n") + ",extra\n")
-    return "claims_checked: a CLAIMS_CHECKED.csv row does not have exactly 5 cells"
+    return "claims_checked: CLAIMS_CHECKED.csv is not the 5-name header with exactly 5 cells in every row"
 
 
 def plant_dup_heading(wt, store):
@@ -293,7 +293,27 @@ def plant_inputs_county_gone(wt, store):
                        env={**os.environ, "ATLAS_STORE": str(store)})
     if r.returncode or git(wt, "status", "--porcelain", "--", f"{REL}/fills.csv", f"{REL}/CLAIMS_CHECKED.csv").strip():
         raise SystemExit("plants.py: build.py failed on the smaller store, or its plan moved; the plant would prove nothing")
-    return "inputs: INPUTS.sha256 differs from the 18 pinned exports (17 lines, 17 distinct paths)"
+    return "inputs: the store holds 17 exports that build.py reads, not the 18 pinned"  # the store-set check now fires first
+
+
+def plant_unpinned_export(wt, store):
+    """A header-only export the pins do not name, in the store copy only: build.py reads it (0 rows, so the plan and counts do not
+    move), and only a check of the store's export set against the pinned 18 can see it."""
+    f = fills(wt)[0]
+    src = Path(store) / "raw/data-axle" / f["snapshot"] / f["file"]
+    (src.parent / f"zzinvented{SUFFIX}").write_bytes(src.read_bytes().splitlines(True)[0])
+    return "inputs: the store holds 19 exports that build.py reads, not the 18 pinned"
+
+
+def plant_claims_repeated_heading(wt, store):
+    """A sixth column named verdict again: DictReader keeps the last cell, so the last row's conflicting verdict in the earlier cell hides."""
+    p = Path(wt) / REL / "CLAIMS_CHECKED.csv"
+    lines = p.read_text().splitlines()
+    last = lines[-1].split(",")
+    last[3] = "contradicted"
+    lines = [lines[0] + ",verdict"] + [ln + ",corrected" for ln in lines[1:-1]] + [",".join(last) + ",corrected"]
+    p.write_text("\n".join(lines) + "\n")
+    return "claims_checked: CLAIMS_CHECKED.csv is not the 5-name header with exactly 5 cells in every row"
 
 
 PLANTS = {"a band written on a site that held one": plant_nonblank, "a wrong band, site and evidence row agreeing": plant_wrong_band,
@@ -307,7 +327,9 @@ PLANTS = {"a band written on a site that held one": plant_nonblank, "a wrong ban
           "AUDIT.md without its Label line": plant_audit_label, "a sixth cell on the last CLAIMS_CHECKED row": plant_claims_cell,
           "an export with a repeated column heading": plant_dup_heading, "a repeated INPUTS line with a wrong digest": plant_inputs_repeat,
           "a county line removed from INPUTS.sha256, store unchanged": plant_inputs_line_removed,
-          "a county missing from the store and INPUTS.sha256": plant_inputs_county_gone}
+          "a county missing from the store and INPUTS.sha256": plant_inputs_county_gone,
+          "an unpinned export in the store": plant_unpinned_export,
+          "a repeated verdict heading on CLAIMS_CHECKED hiding a sixth cell": plant_claims_repeated_heading}
 ENV_PLANTS = {"ATLAS_STORE unset"}  # the plant is the run's environment, not a file
 
 
