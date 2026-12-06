@@ -822,6 +822,47 @@ class GateMechanics(unittest.TestCase):
             finally:
                 b.TREE = old_tree
 
+    def test_a_bracketed_at_address_and_a_labelled_mobile_number_are_cuts(self):  # owner ruling 2026-12-06
+        def judge(column, old, new):
+            base = [dict(ev("S-PROS", ITA, "q", eid="EVD-1"), **{column: old})]
+            head = [dict(base[0], **{column: new})]
+            cut = [e["evidence_id"] for e in b.email_cut_rows(base, head)]
+            regated = [e["evidence_id"] for e in b.changed_rows(base, head)]
+            self.assertNotEqual(cut, regated, new)  # a row is one or the other, never both
+            return "cut" if cut else "regated"
+        at = "Lab | jo.roe [at] uni.edu | Polymer synthesis"
+        self.assertEqual(judge("notes", at, "Lab | [email removed] | Polymer synthesis"), "cut")
+        self.assertEqual(judge("notes", "Write jo.roe[at]uni.edu.", "Write [email removed]."), "cut")  # no spaces; the full stop stays
+        for new in ("Lab | jo.[email removed] | Polymer synthesis",  # part of the name stays
+                    "Lab | [email removed] uni.edu | Polymer synthesis",  # the host stays
+                    "Lab | [phone removed] | Polymer synthesis",  # the wrong marker
+                    "Lab | [email removed] | Polymer"):  # a cut plus another change
+            self.assertEqual(judge("notes", at, new), "regated", new)
+        self.assertEqual(judge("notes", "Lab | jo.roe (at) uni.edu", "Lab | [email removed]"), "regated")  # only "[at]"
+        url = "https://uni.example/plant/42?to=jo[at]uni.edu"  # the whole-name rule: a URL's path is no name
+        for new in ("https://uni.example/plant/[email removed]", "https://uni.example/plant/42?to=[email removed]"):
+            self.assertEqual(judge("source_ref", url, new), "regated", new)
+        self.assertEqual(judge("notes", "jo[at]x.com@y.com", "[email removed][email removed]"), "regated")  # two forms overlap
+
+        tel = "Head of sales Telefon: 330-555-0100 Mobil: 330-555-0199 E-Mail: [email removed]"
+        self.assertEqual(judge("claim_detail", tel, tel.replace("330-555-0199", "[phone removed]")), "cut")  # the label stays
+        tx = "Mob. +1 (281) 5550199 jo.doe@example.com"
+        self.assertEqual(judge("claim_detail", tx, "Mob. [phone removed] [email removed]"), "cut")  # both forms in one cell
+        self.assertEqual(judge("claim_detail", tx, "Mob. [phone removed] jo.doe@example.com"), "cut")
+        self.assertEqual(judge("claim_detail", "Cell: 330.555.0199", "Cell: [phone removed]"), "cut")
+        self.assertEqual(judge("claim_detail", "Mob. 330 555 0199 9 to 5", "Mob. [phone removed] 9 to 5"), "cut")
+        for old, new in ((tel, tel.replace("330-555-0100", "[phone removed]")),  # a number not labelled mobile
+                         (tel, tel.replace("Mobil: 330-555-0199", "[phone removed]")),  # the label cut with it
+                         (tel, tel.replace("330-555-0199", "330-[phone removed]")),  # part of the number stays
+                         (tel, tel.replace("330-555-0199", "[PHONE REMOVED]")),  # the marker is exact text
+                         (tel, tel.replace("330-555-0199", "[email removed]")),  # the wrong marker
+                         ("Call 330-555-0199", "Call [phone removed]"),  # no label
+                         ("Fuel cell 2000-3000 hours", "Fuel cell [phone removed] hours"),  # a label word without "." or ":"
+                         ("Mob. 55-0199", "Mob. [phone removed]"),  # 6 digits: not a phone number
+                         ("Mob. 1234 5678 9012 3456", "Mob. [phone removed]"),  # 16 digits: not a phone number
+                         ("Mob. 330 555 0199 9 to 5", "Mob. [phone removed] to 5")):  # a digit after the number stays
+            self.assertEqual(judge("claim_detail", old, new), "regated", new)
+
     def test_label_names_its_folder_exactly(self):  # ruling E
         self.assertEqual(b.label_folder("lane-a-2026-11-22"), "lane-a-2026-11-22")
         self.assertEqual(b.label_folder("claude-code lane-a-2026-11-22"), "lane-a-2026-11-22")
