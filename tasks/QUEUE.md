@@ -783,4 +783,4 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 ## Email addresses cut from evidence quotes (2026-12-05)
 
-- [ ] `claimed:atlas-privacy-cut 2026-12-05` **Cut 33 individual email addresses from 33 evidence rows** in place with `[email removed]`, nothing else changed. Owner ruling 2026-12-05, "Cut the address in place". Needs the gate's email-cut route (PR #604). Branch `agent/claude/privacy-quote-emails-2026-12-05`. Check: `tasks/privacy-quote-emails-2026-12-05/check.py`. First user: Atlas readers of the next release. Check use by 2026-12-19.
+- [ ] `claimed:atlas-privacy-cut 2026-12-05` **Cut individual email addresses from evidence rows (26 rows at round 1)** in place with `[email removed]`, nothing else changed. Owner ruling 2026-12-05, "Cut the address in place". Needs the gate's email-cut route (PR #604). Branch `agent/claude/privacy-quote-emails-2026-12-05`. Check: `tasks/privacy-quote-emails-2026-12-05/check.py`. First user: Atlas readers of the next release. Check use by 2026-12-19.

@@ -1,6 +1,6 @@
 # Individual email addresses cut from evidence rows (owner ruling 2026-12-05)
 
-Built by: Claude Code Opus 5.5 (the controller), by script; no model read any row.
+Built by: Claude Code Opus 5.5 (the controller), by script, plus one reading of the cut addresses (below).
 
 Claimed in `tasks/QUEUE.md`. AGENTS.md section 6 bars individual email addresses. Codex's review of the licence PR (#603)
 found such addresses in evidence quotes. The 2026-11-22 ruling left those rows unedited and sent the remedy to the owner.
@@ -10,26 +10,51 @@ binding gate passes over such a row (PR #604, "Small gate route first").
 
 ## What changes
 
-33 addresses in 33 evidence rows, 11 shards: `evidence_people.csv` 15; `evidence_sites_TX.csv` 4; `evidence_sites_IL.csv`,
-`_MO`, `_NJ`, `_OH`, `_WI` 2 each; `evidence_organizations_OH.csv`, `evidence_organizations_PA.csv`, `evidence_sites_FL.csv`,
-`evidence_sites_TN.csv` 1 each. By column: `claim_detail` 25, `source_ref` 6 (plain text, "… contact <address>; …"), `notes`
-2. Role addresses (`info@`, `sales@` and the other local parts in `cut.py`'s `ROLE`) stay, as AGENTS.md section 6 allows in a
-quote. No row is added or removed and no other cell changes.
+26 addresses in 26 evidence rows, 6 shards: `evidence_people.csv` 15; `evidence_sites_TX.csv` 4; `evidence_sites_MO.csv`,
+`evidence_sites_NJ.csv`, `evidence_sites_WI.csv` 2 each; `evidence_organizations_OH.csv` 1. By column: `claim_detail` 19,
+`source_ref` 6 (plain text, not a URL), `notes` 1. No row is added, removed or moved, and no other byte changes.
+
+Kept: an address whose local part is a role word (`ROLE` in `cut.py`, such as `info@`, `sales@`, `welcome@`) or a company
+mailbox found by reading (`SHARED`: a product line's info box, a hiring department, two regional offices). AGENTS.md
+section 6 lets a quote keep a company's role address. Codex's round-1 review found 6 such mailboxes among the first 33
+cuts; the controller read all 33 and found a seventh (`welcome@`). Those 7 rows are now unchanged from `main`.
 
 ## Check
 
-`python3 tasks/privacy-quote-emails-2026-12-05/check.py` judges the commit (it fails on a dirty tree) against the merge
-base with `origin/main`. It fails when an evidence shard at HEAD holds any address-shaped text whose local part is not a
-role word; when any changed line differs from the base other than by whole addresses replaced with `[email removed]`;
-when a line count changes; or when a file other than a modified `data/evidence_*.csv`, `tasks/QUEUE.md` or this folder changes. It prints
-counts and `path:line` only, never values. Five planted defects each fail it: one address restored, an extra space in a
-cut line, an uncommitted edit to `README.md`, an edit to a line with no address, and a change to `DECISIONS.md`.
+`python3 tasks/privacy-quote-emails-2026-12-05/check.py` judges the commit from the repository root, wherever it is run.
+It reads every file with `git show`, takes `ROLE` and `SHARED` from `cut.py` as committed, and refuses a tree with an
+uncommitted or untracked file. It fails when:
 
-`cut.py` applies the cut; run again on the result, it cuts nothing. It uses the binding gate's whole-address pattern
-(`EMAIL_TEXT`); `check.py` uses that pattern for the cut test and a wider one for the scan for leftover addresses.
+- a file other than a modified `data/evidence_*.csv`, `tasks/QUEUE.md` or this folder changed;
+- a changed shard is not, byte for byte, its base text with each individual's address replaced by `[email removed]`;
+- any evidence shard at HEAD holds an individual's address, in plain form or written `name [at] host`;
+- it read no evidence shard.
+
+It prints counts and `path:line` only, and masks any address-shaped text in what it prints.
+
+`python3 tasks/privacy-quote-emails-2026-12-05/plants.py` plants each defect in a throwaway worktree and requires the
+expected new FAIL line, from the repository root and from this folder, with no `@` in the output. 22 of 22 are caught:
+a role address cut; one individual's address restored; a lone CR in a shard the cut leaves alone; two cut rows swapped;
+quotes added around a field; an extra space in a cut line; an edit to a line with no address; a shard left uncut;
+`DECISIONS.md` changed; an address in a file name (masked in the output); an untracked evidence shard; and `ROLE` edited
+on disk behind `git update-index --assume-unchanged` (the result does not change).
+
+`cut.py` works on the raw file text, so quoting, line endings and row order stay as they are; run again, it cuts nothing.
+
+## Open
+
+- `EVD-399726` (`evidence_people.csv`) holds one individual's address written `name [at] host`. The gate's cut route
+  knows only plain addresses, so cutting it fails the gate. `check.py` fails on it until it is cut or an owner ruling
+  parks it.
+- `EVD-423801` and `EVD-423802` (`evidence_sites_NJ.csv`) also quote an individual's mobile number. The ruling covers
+  email addresses only.
 
 ## Limits
 
 - Release v2026.11.14 still holds the addresses and cannot be recalled; the next release replaces it.
-- The live site never shows quote text, so it showed none of these addresses.
+- The site shows only the URLs in `sources`; none of these addresses sat inside a URL, so the site showed none of them.
+- The binding gate compares parsed rows, so it cannot see a byte change that parses the same (a moved row, added quotes,
+  a CR for an LF inside a cell). `check.py` guards those bytes for this PR; the gate's blindness is a follow-up.
+- 73 address-shaped strings sit outside `data/` evidence, 68 in `tasks/` files and 5 in `scripts/`; which are
+  individuals' needs a reading. A follow-up.
 - `EVD-003526`, the row that rests on OpenCorporates alone, is a separate repair.
