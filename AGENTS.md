@@ -399,6 +399,13 @@ public source (company website, SEC / Ohio SOS / SAM.gov filing,
 government data, association directory, trade-press news reporting of a
 specific event) and cited to *that* source.
 
+Exception (owner rulings 2026-12-04 and 2026-12-05): a business directory
+read through public-library access may fill a **blank** site size band,
+never overwrite one, under SCHEMA §1 R13 source 5 and §4.13. The band is
+shown with the directory named. Nothing else from the directory enters the
+repo: no rankings, descriptions, headcounts, codes, listings or exports.
+The raw exports stay in the private store.
+
 ### 5.1 PIC membership
 
 **PIC membership.** Membership status is published in the Atlas only

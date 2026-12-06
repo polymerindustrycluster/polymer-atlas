@@ -108,6 +108,15 @@ From §2a:
 family at the two-round cap, through 2026-12-31. Recorded in `DECISIONS.md`.
 No other rule is amended and no data file is changed by this revision.*
 
+From §5:
+
+*Revision note — 2026-12-05 (owner rulings 2026-12-04 and 2026-12-05): §5 gains
+the library-directory exception. A business directory read through
+public-library access may fill a blank site size band under SCHEMA §1 R13
+source 5 and §4.13, never overwrite one, with the directory named; nothing
+else from it enters the repo. Streets stay parked. Recorded in
+`DECISIONS.md`. No data file is changed by this revision.*
+
 From the end of the file, after §8:
 
 *Revision note — 2026-10-30 (swim-lanes amendment): the Start-here

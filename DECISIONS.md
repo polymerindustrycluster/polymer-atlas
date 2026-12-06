@@ -1043,3 +1043,67 @@ that event for `.github/workflows/pr-rules.yml` only; it was created turned off,
 ## 2026-12-03 · Correction to the 2026-12-02 14:19 entry
 
 The owner made that decision ("Review now, merge on green"); the entry names the reviewers but not the decider.
+
+## 2026-12-04 · 16:39 Owner rulings: library business databases
+
+The owner chose, on the controller's questions: (1) "Offline pilot, PIC-18 (Recommended)"; (2) for trade press and Mergent
+Archives, "Dated event articles as witness": a dated article about one plant event may be a row's source even when read
+through a library database, once a dated SCHEMA revision and its own pilot allow it; (3) for bot checks, "Leave it to
+Muse's runbook". Directory data (Data Axle, AtoZ, Mergent/D&B, Capital IQ) stays leads only under AGENTS.md section 5 and
+SCHEMA §4.13, apart from the size-band exception ruled on 2026-12-04 by 17:00 and 2026-12-05 (entries below). The offline
+pilot scored 2026-12-04 16:51 and stopped: 1 of 19 PIC-18 leads was witnessed by a held FRS, TRI or OSHA ITA row (line
+30%). Detail: `docs/ACQUISITION.md`, experiments log.
+
+## 2026-12-04 · by 17:00 Owner rulings: Data Axle pilots, labelled fill, who looks up
+
+The owner chose: for the pilots, "New companies, 3 counties (Recommended)" and "Process hints, 25 owners"; for the fill
+rule, "Allow a labelled fill now"; for who looks up, "bb browser, but you already the the logins saved". The browser script
+reads the saved login; no credential is printed or stored. The owner added: "why does it have to be muse? couldnt we login
+to the same sites in the bb browser?"
+
+The labelled fill: a directory value may fill a blank street or a blank size band only, never overwrite one, shown with its
+source named (as NAICS `directory_assigned` is). It needs its own AGENTS.md section 5 and SCHEMA §4.13 / R13 revision, spec
+first (field set, label value, ceiling, gate route), before any row changes.
+
+Spec input from Pilot N, 2026-12-04: a directory row at a held street is not enough; a co-tenant at a shared industrial
+address was paired with another company's site. The fill must also require that the directory record carries the site
+owner's name or website domain. Calibration on 55 sites with a vendor headcount and an Atlas band: same band 53%, one band
+apart 42%, further 5%.
+
+Both pilots stopped. Pilot N: 1 of 20 drawn leads verified (line 8), after the 2026-12-05 ruling on Ring 2. Pilot P: 5 of
+25 owners hinted (line 8) and 0 confirmed (line 3). Detail: `docs/ACQUISITION.md`, experiments log.
+
+## 2026-12-05 · Owner rulings: labelled fill rules, licensed exports, Ring 2 (answered by 08:06)
+
+All four were the recommended option (AskUserQuestion).
+
+1. Street: "Second source must agree (Recommended)": a directory street fills a blank site street only where it equals a
+   second held source by script; the directory joins the map-listing route. Basis: one directory record matched by name
+   and city gave the held street for 69 of 84 sites.
+2. Band: "PPP-style rule (Recommended)": name, street, city and ZIP5 equal; the band comes from the vendor's size range and
+   no headcount is published; SCHEMA §1 R13 source 5, the lowest source: it never supersedes a filing or a PPP band, and any
+   admissible filing replaces it without the correction review. The owner's option text said "tier C ceiling" and named no
+   source class; SCHEMA v1.22.0 reads it as `source_class=directory` with ceiling `supports_C` (the controller's reading, as
+   the map-listing route was read). The `BAND-SOURCE` note names the vendor and the read date. Basis: of 47 sites with a
+   held filing band, the directory range gave the same band for 28, one band apart for 19, further for 0. A website-domain
+   match as well as a name match would reach more sites, but gave 3 of 55 more than one band apart where name alone gave
+   none of 47.
+3. Exports: "Land in private raw/ (Recommended)": the exports sit in the private store at `raw/data-axle/2026-12-04/`,
+   never in the repo.
+4. Ring 2: a polymer-emulsion soil stabilizer maker is Ring 2 under the written test question 1 (option "Ring 2
+   (Recommended)").
+
+Revision: SCHEMA v1.22.0 and AGENTS.md section 5.
+
+## 2026-12-05 · Owner rulings, about 19:14: bands only, Sonnet workers
+
+All three were the recommended option (AskUserQuestion).
+
+1. "Docs PR now, bands only (Recommended)": write the labelled fill for size bands only. Streets are parked: of 24
+   blank-street sites a directory record reaches, 1 has a second held source that agrees (count at bf8da428), below the 3
+   needed. The docs PR records the band rule (SCHEMA v1.22.0, AGENTS.md section 5). The gate route (`judge_directory`) and
+   every fill are later PRs.
+2. "Sonnet worker in bb browser (Recommended)": the trade-press capture runs on a Claude Sonnet child in the bb browser
+   instead of Muse; the readers stay as they were.
+3. "Sonnet worker, after trade press (Recommended)": Data Axle exports for the other 15 PIC-18 counties, one worker at a
+   time on the library login.
