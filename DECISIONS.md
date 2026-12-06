@@ -1115,4 +1115,7 @@ individual email addresses in evidence quotes. The binding gate re-judges every 
 held all 33 rows of the cut (a cut quote no longer matches its page; people rows have no gate route). `changed_rows` now
 passes over a row whose only change from the base is one or more email addresses replaced by `[email removed]`, by
 exact text: any other change in the row is re-judged as before. The gate prints how many rows it passed over and lists
-them. The 33-row repair is a separate PR that applies the cut by script.
+them, every one. Codex round 1 tightened "exact text": the same columns, empty ones included; an address is matched with
+every local-part character, so a partial cut is a change; a row with a line break in any cell is never a cut; the
+marker's case is exact; and the loader fails closed on a repeated header name or an `_at` column. The 33-row repair
+is a separate PR that applies the cut by script.

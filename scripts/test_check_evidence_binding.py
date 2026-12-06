@@ -760,6 +760,40 @@ class GateMechanics(unittest.TestCase):
         self.assertEqual([e["evidence_id"] for e in b.email_cut_rows(base, head)], ["EVD-1", "EVD-2", "EVD-3"])
         self.assertFalse(b.email_cut_only(None, b.changed_rows(base, head)[0]))  # a new row is never a cut
 
+    def test_a_cut_that_hides_another_change_is_regated(self):  # Codex round 1 on PR #604, findings 1-7
+        def pair(base_changes, head_changes, drop=()):
+            base = dict(ev("S-PROS", ITA, "q", eid="EVD-1"), **base_changes)
+            head = {k: v for k, v in dict(base, **head_changes).items() if k not in drop}
+            return [base], [head]
+        cut = lambda *a, **k: [e["evidence_id"] for e in b.email_cut_rows(*pair(*a, **k))]
+        regated = lambda *a, **k: [e["evidence_id"] for e in b.changed_rows(*pair(*a, **k))]
+        mail = {"claim_detail": "Write pat.o'neil@example.com"}
+        self.assertEqual(cut(mail, {"claim_detail": "Write [email removed]"}), ["EVD-1"])  # the whole address: a cut
+        self.assertEqual(regated(mail, {"claim_detail": "Write pat.o'[email removed]"}), ["EVD-1"])  # 1: part of it stays
+        self.assertEqual(regated(mail, {"claim_detail": "Write [EMAIL REMOVED]"}), ["EVD-1"])  # 7: the marker is exact text
+        self.assertEqual(regated(mail, {"claim_detail": "Write [email removed]", "address_role": ""}), ["EVD-1"])  # 2: added empty column
+        self.assertEqual(regated(dict(mail, address_role=""), {"claim_detail": "Write [email removed]"}, drop=("address_role",)),
+                         ["EVD-1"])  # 2: removed empty column
+        self.assertEqual(regated(dict(mail, notes="A\nB"), {"claim_detail": "Write [email removed]"}), ["EVD-1"])  # 3: a line break
+        cuts = [dict(ev("S-PROS", ITA, "q", eid=f"EVD-{n}"), _at=f"data/evidence_x.csv:{n}") for n in range(1, 202)]
+        report = b.email_cut_report(cuts)  # 5: every row, none left out
+        self.assertTrue(report.startswith("email cut: 201 evidence rows"))
+        self.assertEqual(report.count("\n  EVD-"), 201)
+        self.assertIn("still replayed", report)  # 6: the line says a website witness is still read
+        with tempfile.TemporaryDirectory() as tmp:  # 4: a header the loader cannot map one-to-one fails closed
+            (Path(tmp) / "data").mkdir()
+            old_tree = b.TREE
+            try:
+                b.TREE = Path(tmp)
+                for header in ("evidence_id,notes,notes", "evidence_id,_at,notes"):
+                    (Path(tmp) / "data" / "evidence_t.csv").write_text(header + "\nEVD-1,a,b\n", encoding="utf-8")
+                    with self.assertRaises(subprocess.CalledProcessError, msg=header):
+                        b.rows(None, "evidence_*.csv")
+                (Path(tmp) / "data" / "evidence_t.csv").write_text("evidence_id,notes\nEVD-1,a\n", encoding="utf-8")
+                self.assertEqual([r["evidence_id"] for r in b.rows(None, "evidence_*.csv")], ["EVD-1"])
+            finally:
+                b.TREE = old_tree
+
     def test_label_names_its_folder_exactly(self):  # ruling E
         self.assertEqual(b.label_folder("lane-a-2026-11-22"), "lane-a-2026-11-22")
         self.assertEqual(b.label_folder("claude-code lane-a-2026-11-22"), "lane-a-2026-11-22")
