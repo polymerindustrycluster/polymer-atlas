@@ -94,6 +94,7 @@ import site_corpus  # noqa: E402
 from site_corpus import linkedin_url  # noqa: E402
 from matching import (DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
                       generic_label, has_civic_number, route_street_key, same_locality, same_street, units)  # (PR #463)
+from matching import zip5 as record_zip5  # noqa: E402  # the directory legs' ZIP5 of a held ZIP: "00000" and a malformed ZIP read as ""
 
 csv.field_size_limit(10**9)
 ARCHIVE_RE = re.compile(r"https://web\.archive\.org/web/([0-9]{14})(id_)?/(https?://[^\s]+)")
@@ -644,12 +645,19 @@ DIRECTORY_PREFIX = "Data Axle U.S. Businesses "
 DIRECTORY_REF_PREFIX = "Data Axle U.S. Businesses (library access, read "  # the one literal validate.py V-23 lets through
 DIRECTORY_FAMILY = (DIRECTORY_PREFIX, "labelled", ("company_name",), "address", "entity")  # only judge_directory reaches it
 DIRECTORY_REF = re.compile(re.escape(DIRECTORY_REF_PREFIX) + r"(\d{4}-\d{2}-\d{2}); "
-                           r"(raw/data-axle/[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*) row \d+\)")
+                           r"(raw/data-axle/[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*) row (?:0|[1-9][0-9]*)\)")  # no leading zero
 DIRECTORY_DETAIL = re.compile(
     r"employee_band_site=(?P<band>[^;]+); directory location employee size range, band only; quote: "
     r"company_name: (?P<name>[^;]+); address: (?P<street>[^;,]+?), (?P<city>[^,;]+), OH(?: (?P<zip>\d{5}))?")  # the street group holds no comma
 LICENSED_SOURCE = re.compile(r"plastics news|rubber news|dun & bradstreet|\bD&B\b|data axle|zoominfo", re.I)  # validate.py V-23's names
-RECORD_ZIP = re.compile(r"\d{5}(-\d{4})?")
+URL_IN_CELL = re.compile(r"https?://|\bwww\.", re.I)  # the scheme test of validate.py V-66 and V-67, and a bare www host: the row has no URL
+DIRECTORY_LOCATOR = re.compile(r"(raw/data-axle/\S+?) row ([0-9]+)")  # looser than DIRECTORY_REF: any row that cites a private row, on form or not
+
+
+def directory_locator(ref):
+    """(snapshot path and file, integer row) a source_ref cites, whatever its read date or the spelling of the row number; else None."""
+    m = DIRECTORY_LOCATOR.search(ref or "")
+    return (m[1], int(m[2])) if m else None
 
 
 def zip5(z):
@@ -664,9 +672,12 @@ def fold(s):
 def directory_form_problem(ev, zip_required=False):
     """"" when a source_class `directory` size_band row has SCHEMA §4.13's one admitted form (site row, exact source_ref with a valid
     date and a raw/data-axle/ path that names no licensed source, exact claim_detail with a §4.4 band on employee_band_site and
-    a non-blank name, street and city, no notes or address_role, observed_date the read date); else the reason it has not.
+    a non-blank name, street and city, no notes or address_role, observed_date the read date, exactly the header's cells and no URL
+    in any of them); else the reason it has not.
     A quote with no ZIP5 has the form only for the gate, which HELDs it; validate.py V-22 and V-23 use it, with zip_required, for
     their two exceptions."""
+    if None in ev or None in ev.values():  # csv.DictReader keeps a surplus cell under None and fills a missing one with None (validate.py V-61, V-70)
+        return "directory_row_width"
     if ev["record_table"] != "sites":  # an organization row, or any other table, never passes
         return "directory_record_table"
     ref = DIRECTORY_REF.fullmatch(ev["source_ref"])
@@ -682,6 +693,8 @@ def directory_form_problem(ev, zip_required=False):
         return "directory_address_role"
     if ev.get("observed_date") != ref[1]:
         return "directory_observed_date"
+    if any(URL_IN_CELL.search(v) for v in ev.values() if isinstance(v, str)):  # §4.13: the row has no URL, in any cell
+        return "directory_url"
     return ""
 
 
@@ -710,25 +723,37 @@ def judge_directory_record(ev, rec, tier_legs=True):
         if effect == "supports_U" and tier != "U":
             return "HELD", "held_for_reading:directory_supports_u_off_tier_u", {}
     if (not all((rec.get(k) or "").strip() for k in ("street_address", "city"))
-            or not RECORD_ZIP.fullmatch((rec.get("zip") or "").strip())):
+            or not record_zip5(rec.get("zip"))):
         return "HELD", "held_for_reading:directory_record_street_city_or_zip_unreadable", {}  # the quote may add no fact the record lacks
     return None
 
 
+def directory_names(idx, org_id):
+    """The operator's own legal name and trade names as the record stores them, split on ";" and folded. Former names live in
+    trade_names (SCHEMA §4.1). Never a name derived from one (record_names, org_name_fields) and never an ecosystem office_name."""
+    org = idx.orgs.get(org_id) or {}
+    return {fold(n) for n in (org.get("legal_name"), *tokens_semicolon(org.get("trade_names"))) if fold(n)}
+
+
 def directory_values_held(ev, rec, idx):
-    """Each quoted value equals one the record holds, after fold only: the company name one of the operator's held legal, trade or
-    former names (as text), the street the site's street_address, the city the site's city, the ZIP5 the site's first five digits."""
+    """Each quoted value equals one the record holds, after fold only: the company name one of the operator's stored legal or trade
+    names, the street the site's street_address, the city the site's city, the ZIP5 the site's ZIP read by matching.zip5."""
     form = DIRECTORY_DETAIL.fullmatch(ev["claim_detail"])
-    names = {fold(n) for n in record_names(idx.orgs.get(rec.get("org_id"), {}))}
-    return bool(form) and (fold(form["name"]) in names and fold(form["street"]) == fold(rec.get("street_address"))
-                           and fold(form["city"]) == fold(rec.get("city")) and form["zip"] == zip5(rec.get("zip")))
+    return bool(form) and (fold(form["name"]) in directory_names(idx, rec.get("org_id")) and fold(form["street"]) == fold(rec.get("street_address"))
+                           and fold(form["city"]) == fold(rec.get("city")) and form["zip"] == record_zip5(rec.get("zip")))
+
+
+def unit_text(street, directory):
+    """The street as designators_compare reads it. A directory suite "500/A" is one suite: matching reads it as "500", so "500/A"
+    and "500/B" would be equal; "-" joins the parts it reads as one value, and a different suite then FAILs (SCHEMA §4.13)."""
+    return (street or "").replace("/", "-") if directory else street
 
 
 def directory_ident(idx, site):
     """Every input of a directory verdict that the site row or its operator carries: the PR may not change one for the same site."""
-    held = tuple(sorted({fold(n) for n in record_names(idx.orgs.get(site.get("org_id"), {}))}))
+    held = tuple(sorted(directory_names(idx, site.get("org_id"))))
     return (tuple((site.get(k) or "").strip() for k in ("org_id", "street_address", "city", "state", "verification_tier")),
-            zip5(site.get("zip")), held)
+            record_zip5(site.get("zip")), held)
 
 
 def directory_result(ev, base_idx, idx, all_evs):
@@ -751,7 +776,7 @@ def directory_result(ev, base_idx, idx, all_evs):
         verdict, reason, _ = judge(ev, index, final=True)
         if verdict != "PASS":
             return verdict, reason
-    if any(e["source_ref"] == ev["source_ref"] and e["record_id"] != rid for e in all_evs):
+    if any(e["record_id"] != rid and directory_locator(e.get("source_ref")) == directory_locator(ev["source_ref"]) for e in all_evs):
         return "HELD", "directory_locator_cited_for_another_record"  # one cited row fills one site
     return "PASS", "directory_band_bound"
 
@@ -892,7 +917,7 @@ def judge(ev, idx, _alone=False, final=False):
         if why == "street_differs":
             info["street_limit"] = street_limit(street_key(rec.get("street_address")), quote_street(p["addr"]))
         # Owner ruling 2026-11-22, "strict floor, then merge": PASS only when every leg matches positively.
-        units_seen = designators_compare(rec.get("street_address"), street_part(p["addr"]))
+        units_seen = designators_compare(unit_text(rec.get("street_address"), directory), unit_text(street_part(p["addr"]), directory))
         if units_seen == "conflict" and "unit_differs" not in reasons:
             reasons.append("unit_differs")  # one designator kind on both sides with different values (Codex r3 finding 3)
         elif units_seen == "unequal":

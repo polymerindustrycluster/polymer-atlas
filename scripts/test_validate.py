@@ -106,12 +106,16 @@ class ValidatorMutationTests(unittest.TestCase):
                 self.assert_fails_with(f"missing v1.9.1 column {column}")
                 path.write_bytes(original)
 
-    def append_row(self, fname, row):
+    def append_row(self, fname, row, extra=()):
+        """Append one row; extra: cells written after the last column (csv.DictReader keeps them under the None key)."""
         path = self.data / fname
         with open(path, newline="", encoding="utf-8") as f:
             fields = next(csv.reader(f))
         with open(path, "a", newline="", encoding="utf-8") as f:
-            csv.DictWriter(f, fieldnames=fields, lineterminator="\n").writerow(row)
+            if extra:
+                csv.writer(f, lineterminator="\n").writerow([row[k] for k in fields] + list(extra))
+            else:
+                csv.DictWriter(f, fieldnames=fields, lineterminator="\n").writerow(row)
 
     EQP_OK = {"equipment_id": "EQP-000001", "host_org_id": "ORG-000501", "site_id": "", "program_id": "",
               "name": "Capillary rheometer", "equipment_class": "rheometer_capillary", "access_mode": "not_stated",
@@ -289,6 +293,9 @@ class ValidatorMutationTests(unittest.TestCase):
                 dict(source_ref=ref.replace("oh-akron.csv", "ZoomInfo.csv")),  # a licensed name in the locator
                 dict(notes="https://example.org/profile"), dict(notes="employee count: 25"), dict(address_role="physical"),
                 dict(observed_date="2026-12-04"),
+                dict(_extra=["employee count: 25"]),  # a 13th cell, which csv.DictReader keeps under the None key (Codex #602 round 2, finding 1)
+                dict(created_by="https://example.org/profile by test"),  # a URL leads created_by
+                dict(claim_detail=detail.replace("Invented Resin Works Inc", "https://example.org Invented Resin Works Inc")),
                 dict(source_class="government_filing", tier_effect="supports_A"),  # a filing may not carry the directory's name either
                 dict(source_ref="Plastics News Data Center, list 993")]
 
@@ -301,8 +308,13 @@ class ValidatorMutationTests(unittest.TestCase):
     def directory_rows(self, *rows):
         """Append one directory row per change set (EVD-9999NN); return the exit code, the V-22 and V-23 lines each row raised, and the output."""
         for n, changes in enumerate(rows):
-            self.append_row("evidence_sites_OH.csv", dict(self.EVD_DIRECTORY, evidence_id=f"EVD-9999{80 + n}", **changes))
+            changes = dict(changes)
+            extra = changes.pop("_extra", [])
+            self.append_row("evidence_sites_OH.csv", dict(self.EVD_DIRECTORY, evidence_id=f"EVD-9999{80 + n}", **changes), extra)
         code, out = run_validator(self.data)
+        # a validator that raised before V-22 and V-23 ran says nothing about them: no message is no proof, and a crash is not a catch
+        self.assertNotIn("Traceback", out, "the validator raised an exception")
+        self.assertRegex(out, r"(?m)^(?:OK \u2014 validation passed\.|FAILED with \d+ error\(s\)\.)$", "the validator did not run to its last line")
         return code, [[ln for ln in out.splitlines() if f"EVD-9999{80 + n} " in ln and re.search(r"\(V-2[23]", ln)] for n in range(len(rows))], out
 
     def test_v22_the_library_directory_band_row_is_the_only_directory_size_band_form_admitted(self):

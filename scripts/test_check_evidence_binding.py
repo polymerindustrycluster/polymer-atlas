@@ -2100,12 +2100,12 @@ class LibraryDirectoryRoute(unittest.TestCase):
         row.update(claim_detail=detail or self.detail(**kw), tier_effect=effect, observed_date=observed, notes=notes, address_role=role)
         return row
 
-    def gate(self, row, base=None, head=None, orgs=None, head_orgs=None, others=(), base_rows=()):
+    def gate(self, row, base=None, head=None, orgs=None, head_orgs=None, others=(), base_rows=(), eco=()):
         """(verdict, reason) the PR gate gives: judge_all on the head index, then check_address_routes on the base. others and
-        base_rows: other evidence rows in the head and base trees."""
+        base_rows: other evidence rows in the head and base trees. eco: ecosystem records, at both revisions."""
         base = [self.site()] if base is None else base
         orgs = self.ORGS if orgs is None else orgs
-        idx, base_idx = b.Index(base if head is None else head, head_orgs or orgs), b.Index(base, orgs)
+        idx, base_idx = b.Index(base if head is None else head, head_orgs or orgs, eco), b.Index(base, orgs, eco)
         results = b.judge_all([row], idx)
         b.check_address_routes(results, {row["evidence_id"]: row}, idx, base_idx, list(base_rows), None, [row, *others])
         return results[0]["verdict"], results[0]["reason"]
@@ -2162,7 +2162,8 @@ class LibraryDirectoryRoute(unittest.TestCase):
         suite = [self.site(street="200 Quillfeather Ave Suite 500")]
         self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500 headcount 25, Akron, OH 44305"), base=suite), ("HELD", value))
         slash = [self.site(street="200 Quillfeather Ave Suite 500/A")]
-        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/B, Akron, OH 44305"), base=slash), ("HELD", value))
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/B, Akron, OH 44305"), base=slash), ("FAIL", "unit_differs"),
+                         "a different suite (500/B for 500/A) FAILs, never HELD")  # Codex #602 round 2, finding 5
         self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave., Akron, OH 44305")), ("HELD", value))  # a street the legs read as equal
         self.assertEqual(self.gate(self.row(addr="88 Quillfeather Ave, Akron., OH 44305")), ("HELD", value))  # a city the legs read as equal
         self.assertEqual(self.gate(self.row(name="Harbor Rubber Company Products Inc")), ("HELD", value))  # a word inserted in the held name
@@ -2170,6 +2171,62 @@ class LibraryDirectoryRoute(unittest.TestCase):
         self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Inc.")), ("HELD", value))
         # the PPP legs keep their own FAIL and HELD: the value check runs after them
         self.assertEqual(self.gate(self.row(name="Harbor Rubber Products Holdings Inc")), ("FAIL", "name_not_held"))
+
+    def test_a_different_suite_fails_and_the_same_suite_does_not(self):  # Codex #602 round 2, finding 5; SCHEMA §4.13
+        slash_a = [self.site(street="200 Quillfeather Ave Suite 500/A")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/B, Akron, OH 44305"), base=slash_a), ("FAIL", "unit_differs"), "500/B for 500/A")
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500/A, Akron, OH 44305"), base=slash_a), ("PASS", "directory_band_bound"), "500/A for 500/A")
+        suite = [self.site(street="200 Quillfeather Ave Suite 500")]
+        self.assertEqual(self.gate(self.row(addr="200 Quillfeather Ave Suite 500 headcount 25, Akron, OH 44305"), base=suite),
+                         ("HELD", "directory_quote_not_held_value"), "the same suite with extra words stays HELD")
+        self.held(self.row(addr="200 Quillfeather Ave, Akron, OH 44305"), "designator_not_on_both_sides", base=slash_a)  # a suite on the record side only
+        self.held(self.row(addr="200 Quillfeather Ave Suite 500/A, Akron, OH 44305"), "designator_not_on_both_sides", base=[self.site(street="200 Quillfeather Ave")])
+        self.assertNotEqual(self.gate(self.row(addr="200 Quillfeather Ave Ste. 500, Akron, OH 44305"), base=suite)[0], "FAIL", "Ste. 500 is Suite 500")
+
+    def test_nothing_rides_along_in_any_cell(self):  # Codex #602 round 2, finding 1
+        wide = self.row()
+        wide[None] = ["employee count: 25"]  # csv.DictReader keeps a 13th cell under the None key
+        short = self.row(role=None)  # and a missing cell is None
+        for what, row, reason in (("13th cell", wide, "directory_row_width"), ("short row", short, "directory_row_width"),
+                                  ("URL leading created_by", dict(self.row(), created_by="https://example.org/profile test"), "directory_url"),
+                                  ("URL in created_by", dict(self.row(), created_by="test; see http://example.org"), "directory_url"),
+                                  ("bare www in created_by", dict(self.row(), created_by="www.example.org"), "directory_url"),
+                                  ("URL in the company name", self.row(name="https://example.org Harbor Rubber Products Inc"), "directory_url")):
+            with self.subTest(what):
+                self.assertEqual(self.gate(row), ("UNINSPECTABLE", reason), what)
+
+    def test_the_same_private_row_cited_for_two_sites_is_held_whatever_the_date_or_spelling(self):  # Codex #602 round 2, finding 2
+        other = self.site("S-TWO", street="90 Quillfeather Ave")
+        two = dict(base=[self.site(), other])
+        for what, ours, theirs in (("another read date", self.REF, self.REF.replace("read 2026-12-05;", "read 2026-12-04;")),
+                                   ("row 41 and row 041", self.REF.replace("row 17", "row 41"), self.REF.replace("row 17", "row 041")),
+                                   ("row 17 and row 0017", self.REF, self.REF.replace("row 17", "row 0017"))):
+            with self.subTest(what):
+                elsewhere = dict(self.row(rid="S-TWO", eid="EVD-T2"), source_ref=theirs)
+                self.held(self.row(ref=ours), "directory_locator_cited_for_another_record", others=[elsewhere], **two)
+                self.held(self.row(ref=ours), "directory_locator_cited_for_another_record", base_rows=[elsewhere], **two)
+        self.assertEqual(self.gate(self.row(ref=self.REF.replace("row 17", "row 41")), base=[self.site(), other],
+                                   others=[dict(self.row(rid="S-TWO", eid="EVD-T2"), source_ref=self.REF.replace("row 17", "row 42"))]),
+                         ("PASS", "directory_band_bound"), "row 42 is another row")
+        self.assertEqual(self.gate(self.row(ref=self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "raw/data-axle/snap-2026-12-05/oh-canton.csv")),
+                                   base=[self.site(), other], others=[dict(self.row(rid="S-TWO", eid="EVD-T2"))]),
+                         ("PASS", "directory_band_bound"), "the same row number in another file is another row")
+
+    def test_the_name_is_a_literal_held_name_never_a_derived_alias_or_an_office_name(self):  # Codex #602 round 2, finding 3
+        held = [dict(org_id="O-ONE", legal_name="Quillfeather Resin LLC dba Quill (East) Works", trade_names="")]
+        self.held(self.row(name="Quill Works"), "directory_quote_not_held_value", orgs=held)  # the alias helper makes "Quill Works" out of the DBA
+        self.assertEqual(self.gate(self.row(name="Quillfeather Resin LLC dba Quill (East) Works"), orgs=held), ("PASS", "directory_band_bound"), "the stored text")
+        trade = [dict(org_id="O-ONE", legal_name="Quillfeather Resin LLC", trade_names="Old Quill Works;  Quill  Works ; ")]
+        self.assertEqual(self.gate(self.row(name="quill works"), orgs=trade), ("PASS", "directory_band_bound"), "a trade name, split on ';' and folded")
+        office = [dict(org_id="O-ONE", legal_name="Quillfeather Institute", record_grain="office", office_name="Quill Works")]
+        self.held(self.row(name="Quill Works"), "directory_quote_not_held_value", orgs=[], eco=office)  # held only as an ecosystem office_name
+        self.assertEqual(self.gate(self.row(name="Quillfeather Institute"), orgs=[], eco=office), ("PASS", "directory_band_bound"), "its legal name")
+
+    def test_the_unknown_zip_placeholder_is_unreadable(self):  # Codex #602 round 2, finding 4
+        self.held(self.row(addr="88 Quillfeather Ave, Akron, OH 00000"), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_="00000")])
+        for zip_ in ("0000", "00000-0000", "4430", "ABCDE", " "):
+            with self.subTest(zip_):
+                self.held(self.row(), "directory_record_street_city_or_zip_unreadable", base=[self.site(zip_=zip_)])
 
     def test_the_street_group_holds_no_comma(self):
         for addr in ("88 Quillfeather Ave, Akron, Township of, OH 44305", "88 Quillfeather Ave, Suite 500, Akron, OH 44305"):
@@ -2270,6 +2327,7 @@ class LibraryDirectoryRoute(unittest.TestCase):
                     self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "oh-akron.csv"), "https://example.org/raw/data-axle/x/y",
                     self.REF.replace(" row 17", ""), self.REF.replace("library access", "web"), self.REF + " extra",
                     self.REF.replace(" row 17", " row ten"), self.REF.replace(" row 17", " row 1x"), self.REF.replace(" row 17", " row -3"),  # the row number is digits
+                    self.REF.replace(" row 17", " row 017"), self.REF.replace(" row 17", " row 00"),  # without a leading zero
                     self.REF.replace("oh-akron.csv", "ZoomInfo.csv"), self.REF.replace("snap-2026-12-05", "zoominfo-2026"),  # no licensed name in the locator
                     self.REF.replace("raw/data-axle/snap-2026-12-05/oh-akron.csv", "raw/data-axle/a/b/c.csv")):
             self.assertEqual(self.gate(self.row(ref=ref)), ("UNINSPECTABLE", "directory_source_ref"), ref)
