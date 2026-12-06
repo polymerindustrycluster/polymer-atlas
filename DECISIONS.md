@@ -1173,3 +1173,13 @@ round 2 refused (4 BLOCKING, all fixed with planted tests), "Merge on green CI (
 the 33-row repair PR gets its own Codex review. Gate PR #602, after a fourth Codex read refused (a `created_by` harness
 word that only contains a model name; an extra `_at` column the loader overwrites): "Fix both, merge on green
 (Recommended)", with no fifth read; the band fill PR still gets a two-family review.
+
+## 2026-12-06 · Owner ruling: the band-fill dry run is parked
+
+The library directory band route (`judge_directory`, #602) was built so blank site size bands could be filled from Data
+Axle location records under SCHEMA §1 R13 source 5. A dry run on 2026-12-05, with its stop line sealed first (at least
+10 site bands and 5 PIC-18 owners), judged 70 candidate record–site pairs from 748 records with main's gate: 4 pairs
+passed, moving 4 PIC-18 owners out of size unknown. The result is in `docs/ACQUISITION.md`, experiments log.
+
+Owner ruling, answered by 2026-12-06 08:54 (multiple choice): "Park (Recommended)". No fill PR; the sealed result
+stands. The route stays built for a later, larger source.
