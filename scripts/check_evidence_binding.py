@@ -152,6 +152,10 @@ def rows(ref, pattern):
     out = []
     for path, text in data_files(ref, pattern):
         reader = csv.DictReader(io.StringIO(text))
+        header = reader.fieldnames or []
+        if (len(set(header)) != len(header) or "_at" in header  # a repeated name or "_at" would hide a cell from every check
+                or not all(re.fullmatch(r"[A-Za-z0-9_]+", h or "") for h in header)):  # so would a CR or LF read as the other
+            raise subprocess.CalledProcessError(2, "rows", stderr=f"{path} has a repeated, _at or non-word header name")
         for r in reader:
             r["_at"] = f"{path}:{reader.line_num}"
             out.append(r)
@@ -666,11 +670,16 @@ EVIDENCE_HEADER = ("evidence_id", "record_table", "record_id", "claim_type", "cl
 
 def directory_label(label):
     """True when created_by is a plain label naming its task folder: one folder word, or a harness word that names a model
-    family and one folder word (label_folder), each of letters, digits, '.', '_' or '-', one space between. So no headcount,
-    URL or other value rides in it."""
+    family and one folder word (label_folder), each of letters, digits, '.', '_' or '-', one space between; the harness word
+    is made only of family names and "code" or "cli", split on "-". So no headcount, URL or other value rides in it."""
     t = label.split(" ")
     return (bool(label_folder(label)) and len(t) in (1, 2) and all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", w) for w in t)
-            and (len(t) == 1 or bool(family_of_text(t[0]))))
+            and (len(t) == 1 or bool(family_of_text(t[0])) and all(w in harness_words() for w in t[0].lower().split("-"))))
+
+
+def harness_words():
+    """The words a harness word may be made of: model family names, plus "code" and "cli" ("claude-code", "gemini-cli")."""
+    return set().union(*MODEL_FAMILIES.values()) | {"code", "cli"}
 
 
 def zip5(z):

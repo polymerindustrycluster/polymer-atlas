@@ -148,7 +148,7 @@ M = {
     "columns_off": ([g('if set(ev) - {"_at"} != set(EVIDENCE_HEADER):', 'if False:')], [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'named column')], [T]),
     "created_by_off": ([g('if not directory_label(ev.get("created_by") or ""):', 'if False:')],
                        [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'headcount in created_by'), (V22, "'created_by': 'employee_count=25 review-fixture'")], CONTROL_TESTS),
-    "harness_family_off": ([g('and (len(t) == 1 or bool(family_of_text(t[0]))))', ')')], [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'harness word naming no family')], [T]),
+    "harness_family_off": ([g('bool(family_of_text(t[0])) and all(w in harness_words()', 'all(w in harness_words()')], [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'harness words of no family')], [T]),
     "scheme_off": ([g('r"\\b[a-z][a-z0-9+.-]*://|\\bwww\\.|\\bmailto:", re.I)', 'r"https?://|\\bwww\\.", re.I)')],
                    [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'ftp URL in created_by')], [T]),
     "locators_first_only": ([g('return {(m[1], int(m[2])) for m in DIRECTORY_LOCATOR.finditer(ref or "")}', 'return {(m[1], int(m[2])) for m in [DIRECTORY_LOCATOR.search(ref or "")] if m}')],
@@ -158,6 +158,9 @@ M = {
                                [('test_fullwidth_digits_and_the_placeholder_never_bind', 'wanted HELD directory_record_street_city_or_zip_unreadable')], [T]),
     "zip_required_placeholder_off": ([g('zip_required and not record_zip5(form["zip"] or "")', 'zip_required and not form["zip"]')],
                                      [('test_fullwidth_digits_and_the_placeholder_never_bind', 'the placeholder quoted gets no validator exception'), (V22, "OH 00000")], CONTROL_TESTS),
+    # Codex #602 round 4
+    "harness_words_off": ([g('all(w in harness_words() for w in t[0].lower().split("-"))', 'True')], [('test_a_named_column_or_a_value_in_created_by_is_off_form', 'model name inside a harness word')], [T]),
+    "loader_header_guard_off": ([g('if (len(set(header)) != len(header) or "_at" in header', 'if (False')], [('test_an_at_column_fails_closed', 'an _at column was read')], [T]),
     "validator_header_off": ([v('elif flds != all_fields:', 'elif False:')], [(VH, 'a named extra column in one evidence shard raised no V-22 message')], VAL_TESTS),
 }
 

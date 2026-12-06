@@ -2201,11 +2201,28 @@ class LibraryDirectoryRoute(unittest.TestCase):
                                   ("headcount in created_by", dict(self.row(), created_by="employee_count=25 review-fixture"), "directory_created_by"),
                                   ("harness word naming no family", dict(self.row(), created_by="employees-25 review-fixture"), "directory_created_by"),
                                   ("ftp URL in created_by", dict(self.row(), created_by="ftp://example.org/profile review-fixture"), "directory_url"),
-                                  ("mailto in created_by", dict(self.row(), created_by="mailto:desk review-fixture"), "directory_url")):
+                                  ("mailto in created_by", dict(self.row(), created_by="mailto:desk review-fixture"), "directory_url"),
+                                  ("harness words of no family", dict(self.row(), created_by="code-cli review-fixture"), "directory_created_by"),
+                                  ("model name inside a harness word", dict(self.row(), created_by="codex-employees-25 review-fixture"), "directory_created_by")):
             with self.subTest(what):
                 self.assertEqual(self.gate(row), ("UNINSPECTABLE", reason), what)
-        for label in ("claude dataaxle-band-fill-2026-12-06", "codex lane-a", "review-fixture"):
+        for label in ("claude dataaxle-band-fill-2026-12-06", "codex lane-a", "claude-code lane-b", "gemini-cli lane-c", "review-fixture"):
             self.assertEqual(self.gate(dict(self.row(), created_by=label)), ("PASS", "directory_band_bound"), f"plain label {label}")
+
+    def test_an_at_column_fails_closed(self):  # Codex #602 round 4, finding 2: the loader overwrote an _at column
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "data").mkdir()
+            old_tree = b.TREE
+            try:
+                b.TREE = Path(tmp)
+                header = ",".join([*b.EVIDENCE_HEADER, "_at"])
+                (Path(tmp) / "data" / "evidence_t.csv").write_text(header + "\n" + ",".join(["x"] * 12 + ["employee_count=25"]) + "\n", encoding="utf-8")
+                with self.assertRaises(subprocess.CalledProcessError, msg="an _at column was read"):
+                    b.rows(None, "evidence_*.csv")
+                (Path(tmp) / "data" / "evidence_t.csv").write_text(",".join(b.EVIDENCE_HEADER) + "\n" + ",".join(["x"] * 12) + "\n", encoding="utf-8")
+                self.assertEqual(len(b.rows(None, "evidence_*.csv")), 1)
+            finally:
+                b.TREE = old_tree
 
     def test_every_cited_row_counts_whatever_the_order(self):  # Codex #602 round 3, finding G2
         other, path = self.site("S-TWO", street="90 Quillfeather Ave"), "raw/data-axle/snap-2026-12-05/oh-akron.csv"
