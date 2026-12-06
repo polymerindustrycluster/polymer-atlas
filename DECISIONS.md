@@ -1173,3 +1173,18 @@ round 2 refused (4 BLOCKING, all fixed with planted tests), "Merge on green CI (
 the 33-row repair PR gets its own Codex review. Gate PR #602, after a fourth Codex read refused (a `created_by` harness
 word that only contains a model name; an extra `_at` column the loader overwrites): "Fix both, merge on green
 (Recommended)", with no fifth read; the band fill PR still gets a two-family review.
+
+## 2026-12-06 · Owner ruling: the gate's "[at]" and mobile cut, only in the 5 named rows
+
+The 07:16 ruling ("Park it, gate change next", recorded with #605) asked for one small gate PR so the binding gate's
+email-cut route passes over an address written `name [at] host` and a labelled mobile number cut in place. In #606,
+Codex's two review rounds each found places where the new patterns stopped short or ran on: a digit left after a cut,
+a percentage's digits taken, URL paths, field names, host labels left behind or empty. At the two-round cap the open
+findings went to the owner.
+
+Owner ruling, answered by 2026-12-06 08:54 (multiple choice): "Only the 5 rows (Recommended)". The forms are narrowed
+to what the rows hold: a US mobile number (optional `+1`) after the label `Mobile`, `Mobil`, `Mob` or `Cell`, and an
+address with `[at]` between single spaces and a host of plain labels; both start after whitespace and end cleanly. The
+route passes over such a cut only in `EVD-399726`, `EVD-423801`, `EVD-423802`, `EVD-423902` and `EVD-423903`;
+anything else is re-gated. Plain addresses keep the #604 route in every row. One more Codex regression read follows;
+if it still refuses, #606 is parked.

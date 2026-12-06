@@ -1798,40 +1798,37 @@ ADDRESS_CHAR = r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]"  # RFC 5322 atext: any charact
 # is none: its host and path cannot be cut with it), its local part holds no "/", and its domain is not followed by more
 # domain characters. A cut of anything this does not match is a change, and the row is re-gated.
 EMAIL_TEXT = re.compile(rf"(?<!{ADDRESS_CHAR})[A-Za-z0-9.!#$%&'*+=?^_`{{|}}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}(?![A-Za-z0-9-])")
-# Owner ruling 2026-12-06, "Park it, gate change next": the same cut for an address written "name [at] host" and for a
-# labelled mobile number. Both forms start a cell or follow whitespace, a comma or a double quote (so no URL path, no
-# field name such as "aaa_cell", no "’" or ":" before the name). An address: "[at]" with one space each side, then a host
-# of non-empty labels with a letter TLD, followed by no host character and no further ".label". A mobile number: the
-# label Mobile, Mobil, Mob or Cell, then "." or ":" and one space (the label stays; only the number is cut), then digit
-# groups of 2 or more with at most one separator, an optional country code and "(area)", 7 to 15 digits (E.164), and
-# no digit, letter, "_" or "%" after it, even across one separator: a number the form cannot end cleanly is never a cut.
+# Owner rulings 2026-12-06, 07:16 "Park it, gate change next" and 08:54 "Only the 5 rows": the same cut for an address
+# written "name [at] host" and for a labelled US mobile number, and only in the five rows the 07:16 ruling names. Both
+# forms follow whitespace or start the cell and end cleanly: at the cell's end, or before one space (after at most one
+# ",", ";" or ".") that a letter, "[" or "|" follows; an address may end before any space. An address: "[at]" with one
+# space each side and a host of ASCII labels (letters, digits, inner hyphens) ending in a letter TLD. A mobile number:
+# the label Mobile, Mobil, Mob or Cell, then "." or ":" and one space (the label stays; only the number is cut), then a
+# US number: optional "+1 ", then "(NNN)" and an optional space or NNN and an optional separator, then NNN, an
+# optional separator, NNNN. Anything else is never a cut, so the row is re-gated.
 PHONE_CUT = "[phone removed]"
-CUT_LEFT = r'(?<![^\s,"])'
-AT_TEXT = re.compile(CUT_LEFT + r"[A-Za-z0-9.!#$%&'*+=?^_`{|}~-]+ \[at\] [A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
-                     r"(?![A-Za-z0-9-]|\.[A-Za-z0-9])", re.I)
-MOBILE_TEXT = re.compile(CUT_LEFT + r"(?:mobile|mobil|mob|cell)[.:] (?P<cut>(?:\+?\d{1,4}[ .-]?)?(?:\(\d{1,5}\)[ .-]?)?"
-                         r"\d{2,}(?:[ ./-]?\d{2,})*)(?![ ./-]?\d)(?![\w%])", re.I)
+NAMED_CUT_ROWS = frozenset({"EVD-399726", "EVD-423801", "EVD-423802", "EVD-423902", "EVD-423903"})
+AT_TEXT = re.compile(r"(?<!\S)[A-Za-z0-9._-]+ \[at\] (?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}"
+                     r"(?=$|[,;.]?(?: |$))")
+MOBILE_TEXT = re.compile(r"(?<!\S)(?:Mobile|Mobil|Mob|Cell)[.:] (?P<cut>(?:\+1 )?(?:\(\d{3}\) ?|\d{3}[-. ]?)\d{3}[-. ]?\d{4})"
+                         r"(?=$|[,;.]?(?: [A-Za-z\[|]|$))")
 CUT_FORMS = ((EMAIL_TEXT, EMAIL_CUT), (AT_TEXT, EMAIL_CUT), (MOBILE_TEXT, PHONE_CUT))
 
 
-def cut_spans(text):
-    """(start, end, marker) for each stretch of text the privacy cut may replace, in order. Two forms whose whole matches
-    overlap (a mobile label included) allow no cut in either; other stretches in the text still may be cut."""
-    found = []
-    for rx, marker in CUT_FORMS:
-        for m in rx.finditer(text):
-            start, end = m.span("cut") if "cut" in rx.groupindex else m.span()
-            if marker == PHONE_CUT and not 7 <= sum(c.isdigit() for c in text[start:end]) <= 15:
-                continue
-            found.append((start, end, marker, *m.span()))
-    clash = {i for i, a in enumerate(found) for j, b in enumerate(found) if i != j and a[3] < b[4] and b[3] < a[4]}
-    return sorted(f[:3] for i, f in enumerate(found) if i not in clash)
+def cut_spans(text, named=False):
+    """(start, end, marker) for each stretch of text the privacy cut may replace, in order: plain addresses in any row,
+    and in a row of NAMED_CUT_ROWS (named=True) the "[at]" and mobile forms too. If two stretches ever overlap, none
+    is a cut (fail closed; the forms' boundaries keep them apart)."""
+    spans = sorted((*(m.span("cut") if "cut" in rx.groupindex else m.span()), marker)
+                   for rx, marker in (CUT_FORMS if named else CUT_FORMS[:1]) for m in rx.finditer(text))
+    return [] if any(a[1] > b[0] for a, b in zip(spans, spans[1:])) else spans
 
 
 def email_cut_only(base, head):
     """True when head differs from base only in that one or more email addresses are replaced by "[email removed]", or
-    labelled mobile numbers by "[phone removed]" (cut_spans): the privacy cut of owner rulings 2026-12-05 ("Cut the
-    address in place"; AGENTS.md section 6) and 2026-12-06 ("Park it, gate change next"). base and head are
+    labelled mobile numbers by "[phone removed]" (cut_spans; the "[at]" and mobile forms only in NAMED_CUT_ROWS): the
+    privacy cut of owner rulings 2026-12-05 ("Cut the address in place"; AGENTS.md section 6) and 2026-12-06 ("Park it,
+    gate change next"; "Only the 5 rows"). base and head are
     loader rows (the loader's _at is ignored). Exact text: the same columns, empty ones included, and every other
     character of every column unchanged, so a row that changes anything else is re-gated as before. A row with a line
     break in any cell is never a cut: the loader reads CR and LF alike, so a change between them would not show."""
@@ -1846,7 +1843,7 @@ def email_cut_only(base, head):
         new = head[k]
         if new == old:
             continue
-        spans = cut_spans(old)
+        spans = cut_spans(old, named=base.get("evidence_id") in NAMED_CUT_ROWS)
         if not spans:
             return False
         pattern, at = "", 0
