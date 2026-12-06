@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """controls.py [BASE] -- undo one of check.py's guards at a time in a throwaway detached worktree of HEAD, commit, and
-require plants.py to run to its end and miss at least one plant there, printing no address or number. HEAD as
-committed must pass every plant. Usage: python3 tasks/privacy-cut-at-mobile-2026-12-06/controls.py [BASE].
+require plants.py to run to its end and miss at least one plant there, printing no address or number, while check.py
+still passes the unplanted commit (so a miss comes from the undone guard, not from a broken check). HEAD as committed
+must pass every plant. An undo that breaks check.py before it reads any evidence (CRASHES) must not be credited. Usage: python3 tasks/privacy-cut-at-mobile-2026-12-06/controls.py [BASE].
 Exit 1 if a control is not held. Prints only control names, plants.py's exit code and its last line."""
 import re
 import shutil
@@ -46,12 +47,21 @@ CONTROLS = {
 }
 
 
+CRASHES = {  # Codex #608 round 2: check.py fails before reading evidence; plants.py misses plants, but no guard was tested
+    "check.py crashes on the gate archive (the round-1 newline control)": lambda wt: edit(
+        wt, 'return subprocess.run(["git", "-C", TOP, *a], capture_output=True, check=True).stdout',
+        'return subprocess.run(["git", "-C", TOP, *a], capture_output=True, check=True, text=True).stdout.encode()'),
+}
+HEAD_PASSES = "caught  HEAD without plants (passes, masked)"
+
+
 def plants(wt, base):
     r = subprocess.run([sys.executable, str(Path(wt) / REL / "plants.py"), base], cwd=wt, capture_output=True, text=True)
     out = (r.stdout + r.stderr).strip()
     lines = out.splitlines()
     score = SCORE.fullmatch(lines[-1]) if lines else None
-    return r.returncode, (int(score[1]), int(score[2])) if score else None, bool(LEAK.search(out)), lines[-1] if lines else ""
+    head_ok = any(line.startswith(HEAD_PASSES) for line in lines)
+    return r.returncode, (int(score[1]), int(score[2])) if score else None, bool(LEAK.search(out)), head_ok, lines[-1] if lines else ""
 
 
 def main():
@@ -62,18 +72,23 @@ def main():
     head = git(wt, "rev-parse", "HEAD").strip()
     rows = []
     try:
-        code, score, leaked, last = plants(wt, base)
-        rows.append((code == 0 and score is not None and score[0] == score[1] and not leaked,
+        code, score, leaked, head_ok, last = plants(wt, base)
+        rows.append((code == 0 and score is not None and score[0] == score[1] and not leaked and head_ok,
                      "HEAD as committed (every plant caught)", code, "OUTPUT LEAKED" if leaked else last))
-        for name, undo in CONTROLS.items():
+        for name, undo in (*CONTROLS.items(), *CRASHES.items()):
             git(wt, "reset", "-q", "--hard", head)
             undo(wt)
             git(wt, "add", "-A")
             git(wt, "-c", "user.name=control", "-c", "user.email=control@example.invalid", "commit", "-qm", f"control: {name}")
-            code, score, leaked, last = plants(wt, base)
+            code, score, leaked, head_ok, last = plants(wt, base)
             ran = score is not None and score[0] < score[1]  # plants.py reached its end and missed a plant
-            rows.append((code == 1 and ran and not leaked, name, code,
-                         "OUTPUT LEAKED" if leaked else last if ran else f"plants.py did not reach its end: {last[:80]}"))
+            credited = code == 1 and ran and not leaked and head_ok
+            note = ("OUTPUT LEAKED" if leaked else f"plants.py did not reach its end: {last[:80]}" if not ran
+                    else last if head_ok else f"{last}; check.py fails the unplanted commit")
+            if name in CRASHES:  # held when not credited
+                rows.append((not credited and not leaked, f"{name}, not credited", code, note))
+            else:
+                rows.append((credited, name, code, note))
     finally:
         subprocess.run(["git", "-C", TOP, "worktree", "remove", "--force", wt], capture_output=True)
         shutil.rmtree(tmp, ignore_errors=True)

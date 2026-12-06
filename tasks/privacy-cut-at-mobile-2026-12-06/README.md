@@ -48,7 +48,9 @@ untracked shard (refused, masked); HEAD without plants must pass, masked; and an
 `assume-unchanged` must change nothing. `python3 tasks/privacy-cut-at-mobile-2026-12-06/controls.py` undoes each of
 `check.py`'s guards in turn (the gate from HEAD's archive, byte reads of files, the expected rows, the masked summary, the
 decoded-cell scan, the mode check, a masked refusal) and requires `plants.py` to run to its end and miss at least one
-plant, printing no address or number; HEAD as committed must pass every plant.
+plant, printing no address or number, while `check.py` still passes the unplanted commit; HEAD as committed must pass
+every plant. An undo that breaks `check.py` before it reads any evidence (round 1's newline control, which made it fail
+on the gate archive) must not be credited.
 
 ## Limits
 
