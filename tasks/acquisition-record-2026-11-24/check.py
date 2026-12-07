@@ -25,7 +25,8 @@ PACKETS = {"overture-pic18-2026-11-24", "google-places-pic18-2026-11-24", "requo
            "muse-capture-pilot-2026-12-02", "library-leads-pilot-2026-12-04", "data-axle-pilots-2026-12-04",
            "trade-press-pilot-2026-12-04", "data-axle-leads-2026-12-05", "band-fill-dryrun-2026-12-05",
            "dalookup-pilot-2026-12-06", "daaddress-pilot-2026-12-06", "tradepress-count-2026-12-06",
-           "tca-bind-2026-12-06", "band-concordance-2026-12-06"}  # controller packets outside the repo
+           "tca-bind-2026-12-06", "band-concordance-2026-12-06",
+           "newsbank-h2h-2026-12-06", "mergent-wards-probe-2026-12-06"}  # controller packets outside the repo
 ROOTS = "Users|Volumes|private|Applications|Library|System|cores|bin|boot|dev|etc|home|lib|media|mnt|opt|proc|root|run|sbin|srv|sys|tmp|usr|var"
 LEAKS = re.compile(r"thr_[a-z0-9]{6,}|/Users/|\.bb/|~/workspace|\btokens?\b|\$\d|per 1,000"
                    rf"|(?<![\w.~:/-])/(?:{ROOTS})/|\b[A-Z]:\\", re.I)  # a local absolute path: any Unix or macOS top-level folder
