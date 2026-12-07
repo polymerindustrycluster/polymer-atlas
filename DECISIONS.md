@@ -1262,3 +1262,40 @@ answered by 2026-12-06 17:41 (multiple choice): "Controller fixes, Codex r3 (Rec
 plants, and so became a builder too. Round 3 at f6b6dcb4: Codex and Gemini approved. A thread that built none of it merged
 #610 (34bdb8bd). Size unknown among PIC-18 owners (organizations and ecosystem entities) of active tier A to C Ohio sites
 fell from 335 to 322 of 792.
+
+## 2026-12-06 · Owner rulings 18:52 and 19:10: the #611 review cap
+
+PR #611 records the 2026-12-06 library results and the #610 fill, and tightens the acquisition check. Codex refused rounds 1
+and 2, both times at the check; the controller fixed each finding with a planted defect. At the two-round cap the owner ruled,
+answered by 18:52 (multiple choice): "Codex r3, then merge (Recommended)", one regression round on the four round-2 fixes
+with the scope frozen. Round 3 at 1795ba12: Codex refused again, with four rarer forms of the round-2 findings (a last line
+holding only a non-breaking space, a header narrower than its separator, `/lib64` and a path after a colon, a shortcut
+reference link); the colon case had been caught at a89f5b56. Owner ruling, answered by 19:10 (multiple choice): "Merge as
+is; variants to follow-ups (Recommended)". A thread that built none of it merged #611 (03b1ffbe). The four variants and the
+round-2 follow-ups are one follow-up for the check.
+
+## 2026-12-06 · Owner rulings 20:20: five sources Muse proposed
+
+Muse proposed five Ohio sources. The owner ruled, answered by 20:20 (multiple choice, one question per group):
+1. Ohio Tax Credit Authority minutes, "Script bind test first (Recommended)". The minutes were already in the store; the
+   bind test stopped at 7 owners over its null against a line of 10 (ACQUISITION.md, 2026-12-06).
+2. Ohio EPA's DERR cleanup-site database and licensed solid waste facility list, "Land both as reference" (the
+   recommendation was to skip both). Each was fetched once into the private store, with registry rows; no route reads them.
+3. The BWC employer lookup and Ohio EPA eDocument, "Neither yet; tell Muse what we hold (Recommended)". eDocument is the
+   route behind permits-oh-air (PRs #481 and #513). BWC waits for a list that needs an existence witness and a ruling on
+   its source class.
+
+## 2026-12-06 · Owner request (evening): re-examine the library pilots
+
+The owner asked the controller to re-examine library pilot outcomes against Muse's library inventory (crosswalk posts
+kxg7i2 and wqdrt1), because the pattern "looks like evidence-tier strictness applied at the discovery tier". This PR
+answers what the record can answer now:
+- Business Source trade press (2026-12-05): its row now states the frame and controls (random draws, none chosen for size)
+  and limits the stop to owners like these.
+- Pilots A and A2 (2026-12-06): their rows already state the basis. Pilot A's query failed, not the source; A2 reached 21 of
+  25 sites, and the loss was binding a record to a name the Atlas holds.
+- The band fill (#610): its row now says why it is 18 and that extending it needs a ruling.
+Two pilots run in Muse's lane under sealed pre-registrations (controller packets `newsbank-h2h-2026-12-06` and
+`mergent-wards-probe-2026-12-06`): NewsBank on Pilot B's 20 queries, and coverage probes of Mergent synopses and Ward's 2012
+narratives. Their rows follow when they report. New ACQUISITION rows are posted to the `polymeratlas` crosswalk as they are
+written, so the two lanes stop repeating each other's tests.
