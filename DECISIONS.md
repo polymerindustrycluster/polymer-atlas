@@ -1243,3 +1243,22 @@ this branch, and so does "X Ltd" against the legal name "X Limited" where the op
 matches the trade name; the value check folds Ltd and Limited, as the ruling lists them). The two-records check runs after the value check. SCHEMA v1.22.1 records the rule. No data row changes.
 
 The sealed dry run is re-run after this PR merges, under its sealed stop line (at least 10 site bands and 5 PIC-18 owners).
+
+## 2026-12-06 · Owner rulings 16:57 and 17:41: the #610 review rounds
+
+PR #610 fills 18 blank site size bands on 18 Ohio sites from the library directory (SCHEMA §1 R13 source 5). Round 1 at
+fc4d5593: Gemini Hydrogen approved; Codex refused, with 6 BLOCKING findings about the PR's own scripts, not its rows. A quote
+could be the vendor's legal-name column; the size-range parse accepted a malformed thousands grouping and a range whose low end was above its high end; the scripts fell back to a
+local store path; the check did not pin the task folder's files, the QUEUE append or AUDIT.md; it did not catch a surplus
+CLAIMS_CHECKED cell or a repeated export heading; it read INPUTS.sha256 as a dict and took the expected inputs from the
+store's own listing. The controller found none of the six in the 18 rows.
+
+Owner ruling, answered by 2026-12-06 16:57 (multiple choice): "Fix all six". The recommended option was to list the six as
+follow-ups and merge. A fix worker fixed all six in one push, each with a planted defect the check catches.
+
+Round 2 at 7d6c5702: Gemini approved; Codex refused, with 2 BLOCKING findings (`build.py` read every export in the store
+while `check.py` hashed only the 18 it pinned; a repeated CLAIMS_CHECKED heading could hide a sixth cell). Owner ruling,
+answered by 2026-12-06 17:41 (multiple choice): "Controller fixes, Codex r3 (Recommended)". The controller fixed both, with
+plants, and so became a builder too. Round 3 at f6b6dcb4: Codex and Gemini approved. A thread that built none of it merged
+#610 (34bdb8bd). Size unknown among PIC-18 owners (organizations and ecosystem entities) of active tier A to C Ohio sites
+fell from 335 to 322 of 792.
