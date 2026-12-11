@@ -197,9 +197,30 @@ class Round3Tests(unittest.TestCase):
         con.close()
         return data, build, db
 
+    def test_unstamped_build_cannot_hide_backdated_single_table_change(self):
+        import os
+        data, build, db = self._fixture()
+        con = sqlite3.connect(db)
+        con.execute("CREATE TABLE members (org_id TEXT)")
+        con.execute("INSERT INTO members VALUES ('ORG-1')")
+        con.commit()
+        con.close()
+        write(data / "members.csv", ["org_id"], [["ORG-2"]])
+        os.utime(data / "members.csv", (1, 1))
+        self.assertEqual(export_release.check_build_consistency(data, build, db), [])
+        self.assertFalse(export_release.build_is_current(data, build, db))
+
     def test_a_stale_evidence_export_is_not_current(self):
         data, build, db = self._fixture()
         import os
+        builder = export_release.build_sqlite
+        for name in builder.TABLES.values():
+            (data / name).touch()
+        con = sqlite3.connect(db)
+        con.execute("CREATE TABLE atlas_build (source_sha256 TEXT, builder_sha256 TEXT)")
+        con.execute("INSERT INTO atlas_build VALUES (?, ?)", (builder.source_digest(data), builder.builder_digest()))
+        con.commit()
+        con.close()
         for p in (*data.iterdir(), build / "organizations_all.csv", build / "sites_all.csv", db):
             os.utime(p, (2_000_000_000, 2_000_000_000))
         os.utime(build / "evidence_all.csv", (1, 1))                                                # 1970: older than every shard

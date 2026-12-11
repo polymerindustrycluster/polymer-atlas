@@ -2306,7 +2306,7 @@ def directory_static_pages(ctx, rows):
                 '<th scope="col">Owner</th><th scope="col">Street address</th><th scope="col">Ring</th><th scope="col">Site tier</th>'
                 f'<th scope="col">Process</th><th scope="col">Employees</th></tr></thead><tbody>{trs}</tbody></table>', f"{c} County owners")
             body = (f'<h1>{esc(c)} County: Northeast Ohio polymer companies</h1>\n'
-                    f'<p class="lede">{plural(len(crows), 'owner')} with an active tier A-C site row in {esc(c)} County; page {n} of {pages}. '
+                    f'<p class="lede">{plural(len(crows), "owner")} with an active tier A-C site row in {esc(c)} County; page {n} of {pages}. '
                     f'This plain page needs no JavaScript; <a href="../directory.html">the directory</a> adds search and filters.</p>\n'
                     f'<p>{nav}</p>\n{tbl}\n<p>{nav}</p>')
             out[name] = page(ctx, f"Northeast Ohio polymer companies: {c} County", body, "../", "directory",
@@ -2829,7 +2829,7 @@ def evidence_section(a, table, rec, kind):
                 f'tier {esc(rec.get("verification_tier")) or "n/a"}.</p>{source_list(rec.get("sources"))}')
     n_sites = sum(len(evidence_view(a, "sites", x["site_id"])) for x in a.sites_by_org.get(rec["org_id"], []))
     more = f"; {plural(n_sites, 'more row')} listed with its sites above" if n_sites else ""
-    return (f'<h2 id="evidence">Evidence ({plural(len(shown), 'row')} for this {kind}{more})</h2>'
+    return (f'<h2 id="evidence">Evidence ({plural(len(shown), "row")} for this {kind}{more})</h2>'
             '<p class="small muted">Each row is one observation: the claim, the class of source, how strongly it supports the '
             "record's tier, when it was observed, and where. The wording of each claim stays in the repository's data; "
             "follow the source link to check it. Rows from a platform category or a roster list are leads, "
@@ -2849,7 +2849,7 @@ def site_evidence(a, s):
     shown = evidence_view(a, "sites", s["site_id"])
     if not shown:
         return f'<details class="srcs"><summary>Sources for this site</summary>{source_list(s.get("sources"))}</details>'
-    return (f'<details class="srcs"><summary>Evidence for this site ({plural(len(shown), 'row')})</summary>'
+    return (f'<details class="srcs"><summary>Evidence for this site ({plural(len(shown), "row")})</summary>'
             f'{evidence_table(shown, "Evidence for " + str(s.get("site_name") or s["site_id"]), nocsv=True)}</details>')
 
 
@@ -3262,7 +3262,7 @@ that figure; it is not zero.</p>"""
 <div class="card"><div class="big">{fmt_int(len(eco))}</div><div class="unit">Ecosystem organization rows</div><div class="filter">located in the county; all statuses and tiers</div></div>
 <div class="card"><div class="big">{fmt_int(len(progs))}</div><div class="unit">Program rows</div><div class="filter">located in the county; status active; all tiers</div></div>
 </div>
-{f'<p class="small muted">{plural(not_active, 'further site row')} in this county {'has' if not_active == 1 else 'have'} another operating status (closed, idled, unknown, pre-revenue) and are not listed or counted.</p>' if not_active else ''}
+{f'<p class="small muted">{plural(not_active, "further site row")} in this county {"has" if not_active == 1 else "have"} another operating status (closed, idled, unknown, pre-revenue) and are not listed or counted.</p>' if not_active else ''}
 <h2>Establishments by ring</h2>
 {ring_tbl}
 <p class="small muted">An asterisk (*) marks a ring inherited from the parent organization because the site row records none.
