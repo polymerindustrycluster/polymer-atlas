@@ -1,0 +1,14 @@
+site_id,old_date,old_source,new_date,new_source
+SITE-000008,,,2025-12-31,osha_ita
+SITE-000133,,,2023-07-31,osha_inspection
+SITE-000336,2015-11-19,osha_inspection,2025-12-31,osha_ita
+SITE-000519,,,2025-12-31,osha_ita
+SITE-000650,,,2025-08-08,osha_inspection
+SITE-000677,,,2025-12-31,osha_ita
+SITE-000678,,,2025-12-31,osha_ita
+SITE-001416,2025-12-31,osha_ita,,
+SITE-001438,,,2022-03-03,osha_inspection
+SITE-001725,2025-12-31,osha_ita,,
+SITE-001786,,,2025-12-31,osha_ita
+SITE-001953,,,2023-12-31,osha_ita
+SITE-002110,,,2025-12-31,osha_ita

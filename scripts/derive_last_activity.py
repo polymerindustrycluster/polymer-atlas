@@ -53,6 +53,8 @@ from matching import has_civic_number, same_street, street_key  # noqa: E402,F40
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ROOT / "tasks/last-activity-street-leg-2026-11-22/inputs"
+INSPECTION = INPUTS / "witness_extract_sites_inspection.csv"
+ITA = INPUTS / "witness_extract_sites_ita.csv"
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 YEAR_RE = re.compile(r"\d{4}")
 
@@ -119,8 +121,8 @@ def derive(data: Path, inspection: Path, ita: Path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data-dir", default=str(ROOT / "data"))
-    ap.add_argument("--inspection", default=str(INPUTS / "witness_extract_sites_inspection.csv"))
-    ap.add_argument("--ita", default=str(INPUTS / "witness_extract_sites_ita.csv"))
+    ap.add_argument("--inspection", default=INSPECTION)
+    ap.add_argument("--ita", default=ITA)
     a = ap.parse_args()
 
     best, stats, rejected, files, streets = derive(Path(a.data_dir), Path(a.inspection), Path(a.ita))
@@ -139,7 +141,9 @@ def main():
                 written += 1
             else:
                 lines[i] = f"{head},,"
-        fp.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+        updated = ("\n".join(lines) + "\n").encode("utf-8")
+        if updated != raw:
+            fp.write_bytes(updated)
 
     by_source = Counter(label for _d, label, _p in best.values())
     for kind in ("inspection", "ita"):
