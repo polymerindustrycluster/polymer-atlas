@@ -50,8 +50,10 @@ All three agree on the name and address. Locators count the header as row one.
 | FRS_PROGRAM_LINKS.csv | 631095 | PGM_SYS_ID |
 | STATE_SINGLE_OH.CSV | 52551 | REGISTRY_ID |
 
-The source gives no NAICS, evaluation, enforcement or violation row for
-this handler in these extracts. The November 21, 2026 observation date
+`RCRA_NAICS.csv` has no row for this handler. Both `FRS_NAICS_CODES.csv`
+and the Ohio FRS file list a code. Neither restored claim asserts a NAICS
+code. The RCRA evaluation, enforcement and violation files also have no
+rows for this handler. The November 21, 2026 observation date
 comes from the download log, as §4.13 permits for undated ECHO records.
 The original generator, transporter, active-site and TSDF codes describe
 the filing. Neither claim establishes operating status or activity.
