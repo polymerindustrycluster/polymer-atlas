@@ -26,11 +26,17 @@ import contextlib
 import datetime as _dt
 import re
 import sqlite3
-import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from . import build_sqlite, export_release as release, value_basis
+else:
+    import build_sqlite
+    import export_release as release
+    import value_basis
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = ROOT / "build" / "polymer-atlas.db"
@@ -115,7 +121,7 @@ def _connect() -> sqlite3.Connection:
             "`python3 scripts/build_sqlite.py` first (it builds build/polymer-atlas.db "
             "from data/*.csv), or pass --db."
         )
-    uri = f"file:{_DB_PATH.resolve().as_posix()}?mode=ro"
+    uri = _DB_PATH.resolve().as_uri() + "?mode=ro"
     con = sqlite3.connect(uri, uri=True, check_same_thread=False)
     con.execute("PRAGMA query_only=ON")
     con.row_factory = sqlite3.Row
@@ -125,48 +131,55 @@ def _connect() -> sqlite3.Connection:
 
 @contextlib.contextmanager
 def _session():
-    con = _connect()
-    try:
-        yield con
-    finally:
-        con.close()
-
-
-def _git_head() -> tuple[str, int | None]:
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(ROOT), "log", "-1", "--format=%h %ct"],
-            capture_output=True, text=True, timeout=5, check=True,
-        ).stdout.split()
-        return out[0], int(out[1])
-    except Exception:  # not a git checkout, git missing, timeout...
-        return "unknown", None
+    with contextlib.closing(_connect()) as con:
+        con.execute("BEGIN")  # Stamp the same SQLite snapshot as the result, even during a rebuild.
+        yield con, _build_stamp(con)
 
 
 def as_of() -> dict[str, Any]:
-    """Provenance stamp: git HEAD short sha + db mtime, for citing state read."""
-    sha, head_ts = _git_head()
+    with _session() as (_, stamp):
+        return stamp
+
+
+def _build_stamp(con: sqlite3.Connection) -> dict[str, Any]:
+    """Cite the build we actually queried. The checkout is only a freshness check."""
+    head = build_sqlite.git_revision(ROOT)
+    stamp = {"git_head": head[:8], "note": "git_head identifies the checkout. Cite the database build."}
+    rebuild = "Rebuild with `python3 scripts/build_sqlite.py`."
+    if not _table_exists(con, "atlas_build"):
+        # Keep the existing date key for older clients, explicitly marked as a file date.
+        built = _dt.datetime.fromtimestamp(_DB_PATH.stat().st_mtime, _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return {**stamp, "status": "legacy", "db_built_utc": built, "cite": "atlas@unknown db@unknown",
+                "warning": "No build metadata. db_built_utc is file mtime only. " + rebuild}
+
+    rows = con.execute("SELECT source_sha256, git_revision, builder_sha256, built_utc FROM atlas_build LIMIT 2").fetchall()
+    if len(rows) != 1:
+        raise AtlasError("Expected one database build stamp. " + rebuild)
+    digest, revision, code, built = rows[0]
+    changed = []
     try:
-        mtime = _DB_PATH.stat().st_mtime
-        built = _dt.datetime.fromtimestamp(mtime, _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if build_sqlite.source_digest(ROOT / "data") != digest:
+            changed.append("data")
+        if build_sqlite.builder_digest() != code:
+            changed.append("builder")
+        verified = True
     except OSError:
-        mtime, built = None, None
-    stamp: dict[str, Any] = {
-        "git_head": sha,
-        "db_built_utc": built,
-        "cite": f"atlas@{sha} db@{built}",
-        "note": "The db reflects the CSVs at build time, which may differ from git HEAD.",
-    }
-    if mtime is not None and head_ts is not None and mtime < head_ts:
-        stamp["warning"] = (
-            "db is older than the latest git commit; rebuild with "
-            "`python3 scripts/build_sqlite.py` if you need current data."
-        )
+        verified = False
+    if "unknown" in (revision, head):
+        verified = False
+    elif head != revision:
+        changed.append("git revision")
+    stamp.update(build_revision=revision, source_sha256=digest, builder_sha256=code, db_built_utc=built,
+                 cite=f"atlas@{revision} db@{built} sha256:{digest}", status="current")
+    if changed:
+        stamp.update(status="stale", warning="Build differs from checkout (" + ", ".join(changed) + "). " + rebuild)
+    elif not verified:
+        stamp.update(status="unverified", warning="Cannot verify all build inputs or git revisions. " + rebuild)
     return stamp
 
 
-def _wrap(result: dict[str, Any]) -> dict[str, Any]:
-    result["as_of"] = as_of()
+def _wrap(stamp: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+    result["as_of"] = stamp
     return result
 
 
@@ -260,7 +273,7 @@ def search_organizations(
         sql = f"SELECT '{table}' AS record_table, {cols} FROM {table} WHERE " + " AND ".join(conds)
         return sql, params
 
-    with _session() as con:
+    with _session() as (con, stamp):
         sql, params = build("organizations")
         if include_ecosystem and _table_exists(con, "ecosystem"):
             sql2, params2 = build("ecosystem")
@@ -272,7 +285,7 @@ def search_organizations(
         )
         total = con.execute(f"SELECT count(*) FROM ({sql})", params).fetchone()[0]
         rows = _rows(con, full + " LIMIT ?", params + [qlow, f"{_like_escape(qlow)}%", limit])
-    return _wrap({
+    return _wrap(stamp, {
         "unit": "organizations (parent records; not sites)" + (" + ecosystem entities" if include_ecosystem else ""),
         "filters": {"query": q, "state": state, "ring_primary": ring_s, "include_ecosystem": include_ecosystem},
         "total_matching": total,
@@ -310,6 +323,55 @@ def _org_summary(con: sqlite3.Connection, org_id: str | None) -> dict[str, Any] 
     )
 
 
+def _display_rules(con, stamp):
+    """Apply §4.24 before SQL counts and limits. Raw research SQL stays separate."""
+    has_basis = _table_exists(con, "value_basis")
+    keys = set()
+    if has_basis:
+        keys = value_basis.withheld_keys(con.execute("SELECT * FROM value_basis WHERE basis=?", (value_basis.WITHHELD,)))
+    if not has_basis or stamp["status"] != "current":
+        # An older snapshot may predate a hold. Honor both sets when a checkout is available.
+        local = ROOT / "data/value_basis.csv"
+        if local.is_file():
+            keys.update(value_basis.withheld_keys(value_basis.read_csv(local)))
+        elif not has_basis:
+            raise AtlasError("Cannot check withheld values. Rebuild with scripts/build_sqlite.py.")
+
+    def visible_processes(site_id, processes):
+        row = {"site_id": site_id, "processes": processes}
+        value_basis.strip_withheld([row], "sites", "site_id", keys)
+        return row["processes"] or None
+
+    con.create_function("visible_processes", 2, visible_processes, deterministic=True)
+    con.create_function("capability_withheld", 3, lambda sid, kind, term: release.capability_withheld(sid, kind, term, keys),
+                        deterministic=True)
+    return keys
+
+
+def _display_record(con, result, keys):
+    table, row = result["record_table"], result["record"]
+    if table in ("organizations", "sites"):
+        id_col = "org_id" if table == "organizations" else "site_id"
+        value_basis.strip_withheld([row], table, id_col, keys)
+        for field in value_basis.FIELDS:
+            if row.get(field) == "":
+                row[field] = None  # Match the release database when every token is held.
+    if not keys:
+        return
+    owners = dict(con.execute("SELECT site_id, org_id FROM sites")) if table in ("organizations", "evidence") else {}
+    if table in ("organizations", "sites", "site_capabilities"):
+        subject = "organizations" if table == "organizations" else "sites"
+        rid = row["org_id" if subject == "organizations" else "site_id"]
+        for col in ("notes", "processes_other_note", "description_1line"):
+            if row.get(col) and release.evidence_names_withheld(subject, rid, row[col], keys, owners):
+                row[col] = None
+    evidence = [row] if table == "evidence" else result.get("evidence", {}).get("rows", [])
+    for item in evidence:
+        for col in ("claim_detail", "notes"):
+            if release.evidence_names_withheld(item["record_table"], item["record_id"], item.get(col), keys, owners):
+                item[col] = release.WITHHELD
+
+
 def _evidence_for(con: sqlite3.Connection, table: str, record_id: str) -> dict[str, Any]:
     if not _table_exists(con, "evidence"):
         return {"total": 0, "rows": []}
@@ -334,12 +396,14 @@ def get_record(record_id: str) -> dict[str, Any]:
     its linked context: for organizations the sites, parent/children/successor,
     evidence rows, relationships, registry links, capability rollup, programs
     and public people (ecosystem institutions); for sites the operating org,
-    capabilities and evidence; etc. Related lists are capped and report totals."""
+    capabilities and evidence. Excludes withheld processes and markets (SCHEMA §4.24).
+    Related lists are capped and report totals."""
     rid = _s(record_id)
     if not rid:
         raise AtlasError("record_id is required")
     rid = rid.upper()
-    with _session() as con:
+    with _session() as (con, stamp):
+        keys = _display_rules(con, stamp)
         if rid.startswith("ORG-"):
             out = _get_org(con, rid)
         else:
@@ -352,7 +416,8 @@ def get_record(record_id: str) -> dict[str, Any]:
             if not _table_exists(con, table):
                 raise AtlasError(f"table {table!r} is not present in this database")
             out = _get_other(con, table, idcol, rid)
-    return _wrap(out)
+        _display_record(con, out, keys)
+    return _wrap(stamp, out)
 
 
 def _get_org(con: sqlite3.Connection, rid: str) -> dict[str, Any]:
@@ -379,8 +444,11 @@ def _get_org(con: sqlite3.Connection, rid: str) -> dict[str, Any]:
             "FROM sites WHERE org_id=? ORDER BY site_id LIMIT ?", (rid, _CHILD_CAP))
         if _table_exists(con, "org_capability_rollup"):
             out["capability_rollup"] = _rows(
-                con, "SELECT capability_type, term, site_count, latest_observed_date "
-                     "FROM org_capability_rollup WHERE org_id=? ORDER BY capability_type, term", (rid,))
+                con, "SELECT capability_type, term, count(DISTINCT site_id) AS site_count, "
+                     "max(observed_date) AS latest_observed_date FROM site_capabilities "
+                     "WHERE org_id=? AND coalesce(withdrawn_date, '')='' "
+                     "AND NOT capability_withheld(site_id, capability_type, term) "
+                     "GROUP BY capability_type, term ORDER BY capability_type, term", (rid,))
     else:  # ecosystem
         out["parent_institution"] = _org_summary(con, row.get("parent_institution_org_id"))
         if _table_exists(con, "programs"):
@@ -414,6 +482,9 @@ def _get_org(con: sqlite3.Connection, rid: str) -> dict[str, Any]:
 def _get_other(con: sqlite3.Connection, table: str, idcol: str, rid: str) -> dict[str, Any]:
     if table == "people":  # public professional facts only: explicit column list
         row = _one(con, f"SELECT {', '.join(PEOPLE_PUBLIC_COLUMNS)} FROM people WHERE person_id=?", (rid,))
+    elif table == "site_capabilities":
+        row = _one(con, "SELECT * FROM site_capabilities WHERE capability_id=? "
+                        "AND NOT capability_withheld(site_id, capability_type, term)", (rid,))
     else:
         row = _one(con, f"SELECT * FROM {table} WHERE {idcol}=?", (rid,))
     if not row:
@@ -424,7 +495,8 @@ def _get_other(con: sqlite3.Connection, table: str, idcol: str, rid: str) -> dic
         if _table_exists(con, "site_capabilities"):
             out["capabilities"] = _rows(
                 con, "SELECT capability_id, capability_type, term, provenance, source_ref, observed_date, withdrawn_date "
-                     "FROM site_capabilities WHERE site_id=? ORDER BY capability_type, term", (rid,))
+                     "FROM site_capabilities WHERE site_id=? AND NOT capability_withheld(site_id, capability_type, term) "
+                     "ORDER BY capability_type, term", (rid,))
     elif table == "programs":
         out["institution"] = _org_summary(con, row.get("institution_org_id"))
         if _table_exists(con, "people"):
@@ -477,7 +549,8 @@ def find_sites(
     when the site's is blank; `operating_status` defaults to 'active' (pass
     'any' or null for all statuses). Only tags present at site level match;
     a site with no process/material tags is never returned for those filters.
-    Returns total_matching (the honest count, unit = sites) plus up to `limit` rows."""
+    Withheld processes are excluded before filtering and counting. Returns
+    total_matching (unit = sites) plus up to `limit` rows."""
     state, county = _s(state), _s(county)
     naics, process, material = _s(naics_prefix), _s(process), _s(material)
     ring_s, status = _s(ring), _s(operating_status)
@@ -493,7 +566,7 @@ def find_sites(
             raise AtlasError("naics_prefix must be digits only")
         conds.append("s.naics_primary LIKE ?"); params.append(naics + "%")
     if process:
-        conds.append("has_token(s.processes, ?)"); params.append(process)
+        conds.append("has_token(visible_processes(s.site_id, s.processes), ?)"); params.append(process)
     if material:
         conds.append("has_token(s.materials, ?)"); params.append(material)
     if ring_s:
@@ -502,17 +575,19 @@ def find_sites(
         conds.append("s.operating_status = ?"); params.append(status)
     where = (" WHERE " + " AND ".join(conds)) if conds else ""
     frm = "FROM sites s LEFT JOIN organizations o ON o.org_id = s.org_id"
-    with _session() as con:
+    with _session() as (con, stamp):
+        _display_rules(con, stamp)
         total = con.execute(f"SELECT count(*) {frm}{where}", params).fetchone()[0]
         rows = _rows(
             con,
             "SELECT s.site_id, s.org_id, o.legal_name AS org_name, s.site_name, s.site_type, "
             "s.street_address, s.city, s.state, s.county, s.naics_primary, "
-            "COALESCE(s.ring_primary, o.ring_primary) AS ring_primary, s.processes, s.materials, "
+            "COALESCE(s.ring_primary, o.ring_primary) AS ring_primary, "
+            "visible_processes(s.site_id, s.processes) AS processes, s.materials, "
             "s.operating_status, s.verification_tier "
             f"{frm}{where} ORDER BY s.state, s.county, s.site_id LIMIT ?",
             params + [limit])
-    return _wrap({
+    return _wrap(stamp, {
         "unit": "sites (establishments; not companies)",
         "filters": {"state": state, "county": county, "naics_prefix": naics, "process": process,
                     "material": material, "ring": ring_s, "operating_status": status},
@@ -532,8 +607,8 @@ def find_capabilities(
     material / product_form tags with provenance) by term (case-insensitive
     substring of the controlled `term`), joined to the site and operating
     organization. `state` filters the site's state. Withdrawn capabilities are
-    excluded unless include_withdrawn=True. Unit = capability records (one per
-    site x term), so distinct-site counts need run_select."""
+    excluded unless include_withdrawn=True. Withheld terms stay hidden.
+    Unit = capability records (site x term). distinct_sites_matching counts sites."""
     t = _s(term)
     if not t:
         raise AtlasError("term is required")
@@ -543,12 +618,14 @@ def find_capabilities(
     params: list[Any] = [f"%{_like_escape(t.lower())}%"]
     if state:
         conds.append("s.state = ?"); params.append(state.upper())
+    conds.append("NOT capability_withheld(c.site_id, c.capability_type, c.term)")
     if not include_withdrawn:
         conds.append("c.withdrawn_date IS NULL")
     where = " WHERE " + " AND ".join(conds)
     frm = ("FROM site_capabilities c LEFT JOIN sites s ON s.site_id = c.site_id "
            "LEFT JOIN organizations o ON o.org_id = COALESCE(c.org_id, s.org_id)")
-    with _session() as con:
+    with _session() as (con, stamp):
+        _display_rules(con, stamp)
         total = con.execute(f"SELECT count(*) {frm}{where}", params).fetchone()[0]
         distinct_sites = con.execute(f"SELECT count(DISTINCT c.site_id) {frm}{where}", params).fetchone()[0]
         rows = _rows(
@@ -558,7 +635,7 @@ def find_capabilities(
             "COALESCE(c.org_id, s.org_id) AS org_id, o.legal_name AS org_name "
             f"{frm}{where} ORDER BY s.state, c.term, c.capability_id LIMIT ?",
             params + [limit])
-    return _wrap({
+    return _wrap(stamp, {
         "unit": "capability records (site x term); distinct_sites counts sites",
         "filters": {"term": t, "state": state, "include_withdrawn": include_withdrawn},
         "total_matching": total,
@@ -585,7 +662,7 @@ def find_programs(query: str | None = None, state: str | None = None, limit: int
     if state:
         conds.append("state = ?"); params.append(state.upper())
     where = (" WHERE " + " AND ".join(conds)) if conds else ""
-    with _session() as con:
+    with _session() as (con, stamp):
         total = con.execute(f"SELECT count(*) FROM institution_programs{where}", params).fetchone()[0]
         rows = _rows(
             con,
@@ -594,7 +671,7 @@ def find_programs(query: str | None = None, state: str | None = None, limit: int
             "research_areas, admissions_status, status, url, sources, verification_tier, last_verified "
             f"FROM institution_programs{where} ORDER BY state, institution_name, program_name LIMIT ?",
             params + [limit])
-    return _wrap({
+    return _wrap(stamp, {
         "unit": "programs (not institutions, not people)",
         "filters": {"query": q, "state": state},
         "total_matching": total, "returned": len(rows), "rows": rows,
@@ -623,11 +700,11 @@ def find_people(specialty: str | None = None, institution: str | None = None, li
     frm = ("FROM people p LEFT JOIN (SELECT org_id, legal_name FROM organizations "
            "UNION ALL SELECT org_id, legal_name FROM ecosystem) i ON i.org_id = p.institution_org_id")
     cols = ", ".join(f"p.{c}" for c in PEOPLE_PUBLIC_COLUMNS)
-    with _session() as con:
+    with _session() as (con, stamp):
         total = con.execute(f"SELECT count(*) {frm}{where}", params).fetchone()[0]
         rows = _rows(con, f"SELECT {cols}, i.legal_name AS institution_name {frm}{where} "
                           "ORDER BY p.institution_org_id, p.full_name LIMIT ?", params + [limit])
-    return _wrap({
+    return _wrap(stamp, {
         "unit": "people records (public professional facts only)",
         "filters": {"specialty": spec, "institution": inst},
         "total_matching": total, "returned": len(rows), "rows": rows,
@@ -696,7 +773,8 @@ def _authorizer(action: int, a1: Any, a2: Any, db: Any, trigger: Any) -> int:
 
 
 def run_select(sql: str, limit: int = 200) -> dict[str, Any]:
-    """Run ONE read-only SELECT (or WITH ... SELECT) statement against the
+    """Raw research SQL includes withheld values. Never use it for display counts.
+    Run ONE read-only SELECT (or WITH ... SELECT) statement against the
     Atlas db and return up to `limit` rows (hard cap 1000). Anything else --
     INSERT/UPDATE/DELETE/DDL/ATTACH/PRAGMA, multiple statements -- is rejected
     (and the connection itself is read-only with a deny-by-default authorizer).
@@ -715,8 +793,7 @@ def run_select(sql: str, limit: int = 200) -> dict[str, Any]:
         raise AtlasError("Only SELECT / WITH ... SELECT statements are allowed.")
     limit = _limit(limit, 200, MAX_RUN_SELECT_ROWS)
     deadline = time.monotonic() + RUN_SELECT_TIMEOUT_S
-    con = _connect()
-    try:
+    with _session() as (con, stamp):
         con.set_authorizer(_authorizer)
         con.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10000)
         try:
@@ -727,15 +804,14 @@ def run_select(sql: str, limit: int = 200) -> dict[str, Any]:
             fetched = cur.fetchmany(limit + 1)
         except sqlite3.Error as e:
             raise AtlasError(f"SQL rejected or failed: {e}") from e
-    finally:
-        con.close()
     truncated = len(fetched) > limit
     rows = [dict(zip(cols, tuple(r))) for r in fetched[:limit]]
-    return _wrap({
+    return _wrap(stamp, {
         "columns": cols,
         "returned": len(rows),
         "truncated": truncated,
         "row_cap": limit,
+        "warning": "Raw research SQL includes withheld values. Use the lookup tools for display and counts (SCHEMA §4.24).",
         "unit_reminder": "Name the unit and filter of any count you state (AGENTS.md §7).",
         "rows": rows,
     })
@@ -745,7 +821,7 @@ def schema_info() -> dict[str, Any]:
     """List every table and view with columns and row counts, plus pointers to
     docs/SCHEMA.md and AGENTS.md, the counting-honesty reminder (AGENTS.md §7)
     and the read-only / PR-workflow notice."""
-    with _session() as con:
+    with _session() as (con, stamp):
         objs = _rows(con, "SELECT name, type FROM sqlite_master WHERE type IN ('table','view') "
                           "AND name NOT LIKE 'sqlite_%' ORDER BY type DESC, name")
         tables = []
@@ -755,8 +831,8 @@ def schema_info() -> dict[str, Any]:
             cols = [r[1] for r in con.execute(f"PRAGMA table_info({qn})")]
             n = con.execute(f"SELECT count(*) FROM {qn}").fetchone()[0]
             tables.append({"name": name, "type": o["type"], "rows": n, "columns": cols})
-    return _wrap({
-        "db_path": str(_DB_PATH),
+    return _wrap(stamp, {
+        "db_path": _DB_PATH.name,
         "tables": tables,
         "docs": DOC_POINTERS,
         "counting_honesty": COUNTING_REMINDER,
@@ -774,7 +850,8 @@ TOOLS = (search_organizations, get_record, find_sites, find_capabilities,
 
 INSTRUCTIONS = (
     "Read-only query interface to the Polymer Industry Atlas (CSV-canonical; this is the generated "
-    "SQLite). Start with schema_info() if unsure. " + COUNTING_REMINDER + " " + READ_ONLY_REMINDER
+    "SQLite). Lookups omit withheld values. Raw run_select may include them. "
+    "Start with schema_info() if unsure. " + COUNTING_REMINDER + " " + READ_ONLY_REMINDER
 )
 
 

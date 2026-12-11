@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
 """Tests for scripts/atlas_mcp_server.py.
 
-Calls the tool functions directly against a tiny fixture SQLite database built
-in a temp dir; the real build/polymer-atlas.db is never required.  The one
+Calls the tools against fixtures and an isolated build from the real CSVs.
+The tests never need or change build/polymer-atlas.db.  The one
 wiring test (build_server) is skipped if the `mcp` package is not installed.
 
     python3 -m unittest scripts/test_atlas_mcp_server.py
 """
+import contextlib
+import csv
+import hashlib
+import io
+import json
+import os
+import shutil
 import sqlite3
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atlas_mcp_server as srv  # noqa: E402
@@ -98,6 +106,190 @@ def build_fixture(path: Path) -> None:
     _make(con, "event_participation", EVP_COLS, [("EPA-000001", "EVT-000001", "ORG-000001", "2024", "exhibitor", "B")])
     con.commit()
     con.close()
+
+
+class WithheldValues(unittest.TestCase):
+    """Plant the §4.24 defect even if a later re-read clears the real holds."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        checkout = mock.patch.object(srv, "ROOT", Path(tmp.name))
+        checkout.start()
+        self.addCleanup(checkout.stop)
+        self.db = Path(tmp.name) / "old.db"
+        build_fixture(self.db)
+        con = sqlite3.connect(self.db)
+        _make(con, "value_basis", ["record_table", "record_id", "field", "value", "basis"], [
+            ("sites", "SITE-001891", "processes", "injection_molding", "not_found_pending_refetch"),
+            ("sites", "SITE-001891", "processes", "injection_molding_lsr_silicone", "not_yet_checked"),
+            ("sites", "SITE-001891", "markets_served", "dental", "not_found_pending_refetch"),
+            ("organizations", "ORG-000001", "markets_served", "marine", "not_found_pending_refetch"),
+            ("organizations", "ORG-000001", "processes", "lamination", "not_found_pending_refetch"),
+        ])
+        con.executescript("""
+            ALTER TABLE sites ADD COLUMN notes TEXT;
+            UPDATE sites SET notes='Injection Molding' WHERE site_id='SITE-000001';
+            ALTER TABLE sites ADD COLUMN markets_served TEXT;
+            UPDATE sites SET site_id='SITE-001891', processes='injection_molding; injection_molding_lsr_silicone',
+                markets_served='dental;marine' WHERE site_id='SITE-000001';
+            ALTER TABLE organizations ADD COLUMN markets_served TEXT;
+            ALTER TABLE organizations ADD COLUMN processes TEXT;
+            UPDATE organizations SET processes='lamination;injection_molding', markets_served='dental;marine'
+                WHERE org_id='ORG-000001';
+            ALTER TABLE evidence ADD COLUMN notes TEXT;
+            UPDATE evidence SET record_id='SITE-001891', claim_detail='process: injection_molding',
+                notes='Dental Equipment' WHERE evidence_id='EVD-000002';
+            UPDATE evidence SET claim_detail='Injection Molding', notes='Markets: Marine'
+                WHERE evidence_id='EVD-000001';
+            UPDATE site_capabilities SET site_id='SITE-001891' WHERE capability_id='CAP-000001';
+            INSERT INTO site_capabilities VALUES
+                ('CAP-000004','SITE-001891','ORG-000001','market','dental','company_disclosed','x','2026-11-01',NULL),
+                ('CAP-000005','SITE-000002','ORG-000001','process','injection_molding','company_disclosed','x','2026-10-01',NULL);
+        """)
+        con.close()
+        srv.configure(self.db)
+        self.addCleanup(srv.configure, srv.DEFAULT_DB)
+
+    def test_site_001891_exact_hold_preserves_sibling_and_precedes_count_limit(self):
+        for query in ("injection_molding", "INJECTION_MOLDING; injection_molding_lsr_silicone"):
+            res = srv.find_sites(process=query, limit=1)
+            self.assertEqual((res["total_matching"], res["rows"]), (0, []))
+        for filters in ({}, {"process": "INJECTION_MOLDING_LSR_SILICONE"}):
+            row, = srv.find_sites(county="Summit", **filters)["rows"]
+            self.assertEqual(row["site_id"], "SITE-001891")
+            self.assertEqual(row["processes"], "injection_molding_lsr_silicone")
+        site = srv.get_record("SITE-001891")["record"]
+        self.assertEqual((site["processes"], site["markets_served"]), ("injection_molding_lsr_silicone", "marine"))
+        self.assertNotIn("Injection Molding", str(site))
+        org = srv.get_record("ORG-000001")["record"]
+        self.assertEqual((org["processes"], org["markets_served"]), ("injection_molding", "dental"))
+
+    def test_capability_count_direct_id_links_and_rollup(self):
+        for withdrawn in (False, True):
+            res = srv.find_capabilities("injection", include_withdrawn=withdrawn, limit=1)
+            self.assertEqual((res["total_matching"], res["distinct_sites_matching"]), (1, 1))
+            self.assertEqual(res["rows"][0]["capability_id"], "CAP-000005")
+        self.assertEqual(srv.find_capabilities("dental")["rows"], [])
+        with self.assertRaises(srv.AtlasError):
+            srv.get_record("CAP-000001")
+        self.assertEqual(srv.get_record("SITE-001891")["capabilities"], [])
+        caps = srv.get_record("ORG-000001")["capability_rollup"]
+        self.assertEqual({r["term"] for r in caps}, {"injection_molding", "elastomers_rubber"})
+        tag, = [r for r in caps if r["term"] == "injection_molding"]
+        self.assertEqual((tag["site_count"], tag["latest_observed_date"]), (1, "2026-10-01"))
+
+    def test_direct_and_nested_evidence_follow_release(self):
+        for rid in ("SITE-001891", "ORG-000001"):
+            linked, = srv.get_record(rid)["evidence"]["rows"]
+            direct = srv.get_record(linked["evidence_id"])["record"]
+            for row in (linked, direct):
+                for col in ("claim_detail", "notes"):
+                    self.assertEqual(row[col], "[withheld from this release]")
+
+    def test_held_markets_in_direct_and_linked_notes(self):
+        for token, note in (("water_wastewater", "Water / Wastewater"),
+                            ("cosmetics_personal_care", "Cosmetics and Personal Care")):
+            with self.subTest(token=token), contextlib.closing(sqlite3.connect(self.db)) as con:
+                con.execute("INSERT INTO value_basis VALUES ('organizations','ORG-000001','markets_served',?,'not_found_pending_refetch')", (token,))
+                con.execute("UPDATE evidence SET notes=? WHERE evidence_id='EVD-000001'", (note,))
+                con.commit()
+                linked, = srv.get_record("ORG-000001")["evidence"]["rows"]
+                direct = srv.get_record("EVD-000001")["record"]
+                self.assertEqual([linked["notes"], direct["notes"]], ["[withheld from this release]"] * 2)
+
+    def test_older_build_obeys_new_local_hold_without_lifting_its_own(self):
+        local = srv.ROOT / "data"
+        local.mkdir()
+        (local / "value_basis.csv").write_text(
+            "record_table,record_id,field,value,basis\n"
+            "sites,SITE-000002,processes,blow_molding,not_found_pending_refetch\n", encoding="utf-8")
+        self.assertEqual(srv.find_sites(process="blow_molding")["total_matching"], 0)
+        self.assertEqual(srv.find_sites(process="injection_molding")["total_matching"], 0)
+        self.assertIsNone(srv.get_record("SITE-000002")["record"]["processes"])
+
+    def test_raw_sql_explicit_and_legacy_build_warned_despite_future_mtime(self):
+        os.utime(self.db, (2_000_000_000, 2_000_000_000))
+        raw = srv.run_select("SELECT processes FROM sites WHERE has_token(processes, 'injection_molding')")
+        self.assertEqual(len(raw["rows"]), 1)
+        self.assertIn("injection_molding;", raw["rows"][0]["processes"])
+        self.assertIn("withheld", raw["warning"])
+        self.assertEqual(raw["as_of"]["status"], "legacy")
+        self.assertIn("warning", raw["as_of"])
+        self.assertIn("unknown", raw["as_of"]["cite"])
+
+
+class DerivedDatabase(unittest.TestCase):
+    """Use the real canonical inputs in a private build, separate from the site test's build/."""
+
+    @classmethod
+    def setUpClass(cls):
+        import build_sqlite
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.db = Path(tmp.name) / "atlas.db"
+        with contextlib.redirect_stdout(io.StringIO()):
+            build_sqlite.build(cls.db)
+        srv.configure(cls.db)
+        cls.addClassCleanup(srv.configure, srv.DEFAULT_DB)
+
+    def test_pic18_withheld_site_processes(self):
+        from regions import PIC18
+        with (srv.ROOT / "data/sites_OH.csv").open(encoding="utf-8", newline="") as f:
+            sites = {r["site_id"]: r for r in csv.DictReader(f)
+                     if r["county"] in PIC18 and r["operating_status"] == "active" and r["verification_tier"] in ("A", "B", "C")}
+        with (srv.ROOT / "data/value_basis.csv").open(encoding="utf-8", newline="") as f:
+            held = [(r["record_id"], r["value"]) for r in csv.DictReader(f)
+                    if r["record_table"] == "sites" and r["record_id"] in sites and r["field"] == "processes"
+                    and r["basis"] == "not_found_pending_refetch"]
+        if not held:
+            self.skipTest("No active tier A-C PIC-18 sites with held processes in the current CSVs")
+        self.assertEqual(len(held), len(set(held)))
+        # Re-reads can lift real holds. The independent plant above always exercises the exact sibling case.
+        for sid, value in held:
+            with self.subTest(site=sid, token=value):
+                self.assertIn(value, sites[sid]["processes"].split(";"))
+                row = srv.get_record(sid)["record"]
+                self.assertNotIn(value, (row["processes"] or "").split(";"))
+                r = srv.find_sites(state="OH", county=sites[sid]["county"], process=value, limit=srv.MAX_LIMIT)
+                self.assertEqual(r["total_matching"], r["returned"])
+                self.assertNotIn(sid, {s["site_id"] for s in r["rows"]})
+
+    def test_build_digest_and_backdated_source_change(self):
+        data = srv.ROOT / "data"
+        hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in data.glob("*.csv")}
+        digest = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+        built = srv.as_of()
+        self.assertEqual(built["source_sha256"], digest)
+        self.assertEqual(built["status"], "current" if built["build_revision"] != "unknown" else "unverified")
+        self.assertIn(digest, built["cite"])
+        self.assertTrue(srv.release.build_is_current(data, self.db.parent, self.db))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(srv, "ROOT", Path(tmp)):
+            copy = Path(tmp) / "data"
+            copy.mkdir()
+            for p in data.glob("*.csv"):
+                shutil.copy2(p, copy / p.name)
+            changed = copy / "members.csv"  # neither a shard nor value_basis
+            changed.write_bytes(changed.read_bytes() + b"\n")
+            os.utime(changed, (1, 1))
+            os.utime(self.db, (2_000_000_000, 2_000_000_000))
+            self.assertFalse(srv.release.build_is_current(copy, self.db.parent, self.db))
+            stale = srv.run_select("SELECT 1")["as_of"]
+        self.assertEqual(stale["status"], "stale")
+        self.assertIn("data", stale["warning"])
+        self.assertEqual(stale["cite"], built["cite"])
+        self.assertEqual(stale["db_built_utc"], built["db_built_utc"])
+
+    def test_revision_drift_and_unavailable_checkout(self):
+        built = srv.as_of()
+        with mock.patch.object(srv.build_sqlite, "git_revision", return_value="unknown"):
+            self.assertEqual(srv.as_of()["status"], "unverified")
+        if built["build_revision"] != "unknown":
+            with mock.patch.object(srv.build_sqlite, "git_revision", return_value="f" * 40):
+                result = srv.as_of()
+            self.assertEqual(result["status"], "stale")
+            self.assertIn("git revision", result["warning"])
+            self.assertEqual(result["cite"], built["cite"])
 
 
 class AtlasToolTests(unittest.TestCase):
