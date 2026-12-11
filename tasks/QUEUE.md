@@ -377,6 +377,8 @@ ORG-003910 fold-vs-reparent fork) are owner-only and never agent work.
 
 ## PIC-18 (owner ruling 2026-11-03)
 
+- [ ] `claimed:atlas-1211-echo 2026-12-11` **ATLAS-6 / ATLAS-34.** Replay four quarantined EPA ECHO observations for SITE-002125 and SITE-003327. Restore only original rows that pass source replay and the current binding gate.
+
 - [x] `done 2026-11-03 (#32)` **PIC-18 replaces PIC-12 for reporting (AGENTS.md §8):**
   - The region is the NEO-SMART 18 counties, which equal JobsOhio Team NEO (14) plus Lake to River (4).
   - `scripts/regions.py` is the single definition. The site, explorers and skyline are switched over.
