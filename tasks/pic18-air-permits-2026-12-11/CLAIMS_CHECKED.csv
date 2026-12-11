@@ -1,0 +1,6 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-000601,processes,corrected,EVD-483397
+sites,SITE-000630,materials,corrected,EVD-483398
+sites,SITE-000997,materials,corrected,EVD-483399
+sites,SITE-001937,materials,corrected,EVD-483401
+sites,SITE-002114,materials,corrected,EVD-483403
