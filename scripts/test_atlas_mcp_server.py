@@ -114,7 +114,9 @@ class WithheldValues(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.enterContext(mock.patch.object(srv, "ROOT", Path(tmp.name)))
+        checkout = mock.patch.object(srv, "ROOT", Path(tmp.name))
+        checkout.start()
+        self.addCleanup(checkout.stop)
         self.db = Path(tmp.name) / "old.db"
         build_fixture(self.db)
         con = sqlite3.connect(self.db)
@@ -184,6 +186,17 @@ class WithheldValues(unittest.TestCase):
             for row in (linked, direct):
                 for col in ("claim_detail", "notes"):
                     self.assertEqual(row[col], "[withheld from this release]")
+
+    def test_held_markets_in_direct_and_linked_notes(self):
+        for token, note in (("water_wastewater", "Water / Wastewater"),
+                            ("cosmetics_personal_care", "Cosmetics and Personal Care")):
+            with self.subTest(token=token), contextlib.closing(sqlite3.connect(self.db)) as con:
+                con.execute("INSERT INTO value_basis VALUES ('organizations','ORG-000001','markets_served',?,'not_found_pending_refetch')", (token,))
+                con.execute("UPDATE evidence SET notes=? WHERE evidence_id='EVD-000001'", (note,))
+                con.commit()
+                linked, = srv.get_record("ORG-000001")["evidence"]["rows"]
+                direct = srv.get_record("EVD-000001")["record"]
+                self.assertEqual([linked["notes"], direct["notes"]], ["[withheld from this release]"] * 2)
 
     def test_older_build_obeys_new_local_hold_without_lifting_its_own(self):
         local = srv.ROOT / "data"

@@ -89,6 +89,10 @@ class ValueBasisRelease(unittest.TestCase):
     def test_loose_names_matches_spellings_a_note_uses(self):
         self.assertTrue(er.loose_names("Dental Equipment", "dental"))
         self.assertTrue(er.loose_names("Rubber-Mixing compounding", "rubber_mixing_compounding"))
+        self.assertTrue(er.loose_names("Water / Wastewater", "water_wastewater"))
+        self.assertTrue(er.loose_names("Cosmetics and Personal Care", "cosmetics_personal_care"))
+        self.assertTrue(er.loose_names("Cosmetics & personal-care", "cosmetics_personal_care"))
+        self.assertFalse(er.loose_names("injection_molding_lsr_silicone", "injection_molding"))
         self.assertFalse(er.loose_names("extrusion_profile", "extrusion"))
 
     def canonical(self, d):

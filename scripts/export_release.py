@@ -231,7 +231,7 @@ def csv_rewrite(path, edit):
 
 def loose_names(text, token):
     """The token as a word in any spelling a note uses: 'dental', 'Dental', 'rubber mixing compounding'. Release blanking errs toward withholding."""
-    words = r"[\s_-]+".join(map(re.escape, token.split("_")))
+    words = r"(?:[\s_/&-]+|\s+and\s+)".join(map(re.escape, token.split("_")))
     return re.search(r"(?<![A-Za-z0-9_])" + words + r"(?![A-Za-z0-9_])", text, re.I) is not None
 
 
