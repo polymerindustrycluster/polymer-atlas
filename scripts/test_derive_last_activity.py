@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Tests for scripts/derive_last_activity.py: the street test that gates every derived last_activity row, and a
-fixture derivation. Run from the repo root:  python3 -m unittest scripts/test_derive_last_activity.py"""
+"""Test the activity street rule and replay all current site shards read-only.
+Run from the repo root with python3 -m unittest scripts/test_derive_last_activity.py.
+"""
 import csv
 import importlib.util
 import tempfile
@@ -13,7 +14,33 @@ SPEC = importlib.util.spec_from_file_location("derive_last_activity", HERE / "de
 dl = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(dl)
 
+
+def activity_drift(data):
+    """Yield stored and expected pairs, including dates that must be cleared."""
+    best, _, _, files, _ = dl.derive(data, dl.INSPECTION, dl.ITA)
+    seen = set()
+    for path in files:
+        with path.open(encoding="utf-8", newline="") as f:
+            before = len(seen)
+            for row in csv.DictReader(f):
+                sid = row["site_id"]
+                if not sid or sid in seen:
+                    raise ValueError(f"{path}: missing or duplicate site_id {sid!r}")
+                seen.add(sid)
+                hit = best.get(sid)
+                expected = (hit[0].isoformat(), hit[1]) if hit else ("", "")
+                stored = row["last_activity_date"], row["last_activity_source"]
+                if stored != expected:
+                    yield (sid, *stored, *expected)
+            if len(seen) == before:
+                raise ValueError(f"{path}: empty site shard")
+
+
 class Derive(unittest.TestCase):
+    def test_current_site_shards(self):
+        self.assertEqual(list(activity_drift(dl.ROOT / "data")), [],
+                         "Replay scripts/derive_last_activity.py after site street changes.")
+
     def test_only_same_street_rows_apply(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
