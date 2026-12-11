@@ -10,7 +10,7 @@ The CSVs under `data/` stay canonical (AGENTS.md §1). This server reads a
 
 ## Setup
 
-1. Build the database (generated, gitignored; re-run whenever `data/` changes):
+1. Build the database after a checkout or a change to the CSVs or builder:
 
    ```bash
    python3 scripts/build_sqlite.py
@@ -18,7 +18,7 @@ The CSVs under `data/` stay canonical (AGENTS.md §1). This server reads a
 
 2. Install the `mcp` Python package (v2.x; the server uses
    `mcp.server.mcpserver.MCPServer`). The tool functions themselves are stdlib
-   only, so the unit tests run without it.
+   only, so the lookup tests run without it.
 
 3. Register the server.
 
@@ -57,12 +57,45 @@ The CSVs under `data/` stay canonical (AGENTS.md §1). This server reads a
 
 ## Tools
 
-Every result carries `as_of` (git HEAD short sha + db build time, plus a ready
-`cite` string such as `atlas@a3e59e7 db@2026-11-01T11:31:04Z`). Cite it when
-you report what you read. `as_of.warning` appears if the db is older than the
-latest commit — rebuild before trusting it for current state. Search/list tools
-return `total_matching` (the true count) and `returned` (capped by `limit`),
-plus a `unit` string naming what a row is.
+Cite `as_of.cite` with each result. It identifies the build read by the tool.
+`git_head` identifies the current checkout. Check `as_of.status` before
+reporting current figures.
+
+| Status | Meaning |
+|---|---|
+| `current` | The CSV digest, builder digest and Git revision match the checkout. |
+| `stale` | At least one differs. `as_of.warning` names the mismatch. |
+| `unverified` | A local input or Git revision could not be checked. |
+| `legacy` | The database has no build stamp. This includes release copies. `db_built_utc` is only a file date here. |
+
+Rebuild for current results if you see a warning in `as_of`. The local
+`atlas_build` table stores one row with the build time in UTC, full Git
+revision (or `unknown`), SHA-256 of the builder and `source_sha256`. This last
+digest is SHA-256 of the UTF-8 encoding of Python's `json.dumps(hashes, sort_keys=True)`,
+where `hashes` maps each input CSV's basename to the SHA-256 hex digest of
+the bytes parsed. Only the digest goes into the database. Each tool checks
+the inputs again, regardless of file dates. The release exporter rebuilds
+unstamped inputs or rejects them under `--no-build`. It removes the stamp
+from the edited release copy.
+
+### Withheld values
+
+Lookup tools follow [SCHEMA §4.24](SCHEMA.md#424-per-value-basis-v1200-datavalue_basiscsv).
+They exclude `not_found_pending_refetch` processes and markets by record
+and exact token before matching, counting and limiting rows. An
+`injection_molding` hold leaves `injection_molding_lsr_silicone` searchable.
+A hidden capability also leaves the site's list and the organization's
+rollup. Looking up its ID gives the same error as a missing record.
+Evidence text that repeats a held value uses the release marker.
+
+For older or mismatched builds the tools also honor holds in the checkout's
+`data/value_basis.csv` when available. If neither source supplies a basis
+table, these lookups require a rebuild.
+
+**Raw research SQL can include withheld values.** `run_select` and the
+table counts in `schema_info` describe the database as stored. Use the
+lookup tools for display counts. Search results give a `unit`,
+`total_matching` and `returned` (capped by `limit`).
 
 | Tool | Purpose |
 |---|---|
@@ -72,7 +105,7 @@ plus a `unit` string naming what a row is.
 | `find_capabilities(term, state=None, limit=50, include_withdrawn=False)` | Search `site_capabilities` (process / material / product_form tags with provenance) joined to site and organization. Unit: capability records (site × term); `distinct_sites_matching` gives sites. |
 | `find_programs(query=None, state=None, limit=25)` | Academic / training programs joined to the institution name. |
 | `find_people(specialty=None, institution=None, limit=25)` | Professors and federal-lab research staff — public professional facts only (AGENTS.md §6). Returns exactly the `people.csv` columns (name, institution, role, specialties, public profile URL, sources, tier, date) and nothing else; `specialty` is token-matched; `institution` is an `ORG-` id or a name substring. |
-| `run_select(sql, limit=200)` | One `SELECT` / `WITH … SELECT` statement; rows capped at `limit` (hard max 1000), 15 s time limit. `has_token(col, 'tok')` is available as an exact `;`-token matcher. |
+| `run_select(sql, limit=200)` | Raw research access, including withheld values. One `SELECT` / `WITH … SELECT` statement, rows capped at `limit` (hard max 1000), 15 s time limit. `has_token(col, 'tok')` is available as an exact `;`-token matcher. |
 | `schema_info()` | All tables and views with columns and row counts, pointers to `docs/SCHEMA.md` and `AGENTS.md`, the counting-honesty reminder and the read-only notice. Start here if unsure. |
 
 ## Read-only guarantee
@@ -90,8 +123,8 @@ Three independent layers:
    CTE-wrapped write cannot execute.
 
 All tools are annotated `readOnlyHint=true`. The server has no tool that
-writes data, files, or git state. It reads a generated db, so it also never
-touches `data/`.
+writes data, files, or git state. It reads a generated database and checks
+the input CSVs for changes.
 
 **Changes to the Atlas do not go through this server.** Follow AGENTS.md: claim
 a task in `tasks/QUEUE.md`, work on an `agent/<harness>/<task-slug>` branch,
@@ -123,10 +156,10 @@ The server makes reading fast; it does not relax the rules:
 ## Tests
 
 ```bash
-python3 -m unittest scripts/test_atlas_mcp_server.py
+python3 -m unittest scripts/test_atlas_mcp_server.py scripts/test_export_release.py scripts/test_site_release.py
 ```
 
-The tests build a tiny fixture database in a temp directory and call the tool
-functions directly (no real db required), including rejection of
-`INSERT` / `UPDATE` / `DELETE` / `ATTACH` / `PRAGMA` writes and multi-statement
-input.
+The tests build temporary fixtures and an isolated database from the real
+CSVs. They check active tier A–C PIC-18 site holds, an exact-token hold
+with a visible sibling, backdated source changes, release cleanup and
+read-only SQL. Only the tool registration test needs the MCP package.

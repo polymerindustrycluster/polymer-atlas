@@ -15,9 +15,8 @@ Produces, all under build/ (gitignored; nothing here is ever committed):
 
 The canonical data stays in data/*.csv. The release organization CSV adds
 generated columns combining company and site values.
-It runs scripts/build_sqlite.py first when build outputs are missing or older
-than the newest data/*.csv (or with --rebuild); with --no-build it requires
-them to exist and be current.
+It runs scripts/build_sqlite.py for missing, unstamped or stale outputs
+(or with --rebuild). With --no-build the stamp must match the CSVs and builder.
 
 Usage:
     python3 scripts/export_release.py [--date YYYY-MM-DD] [--rebuild | --no-build]
@@ -40,9 +39,10 @@ from pathlib import Path
 
 if __package__:
     from .build_site import org_field_sources, release_withheld
-    from . import value_basis
+    from . import build_sqlite, value_basis
 else:
     from build_site import org_field_sources, release_withheld
+    import build_sqlite
     import value_basis
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -306,6 +306,8 @@ def withhold_values_db(db_path, canonical=None):
     for cid, sid, ctype, term in con.execute("SELECT capability_id, site_id, capability_type, term FROM site_capabilities").fetchall():
         if capability_withheld(sid, ctype, term, keys):
             con.execute("DELETE FROM site_capabilities WHERE capability_id = ?", (cid,))
+    # This copy no longer represents the raw build. Strip its private stamp before VACUUM.
+    con.execute("DROP TABLE IF EXISTS atlas_build")
     con.execute("DELETE FROM value_basis WHERE basis = ?", (value_basis.WITHHELD,))
     con.execute("ALTER TABLE value_basis ADD COLUMN label TEXT")
     for basis, label in value_basis.LABELS.items():
@@ -393,7 +395,16 @@ def build_is_current(data=None, build=None, db=None):
     if not all(p.exists() for p in outs):
         return False
     newest_data = max(Path(p).stat().st_mtime for p in sorted(glob.glob(str(data / "*.csv"))))
-    return min(p.stat().st_mtime for p in outs) >= newest_data
+    if min(p.stat().st_mtime for p in outs) < newest_data:
+        return False
+    con = sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        if not con.execute("SELECT 1 FROM sqlite_master WHERE name='atlas_build'").fetchone():
+            return False  # Shard checks cannot verify single-file tables in a legacy build.
+        return con.execute("SELECT source_sha256, builder_sha256 FROM atlas_build").fetchall() == [
+            (build_sqlite.source_digest(data), build_sqlite.builder_digest())]
+    finally:
+        con.close()
 
 
 def check_build_consistency(data=None, build=None, db=None):
@@ -449,7 +460,7 @@ def ensure_build(mode):
         subprocess.run([sys.executable, str(ROOT / "scripts" / "build_sqlite.py")],
                        cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     elif not build_is_current():
-        sys.exit("error: build outputs missing or older than data/*.csv; "
+        sys.exit("error: build outputs missing, unstamped or stale; "
                  "run scripts/build_sqlite.py or drop --no-build")
 
 

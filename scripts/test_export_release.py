@@ -65,6 +65,8 @@ class ValueBasisRelease(unittest.TestCase):
                     "CREATE TABLE site_capabilities (capability_id TEXT, site_id TEXT, capability_type TEXT, term TEXT)",
                     "CREATE TABLE value_basis (record_table TEXT, record_id TEXT, field TEXT, value TEXT, basis TEXT, evidence_id TEXT, basis_date TEXT)"):
             con.execute(sql)
+        con.execute("CREATE TABLE atlas_build (source_sha256 TEXT)")
+        con.execute("INSERT INTO atlas_build VALUES ('internal-build-only')")
         con.execute("INSERT INTO organizations VALUES ('ORG-1', 'extrusion', 'marine')")
         con.execute("INSERT INTO sites VALUES ('SITE-1', 'ORG-1', 'blow_molding;lamination', 'marine')")
         con.executemany("INSERT INTO evidence VALUES (?,?,?,?,?)", [
@@ -109,6 +111,8 @@ class ValueBasisRelease(unittest.TestCase):
         keys, _ = er.withhold_values_db(d / "r.db", self.canonical(d))
         self.assertEqual(keys, {("sites", "SITE-1", "processes", "blow_molding")})
         con = sqlite3.connect(d / "r.db")
+        self.assertIsNone(con.execute("SELECT name FROM sqlite_master WHERE name='atlas_build'").fetchone())
+        self.assertNotIn(b"internal-build-only", (d / "r.db").read_bytes())
         self.assertEqual(con.execute("SELECT processes FROM sites").fetchone(), ("lamination",))
         self.assertEqual(con.execute("SELECT processes, markets_served FROM organizations").fetchone(), ("extrusion", "marine"))
         self.assertEqual(sorted(con.execute("SELECT value, label FROM value_basis")), [("lamination", "stated"), ("marine", "not yet checked")])
