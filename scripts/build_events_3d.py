@@ -162,7 +162,7 @@ def roster_page(data, root="../"):
             '<p>One listing per recorded role and edition. Listing dates refer to the source. '
             'A roster can change before the event and does not confirm attendance.</p>'
             + "".join(sections))
-    return bg.build_site.page(bg.shell_ctx(), "Trade show listings", body, root, "shows",
+    return bg.build_site.page(bg.shell_ctx(), "Trade show listings", body, root,
                               head_extra=style(), main_class="wrap shows")
 
 
