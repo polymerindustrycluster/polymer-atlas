@@ -867,3 +867,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-charter 2026-12-12` **PIC-18 Ohio charter numbers.** Check the 76 screened organizations against the December Ohio Secretary of State sessions. Fill only unambiguous blank organization links. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-charters-2026-12-12/README.md).
 
 - [ ] `claimed:atlas-1211-punct 2026-12-12` **PIC-18 Ohio registration suffix check.** Check only the 22 authorized titles and add unambiguous organization numbers. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-suffix-2026-12-12/README.md).
+
+- [ ] `claimed:atlas-1211-permitvis 2026-12-12` **ATLAS-40 Ohio air permit citations.** Link verified filing references on site profiles and show the Akron material’s pilot scope. First user John on 2026-12-14. Check use on 2027-01-10. Run `python3 -B -m unittest scripts.test_build_site.DirectoryFixtureTest.test_profile_air_permits`.
