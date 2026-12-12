@@ -2204,14 +2204,56 @@ class SamPrimary(unittest.TestCase):
             self.assertEqual(result["reason"], "sam_claim")
         self.assertFalse(b.sam_marked("USAspending bulk", "quote: recipient_name: Samuel Corp; primary_naics: 326121"))
 
+    def test_mixed_family_with_only_citation_or_zip(self):
+        # Strip the extract flags as in #675. Either remaining marker must still block FMCSA.
+        detail = self.row["claim_detail"].replace("quote: sam_uei: ABC123ABC123; ", "quote:  ").replace(
+            "extract_code: A; ", "").replace("db_open: -; ", "").replace("no_public_display: -; ", "").replace(
+            "primary_naics: 326121", "primary_naics: 326122").replace("evs: E&Y", "evs: D&B")
+        other = "FMCSA Company Census registry 123456_"
+        fake = self.row | dict(source_class="government_filing", tier_effect="supports_A", claim_detail=detail)
+        for suffix, notes in ((self.row["source_ref"], self.row["notes"]), (self.row["source_ref"], ""),
+                              ("updated 2026-05-08", self.row["notes"])):
+            ev = fake | dict(source_ref=other + suffix, notes=notes)
+            result, = b.judge_all([ev], b.Index([self.site], [self.org]), strict_as_of=self.day)
+            self.assertEqual(result["reason"], "sam_claim")
+        for marker in ("_sAm . GoV_", "(SAM_PUBLIC_UTF-8_MONTHLY_V2_20261101.ZIP)", "_sam_uei:", "/raw/sam/"):
+            for field in ("source_ref", "claim_detail", "notes"):
+                ev = fake | dict(source_ref=other, notes="") | {field: "mixed" + marker}
+                self.assertEqual(b.judge(ev, b.Index([self.site], [self.org]))[1], "sam_claim")
+        self.assertFalse(b.sam_marked("USAspending bulk", "Samuel Inc", "ISAM.gov.uk, SAM Industries"))
+
     def test_same_spelling_parent_on_either_revision(self):
         clean = b.Index([self.site], [self.org], links=[self.link])
         parent = self.org | dict(org_id="O-2", legal_name="Pelican Incorporated")
-        ambiguous = b.Index([self.site], [self.org | dict(parent_org_id="O-2"), parent], links=[self.link])
-        for base, head in ((clean, ambiguous), (ambiguous, clean)):
-            out = b.judge_all([self.row], head, strict_as_of=self.day)
-            b.check_address_routes(out, {"EVD-T": self.row}, head, base, [], None, [self.row])
-            self.assertNotEqual(out[0]["verdict"], "PASS")
+        for field in (dict(parent_org_id="O-2"), dict(ultimate_parent_name="Pelican Holdings")):
+            ambiguous = b.Index([self.site], [self.org | field, parent], links=[self.link])
+            for base, head in ((clean, ambiguous), (ambiguous, clean)):
+                out = b.judge_all([self.row], head, strict_as_of=self.day)
+                b.check_address_routes(out, {"EVD-T": self.row}, head, base, [], None, [self.row])
+                self.assertNotEqual(out[0]["verdict"], "PASS")
+
+    def test_zero_rank_cannot_escape_v25(self):
+        row = self.row | dict(tier_effect="supports_U")
+        for tiers in ("AA", "BB", "CC", "AU", "UA", "UU"):
+            base, head = [b.Index([self.site], [self.org | dict(verification_tier=t)], links=[self.link]) for t in tiers]
+            out = b.judge_all([row], head, strict_as_of=self.day)
+            b.check_address_routes(out, {"EVD-T": row}, head, base, [], None, [row])
+            self.assertEqual(out[0]["verdict"], "PASS" if tiers == "UU" else "HELD", tiers)
+
+    def test_same_dat_line_must_agree_on_all_source_fields(self):
+        idx = b.Index([self.site], [self.org], links=[self.link])
+        twin = self.row | dict(evidence_id="EVD-X", created_by="another")
+        reread = twin | dict(notes=twin["notes"].replace("11-22", "11-23"))
+        update = twin | dict(source_ref=twin["source_ref"].replace("05-08", "05-07"), observed_date="2026-05-07")
+        variants = [twin | dict(claim_detail=twin["claim_detail"].replace(a, z)) for a, z in (
+            ("2L", "8H"), ("E&Y", "-"), ("2027-05-08", "2027-05-09"), ("PINE RD", "PINE ROAD"))]
+        for peer in [twin, reread, update, *variants]:
+            self.assertEqual(b.judge_all([peer], idx, strict_as_of=self.day)[0]["verdict"], "PASS")
+            for old, added in (([], [self.row, peer]), ([self.row], [peer])):
+                out = b.judge_all(added, idx, strict_as_of=self.day)
+                b.check_address_routes(out, {r["evidence_id"]: r for r in added}, idx, idx, old, None, old + added)
+                expected = "sam_company_primary" if peer in (twin, reread) else "sam_dat_collision"
+                self.assertEqual([r["reason"] for r in out], [expected] * len(added))
 
     def test_dat_collision_in_new_or_held_rows(self):
         peer = self.row | dict(record_id="O-2", evidence_id="EVD-X",

@@ -863,28 +863,30 @@ SAM_DETAIL = re.compile(
 
 # Reserve the extract's markers even inside another agency's citation. Do not reserve
 # ordinary words like "registration" or "primary_naics" used by unrelated sources.
-SAM_MARKER = re.compile(r"\bsam[\s_.-]*(?:uei\b|public[\s_-]+utf[\s_-]*8(?![a-z0-9])|gov[\s_-]+public(?![a-z0-9]))"
-                        r"|\b(?:db[\s_-]*open|no[\s_-]*public[\s_-]*display|extract[\s_-]*code)\s*[:=]", re.I)
+SAM_MARKER = re.compile(
+    r"raw/sam/|sam[\s_.-]*(?:public[\s_-]+utf[\s_-]*8|gov[\s_-]+public)(?![a-z0-9])"
+    r"|(?<![a-z0-9])(?:sam(?:\s*\.\s*gov|[\s_.-]*uei)(?![a-z0-9])"
+    r"|(?:db[\s_-]*open|no[\s_-]*public[\s_-]*display|extract[\s_-]*code)\s*[:=])", re.I)
 
 
-def sam_marked(src, detail):
-    return re.search(r"\bsam\s*\.\s*gov\b", src, re.I) or SAM_MARKER.search(src) or SAM_MARKER.search(detail)
+def sam_marked(src, detail, notes=""):
+    return SAM_MARKER.search(src) or SAM_MARKER.search(detail) or SAM_MARKER.search(notes)
 
 
 def sam_collisions(rows):
-    """One snapshot and physical DAT line cannot identify different organizations or UEIs."""
+    """One DAT line fixes the party, update and complete quote, regardless of evidence ID or retrieval."""
     seen, conflicts = {}, set()
     for row in rows:
         ref = SAM_REF.fullmatch(row.get("source_ref") or "")
         if ref:
             key = ref["snapshot"], ref["line"]
-            party = row["record_id"], ref["uei"]
-            if seen.setdefault(key, party) != party:
+            observation = row["record_id"], row["source_ref"], row["claim_detail"]
+            if seen.setdefault(key, observation) != observation:
                 conflicts.add(key)
     return conflicts
 
 
-def sam_identity(idx, oid, form):
+def sam_identity(idx, oid, form, effect):
     """The exact legal operator, its single held UEI in both directions and its delegated physical address."""
     org = idx.tables["organizations"].get(oid)
     if (not org or org.get("successor_org_id") or not name_key(form["name"])
@@ -892,6 +894,9 @@ def sam_identity(idx, oid, form):
         return "sam_legal_operator"
     if org.get("parent_org_id") or org.get("ultimate_parent_name"):
         return "sam_parent"
+    # V-25 checks positive ranks only. Rank zero cannot support this code above U.
+    if effect == "supports_U" and org.get("verification_tier") != "U":
+        return "sam_tier"
     if idx.ueis.get(oid) != [form["uei"]] or idx.uei_count[form["uei"]] != 1:
         return "sam_uei_not_unique"
     site, reason = delegated_site(idx, oid)
@@ -922,7 +927,7 @@ def judge_sam(ev, idx, as_of):
             or not date(2022, 4, 4) <= update <= snapshot <= retrieved <= (as_of or retrieved) <= expires):
         return "FAIL", "sam_registration_dates", {}
     oid = ev["record_id"]
-    if reason := sam_identity(idx, oid, form):
+    if reason := sam_identity(idx, oid, form, ev["tier_effect"]):
         return "HELD", reason, {}
     org = idx.tables["organizations"][oid]
     if (org.get("naics_primary") != form["code"] or org.get("naics_primary_source_type") != "company_disclosed"
@@ -936,7 +941,7 @@ def judge(ev, idx, _alone=False, final=False, as_of=None):
     row gets the legs' own verdict, as directory_result asks for it on the base and the head index (SCHEMA §4.13); otherwise a
     directory row that clears its row-only legs stops at directory_needs_base, whatever its identity verdict would be."""
     table, rid, detail, src = ev["record_table"], ev["record_id"], ev["claim_detail"], ev["source_ref"]
-    if sam_marked(src or "", detail or ""):
+    if sam_marked(src or "", detail or "", ev.get("notes") or ""):
         return judge_sam(ev, idx, as_of)
     if ev["claim_type"] == "offers_line_from" and (
         table != "organizations" or ev["source_class"] != "own_site" or not src.startswith("https://")
@@ -2901,7 +2906,8 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs)
             ref = SAM_REF.fullmatch(ev["source_ref"])
             if (ref["snapshot"], ref["line"]) in collisions:
                 result.update(verdict="HELD", reason="sam_dat_collision")
-            elif reason := sam_identity(base_idx, ev["record_id"], SAM_DETAIL.fullmatch(ev["claim_detail"])):
+            elif reason := sam_identity(base_idx, ev["record_id"], SAM_DETAIL.fullmatch(ev["claim_detail"]),
+                                        ev["tier_effect"]):
                 result.update(verdict="HELD", reason="base:" + reason)
             continue
         if result["reason"] == "map_listing_needs_base":

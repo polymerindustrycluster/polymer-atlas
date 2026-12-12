@@ -2381,7 +2381,7 @@ this route. Use `record_table=organizations`, `claim_type=code`, `source_class=r
 leave `address_role` empty. Under §2.1 the registrant states its own primary. The organization's `naics_primary`
 must equal field 33, with `company_disclosed` and source name `SAM.gov registration` or `SAM.gov`. No edition,
 site code, activity, registration-year or status claim follows. A registry witness alone cannot meet V-25
-for a tier-A organization’s code.
+for a tier-A organization’s code. Use `supports_U` only if both revisions show tier U.
 
 Use the following complete forms. Dates are ISO calendar dates. N is the physical DAT line counting BOF as
 line 1. ID is the verbatim 12-character uppercase alphanumeric UEI, CODE the six ASCII digits of PRIMARY NAICS.
@@ -2404,8 +2404,9 @@ last update on or after 2022-04-04. The ten-year test uses that update. Update, 
 and expiration must be in that order, with equality allowed. Admission checks use the run date. Undated
 diagnostics replay the registration at retrieval. API responses stay outside this route.
 
-The PR gate reserves SAM-specific citation and field markers before other filing parsers run. One physical
-DAT line in a snapshot can identify only one organization and UEI across held and proposed evidence.
+The PR gate reserves SAM citation, ZIP and field markers in the reference, detail and notes before other
+filing parsers run. For one snapshot and physical DAT line, held and proposed rows must agree on the
+organization, UEI, update date and entire quoted record. Evidence IDs and retrieval dates may differ.
 For this route hold organizations with a recorded direct or ultimate parent on either revision.
 At both base and head, require one held organization UEI, unique in reverse, and the registrant's legal name
 with its company ending, using the spelling comparison above. No alias, division or parent substitution.
