@@ -647,8 +647,8 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
     # On phones the five views are always in reach on home and within the views themselves.
     direct = active == "index" or any(key == active for key, _, _ in VIEWS)
     controls = "site-nav" if direct else "site-nav view-nav"
-    if active in ("directory", "search", "counties"):
-        head_extra += '<meta name="referrer" content="no-referrer">'
+    # Before any asset loads, including on a bad path or a bookmark with saved filters.
+    referrer = '<meta name="referrer" content="no-referrer">\n' if active in ("directory", "search", "counties", "recovery") else ""
     desc = esc(description or "Public, source-backed database of the US polymer, plastics and rubber industry.")
     return f"""<!doctype html>
 <html lang="en">
@@ -658,7 +658,7 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="{desc}">
 <title>{esc(title) + " | Polymer Industry Atlas" if title != "Home" else "Polymer Industry Atlas"}</title>
-<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+{referrer}<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="Polymer Industry Atlas">
 <meta property="og:title" content="{esc(title if title != "Home" else "Polymer Industry Atlas")}">
 <meta property="og:description" content="{desc}">
@@ -685,15 +685,16 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 </main>
 <footer class="site-footer">
 <div class="wrap">
+<div class="footer-info">
 <div class="footer-brand"><img src="{root}brand/pic-logo-white-no-tagline.svg" alt="Polymer Industry Cluster" width="105" height="56">
-<span>The Atlas is a public data project of the Polymer Industry Cluster,<br>powered by the Greater Akron Chamber.</span></div>
-<p>Polymer Industry Atlas, built for the Polymer Industry Cluster (PIC), Greater Akron Chamber.
-Data license: <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a>.
-Source and data: <a href="{esc(ctx.repo_url)}" rel="noopener">{esc(ctx.repo_url)}</a>.</p>
-<p class="downloads"><strong>Take the data with you:</strong>
-<a href="{root}directory.csv">Northeast Ohio polymer companies (CSV, all rows)</a> ·
-<a href="{esc(ctx.repo_url)}/releases/latest" rel="noopener">Latest data release (GitHub)</a></p>
-<p class="flinks"><a href="{EVIDENCE_ROOM_URL}" rel="noopener">Evidence Room</a> · <a href="{PIC_OPEN_URL}" rel="noopener">PIC Open</a></p>
+<span>The Polymer Industry Atlas is a public data project of the Polymer Industry Cluster (PIC), powered by the Greater Akron Chamber.</span></div>
+<div class="downloads"><a href="{root}directory.csv">This site’s Northeast Ohio directory (CSV)</a><br>
+All regional rows · <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC BY-NC 4.0</a></div>
+<div class="downloads"><a href="{esc(ctx.repo_url)}/releases/latest" rel="noopener">Dated release on GitHub</a><br>
+It may be older than this site. Check its date and license.</div>
+</div>
+<p class="flinks"><a href="{esc(ctx.repo_url)}" rel="noopener">Source &amp; data</a>
+<a href="{EVIDENCE_ROOM_URL}" rel="noopener">Evidence Room</a> <a href="{PIC_OPEN_URL}" rel="noopener">PIC Open</a></p>
 <p class="muted">{ctx.asof()}</p>
 <p class="muted">Coordinates are reference data, never evidence. A missing figure is not a zero.
 Counts here are database rows, not industry totals.</p>
@@ -823,7 +824,10 @@ SHELL_JS = r"""(function () {
   btn.hidden = false;
   var views = document.getElementById('view-nav');
   function set(open) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-  btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
+  btn.addEventListener('click', function () {
+    set(btn.getAttribute('aria-expanded') !== 'true');
+    btn.focus({preventScroll: true});
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
   });
@@ -834,8 +838,19 @@ SHELL_JS = r"""(function () {
     }
   }
   nav.addEventListener('click', closeOnLink);
-  views.addEventListener('click', closeOnLink);
-  window.matchMedia('(max-width: 60rem)').addEventListener('change', function () { set(false); });
+  if (views) views.addEventListener('click', closeOnLink);  // Cached pages can predate the Views strip.
+  var phone = window.matchMedia('(max-width: 60rem)'), compact = phone.matches;
+  function resizeMenu(e) {
+    if (compact === phone.matches) return;
+    compact = phone.matches;
+    // Chrome can blur the newly hidden control before the media query fires.
+    var focused = e.type === 'focusout' ? e.target : document.activeElement;
+    set(false);
+    if (compact && (nav.contains(focused) || (views && views.hasAttribute('data-in-menu') && views.contains(focused)))) btn.focus();
+    if (!compact && focused === btn) nav.querySelector('a').focus();
+  }
+  phone.addEventListener('change', resizeMenu);
+  document.addEventListener('focusout', resizeMenu);
 })();
 """
 
@@ -1431,7 +1446,9 @@ h3{font:700 1.15rem/1.25 var(--f-display);margin:1.4em 0 .4em}
 .site-footer a:hover{color:#fff}
 .site-footer p{margin:.35em 0;overflow-wrap:anywhere}
 .site-footer .muted{color:var(--on-deep-muted)}
-.footer-brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:12px;color:var(--on-deep)}
+.footer-info{display:grid;gap:12px 3%;line-height:1.45;overflow-wrap:anywhere}
+@media(min-width:62rem){.footer-info{grid-template-columns:1.4fr 1fr 1fr}}
+.footer-brand{display:flex;align-items:center;gap:16px;color:var(--on-deep)}
 .footer-brand img{height:56px;width:auto;display:block}
 .table-wrap{overflow-x:auto;margin:.6em 0 1.2em;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 table{border-collapse:collapse;width:100%;font-size:.95rem}
@@ -1634,6 +1651,10 @@ details.dsummary>summary>h2{font:inherit;margin:0;padding:0;border:0}
 @media (min-width:720px){details.dsummary.phone>summary{display:none}}
 .downloads,.flinks{margin:.4em 0}
 .hero-links a,.downloads a,.flinks a{display:inline-block;min-height:24px;line-height:24px}
+.footer-info .downloads{margin:0}
+.footer-info .downloads a:first-child{font-weight:700;min-height:44px;padding:10px 0}
+.site-footer .flinks{display:flex;gap:0 14px;flex-wrap:wrap;border-bottom:1px solid #ffffff40;margin:12px 0}
+.site-footer .flinks a{line-height:44px}
 .facets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:.6em 0}
 details.facet{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 12px;margin:0}
 details.facet summary{font-weight:700;min-height:32px;display:flex;align-items:center;gap:4px}
@@ -1650,7 +1671,14 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);background:var(--panel);
   font:700 .88rem/1 var(--f-display);text-decoration:none;color:var(--accent);transition:color .15s,border-color .15s}
 .pill:hover{border-color:var(--accent-hover);color:var(--accent-hover)}
-.notfound{padding:48px 0 24px}.notfound .big404{font:700 6rem/1 var(--f-display);color:var(--accent);margin:0}
+.recovery{display:grid;gap:16px;padding:clamp(28px,6vw,80px) 0}
+.recovery h1{font-size:clamp(2rem,5vw,3.75rem);letter-spacing:-.035em;color:var(--proc);margin:.15em 0}
+.recovery p{margin:0;color:var(--muted)}
+.recovery .eyebrow-ink{color:var(--accent)}
+.recovery a{display:flex;align-items:center;min-height:48px;font-weight:700}
+.recovery-links a{border-top:1px solid var(--line);padding:12px 0;justify-content:space-between;gap:12px;font-size:1.1rem}
+.recovery-links a::after{content:"";width:8px;height:8px;flex:none;transform:rotate(45deg);border:solid currentColor;border-width:2px 2px 0 0;margin-right:6px}
+@media(min-width:48rem){.recovery{grid-template-columns:1fr 1fr;gap:6%;align-items:center}}
 /* ---- programs & researchers finder ---- */
 .eyebrow-ink{font:700 .75rem/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:1.4em 0 0}
 .experts{padding-block:clamp(20px,3vw,36px);line-height:1.45;overflow-wrap:anywhere}
@@ -3152,9 +3180,25 @@ PROSPECTS_REDIRECT_JS = "location.replace('directory.html' + location.search + l
 
 
 def build_prospects_stub(ctx):
-    return page(ctx, "This page has moved",
-                '<h1>This page has moved</h1>\n<p class="lede">The list is now <a href="directory.html">Northeast Ohio polymer companies</a>.</p>',
-                "", "", "", '<noscript><meta http-equiv="refresh" content="0; url=directory.html"></noscript>\n<script src="prospects.js"></script>')
+    return page(ctx, "Directory moved", """<div class="recovery">
+<div><p class="eyebrow-ink">Northeast Ohio</p><h1>Directory moved</h1></div>
+<div class="recovery-links"><a href="directory.html">Open the company directory</a>
+<p>This link opens the full list without saved filters.</p></div></div>""", active="recovery",
+                head_extra='<noscript><meta http-equiv="refresh" content="0; url=directory.html"></noscript>\n<script src="prospects.js"></script>')
+
+
+def build_recovery_page(ctx):
+    # The host serves this HTML at any depth. Resolve every destination from the configured site.
+    base = urllib.parse.urlsplit(SITE_URL).path.rstrip("/") + "/"
+    return page(ctx, "Page not found", f"""<div class="recovery">
+<div><p class="eyebrow-ink">Error 404</p><h1>Page not found</h1>
+<p>Search by address or ZIP in Northeast Ohio, or by name nationwide.</p></div>
+<div class="recovery-links">
+<a href="{base}directory.html">Find sites in Northeast Ohio</a>
+<a href="{base}search.html">Search organizations nationwide</a>
+<a href="{base}counties/index.html">Browse Ohio counties</a>
+<a href="{base}index.html">Atlas home</a>
+</div></div>""", base, active="recovery")
 
 
 # Label points inside the main polygons, in the north-up SVG frame. Keep the two lakeshore names clear of the coast.
@@ -4373,15 +4417,7 @@ def build_site(db_path, out_dir, qcew_path=None, repo_url=DEFAULT_REPO, git=None
     og = Path(__file__).resolve().parent / "assets" / "og-image.jpg"
     if og.exists():
         shutil.copyfile(og, out_dir / "og-image.jpg")
-    base = "/" + SITE_URL.split("://", 1)[1].split("/", 1)[1] if SITE_URL.count("/") > 3 else "/"
-    write(out_dir / "404.html", page(ctx, "Page not found", f"""<div class="notfound">
-<p class="big404">404</p>
-<h1>That page isn't in the Atlas.</h1>
-<p class="lede">The link may be old, or the record may have been renamed or merged. Records are never deleted:
-search for the company by name, or start from one of the views below.</p>
-<p class="explore-links"><a class="pill" href="{base}search.html">Search organizations</a>
-<a class="pill" href="{base}graph/map.html">Map + network</a><a class="pill" href="{base}graph/index.html">Industry graph</a>
-<a class="pill" href="{base}index.html">Home</a></p></div>""", base))
+    write(out_dir / "404.html", build_recovery_page(ctx))
     write(out_dir / ".nojekyll", "")
     write(out_dir / "index.html", build_index(ctx))
     write(out_dir / "skyline.html", build_skyline_page(ctx))

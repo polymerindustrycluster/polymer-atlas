@@ -835,3 +835,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-labels 2026-12-11` **Attribute library directory size ranges.** Name the source and read date for current location estimates in site profiles, regional lists and downloads, and qualify affected county totals. First users John at PIC and a supplier researcher. Check use by 2026-12-14 and again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-national 2026-12-12` **National organization search.** Reach all matching profiles on phones and desktop, with links that restore filters and the selected page. First users John at PIC and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
+
+- [ ] `claimed:atlas-1211-recovery 2026-12-12` **Recover from old or broken Atlas links.** Keep bookmarks, mobile navigation, searches and download choices usable. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.

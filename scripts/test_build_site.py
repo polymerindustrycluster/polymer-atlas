@@ -700,6 +700,16 @@ class DirectoryFixtureTest(unittest.TestCase):
             self.assertIn("https://example.com/repo/releases/latest", text, p.name)
             self.assertIn("directory.csv", text, p.name)
 
+    def test_footer_distinguishes_this_directory_from_a_dated_release(self):
+        for name in ["index.html", "404.html", "prospects.html", "orgs/ORG-000001.html"]:
+            footer = self.read(name).split("<footer", 1)[1].split("</footer>", 1)[0]
+            self.assertIn("This site’s Northeast Ohio directory", footer)
+            self.assertIn("CC BY-NC 4.0", footer)
+            self.assertIn("Dated release on GitHub", footer)
+            self.assertIn("Check its date and license", footer)
+            self.assertEqual(footer.count("directory.csv"), 1)
+            self.assertEqual(footer.count("releases/latest"), 1)
+
     def test_csv_download_is_in_the_shared_table_script(self):
         js = self.read("sortable.js")
         self.assertIn("Download these rows (CSV)", js)
@@ -1106,6 +1116,20 @@ class RealDataHeadlineTest(unittest.TestCase):
         for loss in ['directory/summit.html', 'data-county="Erie"']:
             with self.subTest(map_loss=loss), self.assertRaises(AssertionError):
                 check(prefix + '<svg class="county-map"' + svg.replace(loss, "", 1))
+
+    def test_home_county_list_displays_each_county_and_its_owner_count_in_order(self):
+        owners = {c: {s["org_id"] for s in self.sites if s["county"] == c} for c in build_site.PIC18}
+        self.assertEqual(len(owners), 18)
+        expected = [f"{name} <b>{len(ids):,}</b>" for name, ids in sorted(owners.items())]
+
+        def check(listing):
+            self.assertEqual(re.findall(r'<a [^>]*>(.*?)</a>', listing, re.S), expected)
+
+        listing = build_site.build_index(self.ctx).split('<details class="county-list">', 1)[1].split("</details>", 1)[0]
+        check(listing)
+        for wrong in (expected[0].split("<b>")[0] + "<b>0</b>", expected[1]):
+            with self.subTest(wrong=wrong), self.assertRaises(AssertionError):
+                check(listing.replace(expected[0], wrong, 1))
 
     def test_directory_rows_are_the_organizations_and_counties_of_those_sites(self):
         rows = build_site.directory_rows(self.atlas)
@@ -1866,6 +1890,19 @@ class RefuteFixesTest(unittest.TestCase):
         self.assertNotIn("/polymer-atlas/", page.replace("https://example.org/atlas/", ""))
         doc = (Path(build_site.__file__).resolve().parent.parent / "docs" / "SITE_HOWTO.md").read_text(encoding="utf-8")
         self.assertIn("`404.html` takes its base from `SITE_URL`", doc)
+
+    def test_recovery_routes_keep_the_base_and_omit_referrers_before_loading_assets(self):
+        from unittest.mock import patch
+        for path in ("/", "/atlas/nested/"):
+            with patch.object(build_site, "SITE_URL", "https://example.org" + path):
+                page = build_site.build_recovery_page(build_site.Ctx(
+                    None, None, {"sha": "abc1234", "date": "2026-11-01", "dirty": False},
+                    "https://example.org/repo", "2026-11-01", ""))
+            for route in ("index.html", "directory.html", "search.html", "counties/index.html"):
+                self.assertIn(f'href="{path}{route}"', page.split("<main", 1)[1].split("</main>", 1)[0])
+            self.assertIn(f'src="{path}shell.js"', page)
+        for name in ("404.html", "prospects.html"):
+            self.assertIn('<meta name="referrer" content="no-referrer">', self.read(name).split("<link", 1)[0])
 
     def test_howto_publishing_recipes_build_the_graph_pages_and_no_claim_is_left_that_the_audit_refuted(self):
         doc = (Path(build_site.__file__).resolve().parent.parent / "docs" / "SITE_HOWTO.md").read_text(encoding="utf-8")
