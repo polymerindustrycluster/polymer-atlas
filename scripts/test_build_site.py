@@ -587,6 +587,31 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(local["tok"]["mkt"], ["marine"])
         self.assertEqual([s["mkt"]["marine"] for s in local["sites"]], ["marine (from a filing)", "marine (implied)"])
 
+    def test_tubing_requires_a_live_company_disclosure_for_that_site(self):
+        a = copy.deepcopy(self.atlas)
+        site = next(s for s in a.sites if s["site_id"] == "SITE-000005")
+        a.sites.append(dict(site, site_id="SITE-000099"))  # same operator and address
+        urls = ["https://stark.example.com/", "https://stark.example.com/products/"]
+        cap = dict(site_id=site["site_id"], org_id=site["org_id"], capability_type="product_form",
+                   term="medical_tubing", provenance="company_disclosed", observed_date="2026-12-12",
+                   source_ref=";".join(urls), withdrawn_date=None, review_status=None)
+
+        def forms(**change):
+            a.capabilities = [dict(cap, **change)]
+            rows = build_site.directory_json(build_site.directory_rows(a))["rows"]
+            return [(s["id"], f) for r in rows for s in r["sites"] for f in s.get("forms", [])]
+
+        self.assertEqual(forms(), [(site["site_id"], {"label": "medical tubing", "date": "2026-12-12", "urls": urls})])
+        for change in (dict(review_status="review_hold"), dict(withdrawn_date="2026-12-12"),
+                       dict(capability_type="process"), dict(term="film_sheet"), dict(org_id="ORG-000005"),
+                       dict(provenance="government_filing"), dict(observed_date="2026-02-30"), dict(source_ref=""),
+                       dict(source_ref=urls[0] + ";javascript:alert(1)"), dict(source_ref=urls[0] + ";https://other.com/"),
+                       dict(source_ref="https://stark.example.com@other.com/"), dict(source_ref=urls[0] + "?email=a%40b")):
+            self.assertEqual(forms(**change), [], change)
+        self.assertTrue(forms(term="tubing"))
+        site["verification_tier"] = "U"
+        self.assertEqual(forms(), [])
+
     def test_directory_range_requires_current_site_note_and_matching_evidence(self):
         a = copy.deepcopy(self.atlas)
         site = next(s for s in a.sites if s["site_id"] == "SITE-000005")

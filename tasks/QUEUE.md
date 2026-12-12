@@ -2,6 +2,8 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-1211-forms 2026-12-12` **ATLAS-40/38 regional tubing search.** Show dated company disclosures at the reporting site. John and a PIC supplier researcher will use the directory on 2026-12-14. Check use again on 2027-01-10.
+
 - [ ] `claimed:atlas-1211-marketvis 2026-12-12` **ATLAS-40 regional market matches.** Show which site or organization supplied each selected market and its evidence label. First user John at PIC evaluating a shortlist on 2026-12-14. Check use again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-directory 2026-12-12` **ATLAS-40 regional directory.** Connect company and address searches to the matching PIC-18 sites and evidence. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
