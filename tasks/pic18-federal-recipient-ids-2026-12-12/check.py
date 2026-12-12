@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 prior = runpy.run_path(str(HERE.parent / "pic18-direct-epa-2026-12-12/check.py"))
 git, rows, encode, reject, gate, m, verify = (prior[k] for k in
     ("git", "rows", "encode", "reject", "gate", "m", "verify_archive"))
-BASE = "49fe9296048b1702becaa4415791b904a6384ce7"
+BASE = "829379d1703ae8f4abeb29298d2a1fe6d3ea74b4"
 TABLE = "data/registry_links.csv"
 SAM = "SAM_PUBLIC_UTF-8_MONTHLY_V2_20261101_408dc50804f5434894ba3cc3ed4b914b.dat"
 KENT, FARE = "ORG-001394", "ORG-001556"
@@ -235,7 +235,7 @@ def main():
     files = {"README.md", "check.py", "INPUTS.sha256", "packet.csv"}
     paths = git("diff", "--no-renames", "--name-only", BASE, "HEAD").decode().splitlines()
     assert set(paths) == {TABLE, "tasks/QUEUE.md"} | {f"tasks/{HERE.name}/{f}" for f in files}, "scope"
-    assert sha256(git("show", "HEAD:tasks/QUEUE.md")).hexdigest() == "871d1d135752d9d243857da237faaaf47bf78cc5b918b132eda13deb0b22873e"
+    assert sha256(git("show", "HEAD:tasks/QUEUE.md")).hexdigest() == "3a1f225a9d362e622d75d0da6b7b28e097943e627c9fc6d5c10f9a82fd1814e6"
     sources = inputs(store)
     idx, proof, targets, before, suffix = prepare()
     after = git("show", "HEAD:"+TABLE)

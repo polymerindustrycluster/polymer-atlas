@@ -1,7 +1,7 @@
 # PIC-18 federal recipient identifiers · December 12, 2026
 
-Add two organization UEIs to the 8,102 registry links at #670
-`49fe9296048b1702becaa4415791b904a6384ce7`. The [packet](packet.csv)
+Add two organization UEIs to the 8,102 registry links at #671
+`829379d1703ae8f4abeb29298d2a1fe6d3ea74b4`. The [packet](packet.csv)
 and [input seals](INPUTS.sha256) preceded the append. The first six
 columns are the entire registry delta. Both site IDs stay blank.
 The remaining columns locate the independent business address and
