@@ -59,6 +59,7 @@ VENDOR_LIBS = ("3d-force-graph", "d3", "graphology", "graphology-library", "leaf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regions import PIC18, JOBSOHIO_REGION  # noqa: E402  (AGENTS.md section 8)
+import check_evidence_binding as gate  # noqa: E402  (SCHEMA 4.13 directory evidence)
 import value_basis  # noqa: E402  (SCHEMA 4.24: per-value basis labels; withheld values never reach a page)
 PIC12 = PIC18  # the reporting region: PIC-18 since the owner ruling of 2026-11-03 (name kept for callers)
 
@@ -2294,6 +2295,58 @@ def site_address(s):
     return ", ".join(x for x in [street, s.get("city"), region] if nonempty(x))
 
 
+def directory_band_date(a, site):
+    """R13 source 5 is replaceable. A past witness alone cannot attribute the current site band."""
+    band = site.get("employee_band_site")
+    if not band or site.get("state") != "OH":
+        return ""
+    before, marker, note = (site.get("notes") or "").rpartition("BAND-SOURCE:")
+    # An explicitly superseded note can follow the current filing with the same band.
+    if not marker or (before and not before[-1].isspace()) or before.rstrip().endswith("Historical (superseded)"):
+        return ""
+    for row in evidence_view(a, "sites", site["site_id"]):
+        if (row.get("claim_type") != "size_band" or row.get("source_class") != "directory"
+                or row.get("record_id") != site["site_id"] or row.get("tier_effect") not in ("supports_C", "supports_U")):
+            continue
+        # SQLite represents empty evidence cells as NULL. Reuse the published row and identity rules.
+        ev = {k: "" if v is None else v for k, v in row.items()}
+        if (gate.directory_form_problem(ev, zip_required=True) or gate.judge_directory_record(ev, site)
+                or not gate.directory_values_held(ev, site, a)
+                or gate.DIRECTORY_DETAIL.fullmatch(ev["claim_detail"])["band"] != band):
+            continue
+        date = ev["observed_date"]
+        current = (f"employee_band_site={band} from {gate.DIRECTORY_PREFIX}(library access), read {date} "
+                   "(directory; band only, not a headcount).")
+        if note.strip().startswith(current):
+            return date
+    return ""
+
+
+def location_band(band, date):
+    return f"{band} (location estimate, {gate.DIRECTORY_PREFIX.strip()}, read {date})" if date else band
+
+
+def band_sources(a, sites):
+    """On a mixed row, keep each recorded site band separate, including equal bands from different sources."""
+    records = []
+    for site in sites:
+        band = site.get("employee_band_site")
+        if not band or band in UNKNOWN_VALUES:
+            continue
+        item = dict(site_id=site["site_id"], address=site_address(site), band=band)
+        if date := directory_band_date(a, site):
+            item.update(source=gate.DIRECTORY_PREFIX.strip(), read_date=date, basis="location estimate")
+        records.append(item)
+    return records if any("source" in r for r in records) else []
+
+
+def directory_band_text(row):
+    if not row["band_sources"]:
+        return cell_text(*row["band"], always_basis=True)
+    return "; ".join(f'{location_band(r["band"], r.get("read_date"))} at {r["address"]} ({r["site_id"]})'
+                     for r in row["band_sources"])
+
+
 def directory_rows(a):
     """One dict per owner and PIC-18 county, from that owner's PIC-18 active tier A-C site rows there. An owner is an
     organization record or an ecosystem record (785 and 7 at the time of writing).
@@ -2325,6 +2378,7 @@ def directory_rows(a):
             "tiers": sorted({s["verification_tier"] for s in sites}),
             "proc": pick("processes", "processes"), "mat": pick("materials", "materials"),
             "mkt": pick("markets_served", "markets_served"), "band": pick("employee_band_site", "employee_band_ohio"),
+            "band_sources": band_sources(a, sites),
             "proc_lbl": picked_labels("processes", pick("processes", "processes")), "mkt_lbl": picked_labels("markets_served", pick("markets_served", "markets_served")),
             "own": known(vals(rec.get("ownership_type"))), "member": rec.get("pic_member") == "true",
             "evidence": org_evidence_count(a, oid), "status": rec.get("status") or "", "org_tier": rec.get("verification_tier") or "",
@@ -2422,7 +2476,7 @@ def directory_json(rows):
             "tok": {k: row_tokens(r, k) for k, _ in DIRECTORY_FACETS if k != "mem"},   # the member filter is derived in directory.js from "member"
             "show": {"ring": ", ".join(r["rings"]) or "unknown", "tier": ", ".join(r["tiers"]),
                      "proc": cell_text(*r["proc"], labels=r["proc_lbl"]), "mat": cell_text(*r["mat"]), "mkt": cell_text(*r["mkt"], labels=r["mkt_lbl"]),
-                     "band": cell_text(*r["band"], always_basis=True), "own": cell_text(r["own"], "")}})
+                     "band": directory_band_text(r), "own": cell_text(r["own"], "")}})
     return {"rows": out}
 
 
@@ -2436,7 +2490,7 @@ def directory_csv(rows, base_url):
                 "site_tiers", "processes", "processes_basis", "materials", "materials_basis", "markets", "markets_basis",
                 "employee_band", "employee_band_basis", "ownership", "public_member_list", "evidence_rows",
                 "org_record_status", "org_record_tier", "atlas_page", "pic18_site_addresses",
-                "processes_value_basis", "markets_value_basis"])
+                "processes_value_basis", "markets_value_basis", "employee_band_sources"])
 
     def safe(v):   # spreadsheets run a leading = + @ - as a formula
         v = str(v)
@@ -2455,7 +2509,8 @@ def directory_csv(rows, base_url):
             cell(r["mkt"][0]), r["mkt"][1] or "unknown", cell(r["band"][0]), r["band"][1] or "unknown",
             cell(r["own"]), "yes" if r["member"] else "", r["evidence"],
             r["status"] or "unknown", r["org_tier"] or "unknown", f"{base_url}orgs/{safe_id(r['id'])}.html",
-            "; ".join(r["addr"]), basis_cell(r["proc_lbl"]), basis_cell(r["mkt_lbl"])]])
+            "; ".join(r["addr"]), basis_cell(r["proc_lbl"]), basis_cell(r["mkt_lbl"]),
+            json.dumps(r["band_sources"], ensure_ascii=False) if r["band_sources"] else ""]])
     return out.getvalue()
 
 
@@ -2567,7 +2622,7 @@ def directory_static_pages(ctx, rows):
                 f'{badge if r["member"] else ""}</th><td data-csv="{esc("; ".join(r["addr"]))}">'
                 f'{"<br>".join(esc(x) for x in r["addr"])}</td>'
                 f'<td>{esc(", ".join(r["rings"]) or "unknown")}</td><td>{esc(", ".join(r["tiers"]))}</td>'
-                f'<td>{esc(cell_text(*r["proc"], labels=r["proc_lbl"]))}</td><td>{esc(cell_text(*r["band"], always_basis=True))}</td></tr>' for r in part)
+                f'<td>{esc(cell_text(*r["proc"], labels=r["proc_lbl"]))}</td><td>{esc(directory_band_text(r))}</td></tr>' for r in part)
             nav = " · ".join(x for x in [
                 f'<a href="{names[n - 2]}">Previous {DIRECTORY_PAGE}</a>' if n > 1 else "",
                 f'<a href="{names[n]}">Next {DIRECTORY_PAGE}</a>' if n < pages else "",
@@ -3234,7 +3289,7 @@ def site_article(s, a, open_=False):
         ("NAICS (site)", naics), ("Processes", a.labelled("sites", s["site_id"], "processes", s.get("processes"))),
         ("Materials", esc(vocab(s.get("materials")))),
         ("Markets served", a.labelled("sites", s["site_id"], "markets_served", s.get("markets_served"))),
-        ("Site employee band", esc(s.get("employee_band_site"))),
+        ("Site employee band", esc(location_band(s.get("employee_band_site"), directory_band_date(a, s)))),
     ])
     place = ", ".join(x for x in [s.get("city"), s.get("state")] if nonempty(x))
     meta = " · ".join(x for x in [esc(place), esc(vocab(s.get("site_type")))] if x)
@@ -3510,11 +3565,14 @@ def band_table(sites, a, county):
              f'<td class="num" data-sort="{n_unknown}">{fmt_int(n_unknown)}</td></tr>'
              f'<tr class="total"><th scope="row">All site rows</th><td class="num">{fmt_int(sum(own.values()))}</td>'
              f'<td class="num">{fmt_int(sum(parent.values()))}</td><td class="num">{fmt_int(len(sites))}</td></tr>')
+    estimates = sum(bool(directory_band_date(a, s)) for s in sites)
+    note = (f'<p class="small muted">Site bands include {plural(estimates, "location estimate")} '
+            f'from {gate.DIRECTORY_PREFIX.strip()}.</p>') if estimates else ""
     return table_wrap(
         f'<table><caption>{esc(county)} County site rows by employee band (Ohio; operating status active; tiers A-C)</caption>'
         '<thead><tr><th scope="col">Employee band</th><th scope="col" class="num">Site rows with this site band</th>'
         '<th scope="col" class="num">No site band; parent\'s Ohio band</th><th scope="col" class="num">Site rows</th></tr></thead>'
-        f'<tbody>{rows}</tbody></table>', f"{county} County site rows by employee band")
+        f'<tbody>{rows}</tbody></table>', f"{county} County site rows by employee band") + note
 
 
 def build_county_page(ctx, county):
