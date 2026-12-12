@@ -1,0 +1,15 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-000245,processes,corrected,EVD-483426
+sites,SITE-000245,materials,corrected,EVD-483427
+sites,SITE-001733,zip,corrected,EVD-483431
+sites,SITE-001733,processes,corrected,EVD-483432
+sites,SITE-000245,processes,held,
+sites,SITE-000245,markets_served,held,
+sites,SITE-000245,street_address,held,
+sites,SITE-001733,materials,held,
+sites,SITE-001733,processes,held,
+sites,SITE-000623,materials,held,
+sites,SITE-000623,processes,held,
+sites,SITE-000623,markets_served,held,
+sites,SITE-000436,processes,held,
+sites,SITE-000436,employee_band_site,held,

@@ -1,0 +1,7 @@
+record_table,record_id,field,value,basis,evidence_id,basis_date
+sites,SITE-000245,processes,injection_molding,stated,EVD-483426,2026-12-11
+sites,SITE-000245,processes,ultrasonic_solvent_bonding,stated,EVD-483428,2026-12-11
+sites,SITE-000245,processes,mold_tool_making,stated,EVD-483429,2026-12-11
+sites,SITE-000245,processes,assembly_secondary_ops,stated,EVD-483430,2026-12-11
+sites,SITE-001733,processes,insert_overmolding,stated,EVD-483432,2026-12-11
+sites,SITE-001733,processes,assembly_secondary_ops,stated,EVD-483433,2026-12-11
