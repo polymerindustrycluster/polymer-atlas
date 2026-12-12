@@ -95,24 +95,16 @@ def build_data():
     return {"details": details, "status": bg.other_status(), "sites": out_sites, "orgs": orgs, "tags": tags, "held_sites": len(sites), "with_coords": with_coords}
 
 
-SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail}) => {
+SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
   __LABELS__
   const PIC12 = new Set(__REGION__);
   const cv = $("cv"), ctx = cv.getContext("2d"), S = D.sites, O = D.orgs, T = D.tags;
   if (!ctx || !window.d3 || !window.topojson || !window.graphologyLibrary) throw Error();
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let view, ready = false;
-  fetch("us-counties.json",{integrity:"__GEOMETRY__"}).then(res => {
-    if (!res.ok) throw Error();
-    return res.json();
-  }).then(US => {
-    setup(US);
-    ready = true; update(view);
-  }).catch(fail);
-  let update;
-  return {update(next) { if (ready) update(next); else view = next; }};
-
-  function setup(US) {
+  let view;
+  const res = await fetch("us-counties.json",{integrity:"__GEOMETRY__",signal:AbortSignal.timeout(20000)});
+  if (!res.ok) throw Error();
+  const US = await res.json();
   let P = {};
   const readTheme = () => { const s = getComputedStyle(document.documentElement), g = (n) => s.getPropertyValue(n).trim();
     P = { land: g("--land"), border: g("--border"), p12: g("--p12"), p12line: g("--p12-line"), arc: g("--arc"), arcHi: g("--arc-hi"),
@@ -148,7 +140,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
   const color = i => P.ring[O[S[i].o].r] || P.ring[""];
   const visible = i => S[i].ok && view.sites.has(S[i].o) && (view.scope==="all" || S[i].p);
   const related = o => view.selected == null || (state.org>=0 ? o===state.org : O[o].t.includes(view.selected-O.length));
-  let worker, timer;
+  let worker, timer, networkWidth = W, networkHeight = H;
   function computeNetwork() {
     const g = new graphology.Graph({type:"undirected"});
     S.forEach((s,i) => { if (visible(i)) g.addNode("s"+i,{x:geo[2*i],y:geo[2*i+1],size:1}); });
@@ -163,6 +155,8 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       g.forEachNode((k, a) => { x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); y0 = Math.min(y0, a.y); y1 = Math.max(y1, a.y); });
       const sc = Math.min((W - 80) / (x1 - x0 || 1), (H - 60) / (y1 - y0 || 1));
+      networkWidth = (x1-x0)*sc + 34;
+      networkHeight = (y1-y0)*sc + 34;
       const fx = (x) => 40 + (x - x0) * sc + ((W - 80) - (x1 - x0) * sc) / 2, fy = (y) => 30 + (y - y0) * sc + ((H - 60) - (y1 - y0) * sc) / 2;
       g.forEachNode((k, a) => {
         const n = +k.slice(1);
@@ -185,7 +179,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
   let dpr = 1, vw = 0, vh = 0, tf = d3.zoomIdentity, base = { k: 1, x: 0, y: 0 };
   function resize() {
     dpr = window.devicePixelRatio || 1; vw = cv.clientWidth; vh = cv.clientHeight;   // the stage inside <main>, not the window
-    if (vw < 10 || vh < 10) return;   // the stage is hidden (phone width): nothing to size or draw
+    if (vw < 10 || vh < 10) return;   // the list alone is showing
     cv.width = vw * dpr; cv.height = vh * dpr;
     const k = Math.min((vw-24)/W,(vh-24)/H);
     base = {k,x:(vw-W*k)/2,y:(vh-H*k)/2};
@@ -193,6 +187,10 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
   }
   const zoom = d3.zoom().scaleExtent([0.6,140]).on("zoom", e => { tf = e.transform; draw(); });
   const canvas = d3.select(cv).call(zoom);
+  function fitNetwork() {
+    const k = Math.min((vw-12)/networkWidth,(vh-12)/networkHeight)/base.k;
+    return d3.zoomIdentity.translate((1-k)*vw/2,(1-k)*vh/2).scale(k);
+  }
   function zoomTo(x0,y0,x1,y1,ms=350) {
     const k = Math.min(100,0.88*Math.min(vw/((x1-x0)*base.k),vh/((y1-y0)*base.k)));
     const t = d3.zoomIdentity.translate(vw/2-k*(base.x+(x0+x1)/2*base.k),vh/2-k*(base.y+(y0+y1)/2*base.k)).scale(k);
@@ -205,7 +203,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
   }
   const region = {type:"FeatureCollection",features:p12Counties};
   function fit(ms) {
-    if (state.mode === "net" || !ready) return;
+    if (state.mode === "net" || !vw || !vh) return;
     const ids = view.focusSite != null ? [view.focusSite] : view.cityName ?
       S.map((s,i) => i).filter(i => visible(i) && [S[i].c,S[i].s].filter(Boolean).join(", ")===view.cityName) :
       state.org>=0 ? view.sites.get(state.org).filter(visible) : [];
@@ -219,6 +217,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
   }
   // --- draw ---------------------------------------------------------------------------
   function draw() {
+    if (!view || !vw || !vh) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = P.bg; ctx.fillRect(0, 0, vw, vh);
     ctx.save();
@@ -325,7 +324,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
       return;
     }
     const from = state.t, to = m === "net" ? 1 : 0, t0 = performance.now();
-    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450;
+    const dur = reduced() ? 0 : 450;
     cancelAnimationFrame(anim);
     const step = (now) => {
       const u = dur ? Math.min(1, (now - t0) / dur) : 1, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -335,9 +334,9 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
       if (u < 1) anim = requestAnimationFrame(step);
     };
     if (dur) anim = requestAnimationFrame(step); else step(t0);
-    if (m==="net") {
+    if (m==="net" && vw && vh) {
       canvas.interrupt();
-      (dur ? canvas.transition().duration(dur) : canvas).call(zoom.transform,d3.zoomIdentity);
+      (dur ? canvas.transition().duration(dur) : canvas).call(zoom.transform,fitNetwork());
     } else fit();
   }
   $("m-geo").onclick = () => setMode("geo");
@@ -353,6 +352,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
     return hit == null ? -1 : hit;
   }
   cv.addEventListener("pointermove", (ev) => {
+    if (ev.pointerType==="touch") return;
     const i = pick(ev), tip = $("tip");
     if (i !== state.hover) { state.hover = i; draw(); }
     if (i < 0) { tip.hidden = true; return; }
@@ -362,24 +362,38 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
     tip.hidden = false; tip.style.left = Math.min(ev.clientX - box.left + 14, vw - tip.offsetWidth) + "px"; tip.style.top = Math.min(ev.clientY - box.top + 14, vh - tip.offsetHeight) + "px";
   });
   cv.addEventListener("pointerleave", () => { $("tip").hidden = true; state.hover = -1; draw(); });
-  cv.addEventListener("click", (ev) => { const i = pick(ev); select(i >= 0 ? S[i].o : null, i >= 0 ? i : null); });
+  cv.addEventListener("click", ev => {
+    const i = pick(ev);
+    select(i >= 0 ? S[i].o : null, i >= 0 && state.mode==="geo" ? i : null);
+  });
 
   $("arcs").onchange = e => { state.arcs = e.target.checked; draw(); };
+  $("fit").onclick = () => {
+    if (state.mode==="net") canvas.interrupt().call(zoom.transform,fitNetwork());
+    else fit(0);
+  };
   $("plus").onclick = () => canvas.interrupt().call(zoom.scaleBy,1.6);
   $("minus").onclick = () => canvas.interrupt().call(zoom.scaleBy,1/1.6);
   $("z-us").onclick = () => { setMode("geo"); zoomTo(0,0,W,H); };
   $("z-oh").onclick = () => { setMode("geo"); frame(ohio); };
   $("z-p12").onclick = () => { setMode("geo"); frame(region); };
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readTheme(); draw(); });
-  new ResizeObserver(() => { resize(); if (vw && vh) fit(0); }).observe(cv);
+  new ResizeObserver(() => {
+    resize();
+    if (!vw || !vh) return;
+    if (state.mode==="net") canvas.interrupt().call(zoom.transform,fitNetwork());
+    else fit(0);
+  }).observe(cv);
   for (const [r,text] of Object.entries(RING)) {
     if (!r && !O.some(o => !o.r)) continue;
     const item = document.createElement("span");
     item.append($("r"+(r||"x")).nextSibling.cloneNode(),text);
     $("legend").append(item);
   }
-  update = next => {
+  function update(next) {
     const changed = view?.near !== next.near;
+    const locate = (next.cityName && next.cityName !== view?.cityName) ||
+      (next.focusSite != null && next.focusSite !== view?.focusSite);
     view = next;
     state.org = view.selected != null && view.selected<O.length ? view.selected : -1;
     state.hover = -1; $("tip").hidden=true; quad=null;
@@ -390,12 +404,12 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
     }
     if (state.mode==="geo") $("modeHint").textContent = "Colors show owner rings. Arcs join sites of the same owner.";
     resize();
-    if (view.cityName || view.focusSite != null) setMode("geo");
+    if (locate) setMode("geo");
     else if (changed && state.mode==="net") setMode("net");
     else fit(0);
     draw();
-  };
   }
+  return {update};
 });
 """
 

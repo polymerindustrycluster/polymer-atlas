@@ -45,7 +45,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Quiet(*a, directory=str(si
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         requests = []
-        p.on("request", lambda r: requests.append(urlsplit(r.url).path) if r.url.startswith(url) else remote.append(r.url))
+        # Graphology creates a same-origin blob worker for the network layout.
+        p.on("request", lambda r: requests.append(urlsplit(r.url).path)
+             if r.url.startswith((url, "blob:"+url)) else remote.append(r.url))
         for name, link in (("index", "See in the industry graph"), ("map", "See its sites on the map")):
             geo_page = name == "map"
             path = url + "graph/" + name + ".html"
@@ -62,6 +64,35 @@ with ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Quiet(*a, directory=str(si
             else:
                 expect(p.locator("#legend")).to_be_visible()
             check(p, f"{name}-{width}-profile")
+            if phone:
+                toggle = p.get_by_role("button", name="Show map" if geo_page else "Show graph")
+                expect(toggle).to_be_in_viewport()
+                toggle.tap()
+                toggle = p.locator("#graphic")
+                expect(toggle).to_have_attribute("aria-pressed", "true")
+                expect(p.locator("#plot canvas").first).to_be_visible()
+                expect(p.locator("#legend")).to_be_visible()
+                for action in ("plus", "minus", "fit"):
+                    p.locator("#"+action).tap()
+                if geo_page:
+                    p.locator("#m-net").tap()
+                    expect(p.locator("#m-net")).to_have_text("Network")
+                    expect(p.locator("#m-net")).to_have_attribute("aria-pressed", "true")
+                    p.locator("#m-geo").tap()
+                p.locator(".stage").evaluate("e => e.scrollIntoView({block:'center'})")
+                check(p, f"{name}-{width}-open")
+                p.set_viewport_size({"width":844, "height":width})
+                check(p, f"{name}-{width}-landscape")
+                p.set_viewport_size({"width":width, "height":844})
+                toggle.tap()
+                expect(toggle).to_have_attribute("aria-pressed", "false")
+                expect(p.locator("#plot")).to_be_hidden()
+                toggle.tap()
+                expect(p.locator("#plot")).to_be_visible()
+                expect(title).to_have_text("Avient Corporation")
+                loads = [r for r in requests if r.endswith((".js", ".json", ".bin"))]
+                assert len(loads) == len(set(loads)), loads
+                toggle.tap()
             if geo_page:
                 expect(p.locator("#card")).to_contain_text("address interpolated")
                 p.get_by_role("link", name="SITE-001393").click()
@@ -119,6 +150,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Quiet(*a, directory=str(si
         p.goto(path)
         expect(p.locator("#start a").first).to_be_visible()
         check(p, name+"-static")
+        p.close()
+        p = b.new_page(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True)
+        if name == "index":
+            p.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+                    return type.startsWith("webgl") ? null : get.call(this, type, ...args);
+                };""")
+        else:
+            p.route("**/us-counties.json", lambda r: r.abort())
+        p.goto(path)
+        expect(p.locator("#card h2")).to_have_text("Avient Corporation")
+        p.locator("#graphic").tap()
+        expect(p.locator("#notice")).to_contain_text("graphic is unavailable")
+        expect(p.locator("#plot")).to_be_hidden()
+        expect(p.locator("#card a").first).to_have_attribute("href", "../"+profile)
         p.close()
         for narrow in (False, True):
             p = b.new_page(viewport={"width":390 if narrow else 1366,"height":844})

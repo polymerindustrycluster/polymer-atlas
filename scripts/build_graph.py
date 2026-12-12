@@ -198,13 +198,20 @@ def commit():
         return "unknown"
 
 
-# Both networks use the same searchable list. Graphics enhance it above the
-# shell's 720px breakpoint. Trade shows keeps its own summary and loader.
+# Both networks share the same reader and load the graphic once on request.
+# Trade shows keeps its own summary and loader.
 NETWORK_STYLE = r"""<style>
 .network + .site-footer a{overflow-wrap:anywhere}
 main.network{max-width:1480px;margin:auto;padding:20px 3vw;font-size:1rem;line-height:1.42;overflow-wrap:anywhere}
 .network :is(h1,h2,h3,p,fieldset,details){margin:0}
 .network h1{font-size:2rem;letter-spacing:-.03em}
+.network .heading{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.network #graphic{color:var(--accent);border-color:var(--accent);white-space:nowrap}
+.network #graphic[aria-pressed=false]{background:var(--accent);color:var(--accent-fg)}
+.network #graphic[aria-pressed=true]{background:var(--panel);color:var(--accent)}
+.network .stage,.network .stage canvas{touch-action:none}
+.network .charttools{touch-action:pan-y}
+.network #graphic[aria-busy=true]{cursor:progress}
 .network h2{font-size:1.38rem;line-height:1.14}
 .network h3,.network .eyebrow{font-weight:700;color:var(--muted);font-size:.9rem}
 .network h3{margin-top:14px}
@@ -253,7 +260,7 @@ main.network{max-width:1480px;margin:auto;padding:20px 3vw;font-size:1rem;line-h
 .network .viz-summary .row a{padding:10px 0}
 .network .warn{padding:10px;background:var(--warn-bg);color:var(--warn-fg)}
 .network .start{margin-block:16px;max-width:38rem}
-.network .start button{background:var(--deep);color:var(--on-deep);margin:0 0 18px;width:100%}
+.network .start button{color:var(--accent);border-color:var(--accent);margin:0 0 18px;width:100%}
 .network .start h2{margin:4px 0 8px}
 .network #q::placeholder{color:var(--muted);opacity:1}
 .network .list a{display:inline-block;padding-block:6px}
@@ -268,7 +275,8 @@ main.network{max-width:1480px;margin:auto;padding:20px 3vw;font-size:1rem;line-h
 .network:not(.drawn) .list{height:auto;max-width:44rem}
 @media(max-width:1050px){
 .network .tools{gap:8px 16px}
-.network h1{width:100%;font-size:1.65rem}
+.network .heading{width:100%}
+.network h1{font-size:1.65rem}
 .network .board{gap:12px}
 .network .info{display:block}
 }
@@ -276,12 +284,30 @@ main.network{max-width:1480px;margin:auto;padding:20px 3vw;font-size:1rem;line-h
 main.network{padding:16px}
 .network .query,.network .group{flex:1 1 100%;max-width:none}
 .network .group label{padding:0 6px;flex:1}
-.network .visual{display:none!important}
+.network h1{font-size:1.5rem}
+.network .plot{height:auto;overflow:visible;background:transparent;border:none}
+.network .stage{position:relative;display:block;height:clamp(220px,40svh,390px);background:var(--panel);border-radius:6px;overflow:hidden}
+.network .charttools{position:static;padding:6px 0 10px;justify-content:center}
+.network .charttools button{padding:4px 7px}
+.network .info .row{gap:6px}
+.network .info button{padding:4px 10px;font-size:.93rem}
+.network .info .visual{max-width:100%}
 .network .board{display:block}
 .network .list{height:auto;padding:4px 0;overflow:visible}
 .network .line small{max-width:40%}
 .network .info{font-size:.95rem}
 .network .row{gap:4px 12px}
+}
+@media(min-width:720px) and (max-height:500px){
+.network .plot,.network .list{height:75svh}
+.network .charttools{padding:4px}
+.network .charttools button{padding:5px 7px}
+}
+@media(max-width:400px){
+.network #graphic{padding-inline:8px}
+.network .info button{padding-inline:7px}
+.network .charttools button{padding-inline:2px;font-size:.875rem}
+.network .charttools{gap:3px}
 }
 </style>"""
 
@@ -314,14 +340,15 @@ def network_page(title, active, description, facts, examples, root, libs, boot, 
              if geo else '<div id="stage" class="stage" role="img" aria-label="Organizations and their connections"></div>')
     buttons = ('<button id="m-geo" aria-pressed="true">Geography</button><button id="m-net" aria-pressed="false">Network</button>'
                if geo else '<button id="relayout">Re-run layout</button>')
-    controls = ('<button id="z-us">United States</button><button id="z-oh">Ohio</button><button id="z-p12">PIC-18</button>'
+    controls = ('<button id="fit">Fit</button><button id="z-us" aria-label="US · United States">US</button><button id="z-oh">Ohio</button><button id="z-p12">PIC-18</button>'
                 if geo else '<button id="fit">Fit view</button>')
     scope = "" if geo else '<label><input type="radio" id="sc-oh" name="scope" value="oh">Ohio</label>'
     key = "".join(f'<li><span class="sw" style="background:var(--r{r})"></span>Ring {r} · {html.escape(n)}</li>'
                   for r, n in build_site.RINGS.items())
     links = "".join(f'<a class="line" href="{root}orgs/{n["id"]}.html">{html.escape(n["l"])}</a>' for n in examples)
     body = f"""<div class="tools">
-<h1>{title}</h1>
+<div class="heading"><h1>{title}</h1>
+<button hidden id="graphic" aria-pressed="false" aria-controls="plot">Show {"map" if geo else "graph"}</button></div>
 <div class="query" hidden>
   <input id="q" type="search" placeholder="{search}" autocomplete="off" aria-label="{search}" aria-controls="sugg">
   <div id="sugg" hidden></div>
@@ -339,7 +366,7 @@ def network_page(title, active, description, facts, examples, root, libs, boot, 
   <div class="visual"><div class="row">{buttons}</div></div></div></div>
   <div id="filters" hidden>{MAP_FILTERS if geo else GRAPH_FILTERS}</div>
   <div class="board">
-    <div class="plot visual">{stage}<div class="charttools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>{controls}</div></div>
+    <div class="plot visual" id="plot">{stage}<div class="charttools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>{controls}</div></div>
     <section class="list" id="card" aria-label="Connections"></section>
   </div>
   <div class="visual"><div id="legend"></div><p id="modeHint"></p></div>
@@ -356,8 +383,8 @@ The PIC mark shows only public listings. A missing mark does not rule out member
 <a href="{root}counties/index.html">Counties</a></div>
 </section>"""
     return explorer_page(title, active, description, body, root, libs, boot,
-                         '<meta name="referrer" content="no-referrer">' + NETWORK_STYLE +
-                         f'<script src="{name}-reader.js" defer></script>', "network")
+                         '<meta name="referrer" content="no-referrer">' + NETWORK_STYLE,
+                         "network", loader=f"{name}-reader.js")
 
 
 def write_network(out, page_html, name, script, data, light, root, geometry=None):
@@ -393,7 +420,7 @@ READER = r"""(() => {
   const name = "__NAME__", geo = name === "map-network", rings = __RING_NAMES__;
   const kinds = {proc:"Process", mat:"Material", mkt:"Market", event:"Event series"};
   const links = {own:"Ownership", assoc:"Association membership", prog:"Program specialty", event:"Event participation"};
-  const wide = matchMedia("(min-width:720px)"), card = $("card"), q = $("q"), box = $("sugg");
+  const graphic = $("graphic"), card = $("card"), q = $("q"), box = $("sugg");
   const count = n => n.toLocaleString("en-US");
   const note = text => el("p", {className:"note", textContent:text});
   const line = (label, info, onclick) => el("button", {className:"line", onclick},
@@ -409,21 +436,59 @@ READER = r"""(() => {
     $("notice").textContent = text;
     $("notice").className = warning ? "warn" : "";
   }
+  // A phone starts with the list even in landscape. Once chosen, the
+  // graphic stays mounted through orientation changes and list visits.
+  let open = false, scripts;
+  function display(active) {
+    open = active;
+    main.classList.toggle("drawn",active);
+    graphic.setAttribute("aria-pressed",String(active));
+    graphic.textContent = (active ? "Hide " : "Show ") + (geo ? "map" : "graph");
+  }
+  const graphicError = "The graphic is unavailable. Search and the connection list still work.";
   function graphicsFailure() {
-    create = null; main.classList.remove("drawn");
-    chart = null;
-    notice("The graphic is unavailable. Search and the connection list still work.", true);
+    display(false);
+    notice(graphicError, true);
   }
   function draw() {
-    if (!shown?.size) { main.classList.remove("drawn"); return; }
-    if (!create || !full || !wide.matches) return;
-    main.classList.add("drawn");
+    if (!open) return;
+    if (!shown.size) { display(false); return; }
     try {
-      if (!chart) chart = create({raw, nodes, rings, pick, fail:graphicsFailure, $});
       chart.update({shown, near, sites, scope, selected, cityName, focusSite, color:selectedColor});
-    } catch { create = null; graphicsFailure(); }
+    } catch { graphicsFailure(); }
   }
-  window.atlasNetwork = init => { create = init; draw(); };
+  window.atlasNetwork = init => { create = init; };
+  function script(src) {
+    return new Promise((resolve,reject) => {
+      const tag = el("script",{src,async:false,onload:resolve,onerror:reject});
+      document.head.append(tag);
+    });
+  }
+  async function toggleGraphic(event) {
+    if (open) { display(false); return; }
+    if (graphic.hasAttribute("aria-busy")) return;
+    graphic.setAttribute("aria-busy","true");
+    graphic.textContent = "Loading…";
+    try {
+      await load(true);
+      if (!full || !shown.size) { display(false); return; }
+      if (!chart) {
+        scripts ??= Promise.all([...main.dataset.libs.split(" "),main.dataset.boot].map(script));
+        await Promise.race([scripts,new Promise((_,reject) => setTimeout(reject,20000))])
+          .catch(error => { scripts = null; throw error; });
+        chart = await create({raw,nodes,rings,pick,$});
+      }
+      if ($("notice").textContent === graphicError) notice("");
+      display(true);
+      draw();
+      if (event && open && matchMedia("(pointer:coarse)").matches) {
+        $("plot").scrollIntoView({block:"nearest"});
+      }
+    } catch { graphicsFailure(); }
+    finally { graphic.removeAttribute("aria-busy"); }
+  }
+  graphic.hidden = false;
+  graphic.onclick = toggleGraphic;
   const inScope = n => scope === "all" || (scope === "oh" ? n.oh : n.p);
   const edgeOn = t => $("L-" + t.replace(/x$/, "")).checked && (!t.endsWith("x") || $("free").checked);
   const enabled = s => $("r" + (nodes[s.o].r || "x")).checked;
@@ -503,6 +568,7 @@ READER = r"""(() => {
   }
   function render(focus = false) {
     notice("");
+    graphic.disabled = !shown.size;
     card.replaceChildren();
     card.scrollTop = 0;
     const title = text => card.append(el("h2",{tabIndex:-1,textContent:text}));
@@ -552,7 +618,12 @@ READER = r"""(() => {
             const info = s.status.replaceAll("_"," ")+" · "+s.precision.replaceAll("_"," ");
             const label = [s.n,city(s)].filter(Boolean).join(" · ");
             const site = el("p",{className:"site-name"},el("strong",{textContent:label}));
-            const zoom = el("button",{className:"visual line",textContent:"Locate "+(city(s)||s.id),ariaLabel:"Locate "+s.id,onclick:() => pick(selected,i)});
+            if (i === focusSite) site.prepend("Selected site · ");
+            const zoom = el("button",{className:"visual line",textContent:"Locate "+(city(s)||s.id),onclick:() => {
+              if (focusSite === i) $("m-geo").click();
+              pick(selected,i);
+            }});
+            zoom.ariaLabel = zoom.textContent+" · "+s.id;
             card.append(site,el("p",{className:"site-info note"},info," · ",
               el("a",{href:url+"#"+s.id,textContent:s.id+" →"})),zoom);
           }
@@ -576,11 +647,12 @@ READER = r"""(() => {
         }
       }
     }
-    if (focus) card.querySelector("h2").focus();
     draw();
+    if (focus) card.querySelector("h2").focus();
   }
   function change() {
     filter();
+    if (focusSite != null && !sites.get(selected)?.includes(focusSite)) focusSite = null;
     if (cityName || selected != null && !shown.has(selected)) pick(null,null,true,false);
     else render();
   }
@@ -612,16 +684,17 @@ READER = r"""(() => {
     if (results.length>20) box.append(note("First 20 of "+count(results.length)+". Type more to narrow the list."));
     box.hidden = false;
   }
-  async function load() {
-    if (full || (raw && !wide.matches)) return;
-    if (busy) return busy;
-    const desktop = wide.matches;
+  async function load(graphics = false) {
+    if (busy) { await busy; if (!graphics) return; }
+    if (full || (raw && !graphics)) return;
+    const upgrade = !!raw;
     notice("Loading connections…");
     busy = (async () => {
       try {
-        const res = await fetch(name+(desktop ? ".json" : "-list.bin"), {integrity:desktop ? "__FULL__" : "__LIGHT__"});
+        const res = await fetch(name+(graphics ? ".json" : "-list.bin"),
+          {integrity:graphics ? "__FULL__" : "__LIGHT__",signal:AbortSignal.timeout(20000)});
         if (!res.ok) throw Error();
-        raw = desktop ? await res.json() : await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
+        raw = graphics ? await res.json() : await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
         nodes = geo ? raw.orgs.concat(raw.tags) : raw.nodes;
         if (geo) {
           raw.sites.forEach((s,i) => {
@@ -639,15 +712,17 @@ READER = r"""(() => {
           cities.get(key).push(i);
         });
         index = new Map(nodes.map((n,i) => [n.id,i]));
-        full = desktop;
+        full = graphics;
         $("scope").hidden = $("reader").hidden = false;
         $("start").hidden = true;
         notice("");
         filter();
         const query = q.value;
-        fromHash();
+        if (upgrade && (cityName || selected != null)) render();
+        else fromHash();
         if (query && q === document.activeElement) { q.value = query; search(); }
       } catch {
+        if (upgrade) { graphicsFailure(); return; }
         notice("Could not load the network data. Reload to retry or open a profile below.",true);
         $("start").hidden = false;
         $("reader").hidden = $("scope").hidden = true;
@@ -655,7 +730,6 @@ READER = r"""(() => {
       } finally { busy = null; }
     })();
     await busy;
-    if (raw && !full && wide.matches) await load();
   }
   if (geo) for (const r of ["1","2","3","4","5",""]) {
     $("rings").append(el("label",{},el("input",{type:"checkbox",checked:true,id:"r"+(r||"x")}),
@@ -692,12 +766,12 @@ READER = r"""(() => {
     }
   };
   addEventListener("hashchange",() => { if (location.hash !== "#main") raw ? fromHash(true) : load(); });
-  wide.addEventListener("change",() => { if (wide.matches) full ? draw() : load(); });
-  if (wide.matches || (location.hash && location.hash !== "#main")) load();
-  else {
-    const browse = el("button",{textContent:"Browse connections",onclick:async () => { await load(); if (raw) card.querySelector("h2").focus(); }});
-    $("start").prepend(browse);
-  }
+  if (matchMedia("(min-width:720px) and (min-height:501px) and (pointer:fine)").matches) toggleGraphic();
+  else if (location.hash && location.hash !== "#main") load();
+  const browse = el("button",{textContent:"Browse connections",onclick:async () => {
+    await load(); if (raw) card.querySelector("h2").focus();
+  }});
+  $("start").prepend(browse);
 })();
 """
 
@@ -716,13 +790,15 @@ LABELS = r"""
       const size = priority ? 16 : 14;
       ctx.font = "700 "+size+"px "+font;
       const w = ctx.measureText(text).width+10, h = size+6;
-      for (const left of centered ? [x-w/2] : [x+radius+3,x-radius-3-w]) {
-        const top = y-h/2;
-        if (left<1 || left+w>width-1 || top<1 || top+h>height-1 || (top+h>height-58 && left<320)) continue;
+      const positions = centered ? [[x-w/2,y]] : [[x+radius+3,y],[x-radius-3-w,y]];
+      if (priority) positions.push([x-w/2,y-radius-5-h/2]);
+      for (const [left,mid] of positions) {
+        const top = mid-h/2;
+        if (left<1 || left+w>width-1 || top<1 || top+h>height-1 || (width>=360 && top+h>height-58 && left<320)) continue;
         if (boxes.some(b => left<b.x+b.w+6 && left+w+6>b.x && top<b.y+b.h+4 && top+h+4>b.y)) continue;
         boxes.push({x:left,y:top,w,h});
         ctx.fillStyle = paper; ctx.fillRect(left,top,w,h);
-        ctx.textBaseline = "middle"; ctx.fillStyle = ink; ctx.fillText(text,left+5,y);
+        ctx.textBaseline = "middle"; ctx.fillStyle = ink; ctx.fillText(text,left+5,mid);
         return true;
       }
       return false;
@@ -824,7 +900,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw, nodes:NODES, rings:RING_NAMES, pick, $
   }
 
   const stage = $("stage");
-  const motion = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260;
+  const motion = () => matchMedia("(prefers-reduced-motion: reduce), (pointer:coarse)").matches ? 0 : 260;
   const camera = () => renderer.getCamera();
   const move = pos => motion() ? camera().animate(pos,{duration:motion()}) : camera().setState(pos);
   function init(view) {
@@ -903,6 +979,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw, nodes:NODES, rings:RING_NAMES, pick, $
     const reset = previous?.near !== view.near;
     state.selected = view.selected; state.color = view.color;
     if (reset) init(view);
+    else renderer.resize();
     legend(); setHover(null);
     if (view.selected != null && (reset || view.selected !== previous?.selected)) {
       const d = renderer.getNodeDisplayData(String(view.selected));
@@ -947,11 +1024,12 @@ def summary(title, lede, facts, root):
             f'<h2>Ring colours</h2><ul class="vlegend">{legend}</ul></section>')
 
 
-def explorer_page(title, active, description, body, root, libs, boot, head_extra="", main_class="viz"):
-    """One explorer page in the shared shell: summary and stage in <main>, libraries and script loaded by explorer.js."""
+def explorer_page(title, active, description, body, root, libs, boot, head_extra="", main_class="viz", loader=None):
+    """Use the default explorer loader unless a page provides its own."""
     attrs = f' data-libs="{" ".join(root + "vendor/" + lib for lib in libs)}" data-boot="{boot}"'
+    loader = loader or root + "explorer.js"
     return build_site.page(shell_ctx(), title, body, root, active, description, head_extra,
-                           f'<script src="{root}explorer.js" defer></script>', main_class, attrs)
+                           f'<script src="{loader}" defer></script>', main_class, attrs)
 
 
 def write_explorer(out, html_text, boot, script_text, data_name, data_text):
