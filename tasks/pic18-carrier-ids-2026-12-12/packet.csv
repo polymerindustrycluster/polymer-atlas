@@ -1,0 +1,3 @@
+org_id,registry,registry_id,match_basis,as_of,site_id,data_record
+ORG-001755,USDOT,450933,fmcsa_company_census_legal_name_and_business_premises_exact,2026-11-21,,3653361
+ORG-000626,USDOT,356134,fmcsa_company_census_legal_name_and_business_premises_exact,2026-11-21,,58911
