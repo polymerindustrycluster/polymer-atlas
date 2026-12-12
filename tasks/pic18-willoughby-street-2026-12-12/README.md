@@ -4,7 +4,7 @@ Built by: Codex (OpenAI)
 
 ## Pass journal
 
-At base `398c55d57a96a0776b6d0283c88ae24b6e62dca8`, correct the street
+At base `0a82dc66fd1ae1eea99974ec49870d38420a5702`, correct the street
 of SITE-000281 from 4300 to **4366 Hamann Parkway**, Willoughby, OH
 44094. The scope is the address reported for Cast Nylons 4366 in
 CY2024. Keep the site at B and append the source, a dated explanation
