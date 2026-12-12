@@ -1,0 +1,7 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-002113,employee_band_site,corrected,EVD-483453
+organizations,ORG-002156,employee_band_ohio,corrected,EVD-483454
+sites,SITE-000417,employee_band_site,corrected,EVD-483455
+organizations,ORG-000389,employee_band_ohio,corrected,EVD-483456
+organizations,ORG-000060,employee_band_ohio,corrected,EVD-483457
+organizations,ORG-001972,employee_band_ohio,corrected,EVD-483458

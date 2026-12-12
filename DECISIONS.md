@@ -1337,3 +1337,69 @@ This decision records uncertainty. It implies no closure or finding
 that a plant lacks either capability. Restore each tag separately
 under [§4.24](docs/SCHEMA.md) only after review of dated, direct
 evidence for that site and value. Keep the original record and history.
+
+## 2026-12-12 · Ohio charter numbers for 76 screened PIC-18 organizations
+
+At 06:54 EST John chose “Allow the narrow transcript check for charter
+numbers”. For these 76 organizations only, the dated December 7–11
+Ohio Secretary of State Business Search session transcriptions may serve
+as the primary reading for a blank Ohio charter number. The original
+session lines let reviewers check each structured selection against the
+name, number and form actually recorded. The results table comes from
+the same lookups and provides no independent corroboration.
+
+Require an active registration, the full held legal name (case and outer
+whitespace only), agreement on the literal number and entity type, a
+compatible Atlas form, a single owner and independent review. Leave
+conflicts, unresolved alternatives and disputed histories blank. Keep
+every prior link. The [pass journal](tasks/pic18-ohio-charters-2026-12-12/README.md)
+records 69 organization links and seven holds.
+
+This exception ends with that list. It changes no other source rule,
+field or entity. Registration identifies the organization only. It
+establishes no location, operation, activity, founding year or ownership
+relationship. No filing date becomes an Atlas date.
+
+## 2026-12-12 · Ohio registration checks for 22 PIC-18 titles
+
+At 07:40 EST John chose “Allow the 22 punctuation-only checks”.
+The [22 listed organizations](tasks/pic18-ohio-suffix-2026-12-12/links.csv)
+missed the earlier literal comparison on suffix punctuation. For these
+checks only, allow the comma before Inc. or LLC and periods in that
+suffix to differ. Keep every word, word boundary and legal suffix.
+The earlier case and outer whitespace rules still apply.
+
+Use the dated Ohio Secretary of State Business Search transcriptions
+only for blank Ohio charter numbers. Require the full current legal
+title, an active registration, agreement with the structured result
+on the literal number and form, a compatible Atlas form and independent
+review. The two readings come from the same lookup. A competing title,
+number, owner or unresolved history leaves the link blank. Never match
+on a prior name. Keep all previous links.
+
+This decision covers only the [listed pass](tasks/pic18-ohio-suffix-2026-12-12/README.md).
+It changes no general matching rule. The number identifies a registration
+only. It supplies no site, status, address, date of incorporation,
+activity or ownership fact.
+
+## 2026-12-12 · Direct EPA checks for 16 PIC-18 identifiers
+
+At 08:09 EST John chose “Allow the direct EPA checks for those 16”.
+The [earlier pass](tasks/pic18-epa-identifiers-2026-11-22/README.md)
+left 23 identifiers on hold because the recorded basis could not be
+reproduced. This ruling permits a separate direct check of only the
+[16 marked keys](tasks/pic18-direct-epa-2026-12-12/scope.csv) at 15
+sites. Keep the seven exclusions, the original quarantine and the
+earlier findings.
+
+Under §4.8, require the original ECHO program record to match the
+held operator's legal or trade name and full site address. Check all
+competing references to the same identifier and require a unique
+reverse match to an FRS number already held for that operator and site.
+Use `echo_join_name_street_exact` and require independent review
+before merge. No former-name, parent or co-location exception. The old FRS basis stays
+unreproduced. The [pass journal](tasks/pic18-direct-epa-2026-12-12/README.md)
+gives the checks and reversal.
+
+These are lookup keys only. They establish no permit validity, current
+operations, activity, compliance, ownership or safety conclusion.
