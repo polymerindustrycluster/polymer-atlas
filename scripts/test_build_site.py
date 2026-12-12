@@ -665,7 +665,9 @@ class DirectoryFixtureTest(unittest.TestCase):
 
     def test_homepage_menu_and_footer_point_to_the_directory(self):
         home = self.read("index.html")
-        self.assertEqual(home.count('href="directory.html"'), 3)            # menu, button, Explore card
+        self.assertEqual(home.count('href="directory.html"'), 2)            # menu and browse link
+        self.assertIn('action="directory.html#find" method="get"', home)
+        self.assertIn('type="search" name="q"', home)
         self.assertIn("Northeast Ohio polymer companies", home)
         self.assertIn('href="directory.csv"', self.read("search.html"))
 
@@ -912,6 +914,32 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertEqual(self.number(r'PIC-18 total</th><td></td><td class="num"><strong>([\d,]+)</strong>', idx), expected)
         page = self.directory_page
         self.assertEqual(self.number(r"([\d,]+) such site rows", page), expected)
+
+    def test_home_county_map_matches_the_site_shards(self):
+        home = build_site.build_index(self.ctx)
+        owners = {c: {s["org_id"] for s in self.sites if s["county"] == c} for c in build_site.PIC18}
+        self.assertEqual(len(owners), 18)
+        self.assertTrue(all(owners.values()))
+
+        def check(html):
+            self.assertIn('<time datetime="2026-11-16">2026-11-16</time>', html)
+            self.assertIn(f'<strong>{len(self.by_org):,} owners</strong>', html)
+            self.assertIn(f'<strong>{len(self.sites):,} active sites</strong>', html)
+            picker = html.split('<svg class="county-map"', 1)[1].split('</svg>', 1)[0]
+            self.assertEqual(picker.count('<a '), len(owners))
+            for county, ids in owners.items():
+                start = (f'<a href="directory/{county.lower()}.html" data-county="{county}" '
+                         f'aria-label="{county} County, {len(ids):,} owners"')
+                self.assertIn(start, picker)
+                shape = picker.split(start)[1].split('</a>')[0]
+                self.assertEqual(shape.count('Z'), 2 if county == "Erie" else 1)
+                self.assertIn(f'>{county}</text>', shape)
+                self.assertRegex(shape, rf'<text class="total" [^>]+>{len(ids):,}</text>')
+
+        check(home)
+        for loss in ['2026-11-16', 'directory/summit.html', 'data-county="Erie"', 'class="total"']:
+            with self.subTest(loss=loss), self.assertRaises(AssertionError):
+                check(home.replace(loss, "", 1))
 
     def test_directory_rows_are_the_organizations_and_counties_of_those_sites(self):
         rows = build_site.directory_rows(self.atlas)
