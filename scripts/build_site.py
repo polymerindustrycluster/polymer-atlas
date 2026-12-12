@@ -2482,30 +2482,42 @@ DIRECTORY_JS = r"""(function () {
       facts.append(el('dt', label), dd);
     }
     function tags(record, block, source) {
-      ['proc', 'mat'].forEach(function (f) {
-        var values = record[f], selected = sel[f].filter(function (v) { return Object.hasOwn(values, v); });
-        var label = f === 'proc' ? 'Process' : 'Material';
-        if (selected.length) block.append(el('div', label + ' · ' + selected.map(function (v) { return values[v]; }).join(', '),
+      var matched = [];
+      ['proc', 'mat', 'mkt'].forEach(function (f) {
+        var values = record[f] || {}, selected = sel[f].filter(function (v) { return v !== '_' && Object.hasOwn(values, v); });
+        var label = {proc: 'Process', mat: 'Material', mkt: 'Market'}[f];
+        if (f !== 'mkt' && Object.keys(values).length) fact(source + ' · ' + label, Object.values(values).join(', '));
+        if (!selected.length) return;
+        matched.push(f);
+        block.append(el('div', label + ' · ' + selected.map(function (v) { return values[v]; }).join(', '),
           {'class': 'hit ' + f}));
-        if (Object.keys(values).length) fact(source + ' · ' + label, Object.values(values).join(', '));
       });
+      return matched;
     }
-    var joint = false;
-    r.sites.forEach(function (site) {
+    var siteHits = r.sites.map(function (site) {
       var block = el('div', null, {'class': 'premise'});
       var link = el('a', site.addr, {href: path + '#' + site.id});
       if (r.sites.length > 1 && q.value.trim() && site.addr.toLowerCase().includes(q.value.trim().toLowerCase())) link.className = 'matched';
       link.append(' ', el('small', site.id));
       block.append(link);
-      tags(site, block, site.id);
-      if (block.querySelectorAll('.hit').length === 2) joint = true;
       td.append(block);
+      return tags(site, block, site.id);
     });
-    var org = el('div', 'Organization tag only', {'class': 'fallback'});
-    tags(r.fallback, org, 'Organization only');
-    if (org.children.length) td.append(org);
-    if (td.querySelector('.premise .proc') && td.querySelector('.premise .mat') && !joint) {
+    var org = el('div', null, {'class': 'fallback'});
+    var orgHits = tags(r.fallback, org, 'Organization only');
+    if (orgHits.length) {
+      var market = orgHits.includes('mkt');
+      org.prepend(market ? 'Organization only' : 'Organization tag only');
+      if (market) td.prepend(org);
+      else td.append(org);
+    }
+    // Each filter needs one matching choice. Organization matches can never establish a site match.
+    var fields = new Set(siteHits.flat());
+    if (fields.has('proc') && fields.has('mat') && !siteHits.some(h => h.includes('proc') && h.includes('mat'))) {
       td.append(el('strong', 'Process and material match different site records.'));
+    } else if (fields.size > 1 && !siteHits.some(h => h.length === fields.size)) {
+      td.append(el('strong', fields.size === 3 ? 'No single site record matches all three filters.' :
+        'Market and ' + (fields.has('proc') ? 'process' : 'material') + ' match different site records.'));
     }
     if (!r.tok.proc.length) fact('Process', 'unknown');
     if (!r.tok.mat.length) fact('Material', 'unknown');
@@ -2608,6 +2620,9 @@ DIRECTORY_JS = r"""(function () {
     status.textContent = 'Showing ' + nc.toLocaleString() + (nc === 1 ? ' company (' : ' companies (') + nr.toLocaleString() + (nr === 1 ? ' row' : ' rows') + ', one per owner and county).';
     var sites = hits.reduce(function (n, r) { return n + r.sites.length; }, 0);
     status.textContent += nr ? ' Includes ' + sites.toLocaleString() + (sites === 1 ? ' site record.' : ' site records.') : ' Try a shorter search or reset the filters.';
+    if (nr && sel.proc.some(v => v !== '_') && sel.mkt.some(v => v !== '_')) {
+      status.textContent += ' Process and market tags do not confirm a product.';
+    }
     document.getElementById('dapply').textContent = 'Show ' + nc + (nc === 1 ? ' company' : ' companies');
     left.textContent = notes.length ? 'Left out because the field is unknown (within your other choices): ' + notes.join('; ') + '. Choose "Unknown" in that filter to see them.' : '';
     document.getElementById('ddl').disabled = !nr;
@@ -2942,11 +2957,14 @@ def directory_rows(a):
             return {tok(t): tag(t) for t in known(vals(record.get(field)))}
 
         proc, mat = pick("processes", "processes"), pick("materials", "materials")
+        mkt = pick("markets_served", "markets_served")
         rows.append({
-            "sites": [{"id": s["site_id"], "addr": site_address(s), "proc": tags(s, "processes"), "mat": tags(s, "materials")}
+            "sites": [{"id": s["site_id"], "addr": site_address(s), "proc": tags(s, "processes"),
+                       "mat": tags(s, "materials"), "mkt": tags(s, "markets_served")}
                       for s in sorted(sites, key=lambda s: (site_address(s), s["site_id"]))],
             "fallback": {"proc": tags(rec, "processes") if proc[1] == "org record" else {},
-                         "mat": tags(rec, "materials") if mat[1] == "org record" else {}},
+                         "mat": tags(rec, "materials") if mat[1] == "org record" else {},
+                         "mkt": tags(rec, "markets_served") if mkt[1] == "org record" else {}},
             "id": oid, "name": rec.get("legal_name") or oid, "website": safe_href(rec.get("website")) or "",
             "hq_city": rec.get("hq_city") or rec.get("city") or "", "hq_state": rec.get("hq_state") or rec.get("state") or "",
             "trade": a.orgs.get(oid, {}).get("trade_names") or "",
@@ -2954,9 +2972,9 @@ def directory_rows(a):
             "rings": known(s["_ring"] for s in sites if s["_ring"]), "ring_sites": Counter(s["_ring"] or "_" for s in sites),
             "tiers": sorted({s["verification_tier"] for s in sites}),
             "proc": proc, "mat": mat,
-            "mkt": pick("markets_served", "markets_served"), "band": pick("employee_band_site", "employee_band_ohio"),
+            "mkt": mkt, "band": pick("employee_band_site", "employee_band_ohio"),
             "band_sources": band_sources(a, sites),
-            "proc_lbl": picked_labels("processes", proc), "mkt_lbl": picked_labels("markets_served", pick("markets_served", "markets_served")),
+            "proc_lbl": picked_labels("processes", proc), "mkt_lbl": picked_labels("markets_served", mkt),
             "own": known(vals(rec.get("ownership_type"))), "member": rec.get("pic_member") == "true",
             "evidence": org_evidence_count(a, oid), "status": rec.get("status") or "", "org_tier": rec.get("verification_tier") or "",
         })
@@ -3925,8 +3943,54 @@ def reviewed_bands(site, sizes):
     return current, previous, prior_date
 
 
+def reviewed_address(site, rows):
+    """Recognize only the explicit street-number correction cited by both the site and the physical filing."""
+    pair = [r for r in rows if r.get("claim_type") == "address"]
+    if len(pair) != 2 or not all(site.get(k) for k in ("site_id", "site_name", "street_address", "city", "state", "zip")):
+        return None
+    for r in pair:
+        eid = r.get("evidence_id")
+        if (r.get("record_table") != "sites" or r.get("record_id") != site["site_id"]
+                or r.get("tier_effect") not in {"supports_A", "supports_B", "supports_C", "supports_U"}
+                or not re.fullmatch(r"EVD-[0-9]{6}", eid or "")
+                or sum(other.get("evidence_id") == eid for other in rows) != 1):
+            return None
+
+    street = site["street_address"]
+    number, _, road = street.partition(" ")
+    note = site.get("notes") or ""
+    prefix, _, correction = note.partition("Street corrected ")
+    date, _, statement = correction.partition(". ")
+    if (not number.isdigit() or not road or (prefix and not prefix[-1].isspace())
+            or "Street corrected " in correction or not gate._iso_date(date)):
+        return None
+    for filing, earlier in (pair, pair[::-1]):
+        if (filing.get("address_role") != "physical" or filing.get("source_class") != "government_filing"
+                or earlier.get("address_role") not in (None, "", "physical") or earlier.get("source_class") != "own_site"):
+            continue
+        current, previous = filing["evidence_id"], earlier["evidence_id"]
+        head, _, quote = (filing.get("claim_detail") or "").partition("; quote: ")
+        m = re.fullmatch(r"street_address (.+) for CY([0-9]{4}), correcting the ([0-9]+) attribution in (EVD-[0-9]{6})", head)
+        if not m or m[1] != street or m[3] == number or m[4] != previous:
+            continue
+        year, old_number = m[2], m[3]
+        citation = re.match(rf"OSHA ITA Form 300A CY{year}; ITA record id [0-9]+; filing year {year}(?=;|$)",
+                            filing.get("source_ref") or "")
+        if not citation or not (site.get("sources") or "").endswith(citation[0]):
+            continue
+        prior = site_address(dict(site, street_address=f"{old_number} {road}"))
+        name = site["site_name"]
+        if (quote == f"{name}, {site_address(site)}" and earlier.get("claim_detail") == f"street_address {prior}"
+                and statement == f"{current} places {name} at {street} in CY{year}. "
+                                 f"{previous} gave {old_number} without identifying this establishment. "
+                                 "Current occupancy remains unverified."):
+            return current, previous
+    return None
+
+
 def evidence_table(rows, caption, site=None):
     """Structured observations and public links only. The CSV uses the same cells in display order."""
+    address = reviewed_address(site, rows) if site else None
     sizes = [r for r in rows if r.get("claim_type") == "size_band"]
     review = reviewed_bands(site, sizes) if site and sizes else None
     current, previous, prior_date = review or (None, None, None)
@@ -3936,6 +4000,9 @@ def evidence_table(rows, caption, site=None):
     def claim(r):
         kind = r.get("claim_type")
         label = EVIDENCE_CLAIM.get(kind, kind)
+        if kind == "address" and address:
+            status = "Current basis" if r["evidence_id"] == address[0] else "Superseded"
+            return f'{label} · {status} · {r["evidence_id"]}'
         if kind != "size_band":
             return label
         eid = r.get("evidence_id") or ""
@@ -3958,6 +4025,8 @@ def evidence_table(rows, caption, site=None):
 
     order = list(EVIDENCE_CLAIM)
     rows = sorted(rows, key=lambda r: r.get("observed_date") or "", reverse=True)
+    if address:
+        rows.sort(key=lambda r: r.get("evidence_id") != address[0])
     if current:
         rows.sort(key=lambda r: r.get("evidence_id") != current)
     rows.sort(key=lambda r: order.index(r["claim_type"]) if r.get("claim_type") in order else len(order))

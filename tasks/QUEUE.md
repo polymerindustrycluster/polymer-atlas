@@ -2,6 +2,8 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-1211-marketvis 2026-12-12` **ATLAS-40 regional market matches.** Show which site or organization supplied each selected market and its evidence label. First user John at PIC evaluating a shortlist on 2026-12-14. Check use again on 2027-01-10.
+
 - [ ] `claimed:atlas-1211-directory 2026-12-12` **ATLAS-40 regional directory.** Connect company and address searches to the matching PIC-18 sites and evidence. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
 
 - [x] `done 2026-12-01 (PR #590, merged; Wayback follow-on in PR #593)` **PIC-18 live-site readings.** Record the owner-approved pilot and its stop decision. First user: the Atlas controller. Check use by 2026-12-01.
@@ -231,6 +233,7 @@ ORG-003910 fold-vs-reparent fork) are owner-only and never agent work.
 - [ ] `open` Scripts MIT licence verification (residue of the first-release item above): the root LICENSE covers data/ only (CC BY 4.0) and expressly does not cover scripts/; confirm the scripts tree carries the MIT licence the README states.
 - [ ] `open` **National discovery spine by QCEW gap:** the largest NAICS 326 gaps (QCEW 2023 private establishments minus strict Atlas sites) are CA 1,267 · TX 869 · FL 775 · MI 772 · IL 755 · GA 446 · IN 430 · WI 408 — see `docs/denominators/README.md`; candidate routes in `docs/IDEAS_AND_RESOURCES.md` §A (OSHA ITA, SAM.gov, ECHO bulk, state directories). Re-order the Phase 4 spine with the owner before starting.
 - [ ] `claimed:atlas-1211-tags 2026-12-11` **Hold 14 Avient site tags and keep their history.** Branch `agent/codex/atlas-1211-tags`. Replay `python3 -BI tasks/avient-tag-hold-2026-12-11/check.py`. First users John and a PIC supplier researcher on 2026-12-14. Check use by 2027-01-10.
+- [ ] `claimed:atlas-1211-tubecap 2026-12-12` **PIC-18 tubing at named plants.** Check the Mogadore and Strongsville disclosures under §§3.6 and 4.15. Branch `agent/codex/atlas-1211-tubecap`.
 - [ ] `claimed:atlas-1211-mix 2026-12-12` **PIC-18 rubber mixing.** Check plant-specific disclosures under §4.15. Branch `agent/codex/atlas-1211-mix`. Replay `python3 -BI tasks/pic18-rubber-mixing-2026-12-12/check.py`.
 - [ ] `claimed:atlas-1211-tyr 2026-12-12` **Berea polyurethane source correction.** Check CAP-000348 against the operator and the two TRI reporting years. Branch `agent/codex/atlas-1211-tyr`.
 - [ ] `claimed:atlas-1211-hold 2026-12-11` **Review hold for unsupported Avient plant capabilities.** Branch `agent/codex/atlas-1211-hold`. Replay `python3 -BI tasks/avient-capability-hold-2026-12-11/check.py`.
@@ -850,3 +853,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-recovery 2026-12-12` **Recover from old or broken Atlas links.** Keep bookmarks, mobile navigation, searches and download choices usable. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
 
 - [ ] `claimed:atlas-1211-strength 2026-12-12` **ATLAS-40 profile evidence strength.** Distinguish claim support from source class and record tier. First users John and a PIC researcher on 2026-12-14. Check use on 2027-01-10. Run `python3 -B -m unittest scripts.test_build_site.DirectoryFixtureTest.test_evidence_strength_is_scoped_to_the_claim`.
+
+- [ ] `claimed:atlas-1211-addrvis 2026-12-12` **ATLAS-40 and ATLAS-38 profile address evidence.** Show the current and superseded observations for an explicitly linked site address correction. First users John and a supplier researcher on 2026-12-14. Check use on 2027-01-10. Run `python3 -B -m unittest scripts.test_build_site.DirectoryFixtureTest.test_profile_address_correction`.

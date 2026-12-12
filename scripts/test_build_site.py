@@ -565,6 +565,28 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(sum(r["n_sites"] for r in rows), len(build_site.pic18_active_sites(self.atlas.sites)))
         self.assertEqual(sum(r["n_sites"] for r in rows), 5)     # not the closed, tier U or Pennsylvania-Erie site rows
 
+    def test_directory_market_labels_stay_with_the_supplying_record(self):
+        a = copy.deepcopy(self.atlas)
+        site = next(s for s in a.sites if s["site_id"] == "SITE-000001")
+        oid = site["org_id"]
+        a.orgs[oid]["markets_served"] = "medical_device"
+        a.basis["organizations", oid, "markets_served", "medical_device"] = "stated"
+
+        def row():
+            return next(r for r in build_site.directory_json(build_site.directory_rows(a))["rows"] if r["id"] == oid)
+
+        fallback = row()
+        self.assertEqual(fallback["sites"][0]["mkt"], {})
+        self.assertEqual(fallback["fallback"]["mkt"], {"medical_device": "medical device (stated)"})
+        site["markets_served"] = "marine"
+        a.sites.append({**site, "site_id": "SITE-000009"})
+        a.basis["sites", site["site_id"], "markets_served", "marine"] = "filing"
+        a.basis["sites", "SITE-000009", "markets_served", "marine"] = "implied"
+        local = row()
+        self.assertEqual(local["fallback"]["mkt"], {})
+        self.assertEqual(local["tok"]["mkt"], ["marine"])
+        self.assertEqual([s["mkt"]["marine"] for s in local["sites"]], ["marine (from a filing)", "marine (implied)"])
+
     def test_directory_range_requires_current_site_note_and_matching_evidence(self):
         a = copy.deepcopy(self.atlas)
         site = next(s for s in a.sites if s["site_id"] == "SITE-000005")
@@ -933,6 +955,59 @@ class DirectoryFixtureTest(unittest.TestCase):
         out = build_site.evidence_table([row], "test")
         self.assertIn("<td>Polymer scope</td><td>Company&#x27;s own site</td><td>Contradicts this claim</td>", out)
         self.assertNotIn("Contradicts the record", out)
+
+    def test_profile_address_correction(self):
+        citation = "OSHA ITA Form 300A CY2024; ITA record id 12345; filing year 2024"
+        site = dict(site_id="SITE-900001", site_name="Test Works", street_address="12 Mill Road",
+                    city="Testville", state="OH", zip="44000", sources=citation,
+                    notes="Street corrected 2026-12-12. EVD-900002 places Test Works at 12 Mill Road in CY2024. "
+                          "EVD-900001 gave 10 without identifying this establishment. Current occupancy remains unverified.")
+        old = dict(record_table="sites", record_id=site["site_id"], evidence_id="EVD-900001", claim_type="address",
+                   claim_detail="street_address 10 Mill Road, Testville, OH 44000", address_role=None,
+                   source_class="own_site", tier_effect="supports_A", observed_date="2026-11-14",
+                   source_ref="https://old.example/", notes="<private>")
+        new = dict(old, evidence_id="EVD-900002", address_role="physical", observed_date="2024-12-31",
+                   source_class="government_filing", tier_effect="supports_B", source_ref=citation + "; https://new.example/",
+                   claim_detail="street_address 12 Mill Road for CY2024, correcting the 10 attribution in EVD-900001; "
+                                "quote: Test Works, 12 Mill Road, Testville, OH 44000")
+
+        def render(*rows, **changes):
+            return build_site.evidence_table(rows, "test", site=dict(site, **changes))
+
+        out = render(old, new)
+        self.assertEqual(out, render(new, old))
+        self.assertIn("<table data-nocsv>", out)
+        self.assertEqual(re.findall(r"<tr><td>(.*?)</td>", out),
+                         ["Address · Current basis · EVD-900002", "Address · Superseded · EVD-900001"])
+        self.assertEqual(re.findall('href="([^"]+)"', out), ["https://new.example/", old["source_ref"]])
+        for hidden in ("Test Works", "Mill Road", "quote:", "private", "Street corrected"):
+            self.assertNotIn(hidden, out)
+
+        def neutral(table):
+            self.assertNotIn("Current basis", table)
+            self.assertNotIn("Superseded", table)
+
+        for rows in ([old], [new], [old, new, old], [new, old, dict(old, claim_type="code")],
+                     [old, dict(new, address_role="mailing")], [dict(old, address_role="agent"), new],
+                     [dict(old, claim_detail=old["claim_detail"].replace("10", "14")), new]):
+            neutral(render(*rows))
+        for change in (dict(record_table="organizations"), dict(record_id="SITE-900002"),
+                       dict(tier_effect="contradicts"), dict(evidence_id="EVD-900003")):
+            neutral(render(old, dict(new, **change)))
+            neutral(render(dict(old, **change), new))
+        for wrong in ("EVD-900003", "EVD-900001<script>"):
+            bad = render(old, dict(new, claim_detail=new["claim_detail"].replace("EVD-900001", wrong)))
+            neutral(bad)
+            self.assertNotIn("<script>", bad)
+        neutral(render(old, new, street_address="14 Mill Road"))
+        neutral(render(old, new, site_name="Another Works"))
+        neutral(render(old, new, sources=citation.replace("12345", "98765")))
+        neutral(render(old, dict(new, source_ref=old["source_ref"])))
+        neutral(render(old, new, notes=""))
+        neutral(render(old, new, notes=site["notes"].replace("900002", "900099")))
+        neutral(render(old, dict(new, evidence_id=old["evidence_id"])))
+        neutral(render(old, dict(new, claim_detail=new["claim_detail"].replace("quote: Test", "quote: Other"))))
+        neutral(build_site.evidence_table([old, new], "owner"))
 
     def test_profile_site_band_history_requires_exact_qualified_witnesses(self):
         a = copy.deepcopy(self.atlas)
