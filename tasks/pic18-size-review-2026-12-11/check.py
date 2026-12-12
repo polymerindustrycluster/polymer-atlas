@@ -13,7 +13,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "be5ab3d5b93efd8a4c015ffd48c93400b4fa6650"
+BASE = "2e89474ea84ff41728776d35aa26e8f1168b034a"
 old = runpy.run_path(str(HERE.parent / "pic18-filing-bands-2026-12-11/check.py"))
 B, M, gate, git, parse, require, unique, csv_bytes, compare, SITES, EVIDENCE, DAY, CUTOFF = (
     old[k] for k in ("B", "M", "gate", "git", "parse", "require", "unique", "csv_bytes", "compare",
