@@ -1,0 +1,81 @@
+site_id,family,source_id,establishment_id,period,member,ordinal,result,reason
+SITE-000070,osha_inspection,344561568,,2020-01-15,2026-11-20_chunk_6.csv,107262,HOLD,later street differs
+SITE-000071,osha_inspection,214971970,,1983-05-06,2026-11-20_chunk_2.csv,598490,HOLD,age
+SITE-000086,osha_inspection,305330946,,2002-12-12,2026-11-20_chunk_3.csv,793854,HOLD,age
+SITE-000088,osha_inspection,339196479,,2013-07-16,2026-11-20_chunk_5.csv,668268,HOLD,age
+SITE-000117,osha_inspection,341259638,,2016-02-18,2026-11-20_chunk_5.csv,782687,HOLD,age
+SITE-000153,osha_ita,1254183,363482,2020,ITA Data CY 2020.csv,163224,HOLD,operator
+SITE-000168,osha_inspection,339868267,,2014-07-23,2026-11-20_chunk_5.csv,632752,HOLD,age
+SITE-000182,osha_inspection,101706091,,1986-04-30,2026-11-20_chunk_4.csv,753711,HOLD,age
+SITE-000195,osha_inspection,339233017,,2013-07-24,2026-11-20_chunk_5.csv,656592,HOLD,age
+SITE-000247,osha_inspection,103543781,,1995-02-09,2026-11-20_chunk_2.csv,659789,HOLD,age
+SITE-000264,osha_ita,908801.00,572474,2019,ITA Data CY 2019.csv,118007,HOLD,multiple establishments and later operator mismatch
+SITE-000276,osha_ita,2014822,469367,2022,CY 2022.csv,256856,HOLD,operator
+SITE-000288,osha_ita,1854048,954723,2022,CY 2022.csv,98498,HOLD,directional and identity conflict
+SITE-000309,osha_ita,2901351,132124,2025,,11631,HOLD,place
+SITE-000310,osha_inspection,106274384,,1989-05-18,2026-11-20_chunk_3.csv,438131,HOLD,age
+SITE-000361,osha_ita,2949235,1437152,2025,,275659,HOLD,operator+screen
+SITE-000378,osha_inspection,307830547,,2004-04-23,2026-11-20_chunk_2.csv,259487,HOLD,age
+SITE-000387,osha_inspection,214909814,,1983-02-18,2026-11-20_chunk_3.csv,630956,HOLD,age
+SITE-000390,osha_inspection,314416256,,2010-04-13,2026-11-20_chunk_2.csv,152572,HOLD,age
+SITE-000393,osha_ita,2926208,1089280,2025,,147613,HOLD,company+operator+screen
+SITE-000439,osha_inspection,100066349,,1985-08-08,2026-11-20_chunk_1.csv,103878,HOLD,age
+SITE-000469,osha_ita,3181112,1177251,2025,,175739,HOLD,operator
+SITE-000485,osha_inspection,101285443,,1988-01-13,2026-11-20_chunk_4.csv,585291,HOLD,age
+SITE-000496,osha_ita,3205907,903701,2025,,95137,HOLD,operator
+SITE-000522,osha_inspection,308470053,,2004-11-24,2026-11-20_chunk_4.csv,407671,HOLD,age
+SITE-000524,osha_ita,3227977,1450196,2025,,288072,HOLD,operator+zip
+SITE-000532,osha_ita,2924909,98012,2025,,7716,HOLD,operator+screen
+SITE-000538,osha_inspection,345797054,,2022-02-23,2026-11-20_chunk_5.csv,214584,HOLD,two inspections on the same day
+SITE-000557,osha_inspection,340724889,,2015-06-22,2026-11-20_chunk_5.csv,712432,HOLD,age
+SITE-000573,osha_inspection,309099935,,2005-06-17,2026-11-20_chunk_1.csv,444653,HOLD,age
+SITE-000590,osha_ita,2164978,344323,2023,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,61580,HOLD,establishment continuity unresolved
+SITE-000608,osha_ita,887391.00,407459,2019,ITA Data CY 2019.csv,97060,VERIFIED,exact site and operator
+SITE-000631,osha_inspection,314456518,,2010-05-04,2026-11-20_chunk_2.csv,146756,HOLD,age
+SITE-000654,osha_inspection,309713527,,2006-01-13,2026-11-20_chunk_3.csv,374792,HOLD,age
+SITE-000655,osha_ita,2926732,937006,2025,,104325,HOLD,prior ZIP conflict and multiple operations
+SITE-000863,osha_inspection,339946543,,2014-09-10,2026-11-20_chunk_5.csv,647794,HOLD,age
+SITE-000909,osha_inspection,338021884,,2012-12-27,2026-11-20_chunk_5.csv,563306,HOLD,age
+SITE-000981,osha_inspection,339019366,,2013-04-23,2026-11-20_chunk_5.csv,596733,HOLD,age
+SITE-000987,osha_inspection,103057691,,1989-02-10,2026-11-20_chunk_1.csv,325289,HOLD,age
+SITE-001045,osha_inspection,341597607,,2016-07-05,2026-11-20_chunk_5.csv,804759,HOLD,age
+SITE-001282,osha_ita,3092326,1464532,2025,,301487,HOLD,company+operator
+SITE-001423,osha_inspection,313593022,,2009-07-20,2026-11-20_chunk_1.csv,754008,HOLD,age
+SITE-001433,osha_ita,3229026,154354,2025,,14008,HOLD,company+operator+zip
+SITE-001437,osha_ita,3019916,950083,2025,,107393,VERIFIED,exact site and operator
+SITE-001455,osha_inspection,349234542,,2026-10-20,2026-11-20_chunk_5.csv,472082,HOLD,brand after operator change
+SITE-001481,osha_inspection,307374827,,2004-01-22,2026-11-20_chunk_3.csv,661836,HOLD,age
+SITE-001514,osha_ita,3175318,963585,2025,,111622,HOLD,company+operator
+SITE-001530,osha_inspection,348348673,,2025-07-02,2026-11-20_chunk_6.csv,167362,HOLD,different later title and earlier ZIP conflict
+SITE-001531,osha_inspection,348972092,,2026-06-02,2026-11-20_chunk_5.csv,432069,VERIFIED,exact site and operator
+SITE-001542,osha_inspection,333310647,,2012-04-11,2026-11-20_chunk_5.csv,560408,HOLD,age
+SITE-001571,osha_ita,2179229,91087,2023,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,75688,HOLD,company+operator
+SITE-001578,osha_ita,2747659,1337866,2024,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,253084,VERIFIED,exact site and operator
+SITE-001623,osha_inspection,315312744,,2011-03-03,2026-11-20_chunk_2.csv,490988,HOLD,age
+SITE-001651,osha_inspection,315058388,,2010-11-03,2026-11-20_chunk_1.csv,122694,HOLD,age
+SITE-001682,osha_inspection,309846087,,2006-02-21,2026-11-20_chunk_2.csv,361543,HOLD,age
+SITE-001712,osha_inspection,15976871,,1974-02-26,2026-11-20_chunk_3.csv,847767,HOLD,age
+SITE-001743,osha_inspection,305324758,,2002-06-04,2026-11-20_chunk_4.csv,68956,HOLD,age
+SITE-001757,osha_inspection,303484992,,2000-10-06,2026-11-20_chunk_4.csv,28922,HOLD,age
+SITE-001778,osha_inspection,339891640,,2014-08-08,2026-11-20_chunk_5.csv,650717,HOLD,age
+SITE-001785,osha_inspection,121975361,,1994-06-28,2026-11-20_chunk_3.csv,145304,HOLD,age
+SITE-001840,osha_inspection,308513977,,2005-01-27,2026-11-20_chunk_1.csv,837355,HOLD,age
+SITE-001856,osha_ita,279725,298865,2017,ITA Data CY 2017.csv,63866,VERIFIED,exact site and operator
+SITE-001888,osha_inspection,309895191,,2006-03-06,2026-11-20_chunk_4.csv,574476,HOLD,age
+SITE-001924,osha_inspection,345268874,,2021-04-23,2026-11-20_chunk_5.csv,260743,HOLD,co-location with SITE-001717
+SITE-001939,osha_inspection,347070344,,2023-10-31,2026-11-20_chunk_5.csv,505869,HOLD,concurrent title unresolved and company missing
+SITE-001943,osha_inspection,214940157,,1974-01-04,2026-11-20_chunk_5.csv,35044,HOLD,age
+SITE-001952,osha_inspection,311500714,,2008-04-29,2026-11-20_chunk_1.csv,244506,HOLD,age
+SITE-001966,osha_ita,1721764,647673,2021,ITA 2021 data.csv,286004,VERIFIED,exact site and operator
+SITE-002037,osha_ita,2883830,1029643,2024,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,385308,HOLD,shared address and different later company
+SITE-002041,osha_inspection,306897521,,2003-07-15,2026-11-20_chunk_4.csv,690060,HOLD,age
+SITE-002072,osha_inspection,347392094,,2024-04-04,2026-11-20_chunk_5.csv,521456,HOLD,later operator differs
+SITE-002083,osha_inspection,304480767,,2001-05-17,2026-11-20_chunk_5.csv,197505,HOLD,age
+SITE-002115,osha_inspection,337933816,,2012-12-19,2026-11-20_chunk_5.csv,573893,HOLD,age
+SITE-002116,osha_inspection,339453144,,2013-10-31,2026-11-20_chunk_5.csv,615019,HOLD,age
+SITE-002855,osha_inspection,339363582,,2013-08-27,2026-11-20_chunk_5.csv,645339,HOLD,age
+SITE-002968,osha_inspection,308734318,,2005-04-01,2026-11-20_chunk_2.csv,891730,HOLD,age
+SITE-003105,osha_ita,1828270,943867,2022,CY 2022.csv,72977,HOLD,parent name
+SITE-003477,osha_inspection,311497200,,2008-04-01,2026-11-20_chunk_4.csv,664813,HOLD,age
+SITE-003478,osha_inspection,304490360,,2002-04-09,2026-11-20_chunk_2.csv,284801,HOLD,age
+SITE-004436,osha_ita,2246978,929914,2023,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,140499,HOLD,company+operator
