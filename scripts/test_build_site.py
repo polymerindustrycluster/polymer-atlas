@@ -1624,12 +1624,18 @@ class RefuteFixesTest(unittest.TestCase):
         self.assertNotIn("table.stack thead button.sort{display:none}", css)           # hiding the button hid the column name from screen readers
         self.assertRegex(self.read("sortable.js"), r"tabIndex = phone\.matches && table\.classList\.contains\('stack'\) \? -1 : 0")   # it just takes no focus
 
-    def test_skyline_loads_nothing_heavy_on_a_phone(self):
+    def test_skyline_offers_a_real_preview_and_defers_heavy_assets_on_a_phone(self):
         html = self.read("skyline.html")
-        self.assertIn('data-libs="vendor/three.min.js" data-boot="skyline.js"', html)
-        self.assertNotRegex(html, r'<script[^>]*src="(?:vendor/three\.min\.js|skyline\.js)"')   # only explorer.js, and only from 720 px up
-        self.assertIn('class="viz-summary"', html)
-        self.assertIn("hero-sky{display:none!important}", self.read("style.css"))
+        self.assertIn('data-lib="vendor/three.min.js"', html)
+        self.assertNotIn('<script src="vendor/three.min.js"', html)
+        self.assertIn('<script src="skyline.js" defer', html)
+        self.assertIn('id="sky-open" type="button" hidden>Open 3D', html)
+        self.assertIn('<svg viewBox="-15 -20', html)
+        self.assertIn('class="sky-list"', html)
+        self.assertNotIn("720 px", html)
+        js = self.read("skyline.js")
+        self.assertIn("pointer: coarse", js)
+        self.assertIn("open.addEventListener('click', load, {once: true})", js)
 
     def test_layout_shift_and_long_task_fixes_are_in_place(self):
         css = self.read("style.css")
@@ -1643,11 +1649,13 @@ class RefuteFixesTest(unittest.TestCase):
         for page in ("`directory.html`", "`experts.html`", "`skyline.html`", "`search.html`", "`map.html`"):
             self.assertIn(page, doc.split("## Preview locally")[1].split("## What is deliberately not published")[0])
 
-    def test_skyline_page_has_a_labelled_pause_button(self):
+    def test_skyline_controls_start_hidden_until_rendered(self):
         html = self.read("skyline.html")
-        self.assertRegex(html, r'<button class="btn" type="button" id="sky-play">Pause rotation</button>')
-        css = self.read("style.css")
-        self.assertIn(".viz-summary .btn.primary{background:var(--accent);color:var(--accent-fg)}", css)   # the skyline's phone summary sits outside .viz: white-on-paper buttons failed axe
+        self.assertIn('<div class="sky-tools" hidden>', html)
+        self.assertIn('id="sky-play">Play rotation</button>', html)
+        self.assertIn('<select id="sky-area" aria-label=', html)
+        self.assertIn('id="sky-detail" aria-live="polite"', html)
+        self.assertIn('.sky-page [hidden]{display:none!important}', self.read("style.css"))
 
     def test_404_base_comes_from_the_one_site_url_constant_and_howto_says_where_it_works(self):
         from unittest.mock import patch
