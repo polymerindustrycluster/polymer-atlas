@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "398c55d57a96a0776b6d0283c88ae24b6e62dca8"
+BASE = "99343354437990c1f6ae807fa049c8a9d5ac2fbe"
 DAY = "2026-12-12"
 pins = (HERE / "INPUTS.sha256").read_bytes()
 assert sha256(pins).hexdigest() == "d695d8d6ccc8f0375b84033765755d7f8c3df0d71a082f23d0f4aebca4c2ed0e"
