@@ -1064,6 +1064,59 @@ class DirectoryFixtureTest(unittest.TestCase):
             self.assertEqual(build_site.org_field_html(a, org, [site], "materials").count("Pilot unit only"), count)
             self.assertEqual(build_site.site_article(dict(site, _ring="1", _ring_inherited=False), a).count("Pilot unit only"), 2 * count)
 
+    def test_profile_office_agreement(self):
+        sid, oid, eid = "SITE-000155", "ORG-000155", "EVD-483459"
+        url = ("https://www.eaton.com/ca/en-gb/company/policies-and-statements/"
+               "eatons-global-ecommerce-trading-partner-agreement.html")
+        archive = "https://web.archive.org/web/20261122023333/" + url
+        site = dict(site_id=sid, org_id=oid, street_address="1000 Eaton Blvd", city="Beachwood", state="OH",
+                    zip="44122", site_type="hq_only", operating_status="active", sources=url, _ring="4", _ring_inherited=False)
+        row = dict(evidence_id=eid, record_table="sites", record_id=sid, claim_type="address", address_role="physical",
+                   source_class="own_site", tier_effect="supports_C", observed_date="2026-12-12", source_ref=url,
+                   claim_detail="Physical office street and ZIP5 in the August 2022 agreement via Wayback capture "
+                                "2026-11-22, no later occupancy claim; quote: Eaton Corporation, an Ohio corporation "
+                                "with offices at 1000 Eaton Blvd, Beachwood, OH 44122, USA")
+        link = (eid, "2026-11-22", archive)
+
+        def render(s=site, rows=(row,), links=(link,), name="Eaton Corporation"):
+            con = sqlite3.connect(":memory:")
+            self.addCleanup(con.close)
+            con.execute("CREATE TABLE archive_links (evidence_id, captured_at, archive_ref)")
+            con.executemany("INSERT INTO archive_links VALUES (?,?,?)", links)
+            a = build_site.Atlas(con)
+            a.orgs[oid] = dict(org_id=oid, legal_name=name)
+            a.evidence["sites", sid] = rows
+            return build_site.site_article(s, a)
+
+        out = render()
+        limit = "August 2022 agreement. Later occupancy unconfirmed."
+        self.assertIn("1000 Eaton Blvd, Beachwood, OH 44122<br>" + limit + "</dd>", out)
+        self.assertIn("<td>Office address · " + limit + "</td>", out)
+        self.assertIn('<td>2026-12-12</td>', out)
+        self.assertIn('>Archived Nov 22, 2026</a>', out)
+        self.assertEqual(re.findall(r'href="([^"]+)"', out), ["#" + sid, archive, url])
+        self.assertNotIn("quote:", out)
+        self.assertEqual(out.count(limit), 2)
+
+        def neutral(**change):
+            with self.subTest(change=change):
+                self.assertNotRegex(render(**change), r"August 2022|Later occupancy|web\.archive\.org")
+
+        for delta in (dict(org_id="ORG-000156"), dict(zip="44100"), dict(street_address=""), dict(sources=""),
+                      dict(site_type="plant"), dict(city="Cleveland"), dict(state="PA")):
+            neutral(s=dict(site, **delta))
+        for delta in (dict(evidence_id="EVD-425145"), dict(record_id="SITE-000156"), dict(address_role="mailing"),
+                      dict(claim_detail=row["claim_detail"] + " amended"), dict(source_ref=url + "?other"),
+                      dict(observed_date="2026-11-22"), dict(tier_effect="supports_B"), dict(source_class="directory")):
+            neutral(rows=[dict(row, **delta)])
+        for links in ([], [link, link], [("EVD-425145", *link[1:])], [(eid, "2026-11-23", archive)],
+                      [(*link[:2], archive + "?other")]):
+            neutral(links=links)
+        neutral(name="Another owner")
+        neutral(rows=[])
+        neutral(rows=[row, row])
+        neutral(rows=[row, dict(row, evidence_id="EVD-000001")])
+
     def test_profile_address_correction(self):
         citation = "OSHA ITA Form 300A CY2024; ITA record id 12345; filing year 2024"
         site = dict(site_id="SITE-900001", site_name="Test Works", street_address="12 Mill Road",
