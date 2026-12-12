@@ -857,3 +857,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-strength 2026-12-12` **ATLAS-40 profile evidence strength.** Distinguish claim support from source class and record tier. First users John and a PIC researcher on 2026-12-14. Check use on 2027-01-10. Run `python3 -B -m unittest scripts.test_build_site.DirectoryFixtureTest.test_evidence_strength_is_scoped_to_the_claim`.
 
 - [ ] `claimed:atlas-1211-addrvis 2026-12-12` **ATLAS-40 and ATLAS-38 profile address evidence.** Show the current and superseded observations for an explicitly linked site address correction. First users John and a supplier researcher on 2026-12-14. Check use on 2027-01-10. Run `python3 -B -m unittest scripts.test_build_site.DirectoryFixtureTest.test_profile_address_correction`.
+
+- [ ] `claimed:atlas-1211-charter 2026-12-12` **PIC-18 Ohio charter numbers.** Check the 76 screened organizations against the December Ohio Secretary of State sessions. Fill only unambiguous blank organization links. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-charters-2026-12-12/README.md).
