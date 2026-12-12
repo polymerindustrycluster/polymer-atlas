@@ -1284,8 +1284,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);o
 a{color:var(--accent);text-underline-offset:2px;transition:color .15s}
 a:hover{color:var(--accent-hover);text-decoration-thickness:2px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.skip,.skip-counties{position:absolute;left:-999px;top:0;background:var(--accent);color:var(--accent-fg);padding:8px 12px;z-index:1000}
-.skip:focus,.skip-counties:focus{left:8px;top:8px}
+.skip,.skip-counties{position:fixed;left:8px;top:8px;clip-path:inset(50%);background:var(--accent);color:var(--accent-fg);padding:8px 12px;z-index:1000}
+.skip:focus,.skip-counties:focus{clip-path:none}
 .site-header{position:relative;z-index:5;background:var(--deep);color:var(--on-deep)}
 .site-header a{color:var(--on-deep)}
 .site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:10px;padding-bottom:10px}

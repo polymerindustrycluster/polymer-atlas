@@ -53,6 +53,30 @@ def home():
     assert not overflow, (width, js, overflow)
 
 
+def check_skip():
+    link = page.locator(".skip-counties")
+    # Compare actual paint with the link removed from view, including partial left-edge exposure.
+    assert page.screenshot() == page.screenshot(style=".skip-counties{visibility:hidden}"), (width, "visible before Tab")
+    assert link.evaluate("""a => {
+      const r = a.getBoundingClientRect();
+      return !document.elementsFromPoint(Math.max(0,r.x+r.width/2),r.y+r.height/2).includes(a);
+    }"""), (width, "unfocused skip link takes clicks")
+    page.locator(".entry-national a" if js else ".entry-links a[download]").focus()
+    page.keyboard.press("Tab")
+    assert link.evaluate("""a => {
+      const r = a.getBoundingClientRect();
+      return a.matches(':focus-visible') && getComputedStyle(a).outlineStyle !== 'none' &&
+        r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+        [r.left+1,r.right-1].every(x => [r.top+1,r.bottom-1].every(y => document.elementFromPoint(x,y) === a));
+    }"""), (width, "skip link obscured")
+    capture("skip-" + name)
+    page.keyboard.press("Enter")
+    page.wait_for_url("**#explore")
+    assert page.locator("#explore").evaluate("h => h === document.activeElement")
+    page.keyboard.press("Tab")
+    assert page.locator(".research-links a").first.evaluate("a => a === document.activeElement")
+
+
 def check_map():
     # Check both text and hit targets, including the island county and the shore callouts.
     shapes = page.locator(".county-map a")
@@ -117,8 +141,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), LocalFiles) as server, sync_playwrigh
     Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(channel="chrome")
     print("Chrome", browser.version, flush=True)
-    for width, height, js in [(390, 844, True), (1366, 860, True), (320, 760, True), (768, 1024, True),
-                              (1920, 1080, True), (320, 760, False), (390, 844, False), (1366, 860, False)]:
+    for width, height, js in [(1920, 1080, True), (390, 844, True), (1366, 860, True), (320, 760, True),
+                              (768, 1024, True), (320, 760, False), (390, 844, False), (1366, 860, False)]:
         mobile = width < 800
         page = browser.new_page(viewport={"width": width, "height": height}, java_script_enabled=js,
                                 is_mobile=mobile, has_touch=mobile, reduced_motion="reduce")
@@ -129,6 +153,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), LocalFiles) as server, sync_playwrigh
         home()
         name = str(width) if js else f"static-{width}"
         capture(name)
+        check_skip()
+        home()
         check_map()
         capture("map-" + name)
         if js and width == 1366:
