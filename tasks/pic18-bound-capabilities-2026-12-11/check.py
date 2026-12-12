@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "be5ec66ed84e46845e1f215d998f655df618e650"
+BASE = "be5ab3d5b93efd8a4c015ffd48c93400b4fa6650"
 CAPS = "data/site_capabilities.csv"
 DAY = "2026-12-11"
 SEAL = "f5e13d02cec028c8e1a7997ed657850ac86ed3b3fdb0dcb01953b38e6a6fa966"
@@ -31,6 +31,8 @@ def reject(label, fn, *args):
     try:
         fn(*args)
     except SystemExit as exc:
+        if label == "held":
+            require(str(exc) == "SITE-001891: withheld", "held control failed for another reason")
         print("Rejected", label, exc)
     else:
         raise SystemExit(f"accepted planted {label}")

@@ -2,7 +2,10 @@
 
 ## Pass journal, 2026-12-11
 
-Base `be5ec66ed84e46845e1f215d998f655df618e650`. The
+Application base `be5ec66ed84e46845e1f215d998f655df618e650`.
+Replay base after the independent Ohio field corrections
+`be5ab3d5b93efd8a4c015ffd48c93400b4fa6650`. Those corrections touch none of the
+six reviewed sites. The
 [packet](packet.csv) fixes nine decisions before application. Check
 the seven [Ohio EPA witnesses](../pic18-air-permits-2026-12-11/README.md)
 and the two Middlefield processes on the
