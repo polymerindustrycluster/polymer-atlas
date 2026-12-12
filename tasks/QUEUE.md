@@ -765,6 +765,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-p2-cbp-context 2026-12-01` **Publish PIC-18 CBP county industry context.** Owner approved at 12:52 EST. Branch `agent/codex/cbp-county-context-2026-12-01`. First user is the Atlas owner. Check use by 2026-12-08.
 
+- [ ] `claimed:atlas-1211-role 2026-12-11` **ATLAS-34 North Canton site use.** Check the physical function at SITE-000545 under R1 and R9. Hold scope and code questions for owner review.
 - [ ] `claimed:atlas-1211-pointers 2026-12-11` **ATLAS-34 PIC-18 operator reread.** Check blank plant processes, material and ZIP against current operator pages and dated captures.
 - [ ] `claimed:atlas-1211-plants 2026-12-11` **ATLAS-34 PIC-18 operator pages.** Check plant-specific wording for two Middlefield processes and a Mentor market.
 - [ ] `claimed:atlas-p2-repair-batch 2026-12-01` Weekly repair batch, re-read process fills. Branch `agent/codex/pic18-reread-process-fills-2026-12-01`. First user is the PIC staff member reading the process field. Check use by 2026-12-15.

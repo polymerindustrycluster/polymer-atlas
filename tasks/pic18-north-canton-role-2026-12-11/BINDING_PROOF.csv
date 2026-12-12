@@ -1,0 +1,3 @@
+evidence_id,record_id,claim_sha256,capture,capture_date,capture_sha256,quote_offset,verdict,reader_family,reader_date
+EVD-483438,SITE-000545,13e3bba7af665158dc42e7e6c53683517cf9636cc94adaa2cedd4acd3faa60e4,https://www.polymerpkg.com/locations/,2026-12-11,8ebfbb8bd34083df0b74ccde453aca4ce95fda5ebacd50ad974aaea39350d8bf,397,VERIFIED,Gemini (Google),2026-12-11
+EVD-483439,SITE-000545,6ffacca6a2d8b35e93765f5abd5f510a19f62418ecbda471b7e1e861509bb5ac,https://www.polymerpkg.com/who-we-are-at-polymer-packaging/,2026-12-11,e72baa3d22ce3cb0714ffd7ad5f549c8a63c704c6c79c57ddfc7971f73da0fc8,5145,VERIFIED,Gemini (Google),2026-12-11
