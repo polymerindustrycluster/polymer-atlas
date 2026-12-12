@@ -499,6 +499,7 @@ class Atlas:
         self.orgs = {r["org_id"]: r for r in rows_of(con, "organizations")}
         self.eco = {r["org_id"]: r for r in rows_of(con, "ecosystem")}
         self.sites = rows_of(con, "sites")
+        self.capabilities = rows_of(con, "site_capabilities")
         # [v1.20.1] SCHEMA 4.24: a value whose basis is not_found_pending_refetch is withheld from every page; the label of
         # each other value shows beside it. The record tables are untouched: only this in-memory copy loses the value.
         self.basis = {(r["record_table"], r["record_id"], r["field"], r["value"]): r["basis"] for r in rows_of(con, "value_basis")}
@@ -2020,6 +2021,10 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .dir-static th:nth-child(3),.dir-static th:nth-child(4){width:7%}
 .dir-static thead th:last-child{width:12%}
 .dir-static td a{display:block;padding:4px 0}
+.disclosure{display:flex;flex-wrap:wrap;gap:0 .65rem;align-items:center;margin:.25rem 0}
+#forms-hint{display:inline-block}
+.disclosure a{font-weight:600}
+@media(max-width:36rem){.disclosure strong{flex-basis:100%}}
 .dir-static .dir-links{margin:0;column-gap:1.25rem}
 @media(min-width:64.01rem){
   .directory{display:grid;grid-template-columns:27% minmax(0,1fr);gap:2rem}
@@ -2500,6 +2505,16 @@ DIRECTORY_JS = r"""(function () {
       if (r.sites.length > 1 && q.value.trim() && site.addr.toLowerCase().includes(q.value.trim().toLowerCase())) link.className = 'matched';
       link.append(' ', el('small', site.id));
       block.append(link);
+      (site.forms || []).forEach(function (form) {
+        var line = el('div', null, {'class': 'disclosure small'});
+        line.append(el('strong', 'Company reported ' + form.label), 'Observed ' + form.date);
+        form.urls.forEach(function (url, i) {
+          var label = 'Source' + (form.urls.length > 1 ? ' ' + (i + 1) : '');
+          line.append(el('a', label, {href: url, rel: 'noreferrer nofollow',
+            'aria-label': label + ' for ' + form.label + ' at ' + site.addr}));
+        });
+        block.append(line);
+      });
       td.append(block);
       return tags(site, block, site.id);
     });
@@ -2591,7 +2606,7 @@ DIRECTORY_JS = r"""(function () {
       r.matchedTrade = primary ? null : (r.trade || '').split(';').find(function (name) {
         return name.toLowerCase().includes(term);
       });
-      var okq = primary || r.matchedTrade;
+      var okq = primary || r.matchedTrade || r.sites.some(s => s.forms?.some(f => f.label === term));
       if (all && okq) hits.push(r);
       F.forEach(function (f) {   // counts for one filter: rows that pass every OTHER filter
         if (!okq || !F.every(function (g) { return g === f || ok[g]; })) return;
@@ -2924,6 +2939,30 @@ def directory_band_text(row):
                      for r in row["band_sources"])
 
 
+def tubing_disclosures(a):
+    """SCHEMA §4.15. A product belongs only to the named site and operator. Keep the entire citation or none."""
+    forms = defaultdict(list)
+    for c in a.capabilities:
+        if (c["capability_type"] != "product_form" or c["term"] not in ("medical_tubing", "tubing")
+                or c["provenance"] != "company_disclosed" or c["withdrawn_date"] or c["review_status"]):
+            continue
+        oid = c["org_id"]
+        website = (a.orgs.get(oid) or a.eco.get(oid) or {}).get("website")
+        urls = (c["source_ref"] or "").split(";")
+        date = c["observed_date"] or ""
+        try:
+            if datetime.date.fromisoformat(date).isoformat() != date or not public_url(website):
+                continue
+            host = gate.capture_url(website).hostname.removeprefix("www.")
+            if not all(re.fullmatch(r"https://(?:www\.)?" + re.escape(host) + r"/[a-zA-Z0-9_/-]*", u)
+                       and public_url(u) and gate.website_domain_matches(u, website) for u in urls):
+                continue
+        except ValueError:
+            continue
+        forms[oid, c["site_id"]].append({"label": vocab_label(c["term"]), "date": date, "urls": urls})
+    return forms
+
+
 def directory_rows(a):
     """One dict per owner and PIC-18 county, from that owner's PIC-18 active tier A-C site rows there. An owner is an
     organization record or an ecosystem record (785 and 7 at the time of writing).
@@ -2932,6 +2971,7 @@ def directory_rows(a):
     Employee band: the band on the row's site rows, else the organization's Ohio band. Process, material and market
     follow the same rule. Each of those fields is (tokens, basis); no tokens means unknown."""
     by_key = defaultdict(list)
+    disclosures = tubing_disclosures(a)
     for s in pic18_active_sites(a.sites):
         by_key[(s["org_id"], s["county"])].append(s)
     rows = []
@@ -2978,6 +3018,9 @@ def directory_rows(a):
             "own": known(vals(rec.get("ownership_type"))), "member": rec.get("pic_member") == "true",
             "evidence": org_evidence_count(a, oid), "status": rec.get("status") or "", "org_tier": rec.get("verification_tier") or "",
         })
+        for site in rows[-1]["sites"]:
+            if forms := disclosures.get((oid, site["id"])):
+                site["forms"] = sorted(forms, key=lambda f: f["label"])
     rows.sort(key=lambda r: (r["county"], r["name"].lower(), r["id"]))
     return rows
 
@@ -3166,7 +3209,8 @@ add up to more than the All PIC-18 line. Counts are owners, not unique ultimate 
 <div id="dfind" hidden>
 <form id="dfilters" autocomplete="off" role="search" aria-label="Find a company">
 <div class="dir-query"><p><label for="dq"><strong>Company, trade name or address</strong></label>
-<input type="search" id="dq" autocomplete="off" placeholder="Name, street, city or ZIP"></p>
+<span class="small muted" id="forms-hint">Also try “tubing” or “medical tubing”.</span>
+<input type="search" id="dq" aria-describedby="forms-hint" autocomplete="off" placeholder="Name, street, city or ZIP"></p>
 <button class="skip" type="button" id="skip-results">Skip to results</button>
 <div id="dchips"></div></div>
 <details class="dsummary" id="refine" open><summary>Filters</summary>
@@ -3222,9 +3266,20 @@ def directory_static_pages(ctx, rows):
         names = [f"{slug(c)}.html" if n == 1 else f"{slug(c)}-{n}.html" for n in range(1, pages + 1)]
         badge = ' <span class="badge">PIC member</span>'
 
+        def disclosures(site):
+            for form in site.get("forms", []):
+                label = esc(form["label"])
+                links = []
+                for i, url in enumerate(form["urls"], 1):
+                    text = "Source" if len(form["urls"]) == 1 else f"Source {i}"
+                    links.append(f'<a href="{esc(url)}" rel="noreferrer nofollow" '
+                                 f'aria-label="{text} for {label} at {esc(site["addr"])}">{text}</a>')
+                yield (f'<div class="disclosure small"><strong>Company reported {label}</strong>'
+                       f'Observed {esc(form["date"])}{"".join(links)}</div>')
+
         def addresses(r):
             return "".join(f'<a href="../orgs/{esc(safe_id(r["id"]))}.html#{esc(safe_id(s["id"]))}">'
-                           f'{esc(s["addr"])} <small>{esc(s["id"])}</small></a>' for s in r["sites"])
+                           f'{esc(s["addr"])} <small>{esc(s["id"])}</small></a>{"".join(disclosures(s))}' for s in r["sites"])
 
         def processes(r):
             if r["proc"][1] != "site" or r["n_sites"] == 1:
