@@ -565,6 +565,28 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(sum(r["n_sites"] for r in rows), len(build_site.pic18_active_sites(self.atlas.sites)))
         self.assertEqual(sum(r["n_sites"] for r in rows), 5)     # not the closed, tier U or Pennsylvania-Erie site rows
 
+    def test_directory_market_labels_stay_with_the_supplying_record(self):
+        a = copy.deepcopy(self.atlas)
+        site = next(s for s in a.sites if s["site_id"] == "SITE-000001")
+        oid = site["org_id"]
+        a.orgs[oid]["markets_served"] = "medical_device"
+        a.basis["organizations", oid, "markets_served", "medical_device"] = "stated"
+
+        def row():
+            return next(r for r in build_site.directory_json(build_site.directory_rows(a))["rows"] if r["id"] == oid)
+
+        fallback = row()
+        self.assertEqual(fallback["sites"][0]["mkt"], {})
+        self.assertEqual(fallback["fallback"]["mkt"], {"medical_device": "medical device (stated)"})
+        site["markets_served"] = "marine"
+        a.sites.append({**site, "site_id": "SITE-000009"})
+        a.basis["sites", site["site_id"], "markets_served", "marine"] = "filing"
+        a.basis["sites", "SITE-000009", "markets_served", "marine"] = "implied"
+        local = row()
+        self.assertEqual(local["fallback"]["mkt"], {})
+        self.assertEqual(local["tok"]["mkt"], ["marine"])
+        self.assertEqual([s["mkt"]["marine"] for s in local["sites"]], ["marine (from a filing)", "marine (implied)"])
+
     def test_directory_range_requires_current_site_note_and_matching_evidence(self):
         a = copy.deepcopy(self.atlas)
         site = next(s for s in a.sites if s["site_id"] == "SITE-000005")
