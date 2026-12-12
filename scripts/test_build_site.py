@@ -981,6 +981,89 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertIn("<td>Polymer scope</td><td>Company&#x27;s own site</td><td>Contradicts this claim</td>", out)
         self.assertNotIn("Contradicts the record", out)
 
+    def test_profile_air_permits(self):
+        # Use the immutable filing witnesses, including both historical citation formats.
+        with (build_site.ROOT / "data/evidence_sites_OH.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = {r["evidence_id"]: r for r in csv.DictReader(f) if r["source_ref"].startswith("Ohio EPA Air Services")}
+        with (build_site.ROOT / "data/sites_OH.csv").open(encoding="utf-8-sig", newline="") as f:
+            sites = {s["site_id"]: s for s in csv.DictReader(f)}
+        pilot = rows["EVD-483452"]
+        site = sites[pilot["record_id"]]
+
+        def render(r, s=site):
+            return build_site.evidence_table([r], "test", site=s)
+
+        # Check the complete table, including the caption and everything outside the row.
+        for eid, row in rows.items():
+            with self.subTest(eid=eid):
+                doc, permit = re.search(r"eDocument ([0-9]+), permit (P[0-9]+),", row["source_ref"]).groups()
+                kind, pages, premises = re.search(
+                    r"(process|material) PDF (pp?\. [0-9]+(?: and [0-9]+)?), premises PDF p\. ([0-9]+)",
+                    row["source_ref"]).groups()
+                label = kind.capitalize() + " in filing" + (" · Pilot unit only" if eid == "EVD-483452" else "")
+                url = "https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid=" + doc
+                out = render(row, sites[row["record_id"]])
+                self.assertEqual(re.findall(r'href="([^"]*)"', out), [url])
+                self.assertEqual(out, (
+                    '<div class="table-wrap" role="region" aria-label="test" tabindex="0">'
+                    '<table data-nocsv><caption>test</caption><thead><tr><th scope="col">Claim</th>'
+                    '<th scope="col">Source class</th><th scope="col">Strength</th><th scope="col">Observed</th>'
+                    '<th scope="col">Source</th></tr></thead><tbody>'
+                    f'<tr><td>{label}</td><td>Government filing</td><td>Tier {row["tier_effect"][-1]} for this claim</td>'
+                    f'<td>{row["observed_date"]}</td><td><a href="{url}" rel="noopener nofollow">'
+                    f'Ohio EPA permit {permit} · eDocument {doc}</a> · PDF {pages} · Premises p. {premises}'
+                    '</td></tr></tbody></table></div>'))
+
+        for eid, doc, permit, pages, label in (
+            ("EVD-483452", "3915322", "P0138488", "p. 16", "Material in filing · Pilot unit only"),
+            ("EVD-483099", "4023003", "P0138283", "p. 26", "Process in filing"),
+            ("EVD-483334", "4359369", "P0139216", "p. 4", "Process in filing"),
+            ("EVD-483397", "4238201", "P0140443", "p. 25", "Process in filing"),
+            ("EVD-483398", "1583652", "P0130064", "pp. 7 and 19", "Material in filing"),
+        ):
+            row = rows[eid]
+            out = render(row, sites[row["record_id"]])
+            self.assertIn(f"<td>{label}</td>", out)
+            self.assertIn(f'href="https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid={doc}"', out)
+            self.assertIn("Ohio EPA permit " + permit, out)
+            self.assertIn("PDF " + pages, out)
+            self.assertIn(row["observed_date"], out)
+            self.assertIn("<table data-nocsv>", out)
+            for hidden in ("Does the work", row["source_ref"], row["claim_detail"], eid, "quote:", "excerpt:"):
+                self.assertNotIn(hidden, out)
+
+        ref = pilot["source_ref"]
+        bad = [dict(pilot, source_ref=x) for x in (
+            ref.replace("3915322", "4359369"), ref.replace("P0138488", "P0138489"),
+            ref.replace("16", "19"), ref.replace("2025", "2024"), ref.replace(", issued 2025-11-25", ""),
+            "https://invalid.example/", ref + "; https://invalid.example/", "CRM " + ref, ref + "<script>", ref + "\n")]
+        bad.append(dict(pilot, evidence_id="EVD-999999", source_ref=ref + "; https://invalid.example/"))
+        for key, value in (("source_class", "own_site"), ("record_table", "organizations"),
+                           ("record_id", "SITE-002130"), ("evidence_id", "EVD-483099"),
+                           ("tier_effect", "contradicts"), ("observed_date", ""), ("claim_type", "activity"),
+                           ("claim_detail", pilot["claim_detail"].replace("P005", "P028"))):
+            bad.append(dict(pilot, **{key: value}))
+        for r in bad:
+            out = render(r)
+            self.assertNotIn("href=", out)
+            self.assertNotIn("Pilot unit", out)
+            self.assertNotIn("<script>", out)
+        self.assertNotIn("href=", render(pilot, None))
+        self.assertNotIn("href=", render(pilot, dict(site, org_id="ORG-000001")))
+        self.assertNotIn("href=", render(pilot, dict(site, materials="epoxy")))
+        self.assertNotIn("href=", render(pilot, dict(site, street_address="another site")))
+        for eid in ("EVD-483099", "EVD-483334"):
+            row = rows[eid]
+            changed = dict(row, observed_date="2025-11-25")
+            self.assertNotIn("href=", render(changed, sites[row["record_id"]]))
+        a = copy.deepcopy(self.atlas)
+        key = ("sites", site["site_id"])
+        org = {"org_id": site["org_id"]}
+        for witnesses, count in [([pilot], 1), ([], 0), ([pilot, pilot], 0), ([bad[-1]], 0)]:
+            a.evidence[key] = witnesses
+            self.assertEqual(build_site.org_field_html(a, org, [site], "materials").count("Pilot unit only"), count)
+            self.assertEqual(build_site.site_article(dict(site, _ring="1", _ring_inherited=False), a).count("Pilot unit only"), 2 * count)
+
     def test_profile_address_correction(self):
         citation = "OSHA ITA Form 300A CY2024; ITA record id 12345; filing year 2024"
         site = dict(site_id="SITE-900001", site_name="Test Works", street_address="12 Mill Road",
