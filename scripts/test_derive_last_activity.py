@@ -4,8 +4,10 @@ Run from the repo root with python3 -m unittest scripts/test_derive_last_activit
 """
 import csv
 import importlib.util
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date
 from pathlib import Path
 
@@ -17,7 +19,7 @@ SPEC.loader.exec_module(dl)
 
 def activity_drift(data):
     """Yield stored and expected pairs, including dates that must be cleared."""
-    best, _, _, files, _ = dl.derive(data, dl.INSPECTION, dl.ITA)
+    best, _, _, files, _ = dl.derive(data)
     seen = set()
     for path in files:
         with path.open(encoding="utf-8", newline="") as f:
@@ -40,6 +42,65 @@ class Derive(unittest.TestCase):
     def test_current_site_shards(self):
         self.assertEqual(list(activity_drift(dl.ROOT / "data")), [],
                          "Replay scripts/derive_last_activity.py after site street changes.")
+
+    def test_defaults_and_explicit_replacements(self):
+        data = dl.ROOT / "data"
+        old = dl.derive(data, dl.INSPECTION, dl.ITA)[0]
+        current = dl.derive(data)[0]
+        self.assertEqual(old["SITE-001437"][0], date(2021, 12, 31))
+        self.assertEqual(current["SITE-001437"][0], date(2025, 12, 31))
+        self.assertEqual(current["SITE-001531"], (date(2026, 6, 2), "osha_inspection", True))
+        self.assertEqual(current.keys() - old.keys(), {
+            "SITE-000608", "SITE-001531", "SITE-001578", "SITE-001856", "SITE-001966"})
+        self.assertEqual(dl.derive(data, inspection=dl.INSPECTION)[0],
+                         {k: v for k, v in current.items() if k != "SITE-001531"})
+        self.assertEqual(dl.derive(data, ita=dl.ITA)[0], {**old, "SITE-001531": current["SITE-001531"]})
+
+    def test_bad_default_never_writes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for shard in (dl.ROOT / "data").glob("sites_*.csv"):
+                shutil.copyfile(shard, Path(tmp) / shard.name)
+            path = Path(tmp) / "replacement.csv"
+            for kind, pair in dl.DEFAULTS.items():
+                with self.assertRaises(SystemExit):
+                    dl.derive(dl.ROOT / "data", **{kind: pair[1][0]})
+                shutil.copyfile(pair[1][0], path)
+                with (self.subTest(copied=kind),
+                      mock.patch("sys.argv", ["derive", "--data-dir", tmp, "--" + kind, str(path)]),
+                      mock.patch.object(Path, "write_bytes") as write):
+                    with self.assertRaisesRegex(SystemExit, "a supplement cannot replace"):
+                        dl.main()
+                    write.assert_not_called()
+                for i, (source, digest) in enumerate(pair):
+                    raw = source.read_bytes()
+                    for bad in (None, b"", raw[:raw.rfind(b"\n", 0, -1) + 1], raw.replace(b"SITE-", b"SWAP-")):
+                        path.unlink(missing_ok=True)
+                        if bad is not None:
+                            with path.open("wb") as f:
+                                f.write(bad)
+                        inputs = list(pair)
+                        inputs[i] = (path, digest)
+                        with (mock.patch.dict(dl.DEFAULTS, {kind: inputs}),
+                              mock.patch("sys.argv", ["derive", "--data-dir", tmp]),
+                              mock.patch.object(Path, "write_bytes") as write):
+                            with self.assertRaises((FileNotFoundError, SystemExit)):
+                                dl.main()
+                            write.assert_not_called()
+
+    def test_replacement_format_and_tie(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sites_OH.csv").write_text("site_id,street_address\nSITE-1,1 Elm St\n")
+            ins, ita = root / "inspection.csv", root / "ita.csv"
+            header = "record_id,street_as_printed,match_tier,witness_date_latest\n"
+            ins.write_text(header + "SITE-1,1 Elm St,A,2020-12-31\n")
+            ita.write_text(header + "SITE-1,1 Elm St,A,2020\n")
+            self.assertEqual(dl.derive(root, ins, ita)[0]["SITE-1"], (date(2020, 12, 31), "osha_inspection", True))
+            for bad in ("", header, header + "SITE-1,1 Elm St,A\n", header.replace("record_id", "match_tier"),
+                        header + "SITE-1,1 Elm St,A,2020-12-31\n"):
+                ita.write_text(bad)
+                with self.assertRaises(SystemExit):
+                    dl.derive(root, ins, ita)
 
     def test_only_same_street_rows_apply(self):
         with tempfile.TemporaryDirectory() as tmp:
