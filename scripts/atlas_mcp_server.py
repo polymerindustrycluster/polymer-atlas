@@ -365,12 +365,12 @@ def _display_rules(con, stamp, *, capabilities=False):
         elif not has_basis:
             raise AtlasError("Cannot check withheld values. Rebuild with scripts/build_sqlite.py.")
 
-    def visible_processes(site_id, processes):
-        row = {"site_id": site_id, "processes": processes}
+    def visible_tag(site_id, field, cell):
+        row = {"site_id": site_id, field: cell}
         value_basis.strip_withheld([row], "sites", "site_id", keys)
-        return row["processes"] or None
+        return row[field] or None
 
-    con.create_function("visible_processes", 2, visible_processes, deterministic=True)
+    con.create_function("visible_tag", 3, visible_tag, deterministic=True)
     if not capabilities:
         return keys
     holds = _review_holds(con)
@@ -387,9 +387,11 @@ def _display_record(con, result, keys):
     if table in ("organizations", "sites"):
         id_col = "org_id" if table == "organizations" else "site_id"
         value_basis.strip_withheld([row], table, id_col, keys)
-        for field in value_basis.FIELDS:
+        for field in (*value_basis.FIELDS, "materials"):
             if row.get(field) == "":
                 row[field] = None  # Match the release database when every token is held.
+    evidence = [row] if table == "evidence" else result.get("evidence", {}).get("rows", [])
+    value_basis.strip_withheld(evidence, "evidence", "evidence_id")
     if not keys:
         return
     owners = dict(con.execute("SELECT site_id, org_id FROM sites")) if table in ("organizations", "evidence") else {}
@@ -399,7 +401,6 @@ def _display_record(con, result, keys):
         for col in ("notes", "processes_other_note", "description_1line"):
             if row.get(col) and release.evidence_names_withheld(subject, rid, row[col], keys, owners):
                 row[col] = None
-    evidence = [row] if table == "evidence" else result.get("evidence", {}).get("rows", [])
     for item in evidence:
         for col in ("claim_detail", "notes"):
             if release.evidence_names_withheld(item["record_table"], item["record_id"], item.get(col), keys, owners):
@@ -430,7 +431,7 @@ def get_record(record_id: str) -> dict[str, Any]:
     its linked context: for organizations the sites, parent/children/successor,
     evidence rows, relationships, registry links, capability rollup, programs
     and public people (ecosystem institutions); for sites the operating org,
-    capabilities and evidence. Excludes withheld processes and markets (SCHEMA §4.24).
+    capabilities and evidence. Excludes held processes, materials and markets (SCHEMA §4.24).
     Related lists are capped and report totals."""
     rid = _s(record_id)
     if not rid:
@@ -583,7 +584,7 @@ def find_sites(
     when the site's is blank; `operating_status` defaults to 'active' (pass
     'any' or null for all statuses). Only tags present at site level match;
     a site with no process/material tags is never returned for those filters.
-    Withheld processes are excluded before filtering and counting. Returns
+    Held processes and materials are excluded before filtering and counting. Returns
     total_matching (unit = sites) plus up to `limit` rows."""
     state, county = _s(state), _s(county)
     naics, process, material = _s(naics_prefix), _s(process), _s(material)
@@ -600,9 +601,9 @@ def find_sites(
             raise AtlasError("naics_prefix must be digits only")
         conds.append("s.naics_primary LIKE ?"); params.append(naics + "%")
     if process:
-        conds.append("has_token(visible_processes(s.site_id, s.processes), ?)"); params.append(process)
+        conds.append("has_token(visible_tag(s.site_id, 'processes', s.processes), ?)"); params.append(process)
     if material:
-        conds.append("has_token(s.materials, ?)"); params.append(material)
+        conds.append("has_token(visible_tag(s.site_id, 'materials', s.materials), ?)"); params.append(material)
     if ring_s:
         conds.append("COALESCE(s.ring_primary, o.ring_primary) = ?"); params.append(ring_s)
     if status and status.lower() != "any":
@@ -617,7 +618,8 @@ def find_sites(
             "SELECT s.site_id, s.org_id, o.legal_name AS org_name, s.site_name, s.site_type, "
             "s.street_address, s.city, s.state, s.county, s.naics_primary, "
             "COALESCE(s.ring_primary, o.ring_primary) AS ring_primary, "
-            "visible_processes(s.site_id, s.processes) AS processes, s.materials, "
+            "visible_tag(s.site_id, 'processes', s.processes) AS processes, "
+            "visible_tag(s.site_id, 'materials', s.materials) AS materials, "
             "s.operating_status, s.verification_tier "
             f"{frm}{where} ORDER BY s.state, s.county, s.site_id LIMIT ?",
             params + [limit])
