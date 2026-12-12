@@ -3,7 +3,9 @@
 
     python3 -m unittest scripts/test_build_site.py
 """
+import base64
 import csv
+import hashlib
 import html as html_lib
 import io
 import json
@@ -199,6 +201,15 @@ class BuildSiteTest(unittest.TestCase):
         for p in self.out.rglob("*.html"):
             for m in re.finditer(r"<script\b[^>]*>", p.read_text(encoding="utf-8")):
                 self.assertIn("src=", m.group(0), p.name)
+
+    def test_search_pages_require_their_exact_index_and_send_no_referrer(self):
+        for page, index in [("directory.html", "directory.json"), ("search.html", "orgs.json")]:
+            html = self.read(page)
+            payload = (self.out / index).read_bytes()
+            digest = base64.b64encode(hashlib.sha256(payload).digest()).decode("ascii")
+            self.assertIn(f'data-integrity="sha256-{digest}"', html)
+            self.assertIn('<meta name="referrer" content="no-referrer">', html)
+            self.assertIn('id="retry" hidden', html)
 
     def test_search_index_is_data_not_markup(self):
         data = json.loads(self.read("orgs.json"))
@@ -849,6 +860,10 @@ class RealDataHeadlineTest(unittest.TestCase):
         cls.ctx = build_site.Ctx(cls.atlas, build_site.load_qcew(build_site.DEFAULT_QCEW),
                                  {"sha": "test", "date": "2026-11-16", "dirty": False}, build_site.DEFAULT_REPO,
                                  "2026-11-16", "2026-11-16")
+        cls.directory = build_site.directory_rows(cls.atlas)
+        with tempfile.TemporaryDirectory() as tmp:
+            integrity = build_site.write_index(Path(tmp) / "directory.json", build_site.directory_json(cls.directory))
+        cls.directory_page = build_site.build_directory_page(cls.ctx, cls.directory, integrity)
         data = root / "data"
 
         def read(pattern):
@@ -895,7 +910,7 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertEqual(self.number(r'<div class="big">([\d,]+)</div><div class="unit">PIC-18 county site rows', home), expected)
         idx = build_site.build_counties_index(self.ctx)
         self.assertEqual(self.number(r'PIC-18 total</th><td></td><td class="num"><strong>([\d,]+)</strong>', idx), expected)
-        page = build_site.build_directory_page(self.ctx, build_site.directory_rows(self.atlas))
+        page = self.directory_page
         self.assertEqual(self.number(r"([\d,]+) such site rows", page), expected)
 
     def test_directory_rows_are_the_organizations_and_counties_of_those_sites(self):
@@ -904,7 +919,7 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertEqual({(r["id"], r["county"]) for r in rows}, set(self.by_key))
         self.assertEqual(len(rows), len(self.by_key))
         self.assertGreater(len(self.by_key), len(self.by_org))             # some organizations have sites in two counties
-        page = build_site.build_directory_page(self.ctx, rows)
+        page = self.directory_page
         self.assertEqual(page.count("<tr data-"), 0)                       # at most 50 rows are ever drawn, by directory.js
         self.assertEqual(self.number(r"<p class=\"lede\">The Atlas holds ([\d,]+) owners", page), len(self.by_org))
         n_eco = len(set(self.by_org) & self.eco_ids)
@@ -931,7 +946,7 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertGreater(streets, 600)                                   # most site rows have a street; an empty read must fail
 
     def test_summary_tables_match_the_csvs(self):
-        page = build_site.build_directory_page(self.ctx, build_site.directory_rows(self.atlas))
+        page = self.directory_page
         county = re.search(r"<caption>[^<]* by county</caption>.*?</table>", page, re.S).group(0)
         got = {m.group(1): (int(m.group(2).replace(",", "")), int(m.group(3).replace(",", "")))
                for m in re.finditer(r'<th scope="row"><a href="directory\.html\?county=[^"]+">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
@@ -943,8 +958,7 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertEqual(got["Summit"][0], len(self.summit_orgs))
 
     def test_filter_counts_match_the_csvs(self):
-        rows = build_site.directory_rows(self.atlas)
-        pro = build_site.build_directory_page(self.ctx, rows)
+        pro = self.directory_page
 
         def option(facet, value):
             return self.number(rf'name="{facet}" value="{value}"> <span class="t">[^<]*</span> <span class="n">(\d+)</span>', pro)
@@ -954,12 +968,12 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertEqual(option("mem", "no"), len({o for o, _ in self.by_key}) - len({o for o, _ in self.member_rows}))
         self.assertGreater(len(self.injection), 20)
         self.assertGreater(len(self.member_rows), 10)
-        listed = json.loads(json.dumps(build_site.directory_json(rows)))["rows"]
+        listed = json.loads(json.dumps(build_site.directory_json(self.directory)))["rows"]
         self.assertEqual({(r["id"], r["co"]) for r in listed if r["member"]}, self.member_rows)   # the badge is the public flag
 
     def test_pages_stay_small(self):
         rows = build_site.directory_rows(self.atlas)
-        self.assertLess(len(build_site.build_directory_page(self.ctx, rows).encode()), 100_000)   # was 777 KB with every row inline
+        self.assertLess(len(self.directory_page.encode()), 100_000)   # was 777 KB with every row inline
         self.assertLess(len(json.dumps(build_site.directory_json(rows)).encode()), 2_000_000)
         self.assertLess(len(build_site.directory_csv(rows, build_site.SITE_URL).encode()), 2_000_000)
 
@@ -1372,7 +1386,9 @@ class BlockingFixesTest(unittest.TestCase):
     def test_directory_search_matches_street_and_city_and_keeps_the_find_fragment(self):
         js = self.read("directory.js")
         self.assertIn("r.name + ' ' + r.addr.join(' ')", js)
-        self.assertIn("+ location.hash);", js)
+        self.assertIn("window.atlasUpdate(selection())", js)
+        self.assertIn("selection(), location.hash", js)
+        self.assertIn("var url = new URL(location.href)", self.read("shell.js"))
         self.assertIn("Name, street or city contains", self.read("directory.html"))
 
     def test_experts_finder_has_sortable_downloadable_tables_and_one_population(self):
