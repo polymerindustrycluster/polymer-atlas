@@ -837,3 +837,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-national 2026-12-12` **National organization search.** Reach all matching profiles on phones and desktop, with links that restore filters and the selected page. First users John at PIC and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
 
 - [ ] `claimed:atlas-1211-profiles 2026-12-12` **ATLAS-40 company and ecosystem profiles.** Reach each establishment and its evidence on phones and desktops. First users John and PIC supplier analysts on Dec 14. Check use Jan 10. Branch `agent/codex/atlas-1211-profiles`. Run `tasks/site-profiles-2026-12-12/browser.py` against the generated site.
+
+- [ ] `claimed:atlas-1211-recovery 2026-12-12` **Recover from old or broken Atlas links.** Keep bookmarks, mobile navigation, searches and download choices usable. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
