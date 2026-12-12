@@ -8,11 +8,23 @@ class MatchTests(unittest.TestCase):
         self.sites = [dict(site_id='S1', org_id='O1', site_name='Plant', operating_status='active', verification_tier='A', state='OH', county='Summit')]
         self.programs = [dict(program_id='P1', institution_org_id='I1', program_name='Lab', program_type='center', status='active', verification_tier='A', state='OH', county='Summit', specialty_processes='injection_molding', specialty_materials='', url='https://example.edu/lab', sources='https://example.edu/lab')]
         self.owners = [dict(org_id=i, status='active', verification_tier='A', legal_name=i) for i in ['O1','I1']]
-        self.caps = [dict(capability_id='C1', site_id='S1', org_id='O1', capability_type='process', term='injection_molding', provenance='company_disclosed', source_ref='https://example.com/plant', observed_date='2026-10-30')]
+        self.caps = [dict(capability_id='C1', review_status='', site_id='S1', org_id='O1', capability_type='process', term='injection_molding', provenance='company_disclosed', source_ref='https://example.com/plant', observed_date='2026-10-30')]
         self.vocab = {'process': {'injection_molding'}, 'material': {'thermoplastics'}}
 
     def run_match(self): return match(self.sites, self.programs, self.owners, self.caps, self.vocab)
     def count(self): return self.run_match()['summary']['site_program_candidate_pairs']
+    def test_review_hold_is_not_a_match_or_diagnostic_claim(self):
+        self.caps[0]['review_status'] = 'review_hold'
+        self.assertEqual(self.count(), 0)
+        self.assertNotIn('C1', self.run_match()['ignored_capability_rows'])
+        for value in (None, ' review_hold', 'unknown'):
+            self.caps[0]['review_status'] = value
+            with self.assertRaises(ValueError):
+                self.run_match()
+        del self.caps[0]['review_status']
+        with self.assertRaises(ValueError):
+            self.run_match()
+
     def test_positive(self):
         r = self.run_match(); self.assertEqual(self.count(),1)
         self.assertEqual(r['matches'][0]['geography'],'same_county')

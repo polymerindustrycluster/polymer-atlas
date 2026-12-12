@@ -1299,3 +1299,21 @@ Two pilots run in Muse's lane under sealed pre-registrations (controller packets
 `mergent-wards-probe-2026-12-06`): NewsBank on Pilot B's 20 queries, and coverage probes of Mergent synopses and Ward's 2012
 narratives. Their rows follow when they report. New ACQUISITION rows are posted to the `polymeratlas` crosswalk as they are
 written, so the two lanes stop repeating each other's tests.
+
+## 2026-12-11 · Keep unsupported plant claims on review hold
+
+Owner decision at 20:52 EST. Preserve the 41 site capability records
+based on Avient's 2025 Form 10-K Item 2 and exclude them from live
+results, program matches and releases. The table lists facilities by
+segment. It gives no site-specific capability. Nine prior segment
+assignments conflict with the table and four records lack a literal
+city match. The other 28 also lack plant-level proof.
+
+Use the reversible `review_hold` in [§4.15](docs/SCHEMA.md). Keep
+every ID, source reference, observation date and creator. Avient
+authored the filing, so its provenance is `company_disclosed`.
+The source never withdrew a plant claim. No withdrawal date follows
+from our correction. Only a reviewed, directly sourced correction to
+the same site and capability may restore it. The separate EPA record
+and independent tags retain their own standing. See the
+[plant review](tasks/avient-capability-hold-2026-12-11/README.md).

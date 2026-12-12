@@ -1,0 +1,42 @@
+capability_id,site_id,city,state,pic18,term,note_segment,table_segment,row,finding
+CAP-000064,SITE-000001,Avon Lake,OH,True,color_masterbatch,CAI,SEM,10,Segment mismatch
+CAP-000065,SITE-000001,Avon Lake,OH,True,inks_colorants_masterbatch,,SEM,10,No explicit segment in note
+CAP-000066,SITE-001393,Berea,OH,True,color_masterbatch,CAI,CAI,13,Segment only
+CAP-000067,SITE-001393,Berea,OH,True,inks_colorants_masterbatch,,CAI,13,No explicit segment in note
+CAP-000068,SITE-001643,Massillon,OH,True,color_masterbatch,CAI,CAI,14,Segment only
+CAP-000069,SITE-001643,Massillon,OH,True,inks_colorants_masterbatch,,CAI,14,No explicit segment in note
+CAP-000070,SITE-001107,North Baltimore,OH,False,color_masterbatch,CAI,CAI,15,Segment only
+CAP-000071,SITE-001107,North Baltimore,OH,False,inks_colorants_masterbatch,,CAI,15,No explicit segment in note
+CAP-000072,SITE-002730,Bethlehem,PA,False,color_masterbatch,CAI,,,No literal city
+CAP-000073,SITE-002730,Bethlehem,PA,False,inks_colorants_masterbatch,,,,No literal city
+CAP-000074,SITE-002874,Holden,MA,False,color_masterbatch,CAI,CAI,8,Segment only
+CAP-000075,SITE-002874,Holden,MA,False,inks_colorants_masterbatch,,CAI,8,No explicit segment in note
+CAP-000076,SITE-002875,Mooresville,NC,False,color_masterbatch,CAI,CAI,12,Segment only
+CAP-000077,SITE-002875,Mooresville,NC,False,inks_colorants_masterbatch,,CAI,12,No explicit segment in note
+CAP-000078,SITE-002876,Kennesaw,GA,False,color_masterbatch,CAI,CAI,4,Segment only
+CAP-000079,SITE-002876,Kennesaw,GA,False,inks_colorants_masterbatch,,CAI,4,No explicit segment in note
+CAP-000080,SITE-002877,Vonore,TN,False,color_masterbatch,CAI,CAI,19,Segment only
+CAP-000081,SITE-002877,Vonore,TN,False,inks_colorants_masterbatch,,CAI,19,No explicit segment in note
+CAP-000082,SITE-002878,Albion,MI,False,color_masterbatch,CAI,CAI,9,Segment only
+CAP-000083,SITE-002878,Albion,MI,False,inks_colorants_masterbatch,,CAI,9,No explicit segment in note
+CAP-000084,SITE-002879,New Hope,MN,False,color_masterbatch,CAI,,,No literal city
+CAP-000085,SITE-002879,New Hope,MN,False,inks_colorants_masterbatch,,,,No literal city
+CAP-000086,SITE-002880,Phoenix,AZ,False,color_masterbatch,CAI,CAI,2,Segment only
+CAP-000087,SITE-002880,Phoenix,AZ,False,inks_colorants_masterbatch,,CAI,2,No explicit segment in note
+CAP-000089,SITE-002882,Birmingham,AL,False,compounding,SEM,SEM,1,Segment only
+CAP-000090,SITE-002883,Mesa,AZ,False,compounding,SEM,SEM,2,Segment only
+CAP-000091,SITE-002884,Glendale,AZ,False,compounding,SEM,CAI,1,Segment mismatch
+CAP-000092,SITE-002885,Bethel,CT,False,compounding,SEM,CAI,3,Segment mismatch
+CAP-000093,SITE-002886,Englewood,CO,False,compounding,SEM,SEM,3,Segment only
+CAP-000094,SITE-002887,Montrose,CO,False,compounding,SEM,SEM,4,Segment only
+CAP-000095,SITE-002888,North Haven,CT,False,compounding,SEM,SEM,5,Segment only
+CAP-000096,SITE-002889,McHenry,IL,False,compounding,SEM,SEM,6,Segment only
+CAP-000097,SITE-002890,West Chicago,IL,False,compounding,SEM,CAI,5,Segment mismatch
+CAP-000098,SITE-002891,La Porte,IN,False,compounding,SEM,CAI,6,Segment mismatch
+CAP-000099,SITE-002892,Lewiston,ME,False,compounding,SEM,CAI,7,Segment mismatch
+CAP-000100,SITE-002893,Winona,MN,False,compounding,SEM,SEM,7,Segment only
+CAP-000101,SITE-002894,Greenville,NC,False,fiber_filament,SEM,SEM,8,Segment only
+CAP-000102,SITE-002895,Hickory,NC,False,compounding,SEM,SEM,9,Segment only
+CAP-000103,SITE-002896,St. Louis,MO,False,compounding,SEM,CAI,11,Segment mismatch
+CAP-000104,SITE-002897,Norwalk,OH,True,compounding,SEM,CAI,16,Segment mismatch
+CAP-000105,SITE-002898,Winchester,VA,False,compounding,SEM,CAI,20,Segment mismatch

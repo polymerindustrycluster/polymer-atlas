@@ -90,6 +90,22 @@ class ValidatorMutationTests(unittest.TestCase):
         self.assertIn(needle, out)
 
     # -- tests -----------------------------------------------------------
+    def test_v30_review_status_and_accidental_lift(self):
+        self.edit_rows("site_capabilities.csv", lambda r: True, lambda r: r.update(review_status="hold"))
+        self.assert_fails_with("invalid review_status")
+        self.edit_rows("site_capabilities.csv", lambda r: True,
+                       lambda r: r.update(review_status="", notes="Review hold. No site proof."))
+        self.assert_fails_with("invalid review_status")
+
+    def test_v31_held_key_and_id_stay_reserved(self):
+        name = "site_capabilities.csv"
+        held = self.edit_rows(name, lambda r: True, lambda r: r.update(review_status="review_hold", notes="Await site proof"))
+        self.append_row(name, dict(held, review_status=""))
+        code, output = run_validator(self.data)
+        self.assertNotEqual(code, 0)
+        self.assertIn("duplicate capability_id", output)
+        self.assertIn("duplicate (site_id, capability_type, term)", output)
+
     def test_site_other_note_columns_required(self):
         for column in ("processes_other_note", "materials_other_note"):
             with self.subTest(column=column):

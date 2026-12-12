@@ -65,6 +65,11 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
+if __package__:
+    from . import atlas
+else:
+    import atlas
+
 ROOT = Path(__file__).resolve().parent.parent
 # ATLAS_DATA_DIR lets scripts/test_validate.py run the validator against a
 # mutated copy of data/. Unset in normal use.
@@ -1218,7 +1223,8 @@ REL_FIELDS = ["relationship_id", "from_org_id", "relationship_type", "to_org_id"
               "notes"]
 CAP_FIELDS = ["capability_id", "site_id", "org_id", "capability_type", "term",
               "provenance", "source_ref", "observed_date", "withdrawn_date",
-              "created_by", "notes"]
+              "created_by", "notes", "review_status"]
+CAP_REVIEW_STATUSES = {"review_hold"}
 EVIDENCE_TABLES = ["organizations", "sites", "ecosystem", "programs",
                    "people"]  # [v1.10] people admitted (owner ruling 2026-11-04)
 CLAIM_TYPES = {"existence", "activity", "scope", "address", "parent", "liveness", "code", "size_band",
@@ -1555,6 +1561,13 @@ for i, r in enumerate(capabilities, 2):
     if cid in cap_ids:
         errors.append(f"site_capabilities.csv:{i} {cid} duplicate capability_id (V-30)")
     cap_ids.add(cid)
+    try:
+        held = atlas.capability_held(r)
+    except ValueError as exc:
+        errors.append(f"site_capabilities.csv:{i} {exc} (V-30)")
+    else:
+        if held and (r["review_status"] not in CAP_REVIEW_STATUSES or not (r["notes"] or "").strip()):
+            errors.append(f"site_capabilities.csv:{i} {cid} review hold requires a reason (V-30)")
     ct = r["capability_type"]
     if ct not in CAP_VOCAB:
         errors.append(f"site_capabilities.csv:{i} {cid} bad capability_type (V-30)")

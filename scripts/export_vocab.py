@@ -62,6 +62,7 @@ EXPORT = {
     "TIER_EFFECTS": ("evidence.tier_effect", "SCHEMA §4.13"),
     "CLASS_CEIL": ("evidence: highest tier_effect per source_class", "SCHEMA §4.13"),
     "REL_TYPES": ("relationships.relationship_type", "SCHEMA §4.14"),
+    "CAP_REVIEW_STATUSES": ("site_capabilities.review_status (blank when not held)", "SCHEMA §4.15"),
     "CAP_MATERIAL": ("site_capabilities.term where capability_type=material", "SCHEMA §3.6"),
     "CAP_PROCESS": ("site_capabilities.term where capability_type=process", "SCHEMA §3.6"),
     "CAP_PRODUCT": ("site_capabilities.term where capability_type=product_form", "SCHEMA §3.6"),

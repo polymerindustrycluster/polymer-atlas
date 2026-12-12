@@ -11,6 +11,11 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+if __package__:
+    from . import atlas
+else:
+    import atlas
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "polymer-atlas.db"
 TABLES = {
@@ -79,6 +84,10 @@ def load_tables(con, folder):
             start = len(rows)
             rows.extend(reader)
             counts[path.stem] = len(rows) - start
+        if table == "site_capabilities":
+            atlas.check_capability_columns(cols)
+            for row in rows:
+                atlas.capability_held(row)  # Validate before empty values become SQL NULL.
         coldef = ", ".join(f'"{c}" TEXT' for c in cols)
         con.execute(f'CREATE TABLE "{table}" ({coldef})')
         con.executemany(f'INSERT INTO "{table}" VALUES ({",".join("?" * len(cols))})',
@@ -191,7 +200,7 @@ SELECT c.org_id,
 FROM site_capabilities c
 LEFT JOIN organizations o ON o.org_id = c.org_id
 LEFT JOIN ecosystem e ON e.org_id = c.org_id
-WHERE COALESCE(c.withdrawn_date, '') = ''
+WHERE COALESCE(c.withdrawn_date, '') = '' AND COALESCE(c.review_status, '') = ''
 GROUP BY c.org_id, c.capability_type, c.term""")
     con.execute("""CREATE VIEW site_capability_detail AS
 SELECT s.site_id,
@@ -200,7 +209,8 @@ SELECT s.site_id,
        s.state,
        c.*
 FROM site_capabilities c
-JOIN sites s ON s.site_id = c.site_id""")
+JOIN sites s ON s.site_id = c.site_id
+WHERE COALESCE(c.review_status, '') = ''""")
     con.execute("""CREATE VIEW site_groups AS
 SELECT s.site_group_id,
        s.site_id,

@@ -117,6 +117,10 @@ class WithheldValues(unittest.TestCase):
         checkout = mock.patch.object(srv, "ROOT", Path(tmp.name))
         checkout.start()
         self.addCleanup(checkout.stop)
+        self.local_caps = srv.ROOT / "data/site_capabilities.csv"
+        self.local_caps.parent.mkdir()
+        self.local_caps.write_text("capability_id,site_id,capability_type,term,review_status\n"
+                                   "CAP-000005,SITE-000002,process,injection_molding,\n")
         self.db = Path(tmp.name) / "old.db"
         build_fixture(self.db)
         con = sqlite3.connect(self.db)
@@ -198,9 +202,55 @@ class WithheldValues(unittest.TestCase):
                 direct = srv.get_record("EVD-000001")["record"]
                 self.assertEqual([linked["notes"], direct["notes"]], ["[withheld from this release]"] * 2)
 
+    def test_capability_hold_legacy_and_database_union(self):
+        with self.local_caps.open("a") as out:
+            out.write("CAP-000002,SITE-000002,material,elastomers_rubber,review_hold\n")
+        self.assertEqual(srv.as_of()["status"], "legacy")
+        for include in (False, True):
+            res = srv.find_capabilities("elastomers", include_withdrawn=include, limit=1)
+            self.assertEqual(res["total_matching"], int(include))
+            self.assertEqual(res["distinct_sites_matching"], int(include))
+            self.assertEqual([r["capability_id"] for r in res["rows"]], ["CAP-000003"] if include else [])
+        with self.assertRaises(srv.AtlasError):
+            srv.get_record("CAP-000002")
+        self.assertEqual([r["capability_id"] for r in srv.get_record("SITE-000002")["capabilities"]], ["CAP-000005"])
+        self.assertEqual([r["term"] for r in srv.get_record("ORG-000001")["capability_rollup"]], ["injection_molding"])
+        with contextlib.closing(sqlite3.connect(self.db)) as con:
+            con.executescript("""
+                ALTER TABLE site_capabilities ADD COLUMN review_status TEXT;
+                UPDATE site_capabilities SET review_status='review_hold' WHERE capability_id='CAP-000005';
+            """)
+        with contextlib.closing(sqlite3.connect(self.db)) as con:
+            con.executescript("""
+                CREATE TABLE atlas_build(source_sha256, git_revision, builder_sha256, built_utc);
+                INSERT INTO atlas_build VALUES ('old','old','old','2026-10-31');
+            """)
+        revision = mock.patch.object(srv.build_sqlite, "git_revision", return_value="new")
+        revision.start()
+        self.addCleanup(revision.stop)
+        self.assertEqual(srv.as_of()["status"], "stale")
+        self.assertEqual(srv.get_record("SITE-000002")["capabilities"], [])
+        self.assertEqual(srv.find_capabilities("injection", include_withdrawn=True)["total_matching"], 0)
+        self.assertEqual(srv.get_record("ORG-000001")["capability_rollup"], [])
+        self.assertIn("review", srv.run_select("SELECT * FROM site_capabilities")["warning"])
+        with contextlib.closing(sqlite3.connect(self.db)) as con:
+            con.executescript("UPDATE site_capabilities SET review_status='unknown' WHERE capability_id='CAP-000005'")
+        with self.assertRaises(srv.AtlasError):
+            srv.find_capabilities("injection")
+
+    def test_unreadable_local_hold_is_not_an_empty_list(self):
+        for body in ("", "capability_id,review_status\nCAP-000002,bad\n",
+                     "capability_id,site_id,capability_type,term,review_status\nCAP-000002,S,m,t\n"):
+            self.local_caps.write_text(body)
+            with self.assertRaises(srv.AtlasError):
+                srv.find_capabilities("elastomers")
+        self.local_caps.unlink()
+        with self.assertRaises(srv.AtlasError):
+            srv.get_record("CAP-000002")
+
     def test_older_build_obeys_new_local_hold_without_lifting_its_own(self):
         local = srv.ROOT / "data"
-        local.mkdir()
+        local.mkdir(exist_ok=True)
         (local / "value_basis.csv").write_text(
             "record_table,record_id,field,value,basis\n"
             "sites,SITE-000002,processes,blow_molding,not_found_pending_refetch\n", encoding="utf-8")

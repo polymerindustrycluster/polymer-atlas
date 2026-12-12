@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import csv
 import datetime as _dt
 import re
 import sqlite3
@@ -32,8 +33,9 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
-    from . import build_sqlite, export_release as release, value_basis
+    from . import atlas, build_sqlite, export_release as release, value_basis
 else:
+    import atlas
     import build_sqlite
     import export_release as release
     import value_basis
@@ -323,7 +325,33 @@ def _org_summary(con: sqlite3.Connection, org_id: str | None) -> dict[str, Any] 
     )
 
 
-def _display_rules(con, stamp):
+def _review_holds(con):
+    """A legacy DB can predate a correction. Never let either source lift the other's hold."""
+    held = set()
+    if not _table_exists(con, "site_capabilities"):
+        return held
+    try:
+        fields, rows = release.read_csv(ROOT / "data/site_capabilities.csv")
+        atlas.check_capability_columns(fields)
+        if not rows:
+            raise ValueError("empty capability register")
+        if "review_status" in {r[1] for r in con.execute("PRAGMA table_info(site_capabilities)")}:
+            # Only the builder maps an empty CSV status to SQL NULL.
+            for record in con.execute("SELECT * FROM site_capabilities"):
+                row = dict(record)
+                if row["review_status"] is None:
+                    row["review_status"] = ""
+                rows.append(row)
+        for row in rows:
+            if atlas.capability_held(row):
+                held.add(row["capability_id"])
+                held.add((row["site_id"], row["capability_type"], row["term"]))
+    except (OSError, ValueError, csv.Error, sqlite3.Error) as exc:
+        raise AtlasError("Cannot verify capability review holds. Check the canonical data and rebuild.") from exc
+    return held
+
+
+def _display_rules(con, stamp, *, capabilities=False):
     """Apply §4.24 before SQL counts and limits. Raw research SQL stays separate."""
     has_basis = _table_exists(con, "value_basis")
     keys = set()
@@ -343,8 +371,14 @@ def _display_rules(con, stamp):
         return row["processes"] or None
 
     con.create_function("visible_processes", 2, visible_processes, deterministic=True)
-    con.create_function("capability_withheld", 3, lambda sid, kind, term: release.capability_withheld(sid, kind, term, keys),
-                        deterministic=True)
+    if not capabilities:
+        return keys
+    holds = _review_holds(con)
+
+    def excluded(cid, sid, kind, term):
+        return cid in holds or (sid, kind, term) in holds or release.capability_withheld(sid, kind, term, keys)
+
+    con.create_function("capability_withheld", 4, excluded, deterministic=True)
     return keys
 
 
@@ -403,7 +437,7 @@ def get_record(record_id: str) -> dict[str, Any]:
         raise AtlasError("record_id is required")
     rid = rid.upper()
     with _session() as (con, stamp):
-        keys = _display_rules(con, stamp)
+        keys = _display_rules(con, stamp, capabilities=rid.startswith(("ORG-", "SITE-", "CAP-")))
         if rid.startswith("ORG-"):
             out = _get_org(con, rid)
         else:
@@ -447,7 +481,7 @@ def _get_org(con: sqlite3.Connection, rid: str) -> dict[str, Any]:
                 con, "SELECT capability_type, term, count(DISTINCT site_id) AS site_count, "
                      "max(observed_date) AS latest_observed_date FROM site_capabilities "
                      "WHERE org_id=? AND coalesce(withdrawn_date, '')='' "
-                     "AND NOT capability_withheld(site_id, capability_type, term) "
+                     "AND NOT capability_withheld(capability_id, site_id, capability_type, term) "
                      "GROUP BY capability_type, term ORDER BY capability_type, term", (rid,))
     else:  # ecosystem
         out["parent_institution"] = _org_summary(con, row.get("parent_institution_org_id"))
@@ -484,7 +518,7 @@ def _get_other(con: sqlite3.Connection, table: str, idcol: str, rid: str) -> dic
         row = _one(con, f"SELECT {', '.join(PEOPLE_PUBLIC_COLUMNS)} FROM people WHERE person_id=?", (rid,))
     elif table == "site_capabilities":
         row = _one(con, "SELECT * FROM site_capabilities WHERE capability_id=? "
-                        "AND NOT capability_withheld(site_id, capability_type, term)", (rid,))
+                        "AND NOT capability_withheld(capability_id, site_id, capability_type, term)", (rid,))
     else:
         row = _one(con, f"SELECT * FROM {table} WHERE {idcol}=?", (rid,))
     if not row:
@@ -495,7 +529,7 @@ def _get_other(con: sqlite3.Connection, table: str, idcol: str, rid: str) -> dic
         if _table_exists(con, "site_capabilities"):
             out["capabilities"] = _rows(
                 con, "SELECT capability_id, capability_type, term, provenance, source_ref, observed_date, withdrawn_date "
-                     "FROM site_capabilities WHERE site_id=? AND NOT capability_withheld(site_id, capability_type, term) "
+                     "FROM site_capabilities WHERE site_id=? AND NOT capability_withheld(capability_id, site_id, capability_type, term) "
                      "ORDER BY capability_type, term", (rid,))
     elif table == "programs":
         out["institution"] = _org_summary(con, row.get("institution_org_id"))
@@ -607,7 +641,7 @@ def find_capabilities(
     material / product_form tags with provenance) by term (case-insensitive
     substring of the controlled `term`), joined to the site and operating
     organization. `state` filters the site's state. Withdrawn capabilities are
-    excluded unless include_withdrawn=True. Withheld terms stay hidden.
+    excluded unless include_withdrawn=True. Withheld terms and review holds stay hidden.
     Unit = capability records (site x term). distinct_sites_matching counts sites."""
     t = _s(term)
     if not t:
@@ -618,14 +652,14 @@ def find_capabilities(
     params: list[Any] = [f"%{_like_escape(t.lower())}%"]
     if state:
         conds.append("s.state = ?"); params.append(state.upper())
-    conds.append("NOT capability_withheld(c.site_id, c.capability_type, c.term)")
+    conds.append("NOT capability_withheld(c.capability_id, c.site_id, c.capability_type, c.term)")
     if not include_withdrawn:
         conds.append("c.withdrawn_date IS NULL")
     where = " WHERE " + " AND ".join(conds)
     frm = ("FROM site_capabilities c LEFT JOIN sites s ON s.site_id = c.site_id "
            "LEFT JOIN organizations o ON o.org_id = COALESCE(c.org_id, s.org_id)")
     with _session() as (con, stamp):
-        _display_rules(con, stamp)
+        _display_rules(con, stamp, capabilities=True)
         total = con.execute(f"SELECT count(*) {frm}{where}", params).fetchone()[0]
         distinct_sites = con.execute(f"SELECT count(DISTINCT c.site_id) {frm}{where}", params).fetchone()[0]
         rows = _rows(
@@ -773,7 +807,7 @@ def _authorizer(action: int, a1: Any, a2: Any, db: Any, trigger: Any) -> int:
 
 
 def run_select(sql: str, limit: int = 200) -> dict[str, Any]:
-    """Raw research SQL includes withheld values. Never use it for display counts.
+    """Raw research SQL includes withheld values and capability review holds. Never use it for display counts.
     Run ONE read-only SELECT (or WITH ... SELECT) statement against the
     Atlas db and return up to `limit` rows (hard cap 1000). Anything else --
     INSERT/UPDATE/DELETE/DDL/ATTACH/PRAGMA, multiple statements -- is rejected
@@ -811,7 +845,7 @@ def run_select(sql: str, limit: int = 200) -> dict[str, Any]:
         "returned": len(rows),
         "truncated": truncated,
         "row_cap": limit,
-        "warning": "Raw research SQL includes withheld values. Use the lookup tools for display and counts (SCHEMA §4.24).",
+        "warning": "Raw research SQL includes withheld values and capability review holds. Use the lookup tools for display and counts (SCHEMA §4.24).",
         "unit_reminder": "Name the unit and filter of any count you state (AGENTS.md §7).",
         "rows": rows,
     })
@@ -834,6 +868,7 @@ def schema_info() -> dict[str, Any]:
     return _wrap(stamp, {
         "db_path": _DB_PATH.name,
         "tables": tables,
+        "warning": "Stored row counts include historical records and may include capability review holds.",
         "docs": DOC_POINTERS,
         "counting_honesty": COUNTING_REMINDER,
         "read_only": READ_ONLY_REMINDER,

@@ -47,6 +47,24 @@ def site(i, o, street, city="Akron", state="OH", **kw):
             "operating_status": "active", "verification_tier": "B", "country": "US", **kw}
 
 
+class ReviewHold(unittest.TestCase):
+    def test_lookup_and_references_hide_hold_but_id_scan_keeps_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            write(d, 'sites_OH.csv', SITE_COLS, [site('SITE-000001', 'ORG-000001', '10 Main St', 'Akron')])
+            cols = ['capability_id', 'site_id', 'org_id', 'capability_type', 'term', 'review_status']
+            rows = [dict(zip(cols, (f'CAP-{n:06d}', 'SITE-000001', 'ORG-000001', 'process', term, status)))
+                    for n, term, status in [(1, 'extrusion', ''), (2, 'compounding', 'review_hold')]]
+            write(d, 'site_capabilities.csv', cols, rows)
+            tables = atlas.load_tables(d)
+            self.assertFalse(atlas.find_records(tables, 'CAP-000002'))
+            self.assertFalse(atlas.show(tables, 'CAP-000002')['records'])
+            self.assertEqual(atlas.show(tables, 'SITE-000001')['capabilities'], rows[:1])
+            for rid, key in [('SITE-000001', 'site_id'), ('ORG-000001', 'org_id')]:
+                self.assertEqual(atlas.show(tables, rid)['referenced_by']['site_capabilities.' + key],
+                                 {'rows': 1, 'ids': ['CAP-000001']})
+            self.assertEqual(len(tables['site_capabilities'].rows), 2)
+
+
 def build_tree(d):
     write(d, "organizations_OH.csv", ORG_COLS, [
         org("ORG-000001", "The Acme Plastics, Inc.", trade_names="Acme; OldCo Plastics", website="https://www.acme-plastics.com/about",

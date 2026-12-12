@@ -92,7 +92,14 @@ For older or mismatched builds the tools also honor holds in the checkout's
 `data/value_basis.csv` when available. If neither source supplies a basis
 table, these lookups require a rebuild.
 
-**Raw research SQL can include withheld values.** `run_select` and the
+Capability lookups also apply [§4.15](SCHEMA.md) review holds by
+capability ID and exact site, type and term. A hold in either the
+database or the checkout excludes the row, even with
+`include_withdrawn=True`. A legacy database needs the checkout's
+current `data/site_capabilities.csv` for these lookups. A hold does
+not change separately sourced site or organization tags.
+
+**Raw research SQL can include withheld values and review holds.** `run_select` and the
 table counts in `schema_info` describe the database as stored. Use the
 lookup tools for display counts. Search results give a `unit`,
 `total_matching` and `returned` (capped by `limit`).

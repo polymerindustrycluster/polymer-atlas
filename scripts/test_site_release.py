@@ -210,6 +210,24 @@ class Round3Tests(unittest.TestCase):
         self.assertEqual(export_release.check_build_consistency(data, build, db), [])
         self.assertFalse(export_release.build_is_current(data, build, db))
 
+    def test_same_count_swapped_capability_hold_stops_release(self):
+        data, build, db = self._fixture()
+        columns = ["capability_id", "site_id", "capability_type", "term", "review_status"]
+        rows = [["CAP-1", "SITE-1", "process", "extrusion", "review_hold"],
+                ["CAP-2", "SITE-1", "process", "compounding", ""]]
+        write(data / "site_capabilities.csv", columns, rows)
+        con = sqlite3.connect(db)
+        try:
+            con.execute("CREATE TABLE site_capabilities (" + ", ".join(columns) + ")")
+            con.executemany("INSERT INTO site_capabilities VALUES (?,?,?,?,?)", rows)
+            con.commit()
+            self.assertEqual(export_release.check_build_consistency(data, build, db), [])
+            con.execute("UPDATE site_capabilities SET review_status=CASE WHEN review_status='' THEN 'review_hold' ELSE NULL END")
+            con.commit()
+            self.assertTrue(any("site_capabilities" in p for p in export_release.check_build_consistency(data, build, db)))
+        finally:
+            con.close()
+
     def test_a_stale_evidence_export_is_not_current(self):
         data, build, db = self._fixture()
         import os

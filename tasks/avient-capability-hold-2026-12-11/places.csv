@@ -1,0 +1,35 @@
+segment,ordinal,city,state,kind
+SEM,1,Birmingham,Alabama,numbered
+SEM,2,Mesa,Arizona,numbered
+SEM,3,Englewood,Colorado,numbered
+SEM,4,Montrose,Colorado,numbered
+SEM,5,North Haven,Connecticut,numbered
+SEM,6,McHenry,Illinois,numbered
+SEM,7,Winona,Minnesota,numbered
+SEM,8,Greenville,North Carolina,numbered
+SEM,9,Hickory,North Carolina,numbered
+SEM,10,Avon Lake,Ohio,numbered
+SEM,11,Hatfield,Pennsylvania,numbered
+CAI,1,Glendale,Arizona,numbered
+CAI,2,Phoenix,Arizona,numbered
+CAI,3,Bethel,Connecticut,numbered
+CAI,4,Kennesaw,Georgia,numbered
+CAI,5,West Chicago,Illinois,numbered
+CAI,6,La Porte,Indiana,numbered
+CAI,7,Lewiston,Maine,numbered
+CAI,8,Holden,Massachusetts,numbered
+CAI,9,Albion,Michigan,numbered
+CAI,10,Minneapolis,Minnesota,numbered
+CAI,11,St. Louis,Missouri,numbered
+CAI,12,Mooresville,North Carolina,numbered
+CAI,13,Berea,Ohio,numbered
+CAI,14,Massillon,Ohio,numbered
+CAI,15,North Baltimore,Ohio,numbered
+CAI,16,Norwalk,Ohio,numbered
+CAI,17,Lehigh Valley,Pennsylvania,numbered
+CAI,18,Mountain Top,Pennsylvania,numbered
+CAI,19,Vonore,Tennessee,numbered
+CAI,20,Winchester,Virginia,numbered
+SEM,,Maryland Heights,Missouri,lab_b
+SEM,,Stanley,North Carolina,lab_b
+CAI,,Suwanee,Georgia,lab_b
