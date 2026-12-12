@@ -1,0 +1,6 @@
+table,record_id,field,verdict,evidence_id
+site_capabilities,CAP-000348,term,verified,
+site_capabilities,CAP-000348,provenance,verified,
+site_capabilities,CAP-000348,source_ref,verified,
+site_capabilities,CAP-000348,observed_date,verified,
+site_capabilities,CAP-000348,notes,verified,
