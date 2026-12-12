@@ -314,6 +314,21 @@ class BuildSiteTest(unittest.TestCase):
         self.assertIn("researcher records", html)  # unit named (AGENTS.md section 7)
         self.assertNotIn("Ada Researcher", html)   # names reach the page only through the finder data
 
+    def test_research_fallback_and_index_are_from_the_same_build(self):
+        page = self.read("experts.html")
+        data = (self.out / "experts.json").read_bytes()
+        digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
+        self.assertIn(f'data-integrity="sha256-{digest}"', page)
+        self.assertIn('<meta name="referrer" content="no-referrer">', page)
+        self.assertIn("window.atlasLoadIndex('experts.json'", self.read("experts.js"))
+        fallback = page.split('id="xfallback">', 1)[1].split("</div>", 1)[0]
+        insts = json.loads(data)["insts"]
+        self.assertCountEqual(re.findall(r'href="orgs/([^"]+)\.html"', fallback), insts.keys())
+        for key, (name, _, state, _) in insts.items():
+            self.assertIn(f'href="orgs/{key}.html">{html_lib.escape(name)}</a>', fallback)
+            if state == "OH":
+                self.assertIn('value="OH" data-name="Ohio"', page)
+
     def test_specialty_display_labels(self):
         n = build_site.norm_specialty
         self.assertEqual(n("polyethylene_pe"), "polyethylene (PE)")
