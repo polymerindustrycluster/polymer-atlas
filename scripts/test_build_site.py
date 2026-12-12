@@ -879,6 +879,140 @@ class DirectoryFixtureTest(unittest.TestCase):
         portage = self.read("counties/portage.html")
         self.assertRegex(portage, r'<th scope="row">100-249</th><td class="num">0</td><td class="num">1</td><td class="num">1</td>')
 
+    def test_profile_maps_need_both_coordinates_on_the_same_nonclosed_site(self):
+        geo = dict(latitude="41", longitude="-81", operating_status="unknown")
+        for rows in ([], [dict(geo, operating_status="closed")], [dict(geo, longitude="bad")],
+                     [dict(geo, latitude=None), dict(geo, longitude="")]):
+            html = build_site.explore_links("ORG-000001", "active", rows)
+            self.assertNotIn("map.html", html)
+            self.assertIn("index.html#ORG-000001", html)
+        self.assertIn("map.html#ORG-000501", build_site.explore_links("ORG-000501", "active", [geo]))
+        for status in ("closed", "merged", "acquired"):
+            self.assertEqual(build_site.explore_links("ORG-000001", status, [geo]), "")
+
+    def test_profile_links_do_not_join_websites_or_publish_ambiguous_targets(self):
+        urls = ["https://a.example", "https://b.example"]
+        links = build_site.ext_link(" ; ".join(urls))
+        self.assertEqual(re.findall('href="([^"]+)"', links), urls)
+        for val in [" ".join(urls), "https://a.example ; https://b.example/%40", "https://a.example/%40"]:
+            self.assertNotIn("href", build_site.ext_link(val))
+            self.assertNotIn("%40", build_site.ext_link(val))
+
+    def test_profile_evidence_urls_split_only_after_public_entry_checks(self):
+        left = "https://a.example/site;lang=en?x=1&y=2"
+        right = "https://b.example/catalog"
+        def links(text):
+            out = build_site.evidence_table([dict(claim_type="scope", source_ref=text)], "test")
+            self.assertNotIn("PROSE", out)
+            return re.findall('href="([^"]+)"', out)
+
+        self.assertEqual(links(f"PROSE {left};{right};{left}"), [build_site.esc(left), right])
+        for private in ("CRM", "staging/path", "pic-member-list", "workshop/local"):
+            self.assertEqual(links(f"{private} {left};{right}"), [])
+        for blocked in ("https://a.example/%2540", "https://linkedin.com/in/hidden"):
+            self.assertEqual(links(f"{blocked};{right}"), [])
+            self.assertEqual(links(f"{right};{blocked}"), [])
+
+    def test_profile_contradiction_is_claim_specific(self):
+        row = dict(claim_type="scope", source_class="own_site", tier_effect="contradicts")
+        out = build_site.evidence_table([row], "test")
+        self.assertIn("<td>Polymer scope</td><td>Company&#x27;s own site</td><td>Contradicts this claim</td>", out)
+        self.assertNotIn("Contradicts the record", out)
+
+    def test_profile_site_band_history_requires_exact_qualified_witnesses(self):
+        a = copy.deepcopy(self.atlas)
+        note = ("Current BAND-SOURCE: employee_band_site=50-99 from OSHA ITA Form 300A, "
+                "2019-12-31 (government_filing). Witness EVD-900001. Supersedes EVD-900002 dated 2019-08-07.")
+        site = dict(site_id="SITE-000005", org_id="ORG-000004", employee_band_site="50-99", notes=note)
+        now = dict(evidence_id="EVD-900001", record_table="sites", record_id=site["site_id"], claim_type="size_band",
+                   tier_effect="supports_B", source_class="government_filing", observed_date="2019-12-31",
+                   claim_detail="employee_band_site=50-99; OSHA ITA Form 300A, filing year 2019; quote: PRIVATE",
+                   source_ref="OSHA ITA Form 300A; ITA record id 1; filing year 2019; raw/private")
+        old = dict(now, evidence_id="EVD-900002", observed_date="2026-11-01", source_ref="https://old.example",
+                   claim_detail="employee_band_site=100-249: OSHA inspection 1 opened 2019-08-07: PRIVATE")
+
+        def render(*rows, **changes):
+            a.evidence["sites", site["site_id"]] = list(rows)
+            return build_site.site_evidence(a, dict(site, **changes))
+
+        current = "Size band · Current basis · 50-99 · EVD-900001"
+        previous = "Size band · Superseded · 100-249 · EVD-900002"
+        out = render(old, now)
+        self.assertIn(current, out)
+        self.assertIn(previous, out)
+        self.assertLess(out.index(current), out.index(previous))
+        for kept in ("2019-12-31", "2019-08-07", "2026-11-01", 'href="https://old.example"'):
+            self.assertIn(kept, out)
+        for hidden in ("PRIVATE", "raw/", "BAND-SOURCE", "data-nocsv"):
+            self.assertNotIn(hidden, out)
+        self.assertIn(current, render(now, notes=note.split(" Supersedes")[0]))
+        same = dict(old, claim_detail=old["claim_detail"].replace("100-249", "50-99"))
+        history = ("Historical (superseded) BAND-SOURCE: employee_band_site=50-99 from OSHA inspection record, "
+                   "opened 2019-08-07 (government_filing; band only, not a headcount). ")
+        self.assertIn("Superseded · 50-99 · EVD-900002", render(same, now, notes=history + note))
+        self.assertNotIn("Current basis", render(old, now, notes=history + note))
+        neutral = render(old, now, notes="")
+        self.assertIn("Observation · 100-249 · EVD-900002", neutral)
+        self.assertIn("Observation · 50-99 · EVD-900001", neutral)
+        for change in (dict(record_id="SITE-000006"), dict(record_table="organizations"),
+                       dict(claim_type="address"), dict(tier_effect="contradicts"), dict(source_class="own_site"),
+                       dict(source_ref=old["source_ref"]), dict(source_ref=now["source_ref"].replace("2019", "2018")),
+                       dict(observed_date="2020-12-31"), dict(claim_detail="employee_band_site=52; PRIVATE"),
+                       dict(claim_detail=now["claim_detail"].replace("_site", "_ohio"))):
+            self.assertNotIn("Current basis", render(old, dict(now, **change)), change)
+        for html in (neutral, render(old), render(now), render(old, old, now),
+                     render(dict(old, record_id="SITE-000006"), now), render(dict(old, observed_date=None), now),
+                     render(old, now, employee_band_site="100-249"),
+                     render(old, now, notes=note.replace("2019-08-07", "2019-01-01")),
+                     render(old, now, notes=note.replace("900002", "900001")),
+                     render(old, now, notes=note.replace("900001", "900002").replace("900002 dated", "900001 dated")),
+                     render(old, now, notes=note + " " + note)):
+            self.assertNotIn("Current basis", html)
+            self.assertNotIn("Superseded", html)
+        ppp = dict(old, claim_detail="employee_band_site=10-49; historical 2020 borrower-reported employment "
+                   "figure, JobsReported=27, band only; quote: PRIVATE", observed_date="2020-01-01")
+        historical = render(ppp, notes="")
+        self.assertIn("Historical · 10-49 · EVD-900002", historical)
+        self.assertNotIn("JobsReported", historical)
+
+    def test_profile_dispute_belongs_to_the_specific_site_and_value(self):
+        site = dict(self.atlas.sites[0], site_id="SITE-000545", ring_primary="1", _ring="1",
+                    _ring_inherited=False, naics_primary="326199", naics_primary_source_type="researcher_inferred")
+        def render(**changes):
+            return build_site.site_article(dict(site, **changes), self.atlas)
+
+        self.assertIn("Code questioned on 2026-12-11", render())
+        for sid in ("019018", "014003", "016017", "016401", "016410"):
+            body = render(site_id="SITE-" + sid)
+            self.assertIn("Questioned on 2026-11-06", body)
+            self.assertNotIn("Code questioned", body)
+        self.assertNotIn("question", render(site_id="SITE-000546"))
+        self.assertNotIn("Questioned on", render(ring_primary="3", _ring="3"))
+        self.assertNotIn("Questioned on", render(ring_primary="", _ring_inherited=True))
+        self.assertNotIn("Code questioned", render(naics_primary=""))
+        self.assertNotIn("Code questioned", render(naics_primary="326111"))
+        self.assertNotIn("Code questioned", render(naics_primary_source_type="government_filing"))
+
+    def test_profile_gap_does_not_borrow_owner_or_sibling_claims(self):
+        site = dict(site_id="SITE-999999", org_id="ORG-000001", sources="CRM https://hidden.invalid; https://a.example")
+        gap = build_site.site_evidence(self.atlas, site)
+        self.assertIn("No site claims recorded", gap)
+        self.assertIn('href="#evidence">Owner evidence', gap)
+        self.assertIn("https://a.example", gap)
+        self.assertIn("1 source entry left out", gap)
+        self.assertNotIn("hidden.invalid", gap)
+        self.assertNotIn("<table", gap)
+        empty = build_site.site_evidence(self.atlas, dict(site, org_id="ORG-000003", sources=None))
+        self.assertIn("or its owner", empty)
+        self.assertIn('href="#evidence">Owner sources', empty)
+        self.assertIn("No source link recorded", empty)
+        a = copy.deepcopy(self.atlas)
+        a.evidence["organizations", site["org_id"]] = [dict(claim_type="offers_line_from")]
+        offers = build_site.site_evidence(a, site)
+        self.assertIn("The owner only has product line claims.", offers)
+        self.assertIn('href="#evidence">Owner evidence', offers)
+        self.assertNotIn("only has product line claims", gap)
+
     def test_org_page_shows_structured_evidence_only(self):
         org = self.read("orgs/ORG-000001.html")
         self.assertIn('id="evidence">Evidence (4 rows for this organization; 1 more row listed with its sites above)', org)
