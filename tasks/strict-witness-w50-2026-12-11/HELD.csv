@@ -1,0 +1,3 @@
+original_id,site_id,fields,year,operator,filing_id,establishment_id,locator,reason
+EVD-483006,SITE-000042,state;street_address;zip,2020,"Multibase, Inc.",1297995,708605,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA-Data-CY-2020.zip!ITA Data CY 2020.csv:207009,strict:b:city_differs
+EVD-483115,SITE-000610,city;state;zip,2016,"ShurTech Brands, LLC",20370,67077,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_Data_CY2016.zip!ITA Data CY 2016.csv:19833,record_no_street
