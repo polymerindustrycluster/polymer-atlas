@@ -876,14 +876,19 @@ def sam_marked(src, detail, notes=""):
     # of its separators and suffix, or require two distinct registration signals.
     fields = " ".join((src, detail, notes)).casefold()
     words = re.sub(r"[^a-z0-9]+", " ", fields)
-    if re.search(r"public ?utf ?8 ?monthly", words):
-        return True
     dat = re.search(r"\bdat (?:line|row|record)\b", words)
     structure = re.search(r"(?<![a-z0-9])entity[\W_]+structure(?:\s*[:=]|[\W_]+(?:2l|8h)(?![a-z0-9]))", fields)
     evs = re.search(r"(?<![a-z0-9])evs(?:[\W_]+source)?[\W_]+(?:d[\W_]*b|e[\W_]*y|-)(?![a-z0-9])", fields)
     # UEI and primary NAICS can co-occur in other sources. Count them together.
     identifier = re.search(r"\b(?:uei|primary naics|naics primary)\b", words)
-    return sum(map(bool, (dat, structure, evs, identifier))) >= 2
+    # The monthly citation can be split across fields in any order.
+    if "monthly" in words:
+        if re.search(r"public ?utf ?8", words) or (identifier and "public" in words and re.search(r"utf ?8", words)):
+            return True
+        if re.search(r"\bmonthly ?v ?[0-9]+\b", words) and re.search(r"\buei\b", words):
+            return True
+    flags = re.search(r"\bexpires [0-9]{4}\b", words) and re.search(r"\bexclusion\b", words)
+    return sum(map(bool, (dat, structure, evs, identifier, flags))) >= 2
 
 
 def sam_collisions(rows):
@@ -949,6 +954,24 @@ def judge_sam(ev, idx, as_of):
     return "PASS", "sam_company_primary", {}
 
 
+def company_code_supported(ev, rec, quote):
+    """The cited record itself must give the company's claimed code exactly once."""
+    head = re.fullmatch(r"naics_primary ([1-9][0-9]{5});\s*", ev["claim_detail"].partition("quote:")[0])
+    if not head or head[1] != rec.get("naics_primary") or ev["claim_detail"].count("quote:") != 1:
+        return False
+    # labelled_fields collapses duplicates. Consume exactly one complete quoted field instead.
+    pattern = rf"(?:^|;)\s*(?:primary[ _]naics|naics(?:[ _]primary)?):\s*{head[1]}\s*(?=;|$)"
+    rest, n = re.subn(pattern, "", quote, flags=re.I)
+    if n != 1 or re.search(r"(?:^|;)\s*(?:(?:code|primary|secondary)[\W_]+)?[0-9]{6}\b", rest, re.I):
+        return False
+    # Another declaration can be punctuated or outside the quote. A filing ID alone is unrelated.
+    for text in (rest, ev["source_ref"], ev.get("notes") or ""):
+        compact = re.sub(r"[^a-z0-9]", "", text.casefold())
+        if re.search(r"(?:naics|industrycode)[a-z]*[0-9]{6}|sic[0-9]{4}", compact):
+            return False
+    return True
+
+
 def judge(ev, idx, _alone=False, final=False, as_of=None):
     """(verdict, reason, detail dict) for one evidence row. _alone skips the two-records rule (used by that rule). final: a directory
     row gets the legs' own verdict, as directory_result asks for it on the base and the head index (SCHEMA §4.13); otherwise a
@@ -992,6 +1015,8 @@ def judge(ev, idx, _alone=False, final=False, as_of=None):
     if fam is None:
         return "UNINSPECTABLE", "unknown_source_family", {}
     quote = detail[i + 6:].strip()
+    if table == "organizations" and claim == "code" and not company_code_supported(ev, rec, quote):
+        return "HELD", "company_code_not_supported", {}
     if src.startswith(PPP_PREFIX):
         early = judge_ppp(ev, idx, quote)
         if early:

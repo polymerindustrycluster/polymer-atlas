@@ -2241,7 +2241,45 @@ class SamPrimary(unittest.TestCase):
         self.assertEqual(result["reason"], "sam_claim")
         # The same agency and business, with no registration fields, still use the FMCSA route.
         self.check(True, source_class="government_filing", source_ref=src, links=[], tier_effect="supports_A",
-                   claim_detail=detail.split("; country:")[0], notes="Entity structure report for EVs: components")
+                   claim_type="existence", claim_detail="quote:" + detail.partition("quote:")[2].split("; country:")[0],
+                   notes="Entity structure report for EVs: components")
+
+    def test_company_filing_needs_one_explicit_matching_code(self):
+        src = "FMCSA Company Census registry 123456_updated 2026-05-08"
+        head = "naics_primary 326121; quote:  legal_name: PELICAN INCORPORATED; "
+        address = "physical_address: 123 PINE RD UNIT 7, AKRON, OH 44301"
+        code = "; primary_naics: 326121"
+        filing = dict(source_ref=src, source_class="government_filing", tier_effect="supports_A", notes="", links=[])
+        detail = head + address + code
+        self.check(True, **(filing | {"notes": "NAICS edition unspecified"}), claim_detail=detail)
+        self.check(True, **filing, claim_detail=head + address + "; NAICS primary: 326121")
+        for bad in ("", "; primary_naics: 326122", "; sic: 326121", "; primary_naics: 326121 or 326122",
+                    code + code, "; primary_naics: 326122" + code, code + "; naics: 326122",
+                    code + "; secondary NAICS: 326122", code + "; industry code: 326122",
+                    code + "; N.A.I.C.S.: 326122", code + "; 326122", code + "; code: 326122",
+                    "; quote: another record" + code):
+            with self.subTest(bad=bad):
+                self.check(**filing, claim_detail=head + address + bad)
+        self.check(**filing, claim_detail=detail.replace("326121", "326122", 1))
+        self.check(**filing, claim_detail=detail, org=self.org | {"naics_primary": "326122"})
+        self.check(**(filing | {"notes": "NAICS: 326121"}), claim_detail=head + address)
+        self.check(**(filing | {"notes": "N.A.I.C.S.: 326122"}), claim_detail=detail)
+        self.check(**(filing | {"source_ref": src + "; Primary NAICS 326122"}), claim_detail=detail)
+
+    def test_split_monthly_citation_even_with_matching_code(self):
+        src = "FMCSA Company Census registry 123456_updated 2026-05-08; "
+        note = "MONTHLY V2 2026-11-01, UEI ABC123ABC123, updated 2026-05-08"
+        detail = ("naics_primary 326121; quote:  legal_name: PELICAN INCORPORATED; "
+                  "physical_address: 123 PINE RD UNIT 7, AKRON, OH 44301; country: USA; primary_naics: ")
+        self.check(source_ref=src + "PUBLIC", notes="UTF-8 MONTHLY", source_class="government_filing",
+                   claim_detail=detail + "326121", links=[])
+        self.check(source_ref=src + "SAM:", notes="UEI ABC123ABC123", source_class="government_filing",
+                   claim_detail=detail + "326121; expires: 2024-05-08; exclusion: Y", links=[])
+        for prefix in ("SAM: PUBLIC UTF-8", "SAM / PUBLIC UTF-8", "PUBLIC UTF-8", "PUBLIC", ""):
+            for end in ("326122; expires: 2024-05-08; exclusion: Y", "326121"):
+                with self.subTest(prefix=prefix, end=end):
+                    self.check(source_ref=src + prefix, notes=note, source_class="government_filing", links=[],
+                               tier_effect="supports_A", claim_detail=detail + end)
 
     def test_monthly_filename_and_split_registration_fields_independently(self):
         # Test each signal without the others, including labels split across the row.
