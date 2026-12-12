@@ -1951,6 +1951,12 @@ class OhioNeiRoute(unittest.TestCase):
         self.assertEqual(self.verdict(source_ref=ref, claim_detail=detail, notes="", observed_date="2026-07-21"), "PASS")
         denial = "processes coating_applying; " + quote + "; process description: No coating is applied at this site"
         fake = "Ohio EPA 2023 EIS point inventory, Region 5, Facility ID 0200000001, issued 2026-07-21"
+        for kind in ("scope", "existence", "address", "invalid"):
+            with self.subTest(claim_type=kind):
+                bad = dict(positive, claim_type=kind, source_ref=fake, claim_detail=denial)
+                self.cli([bad], 0)
+                self.reject(claim_type=kind, source_ref=fake, claim_detail=denial, notes="")
+                self.cli([dict(positive, claim_type=kind)], int(kind == "scope"))
         for src, value in ((fake, denial), (fake, detail), (ref.replace("process PDF", "material PDF"), detail),
                            (ref.replace("P0123456", "P0000000"), detail), (ref.replace("p. 26", "p. 0"), detail),
                            (ref.replace("07-21", "02-30"), detail), (ref, denial), (ref, claim + "; " + quote),

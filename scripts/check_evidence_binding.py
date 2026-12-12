@@ -656,7 +656,9 @@ def nei_marked(text, *, frs_programs=False):
 
 # Identity-only permit fields cannot witness a process. Accept the Ohio Air Services
 # page citations and affirmative line descriptions used by the two held permit packets.
-OH_COATING = re.compile(r"coating[\W_]*applying|(?:^|(?:process|unit) description:)[^;]*\bcoatings?\b", re.I)
+# Classify the assertion independently of claim_type. A materials tag for coatings is separate.
+OH_COATING = re.compile(
+    r"coating[\W_]*applying|(?:^(?:process(?:es)?|activity|scope)\b|(?:process|unit) description:)[^;]*\bcoatings?\b", re.I)
 OH_AIR_PERMIT = re.compile(
     r"Ohio EPA Air Services eDocument [1-9][0-9]*, permit P(?!0000000)[0-9]{7}"
     r"(?:, issued ([0-9]{4}-[0-9]{2}-[0-9]{2}))?, process PDF p\. [1-9][0-9]*, premises PDF p\. [1-9][0-9]*"
@@ -671,7 +673,8 @@ OH_COATING_DETAIL = re.compile(
 
 def ohio_coating_permit(ev):
     ref = OH_AIR_PERMIT.fullmatch(ev["source_ref"])
-    if not ref or ev["record_table"] != "sites" or ev["source_class"] != "government_filing":
+    if (not ref or ev["record_table"] != "sites" or ev["source_class"] != "government_filing"
+            or ev["claim_type"] not in ("activity", "scope")):
         return False
     # Earlier citations omit the issue date. Strict mode still rejects those for missing period.
     issued = ref[1] or ref[2]
@@ -994,7 +997,7 @@ def judge(ev, idx, _alone=False, final=False):
     frs = (src or "").startswith("EPA FRS ") and ev.get("source_class") == "registry" and ev["claim_type"] == "existence"
     if nei_marked(src or "") or nei_marked(detail or "", frs_programs=frs) or nei_marked(ev.get("notes") or ""):
         return judge_nei(ev, idx)
-    if (ev["claim_type"] == "activity" and src.startswith("Ohio EPA ") and OH_COATING.search(detail)
+    if (src.startswith("Ohio EPA ") and OH_COATING.search(detail or "")
             and not ohio_coating_permit(ev)):
         return "UNINSPECTABLE", "ohio_coating_permit", {}
     if table not in idx.tables:
