@@ -3815,21 +3815,113 @@ EVIDENCE_CLAIM = {"existence": "Exists", "activity": "Does the work", "scope": "
 
 def evidence_strength(effect):
     if effect == "contradicts":
-        return "Contradicts the record"
+        return "Contradicts this claim"
     t = str(effect or "").replace("supports_", "")
     return f"Supports tier {t} ({TIERS[t][0].lower()})" if t in TIERS else str(effect or "")
 
 
-def evidence_table(rows, caption, nocsv=False):
-    """Claim type, source class, strength, date and source links for each evidence row. Never the claim text, lane id or notes."""
+def evidence_urls(ref):
+    # Apply entry masks and whole-token exclusions before separating adjacent links.
+    urls = []
+    for token in source_urls(ref):
+        for url in re.split(r";(?=https?://)", token, flags=re.I):
+            if public_url(url) and url not in urls:
+                urls.append(url)
+    return urls
+
+
+def observation_band(row):
+    """Only the controlled band at the start of the claim, never a count or quote."""
+    field = "site" if row.get("record_table") == "sites" else "ohio"
+    m = re.match(rf"employee_band_{field}=([0-9+-]+)(?=[:;]| from )", row.get("claim_detail") or "")
+    return m[1] if m and m[1] in {name for name, _, _ in gate.ATLAS_BANDS} else ""
+
+
+def reviewed_bands(site, sizes):
+    """Match the explicit December 11 review. Observation order and equal ranges cannot identify a witness."""
+    note = site.get("notes") or ""
+    if note.count("Current BAND-SOURCE:") != 1 or note.count("Witness EVD-") != 1:
+        return None
+    m = re.search(
+        r"(?<!\S)Current BAND-SOURCE: employee_band_site=([0-9+-]+) from OSHA ITA Form 300A, "
+        r"([0-9]{4}-12-31) \(government_filing\)\. Witness (EVD-[0-9]{6})\."
+        r"(?: Supersedes (EVD-[0-9]{6}) dated ([0-9]{4}-[0-9]{2}-[0-9]{2})\.)?$", note.strip())
+    if not m:
+        return None
+    band, filed, current, previous, prior_date = m.groups()
+    by_id = {r.get("evidence_id"): r for r in sizes}
+    if (len(by_id) != len(sizes) or current == previous or
+            set(by_id) != ({current, previous} if previous else {current})):
+        return None
+    if any(r.get("record_table") != "sites" or r.get("record_id") != site["site_id"] or
+           r.get("source_class") != "government_filing" or r.get("tier_effect") != "supports_B" or
+           not observation_band(r) or not r.get("source_ref") or
+           not gate._iso_date(r.get("observed_date") or "") for r in sizes):
+        return None
+    now = by_id[current]
+    if (band != site.get("employee_band_site") or band != observation_band(now) or
+            filed != now.get("observed_date") or
+            not now["claim_detail"].startswith(f"employee_band_site={band}; OSHA ITA Form 300A, filing year {filed[:4]};") or
+            not re.match(rf"OSHA ITA Form 300A; ITA record id [0-9]+; filing year {filed[:4]};", now["source_ref"])):
+        return None
+    if note.count("Supersedes EVD-") != int(bool(previous)):
+        return None
+    if previous:
+        old = by_id[previous]
+        # The inspection's open date can predate the date the evidence was observed.
+        if not gate._iso_date(prior_date) or prior_date >= filed or gate.dated_osha_or_ppp(old) != prior_date:
+            return None
+        if "Historical (superseded) BAND-SOURCE:" in note:
+            history = (f"Historical (superseded) BAND-SOURCE: employee_band_site={observation_band(old)} "
+                       f"from OSHA inspection record, opened {prior_date} (government_filing; band only, not a headcount).")
+            if not note.strip()[:m.start()].rstrip().endswith(history):
+                return None
+    elif "Historical (superseded) BAND-SOURCE:" in note:
+        return None
+    return current, previous, prior_date
+
+
+def evidence_table(rows, caption, site=None):
+    """Structured observations and public links only. The CSV uses the same cells in display order."""
+    sizes = [r for r in rows if r.get("claim_type") == "size_band"]
+    review = reviewed_bands(site, sizes) if site and sizes else None
+    current, previous, prior_date = review or (None, None, None)
+    # Only the explicitly paired site histories add a download. Owner tables keep theirs.
+    nocsv = site is not None and not previous
+
+    def claim(r):
+        kind = r.get("claim_type")
+        label = EVIDENCE_CLAIM.get(kind, kind)
+        if kind != "size_band":
+            return label
+        eid = r.get("evidence_id") or ""
+        head = (r.get("claim_detail") or "").partition("quote:")[0]
+        status = "Observation"
+        if eid == current:
+            status = "Current basis"
+        elif eid == previous:
+            status = "Superseded"
+        elif re.search(r"; historical 20(?:20|21) borrower-reported employment figure,", head):
+            status = "Historical"
+        elif len(sizes) == 1 and not (site and "Current BAND-SOURCE:" in (site.get("notes") or "")):
+            return label
+        band = observation_band(r)
+        if band and re.fullmatch(r"EVD-[0-9]{6}", eid):
+            label += f" · {status} · {band} · {eid}"
+            if eid == previous and prior_date != r.get("observed_date"):
+                label += f" · Source dated {prior_date}"
+        return label
+
     order = list(EVIDENCE_CLAIM)
-    rows = sorted(sorted(rows, key=lambda r: r.get("observed_date") or "", reverse=True),
-                  key=lambda r: order.index(r["claim_type"]) if r.get("claim_type") in order else len(order))
+    rows = sorted(rows, key=lambda r: r.get("observed_date") or "", reverse=True)
+    if current:
+        rows.sort(key=lambda r: r.get("evidence_id") != current)
+    rows.sort(key=lambda r: order.index(r["claim_type"]) if r.get("claim_type") in order else len(order))
     body = "".join(
-        f'<tr><td>{esc(EVIDENCE_CLAIM.get(r.get("claim_type"), r.get("claim_type")))}</td>'
+        f'<tr><td>{esc(claim(r))}</td>'
         f'<td>{esc(EVIDENCE_CLASS.get(r.get("source_class"), r.get("source_class")))}</td>'
         f'<td>{esc(evidence_strength(r.get("tier_effect")))}</td><td>{esc(r.get("observed_date"))}</td>'
-        f'<td>{url_links(source_urls(r.get("source_ref"))) or "&mdash;"}</td></tr>' for r in rows)
+        f'<td>{url_links(evidence_urls(r.get("source_ref"))) or "&mdash;"}</td></tr>' for r in rows)
     return table_wrap(
         f'<table{" data-nocsv" if nocsv else ""}><caption>{esc(caption)}</caption><thead><tr><th scope="col">Claim</th>'
         '<th scope="col">Source class</th><th scope="col">Strength</th><th scope="col">Observed</th><th scope="col">Source</th>'
@@ -3866,7 +3958,7 @@ def site_evidence(a, s):
     key = f'evidence-{esc(safe_id(sid))}'
     if shown:
         return (f'<details class="srcs" id="{key}"><summary>Evidence for this site ({plural(len(shown), "row")})</summary>'
-                f'{evidence_table(shown, "Evidence for " + str(s.get("site_name") or sid), nocsv=True)}</details>')
+                f'{evidence_table(shown, "Evidence for " + str(s.get("site_name") or sid), site=s)}</details>')
     owner = evidence_view(a, "ecosystem" if oid in a.eco else "organizations", oid)
     context = "No site claims recorded."
     if not owner:

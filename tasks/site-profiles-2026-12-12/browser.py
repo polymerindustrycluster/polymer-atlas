@@ -1,4 +1,6 @@
 """After build_pages, run uv run --offline --with playwright python -B tasks/site-profiles-2026-12-12/browser.py SITE [CAPTURES]."""
+import csv
+import os
 import re
 import sys
 from pathlib import Path
@@ -12,8 +14,14 @@ from playwright.sync_api import expect, sync_playwright
 root = Path(sys.argv[1]).resolve(strict=True)
 shots = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 base = "https://atlas.test/polymer-atlas/"
-questions = [(855, 19018, "showroom"), (2441, 14003, "distribution"), (259, 16017, "Extrusion"),
-             (2255, 16401, "servicing"), (3607, 16410, "retail"), (511, 545, "headquarters")]
+questions = [
+    (855, 19018, "The Chicago Ridge showroom is a sales office. The review chose Ring 3 for qualifying producer sales offices. Local production remains unconfirmed."),
+    (2441, 14003, "The Corona warehouse distributes finished products. The review chose Ring 3 for that distribution role. Local production remains unconfirmed."),
+    (259, 16017, "This Auburndale warehouse distributes products. Extrusion at another address does not establish production here."),
+    (2255, 16401, "The Neenah service center works on roll covers. Evidence does not settle whether servicing or polymer processing is its main activity."),
+    (3607, 16410, "The De Pere site combines plastics fabrication and retail. Which activity predominates remains unclear."),
+    (511, 545, "The North Canton warehouse and headquarters functions call the production classification into question."),
+]
 
 
 def exercise(browser, engine, width, height, scripts=True):
@@ -143,13 +151,47 @@ def exercise(browser, engine, width, height, scripts=True):
             site = profile(oid, sid)
             expect(find(".s-badges .question")).to_have_count(1)
             ring = site.locator("dt", has_text="Ring").locator("+ dd")
-            expect(ring).to_contain_text("Questioned on " + ("2026-12-11" if sid == 545 else "2026-11-06"))
-            assert reason in ring.inner_text() and "Ring 1" in ring.inner_text(), sid
-            code = find("dd", has_text="Code questioned")
-            expect(code).to_have_count(int(sid == 545))
+            date = "2026-12-11" if sid == 545 else "2026-11-06"
+            expect(ring).to_be_visible()
+            expect(ring).to_have_text(f"Ring 1 Questioned on {date}. {reason}", use_inner_text=True)
+            expect(find("dd", has_text="Code questioned")).to_have_count(int(sid == 545))
             if sid == 545:
-                expect(code).to_contain_text("326199 (researcher inferred, confidence high)")
+                code = site.locator("dt", has_text="NAICS (site)").locator("+ dd")
+                expect(code).to_be_visible()
+                expect(code).to_have_text(
+                    "326199 (researcher inferred, confidence high) Code questioned on 2026-12-11. "
+                    "Warehouse and headquarters use does not establish this inferred code.", use_inner_text=True)
                 inspect("dispute")
+            if sid in (19018, 14003):
+                activate(site.locator(".srcs summary"))
+                contradiction = site.locator("tbody tr", has_text="Contradicts this claim")
+                expect(contradiction.locator("td").first).to_have_text("Polymer scope")
+        profile(4636)
+        sources = find("#evidence ~ .table-wrap tbody tr td:last-child")
+        pairs = sources.filter(has=find("a + a"))
+        expect(pairs).to_have_count(2)
+        for pair in pairs.all():
+            expect(pair.locator("a").first).to_have_attribute("href", re.compile(r"^https://www[.]edmonds[.]edu/"))
+            expect(pair.locator("a").last).to_have_attribute(
+                "href", "https://catalog.edmonds.edu/preview_program.php?catoid=68&poid=18009")
+        expect(sources.locator('a[href*=";https://"]')).to_have_count(0)
+        site = profile(455, 487)
+        panel = site.locator(".srcs")
+        activate(panel.locator("summary"))
+        bands = panel.locator("tbody tr", has_text="Size band")
+        expect(bands.locator("td:first-child")).to_have_text([
+            "Size band · Current basis · 50-99 · EVD-483423",
+            "Size band · Superseded · 100-249 · EVD-020337 · Source dated 2019-08-07"])
+        expect(bands.nth(0).locator("a")).to_have_count(0)
+        expect(bands.nth(1).locator("a")).to_have_attribute("href", re.compile(r"inspection_detail[?]id=344227111$"))
+        inspect("history")
+        if not phone:
+            with page.expect_download() as download:
+                activate(panel.get_by_role("button", name="Download these rows (CSV)"))
+            with download.value.path().open(encoding="utf-8-sig", newline="") as f:
+                exported = list(csv.reader(f))
+            assert exported == panel.locator("table").evaluate(
+                "t=>Array.from(t.rows,r=>Array.from(r.cells,c=>c.textContent.trim()))")
         profile(1731)
         for host in ("nissha.com", "nissha.medical"):
             expect(find(f'dd a[href="https://{host}"]')).to_have_count(1)
@@ -176,19 +218,25 @@ def exercise(browser, engine, width, height, scripts=True):
         inspect("ecosystem")
         activate(find('a[href="../graph/map.html#ORG-000158"]'))
         expect(page).to_have_url(base + "graph/map.html#ORG-000158")
+        def selected():
+            expect(find("#card h2")).to_have_text("Cleveland State University")
+            expect(find('#card a[href$="orgs/ORG-000158.html"]')).to_be_visible()
+
+        selected()
         if phone:
             page.set_viewport_size(dict(width=844, height=390))
-        expect(find("#card h2")).to_have_text("Cleveland State University")
-        expect(find('#card a[href$="orgs/ORG-000158.html"]')).to_be_visible()
+            selected()
     assert not errors, errors
     page.close()
     print(engine, width, "scripts" if scripts and width != 768 else "static", "checked")
 
 
 with sync_playwright() as pw:
+    fallback = Path.home() / "Library/Caches/ms-playwright/webkit-2388/pw_run.sh"
+    webkit = os.getenv("WEBKIT_EXECUTABLE") or (str(fallback) if fallback.is_file() else None)
     for engine in ("chrome", "webkit"):
         with (pw.chromium.launch(channel="chrome") if engine == "chrome" else pw.webkit.launch(
-                executable_path=str(Path.home() / "Library/Caches/ms-playwright/webkit-2388/pw_run.sh"))) as browser:
+                executable_path=webkit)) as browser:
             exercise(browser, engine, 390, 844)
             exercise(browser, engine, 1366, 860)
             exercise(browser, engine, 320, 640, False)
