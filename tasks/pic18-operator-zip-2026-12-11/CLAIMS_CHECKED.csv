@@ -1,0 +1,11 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-000056,zip,corrected,EVD-483296
+sites,SITE-000209,zip,corrected,EVD-483435
+sites,SITE-001719,zip,corrected,EVD-483436
+sites,SITE-001913,zip,corrected,EVD-483437
+sites,SITE-000064,zip,held,
+sites,SITE-000429,zip,held,
+sites,SITE-001673,zip,held,
+sites,SITE-001721,zip,held,
+sites,SITE-001767,zip,held,
+sites,SITE-001796,zip,held,
