@@ -35,6 +35,10 @@ When both sources cover a site, the later date wins; on an exact date
 tie the day-precise source (`osha_inspection`) is named, because its
 date is a witnessed day rather than a period end.
 
+Defaults combine the original extracts and the December 12 supplement.
+An explicit path replaces the complete input for that family, including
+its supplement. Pass both original paths for a historical replay.
+
 Usage:
   python3 scripts/derive_last_activity.py [--data-dir data]
       [--inspection tasks/last-activity-street-leg-2026-11-22/inputs/witness_extract_sites_inspection.csv]
@@ -42,6 +46,8 @@ Usage:
 """
 import argparse
 import csv
+import hashlib
+import io
 import re
 import sys
 from collections import Counter
@@ -55,6 +61,17 @@ ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ROOT / "tasks/last-activity-street-leg-2026-11-22/inputs"
 INSPECTION = INPUTS / "witness_extract_sites_inspection.csv"
 ITA = INPUTS / "witness_extract_sites_ita.csv"
+SUPPLEMENT = ROOT / "tasks/pic18-activity-supplement-2026-12-12"
+DEFAULTS = {
+    "inspection": (
+        (INSPECTION, "b0539e3ffe75d70c63b7050f86de01e61ac4bcede4ef8236ec528b170ca4acbf"),
+        (SUPPLEMENT / "supplement_inspection.csv", "11791a922df3c663ae8fc7c0dc92c7aebdbf33a452c226fefa75b7842b8fef44"),
+    ),
+    "ita": (
+        (ITA, "12329ea6f4c6b963f328c1d6db2aa2328ba1e9ee9aaaa7f5c51fffbf6c1e7ecc"),
+        (SUPPLEMENT / "supplement_ita.csv", "32c20316071f3fa1e3efe0ec317dfb9212fa5349eec640374f4f21fbe34a98bb"),
+    ),
+}
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 YEAR_RE = re.compile(r"\d{4}")
 
@@ -72,13 +89,24 @@ def load_streets(files):
     return out
 
 
-def candidates(path: Path, kind: str, streets: dict):
+def candidates(path: Path, kind: str, streets: dict, *, digest=None):
     """-> (applied [(site_id, date, source_label, day_precise)], rejected [(site_id, kind, printed)], tier_b).
     A tier-A row is applied only when same_street() holds."""
     applied, rejected, tier_b = [], [], 0
-    with open(path, newline="", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            if (r.get("match_tier") or "").strip() != "A":
+    raw = Path(path).read_bytes()
+    if digest and hashlib.sha256(raw).hexdigest() != digest:
+        raise SystemExit(f"{path}: activity input checksum mismatch")
+    with io.StringIO(raw.decode("utf-8"), newline="") as f:
+        rows = csv.DictReader(f, strict=True)
+        fields = rows.fieldnames or []
+        required = {"match_tier", "record_id", "street_as_printed", "witness_date_latest"}
+        if not required.issubset(fields) or len(fields) != len(set(fields)) or "" in fields:
+            raise SystemExit(f"{path}: invalid activity header")
+        for r in rows:
+            if (None in r or None in r.values() or not r["record_id"].strip()
+                    or r["match_tier"].strip() not in ("A", "B")):
+                raise SystemExit(f"{path}: malformed activity row")
+            if r["match_tier"].strip() != "A":
                 tier_b += 1
                 continue
             sid = (r.get("record_id") or "").strip()
@@ -97,35 +125,48 @@ def candidates(path: Path, kind: str, streets: dict):
                 applied.append((sid, d, label, precise))
             else:
                 rejected.append((sid, kind, r.get("street_as_printed") or ""))
+    if not (applied or rejected or tier_b):
+        raise SystemExit(f"{path}: empty activity extract")
     return applied, rejected, tier_b
 
 
-def derive(data: Path, inspection: Path, ita: Path):
+def derive(data: Path, inspection=None, ita=None):
     """-> (best {site_id: (date, label, precise)}, stats, rejected rows, shard files, streets)."""
     files = sorted(data.glob("sites_*.csv"))
     if not files:
         raise SystemExit(f"no sites shards under {data}")
     streets = load_streets(files)
     best, stats, rejected = {}, {}, []
-    for path, kind in ((inspection, "inspection"), (ita, "ita")):
-        applied, rej, tier_b = candidates(Path(path), kind, streets)
-        stats[kind] = (len(applied), tier_b, len(rej))
-        rejected += rej
-        for sid, d, label, precise in applied:
-            cur = best.get(sid)
-            if cur is None or (d, precise) > (cur[0], cur[2]):
-                best[sid] = (d, label, precise)
+    for kind, replacement in (("inspection", inspection), ("ita", ita)):
+        sources = DEFAULTS[kind]
+        if replacement is not None:
+            path = Path(replacement)
+            if path.resolve() == sources[1][0]:
+                raise SystemExit(f"{path}: a supplement cannot replace a complete extract")
+            sources = [(path, sources[0][1] if path.resolve() == sources[0][0] else None)]
+        count = excluded = failed = 0
+        for path, digest in sources:
+            applied, rej, tier_b = candidates(path, kind, streets, digest=digest)
+            count += len(applied)
+            excluded += tier_b
+            failed += len(rej)
+            rejected.extend(rej)
+            for sid, d, label, precise in applied:
+                cur = best.get(sid)
+                if cur is None or (d, precise) > (cur[0], cur[2]):
+                    best[sid] = (d, label, precise)
+        stats[kind] = (count, excluded, failed)
     return best, stats, rejected, files, streets
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data-dir", default=str(ROOT / "data"))
-    ap.add_argument("--inspection", default=INSPECTION)
-    ap.add_argument("--ita", default=ITA)
+    ap.add_argument("--inspection", type=Path, help="replace all inspection inputs")
+    ap.add_argument("--ita", type=Path, help="replace all ITA inputs")
     a = ap.parse_args()
 
-    best, stats, rejected, files, streets = derive(Path(a.data_dir), Path(a.inspection), Path(a.ita))
+    best, stats, rejected, files, streets = derive(Path(a.data_dir), a.inspection, a.ita)
     written = 0
     for fp in files:
         raw = fp.read_bytes()
