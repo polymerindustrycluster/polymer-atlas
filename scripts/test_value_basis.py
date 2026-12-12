@@ -277,10 +277,12 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("PIC-18 owners of active tier A-C sites: 1", summary)
 
-        with self.subTest(case="empty path"), redirect_stderr(StringIO()):
-            with self.assertRaises(SystemExit) as err:
-                run("--summary", "--check", "--pages", "")
-            self.assertEqual(err.exception.code, 2)
+        for flags in [("--summary", "--check"), ()]:
+            with self.subTest(case="empty path", flags=flags), redirect_stderr(StringIO()):
+                with patch.object(vb, "generate", side_effect=AssertionError("empty store generated")):
+                    with self.assertRaises(SystemExit) as err:
+                        run(*flags, "--pages", "")
+                self.assertEqual(err.exception.code, 2)
 
         pages = ("--pages", str(t.root / "pages"))
         missing = ("--pages", str(t.root / "missing"))
@@ -295,6 +297,8 @@ class Verdicts(unittest.TestCase):
             status, report = run("--check", *store)
             self.assertEqual(status, expected)
             self.assertIn(message, report)
+            with self.subTest(case=case, diagnostic="store wording"):
+                self.assertIn("corpus manifest, " if store else "corpus manifest (no --pages), ", report)
             combinations = [("--summary", "--check", *store)]
             if store:
                 combinations.append((*store, "--summary"))
@@ -307,6 +311,23 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("missing from the store", report)
         self.assertIn("has no basis row", report)
+
+        t.write_table()
+        path = t.root / "data" / "value_basis.csv"
+        lines = path.read_text().splitlines()
+        self.assertTrue(lines[-1].startswith(",".join(KEY) + ","))
+        lines[-1] = ",".join(KEY)  # Keep the four key cells, lose the basis and its evidence.
+        path.write_text("\n".join(lines) + "\n")
+        status, report = run("--check", *missing)
+        self.assertEqual(status, 1)
+        self.assertIn("missing from the store", report)
+        self.assertIn("never hand-edited", report)
+        for flags in [("--summary", "--check"), ("--summary",)]:
+            with self.subTest(case="four cells", flags=flags):
+                status, output = run(*flags, *missing)
+                self.assertEqual(status, 1)
+                self.assertIn("PIC-18 summary unavailable", output)
+                self.assertTrue(output.endswith(report), output)
 
     def test_stated_verdict_replays_against_the_stored_page(self):
         t = self.tree([verdict("STATED", QUOTE, str(OFFSET))])
