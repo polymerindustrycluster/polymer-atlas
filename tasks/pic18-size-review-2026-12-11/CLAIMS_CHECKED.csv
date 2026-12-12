@@ -1,0 +1,10 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-000085,employee_band_site,confirmed,EVD-483417
+sites,SITE-000184,employee_band_site,confirmed,EVD-483418
+sites,SITE-000200,employee_band_site,confirmed,EVD-483419
+sites,SITE-000248,employee_band_site,corrected,EVD-483420
+sites,SITE-000401,employee_band_site,corrected,EVD-483421
+sites,SITE-000458,employee_band_site,corrected,EVD-483422
+sites,SITE-000487,employee_band_site,corrected,EVD-483423
+sites,SITE-001632,employee_band_site,corrected,EVD-483424
+sites,SITE-001860,employee_band_site,corrected,EVD-483425
