@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-Base `8b22ade88ed18673dca65e74a5302688a19c13d4`. Save a byte copy of
+Base `3034e2f1a4187ed1298babe516650221fd35f545`. Save a byte copy of
 `data/registry_links.csv` before applying this pass. The
 [December 12 decision](../../DECISIONS.md#2026-12-12--ohio-registration-checks-for-22-pic-18-titles)
 limits review to the IDs in [links.csv](links.csv). Of 134 records

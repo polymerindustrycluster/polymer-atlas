@@ -12,7 +12,7 @@ if not __debug__:
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "8b22ade88ed18673dca65e74a5302688a19c13d4"
+BASE = "3034e2f1a4187ed1298babe516650221fd35f545"
 ORIGINAL = HERE.parent / "pic18-ohio-charters-2026-12-12"
 previous = runpy.run_path(str(ORIGINAL / "check.py"))
 git, records, index = (previous[k] for k in ("git", "records", "index"))
