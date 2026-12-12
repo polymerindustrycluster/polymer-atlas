@@ -1337,3 +1337,25 @@ This decision records uncertainty. It implies no closure or finding
 that a plant lacks either capability. Restore each tag separately
 under [§4.24](docs/SCHEMA.md) only after review of dated, direct
 evidence for that site and value. Keep the original record and history.
+
+## 2026-12-12 · Ohio charter numbers for 76 screened PIC-18 organizations
+
+At 06:54 EST John chose “Allow the narrow transcript check for charter
+numbers”. For these 76 organizations only, the dated December 7–11
+Ohio Secretary of State Business Search session transcriptions may serve
+as the primary reading for a blank Ohio charter number. The original
+session lines let reviewers check each structured selection against the
+name, number and form actually recorded. The results table comes from
+the same lookups and provides no independent corroboration.
+
+Require an active registration, the full held legal name (case and outer
+whitespace only), agreement on the literal number and entity type, a
+compatible Atlas form, a single owner and independent review. Leave
+conflicts, unresolved alternatives and disputed histories blank. Keep
+every prior link. The [pass journal](tasks/pic18-ohio-charters-2026-12-12/README.md)
+records 69 organization links and seven holds.
+
+This exception ends with that list. It changes no other source rule,
+field or entity. Registration identifies the organization only. It
+establishes no location, operation, activity, founding year or ownership
+relationship. No filing date becomes an Atlas date.
