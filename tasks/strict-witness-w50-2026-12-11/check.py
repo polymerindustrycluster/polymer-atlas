@@ -85,8 +85,20 @@ def scan(folder):
     print(len(paths), "HEAD blobs read,", len(nonempty), "nonempty Python files checked")
 
 
-def rows(data):
-    return list(csv.DictReader(io.StringIO(data.decode(), newline=""), strict=True))
+def checked_rows(reader, expected=None):
+    header = next(reader, [])
+    require(header and all(k.strip() for k in header) and len(header) == len(set(header)),
+            "invalid CSV header: missing, blank or duplicate column")
+    if expected is not None:
+        require(header == list(expected), "unexpected packet columns")
+    for row in reader:
+        require(len(row) == len(header), f"wrong CSV width at line {reader.line_num}")
+        yield dict(zip(header, row))
+
+
+def rows(data, expected=None):
+    reader = csv.reader(io.StringIO(data.decode(), newline=""), strict=True)
+    return list(checked_rows(reader, expected))
 
 
 def filings(store, manifest, locator):
@@ -99,8 +111,8 @@ def filings(store, manifest, locator):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         require(z.namelist() == [member], "unexpected ITA member")
         with io.TextIOWrapper(z.open(member), encoding="utf-8-sig", newline="") as raw:
-            reader = csv.DictReader(raw, strict=True)
-            found = [(i, r) for i, r in enumerate(reader, 1) if reader.line_num == int(line)]
+            reader = csv.reader(raw, strict=True)
+            found = [(i, r) for i, r in enumerate(checked_rows(reader), 1) if reader.line_num == int(line)]
     require(len(found) == 1, "missing or duplicated physical line")
     return found[0]
 
@@ -160,8 +172,8 @@ def replay(gate, store):
               gate.strict_age_reason(trial, "osha_ita", today) or "within window")
         holds.append(dict(original_id=eid, site_id=sid, fields=";".join(fields), year=year, operator=name,
                           filing_id=raw["id"], establishment_id=raw["establishment_id"], locator=locator, reason=reason))
-    require(rows(show(TASK + "/HELD.csv")) == holds, "held witness mismatch")
-    require(rows(show(TASK + "/CLAIMS_CHECKED.csv")) == checked, "claim set mismatch")
+    require(rows(show(TASK + "/HELD.csv"), holds[0]) == holds, "held witness mismatch")
+    require(rows(show(TASK + "/CLAIMS_CHECKED.csv"), checked[0]) == checked, "claim set mismatch")
     print("PASS: both filing replays, six held fields, 0 admissions, unchanged data")
 
 
