@@ -6,6 +6,8 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [x] `done 2026-12-01 (PRs #586 and #589, merged)` **Distributor line offers.** Apply the 13:31 owner ruling in the schema, then replay and publish the qualifying PIC-18 distributor–producer pairs in a separate PR. First user: the Atlas controller. Check use by 2026-12-20.
 
+- [ ] `claimed:atlas-1211-a2 2026-12-11` **Recheck the two sealed A2 matches for blank site size bands.** [Pass journal](pic18-a2-reconcile-2026-12-11/README.md).
+
 - [ ] `claimed:atlas-gate-directory-band 2026-12-05` **Gate route for library directory `size_band` rows (SCHEMA v1.22.0, §4.13).** `judge_directory` beside `judge_ppp` in `scripts/check_evidence_binding.py`, the V-22 and V-23 exceptions in `scripts/validate.py`, planted defects in the tests. Gate code and tests only: no data row changes, no band is filled. Branch `agent/claude/gate-directory-band-2026-12-05`.
 
 - [ ] `claimed:atlas-p1-vocab-repair 2026-11-23` **V-55 vocabulary repair.** Replay the owner-approved process and material migration and enforce Ring 3 process subtype scope. See `tasks/p1-vocab-repair-2026-11-23/`.
