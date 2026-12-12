@@ -708,6 +708,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 ## PIC-18 street repairs from dated government filings
 - [ ] `claimed:atlas-1211-correct 2026-12-11` **ATLAS-34 PIC-18 site size review.** Compare nine populated bands with dated OSHA records under R13 and preserve prior witnesses.
 - [ ] `claimed:atlas-1211-addr 2026-12-11` **ATLAS-34 PIC-18 OSHA fields.** Check dated OSHA filings for blank site ZIPs and primary NAICS codes. Hold ambiguous matches and conflicts.
+- [ ] `claimed:atlas-1211-epa 2026-12-12` **ATLAS-34 Ashland site NAICS.** Check the primary code against EPA filings and retain seven holds. [Journal](pic18-ashland-rcra-2026-12-12/README.md).
 - [ ] `claimed:atlas-1211-postal 2026-12-11` **ATLAS-34 PIC-18 operator ZIPs.** Check blank physical ZIPs at ten fixed sites against operator pages and archived addresses.
 - [ ] `claimed:atlas-1211-geo 2026-12-11` **ATLAS-34 PIC-18 ZIP gaps.** Check retained Census Exact replies and fill qualifying blank ZIPs only.
 - [ ] `claimed:atlas-1211-filing-bands 2026-12-11` **ATLAS-34 PIC-18 site size.** Check every active tier A–C site with a missing band against dated OSHA filings under R13, including sites with a known owner or sibling band.
