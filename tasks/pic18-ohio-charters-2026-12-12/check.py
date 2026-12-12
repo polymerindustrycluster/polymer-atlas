@@ -18,7 +18,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from regions import PIC18
 
-BASE = "a9446b47b783715df325028f59943ba0da64a0f6"
+BASE = "54be4731c27eca6274dbc36a404c444f70aede75"
 TABLE = "data/registry_links.csv"
 CHARTER = "OHIO_SOS_CHARTER"
 # IDs only, sorted and joined by LF. Keep the finite screen separate from the reading.

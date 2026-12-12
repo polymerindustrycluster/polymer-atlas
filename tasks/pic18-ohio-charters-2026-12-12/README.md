@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-Starting at `a9446b47b783715df325028f59943ba0da64a0f6`, preserve a
+Starting at `54be4731c27eca6274dbc36a404c444f70aede75`, preserve a
 byte copy of the link table and all previous links. Apply the
 [December 12 decision](../../DECISIONS.md#2026-12-12--ohio-charter-numbers-for-76-screened-pic-18-organizations)
 only to blank organization links in the 76 previously screened records.
