@@ -1,0 +1,10 @@
+evidence_id,site_id,org_id,capability_type,term,capability_id,decision,scope
+EVD-483397,SITE-000601,ORG-000562,process,compounding_unspecified,,existing,CAP-001611 already records compounding under P0140443.
+EVD-483398,SITE-000630,ORG-001128,material,polystyrene_ps_hips,CAP-002000,admit,P001 expandable polystyrene pellets.
+EVD-483399,SITE-000997,ORG-000927,material,coatings,CAP-002001,admit,Coatings at the R001 and R002 dip stations. No formulation claim.
+EVD-483400,SITE-000997,ORG-000927,material,epoxy,CAP-002002,admit,Epoxy at the R001 and R002 dip stations.
+EVD-483401,SITE-001937,ORG-001943,material,foams_polymeric,,no_term,No exact material term for polymer foam.
+EVD-483402,SITE-001937,ORG-001943,material,polystyrene_ps_hips,CAP-002003,admit,P005 polystyrene foam insulation boards.
+EVD-483403,SITE-002114,ORG-002157,material,composites_frp,,no_term,No exact material term for reinforced plastic composites.
+EVD-483404,SITE-000661,ORG-000620,process,injection_molding,CAP-002004,admit,Universal Plastics lists injection molding in its Middlefield block at 15285 South State Ave. Archive dated 2026-08-13.
+EVD-483405,SITE-000661,ORG-000620,process,foam_molding_structural,,no_term,No exact process term for structural foam.
