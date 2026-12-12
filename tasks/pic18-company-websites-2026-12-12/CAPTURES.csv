@@ -1,0 +1,6 @@
+record_id,key,url,observed_date,sha256,quote_offset,quote
+ORG-001982,1982c,https://www.xlpatternshop.com/contact,2026-12-12,4cfba9b9ff921c1c64548aa72d9f83725ddae055aab8962469be588e4eaa7d73,751,"Proudly Located in Orrville, OH Located in Northeast Ohio, XL Pattern Shop serves manufacturers throughout the region"
+ORG-001982,1982c-archive,https://web.archive.org/web/20261121182425id_/https://www.xlpatternshop.com/contact,2026-12-12,4cfba9b9ff921c1c64548aa72d9f83725ddae055aab8962469be588e4eaa7d73,751,"Proudly Located in Orrville, OH Located in Northeast Ohio, XL Pattern Shop serves manufacturers throughout the region"
+ORG-001441,1441usa,https://www.howmet.com/united-states/,2026-12-12,e7e3e58125c1f1e30a107b66fae4b81aed4f08ea2db0bfe6a39e7d3b4bbe2644,7145,"Cleveland (Tempcraft) 3960 South Marginal Road Cleveland, OH 44114 United States"
+ORG-001441,1441usa-archive,https://web.archive.org/web/20260608142259id_/https://www.howmet.com/united-states/,2026-12-12,4ac374678c88a07c8ca072b67ccecfa871a815f0b0a0b02ea2af0cfd712c2b85,5688,"Cleveland (Tempcraft) 3960 South Marginal Road Cleveland, OH 44114 United States"
+ORG-001441,1441cert,https://www.howmet.com/wp-content/uploads/sites/3/2025/02/howmet-corp-AS9100.pdf,2026-12-12,2b2e5ac797532358b647b34b2c58aa8fcebc367453838d02533fa821de86c989,,
