@@ -870,7 +870,20 @@ SAM_MARKER = re.compile(
 
 
 def sam_marked(src, detail, notes=""):
-    return SAM_MARKER.search(src) or SAM_MARKER.search(detail) or SAM_MARKER.search(notes)
+    if SAM_MARKER.search(src) or SAM_MARKER.search(detail) or SAM_MARKER.search(notes):
+        return True
+    # An agency prefix can be missing or misleading. Match the monthly stem independently
+    # of its separators and suffix, or require two distinct registration signals.
+    fields = " ".join((src, detail, notes)).casefold()
+    words = re.sub(r"[^a-z0-9]+", " ", fields)
+    if re.search(r"public ?utf ?8 ?monthly", words):
+        return True
+    dat = re.search(r"\bdat (?:line|row|record)\b", words)
+    structure = re.search(r"(?<![a-z0-9])entity[\W_]+structure(?:\s*[:=]|[\W_]+(?:2l|8h)(?![a-z0-9]))", fields)
+    evs = re.search(r"(?<![a-z0-9])evs(?:[\W_]+source)?[\W_]+(?:d[\W_]*b|e[\W_]*y|-)(?![a-z0-9])", fields)
+    # UEI and primary NAICS can co-occur in other sources. Count them together.
+    identifier = re.search(r"\b(?:uei|primary naics|naics primary)\b", words)
+    return sum(map(bool, (dat, structure, evs, identifier))) >= 2
 
 
 def sam_collisions(rows):

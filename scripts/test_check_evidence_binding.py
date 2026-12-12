@@ -2222,6 +2222,45 @@ class SamPrimary(unittest.TestCase):
                 self.assertEqual(b.judge(ev, b.Index([self.site], [self.org]))[1], "sam_claim")
         self.assertFalse(b.sam_marked("USAspending bulk", "Samuel Inc", "ISAM.gov.uk, SAM Industries"))
 
+    def test_monthly_extract_without_agency_prefix(self):
+        # #675: the old FMCSA route ignored the conflicting primary and D&B fields.
+        other = "FMCSA Company Census registry 123456_"
+        src = other + "updated 2026-05-08"
+        detail = ("naics_primary 326121; quote:  legal_name: PELICAN INCORPORATED; "
+                  "physical_address: 123 PINE RD UNIT 7, AKRON, OH 44301; country: USA; "
+                  "primary_naics: 326122; entity_structure: 2L; expires: 2027-05-08; evs: D&B; exclusion: -")
+        fake = self.row | dict(source_class="government_filing", tier_effect="supports_A", claim_detail=detail)
+        idx = b.Index([self.site], [self.org])
+        for agency in ("SAM:", "SAM / gov", "(SAM)", "SAM —", ""):
+            monthly = self.row["source_ref"].replace("SAM.gov", agency)
+            for ref, notes in ((other + monthly, ""), (src, monthly)):
+                ev = fake | dict(source_ref=ref, notes=notes)
+                result, = b.judge_all([ev], idx, strict_as_of=self.day)
+                self.assertEqual(result["reason"], "sam_claim", (agency, ref, notes))
+        result, = b.judge_all([fake | dict(source_ref=src, notes="")], idx, strict_as_of=self.day)
+        self.assertEqual(result["reason"], "sam_claim")
+        # The same agency and business, with no registration fields, still use the FMCSA route.
+        self.check(True, source_class="government_filing", source_ref=src, links=[], tier_effect="supports_A",
+                   claim_detail=detail.split("; country:")[0], notes="Entity structure report for EVs: components")
+
+    def test_monthly_filename_and_split_registration_fields_independently(self):
+        # Test each signal without the others, including labels split across the row.
+        for fragment in ("PUBLIC_UTF-8_MONTHLY_V2_20261101.ZIP", "public.utf8-monthly.v3.2027-01-01.dat",
+                         "SAM: PUBLIC UTF-8 MONTHLY", "PUBLIC_UTF8_MONTHLY_V1_20230101_abcd.dat"):
+            for i in range(3):
+                fields = ["FMCSA Company Census registry 123456_", "", ""]
+                fields[i] += fragment
+                self.assertTrue(b.sam_marked(*fields), fields)
+        for fields in (("DAT line 23", "UEI ABC123ABC123", ""), ("", "primary_naics: 326121", "DAT row 23"),
+                       ("entity structure: 8H", "", "evs: -"), ("UEI ABC123ABC123", "entity_structure: 2L", ""),
+                       ("", "naics_primary 326121", "EVS: D&B"), ("DAT line 23", "", "EVS source D&B")):
+            self.assertTrue(b.sam_marked(*fields), fields)
+        for fields in (("USAspending", "recipient_uei: ABC123ABC123", "primary_naics: 326121"),
+                       ("FMCSA Company Census", "primary_naics: 326121", "Exports components for EVs"),
+                       ("Primary NAICS 326121", "entity structure report", "EVs: motors"),
+                       ("Monthly report", "Samuel Corp", "public data, UTF-8"), ("DAT line 23", "", "")):
+            self.assertFalse(b.sam_marked(*fields), fields)
+
     def test_same_spelling_parent_on_either_revision(self):
         clean = b.Index([self.site], [self.org], links=[self.link])
         parent = self.org | dict(org_id="O-2", legal_name="Pelican Incorporated")
