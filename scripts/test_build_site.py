@@ -238,7 +238,8 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_county_page_has_a_jump_line_to_its_long_sections(self):
         page = self.read("counties/summit.html")
-        for anchor in ("sites", "programs", "ecosystem"):
+        self.assertLess(page.index('id="sites"'), page.index('id="rings"'))
+        for anchor in ("sites", "programs", "ecosystem", "compare", "rings", "naics", "processes", "bands", "qcew"):
             self.assertEqual(page.count(f'href="#{anchor}"'), 1, anchor)
             self.assertEqual(page.count(f'id="{anchor}"'), 1, anchor)                  # the target exists, once
 
@@ -258,10 +259,21 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(by_unit["Organization rows (parents)"], "2")
         self.assertIn("Tier U", idx)
         summit = self.read("counties/summit.html")
-        self.assertIn('<div class="big">2</div><div class="unit">Site rows</div>', summit)
-        self.assertIn("operating status active; all verification tiers", summit)
+        self.assertIn('<strong>2</strong> active sites<br>All tiers · 1 owner', summit)
+        self.assertIn('<strong>1</strong> active site<br>Tiers A–C · 1 owner', summit)
+        self.assertIn('Active sites include 1 tier U candidate.', summit)
+        self.assertIn('Site rows (Ohio; this county; operating status active; all tiers)', summit)
+        closed = self.read("counties/cuyahoga.html")
+        self.assertIn("1 site row in total, 1 with other statuses", closed)
+        self.assertIn("No active site rows.", closed)
+        self.assertNotIn("#SITE-000004", closed)
         self.assertIn("Tier A", summit)
         self.assertNotIn("Old Rubber - Cleveland", summit)    # closed, other county
+
+    def test_county_comparisons_name_the_two_tier_restricted_breakdowns(self):
+        summit = self.read("counties/summit.html")
+        self.assertNotIn("The headline counts cover active sites in tiers A–C.", summit)
+        self.assertIn("Process and employee band figures cover active sites in tiers A–C.", summit)
 
     def test_qcew_benchmark_is_labelled(self):
         summit = self.read("counties/summit.html")
@@ -929,6 +941,29 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertEqual(self.number(r'PIC-18 total</th><td></td><td class="num"><strong>([\d,]+)</strong>', idx), expected)
         page = self.directory_page
         self.assertEqual(self.number(r"([\d,]+) such site rows", page), expected)
+
+    def test_county_profiles_link_each_active_site_to_its_own_record(self):
+        counties = {name: [] for name in build_site.PIC18}
+        for path in sorted((build_site.ROOT / "data").glob("sites_*.csv")):
+            with path.open(newline="", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    if row["state"] == "OH" and row["county"]:
+                        counties.setdefault(row["county"], []).append(row)
+        with (build_site.ROOT / "data/ecosystem.csv").open(newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row["state"] == "OH" and row["county"]:
+                    counties.setdefault(row["county"], [])
+        index = build_site.build_counties_index(self.ctx).split('<div class="county-names">')[1].split("</div>")[0]
+        self.assertEqual(re.findall(r'<a href="([^"]+)">([^<]+)</a>', index),
+                         [(c.lower().replace(" ", "-") + ".html", c) for c in sorted(counties)])
+        for county, rows in counties.items():
+            page = build_site.build_county_page(self.ctx, county)
+            active = [r for r in rows if r["operating_status"] == "active"]
+            ac = [r for r in active if r["verification_tier"] in ("A", "B", "C")]
+            for label, group in [("All tiers", active), ("Tiers A–C", ac)]:
+                self.assertIn(f'{label} · {len({r["org_id"] for r in group}):,} owner', page, county)
+            expected = [(r["org_id"], r["site_id"]) for r in active]
+            self.assertCountEqual(re.findall(r'href="../orgs/(ORG-\d+)\.html#(SITE-\d+)"', page), expected, county)
 
     def test_home_county_map_matches_the_site_shards(self):
         home = build_site.build_index(self.ctx)

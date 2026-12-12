@@ -1855,6 +1855,57 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .tbar button{min-height:44px}
 .tbar .tmsg{color:var(--muted);font-size:var(--t-sm)}
 
+/* ---- Ohio county profiles and comparison tables ---- */
+.oh-counties{padding-block:16px 36px}
+.oh-counties h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.035em;color:var(--proc)}
+.oh-counties h2{color:var(--proc);border:0;margin:1.25em 0 .35em;padding:0}
+.oh-counties h2 span{display:block;font:400 1rem/1.5 var(--f-body);color:var(--muted);margin-top:4px}
+.county-path{margin:0;font-size:var(--t-sm);font-weight:700;color:var(--muted)}
+.county-counts{display:flex;flex-wrap:wrap;gap:12px 4rem}
+.county-counts p{margin:0;color:var(--muted)}
+.county-counts strong{font-size:2rem;line-height:1.1;color:var(--proc)}
+.county-jump{display:flex;flex-wrap:wrap;gap:0 1.5rem;border-block:1px solid var(--line);background:var(--bg)}
+.county-jump a,.county-names a{display:flex;align-items:center;min-height:44px;font-weight:700}
+.county-names{columns:8rem;column-gap:1.25rem;margin-bottom:2rem}
+.county-names a{break-inside:avoid;border-bottom:1px solid var(--line)}
+.oh-counties .tbar{gap:8px;margin-top:10px}
+.oh-counties .tfilter{flex:1 1 11rem;min-width:0}
+.oh-counties .tfilter input{flex:1;max-width:24rem;min-height:44px;border-color:var(--accent);font-size:1rem}
+.oh-counties .tfilter input::placeholder{color:var(--muted);opacity:1}
+.oh-counties .tbar button{font-size:var(--t-sm);font-weight:700;color:var(--accent);border-color:currentColor}
+.oh-counties .tbar button:hover{color:var(--accent-hover)}
+.oh-counties .tbar button:disabled{color:var(--muted);cursor:default}
+.oh-counties .table-wrap{line-height:1.45}
+.oh-counties caption{font-size:var(--t-sm);font-weight:400}
+.oh-counties tbody td:first-child a{font-weight:700}
+@media (min-width:641px){.county-sites td:nth-child(7){width:24%}}
+@media (min-width:641px) and (max-width:1000px){
+  .oh-counties :is(th,td){padding:7px 5px}
+  .oh-counties table{font-size:.9rem}
+  .county-sites td:nth-child(-n+3){overflow-wrap:anywhere;hyphens:auto}
+  .county-sites th:nth-child(2) button{width:6rem}
+  .oh-counties thead th{letter-spacing:0;text-transform:none}
+}
+@media screen and (min-width:20rem) and (min-height:32rem){
+  .county-sections{position:sticky;top:0;z-index:2}
+  .oh-counties :is(h2,a,button,input,[tabindex]){scroll-margin-top:4rem}
+}
+@media (max-width:640px){
+  .oh-counties{overflow-wrap:anywhere}
+  .county-counts{gap:8px;font-size:.875rem}
+  .county-counts p{flex:1 1 auto}
+  .county-counts+p{margin:10px 0;line-height:1.4}
+  .county-jump{justify-content:space-between;gap:0 .75rem;font-size:var(--t-sm)}
+  .oh-counties h2{font-size:1.25rem;margin-top:1rem}
+  .oh-counties .tbar button{padding-inline:6px}
+  .oh-counties table.stack tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .oh-counties table.stack td::before{flex:none;max-width:36%;letter-spacing:0;text-transform:none}
+  .oh-counties table.stack td.num::before{max-width:none}
+  .county-sites table.stack tbody td:first-child{display:block;text-align:left;font-size:1.125rem}
+  .county-sites table.stack tbody td:first-child::before{display:none}
+  .oh-counties table.stack tbody a{display:inline-flex;align-items:center;min-height:40px}
+}
+
 /* ---- explorers: the graph, map + network and trade-show pages render inside the shell as one full-width stage ---- */
 main.viz{max-width:none;padding:0;position:relative;height:max(540px,calc(100svh - 140px));overflow:hidden;font-size:15px;line-height:1.45}
 .viz h1,.viz h2,.viz h3{border:0;margin:0;padding:0;text-wrap:balance}
@@ -3724,20 +3775,36 @@ that figure; it is not zero.</p>"""
         f"<tbody>{eco_rows}</tbody></table>", "Ecosystem organizations") if eco else "<p>None recorded.</p>")
     progs_html = program_table(progs, a, with_inst=True, root="../orgs/") if progs else "<p>None recorded.</p>"
 
+    ac_owners = {s["org_id"] for s in ac}
+    candidates = sum(s.get("verification_tier") == "U" for s in active)
+    region = f"PIC-18 · {JOBSOHIO_REGION[county]}" if county in PIC12 else "Outside PIC-18"
     body = f"""
-<p class="small"><a href="index.html">Ohio counties</a> &rsaquo; {esc(county)}</p>
+<p class="county-path"><a href="index.html">Ohio counties</a> / {esc(region)}</p>
 <h1>{esc(county)} County, Ohio</h1>
-<p class="small jump">Jump to: <a href="#sites">Sites</a> &middot; <a href="#programs">Programs</a> &middot; <a href="#ecosystem">Ecosystem organizations</a></p>
-<p class="lede">One-page summary of the polymer industry records the Atlas holds for {esc(county)} County,
-{("a PIC-18 county (" + JOBSOHIO_REGION[county] + " region)") if county in PIC12 else "outside the PIC-18 counties"}. {esc(SOURCE_CLASS_NOTE)}</p>
-<div class="cards">
-<div class="card"><div class="big">{fmt_int(len(active))}</div><div class="unit">Site rows</div><div class="filter">{esc(county)} County, Ohio; operating status active; all verification tiers</div></div>
-<div class="card"><div class="big">{fmt_int(len(ac))}</div><div class="unit">Site rows, tiers A-C</div><div class="filter">{esc(county)} County, Ohio; operating status active; verification tiers A-C (the basis of the headline counts)</div></div>
-<div class="card"><div class="big">{fmt_int(len(org_ids))}</div><div class="unit">Organization rows with an active site row here</div><div class="filter">distinct parent organizations of those site rows; all tiers</div></div>
-<div class="card"><div class="big">{fmt_int(len(eco))}</div><div class="unit">Ecosystem organization rows</div><div class="filter">located in the county; all statuses and tiers</div></div>
-<div class="card"><div class="big">{fmt_int(len(progs))}</div><div class="unit">Program rows</div><div class="filter">located in the county; status active; all tiers</div></div>
+<div class="county-counts">
+<p><strong>{fmt_int(len(active))}</strong> active {"site" if len(active) == 1 else "sites"}<br>All tiers · {plural(len(org_ids), "owner")}</p>
+<p><strong>{fmt_int(len(ac))}</strong> active {"site" if len(ac) == 1 else "sites"}<br>Tiers A–C · {plural(len(ac_owners), "owner")}</p>
 </div>
-{f'<p class="small muted">{plural(not_active, "further site row")} in this county {"has" if not_active == 1 else "have"} another operating status (closed, idled, unknown, pre-revenue) and are not listed or counted.</p>' if not_active else ''}
+<p class="small muted">Active sites include {plural(candidates, "tier U candidate")}.
+{plural(len(sites), "site row")} in total, {fmt_int(not_active)} with other statuses.</p>
+<nav class="county-jump county-sections" aria-label="County sections">
+<a href="#sites">Sites</a><a href="#programs">Programs</a><a href="#ecosystem">Ecosystem</a><a href="#compare">Compare</a>
+</nav>
+<div class="county-sites">
+<h2 id="sites">Active sites</h2>
+{sites_tbl}
+</div>
+<h2 id="programs">Programs in {esc(county)} County <span>{plural(len(progs), "active program")} · All tiers</span></h2>
+{progs_html}
+<h2 id="ecosystem">Ecosystem organizations in {esc(county)} County <span>{plural(len(eco), "organization")} · All statuses and tiers</span></h2>
+{eco_html}
+<h2 id="compare">Compare establishments</h2>
+<nav class="county-jump" aria-label="County comparisons">
+<a href="#rings">Ring</a><a href="#naics">NAICS</a><a href="#processes">Process</a><a href="#bands">Employee band</a><a href="#qcew">BLS benchmark</a>
+</nav>
+<p class="small muted">{esc(SOURCE_CLASS_NOTE)} Process and employee band figures cover active sites in tiers A–C.
+The site list and breakdowns by ring and NAICS also include tier U candidates.
+Other statuses, including closed, idled, unknown and pre-revenue, fall outside the active counts.</p>
 <h2 id="rings">Establishments by ring</h2>
 {ring_tbl}
 <p class="small muted">An asterisk (*) marks a ring inherited from the parent organization because the site row records none.
@@ -3751,18 +3818,12 @@ Tier U rows are candidates; they are included here because this page shows all t
 <h2 id="bands">Establishments by employee band</h2>
 {band_table(ac, a, county) if ac else "<p>No active tier A-C site rows.</p>"}
 <p class="small muted">Bands, not headcounts. Where a site row records no band, the parent organization's Ohio band is counted in its own column.</p>
-<h2>Benchmark: BLS QCEW</h2>
+<h2 id="qcew">Benchmark: BLS QCEW</h2>
 {qcew_html}
-<h2 id="sites">Sites</h2>
-{sites_tbl}
-<h2 id="programs">Programs in {esc(county)} County</h2>
-{progs_html}
-<h2 id="ecosystem">Ecosystem organizations in {esc(county)} County</h2>
-{eco_html}
 """
     return page(ctx, f"{county} County", body, "../", "counties",
                 f"{county} County, Ohio: polymer industry establishments by ring and NAICS, programs, ecosystem and QCEW benchmark.",
-                main_attrs=" data-share-tables")
+                main_class="wrap oh-counties", main_attrs=" data-share-tables")
 
 
 def ohio_counties(a):
@@ -3815,6 +3876,7 @@ def build_counties_index(ctx):
             "<th scope=\"col\" class=\"num\">Ecosystem organization rows</th>"
             "<th scope=\"col\" class=\"num\">Program rows, active</th>"
             "<th scope=\"col\" class=\"num\">QCEW 2023 private NAICS 326 establishments (benchmark)</th></tr></thead>")
+    links = "".join(f'<a href="{esc(slug(c))}.html">{esc(c)}</a>' for c in names)
     body = f"""
 <h1>Ohio counties</h1>
 <p class="lede">County one-pagers cover the 18 PIC-18 counties and every other Ohio county with at least one site row or ecosystem organization row, of any status or tier.</p>
@@ -3828,6 +3890,11 @@ candidates. All counts are Atlas database rows by the unit named in the column h
 count benchmark from BLS, not matched coverage; "n/a" means the bundled benchmark file has no row for that
 county, which is not a zero. County is taken from each site's physical address.</p>
 </details>
+<nav class="county-jump" aria-label="Compare county totals">
+<a href="#pic18">Compare PIC-18 counties</a><a href="#other">Compare other Ohio counties</a>
+</nav>
+<h2>County profiles <span>{len(names)} Ohio counties, A–Z</span></h2>
+<div class="county-names">{links}</div>
 <details class="dsummary" id="pic18" data-fold open><summary><h2>PIC-18 counties</h2></summary>
 {table_wrap(f"<table><caption>PIC-18 counties (NEO-SMART region: JobsOhio Team NEO and Lake to River)</caption>{head}<tbody>{pic_rows}</tbody></table>", "PIC-18 counties")}
 </details>
@@ -3835,7 +3902,7 @@ county, which is not a zero. County is taken from each site's physical address.<
 {table_wrap(f"<table><caption>Other Ohio counties with at least one Atlas row</caption>{head}<tbody>{other_rows}</tbody></table>", "Other Ohio counties")}
 </details>
 """
-    return page(ctx, "Ohio counties", body, "../", "counties", main_attrs=" data-share-tables")
+    return page(ctx, "Ohio counties", body, "../", "counties", main_class="wrap oh-counties", main_attrs=" data-share-tables")
 
 
 # --------------------------------------------------------------------------
