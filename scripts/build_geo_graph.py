@@ -282,7 +282,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
         const hi = state.org>=0 ? O[state.org].t.includes(n) : sel===n+O.length;
         const radius = 3+Math.sqrt(degree(n))*0.34;
         ctx.fillStyle = sel>=0 && !hi ? P.border : t.x ? P.free : P[t.k];
-        ctx.beginPath(); ctx.arc(x,y,Math.max(0,radius),0,2*Math.PI); ctx.fill();
+        ctx.beginPath(); ctx.arc(x,y,Math.max(0, radius),0,2*Math.PI); ctx.fill();
         if ((hi || sel<0) && x>0 && x<vw && y>0 && y<vh) labels.push([t.l,x,y,radius,hi]);
       }
       let num = 0;
@@ -291,7 +291,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
     if (state.hover>=0) {
       const i=state.hover;
       ctx.strokeStyle=P.accent; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(xAt(cur[2*i]),yAt(cur[2*i+1]),Math.max(0,r/px+3),0,2*Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(xAt(cur[2*i]),yAt(cur[2*i+1]),Math.max(0, r/px+3),0,2*Math.PI); ctx.stroke();
     }
     if (state.org>=0 && state.t===0) {
       const ids = view.focusSite != null ? [view.focusSite] : view.sites.get(state.org);
@@ -299,7 +299,7 @@ SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail})
         if (!visible(i)) continue;
         const x = xAt(cur[2*i]), y = yAt(cur[2*i+1]);
         ctx.strokeStyle=P.accent; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.arc(x,y,Math.max(0,r/px+3),0,2*Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x,y,Math.max(0, r/px+3),0,2*Math.PI); ctx.stroke();
         if (x>0 && x<vw && y>0 && y<vh) label(S[i].c || S[i].n,x,y,7,true);
       }
     }

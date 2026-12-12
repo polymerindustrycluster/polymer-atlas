@@ -335,7 +335,7 @@ def network_page(title, active, description, facts, examples, root, libs, boot, 
 <div id="reader" hidden>
   <div class="info"><div><div id="stat" role="status"></div>
   <div class="note">{"All tiers, including unknown status. Closed sites excluded. Approximate locations." if geo else "All tiers, including unknown status. Tags can come from any site of an organization."}</div></div>
-  <div class="row"><button id="toggle" aria-expanded="false" aria-controls="filters">{"Ring filters" if geo else "Link filters"}</button>
+  <div class="row"><button id="toggle">{"Ring filters" if geo else "Link filters"}</button>
   <div class="visual"><div class="row">{buttons}</div></div></div></div>
   <div id="filters" hidden>{MAP_FILTERS if geo else GRAPH_FILTERS}</div>
   <div class="board">
@@ -661,6 +661,8 @@ READER = r"""(() => {
     $("rings").append(el("label",{},el("input",{type:"checkbox",checked:true,id:"r"+(r||"x")}),
       el("span",{className:"sw",style:"background:var(--r"+(r||"x")+")"}),rings[r]));
   }
+  $("toggle").setAttribute("aria-controls","filters");
+  $("toggle").setAttribute("aria-expanded","false");
   $("toggle").onclick = () => {
     $("filters").hidden = !$("filters").hidden;
     $("toggle").setAttribute("aria-expanded",String(!$("filters").hidden));
