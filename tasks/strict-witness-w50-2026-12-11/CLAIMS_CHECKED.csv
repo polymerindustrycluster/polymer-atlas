@@ -1,0 +1,7 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-000042,state,held,
+sites,SITE-000042,street_address,held,
+sites,SITE-000042,zip,held,
+sites,SITE-000610,city,held,
+sites,SITE-000610,state,held,
+sites,SITE-000610,zip,held,

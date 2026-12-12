@@ -608,12 +608,11 @@ def git_info(repo_root):
 # --------------------------------------------------------------------------
 # page layout
 
-# The five menu items (owner ruling 2026-11-23, ATLAS-40). Map is the street map; the other three map and graph views and the
-# 3D skyline sit one click away in the "Views" strip shown under the header on those pages.
+# The five main destinations (owner ruling 2026-11-23) and a separate strip for the five views.
 NAV = [("directory", "Find companies", "directory.html"), ("map", "Map", "map.html"), ("counties", "Counties", "counties/index.html"),
        ("experts", "Research & programs", "experts.html"), ("about", "About the data", "index.html#method")]
 VIEWS = [("map", "Street map", "map.html"), ("geo", "Map + network", "graph/map.html"), ("graph", "Industry graph", "graph/index.html"),
-         ("shows", "Trade shows in 3D", "graph/events.html"), ("sky", "3D skyline", "skyline.html")]
+         ("shows", "Trade shows", "graph/events.html"), ("sky", "3D skyline", "skyline.html")]
 # Fonts and three.js are self-hosted (copied from scripts/assets/ into the site) so the site keeps
 # its rule of no third-party requests outside the street map (test_external_requests_only_on_map_page).
 FONT_FILES = ["lato-400-latin", "lato-700-latin"]
@@ -639,14 +638,14 @@ class Ctx:
 def page(ctx, title, body, root="", active="", description="", head_extra="", scripts="", main_class="wrap", main_attrs=""):
     """The one shell every built page goes through, the graph pages included (build_graph.py and friends import this).
     root: path from the page to the site root; main_class "viz" makes <main> a full-width stage for the explorers."""
-    nav = "".join(
-        '<li><a href="%s%s"%s>%s</a></li>' % (root, href, ' aria-current="page"' if key == active else "", esc(label))
-        for key, label, href in NAV)
-    views = ""
-    if active in {k for k, _, _ in VIEWS}:
-        views = ('<nav class="views" aria-label="Views"><div class="wrap"><ul>' + "".join(
+    def links(items):
+        return "".join(
             '<li><a href="%s%s"%s>%s</a></li>' % (root, href, ' aria-current="page"' if key == active else "", esc(label))
-            for key, label, href in VIEWS) + "</ul></div></nav>")
+            for key, label, href in items)
+
+    # On phones the five views are always in reach on home and within the views themselves.
+    direct = active == "index" or any(key == active for key, _, _ in VIEWS)
+    controls = "site-nav" if direct else "site-nav view-nav"
     if active in ("directory", "search", "counties"):
         head_extra += '<meta name="referrer" content="no-referrer">'
     desc = esc(description or "Public, source-backed database of the US polymer, plastics and rubber industry.")
@@ -668,7 +667,6 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 <link rel="preload" href="{root}fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{root}fonts/lato-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}style.css">
-<noscript><style>.menu-btn{{display:none}}.site-header nav{{display:block}}</style></noscript>
 {head_extra}
 </head>
 <body>
@@ -676,11 +674,11 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 <header class="site-header">
 <div class="wrap">
 <a class="brand" href="{root}index.html"><img src="{root}brand/pic-mark-white.svg" alt="" width="30" height="30">Polymer Industry Atlas</a>
-<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-<nav id="site-nav" aria-label="Main"><ul>{nav}</ul></nav>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="{controls}" hidden>Menu</button>
+<nav id="site-nav" aria-label="Main"><ul>{links(NAV)}</ul></nav>
 </div>
 </header>
-{views}
+<nav class="views" aria-label="Views" id="view-nav"{'' if direct else ' data-in-menu'}><div class="wrap"><ul>{links(VIEWS)}</ul></div></nav>
 <main id="main" class="{main_class}" tabindex="-1"{main_attrs}>
 {body}
 </main>
@@ -809,15 +807,34 @@ SHELL_JS = r"""(function () {
     retry.addEventListener('click', load);
     load();
   };
+  // Without scripts the county links open the same lists as static pages.
+  var entry = document.getElementById('regional-search');
+  if (entry) {
+    entry.hidden = false;
+    document.querySelector('.entry-national').hidden = false;
+    document.querySelectorAll('#county-picker [data-county]').forEach(function (a) {
+      a.setAttribute('href', 'directory.html?county=' + encodeURIComponent(a.dataset.county) + '#find');
+    });
+  }
   // Phone menu: the Menu button shows and hides the main nav; Escape closes it and returns focus to the button.
   var btn = document.querySelector('.menu-btn'), nav = document.getElementById('site-nav');
   if (!btn || !nav) return;
+  btn.hidden = false;
+  var views = document.getElementById('view-nav');
   function set(open) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
   });
-  nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  function closeOnLink(e) {
+    if (btn.getAttribute('aria-expanded') === 'true' && e.target.closest('a')) {
+      set(false);
+      btn.focus({preventScroll: true});
+    }
+  }
+  nav.addEventListener('click', closeOnLink);
+  views.addEventListener('click', closeOnLink);
+  window.matchMedia('(max-width: 60rem)').addEventListener('change', function () { set(false); });
 })();
 """
 
@@ -1275,8 +1292,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);o
 a{color:var(--accent);text-underline-offset:2px;transition:color .15s}
 a:hover{color:var(--accent-hover);text-decoration-thickness:2px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:var(--accent-fg);padding:8px 12px;z-index:1000}
-.skip:focus{left:8px;top:8px}
+.skip,.skip-counties{position:fixed;left:8px;top:8px;clip-path:inset(50%);background:var(--accent);color:var(--accent-fg);padding:8px 12px;z-index:1000}
+.skip:focus,.skip-counties:focus{clip-path:none}
 .site-header{position:relative;z-index:5;background:var(--deep);color:var(--on-deep)}
 .site-header a{color:var(--on-deep)}
 .site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:10px;padding-bottom:10px}
@@ -1299,7 +1316,7 @@ h3{font:700 1.15rem/1.25 var(--f-display);margin:1.4em 0 .4em}
 .site-footer{background:var(--deep);color:var(--on-deep-muted);padding:28px 0 32px;font-size:.9rem}
 .site-footer a{color:var(--light-blue)}
 .site-footer a:hover{color:#fff}
-.site-footer p{margin:.35em 0}
+.site-footer p{margin:.35em 0;overflow-wrap:anywhere}
 .site-footer .muted{color:var(--on-deep-muted)}
 .footer-brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:12px;color:var(--on-deep)}
 .footer-brand img{height:56px;width:auto;display:block}
@@ -1392,55 +1409,96 @@ ul.results .meta{color:var(--muted);font-size:.9rem}
 .leaflet-popup-content a{color:#15727f}
 @media print{.site-header nav,.menu-btn,.views,.skip,.filters,#map{display:none}}
 
-/* ---- home: industry skyline hero (deep-teal stage) + explorers ---- */
-.hero{position:relative;margin:-24px calc(50% - 50vw) 0;background:radial-gradient(120% 90% at 65% 35%,#0c6473 0%,#073f49 42%,#052e36 75%);color:var(--on-deep);overflow:hidden}
-.hero-stage{position:relative;height:min(78vh,720px);min-height:460px}
-#skyline{position:absolute;inset:0}
-.hero-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,46,54,.94) 0%,rgba(5,46,54,.78) 30%,rgba(5,46,54,0) 52%)}
-@media (max-width:720px){.hero-stage::before{background:linear-gradient(180deg,rgba(5,46,54,.94) 0%,rgba(5,46,54,.82) 55%,rgba(5,46,54,0) 80%)}}
-#skyline canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+/* Skyline */
+.sky-page{padding-block:22px 40px}
+.sky-page [hidden]{display:none!important}
+.sky-head,.sky-list>div,.sky-list li,.sky-key,.sky-links,.sky-focus,.sky-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sky-head{margin-bottom:18px}
+.sky-head p{font:bold .78rem/1.3 var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0}
+.sky-head h1{margin:4px 0 0;font-size:2.25rem}
+.sky-layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:32px}
+.sky-map,.sky-list,.sky-list li div{min-width:0}
+.sky-panel{display:grid;grid-template-columns:1fr auto;background:var(--deeper);border-radius:10px;color:var(--on-deep);overflow:hidden;
+ background-image:radial-gradient(ellipse at 64% 40%,#0b5360,transparent 72%)}
+.sky-page button{cursor:pointer;font:700 .92rem/1.1 var(--f-display);border-radius:6px;border:1px solid #63959b;
+  padding:6px 12px;min-height:44px;min-width:44px;color:inherit;background:var(--deep)}
+.sky-page #sky-open{background:var(--deep);color:var(--on-deep);border:none;flex:none;padding-inline:18px}
+.sky-panel :focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
+.sky-page button:hover,.sky-page #sky-open:hover{background:var(--blue-dark)}
+.sky-page button[aria-pressed=true]{color:var(--deeper);background:var(--light-blue);border-color:transparent}
+.sky-page button:disabled{opacity:.65;cursor:default}
+.sky-focus,.sky-tools{justify-content:center;padding:12px;flex-wrap:wrap}
+.sky-focus{justify-self:start}
+.sky-tools{grid-column:2;grid-row:1}
+#skyline,.sky-info,.sky-key{grid-column:1/-1}
+#skyline{position:relative;overflow:clip;width:100%;max-width:100%;aspect-ratio:1.95;min-height:190px;max-height:62vh}
+#skyline canvas,#skyline svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+#skyline canvas{cursor:grab;touch-action:pan-y pinch-zoom}
 #skyline canvas:active{cursor:grabbing}
-.hero-copy{position:absolute;left:max(16px,calc(50% - 584px));top:32px;max-width:min(480px,calc(100% - 32px));pointer-events:none;z-index:2}
-.hero-copy *{pointer-events:auto}
+#sky-pin{pointer-events:none;position:absolute;z-index:1;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:2px solid var(--on-deep);box-shadow:0 0 0 2px var(--deeper),inset 0 0 0 1px var(--deeper)}
+.sky-key{font-size:.85rem;justify-content:center;padding:10px 10px 14px;flex-wrap:wrap}
+.sky-key span:last-child{color:var(--on-deep-muted);margin-left:12px}
+.sky-key .ramp{width:min(20%,120px)}
+#sky-in,#sky-out{font-size:1.4rem;padding:0}
+#sky-status{margin:10px 0;color:var(--muted);font-size:.92rem}
+#sky-status:empty{display:none}
+.sky-info{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 16px;border-top:1px solid #36656c}
+#sky-area{width:100%;height:44px;color:var(--on-deep);background:var(--deep);border:1px solid #63959b;border-radius:6px;padding:0 8px;font:700 1rem var(--f-body)}
+#sky-detail{grid-column:1/-1;font-size:.94rem;line-height:1.45}
+#sky-detail b{display:block}
+#sky-record{display:flex;align-items:center;min-height:44px;color:var(--light-blue);font-weight:bold}
+.sky-links{justify-content:flex-start;gap:6px 18px;flex-wrap:wrap}
+.sky-links a,.sky-list a{display:flex;align-items:center;min-height:44px}
+.sky-caption{font-size:.95rem;color:var(--muted);margin:14px 0 0}
+.sky-list h2{font-size:1.45rem;margin:0 0 10px}
+.sky-list>div{font-size:.88rem;color:var(--muted);padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.sky-list ol{padding:0;margin:0;list-style:none}
+.sky-list li{padding-top:10px;border-bottom:1px solid var(--line);align-items:flex-start;line-height:1.3;overflow-wrap:anywhere}
+.sky-list strong{white-space:nowrap;flex:none;font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--accent)}
+.sky-list a{font-size:.9rem;padding-block:5px}
+@media(max-width:900px){
+  .sky-layout{grid-template-columns:minmax(0,1fr);gap:24px}
+  .sky-page{padding-block:16px 24px}
+  .sky-head h1{font-size:1.95rem}
+  .sky-head{margin-bottom:14px}
+}
+@media(max-width:660px),(min-width:901px) and (max-width:1050px){
+  .sky-panel{grid-template-columns:minmax(0,1fr)}
+  .sky-focus{justify-self:center}
+  .sky-tools{grid-area:auto;padding-top:0}
+}
+@media(max-width:480px),(max-height:520px){
+  .sky-info{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:10px 12px 0}
+  #sky-detail{margin-top:6px;font-size:.88rem}
+  #sky-record{order:1;font-size:.9rem}
+  .sky-head p{font-size:.7rem;letter-spacing:.04em}
+  .sky-tools,.sky-focus{padding:8px;gap:5px}
+  .sky-page button{font-size:.87rem;padding-inline:7px}
+  .sky-key{font-size:.77rem;gap:6px;padding:8px}
+  .sky-key span:last-child{margin-left:2px}
+  .sky-links{font-size:.9rem}
+}
+@media(min-width:550px) and (max-height:520px){
+  .sky-panel:has(canvas){grid-template-columns:minmax(0,1fr) 282px;align-items:center}
+  .sky-panel:has(canvas) #skyline{grid-area:1/1/4;min-height:0;height:67vh}
+  .sky-panel:has(canvas) .sky-key{grid-area:4/1;padding-inline:2px}
+  .sky-focus,.sky-tools,.sky-info{grid-column:2;justify-self:stretch}
+  .sky-tools{grid-row:2}
+  .sky-info{grid-row:3/5}
+}
 .eyebrow{font:700 .75rem/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--lime)}
-.hero h1{font-size:clamp(2.3rem,5vw,3.9rem);line-height:1.05;margin:.25em 0 .35em;color:#fff}
-.hero h1 em{font-style:normal;color:var(--lime)}
-.hero p.lede{color:var(--on-deep-muted);font-size:1.05rem;margin:0 0 1rem}
-.hero-stats{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 1.2rem}
-.hero-stats div{display:flex;flex-direction:column}
-.hero-stats b{font:700 2.1rem/1 var(--f-display);color:#fff;font-variant-numeric:tabular-nums}
-.hero-stats small{font:400 .8rem/1.35 var(--f-display);color:var(--on-deep-muted);max-width:15em;margin-top:4px}
 .cta{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;
   font:700 .95rem/1 var(--f-display);text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .btn:hover{border-color:#fff;color:#fff;background:rgba(255,255,255,.08)}
 .btn.primary{background:#fff;color:var(--deep);border-color:#fff}
 .btn.primary:hover{background:var(--light-blue);border-color:var(--light-blue);color:var(--deeper)}
-.hero-tools{position:absolute;right:max(16px,calc(50% - 584px));bottom:18px;display:flex;gap:6px;z-index:2;align-items:center}
-.hero-tools .btn{min-height:36px;padding:0 12px;font-size:.82rem}
-.hero-tools .btn[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.12)}
-.hero-hint{font:400 .78rem/1.3 var(--f-display);color:var(--on-deep-muted);margin-right:6px}
-.hero-legend{position:absolute;left:max(16px,calc(50% - 584px));bottom:18px;z-index:2;font:400 .78rem/1.3 var(--f-display);color:var(--on-deep-muted);display:flex;gap:10px;align-items:center}
 .ramp{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1f5a63,#2f7f8c,#4fb0bd,#b8d637,#eef6cf)}
-#sky-tip{position:absolute;z-index:3;pointer-events:none;background:rgba(5,46,54,.96);border:1px solid #1d5662;border-radius:8px;padding:8px 11px;font-size:.88rem;display:flex;flex-direction:column;gap:2px;max-width:240px;color:var(--on-deep)}
-#sky-tip b{font:700 1.2rem/1 var(--f-display);color:var(--lime)}
-#sky-tip small{color:var(--on-deep-muted);font-size:.75rem}
-.sky-fallback{display:flex;align-items:flex-end;justify-content:flex-end}
-.sky-note{margin:0 16px 64px;color:var(--on-deep-muted);font-size:.9rem;max-width:30em;text-align:right}
-.explore{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:28px 0 8px}
-.xcard{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:8px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--fg);box-shadow:var(--shadow-md);transition:box-shadow .15s,border-color .15s}
-.xcard:hover{box-shadow:var(--shadow-lg);border-color:var(--accent-hover);color:var(--fg)}
-.xcard svg{width:100%;height:84px;display:block}
-.xcard h3{margin:0;font-size:1.25rem}
-.xcard p{margin:0;color:var(--muted);font-size:.95rem}
-.xcard .go{margin-top:auto;font:700 .9rem/1 var(--f-display);color:var(--accent)}
-.xcard:hover .go{color:var(--accent-hover)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 details.more{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px 18px;margin:10px 0}
 details.more summary{cursor:pointer;font:700 1.1rem/1.2 var(--f-display);padding:12px 0}
 details.more[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
-@media (max-width:720px){.hero-stage{height:780px}.hero-copy{top:40px}.hero-stats b{font-size:1.7rem}.hero-tools{left:16px;right:auto;bottom:14px}.hero-legend{display:none}}
-@media (prefers-reduced-motion:reduce){.xcard,a,.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){a,.btn{transition:none}}
 
 /* ---- sortable tables (sortable.js; progressive enhancement) ---- */
 th[aria-sort] button.sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:24px;white-space:normal;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:inherit}
@@ -1527,30 +1585,119 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .menu-btn:hover{border-color:#fff;background:rgba(255,255,255,.08)}
 .menu-btn:focus-visible{outline:3px solid var(--light-blue)}
 .menu-btn[aria-expanded=true]{background:rgba(255,255,255,.14);border-color:#fff}
-@media (max-width:720px){
+@media (max-width:60rem){
   .menu-btn{display:inline-flex}
-  .site-header .wrap{flex-wrap:wrap}
-  .site-header nav{display:none;width:100%}
-  .menu-btn[aria-expanded=true]+nav{display:block}
+  .site-header nav{width:100%}
+  .menu-btn:not([hidden])[aria-expanded=false]+nav,
+  .site-header:has(.menu-btn:not([hidden])[aria-expanded=false]) + .views[data-in-menu]{display:none}
   .site-header nav ul{flex-direction:column;gap:0;padding-bottom:var(--s-2)}
   .site-header nav a{display:block;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:var(--t-sm)}
 }
-.views{background:var(--panel-2);border-bottom:1px solid var(--line)}
+.views{position:relative;z-index:4;background:var(--panel-2);border-bottom:1px solid var(--line)}
 .views ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--s-5)}
 .views a{display:inline-flex;align-items:center;min-height:44px;font:700 var(--t-sm)/1.2 var(--f-display);text-decoration:none;border-bottom:3px solid transparent;color:var(--fg)}
-.views a:hover{color:var(--accent-hover)}
+.views a:hover{color:var(--accent-hover);border-bottom-color:currentColor}
+.views a:focus-visible{outline-offset:-2px}
+@media (max-width:32rem){
+  .views ul{column-gap:clamp(12px,15vw - 36px,24px)}
+  .views a{font-size:.875rem}
+}
 .views a[aria-current=page]{border-bottom-color:var(--accent);color:var(--accent)}
 
-/* ---- static home hero ---- */
-.hero-static{margin:-24px calc(50% - 50vw) 0;padding:48px 0 44px;background:radial-gradient(120% 140% at 70% 0%,#0c6473 0%,#073f49 45%,#052e36 80%);color:var(--on-deep)}
-.hero-static .wrap{max-width:1200px}
-.hero-static h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.08;margin:.25em 0 .35em;color:#fff;max-width:16em}
-.hero-static h1 em{font-style:normal;color:var(--lime)}
-.hero-static .lede{color:var(--on-deep-muted);max-width:40em;margin:0 0 var(--s-4)}
-.hero-static .hero-stats{margin:0 0 var(--s-5)}
-.hero-static .hero-links{margin:var(--s-4) 0 0}
-.hero-static .hero-links a{color:var(--light-blue);font-weight:700}
-.hero-static .hero-links a:hover{color:#fff}
+@media (max-width:359px){
+  .site-header .wrap{column-gap:6px}
+  .site-header .brand{font-size:1rem;gap:5px}
+  .site-header .menu-btn{padding:0 10px}
+}
+/* ---- Home directory and PIC-18 county map ---- */
+.site-header a:focus-visible,.site-footer a:focus-visible{outline-color:var(--lime)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:5%;align-items:center;padding:36px 0 40px}
+.entry h1{font-size:clamp(2.2rem,4.6vw,3.75rem);letter-spacing:-.035em;line-height:1.04;color:var(--proc)}
+.entry-intro{max-width:36rem}
+.entry-intro p{margin:.5em 0 1em}
+.entry-intro .edition{font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 1.4rem}
+.entry-intro .scope{font-size:1.22rem;line-height:1.5;max-width:25em;text-wrap:pretty}
+.entry-intro strong{font-weight:700;color:var(--proc)}
+.entry label{display:block;font-weight:700;margin:1.7rem 0 .4rem}
+.entry-field{display:flex;gap:8px}
+.entry input{min-width:0;max-width:none;min-height:54px;border:1px solid var(--accent);font-size:1.1rem}
+.entry button{background:var(--deep);color:var(--on-deep);display:flex;gap:10px;align-items:center;font-weight:700;padding:0 1.5em;border:0}
+.entry button svg{width:19px;height:19px;stroke:var(--lime)}
+.entry button:hover{background:var(--blue-dark)}
+@media (prefers-color-scheme:dark){.entry button{background:var(--blue-dark);border:1px solid var(--light-blue)}}
+.entry input::placeholder{color:var(--muted);opacity:1}
+.entry-links{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-top:6px}
+.entry-links a,.entry-national a,.research-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.entry-national{border-top:1px solid var(--line);margin-top:1.25rem;padding-top:.75rem}
+.entry-national a{font-size:clamp(1rem,4.5vw,1.125rem)}
+#county-picker{container-type:inline-size;position:relative;margin:0}
+.map-note{position:absolute;left:0;top:2%}
+.map-note h2{color:var(--proc);font-size:1.3rem;border:0;padding:0;margin:0}
+.map-note p{margin:.15em 0 .6em;font-size:.95rem}
+.owner-key{display:flex;flex-wrap:wrap;gap:.75rem;font-size:.83rem;font-weight:700}
+.owner-key span{display:flex;gap:5px;align-items:center}
+.owner-key span:before{content:"";width:13px;height:13px;background:var(--ink);border:1px solid var(--proc)}
+.tone0{--ink:#d6e9ea}.tone1{--ink:#84c5cd}.tone2{--ink:#15727f}.tone3{--ink:#073f49}
+.county-map{display:block;width:100%;height:auto}
+.county-map .land{fill:var(--ink);stroke:#44727a;stroke-width:1.5;stroke-linejoin:round}
+.county-map .tone2 .land,.county-map .tone3 .land{stroke:#f0f9fa;stroke-width:2}
+.county-map text{text-anchor:middle;font:bold 15px var(--f-body);fill:var(--deeper)}
+.county-map a{cursor:pointer}
+.county-map .leader .outside{fill:var(--proc)}
+.county-map .leader .outside,.county-map .leader line{display:none}
+.county-map .total{font-size:21px;font-variant-numeric:tabular-nums}
+.county-map .tone2 text,.county-map .tone3 text{fill:var(--on-deep)}
+
+.county-map line{stroke:var(--proc);stroke-width:1.6}
+.county-map a:hover .land,.county-map a:focus .land{fill:var(--lime);stroke:var(--deeper);stroke-width:3}
+.county-map a:hover text,.county-map a:focus text{fill:var(--deeper)}
+.county-map a.coast:is(:hover,:focus) .place,.county-map a.leader:is(:hover,:focus) .outside{fill:var(--proc);text-decoration:underline}
+.county-map .coast .place{fill:var(--proc)}
+.county-map a:focus-visible{outline:3px solid var(--proc);outline-offset:1px}
+.county-list{display:none}
+.county-count-note{color:var(--muted);font-size:.9rem;text-align:center;margin:.3rem auto 0}
+@container (max-width:32rem){
+  .map-note{position:static;margin-bottom:12px}
+  .county-map .leader .place{display:none}
+  .county-map .leader .outside,.county-map .leader line{display:block}
+  .county-map text{font-size:19.5px}
+  .county-map [data-county=Summit] .place{font-size:17px}
+  .county-map .total{font-size:25px}
+  .county-list{display:block;margin-bottom:.6rem}
+  .county-list summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:44px;line-height:44px}
+  .county-list[open]+.county-map{display:none}
+  .county-list div{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));column-gap:1rem}
+  .county-list a{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);gap:4px;font-size:.95rem}
+}
+.research{display:grid;grid-template-columns:1fr 3fr;gap:1rem;border-block:1px solid var(--line);padding:1.5rem 0}
+.research h2{margin:.3rem 0;border:0;color:var(--proc)}
+.research-links{display:grid;grid-template-columns:repeat(2,1fr);column-gap:1rem}
+.research-links a{justify-content:space-between;border-bottom:1px solid var(--line);text-decoration:none}
+.research-links a:after{content:"→";margin-left:6px}
+.research-links a:hover{text-decoration:underline}
+.home-totals .card{display:grid;grid-template-columns:6rem 2fr 4fr;align-items:baseline;gap:.5rem;background:none;box-shadow:none;border:0;border-radius:0;border-top:1px solid var(--line);padding:.6rem 0}
+.home-totals .big{font-size:1.45rem}
+@media (max-width:68rem){
+  .entry{grid-template-columns:minmax(0,1fr);gap:1rem;width:min(100%,38rem);margin:auto;padding:1rem 0}
+  .research{display:block}
+  .entry h1{font-size:clamp(2rem,8.6vw,3.5rem)}
+  .entry-intro .scope{font-size:1.06rem}
+  .entry-intro .edition{margin-bottom:.75rem}
+  .entry button{padding:0 .85rem;gap:6px}
+  .entry input{font-size:1rem}
+  .entry label{margin-top:1rem}
+  .entry-national{margin-top:.35rem;padding-top:.25rem}
+}
+@media (max-width:44rem){
+  .research-links{grid-template-columns:1fr}
+  .home-totals .card{grid-template-columns:4.5rem 1fr}
+  .home-totals .filter{grid-column:2}
+}
+@media (max-width:359px){.entry button svg{display:none}.entry-national a{font-size:.97rem}}
+@media (forced-colors:active){
+  .county-map .land{fill:Canvas;stroke:CanvasText}
+  .county-map text{fill:CanvasText!important}
+}
 
 /* ---- one table toolbar, above every table: count, filter, Download these rows (CSV), Copy link ---- */
 .tbar{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);align-items:center;margin:var(--s-4) 0 var(--s-2)}
@@ -1628,11 +1775,10 @@ main.viz{max-width:none;padding:0;position:relative;height:max(540px,calc(100svh
 .viz-summary .btns{margin:var(--s-4) 0}
 .viz-summary .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s-4);border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font:700 var(--t-sm)/1.2 var(--f-body);text-decoration:none}
 .viz-summary .btn.primary{background:var(--accent);color:var(--accent-fg)}
-.hero-sky .btn{min-height:44px}
 @media (max-width:719.98px){
   main.viz{height:auto;overflow:visible}
   .viz-summary{display:block;padding:var(--s-5) var(--s-4)}
-  .viz .stage,.viz .rail,.viz .card,.viz .tip,.viz .title,.viz .bar,.viz .caption,.hero-sky{display:none!important}
+  .viz .stage,.viz .rail,.viz .card,.viz .tip,.viz .title,.viz .bar,.viz .caption{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){.viz *{scroll-behavior:auto!important}}
 
@@ -2036,36 +2182,6 @@ _sk_spec = importlib.util.spec_from_file_location("site_skyline", Path(__file__)
 skyline = importlib.util.module_from_spec(_sk_spec)
 _sk_spec.loader.exec_module(skyline)
 
-GLYPHS = {
-    "directory": '<svg viewBox="0 0 240 84" aria-hidden="true"><g fill="none" stroke="var(--line)" stroke-width="1.4"><rect x="40" y="10" width="160" height="64" rx="6"/>'
-                 '<line x1="40" y1="28" x2="200" y2="28"/><line x1="40" y1="44" x2="200" y2="44"/><line x1="40" y1="60" x2="200" y2="60"/>'
-                 '<line x1="92" y1="10" x2="92" y2="74"/><line x1="150" y1="10" x2="150" y2="74"/></g><rect x="48" y="33" width="36" height="6" rx="3" fill="var(--accent)"/>'
-                 '<rect x="100" y="49" width="40" height="6" rx="3" fill="var(--r2)"/><rect x="158" y="33" width="30" height="6" rx="3" fill="var(--r1)"/></svg>',
-    "graph": '<svg viewBox="0 0 240 84" aria-hidden="true"><g stroke="var(--line)" stroke-width="1.2">'
-             '<line x1="40" y1="42" x2="96" y2="20"/><line x1="40" y1="42" x2="92" y2="66"/><line x1="96" y1="20" x2="150" y2="40"/>'
-             '<line x1="92" y1="66" x2="150" y2="40"/><line x1="150" y1="40" x2="204" y2="22"/><line x1="150" y1="40" x2="200" y2="64"/>'
-             '<line x1="96" y1="20" x2="92" y2="66"/></g><g><circle cx="40" cy="42" r="6" fill="var(--r1)"/><circle cx="96" cy="20" r="5" fill="var(--r2)"/>'
-             '<circle cx="92" cy="66" r="5" fill="var(--r1)"/><circle cx="150" cy="40" r="11" fill="var(--accent)"/><circle cx="204" cy="22" r="5" fill="var(--r3)"/>'
-             '<circle cx="200" cy="64" r="6" fill="var(--r2)"/></g></svg>',
-    "geo": '<svg viewBox="0 0 240 84" aria-hidden="true"><path d="M20 60 Q70 8 120 40 T220 30" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"/>'
-           '<path d="M30 30 Q90 70 150 52 T225 66" fill="none" stroke="var(--r2)" stroke-width="1.5" stroke-dasharray="3 4"/>'
-           + "".join(f'<circle cx="{20 + (i * 37) % 205}" cy="{14 + (i * 23) % 60}" r="{2 + i % 3}" fill="var(--r{1 + i % 3})"/>' for i in range(22)) + '</svg>',
-    "shows": '<svg viewBox="0 0 240 84" aria-hidden="true"><ellipse cx="120" cy="42" rx="96" ry="26" fill="none" stroke="var(--line)"/>'
-             '<ellipse cx="120" cy="42" rx="60" ry="16" fill="none" stroke="var(--line)"/><circle cx="120" cy="42" r="10" fill="var(--lime)"/>'
-             '<circle cx="34" cy="38" r="5" fill="var(--r1)"/><circle cx="196" cy="52" r="6" fill="var(--r2)"/><circle cx="160" cy="28" r="4" fill="var(--r3)"/>'
-             '<circle cx="80" cy="56" r="4" fill="var(--r4)"/></svg>',
-    "experts": '<svg viewBox="0 0 240 84" aria-hidden="true"><g fill="none" stroke="var(--line)" stroke-width="1.4">'
-               '<path d="M70 42 L120 22 L170 42 L120 62 Z"/></g><circle cx="120" cy="22" r="9" fill="var(--accent)"/>'
-               '<circle cx="70" cy="42" r="6" fill="var(--r1)"/><circle cx="170" cy="42" r="6" fill="var(--r3)"/>'
-               '<circle cx="120" cy="62" r="6" fill="var(--r2)"/><rect x="100" y="70" width="40" height="5" rx="2" fill="var(--line)"/></svg>',
-    "counties": '<svg viewBox="0 0 240 84" aria-hidden="true">' + "".join(
-        f'<polygon points="{x},{y - 12} {x + 10},{y - 6} {x + 10},{y + 6} {x},{y + 12} {x - 10},{y + 6} {x - 10},{y - 6}" '
-        f'fill="var(--{c})" opacity="{o}"/>'
-        for x, y, c, o in [(60, 30, "r1", .9), (80, 30, "accent", 1), (100, 30, "r1", .6), (70, 48, "r2", .8), (90, 48, "r1", .9),
-                           (110, 48, "r3", .7), (130, 48, "r1", .4), (100, 66, "r2", .5), (120, 30, "r1", .3), (140, 30, "r3", .5)]) + '</svg>',
-}
-
-
 def geo_note(sites):
     """The true geography of a set of site rows, in words: how many are in the US and how many are elsewhere."""
     us = sum(1 for s in sites if s.get("country") == "US")
@@ -2431,6 +2547,73 @@ def build_prospects_stub(ctx):
                 "", "", "", '<noscript><meta http-equiv="refresh" content="0; url=directory.html"></noscript>\n<script src="prospects.js"></script>')
 
 
+# Label points inside the main polygons, in the north-up SVG frame. Keep the two lakeshore names clear of the coast.
+COUNTY_LABELS = {
+    "Ashland": (160, 345), "Ashtabula": (512, 95), "Columbiana": (505, 372), "Cuyahoga": (291, 185),
+    "Erie": (66, 200), "Geauga": (411, 164), "Huron": (87, 267), "Lake": (406, 94), "Lorain": (190, 216),
+    "Mahoning": (514, 306), "Medina": (256, 278), "Portage": (411, 260), "Richland": (91, 353),
+    "Stark": (373, 374), "Summit": (332, 275), "Trumbull": (512, 210), "Tuscarawas": (348, 484), "Wayne": (251, 368),
+}
+
+
+def county_picker(counts):
+    topo = json.loads(skyline.GEO.read_text(encoding="utf-8"))
+    arcs = skyline._arcs(topo)
+    counties = {g["properties"]["name"]: skyline._rings(g, arcs) for g in topo["objects"]["counties"]["geometries"]
+                if str(g["id"]).startswith("39") and g["properties"]["name"] in PIC18}
+    if counties.keys() != set(PIC18) or counties.keys() != COUNTY_LABELS.keys():
+        raise ValueError("PIC-18 map requires a boundary and label for every county")
+    # One uniform scale and rotation for all rings, including the island in Erie.
+    xs, ys = zip(*(p for rings in counties.values() for ring in rings for p in ring))
+    left, top, scale = min(xs), min(ys), 600 / (max(xs) - min(xs))
+
+    def project(point):
+        x, y = (point[0] - left) * scale, (point[1] - top) * scale
+        return .989 * x - .148 * y + 40, .148 * x + .989 * y - 74
+
+    shapes, links = [], []
+    for county in sorted(counties):
+        n = counts[county]
+        tone = sum(n >= cutoff for cutoff in (20, 50, 100))
+        rings = [[project(p) for p in ring] for ring in counties[county]]
+        x, y = COUNTY_LABELS[county]
+        if not skyline.point_in_rings(x, y, rings):
+            raise ValueError(f"Label outside {county} County")
+        path = "".join("M" + " ".join(f"{a:.1f},{b:.1f}" for a, b in ring) + "Z" for ring in rings)
+        attr = (f'href="directory/{slug(county)}.html" data-county="{county}" '
+                f'aria-label="{county} County, {plural(n, "owner")}"') if n else ""
+        tag = "a" if n else "g"
+        # Shore labels always sit outside. Three narrow counties need leaders only at phone widths.
+        coast = {"Erie": (100, 130), "Lake": (345, 56)}.get(county)
+        leader = {"Richland": (53, 483, 53), "Ashland": (181, 509, 181), "Tuscarawas": (481, 507, 419)}.get(county)
+        cx, cy = coast or (x, y - 4)
+        kind, extra = "", ""
+        if coast:
+            kind = " coast"
+            extra = f'<line x1="{x}" y1="{y - 12}" x2="{cx}" y2="{cy + 6}"></line>'
+        if leader:
+            kind = " leader"
+            tx, ty, end = leader
+            extra = (f'<line x1="{x}" y1="{y + 25}" x2="{end}" y2="{ty - 19}"></line>'
+                     f'<text class="outside" x="{tx}" y="{ty}">{county}</text>')
+        shapes.append(f'<{tag} {attr} class="tone{tone}{kind}">'
+                      f'<path class="land" d="{path}"></path>{extra}'
+                      f'<text class="place" x="{cx}" y="{cy}">{county}</text>'
+                      f'<text class="total" x="{x}" y="{y + (7 if coast else 19)}">{fmt_int(n)}</text></{tag}>')
+        if n:
+            links.append(f'<a {attr}>{county} <b>{fmt_int(n)}</b></a>')
+    return f"""<figure id="county-picker">
+<figcaption class="map-note"><h2>Owners by county</h2>
+<p>Choose a county to open its list.</p>
+<div class="owner-key"><span class="tone0">0–19</span><span class="tone1">20–49</span>
+<span class="tone2">50–99</span><span class="tone3">100+</span></div></figcaption>
+<a class="skip-counties" href="#explore">Skip county links</a>
+<details class="county-list"><summary>Show county list</summary><div>{"".join(links)}</div></details>
+<svg class="county-map" viewBox="-6 -4 588 576" role="group" aria-label="Northeast Ohio county directory">{"".join(shapes)}</svg>
+<p class="county-count-note">Owners with sites in several counties count once in each.</p>
+</figure>"""
+
+
 def build_index(ctx):
     a = ctx.atlas
     sites = a.sites
@@ -2452,7 +2635,7 @@ def build_index(ctx):
                 f'<div class="unit">{esc(unit)}</div><div class="filter">{esc(filt)}</div></div>')
 
     cards = "".join([
-        card(len(active_ab(sites)), "Site rows", "All locations held (US states, territories and a few non-US rows); operating status active; verification tiers A-C"),
+        card(len(active_ab(sites)), "Site rows", "Operating status active, tiers A-C, all locations held, not only US states"),
         card(len(active_ab(oh)), "Ohio site rows", "State = OH; operating status active; verification tiers A-C"),
         card(len(active_ab(pic)), "PIC-18 county site rows", "Ohio county in the 18 PIC counties (NEO-SMART region); operating status active; tiers A-C"),
         card(len(n_org_active), "Organization rows (parents)", "Status active; verification tiers A-C; all locations held (organization rows are not split by country)"),
@@ -2480,52 +2663,43 @@ def build_index(ctx):
         "<table data-nosort><caption>Verification tiers</caption><thead><tr><th scope=\"col\">Tier</th>"
         "<th scope=\"col\">Meaning</th><th scope=\"col\">Typical sources</th></tr></thead>"
         f"<tbody>{tier_rows}</tbody></table>", "Verification tiers")
-    def xcard(href, glyph, title, text):
-        return (f'<a class="xcard" href="{href}">{GLYPHS[glyph]}<h3>{esc(title)}</h3><p>{esc(text)}</p>'
-                f'<span class="go">Open &rarr;</span></a>')
-
-    explore = "".join([
-        xcard("directory.html", "directory", "Northeast Ohio polymer companies",
-              "Companies in the 18 PIC counties: counts by county and ring, then search, filter by process, size and more, and download the list with street addresses."),
-        xcard("map.html", "geo", "Street map",
-              "Every mapped site on a street map, filtered by ring, tier and state."),
-        xcard("graph/index.html", "graph", "Industry graph",
-              "Companies, institutions and the processes and materials that connect them. Hover to trace a supply web."),
-        xcard("graph/map.html", "geo", "Map + network",
-              "Every mapped site, with company networks drawn across the map. Then morph geography into structure."),
-        xcard("graph/events.html", "shows", "Trade shows in 3D",
-              "Which companies exhibit where, as a 3D network with a presentation mode for the big screen."),
-        xcard("experts.html", "experts", "Programs & researchers",
-              "Find who teaches and researches polymers: search faculty, lab scientists and programs by specialty."),
-        xcard("counties/index.html", "counties", "PIC-18 county pages",
-              "One page per Northeast Ohio county: establishments by ring, programs, and the official benchmark."),
-    ])
+    eligible = pic18_active_sites(sites)
+    owners = {(s["county"], s["org_id"]) for s in eligible}
+    n_owners = len({oid for _, oid in owners})
+    picker = county_picker(Counter(c for c, _ in owners))
     body = f"""
-<section class="hero-static" aria-labelledby="hero-title">
-<div class="wrap">
-<div class="eyebrow">Public data · Polymer Industry Cluster</div>
-<h1 id="hero-title">The polymer industry, <em>mapped.</em></h1>
-<p class="lede">Plants, processors, materials makers, OEMs and the schools and groups behind them,
-every fact tied to a public source. Built in Akron for Northeast Ohio, growing nationally.</p>
-<div class="hero-stats">
-<div><b>{fmt_int(len(active_ab(sites)))}</b><small>active site rows (tiers A–C)<br>all locations held, not only US states</small></div>
-<div><b>{fmt_int(len(active_ab(oh)))}</b><small>in Ohio</small></div>
-<div><b>{fmt_int(len(active_ab(pic)))}</b><small>in the 18 PIC counties</small></div>
+<section class="entry" aria-labelledby="hero-title">
+<div class="entry-intro">
+<p class="edition">PIC-18 directory · Built <time datetime="{esc(ctx.built_on)}">{esc(ctx.built_on)}</time></p>
+<h1 id="hero-title">Northeast Ohio polymer companies</h1>
+<p class="scope"><strong>{fmt_int(n_owners)} owners</strong> with <strong>{fmt_int(len(eligible))} active sites</strong> in 18 counties.
+Includes sites in verification tiers A–C.</p>
+<div id="regional-search" hidden>
+<form role="search" action="directory.html#find" method="get">
+<label for="company">Company name, street, city or ZIP code</label>
+<div class="entry-field"><input type="search" name="q" id="company" placeholder="Try Avient or Akron" autocomplete="off">
+<button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2.5">
+<circle cx="10" cy="10" r="7"></circle><path d="M15 15L22 22"></path></svg>Search</button></div></form>
 </div>
-<div class="cta"><a class="btn primary" href="directory.html">Find companies</a><a class="btn" href="map.html">Map</a>
-<a class="btn" href="counties/index.html">Counties</a></div>
-<p class="hero-links"><a href="search.html">Search every organization, any state</a> · <a href="skyline.html">View the 3D skyline</a></p>
+<noscript><p>Choose a county for names and addresses, or download the full regional list.</p></noscript>
+<div class="entry-links"><a href="directory.html">Browse directory</a><a download href="directory.csv">Download full CSV</a></div>
+<div class="entry-national" hidden><a href="search.html">Search all organizations nationwide&nbsp;→</a></div>
+<p class="small muted">Coverage varies. Check each record’s sources and dates.</p>
 </div>
+{picker}
 </section>
-
-<h2 id="explore">Explore</h2>
-<div class="explore">{explore}</div>
+<section class="research" aria-labelledby="explore">
+<h2 id="explore" tabindex="-1">Explore the Atlas</h2>
+<div class="research-links">
+<a href="counties/index.html">County profiles</a><a href="experts.html">Research &amp; programs</a>
+<a href="#rings">The five rings</a><a href="#method">Sources and methods</a>
+</div></section>
 
 <h2 id="counts">Headline counts</h2>
 <p>{esc(SOURCE_CLASS_NOTE)} Verification tier U (unverified candidates) is not counted in the headline
 figures below: there are {fmt_int(len(u_sites))} tier U site rows and {fmt_int(len(u_orgs))} tier U
 organization rows held but excluded here.</p>
-<div class="cards">{cards}</div>
+<div class="home-totals">{cards}</div>
 <p class="small muted">All figures are rows in the Atlas, not industry totals, and not unique ultimate
 parents. Official benchmarks (BLS QCEW) are shown on the county pages as count benchmarks, not matched
 coverage. For comparison, the database holds {fmt_int(len(sites))} site rows, {fmt_int(len(a.orgs))}
@@ -2547,10 +2721,9 @@ pages show the parent organization's ring, marked with an asterisk.</p>
 <ul>
 <li>Canonical data is CSV in the <a href="{esc(ctx.repo_url)}" rel="noopener">project repository</a>.
 This site is generated from it and carries no data of its own.</li>
-<li>Every record carries at least one source, a verification tier and the date it was last verified.
+<li>Check sources and verification dates on individual records. Evidence varies by field.
 NAICS codes are shown with their provenance because companies rarely publish a corporate 6-digit NAICS.</li>
-<li>Licensed sources (trade-press rankings, commercial databases) are discovery leads only and are never
-republished; every fact is cited to a primary or public source.</li>
+<li>Licensed rankings and listings stay out of the Atlas. A named directory can support a site employee range.</li>
 <li>Coordinates on the maps are reference data (interpolated from addresses, not rooftop) and are never evidence.</li>
 <li>No personal contact data is published. University and federal-laboratory researchers appear only with
 publicly stated name, role, research specialty and public profile URL, on their institution's page.
@@ -2563,54 +2736,75 @@ To request a correction or removal, open an issue in the repository.</li>
 Please attribute "Polymer Industry Atlas, Polymer Industry Cluster (PIC), Greater Akron Chamber".</p>
 </details>
 """
-    return page(ctx, "Home", body, "", "index")
+    # Without sortable.js the narrow table layout needs the real headers left in place.
+    head = ('<meta name="referrer" content="no-referrer">'
+            '<noscript><style>@media(max-width:44rem){.table-wrap table{width:100%;min-width:0;table-layout:fixed}'
+            '.table-wrap :is(th,td,caption,.badge){white-space:normal;overflow-wrap:anywhere;padding:5px}}'
+            '</style></noscript>')
+    return page(ctx, "Home", body, "", "index", head_extra=head)
 
 
 def build_skyline_page(ctx):
-    """The 3D skyline (three.js), one click from the home page on its own page: the only page that loads three.js."""
-    a = ctx.atlas
-    sites = a.sites
-    oh = [s for s in sites if s.get("state") == "OH"]
-    pic = [s for s in oh if s.get("county") in PIC12]
-    sky = skyline.payload(active_ab(sites), lambda x: x["_ring"] or "?", set(PIC12))
+    sites = active_ab(ctx.atlas.sites)
+    pic = [s for s in sites if s.get("state") == "OH" and s.get("county") in PIC12]
+    examples = {}
+    sky = skyline.payload(sites, lambda s: s["_ring"] or "?", set(PIC12), examples=examples)
     ctx.skyline = sky
-    top = "".join(f"<li>{plural(h[2], 'site row')}: {esc(h[5])}</li>" for h in sky["hex"][:10])
+    digest = hashlib.sha256(json.dumps(sky, separators=(",", ":")).encode()).hexdigest()
+    records, top = [], []
+    for x, y, count, _, _, places in sky["hex"]:
+        example = examples[x, y]
+        oid, sid = safe_id(example["org_id"]), safe_id(example["site_id"])
+        records.append(f"{oid}.html#{sid}")
+        if len(top) < 10:
+            link = 'orgs/' + records[-1]
+            top.append(f'<li><div><b>{esc(places or "Unnamed area")}</b>'
+                       f'<a href="{link}">{esc(example["site_name"] or sid)}</a></div>'
+                       f'<strong>{fmt_int(count)}</strong></li>')
     body = f"""
-<section class="viz-summary" aria-labelledby="vs-title"><h1 id="vs-title">3D skyline</h1>
-<p class="lede">Hexagonal columns over the United States: the taller the column, the more active site rows the Atlas holds there. The 3D view needs a screen 720 px wide or more; here are the largest clusters as text.</p>
-<p><strong>{fmt_int(len(active_ab(sites)))}</strong> active site rows (tiers A-C), {geo_note(active_ab(sites))}; <strong>{fmt_int(len(active_ab(pic)))}</strong> in the 18 PIC counties. {fmt_int(sky["n"])} of them have reference coordinates in the lower 48 states.</p>
-<ol>{top}</ol>
-<div class="btns"><a class="btn primary" href="directory.html">Find companies</a> <a class="btn" href="map.html">Street map</a> <a class="btn" href="counties/index.html">Counties</a></div></section>
-<section class="hero hero-sky" aria-labelledby="hero-title">
-<div class="hero-stage">
-<div id="skyline" data-src="skyline.json" role="img"
- aria-label="3D map of the United States with hexagonal columns whose height shows how many polymer industry site rows the Atlas holds in each area; the tallest stand in Northeast Ohio."></div>
-<div id="sky-tip" hidden></div>
-<div class="hero-copy">
-<div class="eyebrow">3D skyline</div>
-<h1 id="hero-title">Where the site rows <em>stand.</em></h1>
-<p class="lede">Hexagonal columns over the United States: the taller the column, the more active site rows the Atlas holds there.</p>
-<div class="hero-stats">
-<div><b>{fmt_int(len(active_ab(sites)))}</b><small>active site rows (tiers A–C)<br>{geo_note(active_ab(sites))}</small></div>
-<div><b>{fmt_int(len(active_ab(pic)))}</b><small>in the 18 PIC counties</small></div>
+<div class="sky-head">
+<div><p>Lower 48 states · {plural(sky["n"], "site")}</p><h1>3D skyline</h1></div>
+<button id="sky-open" type="button" hidden>Open 3D</button>
 </div>
-<div class="cta"><a class="btn primary" href="directory.html">Find companies</a><a class="btn" href="map.html">Map</a></div>
+<div class="sky-layout">
+<section class="sky-map" aria-label="Site concentrations">
+<div class="sky-panel">
+<div class="sky-focus" hidden>
+<button type="button" data-sky-focus="us" aria-pressed="true">United States</button>
+<button type="button" data-sky-focus="ohio" aria-pressed="false">Northeast Ohio</button>
 </div>
-<div class="hero-legend"><span>Fewer sites</span><span class="ramp"></span><span>More</span><span>· hex ≈ 30 mi</span></div>
-<div class="hero-tools"><span class="hero-hint">Drag to rotate</span>
-<button class="btn" type="button" id="sky-play">Pause rotation</button>
-<button class="btn" type="button" data-sky-focus="us" aria-pressed="true">United States</button>
-<button class="btn" type="button" data-sky-focus="ohio" aria-pressed="false">Northeast Ohio</button></div>
+<div id="skyline" data-src="skyline.json" data-lib="{THREE_JS}" data-digest="{digest}"
+ data-records="{' '.join(records)}">{skyline.preview(sky)}<span id="sky-pin" hidden></span></div>
+<div class="sky-key"><span>Fewer sites</span><span class="ramp"></span><span>More</span><span>≈ 30 mi per hex</span></div>
+<div class="sky-tools" hidden>
+<button type="button" id="sky-out" aria-label="Zoom out">−</button>
+<button type="button" id="sky-in" aria-label="Zoom in">+</button>
+<button type="button" id="sky-reset">Reset</button>
+<button type="button" id="sky-play">Play rotation</button>
 </div>
+<div class="sky-info" hidden>
+<select id="sky-area" aria-label="Choose a column by site count and place"></select>
+<a id="sky-record">View example site</a>
+<div id="sky-detail" aria-live="polite"><b></b><span></span></div>
+</div>
+</div>
+<p id="sky-status" role="status"></p>
+<p class="sky-caption">Taller columns show more active site rows in tiers A–C. Lime outlines mark the 18 PIC counties.
+Positions use reference coordinates interpolated from addresses. They do not verify a site.</p>
+<p class="sky-caption">The Atlas holds <b>{fmt_int(len(sites))}</b> active site rows in tiers A–C
+({geo_note(sites)}), including <b>{fmt_int(len(pic))}</b> in the 18 PIC counties.
+The map shows <b>{fmt_int(sky["n"])}</b> with coordinates in the lower 48.</p>
+<div class="sky-links"><a href="directory.html">Find companies</a><a href="map.html">Street map</a><a href="counties/index.html">Counties</a></div>
 </section>
-<div class="sr-only hero-sky"><p>Largest clusters of site rows on the 3D map:</p><ol>{top}</ol></div>
-<p class="small muted">The 3D map shows {fmt_int(sky["n"])} active, tier A-C site rows with reference coordinates in the lower 48
-states, binned into hexagons; column height follows the count. Lime outlines mark the PIC-18 counties.
-Positions are interpolated from addresses and are never evidence.</p>
+<section class="sky-list">
+<h2>Largest clusters</h2>
+<div><span>Places and one example site</span><span>Sites</span></div>
+<ol>{"".join(top)}</ol>
+</section>
+</div>
 """
-    # three.js, the data and the script load only on a screen 720 px or wider (explorer.js); a phone gets the summary and no WebGL
-    return page(ctx, "3D skyline", body, "", "sky", scripts='<script src="explorer.js" defer></script>',
-                main_attrs=f' data-libs="{THREE_JS}" data-boot="skyline.js"')
+    return page(ctx, "3D skyline", body, "", "sky", scripts='<script src="skyline.js" defer></script>',
+                main_class="wrap sky-page")
 
 
 def build_map_page(ctx, data_rows):

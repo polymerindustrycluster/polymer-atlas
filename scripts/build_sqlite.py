@@ -12,9 +12,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 if __package__:
-    from . import atlas
+    from . import atlas, value_basis
 else:
     import atlas
+    import value_basis
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "polymer-atlas.db"
@@ -68,7 +69,7 @@ def git_revision(root):
 
 
 def builder_digest():
-    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    return hashlib.sha256(Path(__file__).read_bytes() + Path(value_basis.__file__).read_bytes()).hexdigest()
 
 
 def load_tables(con, folder):
@@ -84,6 +85,8 @@ def load_tables(con, folder):
             start = len(rows)
             rows.extend(reader)
             counts[path.stem] = len(rows) - start
+        if table in ("sites", "value_basis"):
+            value_basis.check_tag_history(table, rows)
         if table == "site_capabilities":
             atlas.check_capability_columns(cols)
             for row in rows:
@@ -93,6 +96,9 @@ def load_tables(con, folder):
         con.executemany(f'INSERT INTO "{table}" VALUES ({",".join("?" * len(cols))})',
                         ([r[c] or None for c in cols] for r in rows))
         if table in SHARDED:
+            # SQLite keeps the raw history. Merged exports are for display.
+            if table in ("sites", "evidence"):
+                value_basis.strip_withheld(rows, table, SHARDED[table])
             print(f"{table}: {len(rows)} rows from shards " +
                   ", ".join(f"{k} {v}" for k, v in sorted(counts.items())))
             with (folder / f"{table}_all.csv").open("w", newline="", encoding="utf-8") as f:

@@ -12,6 +12,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [ ] `claimed:atlas-gate-routes 2026-11-23` **ATLAS-38 G8 evidence binding routes.** Replay real cases, reject planted near-misses, and reconcile the complete main census before handing off the gate PR.
 
+- [ ] `claimed:atlas-1211-shows 2026-12-11` **Trade shows.** Search the public listings by edition, role and organization, with sources and an optional 3D view. Branch `agent/codex/atlas-1211-shows`.
 - [ ] `claimed:atlas-p1-tradeshow 2026-11-23` **First-user task 12 — PIC-18 organizations at a trade show.** PIC staff can reach every recorded PIC-18 participant for each listed event and see the SQL-matching organization count. Branch `agent/codex/tradeshow-list-2026-11-23`.
 
 - [ ] `claimed:atlas-p1-value-basis 2026-11-24` **Per-value basis generator (SCHEMA §4.24, v1.20.1).** `scripts/value_basis.py`, validator V-69, the first `data/value_basis.csv`, site and release labels, withheld values hidden. Branch `agent/claude-code/value-basis-2026-11-24`. First user: PIC staff reading the directory and the Atlas controller. Check use by 2026-11-30.
@@ -222,6 +223,7 @@ ORG-003910 fold-vs-reparent fork) are owner-only and never agent work.
 - [x] `done 2026-11-15` **OWNER action — first release:** `scripts/export_release.py` → GitHub Release `vYYYY.MM.DD` (`docs/RELEASE_HOWTO.md`); add a root LICENSE (CC BY 4.0 data / MIT scripts — README already states it). [Resync 2026-11-17: GitHub Release v2026.11.14 was published 2026-11-15 and LICENSE (CC BY 4.0 data and docs) landed in merged PR #246; the MIT licence for scripts is not verified, so left open.] — closed 2026-11-20 on the release + LICENSE facts; the scripts-licence residue stays open on the next line.
 - [ ] `open` Scripts MIT licence verification (residue of the first-release item above): the root LICENSE covers data/ only (CC BY 4.0) and expressly does not cover scripts/; confirm the scripts tree carries the MIT licence the README states.
 - [ ] `open` **National discovery spine by QCEW gap:** the largest NAICS 326 gaps (QCEW 2023 private establishments minus strict Atlas sites) are CA 1,267 · TX 869 · FL 775 · MI 772 · IL 755 · GA 446 · IN 430 · WI 408 — see `docs/denominators/README.md`; candidate routes in `docs/IDEAS_AND_RESOURCES.md` §A (OSHA ITA, SAM.gov, ECHO bulk, state directories). Re-order the Phase 4 spine with the owner before starting.
+- [ ] `claimed:atlas-1211-tags 2026-12-11` **Hold 14 Avient site tags and keep their history.** Branch `agent/codex/atlas-1211-tags`. Replay `python3 -BI tasks/avient-tag-hold-2026-12-11/check.py`. First users John and a PIC supplier researcher on 2026-12-14. Check use by 2027-01-10.
 - [ ] `claimed:atlas-1211-hold 2026-12-11` **Review hold for unsupported Avient plant capabilities.** Branch `agent/codex/atlas-1211-hold`. Replay `python3 -BI tasks/avient-capability-hold-2026-12-11/check.py`.
 - [ ] `claimed:atlas-1211-mold2 2026-12-11` **PIC-18 injection molding at named plants.** Check nine operator disclosures for site capabilities. Branch `agent/codex/atlas-1211-mold2`. Replay with `python3 -I tasks/pic18-molding-capabilities-2026-12-11/check.py`.
 - [ ] `claimed:atlas-1211-cap 2026-12-11` **PIC-18 site capabilities.** Check nine recent site facts against the original permits and plant pages under SCHEMA §§3.6 and 4.15. Branch `agent/codex/atlas-1211-cap`. Replay with `python3 -I tasks/pic18-bound-capabilities-2026-12-11/check.py` using the source locations in its README.
@@ -756,6 +758,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `in-pr:atlas-p2-reread-labels 2026-11-26` **Re-read basis labels (ATLAS-33; owner ruling 2026-11-24 10:29 item 2):** the 2026-11-24 stored-page re-read applied as labels only: 580 `stated` and 35 `implied` PIC-18 process and market values in `data/value_basis.csv`, 0 withheld; the 392 lines that read another page of the cited site stay `not_yet_checked` (`UNBOUND.csv`). Branch `agent/claude-code/reread-labels-2026-11-26`, folder `tasks/reread-labels-2026-11-26`. Data PR; the NOT_STATED hiding PR (ruling 3) is separate.
 
 - [ ] `claimed:atlas-p2-strict-s2 2026-12-01` **Strict filing gate defaults, stage 2:** apply the owner-approved checks to changed evidence and replay the pinned main tree for the weekly repair batch. Branch `agent/codex/strict-gate-defaults-2026-12-01`. Packet `tasks/strict-gate-defaults-2026-12-01/`.
+- [ ] `claimed:atlas-1211-w50 2026-12-11` **ATLAS-38 W50 second witnesses.** Recheck two OSHA address filings for SITE-000042 and SITE-000610 and append qualifying second witnesses only.
 - [ ] `claimed:atlas-p2-repair-batch 2026-12-01` Weekly repair batch, append strict filing repairs from held sources. Branch `agent/codex/strict-repair-2026-12-01`. First user is the Atlas controller. Check use by 2026-12-15.
 
 ## Source and ideas documentation reconciliation (2026-12-01)
@@ -782,6 +785,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 ## Site phone fixes (2026-12-02)
 
+- [ ] `claimed:atlas-1211-navigation 2026-12-11` **Home and shared navigation on small screens.** Keep all five views in reach alongside search. [Check](site-navigation-2026-12-11/README.md).
 - [ ] `claimed:atlas-site-phone-fixes 2026-12-02` **Atlas site phone fixes:** first screens of the map and directory, closed folds on the long pages, 24 px link targets, 13 px table labels, Evidence Room and PIC Open footer links, a label for `offers_line_from`. Owner scope 2026-12-02. Branch `agent/claude-code/site-phone-fixes-2026-12-02`. First user is the PIC staff member opening the Atlas on a phone. Check use by 2026-12-16.
 - [ ] `claimed:atlas-docs-entry 2026-12-02` **Docs entry points:** README live-site link and history line, quickstart SCHEMA size, AGENTS.md Start here, revision notes moved to `docs/AGENTS_HISTORY.md`. Owner ruling 2026-12-02 18:20. Branch `agent/claude-code/docs-entry-2026-12-02`. First user is a new agent or researcher opening the repo. Check use by 2026-12-16.
 - [ ] `claimed:atlas-scripts-cleanup 2026-12-03` **Scripts cleanup:** remove 13 dead names and the always-true `if evidence or True:` in validate.py; keep `apply_p1_crm_scrub.py` and park `build_changelog.py` (owner ruling 2026-12-03 12:10). Owner ruling 2026-12-03 ("Small PR"). Branch `agent/claude-code/scripts-cleanup-2026-12-03`. Check: `python3 tasks/scripts-cleanup-2026-12-03/check.py`. No data change.
@@ -817,3 +821,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 ## Site search (2026-12-11)
 
 - [ ] `claimed:atlas-1211-search 2026-12-11` **Find and share a record.** Keep search, navigation and downloads in sync across the Northeast Ohio directory, national search and county tables. First users John at PIC and a city analyst. Check use by 2026-12-14 and again on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-design 2026-12-11` **Find Northeast Ohio companies from the Atlas homepage.** Search by name or address, or choose a county on the PIC-18 map to open its directory list. First users John at PIC and an Akron analyst. Check use by 2026-12-14 and again on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-skyline 2026-12-11` **3D skyline on phones and desktop.** Restore the interactive view, retain a usable map without graphics and test touch and keyboard access. First users John and a PIC supplier researcher on 2026-12-14. Check use by 2027-01-10.

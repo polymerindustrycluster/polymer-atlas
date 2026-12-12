@@ -139,11 +139,12 @@ class GeoAndEventsTests(unittest.TestCase):
         orgs = [{"id": f"ORG-{i:06d}", "k": "org", "l": f"Company {i}", "p": 1}
                 for i in range(1, 11)]
         participation = [
-            {"event_id": event["event_id"], "org_id": org["id"], "edition_year": "2026",
+            {"participation_id": f"EVP-{i:06d}", "event_id": event["event_id"], "org_id": org["id"],
+             "edition_year": "2026", "evidence_date": "2026-11-01",
              "role": "attendee" if i < 9 else "host"}
             for i, org in enumerate(orgs)
         ]
-        participation.append({**participation[0], "role": "exhibitor", "edition_year": "2025"})
+        participation.append({**participation[0], "participation_id": "EVP-000011", "role": "exhibitor", "edition_year": "2025"})
         with (patch.object(self.events.bg, "build_graph", return_value=(orgs, [])),
               patch.object(self.events.bg, "read", side_effect=[[event], participation])):
             data = self.events.build_data()
@@ -153,6 +154,50 @@ class GeoAndEventsTests(unittest.TestCase):
         self.assertIn('p12.map((p) => `<span class="chip" data-org-id="${esc(p.id)}">${esc(p.l)}</span>`)', script)
         self.assertNotIn("p12.slice", script)
         self.assertIn("10 organization rows", self.events.page(data))  # the phone summary names its unit
+
+
+    def test_listings_are_not_the_one_role_graph_projection(self):
+        ids = {n["id"] for n in self.ev["nodes"]}
+        expected = {p["participation_id"]: (p["event_id"], p["org_id"], p["edition_year"], p["role"], p["evidence_date"])
+                    for p in bg.read(bg.DATA / "event_participation.csv") if p["org_id"] in ids}
+        items = self.ev["listings"]
+        self.assertEqual(len(items), len(expected))
+        self.assertEqual({p["id"]: (p["event"], p["org"], p["year"], p["role"], p["date"]) for p in items}, expected)
+        self.assertEqual(len(self.ev["links"]), len({v[:2] for v in expected.values()}))
+        def roles(event, org):
+            return sorted((p["year"], p["role"]) for p in items if p["event"] == event and p["org"] == org)
+        self.assertEqual(roles("EVT-000072", "ORG-000132"),
+                         [("2025", "exhibitor"), ("2025", "sponsor"), ("2026", "exhibitor"), ("2027", "exhibitor")])
+        self.assertEqual(roles("EVT-000021", "ORG-000238"),
+                         [("2025", "exhibitor"), ("2026", "sponsor"), ("2027", "exhibitor")])
+
+    def test_event_citation_boundary(self):
+        for url in ("javascript:alert(1)", "mailto:a@b.test", "https:///missing", "https://example.org:bad",
+                    "https://user:pass@host.test/", "https://x.test/%2540", "https://x.test/ a", "app listing",
+                    "https://localhost/", "https://example.org/?token=secret", "https://example.org/%0Acontact", ""):
+            self.assertEqual(self.events.public_url(url), "", url)
+        self.assertEqual(self.events.public_url("https://example.org/report?year=2025"),
+                         "https://example.org/report?year=2025")
+        row = dict(participation_id="EVP-000123", role="speaker", edition_year="2026", evidence_date="2026-02-11",
+                   org_id="ORG-000001", event_id="EVT-000001", role_detail="Private name", notes="Private notes",
+                   evidence_source_url="app listing", evidence_source_name="Contact person@example.com")
+        obj = self.events.listing(row)
+        self.assertEqual(obj["url"], "")
+        self.assertNotRegex(json.dumps(obj), "Private|example.com|app listing")
+        for key in ("participation_id", "role", "edition_year", "event_id", "org_id"):
+            with self.assertRaises(ValueError, msg=key):
+                self.events.listing(dict(row, **{key: "broken"}))
+
+    def test_full_roster_has_a_static_route(self):
+        page = self.events.page(self.ev)
+        self.assertIn("events-list.html", page)
+        self.assertNotIn('<script src="../vendor/', page)
+        static = self.events.roster_page(self.ev)
+        self.assertEqual(static.count('id="EVP-'), len(self.ev["listings"]))
+        self.assertIn('id="EVP-001589"', static)
+        self.assertIn('href="../orgs/ORG-000132.html"', static)
+        self.assertIn("No public link", static)
+        self.assertNotIn("role_detail", static)
 
 
 class NetworkReaderTests(unittest.TestCase):

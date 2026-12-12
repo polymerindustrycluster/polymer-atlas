@@ -25,8 +25,11 @@ python3 scripts/export_release.py           # builds build/release/ and the zip
 the row count per table. It re-runs `build_sqlite.py` itself when the database or
 any merged export (`organizations_all.csv`, `sites_all.csv`, `evidence_all.csv`)
 is missing or older than `data/`, and refuses to continue if a merged export
-differs from its shards, or a database table from its merged export, in any
-cell, not only in row count (`--rebuild` forces a rebuild, `--no-build` requires
+differs from its expected shard projection, or a raw database table
+differs from its shards. The merged CSVs omit the exact §4.24 site tag
+holds and mask their repetitions. The raw local database retains them.
+The bundle excludes them from both formats, including basis labels.
+The checks compare every cell (`--rebuild` forces a rebuild, `--no-build` requires
 current outputs).
 
 The bundle differs from the repository in what it withholds: the `organizations` and

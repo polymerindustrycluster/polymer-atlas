@@ -99,6 +99,10 @@ database or the checkout excludes the row, even with
 current `data/site_capabilities.csv` for these lookups. A hold does
 not change separately sourced site or organization tags.
 
+The separate site tag holds in §4.24 also apply to lookups of older
+databases. They exclude the listed process and material tokens before
+search and counts. Other sites and company tags stay independent.
+
 **Raw research SQL can include withheld values and review holds.** `run_select` and the
 table counts in `schema_info` describe the database as stored. Use the
 lookup tools for display counts. Search results give a `unit`,
