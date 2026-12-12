@@ -818,3 +818,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 ## Site search (2026-12-11)
 
 - [ ] `claimed:atlas-1211-search 2026-12-11` **Find and share a record.** Keep search, navigation and downloads in sync across the Northeast Ohio directory, national search and county tables. First users John at PIC and a city analyst. Check use by 2026-12-14 and again on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-design 2026-12-11` **Find Northeast Ohio companies from the Atlas homepage.** Search by name or address, or choose a county on the PIC-18 map to open its directory list. First users John at PIC and an Akron analyst. Check use by 2026-12-14 and again on 2027-01-10.
