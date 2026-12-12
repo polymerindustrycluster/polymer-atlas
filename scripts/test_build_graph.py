@@ -139,11 +139,12 @@ class GeoAndEventsTests(unittest.TestCase):
         orgs = [{"id": f"ORG-{i:06d}", "k": "org", "l": f"Company {i}", "p": 1}
                 for i in range(1, 11)]
         participation = [
-            {"event_id": event["event_id"], "org_id": org["id"], "edition_year": "2026",
+            {"participation_id": f"EVP-{i:06d}", "event_id": event["event_id"], "org_id": org["id"],
+             "edition_year": "2026", "evidence_date": "2026-11-01",
              "role": "attendee" if i < 9 else "host"}
             for i, org in enumerate(orgs)
         ]
-        participation.append({**participation[0], "role": "exhibitor", "edition_year": "2025"})
+        participation.append({**participation[0], "participation_id": "EVP-000011", "role": "exhibitor", "edition_year": "2025"})
         with (patch.object(self.events.bg, "build_graph", return_value=(orgs, [])),
               patch.object(self.events.bg, "read", side_effect=[[event], participation])):
             data = self.events.build_data()
@@ -153,6 +154,94 @@ class GeoAndEventsTests(unittest.TestCase):
         self.assertIn('p12.map((p) => `<span class="chip" data-org-id="${esc(p.id)}">${esc(p.l)}</span>`)', script)
         self.assertNotIn("p12.slice", script)
         self.assertIn("10 organization rows", self.events.page(data))  # the phone summary names its unit
+
+
+    def test_listings_are_not_the_one_role_graph_projection(self):
+        ids = {n["id"] for n in self.ev["nodes"]}
+        expected = {p["participation_id"]: (p["event_id"], p["org_id"], p["edition_year"], p["role"], p["evidence_date"])
+                    for p in bg.read(bg.DATA / "event_participation.csv") if p["org_id"] in ids}
+        items = self.ev["listings"]
+        self.assertEqual(len(items), len(expected))
+        self.assertEqual({p["id"]: (p["event"], p["org"], p["year"], p["role"], p["date"]) for p in items}, expected)
+        self.assertEqual(len(self.ev["links"]), len({v[:2] for v in expected.values()}))
+        def roles(event, org):
+            return sorted((p["year"], p["role"]) for p in items if p["event"] == event and p["org"] == org)
+        self.assertEqual(roles("EVT-000072", "ORG-000132"),
+                         [("2025", "exhibitor"), ("2025", "sponsor"), ("2026", "exhibitor"), ("2027", "exhibitor")])
+        self.assertEqual(roles("EVT-000021", "ORG-000238"),
+                         [("2025", "exhibitor"), ("2026", "sponsor"), ("2027", "exhibitor")])
+
+    def test_event_citation_boundary(self):
+        for url in ("javascript:alert(1)", "mailto:a@b.test", "https:///missing", "https://example.org:bad",
+                    "https://user:pass@host.test/", "https://x.test/%2540", "https://x.test/ a", "app listing",
+                    "https://localhost/", "https://example.org/?token=secret", "https://example.org/%0Acontact", ""):
+            self.assertEqual(self.events.public_url(url), "", url)
+        self.assertEqual(self.events.public_url("https://example.org/report?year=2025"),
+                         "https://example.org/report?year=2025")
+        row = dict(participation_id="EVP-000123", role="speaker", edition_year="2026", evidence_date="2026-02-11",
+                   org_id="ORG-000001", event_id="EVT-000001", role_detail="Private name", notes="Private notes",
+                   evidence_source_url="app listing", evidence_source_name="Contact person@example.com")
+        obj = self.events.listing(row)
+        self.assertEqual(obj["url"], "")
+        self.assertNotRegex(json.dumps(obj), "Private|example.com|app listing")
+        for key in ("participation_id", "role", "edition_year", "event_id", "org_id"):
+            with self.assertRaises(ValueError, msg=key):
+                self.events.listing(dict(row, **{key: "broken"}))
+
+    def test_full_roster_has_a_static_route(self):
+        page = self.events.page(self.ev)
+        self.assertIn("events-list.html", page)
+        self.assertNotIn('<script src="../vendor/', page)
+        static = self.events.roster_page(self.ev)
+        self.assertEqual(static.count('id="EVP-'), len(self.ev["listings"]))
+        self.assertIn('id="EVP-001589"', static)
+        self.assertIn('href="../orgs/ORG-000132.html"', static)
+        self.assertIn("No public link", static)
+        self.assertNotIn("role_detail", static)
+
+
+class NetworkReaderTests(unittest.TestCase):
+    """Reconcile published network identities and scopes with the shards independently."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("geo", HERE / "build_geo_graph.py")
+        cls.geo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.geo)
+        cls.nodes, cls.edges = bg.build_graph()
+        cls.owners = {r["org_id"]: r for table in (bg.shards("organizations"), bg.read(bg.DATA / "ecosystem.csv"))
+                      for r in table if r["status"] not in {"closed", "acquired", "merged"}}
+        cls.sites = [s for s in bg.shards("sites") if s["operating_status"] != "closed"]
+
+    def test_graph_owners_footprints_and_status(self):
+        owners = [n for n in self.nodes if n["k"] in {"org", "eco"}]
+        self.assertCountEqual((n["id"] for n in owners), self.owners.keys())
+        pic = {s["org_id"] for s in self.sites if s["state"] == "OH" and s["county"] in bg.PIC18}
+        status = bg.other_status()
+        for n in owners:
+            oid = n["id"]
+            row = self.owners[oid]
+            expected = (row["state"] == "OH" and row["county"] in bg.PIC18 if n["k"] == "eco" else
+                        oid in pic or (row["hq_state"] == "OH" and row["hq_county"] in bg.PIC18))
+            self.assertEqual(bool(n["p"]), expected, oid)
+            self.assertEqual(status.get(oid, "active"), row["status"], oid)
+            self.assertEqual(bool(n["m"]), row["pic_member"] == "true", oid)
+
+    def test_mapped_site_identity_and_tag_basis(self):
+        data = self.geo.build_data()
+        sites = {s["site_id"]: s for s in self.sites if s["org_id"] in self.owners and s["latitude"] and s["longitude"]}
+        self.assertCountEqual((d[0] for d in data["details"]), sites.keys())
+        for s, (sid, status, precision) in zip(data["sites"], data["details"], strict=True):
+            row = sites[sid]
+            self.assertEqual((data["orgs"][s["o"]]["id"], status, precision, s["n"]),
+                             (row["org_id"], row["operating_status"], row["geocode_precision"], row["site_name"]))
+            self.assertEqual(bool(s["p"]), row["state"] == "OH" and row["county"] in bg.PIC18)
+        mapped = {o["id"] for o in data["orgs"]}
+        self.assertEqual(mapped, {s["org_id"] for s in sites.values()})
+        expected = {(self.nodes[i]["id"], self.nodes[j]["id"], b) for i,j,_,b in self.edges
+                    if self.nodes[i]["id"] in mapped and self.nodes[j]["k"] in {"proc","mat","mkt"}}
+        self.assertCountEqual(((o["id"], data["tags"][t]["id"], b) for o in data["orgs"]
+                               for t,b in zip(o["t"], o.get("tl", [""] * len(o["t"])), strict=True)), expected)
 
 
 if __name__ == "__main__":

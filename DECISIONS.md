@@ -1317,3 +1317,23 @@ from our correction. Only a reviewed, directly sourced correction to
 the same site and capability may restore it. The separate EPA record
 and independent tags retain their own standing. See the
 [plant review](tasks/avient-capability-hold-2026-12-11/README.md).
+
+## 2026-12-11 · Keep 14 Avient site tags on hold
+
+At 22:28 EST the owner extended the correction to two site tags at
+each of SITE-002874 through SITE-002880. Hold `processes=color_masterbatch`
+and `materials=inks_colorants_masterbatch` in ordinary results and
+exports. Preserve both on the source records. The earlier decision
+at 20:52 still governs the 41 capability records independently.
+
+Pass 16 added the pairs together. Avient's FY2025 10-K Item 2 lists
+facilities by segment. Six cities match the segment and New Hope has
+no literal entry. Neither the table nor TRI facility identity establishes
+these plant processes or materials. The [overlap check](tasks/avient-tag-hold-2026-12-11/)
+found one other matching process, at Avon Lake (SITE-000001). It
+predates the pass and stays visible as `not_yet_checked`.
+
+This decision records uncertainty. It implies no closure or finding
+that a plant lacks either capability. Restore each tag separately
+under [§4.24](docs/SCHEMA.md) only after review of dated, direct
+evidence for that site and value. Keep the original record and history.

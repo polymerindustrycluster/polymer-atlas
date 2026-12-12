@@ -4,6 +4,7 @@
     python3 -m unittest scripts/test_build_site.py
 """
 import base64
+import copy
 import csv
 import hashlib
 import html as html_lib
@@ -211,6 +212,17 @@ class BuildSiteTest(unittest.TestCase):
             self.assertIn('<meta name="referrer" content="no-referrer">', html)
             self.assertIn('id="retry" hidden', html)
 
+    def test_national_search_has_a_static_path_and_scope_before_the_index_loads(self):
+        page = self.read("search.html")
+        fallback = re.search(r'<p id="static-search">(.*?)</p>', page)[1]
+        self.assertIn('href="counties/index.html"', fallback)
+        self.assertIn('href="directory.html"', page)
+        self.assertIn('5 records</strong> across all verification tiers, including ecosystem organizations', page)
+        self.assertIn('Include closed, acquired and merged records', page)
+        self.assertIn('<option value="OH">OH</option>', page)
+        self.assertIn('id="tomb" checked', page)
+        self.assertIn('id="pages" aria-label="Result pages" hidden', page)
+
     def test_search_index_is_data_not_markup(self):
         data = json.loads(self.read("orgs.json"))
         names = [r[data["cols"].index("name")] for r in data["rows"]]
@@ -238,7 +250,8 @@ class BuildSiteTest(unittest.TestCase):
 
     def test_county_page_has_a_jump_line_to_its_long_sections(self):
         page = self.read("counties/summit.html")
-        for anchor in ("sites", "programs", "ecosystem"):
+        self.assertLess(page.index('id="sites"'), page.index('id="rings"'))
+        for anchor in ("sites", "programs", "ecosystem", "compare", "rings", "naics", "processes", "bands", "qcew"):
             self.assertEqual(page.count(f'href="#{anchor}"'), 1, anchor)
             self.assertEqual(page.count(f'id="{anchor}"'), 1, anchor)                  # the target exists, once
 
@@ -258,10 +271,21 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(by_unit["Organization rows (parents)"], "2")
         self.assertIn("Tier U", idx)
         summit = self.read("counties/summit.html")
-        self.assertIn('<div class="big">2</div><div class="unit">Site rows</div>', summit)
-        self.assertIn("operating status active; all verification tiers", summit)
+        self.assertIn('<strong>2</strong> active sites<br>All tiers · 1 owner', summit)
+        self.assertIn('<strong>1</strong> active site<br>Tiers A–C · 1 owner', summit)
+        self.assertIn('Active sites include 1 tier U candidate.', summit)
+        self.assertIn('Site rows (Ohio; this county; operating status active; all tiers)', summit)
+        closed = self.read("counties/cuyahoga.html")
+        self.assertIn("1 site row in total, 1 with other statuses", closed)
+        self.assertIn("No active site rows.", closed)
+        self.assertNotIn("#SITE-000004", closed)
         self.assertIn("Tier A", summit)
         self.assertNotIn("Old Rubber - Cleveland", summit)    # closed, other county
+
+    def test_county_comparisons_name_the_two_tier_restricted_breakdowns(self):
+        summit = self.read("counties/summit.html")
+        self.assertNotIn("The headline counts cover active sites in tiers A–C.", summit)
+        self.assertIn("Process and employee band figures cover active sites in tiers A–C.", summit)
 
     def test_qcew_benchmark_is_labelled(self):
         summit = self.read("counties/summit.html")
@@ -313,6 +337,21 @@ class BuildSiteTest(unittest.TestCase):
         html = self.read("experts.html")
         self.assertIn("researcher records", html)  # unit named (AGENTS.md section 7)
         self.assertNotIn("Ada Researcher", html)   # names reach the page only through the finder data
+
+    def test_research_fallback_and_index_are_from_the_same_build(self):
+        page = self.read("experts.html")
+        data = (self.out / "experts.json").read_bytes()
+        digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
+        self.assertIn(f'data-integrity="sha256-{digest}"', page)
+        self.assertIn('<meta name="referrer" content="no-referrer">', page)
+        self.assertIn("window.atlasLoadIndex('experts.json'", self.read("experts.js"))
+        fallback = page.split('id="xfallback">', 1)[1].split("</div>", 1)[0]
+        insts = json.loads(data)["insts"]
+        self.assertCountEqual(re.findall(r'href="orgs/([^"]+)\.html"', fallback), insts.keys())
+        for key, (name, _, state, _) in insts.items():
+            self.assertIn(f'href="orgs/{key}.html">{html_lib.escape(name)}</a>', fallback)
+            if state == "OH":
+                self.assertIn('value="OH" data-name="Ohio"', page)
 
     def test_specialty_display_labels(self):
         n = build_site.norm_specialty
@@ -478,6 +517,10 @@ class ValueBasisDisplayTest(unittest.TestCase):
         directory = json.loads(self.labelled["directory.json"])["rows"]
         row = next(r for r in directory if r["id"] == "ORG-000001")
         self.assertIn("injection molding (stated)", row["show"]["proc"])
+        self.assertEqual([s["id"] for s in row["sites"]], ["SITE-000001"])  # no tier-U annex
+        self.assertEqual(row["sites"][0]["proc"]["injection_molding"], "injection molding (stated)")
+        self.assertEqual(row["fallback"]["proc"], {})  # no parent extrusion at the site
+        self.assertIn('href="../orgs/ORG-000001.html#SITE-000001"', self.labelled["directory/summit.html"])
 
     def test_directory_csv_carries_the_labels(self):
         rows = list(csv.DictReader(io.StringIO(self.labelled["directory.csv"].lstrip("\ufeff"))))
@@ -521,6 +564,96 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(set(ids), {"ORG-000001", "ORG-000004", "ORG-000005", "ORG-000006", "ORG-000501"})  # eco-owned site counts
         self.assertEqual(sum(r["n_sites"] for r in rows), len(build_site.pic18_active_sites(self.atlas.sites)))
         self.assertEqual(sum(r["n_sites"] for r in rows), 5)     # not the closed, tier U or Pennsylvania-Erie site rows
+
+    def test_directory_range_requires_current_site_note_and_matching_evidence(self):
+        a = copy.deepcopy(self.atlas)
+        site = next(s for s in a.sites if s["site_id"] == "SITE-000005")
+        site.update(street_address="12 Elm Rd", zip="44701", verification_tier="C")
+        vendor = "Data Axle U.S. Businesses"
+        note = (f"BAND-SOURCE: employee_band_site=50-99 from {vendor} (library access), "
+                "read 2026-12-06 (directory; band only, not a headcount).")
+        site["notes"] = note
+        ev = dict(evidence_id="EVD-999999", record_table="sites", record_id=site["site_id"], claim_type="size_band",
+                  source_class="directory", tier_effect="supports_C", observed_date="2026-12-06",
+                  source_ref=f"{vendor} (library access, read 2026-12-06; raw/data-axle/sample/test.csv row 1)",
+                  claim_detail="employee_band_site=50-99; directory location employee size range, band only; quote: "
+                               "company_name: Stark Molders; address: 12 Elm Road, Canton, OH 44701",
+                  notes=None, address_role=None, created_by="fixture")
+        evidence = a.evidence["sites", site["site_id"]]
+        evidence.append(ev)
+        self.assertIn("location estimate", build_site.site_article(site, a))
+        for change in (dict(notes=""), dict(notes="OLD-" + note), dict(notes="Historical (superseded) " + note),
+                       dict(notes=note.replace("12-06", "12-05")),
+                       dict(employee_band_site="10-49"),
+                       dict(notes=note + " BAND-SOURCE: employee_band_site=50-99 from a filing."),
+                       dict(state="PA"), dict(street_address="12 Elm Rd Unit 2"), dict(zip="44702")):
+            with self.subTest(change=change):
+                self.assertNotIn(vendor, build_site.site_article({**site, **change}, a))
+        for change in (dict(record_id="SITE-000006"), dict(record_table="organizations"), dict(claim_type="address"),
+                       dict(source_class="own_site"), dict(observed_date="2026-12-05"), dict(source_ref=""),
+                       dict(tier_effect="contradicts"), dict(claim_detail=ev["claim_detail"].replace("50-99", "1-9")),
+                       dict(claim_detail=ev["claim_detail"].replace("_site", "_ohio"))):
+            with self.subTest(change=change):
+                evidence[-1] = {**ev, **change}
+                self.assertNotIn(vendor, build_site.site_article(site, a))
+        evidence.pop()
+        self.assertNotIn(vendor, build_site.site_article(site, a))
+        evidence.append(ev)
+        self.assertIn(vendor, build_site.site_article(site, a))
+        self.assertNotIn("raw/", build_site.site_article(site, a))
+        self.assertIn(vendor, build_site.site_article({**site, "notes": "BAND-SOURCE: earlier. " + note}, a))
+        self.assertNotIn(vendor, build_site.band_table([{**site, "employee_band_site": ""}], a, "Stark"))
+
+        ctx = build_site.Ctx(a, {}, {"sha": "test", "date": "2026-12-06", "dirty": False}, "x/", "2026-12-06", "")
+        # A filing can replace an estimate without changing the band, even if history comes last.
+        site["notes"] = ("Current BAND-SOURCE: employee_band_site=50-99 from OSHA ITA Form 300A, "
+                         "2019-12-31 (government_filing). Historical (superseded) " + note)
+        rows = [r for r in build_site.directory_rows(a) if r["id"] == site["org_id"]]
+        for surface, output in (
+                ("profile", build_site.site_article(site, a)),
+                ("directory and filtered CSV", build_site.directory_json(rows)["rows"][0]["show"]["band"]),
+                ("static", build_site.directory_static_pages(ctx, rows)["stark.html"]),
+                ("CSV", build_site.directory_csv(rows, "x/")),
+                ("county", build_site.band_table([site], a, "Stark"))):
+            with self.subTest(surface=surface):
+                self.assertIn("50-99", output)
+                self.assertNotIn(vendor, output)
+        site["notes"] = note
+
+        # One owner, three sites. Sharing a band does not mean sharing a source.
+        a.sites.extend([{**site, "site_id": "SITE-000009", "street_address": "14 Elm Rd"},
+                        {**site, "site_id": "SITE-000010", "street_address": "16 Elm Rd", "employee_band_site": "10-49"}])
+        row = next(r for r in build_site.directory_rows(a) if r["id"] == site["org_id"])
+        obj = build_site.directory_json([row])["rows"][0]
+        self.assertIn("min50", obj["tok"]["band"])
+        self.assertNotIn("min100", obj["tok"]["band"])
+        text = obj["show"]["band"]
+        self.assertEqual(text.count(vendor), 1)
+        for number in (12, 14, 16):
+            self.assertIn(f"{number} Elm Rd", text)
+        static = build_site.directory_static_pages(ctx, [row])["stark.html"]
+        self.assertIn(text, static)
+        self.assertIn("SITE-000009 · injection molding", static)
+        exported = next(csv.DictReader(io.StringIO(build_site.directory_csv([row], "x/"))))
+        self.assertEqual(exported["employee_band_basis"], "site")
+        self.assertEqual(exported["employee_band"], "10-49; 50-99")
+        sources = json.loads(exported["employee_band_sources"])
+        self.assertEqual([(r["site_id"], r["band"], r.get("source")) for r in sources],
+                         [("SITE-000005", "50-99", vendor), ("SITE-000009", "50-99", None), ("SITE-000010", "10-49", None)])
+        self.assertEqual(sources[0]["read_date"], "2026-12-06")
+        self.assertIn("1 location estimate from " + vendor, build_site.band_table(a.sites[-2:] + [site], a, "Stark"))
+        # A second, independently dated estimate must stay attached to its own address.
+        second = a.sites[-1]
+        second["notes"] = note.replace("50-99", "10-49").replace("12-06", "12-05")
+        a.evidence["sites", second["site_id"]].append(dict(
+            ev, evidence_id="EVD-999998", record_id=second["site_id"], observed_date="2026-12-05",
+            source_ref=ev["source_ref"].replace("12-06", "12-05").replace("row 1", "row 2"),
+            claim_detail=ev["claim_detail"].replace("50-99", "10-49").replace("12 Elm", "16 Elm")))
+        row = next(r for r in build_site.directory_rows(a) if r["id"] == site["org_id"])
+        text = build_site.directory_json([row])["rows"][0]["show"]["band"]
+        self.assertIn("read 2026-12-05) at 16 Elm Rd", text)
+        self.assertIn("read 2026-12-06) at 12 Elm Rd", text)
+        self.assertEqual(text.count(vendor), 2)
 
     def test_employee_band_basis_is_site_then_org_then_unknown(self):
         by = {r["id"]: r["band"] for r in build_site.directory_rows(self.atlas)}
@@ -566,6 +699,16 @@ class DirectoryFixtureTest(unittest.TestCase):
             text = p.read_text(encoding="utf-8")
             self.assertIn("https://example.com/repo/releases/latest", text, p.name)
             self.assertIn("directory.csv", text, p.name)
+
+    def test_footer_distinguishes_this_directory_from_a_dated_release(self):
+        for name in ["index.html", "404.html", "prospects.html", "orgs/ORG-000001.html"]:
+            footer = self.read(name).split("<footer", 1)[1].split("</footer>", 1)[0]
+            self.assertIn("This site’s Northeast Ohio directory", footer)
+            self.assertIn("CC BY-NC 4.0", footer)
+            self.assertIn("Dated release on GitHub", footer)
+            self.assertIn("Check its date and license", footer)
+            self.assertEqual(footer.count("directory.csv"), 1)
+            self.assertEqual(footer.count("releases/latest"), 1)
 
     def test_csv_download_is_in_the_shared_table_script(self):
         js = self.read("sortable.js")
@@ -648,6 +791,8 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual([r["co"] for r in rows], sorted(r["co"] for r in rows))   # grouped by county
         main = next(r for r in rows if r["id"] == "ORG-000001")
         self.assertIn("1 Main St, Akron, OH 44301", main["addr"])
+        foam = next(r for r in rows if r["id"] == "ORG-000005")
+        self.assertEqual(foam["fallback"]["proc"], {"foam_fabrication": "foam fabrication"})
         stark = next(r for r in rows if r["id"] == "ORG-000004")
         self.assertEqual(stark["addr"], ["Street not recorded, Canton, OH"])
 
@@ -665,7 +810,9 @@ class DirectoryFixtureTest(unittest.TestCase):
 
     def test_homepage_menu_and_footer_point_to_the_directory(self):
         home = self.read("index.html")
-        self.assertEqual(home.count('href="directory.html"'), 3)            # menu, button, Explore card
+        self.assertEqual(home.count('href="directory.html"'), 2)            # menu and browse link
+        self.assertIn('action="directory.html#find" method="get"', home)
+        self.assertIn('type="search" name="q"', home)
         self.assertIn("Northeast Ohio polymer companies", home)
         self.assertIn('href="directory.csv"', self.read("search.html"))
 
@@ -731,6 +878,140 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertRegex(medina, r"Unknown \(no site band and no parent band\)</th>.*?<strong>|data-sort=\"1\">1</td>")
         portage = self.read("counties/portage.html")
         self.assertRegex(portage, r'<th scope="row">100-249</th><td class="num">0</td><td class="num">1</td><td class="num">1</td>')
+
+    def test_profile_maps_need_both_coordinates_on_the_same_nonclosed_site(self):
+        geo = dict(latitude="41", longitude="-81", operating_status="unknown")
+        for rows in ([], [dict(geo, operating_status="closed")], [dict(geo, longitude="bad")],
+                     [dict(geo, latitude=None), dict(geo, longitude="")]):
+            html = build_site.explore_links("ORG-000001", "active", rows)
+            self.assertNotIn("map.html", html)
+            self.assertIn("index.html#ORG-000001", html)
+        self.assertIn("map.html#ORG-000501", build_site.explore_links("ORG-000501", "active", [geo]))
+        for status in ("closed", "merged", "acquired"):
+            self.assertEqual(build_site.explore_links("ORG-000001", status, [geo]), "")
+
+    def test_profile_links_do_not_join_websites_or_publish_ambiguous_targets(self):
+        urls = ["https://a.example", "https://b.example"]
+        links = build_site.ext_link(" ; ".join(urls))
+        self.assertEqual(re.findall('href="([^"]+)"', links), urls)
+        for val in [" ".join(urls), "https://a.example ; https://b.example/%40", "https://a.example/%40"]:
+            self.assertNotIn("href", build_site.ext_link(val))
+            self.assertNotIn("%40", build_site.ext_link(val))
+
+    def test_profile_evidence_urls_split_only_after_public_entry_checks(self):
+        left = "https://a.example/site;lang=en?x=1&y=2"
+        right = "https://b.example/catalog"
+        def links(text):
+            out = build_site.evidence_table([dict(claim_type="scope", source_ref=text)], "test")
+            self.assertNotIn("PROSE", out)
+            return re.findall('href="([^"]+)"', out)
+
+        self.assertEqual(links(f"PROSE {left};{right};{left}"), [build_site.esc(left), right])
+        for private in ("CRM", "staging/path", "pic-member-list", "workshop/local"):
+            self.assertEqual(links(f"{private} {left};{right}"), [])
+        for blocked in ("https://a.example/%2540", "https://linkedin.com/in/hidden"):
+            self.assertEqual(links(f"{blocked};{right}"), [])
+            self.assertEqual(links(f"{right};{blocked}"), [])
+
+    def test_profile_contradiction_is_claim_specific(self):
+        row = dict(claim_type="scope", source_class="own_site", tier_effect="contradicts")
+        out = build_site.evidence_table([row], "test")
+        self.assertIn("<td>Polymer scope</td><td>Company&#x27;s own site</td><td>Contradicts this claim</td>", out)
+        self.assertNotIn("Contradicts the record", out)
+
+    def test_profile_site_band_history_requires_exact_qualified_witnesses(self):
+        a = copy.deepcopy(self.atlas)
+        note = ("Current BAND-SOURCE: employee_band_site=50-99 from OSHA ITA Form 300A, "
+                "2019-12-31 (government_filing). Witness EVD-900001. Supersedes EVD-900002 dated 2019-08-07.")
+        site = dict(site_id="SITE-000005", org_id="ORG-000004", employee_band_site="50-99", notes=note)
+        now = dict(evidence_id="EVD-900001", record_table="sites", record_id=site["site_id"], claim_type="size_band",
+                   tier_effect="supports_B", source_class="government_filing", observed_date="2019-12-31",
+                   claim_detail="employee_band_site=50-99; OSHA ITA Form 300A, filing year 2019; quote: PRIVATE",
+                   source_ref="OSHA ITA Form 300A; ITA record id 1; filing year 2019; raw/private")
+        old = dict(now, evidence_id="EVD-900002", observed_date="2026-11-01", source_ref="https://old.example",
+                   claim_detail="employee_band_site=100-249: OSHA inspection 1 opened 2019-08-07: PRIVATE")
+
+        def render(*rows, **changes):
+            a.evidence["sites", site["site_id"]] = list(rows)
+            return build_site.site_evidence(a, dict(site, **changes))
+
+        current = "Size band · Current basis · 50-99 · EVD-900001"
+        previous = "Size band · Superseded · 100-249 · EVD-900002"
+        out = render(old, now)
+        self.assertIn(current, out)
+        self.assertIn(previous, out)
+        self.assertLess(out.index(current), out.index(previous))
+        for kept in ("2019-12-31", "2019-08-07", "2026-11-01", 'href="https://old.example"'):
+            self.assertIn(kept, out)
+        for hidden in ("PRIVATE", "raw/", "BAND-SOURCE", "data-nocsv"):
+            self.assertNotIn(hidden, out)
+        self.assertIn(current, render(now, notes=note.split(" Supersedes")[0]))
+        same = dict(old, claim_detail=old["claim_detail"].replace("100-249", "50-99"))
+        history = ("Historical (superseded) BAND-SOURCE: employee_band_site=50-99 from OSHA inspection record, "
+                   "opened 2019-08-07 (government_filing; band only, not a headcount). ")
+        self.assertIn("Superseded · 50-99 · EVD-900002", render(same, now, notes=history + note))
+        self.assertNotIn("Current basis", render(old, now, notes=history + note))
+        neutral = render(old, now, notes="")
+        self.assertIn("Observation · 100-249 · EVD-900002", neutral)
+        self.assertIn("Observation · 50-99 · EVD-900001", neutral)
+        for change in (dict(record_id="SITE-000006"), dict(record_table="organizations"),
+                       dict(claim_type="address"), dict(tier_effect="contradicts"), dict(source_class="own_site"),
+                       dict(source_ref=old["source_ref"]), dict(source_ref=now["source_ref"].replace("2019", "2018")),
+                       dict(observed_date="2020-12-31"), dict(claim_detail="employee_band_site=52; PRIVATE"),
+                       dict(claim_detail=now["claim_detail"].replace("_site", "_ohio"))):
+            self.assertNotIn("Current basis", render(old, dict(now, **change)), change)
+        for html in (neutral, render(old), render(now), render(old, old, now),
+                     render(dict(old, record_id="SITE-000006"), now), render(dict(old, observed_date=None), now),
+                     render(old, now, employee_band_site="100-249"),
+                     render(old, now, notes=note.replace("2019-08-07", "2019-01-01")),
+                     render(old, now, notes=note.replace("900002", "900001")),
+                     render(old, now, notes=note.replace("900001", "900002").replace("900002 dated", "900001 dated")),
+                     render(old, now, notes=note + " " + note)):
+            self.assertNotIn("Current basis", html)
+            self.assertNotIn("Superseded", html)
+        ppp = dict(old, claim_detail="employee_band_site=10-49; historical 2020 borrower-reported employment "
+                   "figure, JobsReported=27, band only; quote: PRIVATE", observed_date="2020-01-01")
+        historical = render(ppp, notes="")
+        self.assertIn("Historical · 10-49 · EVD-900002", historical)
+        self.assertNotIn("JobsReported", historical)
+
+    def test_profile_dispute_belongs_to_the_specific_site_and_value(self):
+        site = dict(self.atlas.sites[0], site_id="SITE-000545", ring_primary="1", _ring="1",
+                    _ring_inherited=False, naics_primary="326199", naics_primary_source_type="researcher_inferred")
+        def render(**changes):
+            return build_site.site_article(dict(site, **changes), self.atlas)
+
+        self.assertIn("Code questioned on 2026-12-11", render())
+        for sid in ("019018", "014003", "016017", "016401", "016410"):
+            body = render(site_id="SITE-" + sid)
+            self.assertIn("Questioned on 2026-11-06", body)
+            self.assertNotIn("Code questioned", body)
+        self.assertNotIn("question", render(site_id="SITE-000546"))
+        self.assertNotIn("Questioned on", render(ring_primary="3", _ring="3"))
+        self.assertNotIn("Questioned on", render(ring_primary="", _ring_inherited=True))
+        self.assertNotIn("Code questioned", render(naics_primary=""))
+        self.assertNotIn("Code questioned", render(naics_primary="326111"))
+        self.assertNotIn("Code questioned", render(naics_primary_source_type="government_filing"))
+
+    def test_profile_gap_does_not_borrow_owner_or_sibling_claims(self):
+        site = dict(site_id="SITE-999999", org_id="ORG-000001", sources="CRM https://hidden.invalid; https://a.example")
+        gap = build_site.site_evidence(self.atlas, site)
+        self.assertIn("No site claims recorded", gap)
+        self.assertIn('href="#evidence">Owner evidence', gap)
+        self.assertIn("https://a.example", gap)
+        self.assertIn("1 source entry left out", gap)
+        self.assertNotIn("hidden.invalid", gap)
+        self.assertNotIn("<table", gap)
+        empty = build_site.site_evidence(self.atlas, dict(site, org_id="ORG-000003", sources=None))
+        self.assertIn("or its owner", empty)
+        self.assertIn('href="#evidence">Owner sources', empty)
+        self.assertIn("No source link recorded", empty)
+        a = copy.deepcopy(self.atlas)
+        a.evidence["organizations", site["org_id"]] = [dict(claim_type="offers_line_from")]
+        offers = build_site.site_evidence(a, site)
+        self.assertIn("The owner only has product line claims.", offers)
+        self.assertIn('href="#evidence">Owner evidence', offers)
+        self.assertNotIn("only has product line claims", gap)
 
     def test_org_page_shows_structured_evidence_only(self):
         org = self.read("orgs/ORG-000001.html")
@@ -913,6 +1194,77 @@ class RealDataHeadlineTest(unittest.TestCase):
         page = self.directory_page
         self.assertEqual(self.number(r"([\d,]+) such site rows", page), expected)
 
+    def test_county_profiles_link_each_active_site_to_its_own_record(self):
+        counties = {name: [] for name in build_site.PIC18}
+        for path in sorted((build_site.ROOT / "data").glob("sites_*.csv")):
+            with path.open(newline="", encoding="utf-8") as f:
+                for row in csv.DictReader(f):
+                    if row["state"] == "OH" and row["county"]:
+                        counties.setdefault(row["county"], []).append(row)
+        with (build_site.ROOT / "data/ecosystem.csv").open(newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row["state"] == "OH" and row["county"]:
+                    counties.setdefault(row["county"], [])
+        index = build_site.build_counties_index(self.ctx).split('<div class="county-names">')[1].split("</div>")[0]
+        self.assertEqual(re.findall(r'<a href="([^"]+)">([^<]+)</a>', index),
+                         [(c.lower().replace(" ", "-") + ".html", c) for c in sorted(counties)])
+        for county, rows in counties.items():
+            page = build_site.build_county_page(self.ctx, county)
+            active = [r for r in rows if r["operating_status"] == "active"]
+            ac = [r for r in active if r["verification_tier"] in ("A", "B", "C")]
+            for label, group in [("All tiers", active), ("Tiers A–C", ac)]:
+                self.assertIn(f'{label} · {len({r["org_id"] for r in group}):,} owner', page, county)
+            expected = [(r["org_id"], r["site_id"]) for r in active]
+            self.assertCountEqual(re.findall(r'href="../orgs/(ORG-\d+)\.html#(SITE-\d+)"', page), expected, county)
+
+    def test_home_county_map_matches_the_site_shards(self):
+        home = build_site.build_index(self.ctx)
+        owners = {c: {s["org_id"] for s in self.sites if s["county"] == c} for c in build_site.PIC18}
+        self.assertEqual(len(owners), 18)
+        self.assertTrue(all(owners.values()))
+
+        def check(html):
+            self.assertIn('<time datetime="2026-11-16">2026-11-16</time>', html)
+            self.assertIn(f'<strong>{len(self.by_org):,} owners</strong>', html)
+            self.assertIn(f'<strong>{len(self.sites):,} active sites</strong>', html)
+            picker = html.split('<svg class="county-map"', 1)[1].split('</svg>', 1)[0]
+            self.assertEqual(picker.count('<a '), len(owners))
+            listing = html.split('<details class="county-list">', 1)[1].split("</details>", 1)[0]
+            self.assertEqual(re.findall(r'<a ([^>]+?) class="', picker),
+                             re.findall(r'<a ([^>]+)>', listing))
+            for county, ids in owners.items():
+                start = (f'<a href="directory/{county.lower()}.html" data-county="{county}" '
+                         f'aria-label="{county} County, {len(ids):,} owners"')
+                self.assertIn(start, picker)
+                shape = picker.split(start)[1].split('</a>')[0]
+                self.assertEqual(shape.count('Z'), 2 if county == "Erie" else 1)
+                self.assertIn(f'>{county}</text>', shape)
+                self.assertRegex(shape, rf'<text class="total" [^>]+>{len(ids):,}</text>')
+
+        check(home)
+        for loss in ['2026-11-16', 'directory/summit.html', 'data-county="Erie"', 'class="total"']:
+            with self.subTest(loss=loss), self.assertRaises(AssertionError):
+                check(home.replace(loss, "", 1))
+
+        prefix, svg = home.split('<svg class="county-map"', 1)
+        for loss in ['directory/summit.html', 'data-county="Erie"']:
+            with self.subTest(map_loss=loss), self.assertRaises(AssertionError):
+                check(prefix + '<svg class="county-map"' + svg.replace(loss, "", 1))
+
+    def test_home_county_list_displays_each_county_and_its_owner_count_in_order(self):
+        owners = {c: {s["org_id"] for s in self.sites if s["county"] == c} for c in build_site.PIC18}
+        self.assertEqual(len(owners), 18)
+        expected = [f"{name} <b>{len(ids):,}</b>" for name, ids in sorted(owners.items())]
+
+        def check(listing):
+            self.assertEqual(re.findall(r'<a [^>]*>(.*?)</a>', listing, re.S), expected)
+
+        listing = build_site.build_index(self.ctx).split('<details class="county-list">', 1)[1].split("</details>", 1)[0]
+        check(listing)
+        for wrong in (expected[0].split("<b>")[0] + "<b>0</b>", expected[1]):
+            with self.subTest(wrong=wrong), self.assertRaises(AssertionError):
+                check(listing.replace(expected[0], wrong, 1))
+
     def test_directory_rows_are_the_organizations_and_counties_of_those_sites(self):
         rows = build_site.directory_rows(self.atlas)
         self.assertEqual({r["id"] for r in rows}, set(self.by_org))
@@ -949,9 +1301,10 @@ class RealDataHeadlineTest(unittest.TestCase):
         page = self.directory_page
         county = re.search(r"<caption>[^<]* by county</caption>.*?</table>", page, re.S).group(0)
         got = {m.group(1): (int(m.group(2).replace(",", "")), int(m.group(3).replace(",", "")))
-               for m in re.finditer(r'<th scope="row"><a href="directory\.html\?county=[^"]+">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
+               for m in re.finditer(r'<th scope="row"><a href="directory/[a-z]+\.html">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
         for c in {c for _, c in self.by_key}:
             orgs = {o for o, k in self.by_key if k == c}
+            self.assertIn(f'<a href="directory/{c.lower()}.html">{c}</a>', county)
             self.assertEqual(got[c], (len(orgs), sum(len(ss) for (o, k), ss in self.by_key.items() if k == c)), c)
         self.assertEqual(sum(n for _, n in got.values()), len(self.sites))   # site rows add up to the headline
         self.assertEqual(sum(n for n, _ in got.values()), len(self.by_key))  # organization rows per county add up to the rows
@@ -970,6 +1323,13 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertGreater(len(self.member_rows), 10)
         listed = json.loads(json.dumps(build_site.directory_json(self.directory)))["rows"]
         self.assertEqual({(r["id"], r["co"]) for r in listed if r["member"]}, self.member_rows)   # the badge is the public flag
+
+    def test_regional_trade_names_match_national_records_including_blanks(self):
+        index = build_site.orgs_json(self.ctx)
+        trade = index["cols"].index("trade")
+        by_id = {r[0]: r[trade] for r in index["rows"]}
+        for row in build_site.directory_json(self.directory)["rows"]:
+            self.assertEqual(row["trade"], by_id[row["id"]], row["id"])
 
     def test_pages_stay_small(self):
         rows = build_site.directory_rows(self.atlas)
@@ -1128,6 +1488,25 @@ class SiteShellTest(unittest.TestCase):
                 self.assertNotIn("claude:", text)
                 self.assertRegex(text, r"(?s)<head>.*<title>.*</title>.*</head>.*<body")   # title in the head, not the body
                 self.assertNotRegex(text, r"--ring[1-5x]")                # one Ring 1-5 palette: --r1..--r5
+
+    def test_views_precede_content_on_every_page(self):
+        routes = ["map.html", "graph/map.html", "graph/index.html", "graph/events.html", "skyline.html"]
+        for path in self.pages:
+            rel = path.relative_to(self.out).as_posix()
+            root = "/" + build_site.SITE_URL.split("/", 3)[3] if rel == "404.html" else "../" * rel.count("/")
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(page=rel):
+                shell, main = text.split('<main id="main"', 1)
+                self.assertEqual(shell.count('aria-label="Views"'), 1)
+                views = shell.split('aria-label="Views"', 1)[1].split("</nav>", 1)[0]
+                self.assertEqual(re.findall(r'<a href="([^"]+)"', views), [root + p for p in routes])
+                self.assertEqual(views.count('aria-current="page"'), int(rel in routes))
+                if rel in routes:
+                    self.assertIn(f'href="{root}{rel}" aria-current="page"', views)
+                if rel == "index.html":
+                    self.assertIn('<details class="county-list">', main)
+                    for route in routes:
+                        self.assertNotIn(f'href="{route}"', main)
 
     def test_home_hero_is_static(self):
         home = (self.out / "index.html").read_text(encoding="utf-8")
@@ -1389,7 +1768,8 @@ class BlockingFixesTest(unittest.TestCase):
         self.assertIn("window.atlasUpdate(selection())", js)
         self.assertIn("selection(), location.hash", js)
         self.assertIn("var url = new URL(location.href)", self.read("shell.js"))
-        self.assertIn("Name, street or city contains", self.read("directory.html"))
+        self.assertIn('<label for="dq"><strong>Company, trade name or address</strong></label>', self.read("directory.html"))
+        self.assertRegex(self.read("directory.html"), r'id="dq"[^>]*placeholder="Name, street, city or ZIP"')
 
     def test_experts_finder_has_sortable_downloadable_tables_and_one_population(self):
         js = self.read("experts.js")
@@ -1596,16 +1976,24 @@ class RefuteFixesTest(unittest.TestCase):
         self.assertNotIn("table.stack thead button.sort{display:none}", css)           # hiding the button hid the column name from screen readers
         self.assertRegex(self.read("sortable.js"), r"tabIndex = phone\.matches && table\.classList\.contains\('stack'\) \? -1 : 0")   # it just takes no focus
 
-    def test_skyline_loads_nothing_heavy_on_a_phone(self):
+    def test_skyline_offers_a_real_preview_and_defers_heavy_assets_on_a_phone(self):
         html = self.read("skyline.html")
-        self.assertIn('data-libs="vendor/three.min.js" data-boot="skyline.js"', html)
-        self.assertNotRegex(html, r'<script[^>]*src="(?:vendor/three\.min\.js|skyline\.js)"')   # only explorer.js, and only from 720 px up
-        self.assertIn('class="viz-summary"', html)
-        self.assertIn("hero-sky{display:none!important}", self.read("style.css"))
+        self.assertIn('data-lib="vendor/three.min.js"', html)
+        self.assertNotIn('<script src="vendor/three.min.js"', html)
+        self.assertIn('<script src="skyline.js" defer', html)
+        self.assertIn('id="sky-open" type="button" hidden>Open 3D', html)
+        self.assertIn('<svg viewBox="-15 -20', html)
+        self.assertIn('class="sky-list"', html)
+        self.assertNotIn("720 px", html)
+        js = self.read("skyline.js")
+        self.assertIn("pointer: coarse", js)
+        self.assertIn("open.addEventListener('click', load, {once: true})", js)
 
     def test_layout_shift_and_long_task_fixes_are_in_place(self):
         css = self.read("style.css")
-        self.assertIn("#browse{min-height:100vh}", css)
+        # The static directory now holds the space until the checked index arrives.
+        self.assertIn("#xfallback{min-height:100vh}", css)
+        self.assertIn('<div id="xfallback">', self.read("experts.html"))
         self.assertIn("#chips{min-height:5.6rem}", css)
         self.assertIn('rel="preload" href="fonts/lato-400-latin.woff2"', self.read("index.html"))
         self.assertIn("new IntersectionObserver", self.read("sortable.js"))               # pages with dozens of tables enhance them as they near the screen
@@ -1615,11 +2003,13 @@ class RefuteFixesTest(unittest.TestCase):
         for page in ("`directory.html`", "`experts.html`", "`skyline.html`", "`search.html`", "`map.html`"):
             self.assertIn(page, doc.split("## Preview locally")[1].split("## What is deliberately not published")[0])
 
-    def test_skyline_page_has_a_labelled_pause_button(self):
+    def test_skyline_controls_start_hidden_until_rendered(self):
         html = self.read("skyline.html")
-        self.assertRegex(html, r'<button class="btn" type="button" id="sky-play">Pause rotation</button>')
-        css = self.read("style.css")
-        self.assertIn(".viz-summary .btn.primary{background:var(--accent);color:var(--accent-fg)}", css)   # the skyline's phone summary sits outside .viz: white-on-paper buttons failed axe
+        self.assertIn('<div class="sky-tools" hidden>', html)
+        self.assertIn('id="sky-play">Play rotation</button>', html)
+        self.assertIn('<select id="sky-area" aria-label=', html)
+        self.assertIn('id="sky-detail" aria-live="polite"', html)
+        self.assertIn('.sky-page [hidden]{display:none!important}', self.read("style.css"))
 
     def test_404_base_comes_from_the_one_site_url_constant_and_howto_says_where_it_works(self):
         from unittest.mock import patch
@@ -1634,6 +2024,19 @@ class RefuteFixesTest(unittest.TestCase):
         self.assertNotIn("/polymer-atlas/", page.replace("https://example.org/atlas/", ""))
         doc = (Path(build_site.__file__).resolve().parent.parent / "docs" / "SITE_HOWTO.md").read_text(encoding="utf-8")
         self.assertIn("`404.html` takes its base from `SITE_URL`", doc)
+
+    def test_recovery_routes_keep_the_base_and_omit_referrers_before_loading_assets(self):
+        from unittest.mock import patch
+        for path in ("/", "/atlas/nested/"):
+            with patch.object(build_site, "SITE_URL", "https://example.org" + path):
+                page = build_site.build_recovery_page(build_site.Ctx(
+                    None, None, {"sha": "abc1234", "date": "2026-11-01", "dirty": False},
+                    "https://example.org/repo", "2026-11-01", ""))
+            for route in ("index.html", "directory.html", "search.html", "counties/index.html"):
+                self.assertIn(f'href="{path}{route}"', page.split("<main", 1)[1].split("</main>", 1)[0])
+            self.assertIn(f'src="{path}shell.js"', page)
+        for name in ("404.html", "prospects.html"):
+            self.assertIn('<meta name="referrer" content="no-referrer">', self.read(name).split("<link", 1)[0])
 
     def test_howto_publishing_recipes_build_the_graph_pages_and_no_claim_is_left_that_the_audit_refuted(self):
         doc = (Path(build_site.__file__).resolve().parent.parent / "docs" / "SITE_HOWTO.md").read_text(encoding="utf-8")
