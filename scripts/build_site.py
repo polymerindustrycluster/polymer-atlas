@@ -1409,46 +1409,95 @@ ul.results .meta{color:var(--muted);font-size:.9rem}
 .leaflet-popup-content a{color:#15727f}
 @media print{.site-header nav,.menu-btn,.views,.skip,.filters,#map{display:none}}
 
-/* ---- home: industry skyline hero (deep-teal stage) + explorers ---- */
-.hero{position:relative;margin:-24px calc(50% - 50vw) 0;background:radial-gradient(120% 90% at 65% 35%,#0c6473 0%,#073f49 42%,#052e36 75%);color:var(--on-deep);overflow:hidden}
-.hero-stage{position:relative;height:min(78vh,720px);min-height:460px}
-#skyline{position:absolute;inset:0}
-.hero-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,46,54,.94) 0%,rgba(5,46,54,.78) 30%,rgba(5,46,54,0) 52%)}
-@media (max-width:720px){.hero-stage::before{background:linear-gradient(180deg,rgba(5,46,54,.94) 0%,rgba(5,46,54,.82) 55%,rgba(5,46,54,0) 80%)}}
-#skyline canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+/* Skyline */
+.sky-page{padding-block:22px 40px}
+.sky-page [hidden]{display:none!important}
+.sky-head,.sky-list>div,.sky-list li,.sky-key,.sky-links,.sky-focus,.sky-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sky-head{margin-bottom:18px}
+.sky-head p{font:bold .78rem/1.3 var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0}
+.sky-head h1{margin:4px 0 0;font-size:2.25rem}
+.sky-layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:32px}
+.sky-map,.sky-list,.sky-list li div{min-width:0}
+.sky-panel{display:grid;grid-template-columns:1fr auto;background:var(--deeper);border-radius:10px;color:var(--on-deep);overflow:hidden;
+ background-image:radial-gradient(ellipse at 64% 40%,#0b5360,transparent 72%)}
+.sky-page button{cursor:pointer;font:700 .92rem/1.1 var(--f-display);border-radius:6px;border:1px solid #63959b;
+  padding:6px 12px;min-height:44px;min-width:44px;color:inherit;background:var(--deep)}
+.sky-page #sky-open{background:var(--deep);color:var(--on-deep);border:none;flex:none;padding-inline:18px}
+.sky-panel :focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
+.sky-page button:hover,.sky-page #sky-open:hover{background:var(--blue-dark)}
+.sky-page button[aria-pressed=true]{color:var(--deeper);background:var(--light-blue);border-color:transparent}
+.sky-page button:disabled{opacity:.65;cursor:default}
+.sky-focus,.sky-tools{justify-content:center;padding:12px;flex-wrap:wrap}
+.sky-focus{justify-self:start}
+.sky-tools{grid-column:2;grid-row:1}
+#skyline,.sky-info,.sky-key{grid-column:1/-1}
+#skyline{position:relative;overflow:clip;width:100%;max-width:100%;aspect-ratio:1.95;min-height:190px;max-height:62vh}
+#skyline canvas,#skyline svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+#skyline canvas{cursor:grab;touch-action:pan-y pinch-zoom}
 #skyline canvas:active{cursor:grabbing}
-.hero-copy{position:absolute;left:max(16px,calc(50% - 584px));top:32px;max-width:min(480px,calc(100% - 32px));pointer-events:none;z-index:2}
-.hero-copy *{pointer-events:auto}
+#sky-pin{pointer-events:none;position:absolute;z-index:1;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:2px solid var(--on-deep);box-shadow:0 0 0 2px var(--deeper),inset 0 0 0 1px var(--deeper)}
+.sky-key{font-size:.85rem;justify-content:center;padding:10px 10px 14px;flex-wrap:wrap}
+.sky-key span:last-child{color:var(--on-deep-muted);margin-left:12px}
+.sky-key .ramp{width:min(20%,120px)}
+#sky-in,#sky-out{font-size:1.4rem;padding:0}
+#sky-status{margin:10px 0;color:var(--muted);font-size:.92rem}
+#sky-status:empty{display:none}
+.sky-info{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 16px;border-top:1px solid #36656c}
+#sky-area{width:100%;height:44px;color:var(--on-deep);background:var(--deep);border:1px solid #63959b;border-radius:6px;padding:0 8px;font:700 1rem var(--f-body)}
+#sky-detail{grid-column:1/-1;font-size:.94rem;line-height:1.45}
+#sky-detail b{display:block}
+#sky-record{display:flex;align-items:center;min-height:44px;color:var(--light-blue);font-weight:bold}
+.sky-links{justify-content:flex-start;gap:6px 18px;flex-wrap:wrap}
+.sky-links a,.sky-list a{display:flex;align-items:center;min-height:44px}
+.sky-caption{font-size:.95rem;color:var(--muted);margin:14px 0 0}
+.sky-list h2{font-size:1.45rem;margin:0 0 10px}
+.sky-list>div{font-size:.88rem;color:var(--muted);padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.sky-list ol{padding:0;margin:0;list-style:none}
+.sky-list li{padding-top:10px;border-bottom:1px solid var(--line);align-items:flex-start;line-height:1.3;overflow-wrap:anywhere}
+.sky-list strong{white-space:nowrap;flex:none;font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--accent)}
+.sky-list a{font-size:.9rem;padding-block:5px}
+@media(max-width:900px){
+  .sky-layout{grid-template-columns:minmax(0,1fr);gap:24px}
+  .sky-page{padding-block:16px 24px}
+  .sky-head h1{font-size:1.95rem}
+  .sky-head{margin-bottom:14px}
+}
+@media(max-width:660px),(min-width:901px) and (max-width:1050px){
+  .sky-panel{grid-template-columns:minmax(0,1fr)}
+  .sky-focus{justify-self:center}
+  .sky-tools{grid-area:auto;padding-top:0}
+}
+@media(max-width:480px),(max-height:520px){
+  .sky-info{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:10px 12px 0}
+  #sky-detail{margin-top:6px;font-size:.88rem}
+  #sky-record{order:1;font-size:.9rem}
+  .sky-head p{font-size:.7rem;letter-spacing:.04em}
+  .sky-tools,.sky-focus{padding:8px;gap:5px}
+  .sky-page button{font-size:.87rem;padding-inline:7px}
+  .sky-key{font-size:.77rem;gap:6px;padding:8px}
+  .sky-key span:last-child{margin-left:2px}
+  .sky-links{font-size:.9rem}
+}
+@media(min-width:550px) and (max-height:520px){
+  .sky-panel:has(canvas){grid-template-columns:minmax(0,1fr) 282px;align-items:center}
+  .sky-panel:has(canvas) #skyline{grid-area:1/1/4;min-height:0;height:67vh}
+  .sky-panel:has(canvas) .sky-key{grid-area:4/1;padding-inline:2px}
+  .sky-focus,.sky-tools,.sky-info{grid-column:2;justify-self:stretch}
+  .sky-tools{grid-row:2}
+  .sky-info{grid-row:3/5}
+}
 .eyebrow{font:700 .75rem/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--lime)}
-.hero h1{font-size:clamp(2.3rem,5vw,3.9rem);line-height:1.05;margin:.25em 0 .35em;color:#fff}
-.hero h1 em{font-style:normal;color:var(--lime)}
-.hero p.lede{color:var(--on-deep-muted);font-size:1.05rem;margin:0 0 1rem}
-.hero-stats{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 1.2rem}
-.hero-stats div{display:flex;flex-direction:column}
-.hero-stats b{font:700 2.1rem/1 var(--f-display);color:#fff;font-variant-numeric:tabular-nums}
-.hero-stats small{font:400 .8rem/1.35 var(--f-display);color:var(--on-deep-muted);max-width:15em;margin-top:4px}
 .cta{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;
   font:700 .95rem/1 var(--f-display);text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .btn:hover{border-color:#fff;color:#fff;background:rgba(255,255,255,.08)}
 .btn.primary{background:#fff;color:var(--deep);border-color:#fff}
 .btn.primary:hover{background:var(--light-blue);border-color:var(--light-blue);color:var(--deeper)}
-.hero-tools{position:absolute;right:max(16px,calc(50% - 584px));bottom:18px;display:flex;gap:6px;z-index:2;align-items:center}
-.hero-tools .btn{min-height:36px;padding:0 12px;font-size:.82rem}
-.hero-tools .btn[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.12)}
-.hero-hint{font:400 .78rem/1.3 var(--f-display);color:var(--on-deep-muted);margin-right:6px}
-.hero-legend{position:absolute;left:max(16px,calc(50% - 584px));bottom:18px;z-index:2;font:400 .78rem/1.3 var(--f-display);color:var(--on-deep-muted);display:flex;gap:10px;align-items:center}
 .ramp{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1f5a63,#2f7f8c,#4fb0bd,#b8d637,#eef6cf)}
-#sky-tip{position:absolute;z-index:3;pointer-events:none;background:rgba(5,46,54,.96);border:1px solid #1d5662;border-radius:8px;padding:8px 11px;font-size:.88rem;display:flex;flex-direction:column;gap:2px;max-width:240px;color:var(--on-deep)}
-#sky-tip b{font:700 1.2rem/1 var(--f-display);color:var(--lime)}
-#sky-tip small{color:var(--on-deep-muted);font-size:.75rem}
-.sky-fallback{display:flex;align-items:flex-end;justify-content:flex-end}
-.sky-note{margin:0 16px 64px;color:var(--on-deep-muted);font-size:.9rem;max-width:30em;text-align:right}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 details.more{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px 18px;margin:10px 0}
 details.more summary{cursor:pointer;font:700 1.1rem/1.2 var(--f-display);padding:12px 0}
 details.more[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
-@media (max-width:720px){.hero-stage{height:780px}.hero-copy{top:40px}.hero-stats b{font-size:1.7rem}.hero-tools{left:16px;right:auto;bottom:14px}.hero-legend{display:none}}
 @media (prefers-reduced-motion:reduce){a,.btn{transition:none}}
 
 /* ---- sortable tables (sortable.js; progressive enhancement) ---- */
@@ -1726,11 +1775,10 @@ main.viz{max-width:none;padding:0;position:relative;height:max(540px,calc(100svh
 .viz-summary .btns{margin:var(--s-4) 0}
 .viz-summary .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s-4);border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font:700 var(--t-sm)/1.2 var(--f-body);text-decoration:none}
 .viz-summary .btn.primary{background:var(--accent);color:var(--accent-fg)}
-.hero-sky .btn{min-height:44px}
 @media (max-width:719.98px){
   main.viz{height:auto;overflow:visible}
   .viz-summary{display:block;padding:var(--s-5) var(--s-4)}
-  .viz .stage,.viz .rail,.viz .card,.viz .tip,.viz .title,.viz .bar,.viz .caption,.hero-sky{display:none!important}
+  .viz .stage,.viz .rail,.viz .card,.viz .tip,.viz .title,.viz .bar,.viz .caption{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){.viz *{scroll-behavior:auto!important}}
 
@@ -2697,50 +2745,66 @@ Please attribute "Polymer Industry Atlas, Polymer Industry Cluster (PIC), Greate
 
 
 def build_skyline_page(ctx):
-    """The 3D skyline (three.js), one click from the home page on its own page: the only page that loads three.js."""
-    a = ctx.atlas
-    sites = a.sites
-    oh = [s for s in sites if s.get("state") == "OH"]
-    pic = [s for s in oh if s.get("county") in PIC12]
-    sky = skyline.payload(active_ab(sites), lambda x: x["_ring"] or "?", set(PIC12))
+    sites = active_ab(ctx.atlas.sites)
+    pic = [s for s in sites if s.get("state") == "OH" and s.get("county") in PIC12]
+    examples = {}
+    sky = skyline.payload(sites, lambda s: s["_ring"] or "?", set(PIC12), examples=examples)
     ctx.skyline = sky
-    top = "".join(f"<li>{plural(h[2], 'site row')}: {esc(h[5])}</li>" for h in sky["hex"][:10])
+    digest = hashlib.sha256(json.dumps(sky, separators=(",", ":")).encode()).hexdigest()
+    records, top = [], []
+    for x, y, count, _, _, places in sky["hex"]:
+        example = examples[x, y]
+        oid, sid = safe_id(example["org_id"]), safe_id(example["site_id"])
+        records.append(f"{oid}.html#{sid}")
+        if len(top) < 10:
+            link = 'orgs/' + records[-1]
+            top.append(f'<li><div><b>{esc(places or "Unnamed area")}</b>'
+                       f'<a href="{link}">{esc(example["site_name"] or sid)}</a></div>'
+                       f'<strong>{fmt_int(count)}</strong></li>')
     body = f"""
-<section class="viz-summary" aria-labelledby="vs-title"><h1 id="vs-title">3D skyline</h1>
-<p class="lede">Hexagonal columns over the United States: the taller the column, the more active site rows the Atlas holds there. The 3D view needs a screen 720 px wide or more; here are the largest clusters as text.</p>
-<p><strong>{fmt_int(len(active_ab(sites)))}</strong> active site rows (tiers A-C), {geo_note(active_ab(sites))}; <strong>{fmt_int(len(active_ab(pic)))}</strong> in the 18 PIC counties. {fmt_int(sky["n"])} of them have reference coordinates in the lower 48 states.</p>
-<ol>{top}</ol>
-<div class="btns"><a class="btn primary" href="directory.html">Find companies</a> <a class="btn" href="map.html">Street map</a> <a class="btn" href="counties/index.html">Counties</a></div></section>
-<section class="hero hero-sky" aria-labelledby="hero-title">
-<div class="hero-stage">
-<div id="skyline" data-src="skyline.json" role="img"
- aria-label="3D map of the United States with hexagonal columns whose height shows how many polymer industry site rows the Atlas holds in each area; the tallest stand in Northeast Ohio."></div>
-<div id="sky-tip" hidden></div>
-<div class="hero-copy">
-<div class="eyebrow">3D skyline</div>
-<h1 id="hero-title">Where the site rows <em>stand.</em></h1>
-<p class="lede">Hexagonal columns over the United States: the taller the column, the more active site rows the Atlas holds there.</p>
-<div class="hero-stats">
-<div><b>{fmt_int(len(active_ab(sites)))}</b><small>active site rows (tiers A–C)<br>{geo_note(active_ab(sites))}</small></div>
-<div><b>{fmt_int(len(active_ab(pic)))}</b><small>in the 18 PIC counties</small></div>
+<div class="sky-head">
+<div><p>Lower 48 states · {plural(sky["n"], "site")}</p><h1>3D skyline</h1></div>
+<button id="sky-open" type="button" hidden>Open 3D</button>
 </div>
-<div class="cta"><a class="btn primary" href="directory.html">Find companies</a><a class="btn" href="map.html">Map</a></div>
+<div class="sky-layout">
+<section class="sky-map" aria-label="Site concentrations">
+<div class="sky-panel">
+<div class="sky-focus" hidden>
+<button type="button" data-sky-focus="us" aria-pressed="true">United States</button>
+<button type="button" data-sky-focus="ohio" aria-pressed="false">Northeast Ohio</button>
 </div>
-<div class="hero-legend"><span>Fewer sites</span><span class="ramp"></span><span>More</span><span>· hex ≈ 30 mi</span></div>
-<div class="hero-tools"><span class="hero-hint">Drag to rotate</span>
-<button class="btn" type="button" id="sky-play">Pause rotation</button>
-<button class="btn" type="button" data-sky-focus="us" aria-pressed="true">United States</button>
-<button class="btn" type="button" data-sky-focus="ohio" aria-pressed="false">Northeast Ohio</button></div>
+<div id="skyline" data-src="skyline.json" data-lib="{THREE_JS}" data-digest="{digest}"
+ data-records="{' '.join(records)}">{skyline.preview(sky)}<span id="sky-pin" hidden></span></div>
+<div class="sky-key"><span>Fewer sites</span><span class="ramp"></span><span>More</span><span>≈ 30 mi per hex</span></div>
+<div class="sky-tools" hidden>
+<button type="button" id="sky-out" aria-label="Zoom out">−</button>
+<button type="button" id="sky-in" aria-label="Zoom in">+</button>
+<button type="button" id="sky-reset">Reset</button>
+<button type="button" id="sky-play">Play rotation</button>
 </div>
+<div class="sky-info" hidden>
+<select id="sky-area" aria-label="Choose a column by site count and place"></select>
+<a id="sky-record">View example site</a>
+<div id="sky-detail" aria-live="polite"><b></b><span></span></div>
+</div>
+</div>
+<p id="sky-status" role="status"></p>
+<p class="sky-caption">Taller columns show more active site rows in tiers A–C. Lime outlines mark the 18 PIC counties.
+Positions use reference coordinates interpolated from addresses. They do not verify a site.</p>
+<p class="sky-caption">The Atlas holds <b>{fmt_int(len(sites))}</b> active site rows in tiers A–C
+({geo_note(sites)}), including <b>{fmt_int(len(pic))}</b> in the 18 PIC counties.
+The map shows <b>{fmt_int(sky["n"])}</b> with coordinates in the lower 48.</p>
+<div class="sky-links"><a href="directory.html">Find companies</a><a href="map.html">Street map</a><a href="counties/index.html">Counties</a></div>
 </section>
-<div class="sr-only hero-sky"><p>Largest clusters of site rows on the 3D map:</p><ol>{top}</ol></div>
-<p class="small muted">The 3D map shows {fmt_int(sky["n"])} active, tier A-C site rows with reference coordinates in the lower 48
-states, binned into hexagons; column height follows the count. Lime outlines mark the PIC-18 counties.
-Positions are interpolated from addresses and are never evidence.</p>
+<section class="sky-list">
+<h2>Largest clusters</h2>
+<div><span>Places and one example site</span><span>Sites</span></div>
+<ol>{"".join(top)}</ol>
+</section>
+</div>
 """
-    # three.js, the data and the script load only on a screen 720 px or wider (explorer.js); a phone gets the summary and no WebGL
-    return page(ctx, "3D skyline", body, "", "sky", scripts='<script src="explorer.js" defer></script>',
-                main_attrs=f' data-libs="{THREE_JS}" data-boot="skyline.js"')
+    return page(ctx, "3D skyline", body, "", "sky", scripts='<script src="skyline.js" defer></script>',
+                main_class="wrap sky-page")
 
 
 def build_map_page(ctx, data_rows):
