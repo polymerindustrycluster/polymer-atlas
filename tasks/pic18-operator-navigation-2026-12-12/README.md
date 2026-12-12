@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-Base 3034e2f1a4187ed1298babe516650221fd35f545. Save the Ohio organization
+Base e34eacfc014d21541534f26e64271bf6a6418529. Save the Ohio organization
 shard and queue before application. Check only four blank `linkedin_url`
 cells against the company link in the operator's own header or footer.
 Keep every earlier link and exclusion. Under §4.4 and V-58 these links
