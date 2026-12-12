@@ -1,0 +1,5 @@
+site_id,evidence_id,reader_family,reader_date,verdict,quote
+SITE-000056,EVD-483296,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"Shipping/Receiving 2748 2nd Street Suite C Cuyahoga Falls, OH 44221"
+SITE-000209,EVD-483435,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"32861 Pin Oak Parkway – Suite C Avon Lake, OH 44012"
+SITE-001719,EVD-483436,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"2900 Industrial Park Drive, Austinburg, OH 44010"
+SITE-001913,EVD-483437,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"515 Holford Ave. Niles, OH 44446"

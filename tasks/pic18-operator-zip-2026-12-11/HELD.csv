@@ -1,0 +1,7 @@
+site_id,reason
+SITE-000064,No readable main text confirming the address.
+SITE-000429,No live address match on the checked page.
+SITE-001673,Possible commercial mailbox. Physical occupancy unresolved.
+SITE-001721,No live address match on the checked page.
+SITE-001767,No live address match on the checked page.
+SITE-001796,Encoding and boilerplate ambiguity. No stable body replay.
