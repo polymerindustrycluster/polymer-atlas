@@ -3861,7 +3861,7 @@ def evidence_strength(effect):
     if effect == "contradicts":
         return "Contradicts this claim"
     t = str(effect or "").replace("supports_", "")
-    return f"Supports tier {t} ({TIERS[t][0].lower()})" if t in TIERS else str(effect or "")
+    return f"Tier {t} for this claim" if t in TIERS else str(effect or "")
 
 
 def evidence_urls(ref):

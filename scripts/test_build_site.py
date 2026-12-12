@@ -913,6 +913,21 @@ class DirectoryFixtureTest(unittest.TestCase):
             self.assertEqual(links(f"{blocked};{right}"), [])
             self.assertEqual(links(f"{right};{blocked}"), [])
 
+    def test_evidence_strength_is_scoped_to_the_claim(self):
+        for claim, source, label, letter in (
+            ("address", "government_filing", "Government filing", "A"),
+            ("code", "government_filing", "Government filing", "B"),
+            ("activity", "press", "News or trade press", "B"),
+            ("scope", "own_site", "Company&#x27;s own site", "B"),
+            ("address", "own_site", "Company&#x27;s own site", "C"),
+            ("existence", "registry", "Registry record", "U"),
+            ("offers_line_from", "own_site", "Company&#x27;s own site", "U"),
+        ):
+            with self.subTest(claim=claim, source=source, letter=letter):
+                row = dict(claim_type=claim, source_class=source, tier_effect="supports_" + letter)
+                table = build_site.evidence_table([row], "test")
+                self.assertIn(f"<td>{label}</td><td>Tier {letter} for this claim</td>", table)
+
     def test_profile_contradiction_is_claim_specific(self):
         row = dict(claim_type="scope", source_class="own_site", tier_effect="contradicts")
         out = build_site.evidence_table([row], "test")
@@ -1020,7 +1035,7 @@ class DirectoryFixtureTest(unittest.TestCase):
             self.assertIn(f'<th scope="col">{col}</th>', org)
         self.assertIn("<td>Exists</td>", org)                               # claim type, not claim text
         self.assertIn("Company&#x27;s own site", org)
-        self.assertIn("Supports tier A (primary source)", org)
+        self.assertIn("<td>Tier A for this claim</td>", org)
         self.assertIn('<a href="https://example.com/about" rel="noopener nofollow">https://example.com/about</a>', org)
         self.assertIn('<a href="https://example.org/directory"', org)
         self.assertIn("<td>2026-10-30</td>", org)
