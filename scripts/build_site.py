@@ -1672,11 +1672,13 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 #noinst{max-width:100%;overflow-wrap:anywhere}
 #count{font-weight:700;min-height:1.6em}
 .experts #count{clear:both;margin:0;padding:.9em 0;border-top:1px solid var(--line);color:var(--proc);font-size:1.08rem}
+#xfallback{min-height:100vh}
 #xfallback ul{columns:20rem;list-style:none;padding:0}
 #xfallback li{break-inside:avoid;margin:0 0 6px}
 #xfallback a{display:inline-block;padding:8px 0;min-height:44px}
 #chips,.xs,.xviews,.xtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#chips{padding-bottom:12px}
+#chips{min-height:5.6rem}
+#xtopics{padding-bottom:12px}
 .experts .xchip{min-height:32px;padding:4px 10px;background:var(--panel-2);border-color:transparent;color:var(--accent);font-size:.9rem;line-height:1.25}
 .experts .xchip:hover{border-color:currentColor;color:var(--accent-hover)}
 .xviews{justify-content:space-between;gap:10px}
@@ -1694,7 +1696,7 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .xtabs button{font-weight:700;color:var(--accent);padding:8px 16px}
 .xtabs button:first-child{border-radius:6px 0 0 6px}
 .xtabs button:last-child{border-radius:0 6px 6px 0}
-.xtabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.xtabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
 #instfold[open]+#preview{display:none}
 #preview>div{border-top:1px solid var(--line);padding-bottom:12px}
 #preview .muted{font-size:.9rem}
@@ -3177,8 +3179,8 @@ def build_experts_page(ctx, index, integrity):
 <button type="button" id="retry" hidden>Retry</button>
 </form>
 <div id="xfallback">
-<h2>All {fmt_int(len(insts))} institutions</h2>
-<p>Open an institution to see its records. The full index covers {fmt_int(len(index["people"]))} researcher records and {fmt_int(len(index["programs"]))} active program records.</p>
+<h2>{plural(len(insts), "institution")}</h2>
+<p>Open an institution to see its records. The full index covers {plural(len(index["people"]), "researcher record")} and {plural(len(index["programs"]), "active program record")}.</p>
 <ul>{links}</ul>
 </div>
 <div id="xlist" hidden>

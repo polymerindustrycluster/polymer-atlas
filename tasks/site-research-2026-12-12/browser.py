@@ -188,7 +188,7 @@ def exports():
     assert page.url == saved and download(page.locator("#insts .tbar button").first)[1:] == cells
     page.locator("#q").fill("rheology Ohio")
     assert result() == both
-    first = page.locator("#people h3 a").first
+    first = page.locator("#people .xn .xr a").first
     path = first.get_attribute("href")
     first.click()
     page.wait_for_url(base + path)

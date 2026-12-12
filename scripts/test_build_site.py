@@ -1681,7 +1681,9 @@ class RefuteFixesTest(unittest.TestCase):
 
     def test_layout_shift_and_long_task_fixes_are_in_place(self):
         css = self.read("style.css")
-        self.assertIn("#browse{min-height:100vh}", css)
+        # The static directory now holds the space until the checked index arrives.
+        self.assertIn("#xfallback{min-height:100vh}", css)
+        self.assertIn('<div id="xfallback">', self.read("experts.html"))
         self.assertIn("#chips{min-height:5.6rem}", css)
         self.assertIn('rel="preload" href="fonts/lato-400-latin.woff2"', self.read("index.html"))
         self.assertIn("new IntersectionObserver", self.read("sortable.js"))               # pages with dozens of tables enhance them as they near the screen
