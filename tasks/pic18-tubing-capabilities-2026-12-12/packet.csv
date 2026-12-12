@@ -1,0 +1,5 @@
+capability_id,site_id,org_id,capability_type,term,page,address_evidence_id,scope
+CAP-002015,SITE-001396,ORG-000176,process,extrusion,kent-m,EVD-399507,Kent Elastomer Products identifies extrusion at its Mogadore tubing plant.
+CAP-002016,SITE-001396,ORG-000176,product_form,tubing,kent-m,EVD-399507,The Mogadore facility makes tubing. This disclosure does not identify a medical application there.
+CAP-002017,SITE-001396,ORG-000176,material,thermoplastic_elastomers_tpe_tpu,kent-tpe,EVD-399507,Kent Elastomer Products places TPE production at Mogadore. This family label does not establish TPU.
+CAP-002018,SITE-000117,ORG-000118,product_form,medical_tubing,gsh-tube,EVD-360016,GSH describes fabricating fluid lines for medical use at Strongsville. Limited to that device application. No grade or certification inferred.
