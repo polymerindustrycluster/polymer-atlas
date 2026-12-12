@@ -867,3 +867,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-charter 2026-12-12` **PIC-18 Ohio charter numbers.** Check the 76 screened organizations against the December Ohio Secretary of State sessions. Fill only unambiguous blank organization links. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-charters-2026-12-12/README.md).
 
 - [ ] `claimed:atlas-1211-punct 2026-12-12` **PIC-18 Ohio registration suffix check.** Check only the 22 authorized titles and add unambiguous organization numbers. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-suffix-2026-12-12/README.md).
+
+- [ ] `claimed:atlas-1211-directepa 2026-12-12` **PIC-18 direct EPA lookup keys.** Check only the 16 authorized RCRA and NPDES identifiers against the original facility records. Keep seven other keys on hold. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-direct-epa-2026-12-12/README.md).
