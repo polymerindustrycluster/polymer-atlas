@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "7f47bbb6706871b8cb38cbbe2b6b8c8bd09698f2"
+BASE = "50f0c8469d6bbff478a4c78e3b97855b25c877f4"
 BRADLEY, BOARDMAN, SURGTECH, PREMIER = CASES = "ORG-000239", "ORG-000250", "ORG-001563", "ORG-001703"
 pins = (HERE / "INPUTS.sha256").read_bytes()
 assert sha256(pins).hexdigest() == "b7e40297930821a9a17bfcee8925ed5af4a1245b6ed8fbcc8b42da5ac904a421"
