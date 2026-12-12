@@ -16,7 +16,7 @@ b = SimpleNamespace(**runpy.run_path(str(HERE.parent / "band-fill-directory-2026
 from atlas import reserved_ids
 
 g = b.g
-BASE = "f7637fa51d144055e341125a55cbbb559524bf83"
+BASE = "3bf68731642a4898600300728ab8a2ef77595187"
 DAY = "2026-12-06"
 PATH = "raw/data-axle/2026-12-06-address-search"
 FRAME = "b9ddd1e840aeba087470ded3798d4a8e9da83c205ce8ed0849e89d878467ab32"
@@ -243,7 +243,7 @@ def check():
     require(git("merge-base", BASE, "HEAD").decode().strip() == BASE, "wrong base")
     queue = "tasks/QUEUE.md"
     task = str(HERE.relative_to(ROOT)) + "/"
-    docs = {"README.md": "ff60ea1e44fa9653d24cdd11fa585e7b0b55956fb718858d26a85b88739f8013", "AUDIT.md": "69b874940773d4529999c279d33371ac10528a17298d4245c89e0911ee758c58"}
+    docs = {"README.md": "08fa4b793bff9df500ea2d5a0d3c72bb00f7ecca177d7766aaed9d5a1644565d", "AUDIT.md": "69b874940773d4529999c279d33371ac10528a17298d4245c89e0911ee758c58"}
     expected = {b.SITE_SHARD, b.EVIDENCE_SHARD, queue} | {
         task + f for f in (*docs, "INPUTS.sha256", "CLAIMS_CHECKED.csv", "check.py")}
     changed = git("diff", "--name-only", "--no-renames", "-z", BASE, "HEAD")
@@ -253,7 +253,7 @@ def check():
                 and git("show", "HEAD:" + path) == (ROOT / path).read_bytes(), "missing or changed blob")
     for name, digest in docs.items():
         require(sha(git("show", "HEAD:" + task + name)) == digest, "journal or audit changed")
-    require(sha(git("show", "HEAD:" + queue)) == "ecef5cab147e91eb05f09b2eb09e0258983cdaa8b6997ba148df18537290d3f3", "unexpected queue edit")
+    require(sha(git("show", "HEAD:" + queue)) == "9fd5e34d3fb6a0f36c870b8e61da083f1683cfe7e9a0512539964c77b5f01087", "unexpected queue edit")
     for path, expected_bytes in replay().items():
         require(git("show", "HEAD:" + path) == expected_bytes, "unexpected delta: " + path)
     print("PASS: 25 searches, 21 files, 82 rows, 12 pilot pairs, 13 current pairs, 2 exact fills.")

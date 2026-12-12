@@ -1,7 +1,7 @@
 # A2 · two existing matches for site size
 
 Pass journal, December 11, 2026. Built by Codex (OpenAI). Base
-`f7637fa51d144055e341125a55cbbb559524bf83`.
+`3bf68731642a4898600300728ab8a2ef77595187`.
 
 ## Scope and result
 
@@ -19,7 +19,10 @@ Both sites remain tier C. The two site rows change only in
 `employee_band_site` and a dated `BAND-SOURCE` note. Two new site
 witnesses carry the directory name, date and exact file and row.
 The notes and evidence carry the attribution in the canonical and merged
-tables. Summary views can show just the site basis or source class.
+tables. The site profile and regional directory label current directory
+bands as location estimates with the Data Axle name and December 6 read
+date. The regional directory CSV keeps the site basis and records the
+source and read date by location in `employee_band_sources`.
 No owner field changes. Among 879 active tier A–C PIC-18 sites, size
 unknown falls from 417 to 415. Among their 792 owners (organizations and
 ecosystem entities), those with neither an Ohio owner band nor a band
