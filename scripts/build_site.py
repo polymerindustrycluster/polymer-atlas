@@ -1706,6 +1706,63 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .tbar button{min-height:44px}
 .tbar .tmsg{color:var(--muted);font-size:var(--t-sm)}
 
+/* ---- Atlas-wide organization search ---- */
+.national{padding-block:24px 40px;overflow-wrap:anywhere}
+.national h1{font-size:clamp(1.8rem,7.8vw,3rem);letter-spacing:-.035em;color:var(--proc);margin:0}
+.national-scope{color:var(--muted);margin:6px 0 22px}
+.national-scope strong{color:var(--proc)}
+.national form{display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:10px 16px}
+.national label{font-weight:700;min-width:0}
+.national :is(select,button,input[type=search]){font-size:1rem;min-height:44px}
+.national form :is(select,input[type=search]){display:block;width:100%;max-width:none;min-width:0;margin-top:4px;font-weight:400;border-color:var(--accent)}
+/* WebKit's native select can ignore min-height. Keep the system arrow in forced colors. */
+@media (forced-colors:none){
+  .national select{appearance:none;padding-right:28px;
+    background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 15px center / 5px 5px no-repeat,
+               linear-gradient(135deg,currentColor 50%,transparent 50%) right 10px center / 5px 5px no-repeat var(--panel)}
+}
+.national input::placeholder{color:var(--muted);opacity:1}
+.national-options,.national-bar,.national #pages{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.national-options{grid-column:1/-1;justify-content:space-between}
+.national-options label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--t-sm);font-weight:400;flex:1}
+.national #tomb{flex:none;accent-color:var(--accent);margin:0}
+.national button{color:var(--accent);font-weight:700;font-size:var(--t-sm);border-color:currentColor}
+.national button:hover{color:var(--accent-hover)}
+.national button:disabled{color:var(--muted);border-color:var(--line);cursor:default}
+.national #clear-search{border:none;background:none;text-decoration:underline}
+.national-place{margin:4px 0 16px;color:var(--muted);font-size:var(--t-sm)}
+.national-place a{display:inline-block;font-weight:700}
+.national #ring{text-overflow:ellipsis}
+.national #count span{display:block;font-weight:400;font-size:var(--t-sm);color:var(--muted)}
+.national-bar{border-top:2px solid var(--proc);padding-block:12px}
+.national #count{margin:0 auto 0 0;font-weight:700;color:var(--proc);flex:1 1 10rem;scroll-margin-top:12px}
+.national #message{max-width:100%}
+.national #message input{max-width:100%}
+.national #pages{justify-content:space-between}
+.national #next,.national #more,.national #retry{background:var(--deep);color:var(--on-deep)}
+.national #next:disabled{color:var(--muted);background:var(--panel)}
+.national .results{margin:0;line-height:1.45}
+.national .results li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:baseline;padding:14px 0}
+.national .results a{font-size:var(--t-lg);font-weight:700}
+.national .results li>div:not(.meta){grid-column:1}
+.national .results .meta{grid-column:2}
+.national .results .meta:first-of-type,.national .results div:not(.meta)+.meta{grid-row:1}
+@media (max-width:850px){
+  .national{padding-top:16px}
+  .national-scope{margin-bottom:14px}
+  .national form{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .national form>label:first-child{grid-column:1/-1}
+  .national #pages{width:100%;max-width:24rem}
+  .national #pages button{padding-inline:8px}
+  .national .results li{display:block;padding:8px 0 12px}
+  .national .results a{display:flex;align-items:center;min-height:44px}
+}
+@media (max-width:359px){.national #page{font-size:.875rem;padding-left:5px}
+  .national #pages{gap:4px}
+  .national #pages button{padding-inline:6px}
+  .national :is(.national-scope,.national-place,.national-options){font-size:var(--t-sm);line-height:1.35}
+  .national .national-bar{padding-block:8px}}
+
 /* ---- Ohio county profiles and comparison tables ---- */
 .oh-counties{padding-block:16px 36px}
 .oh-counties h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.035em;color:var(--proc)}
@@ -2152,7 +2209,14 @@ SEARCH_JS = r"""(function () {
   var q = document.getElementById('q'), ringSel = document.getElementById('ring'),
       stSel = document.getElementById('state'), tomb = document.getElementById('tomb'),
       out = document.getElementById('results'), count = document.getElementById('count');
-  var recs, C = {};
+  if (!window.atlasLoadIndex) return;
+  document.getElementById('static-search').hidden = true;
+  q.form.hidden = false;
+  var recs, C = {}, page = 1, size = 50;
+  var pager = document.getElementById('pages'), jump = document.getElementById('page'),
+      prev = document.getElementById('prev'), next = document.getElementById('next'),
+      more = document.getElementById('more'), copy = document.getElementById('copy'),
+      msg = document.getElementById('message');
   count.textContent = 'Loading index...';
   function norm(s) { return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function el(tag, text, attrs) {
@@ -2165,17 +2229,43 @@ SEARCH_JS = r"""(function () {
     sel.value = value || '';
     if (sel.selectedIndex < 0) sel.selectedIndex = 0;
   }
+  function selection() {
+    return {q: q.value.trim(), ring: ringSel.value, state: stSel.value, tomb: tomb.checked ? '' : '0',
+            page: page > 1 ? String(page) : ''};
+  }
   function restore() {
     var u = new URLSearchParams(location.search);
     q.value = u.get('q') || '';
     select(ringSel, u.get('ring'));
     tomb.checked = u.get('tomb') !== '0';
     select(stSel, u.get('state'));
+    var n = u.get('page');
+    page = /^[1-9]\d*$/.test(n) && Number.isSafeInteger(+n) ? +n : 1;
     run();
   }
   restore();
   window.addEventListener('popstate', restore);
-  q.form.addEventListener('input', run);
+  // Input only. Redrawing on blur would replace the link under the pointer.
+  q.form.addEventListener('input', function () { page = 1; run(); });
+  document.getElementById('clear-search').addEventListener('click', function () {
+    q.form.reset(); page = 1; run(); q.focus();
+  });
+  copy.addEventListener('click', function () { window.atlasCopy(msg, selection(), ''); });
+  function turn(n) {
+    var url = new URL(location.href);
+    if (n === 1) url.searchParams.delete('page');
+    else url.searchParams.set('page', n);
+    history.pushState(null, '', url);
+    page = n; run();
+    if (document.activeElement !== jump) {
+      count.focus();
+      count.scrollIntoView({block: 'start'});
+    }
+  }
+  prev.addEventListener('click', function () { turn(page - 1); });
+  next.addEventListener('click', function () { turn(page + 1); });
+  more.addEventListener('click', function () { turn(page + 1); });
+  jump.addEventListener('change', function () { turn(+jump.value); });
   window.atlasLoadIndex('orgs.json', count, out, function (d) {
     d.cols.forEach(function (c, i) { C[c] = i; });
     recs = d.rows.map(function (r) {
@@ -2186,40 +2276,65 @@ SEARCH_JS = r"""(function () {
   function run() {
     var query = norm(q.value), terms = query ? query.split(' ') : [];
     var ring = ringSel.value, st = stSel.value, inclTomb = tomb.checked;
-    window.atlasUpdate({q: q.value.trim(), ring: ring, state: st, tomb: inclTomb ? '' : '0'});
-    if (!recs) return;
-    var hits = [];
-    recs.forEach(function (x) {
+    var blank = !terms.length && !ring && !st && inclTomb;
+    if (blank) page = 1;
+    if (!recs) return window.atlasUpdate(selection());
+    msg.textContent = '';
+    var hits = [], excluded = 0;
+    if (!blank) recs.forEach(function (x) {
       var r = x.r;
       if (ring && String(r[C.ring] || '') !== ring) return;
       if (st && r[C.st] !== st) return;
-      if (!inclTomb && ['acquired', 'merged', 'closed'].indexOf(r[C.status]) >= 0) return;
       var score = 3;
       if (terms.length) {
         for (var i = 0; i < terms.length; i++) if (x.hay.indexOf(terms[i]) < 0) return;
         if (x.name.indexOf(query) === 0) score = 0;
         else if (x.name.indexOf(query) >= 0) score = 1;
         else if (terms.every(function (t) { return x.name.indexOf(t) >= 0; })) score = 2;
-      } else if (!ring && !st) { return; }
+      }
+      if (!inclTomb && ['acquired', 'merged', 'closed'].includes(r[C.status])) { excluded++; return; }
       hits.push([score, r[C.status] === 'active' ? 0 : 1, x.name, r]);
     });
     hits.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0); });
     out.textContent = '';
-    var cap = 200;
-    hits.slice(0, cap).forEach(function (h) {
+    var pages = Math.max(1, Math.ceil(hits.length / size));
+    page = Math.min(page, pages);
+    window.atlasUpdate(selection());
+    var start = (page - 1) * size;
+    hits.slice(start, start + size).forEach(function (h) {
       var r = h[3], li = el('li');
       li.appendChild(el('a', r[C.name], {href: 'orgs/' + r[C.id] + '.html'}));
-      var meta = [r[C.kind] === 'e' ? 'Ecosystem organization' : 'Organization',
-        [r[C.city], r[C.st]].filter(Boolean).join(', '),
+      var eco = r[C.kind] === 'e', place = [r[C.city], r[C.st]].filter(Boolean).join(', ');
+      var extra = h[0] === 3 ? terms.filter(function (t) { return !h[2].includes(t); }) : [];
+      function matched(field) { return extra.some(function (t) { return norm(field).includes(t); }); }
+      var aliases = r[C.trade].split(';').filter(matched);
+      if (aliases.length) li.appendChild(el('div', 'Trade name match · ' + aliases.join('; ')));
+      var where = eco ? 'Location' : 'HQ';
+      if (place) li.appendChild(el('div', where + (matched(place) ? ' match' : '') + ' · ' + place));
+      var meta = [eco ? 'Ecosystem organization' : 'Organization',
         r[C.ring] ? 'Ring ' + r[C.ring] : '', r[C.tier] ? 'Tier ' + r[C.tier] : '',
-        r[C.status] && r[C.status] !== 'active' ? 'status: ' + String(r[C.status]).replace(/_/g, ' ') : ''
-      ].filter(Boolean).join(' | ');
+        r[C.status] && r[C.status].replace(/_/g, ' '), r[C.id]
+      ].filter(Boolean).join(' · ');
       li.appendChild(el('div', meta, {'class': 'meta'}));
-      if (r[C.addr]) li.appendChild(el('div', r[C.addr], {'class': 'meta'}));
+      if (r[C.addr]) li.appendChild(el('div', r[C.addr].replace(/^Address: /, 'Active site · '), {'class': 'meta'}));
       out.appendChild(li);
     });
-    if (!terms.length && !ring && !st) count.textContent = 'Type a name, trade name or city to search ' + recs.length.toLocaleString() + ' organization rows (organizations and ecosystem organizations, all statuses and tiers).';
-    else count.textContent = hits.length.toLocaleString() + ' organization row' + (hits.length === 1 ? ' matches' : 's match') + (hits.length > cap ? ' (showing the first ' + cap + ')' : '') + '.';
+    pager.hidden = pages === 1;
+    prev.disabled = page === 1;
+    next.disabled = more.hidden = page === pages;
+    if (jump.options.length !== pages) {
+      jump.textContent = '';
+      for (var i = 1; i <= pages; i++) jump.add(new Option('Page ' + i + ' of ' + pages, i));
+    }
+    jump.value = String(page);
+    copy.hidden = blank;
+    var range = pages > 1 ? (start + 1).toLocaleString() + '–' + Math.min(start + size, hits.length).toLocaleString() + ' of ' : '';
+    count.textContent = blank ? 'Type a name or choose a filter to see results.' :
+      range + hits.length.toLocaleString() + (hits.length === 1 ? ' organization record' : ' organization records') +
+      (excluded ? ' · ' + excluded.toLocaleString() + ' excluded by status' : '') +
+      (hits.length ? '' : '. Try fewer words or reset the filters.');
+    // A long ring name may not fit in the phone's select.
+    if (ring) count.appendChild(el('span', ringSel.selectedOptions[0].textContent));
   }
 })();
 """
@@ -3098,24 +3213,36 @@ def build_search_page(ctx, index, integrity):
         f'<option value="{r}">Ring {r}: {esc(RINGS[r])}</option>' for r in RINGS)
     body = f"""
 <h1>Search organizations</h1>
-<p class="lede">Search {fmt_int(n)} organization rows (organizations and ecosystem organizations; all statuses
-and all verification tiers) by name, trade name or city. Results are records, not unique companies.</p>
-<form onsubmit="return false" role="search" autocomplete="off">
-<p><label for="q"><strong>Name, trade name or city</strong></label><br>
-<input type="search" id="q" autocomplete="off"></p>
-<div class="filters">
-<p><label for="ring">Ring</label><br><select id="ring">{ring_opts}</select></p>
-<p><label for="state">HQ state</label><br><select id="state"><option value="">Any state</option>{state_opts}</select></p>
-<p><label><input type="checkbox" id="tomb" checked> Include closed, acquired and merged records</label></p>
+<p class="national-scope"><strong>{fmt_int(n)} records</strong> across all verification tiers, including ecosystem organizations.</p>
+<p id="static-search">Live search needs JavaScript. <a href="counties/index.html">Browse Ohio counties and open a site record</a>.</p>
+<form onsubmit="return false" role="search" autocomplete="off" hidden>
+<label for="q">Name, trade name or city
+<input type="search" id="q" autocomplete="off" placeholder="Try a name or city"></label>
+<label for="state">State or province<select id="state"><option value="">Any</option>{state_opts}</select></label>
+<label for="ring">Ring<select id="ring">{ring_opts}</select></label>
+<div class="national-options">
+<label><input type="checkbox" id="tomb" checked> Include closed, acquired and merged records</label>
+<button type="button" id="clear-search">Reset</button>
 </div>
 </form>
-<p id="count" role="status" aria-live="polite" data-integrity="{integrity}"></p>
+<p class="national-place">Locations refer to headquarters or ecosystem organizations. Sites can be elsewhere.
+<a href="directory.html">Northeast Ohio site directory</a></p>
+<div class="national-bar">
+<p id="count" role="status" aria-live="polite" tabindex="-1" data-integrity="{integrity}"></p>
 <button type="button" id="retry" hidden>Retry</button>
+<button type="button" id="copy" hidden>Copy link</button>
+<span role="status" id="message"></span>
+<nav id="pages" aria-label="Result pages" hidden>
+<button type="button" id="prev">Previous</button>
+<select id="page" aria-label="Result page"></select>
+<button type="button" id="next">Next</button>
+</nav>
+</div>
 <ul id="results" class="results"></ul>
-<noscript><p>Search needs JavaScript.</p></noscript>
+<button type="button" id="more" hidden>Next page</button>
 """
     return page(ctx, "Search", body, "", "search", "Search the Atlas by organization name.", "",
-                '<script src="search.js" defer></script>')
+                '<script src="search.js" defer></script>', main_class="wrap national")
 
 
 def orgs_json(ctx):

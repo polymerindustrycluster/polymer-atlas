@@ -211,6 +211,17 @@ class BuildSiteTest(unittest.TestCase):
             self.assertIn('<meta name="referrer" content="no-referrer">', html)
             self.assertIn('id="retry" hidden', html)
 
+    def test_national_search_has_a_static_path_and_scope_before_the_index_loads(self):
+        page = self.read("search.html")
+        fallback = re.search(r'<p id="static-search">(.*?)</p>', page)[1]
+        self.assertIn('href="counties/index.html"', fallback)
+        self.assertIn('href="directory.html"', page)
+        self.assertIn('5 records</strong> across all verification tiers, including ecosystem organizations', page)
+        self.assertIn('Include closed, acquired and merged records', page)
+        self.assertIn('<option value="OH">OH</option>', page)
+        self.assertIn('id="tomb" checked', page)
+        self.assertIn('id="pages" aria-label="Result pages" hidden', page)
+
     def test_search_index_is_data_not_markup(self):
         data = json.loads(self.read("orgs.json"))
         names = [r[data["cols"].index("name")] for r in data["rows"]]
