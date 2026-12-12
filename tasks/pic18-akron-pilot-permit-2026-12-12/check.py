@@ -13,7 +13,7 @@ if not __debug__:
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "e34eacfc014d21541534f26e64271bf6a6418529"
+BASE = "7f47bbb6706871b8cb38cbbe2b6b8c8bd09698f2"
 READ = date(2026, 12, 12)
 air = runpy.run_path(str(HERE.parent / "p2-air-permits-2026-11-23/check.py"))
 git, parse, sha, csv_bytes, require, gate, SITES, EVIDENCE = (

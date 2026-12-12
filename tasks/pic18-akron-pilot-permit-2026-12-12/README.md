@@ -2,7 +2,7 @@
 
 ## Pass journal, 2026-12-12
 
-Base `e34eacfc014d21541534f26e64271bf6a6418529`. At SITE-001792, fill
+Base `7f47bbb6706871b8cb38cbbe2b6b8c8bd09698f2`. At SITE-001792, fill
 the blank `materials` cell with `elastomers_rubber` under SCHEMA §§3.2,
 4.5 and 4.13. Append the permit citation and a pilot-only note. Append
 one site scope witness, EVD-483452, supporting the existing B tier.
