@@ -1,0 +1,2 @@
+evidence_id,record_id,claim_sha256,capture,capture_date,capture_sha256,quote_offset,verdict,reader_family,reader_date
+EVD-483448,SITE-001855,f520b7c611b5b2d31954db06a0edfafa253f4976454027c764cec283e1339c3d,https://web.archive.org/web/20261121155831id_/http://www.slesnick.com/about-us/locations,2026-11-21,b2ae5d98ccc15f11da85a12b1c9bccf4086279f011ec6141ed1d1b3a1a70ab59,360,VERIFIED,Gemini 4 Neon (High) (Google),2026-12-12
