@@ -13,7 +13,9 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
-assert __debug__
+if not __debug__:
+    raise SystemExit("Run without -O")
+
 site = Path(sys.argv[1]).resolve()
 base = "https://atlas.test/polymer-atlas/"
 index = json.loads((site / "experts.json").read_bytes())
