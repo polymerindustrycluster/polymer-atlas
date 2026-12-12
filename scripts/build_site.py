@@ -2998,7 +2998,7 @@ def map_site_index(ctx, mapped, missing):
 <h2 id="unmapped">Active PIC-18 sites without coordinates</h2>
 <p>{plural(len(missing), "site")} · all tiers. These records are outside the mapped list.</p>
 {map_site_links(missing)}
-<a href="#states">Back to states</a>""", "", "map")
+<a href="#states">Back to states</a>""")
 
 
 def build_map_page(ctx, data_rows, integrity, regional, missing):
