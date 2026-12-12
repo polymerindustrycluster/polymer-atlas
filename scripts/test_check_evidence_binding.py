@@ -1939,6 +1939,43 @@ class OhioNeiRoute(unittest.TestCase):
         self.reject(source_ref=permit["source_ref"], claim_detail=detail, notes="")
         self.cli([dict(permit, source_ref=ref.format("2023 National Emissions Inventory (NEI)"), claim_detail=detail)], 0)
 
+    def test_coating_needs_a_process_permit_and_positive_excerpt(self):
+        ref = ("Ohio EPA Air Services eDocument 1234567, permit P0123456, issued 2026-07-21, "
+               "process PDF p. 26, premises PDF p. 5")
+        quote = "quote: permittee: Mill-Finish Co.; address: 10 Mill Road Unit 3, Kent, OH 44240"
+        claim = "processes coating_applying authorized for the site"
+        line = "Coating line includes 2 spray booths and a cure oven."
+        detail = f'{claim}; process excerpt: "{line}"; {quote}'
+        positive = dict(self.row, notes="", source_ref=ref, claim_detail=detail, observed_date="2026-07-21")
+        self.cli([positive], 1)
+        self.assertEqual(self.verdict(source_ref=ref, claim_detail=detail, notes="", observed_date="2026-07-21"), "PASS")
+        denial = "processes coating_applying; " + quote + "; process description: No coating is applied at this site"
+        fake = "Ohio EPA 2023 EIS point inventory, Region 5, Facility ID 0200000001, issued 2026-07-21"
+        for src, value in ((fake, denial), (fake, detail), (ref.replace("process PDF", "material PDF"), detail),
+                           (ref.replace("P0123456", "P0000000"), detail), (ref.replace("p. 26", "p. 0"), detail),
+                           (ref.replace("07-21", "02-30"), detail), (ref, denial), (ref, claim + "; " + quote),
+                           (ref, detail.replace(line, "No coating is applied at this site")),
+                           (ref, detail.replace(line, "Coating formulation")),
+                           (ref, detail.replace(line, line + " No coating is permitted.")),
+                           (ref, detail + "; process description: No coating is applied")):
+            with self.subTest(src=src, detail=value):
+                self.cli([dict(positive, source_ref=src, claim_detail=value)], 0)
+                self.reject(source_ref=src, claim_detail=value, notes="", observed_date="2026-07-21")
+
+    def test_real_permit_coating_excerpt(self):
+        # Use the first excerpt from the two-page materials witness in an isolated activity fixture.
+        with (ROOT / "data/evidence_sites_OH.csv").open(encoding="utf-8", newline="") as f:
+            held, = (r for r in csv.DictReader(f) if r["evidence_id"] == "EVD-483399")
+        excerpt = held["claim_detail"].split('"')[1]
+        quote = held["claim_detail"].split("; quote: ")[1]
+        ref = held["source_ref"].replace("material PDF pp. 5 and 15", "process PDF p. 5")
+        detail = f'processes coating_applying named in site permit; process excerpt: "{excerpt}"; quote: {quote}'
+        row = dict(held, _at="fixture", claim_type="activity", source_ref=ref, claim_detail=detail)
+        with patch.object(b, "TREE", ROOT):
+            self.idx = b.Index.load()
+        self.cli([row], 1)
+        self.cli([dict(row, claim_detail=detail.replace(excerpt, "No coating is applied at this site"))], 0)
+
     def test_inventory_shorthand_cannot_disguise_negation(self):
         ref = "Ohio EPA {}, Facility ID 0200000001, issued 2026-07-21"
         quote = "quote: permittee: Mill-Finish Co.; address: 10 Mill Road Unit 3, Kent, OH 44240"

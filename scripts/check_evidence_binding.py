@@ -654,6 +654,32 @@ def nei_marked(text, *, frs_programs=False):
             and ("unit description" in words or "process description" in words))
 
 
+# Identity-only permit fields cannot witness a process. Accept the Ohio Air Services
+# page citations and affirmative line descriptions used by the two held permit packets.
+OH_COATING = re.compile(r"coating[\W_]*applying|(?:^|(?:process|unit) description:)[^;]*\bcoatings?\b", re.I)
+OH_AIR_PERMIT = re.compile(
+    r"Ohio EPA Air Services eDocument [1-9][0-9]*, permit P(?!0000000)[0-9]{7}"
+    r"(?:, issued ([0-9]{4}-[0-9]{2}-[0-9]{2}))?, process PDF p\. [1-9][0-9]*, premises PDF p\. [1-9][0-9]*"
+    r"(?:, issued ([0-9]{4}-[0-9]{2}-[0-9]{2}))?")
+OH_LINE_EQUIPMENT = r"(?:a parts washer|a drying oven|[1-9][0-9]* spray booths?|a cure oven)"
+OH_COATING_DETAIL = re.compile(
+    r'processes coating_applying (?:authorized for the site|named in site permit); process excerpt: "'
+    rf'(?:Coating line includes {OH_LINE_EQUIPMENT}(?:(?: and | along with ){OH_LINE_EQUIPMENT})*(?:, controlled by an RTO)?'
+    r'|Renewal PTIO for (?:two|[1-9][0-9]*) miscellaneous metal parts coating lines(?: at an electromagnetic coil manufacturing plant)?)\."; '
+    r'quote: permittee: [^;:\n]+; address: [^;:\n]+, OH [0-9]{5}(?:-[0-9]{4})?')
+
+
+def ohio_coating_permit(ev):
+    ref = OH_AIR_PERMIT.fullmatch(ev["source_ref"])
+    if not ref or ev["record_table"] != "sites" or ev["source_class"] != "government_filing":
+        return False
+    # Earlier citations omit the issue date. Strict mode still rejects those for missing period.
+    issued = ref[1] or ref[2]
+    if (ref[1] and ref[2]) or (issued and not _iso_date(issued)):
+        return False
+    return OH_COATING_DETAIL.fullmatch(ev["claim_detail"])
+
+
 def nei_identity(ev, idx, form, owner):
     site = idx.sites.get(ev["record_id"])
     orgs = idx.tables["organizations"]
@@ -968,6 +994,9 @@ def judge(ev, idx, _alone=False, final=False):
     frs = (src or "").startswith("EPA FRS ") and ev.get("source_class") == "registry" and ev["claim_type"] == "existence"
     if nei_marked(src or "") or nei_marked(detail or "", frs_programs=frs) or nei_marked(ev.get("notes") or ""):
         return judge_nei(ev, idx)
+    if (ev["claim_type"] == "activity" and src.startswith("Ohio EPA ") and OH_COATING.search(detail)
+            and not ohio_coating_permit(ev)):
+        return "UNINSPECTABLE", "ohio_coating_permit", {}
     if table not in idx.tables:
         return "UNINSPECTABLE", "other_table", {}
     rec = idx.record(table, rid)
