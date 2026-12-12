@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "dbb47432ef0f144726827062b16e1a1091d1f909"
+BASE = "fab65a10e09f7dc20c44fc2f34062569d00a32b8"
 SEAL = "27a50bde385c40f782788e994808c612cb4a3954bf38ae7944442d7171c7ad32"
 DAY, CUTOFF, SNAPSHOT = date(2026, 12, 12), "2016-12-12", "2026-11-22"
 ITA, INSP = "osha_ita", "osha_inspection"

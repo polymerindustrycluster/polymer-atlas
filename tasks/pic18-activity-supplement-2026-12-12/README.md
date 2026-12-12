@@ -9,7 +9,7 @@ dates say nothing about present operations. A blank leaves activity unknown.
 
 ## Pass journal and source audit
 
-Base `dbb47432ef0f144726827062b16e1a1091d1f909`. The fixed screen held 76
+Base `fab65a10e09f7dc20c44fc2f34062569d00a32b8`. The fixed screen held 76
 blank and four older pairs among 879 active tier A–C sites in PIC-18.
 [CLAIMS_CHECKED.csv](CLAIMS_CHECKED.csv) records each original ID in its
 own source family. The ordinal counts CSV records after the header within
