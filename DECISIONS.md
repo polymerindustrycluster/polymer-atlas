@@ -1359,3 +1359,25 @@ This exception ends with that list. It changes no other source rule,
 field or entity. Registration identifies the organization only. It
 establishes no location, operation, activity, founding year or ownership
 relationship. No filing date becomes an Atlas date.
+
+## 2026-12-12 · Ohio registration checks for 22 PIC-18 titles
+
+At 07:40 EST John chose “Allow the 22 punctuation-only checks”.
+The [22 listed organizations](tasks/pic18-ohio-suffix-2026-12-12/links.csv)
+missed the earlier literal comparison on suffix punctuation. For these
+checks only, allow the comma before Inc. or LLC and periods in that
+suffix to differ. Keep every word, word boundary and legal suffix.
+The earlier case and outer whitespace rules still apply.
+
+Use the dated Ohio Secretary of State Business Search transcriptions
+only for blank Ohio charter numbers. Require the full current legal
+title, an active registration, agreement with the structured result
+on the literal number and form, a compatible Atlas form and independent
+review. The two readings come from the same lookup. A competing title,
+number, owner or unresolved history leaves the link blank. Never match
+on a prior name. Keep all previous links.
+
+This decision covers only the [listed pass](tasks/pic18-ohio-suffix-2026-12-12/README.md).
+It changes no general matching rule. The number identifies a registration
+only. It supplies no site, status, address, date of incorporation,
+activity or ownership fact.
