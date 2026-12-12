@@ -353,7 +353,8 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
   // --- hit testing ----------------------------------------------------------------------
   function pick(ev) {
     const rect = cv.getBoundingClientRect();
-    const x = (ev.clientX-rect.left)*vw/rect.width, y = (ev.clientY-rect.top)*vh/rect.height;
+    // Drawing already uses CSS pixels. Rescaling by rounded clientHeight shifts nearby centers.
+    const x = ev.clientX-rect.left, y = ev.clientY-rect.top;
     // Tags cover sites. Test the painted disks in reverse drawing order.
     const tag = tagHits.findLast(t => (t.x-x)**2+(t.y-y)**2 <= t.radius**2);
     if (tag) return tag;
@@ -364,14 +365,15 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
       const cx = (cur[2*i]*base.k+base.x)*tf.k+tf.x, cy = (cur[2*i+1]*base.k+base.y)*tf.k+tf.y;
       const d = (cx-x)**2+(cy-y)**2;
       if (d > 8**2 || !visible(i)) continue;
-      const owned = state.org===S[i].o;
-      const highlighted = state.t===0 && owned && (view.focusSite==null || view.focusSite===i) && d <= (radius+3)**2;
-      if (highlighted && view.focusSite===i) return {x:cx,y:cy,radius,sites:[i]};
-      if (!best || (highlighted && !best.highlighted) || (highlighted===best.highlighted && d<best.d)) {
-        best = {x:cx,y:cy,radius,sites:[i],highlighted,d};
-      } else if (best.highlighted===highlighted && best.x===cx && best.y===cy) best.sites.push(i);
+      if (!best || d<best.d) best = {x:cx,y:cy,radius,sites:[i],d};
+      else if (best.x===cx && best.y===cy) best.sites.push(i);
     }
     if (best && best.sites.length>1) {
+      // Focus breaks a tie at the same geographic point, never at a neighboring marker.
+      if (state.t===0 && best.sites.includes(view.focusSite)) {
+        best.sites = [view.focusSite];
+        return best;
+      }
       const matching = best.sites.filter(i => related(S[i].o));
       if (matching.length) best.sites = matching;
     }
@@ -400,7 +402,11 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
     release = null;
     if (!hit) return select(null);
     if (hit.tag != null) return select(O.length+hit.tag);
-    const choose = i => select(S[i].o, state.mode==="geo" ? i : null);
+    const choose = i => {
+      // Remember a network pick here too, so update doesn't treat it as a new Locate command.
+      if (state.mode==="net") view.focusSite = i;
+      select(S[i].o,i);
+    };
     if (hit.sites.length===1) return choose(hit.sites[0]);
     choices.textContent = "Choose a site at this point";
     for (const i of hit.sites) {

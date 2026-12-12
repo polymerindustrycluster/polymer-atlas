@@ -8,7 +8,9 @@ from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-assert __debug__
+if not __debug__:
+    raise SystemExit("Run without -O")
+
 site = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 profile = "orgs/ORG-000001.html"
@@ -34,11 +36,21 @@ def check(page, label):
 
 
 def check_map_taps(p, url):
-    # Read the last highlighted circle from the actual canvas, independent of hit testing.
+    # Read plotted centers independently of hit testing. Sites paint in row order within each scope.
+    region = [detail[0] for detail, site in zip(geo["details"], geo["sites"], strict=True) if site["p"]]
+    national = [detail[0] for detail in geo["details"]]
+    assert len(national) == len(set(national))
     p.add_init_script("""window.Worker = undefined;
-        const ctx = CanvasRenderingContext2D.prototype, arc = ctx.arc;
+        const ctx = CanvasRenderingContext2D.prototype, arc = ctx.arc, fill = ctx.fillRect;
+        ctx.fillRect = function(x,y,w,h) {
+            if (this.canvas.id === 'cv' && !x && !y && w === this.canvas.clientWidth) window.points = [];
+            return fill.call(this,x,y,w,h);
+        };
         ctx.arc = function(x,y,r,...args) {
-            if (this.canvas.id === 'cv' && this.getTransform().a === devicePixelRatio && r > 3) {
+            const t = this.getTransform();
+            if (this.canvas.id === 'cv' && t.a !== devicePixelRatio) {
+                window.points.push({x:(t.a*x+t.e)/devicePixelRatio, y:(t.d*y+t.f)/devicePixelRatio});
+            } else if (this.canvas.id === 'cv' && r > 3) {
                 const tag = location.hash.startsWith('#mkt');
                 const color = getComputedStyle(document.documentElement).getPropertyValue(tag ? '--mkt' : '--accent').trim();
                 if ((tag ? this.fillStyle : this.strokeStyle) === color) window.center = {x,y};
@@ -46,7 +58,15 @@ def check_map_taps(p, url):
             return arc.call(this,x,y,r,...args);
         };""")
     failures = []
-    for slug in ("ORG-000023", "mkt%3Aappliances"):
+    for slug, first, target in [
+        ("ORG-000023", "SITE-000022", "SITE-000022"),
+        ("mkt%3Aappliances", None, None),
+        ("ORG-000360", "SITE-004436", "SITE-000385"),
+        ("ORG-001119", "SITE-001210", "SITE-001211"),
+    ]:
+        shared = slug == "ORG-000360"
+        if slug == "ORG-001119":
+            p.set_viewport_size({"width": 320, "height": 640})
         p.goto("about:blank")  # Start each deep link with a new document and canvas.
         p.goto(url + "graph/map.html#" + slug)
         expect(p.locator("#card h2")).to_be_visible()
@@ -55,25 +75,45 @@ def check_map_taps(p, url):
         expect(canvas).to_be_visible()
         p.evaluate("window.center = null")
         tag = slug.startswith("mkt")
-        if tag:
+        selected = p.locator('#card .site-name:has-text("Selected site") + .site-info a')
+        if first:
+            p.locator(f'button[aria-label*="{first}"]').tap()
+            expect(selected).to_have_attribute("href", f"../orgs/{slug}.html#{first}")
+        if tag or shared:
             p.locator("#m-net").tap()
+            expect(p.locator("#m-net")).to_have_text("Network", timeout=12000)
             expect(p.locator("#m-net")).to_have_attribute("aria-pressed", "true")
-        else:
-            p.locator('button[aria-label*="SITE-000022"]').tap()
-            expect(p.locator("#card")).to_contain_text("Selected site")
         canvas.evaluate("e => e.scrollIntoView({block:'center'})")
-        p.wait_for_function("window.center")
-        point = p.evaluate("window.center")
+        if first == target:
+            p.wait_for_function("window.center", timeout=5000)
+            point = p.evaluate("window.center")
+        else:
+            points = p.evaluate("window.points")
+            ids = national if p.locator("#sc-all").is_checked() else region
+            assert len(points) == len(ids), (slug, len(points), len(ids))
+            point = points[ids.index(target)]
+            start = points[ids.index(first)]
+            distance2 = (start["x"] - point["x"])**2 + (start["y"] - point["y"])**2
+            assert (distance2 == 0) if shared else (0 < distance2 < 6**2)
         previous = p.locator("#card h2").element_handle()
         canvas.tap(position=point)
+        if shared:
+            choices = p.locator("#card > div:first-child button.line")
+            expect(choices).to_have_count(2)
+            expect(choices.filter(has_text=first)).to_have_count(1)
+            choices.filter(has_text=target).tap()
+            expect(p.locator("#m-net")).to_have_attribute("aria-pressed", "true")
         actual = unquote(urlsplit(p.url).fragment)
-        selected = p.locator('#card .site-name:has-text("Selected site") + .site-info a')
         href = selected.get_attribute("href") if selected.count() else None
         print("Tapped", slug, point, "got", actual, href, flush=True)
         if (actual != unquote(slug) or previous.evaluate("e => e.isConnected")
-                or (not tag and href != "../orgs/ORG-000023.html#SITE-000022")
+                or (target and href != f"../orgs/{slug}.html#{target}")
                 or (tag and p.locator("#card h2").inner_text() != "appliances")):
             failures.append(slug)
+        elif shared:
+            p.locator("#m-geo").tap()
+            expect(p.locator("#m-geo")).to_have_attribute("aria-pressed", "true")
+            expect(selected).to_have_attribute("href", href)
     assert not failures, ("Wrong plotted selection", failures)
 
 
