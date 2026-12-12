@@ -1939,7 +1939,33 @@ class OhioNeiRoute(unittest.TestCase):
         self.reject(source_ref=permit["source_ref"], claim_detail=detail, notes="")
         self.cli([dict(permit, source_ref=ref.format("2023 National Emissions Inventory (NEI)"), claim_detail=detail)], 0)
 
-    def test_one_process_can_repeat_but_cannot_move(self):
+    def test_inventory_shorthand_cannot_disguise_negation(self):
+        ref = "Ohio EPA {}, Facility ID 0200000001, issued 2026-07-21"
+        quote = "quote: permittee: Mill-Finish Co.; address: 10 Mill Road Unit 3, Kent, OH 44240"
+        negated = quote + "; process description: No Adhesive Coating Line"
+        detail = "processes coating_applying in the 2023 annual inventory only; " + negated
+        for label in ("National Emissions Inventory2023", "2023NationalEmissionsInventory", "Emissions Inventory System",
+                      "Emissions Inventory System (EIS)", "EIS #10000001", "E.I.S.ID:10000001", "EIS10000001",
+                      "emis_sum_fac_38234.csv", "eis_report_38234", "2023NEI"):
+            with self.subTest(label=label):
+                src = ref.format(label)
+                self.cli([dict(self.row, notes="", source_ref=src, claim_detail=detail)], 0)
+                self.assertEqual(b.strict_family(src), "epa_nei")
+                self.reject(source_ref=src, claim_detail="activity; " + quote, notes="")
+        permit = dict(self.row, source_ref=ref.format("permit"), notes="")
+        self.cli([dict(permit, claim_detail=detail)], 0)
+        self.cli([dict(permit, claim_detail="processes coating_applying; " + negated)], 0)
+        self.cli([dict(permit, claim_detail="activity; " + quote, notes="EIS #10000001")], 0)
+        for label in ("Toxics Release Inventory", "permit NEIGHBOR", "WEISS permit"):
+            self.assertEqual(b.strict_family(ref.format(label)), "ohio_epa")
+        self.cli([dict(permit, claim_detail="activity; " + quote, notes="EISEN permit")], 1)
+        frs = dict(permit, claim_type="existence", source_class="registry", source_ref="EPA FRS registry 110000000001",
+                   claim_detail="quote: programs EIS:10000001, ICIS:12345")
+        self.assertEqual(b.judge(frs, self.idx), b.judge(dict(frs, claim_detail="quote: programs ICIS:12345"), self.idx))
+        mixed = dict(frs, claim_detail=frs["claim_detail"] + "; Emissions Inventory System")
+        self.assertEqual(b.judge(mixed, self.idx)[1], "nei_claim")
+
+    def process_rows(self):
         org = dict(self.org, org_id="ORG-000002", legal_name="Second Co.")
         site = dict(self.site, org_id=org["org_id"], site_id="SITE-000002", street_address="20 Mill Road Unit 3")
         self.idx = b.Index([self.site, site], [self.org, org])
@@ -1948,6 +1974,10 @@ class OhioNeiRoute(unittest.TestCase):
                       notes=first["notes"].replace("row 12.", "row 13."))
         other = dict(repeat, record_id=site["site_id"], notes=repeat["notes"].replace("ORG-000001", "ORG-000002"),
                      claim_detail=repeat["claim_detail"].replace("Mill-Finish Co.", "Second Co.").replace("10 Mill", "20 Mill"))
+        return first, repeat, other
+
+    def test_one_process_can_repeat_but_cannot_move(self):
+        first, repeat, other = self.process_rows()
         self.cli([other], 1)
         self.cli([first, repeat], 2)  # same equipment can have several pollutant rows
         self.cli([first, repeat], 1, base=[first])
@@ -1966,6 +1996,34 @@ class OhioNeiRoute(unittest.TestCase):
                                claim_detail=repeat["claim_detail"].replace(old, new))
                 self.cli([changed], 1)
                 self.cli([first, changed], 2 if old == "310000003" else 0)
+
+    def test_compatible_siblings_and_conflicting_inventory_keys(self):
+        first, repeat, other = self.process_rows()
+        keys = (("310000003", "310000004"), ("21000002", "21000005"),
+                ("10000001", "10000006"), ("0200000001", "0200000009"))
+
+        def change(row, changes):
+            row = dict(row)
+            for field in ("source_ref", "claim_detail"):
+                for old, new in changes:
+                    row[field] = row[field].replace(old, new)
+            return row
+
+        for changes in (keys[:1], keys[:2]):  # sibling process, then sibling unit
+            sibling = change(repeat, changes)
+            self.cli([first, sibling], 2)
+            self.cli([first, sibling], 1, base=[first])
+        distinct = change(other, keys)
+        self.cli([first, distinct], 2)
+        self.cli([first, distinct], 1, base=[first])
+        for changes in (keys[:1], keys[:2], keys[:3], keys[:2] + keys[3:], keys[:1] + keys[2:]):
+            with self.subTest(changes=changes):
+                conflict = change(other, changes)
+                self.cli([conflict], 1)
+                self.cli([first, conflict], 0)
+                self.cli([conflict, first], 0)
+                self.cli([first, conflict], 0, base=[first])
+                self.cli([dict(conflict, evidence_id=first["evidence_id"])], 0, base=[first])
 
     def test_same_ordinal_in_another_file_is_unrelated(self):
         other = dict(self.row, source_ref="OSHA inspection raw/other.csv@12")

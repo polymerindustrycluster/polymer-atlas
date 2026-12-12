@@ -621,6 +621,7 @@ def delegated_site(idx, org_id):
 # The source packet must separately replay the files, crosswalk and exact descriptions.
 NEI_MEMBER = ("raw/ghgrp-nei/2026-11-23-archive-snapshot/nei/2023nei_facility_process_byregion_21jul2026.zip!"
               "eis_report_38215_process_R5.zip!emis_sum_proc_38215.csv")
+NEI_IDS = ("agency", "facility", "unit", "process")
 NEI_REF = re.compile(
     r"EPA NEI 2023 annual point inventory, Region 5, 2023OHEPA, Ohio agency ID (?P<agency>(?!0000000000)[0-9]{10}), "
     r"EIS facility (?P<facility>[1-9][0-9]{0,8}), unit (?P<unit>[1-9][0-9]{0,8}), process (?P<process>[1-9][0-9]{0,8}), "
@@ -632,15 +633,25 @@ NEI_DETAIL = re.compile(
     r"EIS unit ID: (?P<unit>[0-9]+); EIS process ID: (?P<process>[0-9]+); "
     r"unit description: Adhesive coating line\.; process description: Adhesive Coating Line equipped with a catalytic oxidizer")
 NEI_NOTES = re.compile(r"Operator (?P<owner>ORG-[0-9]{6})\. Annual routine inventory, untagged\. Process row (?P<row>[0-9]+)\.")
+# Years and EIS numbers can abut labels. Keep letter boundaries so e.g. WEISS is unrelated.
 NEI_MARKER = re.compile(
-    r"\b(?:(?:epa *|[0-9]{4} *)?n *e *i(?: *[0-9]{4})?|national *emissions? *inventory|[0-9]{4} *oh *epa"
-    r"|e *i *s *(?:facility|unit|process|report *38215)|emis *sum *proc *38215|ghgrp *nei|nei *facility *process"
-    r"|annual *(?:routine|point) *inventory|coating *applying in the [0-9]{4} inventory)\b")
+    r"(?<![a-z])(?:(?:epa *)?n *e *i|national *emissions? *inventory|emissions? *inventory *system|[0-9]{4} *oh *epa"
+    r"|epa *e *i *s|e *i *s *(?:facility|unit|process|report|id|[0-9]+)"
+    r"|emis *sum *(?:proc|fac)|ghgrp *nei|nei *facility *process"
+    r"|annual *(?:routine|point) *inventory|coating *applying in the [0-9]{4} (?:annual )?inventory)(?![a-z])")
 
 
-def nei_marked(text):
+def nei_marked(text, *, frs_programs=False):
+    # FRS lists EIS:<number> among program IDs without citing the inventory.
+    if frs_programs:
+        text = re.sub(r"\bEIS:[0-9]+\b", "", text)
     # Normalize separators for routing only. Admission still requires the literal form.
-    return NEI_MARKER.search(re.sub(r"[\W_]+", " ", unquote(text).casefold()))
+    words = re.sub(r"[\W_]+", " ", unquote(text).casefold())
+    if NEI_MARKER.search(words):
+        return True
+    # A relabelled filing cannot bypass the closed description check, even under negation.
+    return ("coating applying" in words and "adhesive coating line" in words
+            and ("unit description" in words or "process description" in words))
 
 
 def nei_identity(ev, idx, form, owner):
@@ -680,7 +691,7 @@ def judge_nei(ev, idx):
     note = NEI_NOTES.fullmatch(ev["notes"])
     if (not ref or not form or not note or not ev["claim_detail"].isprintable() or not directory_label(ev["created_by"])
             or ev["observed_date"] != "2023-12-31" or ref["row"] != note["row"] or int(ref["row"]) > 1517647
-            or any(form[k] != ref[k] for k in ("agency", "facility", "unit", "process"))):
+            or any(form[k] != ref[k] for k in NEI_IDS)):
         return "UNINSPECTABLE", "nei_form", {}
     if reason := nei_identity(ev, idx, form, note["owner"]):
         return "HELD", reason, {}
@@ -688,13 +699,14 @@ def judge_nei(ev, idx):
 
 
 def check_nei_routes(results, evs, base_idx, base_evs, head_evs):
-    """A process may repeat across pollutant rows, but its site and EIS hierarchy must agree."""
+    """Within this submission, each agency, facility, unit and process ID binds one site."""
     for result in results:
         if result["reason"] != "nei_reported_application":
             continue
         ev = evs[result["evidence_id"]]
         owner = NEI_NOTES.fullmatch(ev["notes"])["owner"]
-        reason = nei_identity(ev, base_idx, NEI_DETAIL.fullmatch(ev["claim_detail"]), owner)
+        form = NEI_DETAIL.fullmatch(ev["claim_detail"])
+        reason = nei_identity(ev, base_idx, form, owner)
         if reason:
             result.update(verdict="HELD", reason="base:" + reason)
             continue
@@ -707,12 +719,15 @@ def check_nei_routes(results, evs, base_idx, base_evs, head_evs):
                 result.update(verdict="HELD", reason="nei_locator_conflict")
                 break
             other = NEI_REF.fullmatch(src)
-            if other and other["process"] == ref["process"]:
+            if other and any(other[k] == ref[k] for k in NEI_IDS):
                 note = NEI_NOTES.fullmatch(row.get("notes") or "")
-                if (not note or note["owner"] != owner
-                        or any(other[k] != ref[k] for k in ("agency", "facility", "unit"))
+                quote = NEI_DETAIL.fullmatch(row.get("claim_detail") or "")
+                if (not note or note["owner"] != owner or not quote
                         or any(row.get(k) != ev[k] for k in ("record_table", "record_id", "claim_type", "address_role"))
-                        or (row.get("claim_detail") or "").casefold() != ev["claim_detail"].casefold()):
+                        or any(quote[k].casefold() != form[k].casefold() for k in ("name", "address", "county"))
+                        or any(quote[k] != other[k] for k in NEI_IDS)
+                        or other["agency"] != ref["agency"] or other["facility"] != ref["facility"]
+                        or (other["process"] == ref["process"] and other["unit"] != ref["unit"])):
                     result.update(verdict="HELD", reason="nei_process_conflict")
                     break
 
@@ -950,7 +965,8 @@ def judge(ev, idx, _alone=False, final=False):
         or not detail.startswith("offers_line_from; quote: ") or not detail.partition("; quote: ")[2].strip()
     ):
         return "HELD", "line_offer_needs_own_site_quote", {}
-    if any(nei_marked(v or "") for v in (src, detail, ev.get("notes"))):
+    frs = (src or "").startswith("EPA FRS ") and ev.get("source_class") == "registry" and ev["claim_type"] == "existence"
+    if nei_marked(src or "") or nei_marked(detail or "", frs_programs=frs) or nei_marked(ev.get("notes") or ""):
         return judge_nei(ev, idx)
     if table not in idx.tables:
         return "UNINSPECTABLE", "other_table", {}
