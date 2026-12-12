@@ -1,0 +1,39 @@
+site_id,batch,result,exact_street,exact_city,fips,exact_zip,prior_zip,address_check,outcome,reason
+SITE-000001,pilot,Match/Exact,554 MOORE RD,AVON LAKE,39093,44012,44012,,control,
+SITE-000003,pilot,No_Match,,,,,44305,,control,
+SITE-000025,pilot,Match/Exact,1070 EVANS AVE,AKRON,39153,44305,44305,,control,
+SITE-000056,pilot,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-000062,pilot,Match/Exact,390 MUNROE FALLS RD,TALLMADGE,39153,44278,,EVD-395000,fill,
+SITE-000064,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-000209,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-000333,pilot,Match/Exact,6200 HILLCREST DR,VALLEY VIEW,39035,44125,,EVD-395006,fill,
+SITE-000393,others,Match/Exact,1020 LAMBERT ST,BARBERTON,39153,44203,,EVD-395008,fill,
+SITE-000429,2026-11-16,No_Match,,,,,,,hold,needs unique Exact
+SITE-000448,others,No_Match,,,,,,,hold,needs unique Exact
+SITE-000453,others,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-000469,others,Match/Exact,33653 WALKER RD,AVON LAKE,39093,44012,,EVD-395012,fill,
+SITE-000524,others,No_Match,,,,,,,hold,needs unique Exact
+SITE-000594,others,Match/Exact,1395 DANNER DR,AURORA,39133,44202,,EVD-395016,fill,
+SITE-001423,others,Match/Exact,4495 STERILITE ST SE,MASSILLON,39151,44646,,EVD-395031,fill,
+SITE-001428,others,No_Match,,,,,,,hold,needs unique Exact
+SITE-001433,others,Match/Exact,2191 W 110TH ST,CLEVELAND,39035,44102,,EVD-395034,hold,historical inspections 44111
+SITE-001485,others,Match/Exact,45 KARAGO AVE,BOARDMAN,39099,44512,,EVD-395037,hold,address quote 44513
+SITE-001673,others,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-001688,others,Match/Exact,1300 N FREEDOM ST,RAVENNA,39133,44266,,EVD-385017,fill,
+SITE-001693,others,Match/Exact,2789 E STATE ST,SALEM,39029,44460,,EVD-395045,fill,
+SITE-001703,others,No_Match,,,,,,,hold,needs unique Exact
+SITE-001710,others,Match/Exact,36575 READING AVE,WILLOUGHBY,39085,44094,,EVD-395046,fill,
+SITE-001715,others,Match/Exact,16090 INDUSTRIAL PKWY,MIDDLEFIELD,39055,44062,,EVD-395047,fill,
+SITE-001719,2026-11-16,No_Match,,,,,,,hold,needs unique Exact
+SITE-001721,2026-11-16,No_Match,,,,,,,hold,needs unique Exact
+SITE-001733,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-001747,2026-11-16,No_Match,,,,,,,hold,needs unique Exact
+SITE-001767,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-001786,others,Match/Exact,1480 INDUSTRIAL PKWY,AKRON,39153,44310,,EVD-483014,fill,
+SITE-001796,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-001801,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-001913,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
+SITE-002103,2026-11-16,No_Match,,,,,,,hold,needs unique Exact
+SITE-002110,others,Match/Exact,1510 4TH ST SE,CANTON,39151,44707,,EVD-483018,fill,
+SITE-002124,2026-11-16,No_Match,,,,,,,hold,needs unique Exact
+SITE-002131,2026-11-16,Match/Non_Exact,,,,,,,hold,needs unique Exact
