@@ -152,6 +152,71 @@ def journey(browser):
     p.close()
 
 
+def pin_return(browser, sid):
+    # Centre the real map without filtering. The target must remain beyond the visible list.
+    p = open_page(browser)
+    row, = (r for r in sites if r[0] == sid)
+    held = []
+    p.route(base + "sites.json", lambda route: held.append(route), times=1)
+    with p.expect_request(base + "sites.json"):
+        p.goto(base + "map.html", wait_until="domcontentloaded")
+    p.evaluate("() => { L.Map.addInitHook(function () { window.street = this }) }")
+    held[0].fallback()
+    expect(p.locator("#maplist li")).to_have_count(50)
+    if sid == "SITE-002044":
+        p.locator("#maplist>button").press("Enter")
+    size = p.locator("#maplist li").count()
+    link = f'a[href$="#{sid}"]'
+    expect(p.locator("#maplist " + link)).to_have_count(0)
+    p.evaluate("point => { street.setView(point, 18) }", row[1:3])
+    p.locator("#map").tap()
+    chosen = p.locator("#selected " + link)
+    chosen.press("Enter")
+    p.wait_for_url(base + f"orgs/{row[4]}.html#{sid}")
+    p.route(base + "vendor/leaflet/leaflet.js", lambda route: route.abort())
+    p.go_back()
+    if p.evaluate("!!window.L"):  # A cached document may have kept its original library.
+        p.reload()
+    expect(p.locator("#map-error")).to_contain_text("unavailable")
+    expect(chosen).to_be_focused()
+    expect(p.locator("#maplist li")).to_have_count(size)
+    capture(p, browser.browser_type.name + "-back-" + sid)
+    p.reload()
+    expect(chosen).to_be_focused()
+    p.locator("a.brand").click()
+    p.wait_for_url(base + "index.html")
+    p.go_back()
+    expect(chosen).to_be_focused()
+    expect(p.locator("#maplist li")).to_have_count(size)
+    p.locator("#selected button").press("Enter")
+    expect(p.locator("#maplist-h")).to_be_focused()
+    p.close()
+    print(browser.browser_type.name, "PASS pin Back without Leaflet, reload and home", sid, size)
+
+
+def rapid_edits(browser):
+    p = open_page(browser, "tiles", 1366, 860)
+    p.goto(base + "map.html")
+    expect(p.locator("#map-error")).to_contain_text("unavailable")
+    q = p.get_by_role("searchbox")
+    q.fill("Avient")
+    expect(p.locator(f'#maplist a[href="{target}"]')).to_be_visible()
+    for _ in range(57):
+        q.fill("44017")
+        q.fill("Akron")
+    q.fill("Berea")
+    link = p.locator(f'#maplist a[href="{target}"]')
+    link.click()
+    p.wait_for_url(base + target)
+    p.go_back()
+    expect(q).to_have_value("Berea")
+    p.reload()
+    expect(q).to_have_value("Berea")
+    expect(link).to_be_focused()
+    p.close()
+    print(browser.browser_type.name, "PASS 115 edits, immediate profile, Back and reload")
+
+
 def partial_tiles(browser):
     p = open_page(browser)
     held = []
@@ -210,6 +275,8 @@ def failure(browser, fault):
         p.locator(".street-title a").tap()
         expect(p.locator(f'a[href="{target}"]')).to_have_count(1)
         expect(p.locator('a[href$="#SITE-001643"]')).to_have_count(1)
+        for sid in ("SITE-000902", "SITE-000903"):  # Same name and address, different records.
+            expect(p.locator(f'a[href$="#{sid}"]')).to_contain_text(sid)
     p.close()
     print(browser.browser_type.name, "PASS", fault)
 
@@ -223,6 +290,9 @@ if __name__ == "__main__":
                 initial(b)
                 journey(b)
                 partial_tiles(b)
+                for sid in ("SITE-001393", "SITE-002044"):
+                    pin_return(b, sid)
+                rapid_edits(b)
                 for kind in ("tiles", "leaflet.js", "malformed", "empty", "stale", "sites.json", "map.js", "nojs"):
                     failure(b, kind)
         assert not unexpected, unexpected[:3]

@@ -1875,10 +1875,22 @@ MAP_JS = r"""(function () {
   var C = {}, rows, orgs, terms, matches, positions, limit, choice, map, dots, tiles, deadline;
   var pic = $('f-pic18'), counties = pic.dataset.counties.split(','), all = $('f-allstatus'), query = $('mq');
   var checks = Array.from(form.querySelectorAll('input[type=checkbox]'));
+  // WebKit limits history writes. Coalesce edits, but flush before following a record.
+  var pendingSave;
   function save(focus) {
-    history.replaceState({query: query.value, checked: checks.map(i => i.checked), limit: limit,
-      site: choice && choice[C.id], focus: focus}, '');
+    clearTimeout(pendingSave); pendingSave = 0;
+    try {
+      history.replaceState({query: query.value, checked: checks.map(i => i.checked), limit: limit,
+        site: choice && choice[C.id], focus: focus}, '');
+    } catch (e) {
+      if (e.name !== 'SecurityError') throw e;  // Keep controls working if history writes are blocked.
+    }
   }
+  function edited() {
+    clearTimeout(pendingSave);
+    pendingSave = setTimeout(save, 250);
+  }
+  window.addEventListener('pagehide', () => { if (pendingSave) save(); });
   function restore() {
     var saved = history.state;
     if (saved && saved.checked && saved.checked.length === checks.length) {
@@ -1886,16 +1898,19 @@ MAP_JS = r"""(function () {
       checks.forEach((i, j) => i.checked = saved.checked[j]);
       apply(saved.limit);
       var row = matches.find(r => r[C.id] === saved.site);
-      if (row && map) select(row);
+      if (row) select(row, true);
       var link = saved.focus && Array.from(form.querySelectorAll('a')).find(a => a.hash === saved.focus);
       if (link) link.focus();
-    } else apply();
+    } else apply(50);
   }
   function result(r, locate) {
     var li = el('li'), text = el('div'), ring = r[C.ring], org = orgs[r[C.org]];
     var addr = [r[C.street] || 'Street not recorded', r[C.city], [r[C.st], r[C.zip]].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     var link = el('a', r[C.name], {href: 'orgs/' + r[C.org] + '.html#' + r[C.id]});
-    link.onclick = () => save(link.hash);
+    link.onclick = () => {
+      if (!locate) choice = r;  // The chosen sibling may differ from the first site at the point.
+      save(link.hash);
+    };
     text.append(link);
     if (org && !r[C.name].toLowerCase().includes(org.toLowerCase())) text.append(el('small', 'Parent organization: ' + org));
     text.append(el('div', 'Address: ' + addr));
@@ -1912,14 +1927,14 @@ MAP_JS = r"""(function () {
     }
     return li;
   }
-  function select(r) {
+  function select(r, restoring) {
     var group = positions.get(String(point(r)));
     choice = r;
-    map.setView(point(r), 15, {animate: false});
+    if (map) map.setView(point(r), 15, {animate: false});
     var heading = el('div'), close = el('button', 'Close', {type: 'button'});
     close.onclick = function () {
-      choice = null; selected.hidden = true; selected.replaceChildren(); save();
-      $('map').focus();
+      choice = null; selected.hidden = true; selected.replaceChildren(); edited();
+      $(map ? 'map' : 'maplist-h').focus();
     };
     heading.append(el('strong', count(group.length, 'site') + ' at this reference point'), close);
     var ol = el('ol', '', {class: 'maplist'});
@@ -1928,9 +1943,9 @@ MAP_JS = r"""(function () {
     selected.replaceChildren(heading, ol);
     selected.hidden = false;
     ol.querySelector('a').focus({preventScroll: true});
-    var top = selected.offsetHeight + $('map').offsetHeight <= innerHeight ? $('map') : selected;
+    var top = map && selected.offsetHeight + $('map').offsetHeight <= innerHeight ? $('map') : selected;
     top.scrollIntoView({block: 'start'});
-    save();
+    if (!restoring) edited();
   }
   function renderList(start = 0) {
     var ol = start ? list.firstChild : el('ol', '', {class: 'maplist'});
@@ -1940,7 +1955,7 @@ MAP_JS = r"""(function () {
       var more = el('button', 'Show ' + count(Math.min(50, matches.length - limit), 'more site'), {type: 'button'});
       more.onclick = function () {
         var first = limit;
-        more.remove(); limit += 50; renderList(first); save();
+        more.remove(); limit += 50; renderList(first); edited();
         var added = list.querySelectorAll('li')[first];
         added.querySelector('a').focus();
       };
@@ -1952,7 +1967,7 @@ MAP_JS = r"""(function () {
     clearTimeout(deadline);
     var old = map;
     map = null;
-    if (old) old.remove();
+    if (old) setTimeout(() => old.remove(), 0);  // Let Leaflet finish the current canvas redraw first.
     $('map-error').textContent = message + ' Select a site from the list below.';
     $('map').hidden = $('pan').hidden = $('fit').hidden = true;
     // A late tile failure must not replace the list or lose the returning reader's focus.
@@ -2043,7 +2058,8 @@ MAP_JS = r"""(function () {
     if (map) {
       try { plot(); } catch (e) { unavailable('Street map unavailable.'); }
     }
-    renderList(); save();
+    renderList();
+    if (!size) edited();
   }
   function init(data) {
     if (!data.rows.length) throw Error();
@@ -2973,7 +2989,7 @@ The map shows <b>{fmt_int(sky["n"])}</b> with coordinates in the lower 48.</p>
 
 def map_site_links(sites):
     return '<ul class="maplist">' + "".join(
-        f'<li><a href="orgs/{safe_id(s["org_id"])}.html#{safe_id(s["site_id"])}">{esc(s["site_name"])}</a>'
+        f'<li><a href="orgs/{safe_id(s["org_id"])}.html#{safe_id(s["site_id"])}">{esc(s["site_name"])} · {esc(s["site_id"])}</a>'
         f'<br>{esc(site_address(s))} · {esc((s.get("operating_status") or "unknown").replace("_", " "))}'
         f' · Tier {esc(s.get("verification_tier") or "unknown")}</li>'
         for s in sorted(sites, key=lambda s: s["site_name"].casefold())) + '</ul>'

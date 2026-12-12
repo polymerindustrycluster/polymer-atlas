@@ -4,13 +4,45 @@ Compare a complete street map build with the public shards, including every targ
 """
 import csv
 import json
-import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, "scripts")
 from regions import PIC18
+
+
+if not __debug__:
+    raise SystemExit("Run without -O to enable the checks")
+
+
+class Targets(HTMLParser):
+    """Only real profile IDs and index hrefs count, in document order."""
+    def __init__(self, text):
+        super().__init__()
+        self.ids = []
+        self.links = []
+        self.boundary = None
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        assert tag != "base" and len(fields) == len(attrs), tag
+        sid = fields.get("id", "")
+        if sid.startswith("SITE-"):
+            assert tag == "details" and fields.get("class") == "site", sid
+            self.ids.append(sid)
+        if sid == "unmapped":
+            assert tag == "h2" and self.boundary is None
+            self.boundary = len(self.links)
+        href = fields.get("href", "")
+        if tag == "a" and href.startswith("orgs/"):
+            url = urlsplit(href)
+            assert href == url.path + "#" + url.fragment, href
+            self.links.append((url.path, url.fragment))
 
 
 def records(table):
@@ -49,28 +81,30 @@ def reconcile(root):
     assert expected and region and len(expected) == len(data["rows"])
     assert {r[0]: r for r in data["rows"]} == expected
     assert set(data["orgs"]) == {r[4] for r in expected.values()}
-    targets = {s["site_id"]: s["org_id"] for s in sites if s["site_id"] in expected or s["site_id"] in missing}
-    for oid in set(targets.values()):
-        page = (root / "orgs" / (oid + ".html")).read_text()
-        for sid in re.findall('id="(SITE-[0-9]+)"', page):
-            if sid in targets:
-                assert targets.pop(sid) == oid
-    assert not targets, list(targets)[:4]
+    targets = {s["org_id"] for s in sites if s["site_id"] in expected or s["site_id"] in missing}
+    by_owner = defaultdict(list)
+    for s in sorted(sites, key=lambda s: (s["state"], s["city"], s["site_id"])):
+        by_owner[s["org_id"]].append(s["site_id"])
+    for oid in sorted(targets):
+        profile = Targets((root / "orgs" / (oid + ".html")).read_text())
+        assert profile.ids == by_owner[oid], (oid, "missing, duplicate or misplaced site anchor")
+
+    index = Targets((root / "map-sites.html").read_text())
+    ordered = sorted(sites, key=lambda s: s["site_name"].casefold())
+    mapped = sorted((s for s in ordered if s["site_id"] in expected), key=lambda s: s["state"] or "Unknown")
+    extra = [s for s in ordered if s["site_id"] in missing]
+    assert index.boundary == len(mapped), "wrong unmapped section"
+    assert index.links == [("orgs/" + s["org_id"] + ".html", s["site_id"]) for s in mapped + extra], (
+        "missing, duplicate, misdirected or reordered site link")
     positions = Counter(tuple(r[1:3]) for r in region)
     print(len(data["rows"]), "mapped of", len(sites), "sites. Active PIC-18 mapped", len(region),
           "owners", len({r[4] for r in region}), "tiers", Counter(r[9] for r in region),
           "positions", len(positions), Counter(positions.values()), "unmapped", len(missing),
           "of which A-C", sum(s["site_id"] in missing and s["verification_tier"] in ("A", "B", "C") for s in sites))
-    return data, missing
 
 
 if __name__ == "__main__":
-    root = Path(sys.argv[1])
-    data, missing = reconcile(root)
-    index = (root / "map-sites.html").read_text()
-    mapped, extra = index.split('id="unmapped"')
-    for body, ids in [(mapped, {r[0] for r in data["rows"]}), (extra, missing)]:
-        links = re.findall('href="orgs/(ORG-[0-9]+).html#(SITE-[0-9]+)"', body)
-        assert len(links) == len(ids) and {sid for _, sid in links} == ids
-        assert set(links) == {(s["org_id"], s["site_id"]) for s in records("sites") if s["site_id"] in ids}
+    assert not Targets('<details class="site" data-id="SITE-001643">').ids
+    assert Targets('<a href="orgs/ORG-000299/html#SITE-000318">').links != [("orgs/ORG-000299.html", "SITE-000318")]
+    reconcile(Path(sys.argv[1]))
     print("All mapped IDs, data fields, profile anchors and static index links agree")
