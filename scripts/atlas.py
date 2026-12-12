@@ -57,6 +57,28 @@ class Table:
         self.name, self.columns, self.rows = name, [], []   # rows: dicts with '__file__', '__line__'
 
 
+def check_capability_columns(fields):
+    required = {"capability_id", "site_id", "capability_type", "term", "review_status"}
+    if not fields or len(set(fields)) != len(fields) or not required.issubset(fields):
+        raise ValueError("Missing or repeated site_capabilities columns. Check review_status.")
+
+
+def capability_held(row):
+    """§4.15. Missing CSV cells, unexpected values and partially lifted holds are unsafe."""
+    status = row.get("review_status")
+    if (None in row or status not in ("", "review_hold") or
+            (not status and (row.get("notes") or "").startswith("Review hold."))):
+        raise ValueError(f"{row.get('capability_id')}: invalid review_status")
+    return status == "review_hold"
+
+
+def visible_rows(table):
+    # The ID allocator must still see all rows, including holds.
+    if table.name == "site_capabilities":
+        return [r for r in table.rows if not capability_held(r)]
+    return table.rows
+
+
 def load_tables(data_dir):
     """Return {table_name: Table}; shards (organizations_OH...) merge into one table."""
     tables = {}
@@ -69,6 +91,8 @@ def load_tables(data_dir):
         t = tables.setdefault(name, Table(name))
         with open(path, newline="", encoding="utf-8-sig") as fh:
             rd = csv.DictReader(fh)
+            if name == "site_capabilities":
+                check_capability_columns(rd.fieldnames)
             if not t.columns:
                 t.columns = list(rd.fieldnames or [])
             for r in rd:
@@ -540,7 +564,7 @@ def find_records(tables, rid):
     out = []
     for t in tables.values():
         for col in pk_columns(t):
-            out += [(t.name, col, r) for r in t.rows if (r[col] or "").strip() == rid]
+            out += [(t.name, col, r) for r in visible_rows(t) if (r[col] or "").strip() == rid]
     return out
 
 
@@ -551,7 +575,7 @@ def clean(r):
 def show(tables, rid):
     recs = find_records(tables, rid)
     res = {"id": rid, "records": [{"table": t, "file": r["__file__"], "line": r["__line__"], "fields": clean(r)} for t, c, r in recs]}
-    T = lambda n: tables.get(n, Table(n)).rows
+    T = lambda n: visible_rows(tables.get(n, Table(n)))
     res["evidence"] = [clean(r) for r in T("evidence") if r["record_id"] == rid]
     res["relationships"] = [clean(r) for r in T("relationships") if rid in (r["from_org_id"], r["to_org_id"])]
     res["registry_links"] = [clean(r) for r in T("registry_links") if r["org_id"] == rid]
@@ -568,7 +592,7 @@ def show(tables, rid):
     refs = defaultdict(list)  # reverse references from other tables
     for t in tables.values():
         for col in ref_columns(t):
-            n = [r for r in t.rows if rid in tokens(r[col])]
+            n = [r for r in visible_rows(t) if rid in tokens(r[col])]
             if n:
                 pk = (pk_columns(t) or [None])[0]
                 refs[f"{t.name}.{col}"] = [(r[pk] if pk else "") for r in n]
