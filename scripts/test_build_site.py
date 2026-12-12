@@ -478,6 +478,10 @@ class ValueBasisDisplayTest(unittest.TestCase):
         directory = json.loads(self.labelled["directory.json"])["rows"]
         row = next(r for r in directory if r["id"] == "ORG-000001")
         self.assertIn("injection molding (stated)", row["show"]["proc"])
+        self.assertEqual([s["id"] for s in row["sites"]], ["SITE-000001"])  # no tier-U annex
+        self.assertEqual(row["sites"][0]["proc"]["injection_molding"], "injection molding (stated)")
+        self.assertEqual(row["fallback"]["proc"], {})  # no parent extrusion at the site
+        self.assertIn('href="../orgs/ORG-000001.html#SITE-000001"', self.labelled["directory/summit.html"])
 
     def test_directory_csv_carries_the_labels(self):
         rows = list(csv.DictReader(io.StringIO(self.labelled["directory.csv"].lstrip("\ufeff"))))
@@ -985,9 +989,10 @@ class RealDataHeadlineTest(unittest.TestCase):
         page = self.directory_page
         county = re.search(r"<caption>[^<]* by county</caption>.*?</table>", page, re.S).group(0)
         got = {m.group(1): (int(m.group(2).replace(",", "")), int(m.group(3).replace(",", "")))
-               for m in re.finditer(r'<th scope="row"><a href="directory\.html\?county=[^"]+">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
+               for m in re.finditer(r'<th scope="row"><a href="directory/[a-z]+\.html">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
         for c in {c for _, c in self.by_key}:
             orgs = {o for o, k in self.by_key if k == c}
+            self.assertIn(f'<a href="directory/{c.lower()}.html">{c}</a>', county)
             self.assertEqual(got[c], (len(orgs), sum(len(ss) for (o, k), ss in self.by_key.items() if k == c)), c)
         self.assertEqual(sum(n for _, n in got.values()), len(self.sites))   # site rows add up to the headline
         self.assertEqual(sum(n for n, _ in got.values()), len(self.by_key))  # organization rows per county add up to the rows
@@ -1444,7 +1449,8 @@ class BlockingFixesTest(unittest.TestCase):
         self.assertIn("window.atlasUpdate(selection())", js)
         self.assertIn("selection(), location.hash", js)
         self.assertIn("var url = new URL(location.href)", self.read("shell.js"))
-        self.assertIn("Name, street or city contains", self.read("directory.html"))
+        self.assertIn('<label for="dq"><strong>Company or site address</strong></label>', self.read("directory.html"))
+        self.assertRegex(self.read("directory.html"), r'id="dq"[^>]*placeholder="Name, street, city or ZIP"')
 
     def test_experts_finder_has_sortable_downloadable_tables_and_one_population(self):
         js = self.read("experts.js")
