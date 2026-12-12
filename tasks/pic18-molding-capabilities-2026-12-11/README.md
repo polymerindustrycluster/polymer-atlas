@@ -11,6 +11,10 @@ capability, site, evidence row and basis label. The term describes the
 operator's disclosure as read on December 11 in Ohio. It makes no claim
 about current production, outside work, capacity or program participation.
 
+After the independent operator ZIP updates merged, the full delta and
+source replay use base `0eff5bd55b270d6eceec2550758aa16148415379`.
+All eight additions, page receipts and source pins are unchanged.
+
 The first test at Berea produced five additional exact program matches.
 Withdrawing that claim restored all 392 prior Ohio pairs. Ten negative
 tests failed as expected before the other sites were assessed.
