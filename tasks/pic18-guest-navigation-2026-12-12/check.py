@@ -23,7 +23,7 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "0a82dc66fd1ae1eea99974ec49870d38420a5702"
+BASE = "602c40eece24d9b893ff53833f9c68c482f6de58"
 BUNDLE = "f754628bbe450aded130c81b6118e4c0acde1d680527aa32d5de7d96ccfe5ebf"
 DAY = "2026-11-25"
 F, A, R, O = [f"linkedin-{tag}-{DAY}/" for tag in ("pic18-full", "pic18-audit", "pool1-recovery", "ohio-rest")]

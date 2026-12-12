@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-Base 0a82dc66fd1ae1eea99974ec49870d38420a5702. Save the original
+Base 602c40eece24d9b893ff53833f9c68c482f6de58. Save the original
 organization shards and claim ledger before application. Fill only blank
 `linkedin_url` cells under §4.4 and V-58. The field takes readers to the
 company page. No profile facts, activity, evidence, monitoring, new ID,
