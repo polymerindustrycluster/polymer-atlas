@@ -327,6 +327,21 @@ class BuildSiteTest(unittest.TestCase):
         self.assertIn("researcher records", html)  # unit named (AGENTS.md section 7)
         self.assertNotIn("Ada Researcher", html)   # names reach the page only through the finder data
 
+    def test_research_fallback_and_index_are_from_the_same_build(self):
+        page = self.read("experts.html")
+        data = (self.out / "experts.json").read_bytes()
+        digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
+        self.assertIn(f'data-integrity="sha256-{digest}"', page)
+        self.assertIn('<meta name="referrer" content="no-referrer">', page)
+        self.assertIn("window.atlasLoadIndex('experts.json'", self.read("experts.js"))
+        fallback = page.split('id="xfallback">', 1)[1].split("</div>", 1)[0]
+        insts = json.loads(data)["insts"]
+        self.assertCountEqual(re.findall(r'href="orgs/([^"]+)\.html"', fallback), insts.keys())
+        for key, (name, _, state, _) in insts.items():
+            self.assertIn(f'href="orgs/{key}.html">{html_lib.escape(name)}</a>', fallback)
+            if state == "OH":
+                self.assertIn('value="OH" data-name="Ohio"', page)
+
     def test_specialty_display_labels(self):
         n = build_site.norm_specialty
         self.assertEqual(n("polyethylene_pe"), "polyethylene (PE)")
@@ -1790,7 +1805,9 @@ class RefuteFixesTest(unittest.TestCase):
 
     def test_layout_shift_and_long_task_fixes_are_in_place(self):
         css = self.read("style.css")
-        self.assertIn("#browse{min-height:100vh}", css)
+        # The static directory now holds the space until the checked index arrives.
+        self.assertIn("#xfallback{min-height:100vh}", css)
+        self.assertIn('<div id="xfallback">', self.read("experts.html"))
         self.assertIn("#chips{min-height:5.6rem}", css)
         self.assertIn('rel="preload" href="fonts/lato-400-latin.woff2"', self.read("index.html"))
         self.assertIn("new IntersectionObserver", self.read("sortable.js"))               # pages with dozens of tables enhance them as they near the screen
