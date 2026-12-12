@@ -5246,6 +5246,8 @@ sites,SITE-000658,processes,custom_compounding,not_yet_checked,EVD-015845,
 sites,SITE-000658,processes,pulverizing_grinding_resin,not_yet_checked,EVD-015846,
 sites,SITE-000658,processes,recycling_mechanical,stated,EVD-015847,2026-11-24
 sites,SITE-000658,processes,regrind_pelletizing,stated,EVD-015848,2026-11-24
+sites,SITE-000661,processes,foam_molding_structural,stated,EVD-483405,2026-12-11
+sites,SITE-000661,processes,injection_molding,stated,EVD-483404,2026-12-11
 sites,SITE-000662,processes,distribution,not_yet_checked,,
 sites,SITE-000663,processes,recycling_recovery,not_yet_checked,,
 sites,SITE-000664,processes,laminating,filing,EVD-397375,2025-09-10
@@ -7535,6 +7537,7 @@ sites,SITE-003461,processes,extrusion_unspecified,not_yet_checked,,
 sites,SITE-003462,processes,rubber_mixing_compounding,not_yet_checked,EVD-013385,
 sites,SITE-003463,processes,extrusion_unspecified,not_yet_checked,,
 sites,SITE-003464,processes,compounding_unspecified,not_yet_checked,,
+sites,SITE-003465,markets_served,construction_building_products,stated,EVD-483406,2026-12-11
 sites,SITE-003466,processes,injection_molding,not_yet_checked,,
 sites,SITE-003469,processes,polymerization,not_yet_checked,,
 sites,SITE-003470,processes,compounding_unspecified,not_yet_checked,,

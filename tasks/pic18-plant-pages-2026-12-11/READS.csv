@@ -1,0 +1,7 @@
+site_id,field,value,reader_family,reader_date,verdict,quote
+SITE-000661,processes,injection_molding,Codex GPT-6.3 Astra (OpenAI),2026-12-11,VERIFIED,"Injection Molding, Structural Foam, Gas Assist"
+SITE-000661,processes,injection_molding,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"Injection Molding, Structural Foam, Gas Assist"
+SITE-000661,processes,foam_molding_structural,Codex GPT-6.3 Astra (OpenAI),2026-12-11,VERIFIED,"Injection Molding, Structural Foam, Gas Assist"
+SITE-000661,processes,foam_molding_structural,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"Injection Molding, Structural Foam, Gas Assist"
+SITE-003465,markets_served,construction_building_products,Codex GPT-6.3 Astra (OpenAI),2026-12-11,VERIFIED,"The Mentor facility manufactures products that are specifically designed to color match various construction and design materials such as paints, windows and doors."
+SITE-003465,markets_served,construction_building_products,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"The Mentor facility manufactures products that are specifically designed to color match various construction and design materials such as paints, windows and doors."
