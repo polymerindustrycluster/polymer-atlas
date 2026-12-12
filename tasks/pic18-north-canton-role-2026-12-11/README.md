@@ -4,7 +4,7 @@ Built by: Codex (OpenAI)
 
 ## Pass journal
 
-Scope at base `0eff5bd55b270d6eceec2550758aa16148415379` is SITE-000545
+Scope at base `151a6b1ba06655264754646796a1292c95a08643` is SITE-000545
 under ORG-000511 only. Apply R1 and R9 in SCHEMA §1, §4.5 and §5.3.
 Correct the site type from `manufacturing_plant` to
 `warehouse_distribution` only on exact operator and parcel replay.

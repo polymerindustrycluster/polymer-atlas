@@ -6,7 +6,7 @@ import runpy
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "0eff5bd55b270d6eceec2550758aa16148415379"
+BASE = "151a6b1ba06655264754646796a1292c95a08643"
 DAY = "2026-12-11"
 SEAL = "a940c55c8fafc112b13db4552f35fcf64de94e86d955af10641df207aecf532a"
 SID, ORG = "SITE-000545", "ORG-000511"
