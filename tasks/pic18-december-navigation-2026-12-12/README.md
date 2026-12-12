@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-Base a9446b47b783715df325028f59943ba0da64a0f6. Before applying this pass,
+Base 13a1acdf284323ded20bf0e7ac0dd9de74fc484e. Before applying this pass,
 the integrator backed up the queue and organization shards and checked
 Enterprise Rubber first. Only blank `linkedin_url` cells qualify under
 §4.4 and V-58. The link is for navigation. A lookup cannot establish
