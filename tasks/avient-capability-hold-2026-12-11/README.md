@@ -3,7 +3,7 @@
 ## Pass journal, December 11, 2026
 
 Codex is the sole applying integrator. The pre-application base is
-`151a6b1ba06655264754646796a1292c95a08643`. Backups of existing
+`ac3e0f6daa8ae300d907e47bc80a4e8e3b6720d7`. Backups of existing
 files matched that base. Apply the December 11 decision to CAP-000064
 through CAP-000087 and CAP-000089 through CAP-000105 only. Keep
 CAP-000088, the separate EPA record. Append a blank review field to

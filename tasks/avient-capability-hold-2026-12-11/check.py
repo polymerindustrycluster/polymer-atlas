@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "151a6b1ba06655264754646796a1292c95a08643"
+BASE = "ac3e0f6daa8ae300d907e47bc80a4e8e3b6720d7"
 SEAL = "b3bc187cdaa6970a38d0852731cb4c60cbebac0e1f0bcbd7ae1e142ae9f8f799"
 PDF = "https://www.avient.com/sites/default/files/2026-03/453482_P41011_AVIENT_2025%20AR_PROOF_rev2_MS_Low-Res.pdf"
 PDF_SHA = "e811f147e00a5eeabdfd937f32ca1de4cad3f16cf0a706af2ec6e43387dde1ef"
