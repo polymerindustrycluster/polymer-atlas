@@ -4,7 +4,7 @@ import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -31,6 +31,50 @@ def check(page, label):
     expect(page.get_by_role("heading", level=1)).to_have_count(1)
     if out:
         page.screenshot(path=out / (label + ".png"))
+
+
+def check_map_taps(p, url):
+    # Read the last highlighted circle from the actual canvas, independent of hit testing.
+    p.add_init_script("""window.Worker = undefined;
+        const ctx = CanvasRenderingContext2D.prototype, arc = ctx.arc;
+        ctx.arc = function(x,y,r,...args) {
+            if (this.canvas.id === 'cv' && this.getTransform().a === devicePixelRatio && r > 3) {
+                const tag = location.hash.startsWith('#mkt');
+                const color = getComputedStyle(document.documentElement).getPropertyValue(tag ? '--mkt' : '--accent').trim();
+                if ((tag ? this.fillStyle : this.strokeStyle) === color) window.center = {x,y};
+            }
+            return arc.call(this,x,y,r,...args);
+        };""")
+    failures = []
+    for slug in ("ORG-000023", "mkt%3Aappliances"):
+        p.goto("about:blank")  # Start each deep link with a new document and canvas.
+        p.goto(url + "graph/map.html#" + slug)
+        expect(p.locator("#card h2")).to_be_visible()
+        p.locator("#graphic").tap()
+        canvas = p.locator("#cv")
+        expect(canvas).to_be_visible()
+        p.evaluate("window.center = null")
+        tag = slug.startswith("mkt")
+        if tag:
+            p.locator("#m-net").tap()
+            expect(p.locator("#m-net")).to_have_attribute("aria-pressed", "true")
+        else:
+            p.locator('button[aria-label*="SITE-000022"]').tap()
+            expect(p.locator("#card")).to_contain_text("Selected site")
+        canvas.evaluate("e => e.scrollIntoView({block:'center'})")
+        p.wait_for_function("window.center")
+        point = p.evaluate("window.center")
+        previous = p.locator("#card h2").element_handle()
+        canvas.tap(position=point)
+        actual = unquote(urlsplit(p.url).fragment)
+        selected = p.locator('#card .site-name:has-text("Selected site") + .site-info a')
+        href = selected.get_attribute("href") if selected.count() else None
+        print("Tapped", slug, point, "got", actual, href, flush=True)
+        if (actual != unquote(slug) or previous.evaluate("e => e.isConnected")
+                or (not tag and href != "../orgs/ORG-000023.html#SITE-000022")
+                or (tag and p.locator("#card h2").inner_text() != "appliances")):
+            failures.append(slug)
+    assert not failures, ("Wrong plotted selection", failures)
 
 
 with ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Quiet(*a, directory=str(site))) as server, sync_playwright() as pw:
@@ -142,6 +186,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Quiet(*a, directory=str(si
                 expect(p.locator("#notice")).to_contain_text("No plotted owner")
                 expect(title).to_have_text("Connected tags")
             print(width, name, initial, flush=True)
+        if width == 390:
+            check_map_taps(p, url)
         p.close()
     assert not errors and not remote, (errors, remote)
     for name, data in (("index", "graph"), ("map", "map-network")):

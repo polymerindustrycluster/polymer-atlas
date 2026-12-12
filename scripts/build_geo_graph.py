@@ -136,7 +136,9 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
     const hq = list.findIndex((i) => S[i].c && O[o].c && S[i].c.toLowerCase() === O[o].c.toLowerCase() && S[i].s === O[o].s);
     if (hq > 0) list.unshift(...list.splice(hq, 1));
   }
-  const state = {mode:"geo",t:0,arcs:false,hover:-1,org:-1,netReady:false};
+  const state = {mode:"geo",t:0,arcs:false,hover:null,org:-1,netReady:false};
+  const tagHits = [], choices = document.createElement("div");
+  function clearHover() { state.hover = null; $("tip").hidden = true; }
   const color = i => P.ring[O[S[i].o].r] || P.ring[""];
   const visible = i => S[i].ok && view.sites.has(S[i].o) && (view.scope==="all" || S[i].p);
   const related = o => view.selected == null || (state.org>=0 ? o===state.org : O[o].t.includes(view.selected-O.length));
@@ -178,6 +180,7 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
   // --- canvas + zoom --------------------------------------------------------------------
   let dpr = 1, vw = 0, vh = 0, tf = d3.zoomIdentity, base = { k: 1, x: 0, y: 0 };
   function resize() {
+    clearHover();
     dpr = window.devicePixelRatio || 1; vw = cv.clientWidth; vh = cv.clientHeight;   // the stage inside <main>, not the window
     if (vw < 10 || vh < 10) return;   // the list alone is showing
     cv.width = vw * dpr; cv.height = vh * dpr;
@@ -185,7 +188,7 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
     base = {k,x:(vw-W*k)/2,y:(vh-H*k)/2};
     draw();
   }
-  const zoom = d3.zoom().scaleExtent([0.6,140]).on("zoom", e => { tf = e.transform; draw(); });
+  const zoom = d3.zoom().scaleExtent([0.6,140]).on("zoom", e => { clearHover(); tf = e.transform; draw(); });
   const canvas = d3.select(cv).call(zoom);
   function fitNetwork() {
     const k = Math.min((vw-12)/networkWidth,(vh-12)/networkHeight)/base.k;
@@ -216,6 +219,7 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
     zoomTo(Math.min(...xs)-4,Math.min(...ys)-4,Math.max(...xs)+4,Math.max(...ys)+4,ms);
   }
   // --- draw ---------------------------------------------------------------------------
+  const siteRadius = () => Math.max(1.6, Math.min(3.2, 1.6 + Math.log2(tf.k)));
   function draw() {
     if (!view || !vw || !vh) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -260,7 +264,7 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
       ctx.stroke(); ctx.globalAlpha = 1;
     }
     // sites
-    const r = Math.max(1.6, Math.min(3.2, 1.6 + Math.log2(tf.k))) * px;
+    const r = siteRadius() * px;
     for (let i = 0; i < S.length; i++) {
       if (!visible(i)) continue;
       const dim = !related(S[i].o);
@@ -271,26 +275,29 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
     ctx.restore();
     const xAt = x => (x*base.k+base.x)*tf.k+tf.x, yAt = y => (y*base.k+base.y)*tf.k+tf.y;
     const label = labeler(ctx,vw,vh,P.fg,P.panel,P.font);
+    tagHits.length = 0;
     if (state.t === 1 && state.netReady) {
       const tags = T.map((t,i) => i).filter(i => view.shown.has(i+O.length));
       const degree = i => view.near[O.length+i].length;
-      tags.sort((a,b) => degree(b)-degree(a));
+      const highlighted = n => state.org>=0 ? O[state.org].t.includes(n) : sel===n+O.length;
+      tags.sort((a,b) => highlighted(a)-highlighted(b) || degree(b)-degree(a));
       const labels = [];
       for (const n of tags) {
         const t = T[n], offset = 2*(S.length+n), x=xAt(net[offset]), y=yAt(net[offset+1]);
-        const hi = state.org>=0 ? O[state.org].t.includes(n) : sel===n+O.length;
+        const hi = highlighted(n);
         const radius = 3+Math.sqrt(degree(n))*0.34;
         ctx.fillStyle = sel>=0 && !hi ? P.border : t.x ? P.free : P[t.k];
         ctx.beginPath(); ctx.arc(x,y,Math.max(0, radius),0,2*Math.PI); ctx.fill();
+        tagHits.push({x,y,radius,tag:n});
         if ((hi || sel<0) && x>0 && x<vw && y>0 && y<vh) labels.push([t.l,x,y,radius,hi]);
       }
       let num = 0;
       for (const item of labels) if (label(...item) && ++num===18) break;
     }
-    if (state.hover>=0) {
-      const i=state.hover;
+    if (state.hover) {
+      const {x,y,radius}=state.hover;
       ctx.strokeStyle=P.accent; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(xAt(cur[2*i]),yAt(cur[2*i+1]),Math.max(0, r/px+3),0,2*Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,y,Math.max(0, radius+3),0,2*Math.PI); ctx.stroke();
     }
     if (state.org>=0 && state.t===0) {
       const ids = view.focusSite != null ? [view.focusSite] : view.sites.get(state.org);
@@ -314,6 +321,7 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
 
   let anim;
   function setMode(m) {
+    clearHover(); choices.remove();
     state.mode = m;
     $("m-geo").setAttribute("aria-pressed",String(m==="geo"));
     $("m-net").setAttribute("aria-pressed",String(m==="net"));
@@ -330,7 +338,7 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
       const u = dur ? Math.min(1, (now - t0) / dur) : 1, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       state.t = from + (to - from) * e;
       for (let i = 0; i < S.length; i++) { cur[2 * i] = geo[2 * i] + (net[2 * i] - geo[2 * i]) * state.t; cur[2 * i + 1] = geo[2 * i + 1] + (net[2 * i + 1] - geo[2 * i + 1]) * state.t; }
-      quad = null; draw();
+      clearHover(); draw();
       if (u < 1) anim = requestAnimationFrame(step);
     };
     if (dur) anim = requestAnimationFrame(step); else step(t0);
@@ -343,28 +351,64 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
   $("m-net").onclick = () => setMode("net");
 
   // --- hit testing ----------------------------------------------------------------------
-  let quad = null;
-  const getQuad = () => quad || (quad = d3.quadtree().x((i) => cur[2 * i]).y((i) => cur[2 * i + 1]).addAll(S.map((_, i) => i).filter(visible)));
   function pick(ev) {
     const rect = cv.getBoundingClientRect();
-    const x = (ev.clientX - rect.left - base.x * tf.k - tf.x) / (tf.k * base.k), y = (ev.clientY - rect.top - base.y * tf.k - tf.y) / (tf.k * base.k);
-    const hit = getQuad().find(x, y, 8 / (tf.k * base.k));
-    return hit == null ? -1 : hit;
+    const x = (ev.clientX-rect.left)*vw/rect.width, y = (ev.clientY-rect.top)*vh/rect.height;
+    // Tags cover sites. Test the painted disks in reverse drawing order.
+    const tag = tagHits.findLast(t => (t.x-x)**2+(t.y-y)**2 <= t.radius**2);
+    if (tag) return tag;
+    // A nearest-neighbor index loses ties at shared coordinates.
+    let best = null;
+    const radius = siteRadius();
+    for (let i=0; i<S.length; i++) {
+      const cx = (cur[2*i]*base.k+base.x)*tf.k+tf.x, cy = (cur[2*i+1]*base.k+base.y)*tf.k+tf.y;
+      const d = (cx-x)**2+(cy-y)**2;
+      if (d > 8**2 || !visible(i)) continue;
+      const owned = state.org===S[i].o;
+      const highlighted = state.t===0 && owned && (view.focusSite==null || view.focusSite===i) && d <= (radius+3)**2;
+      if (highlighted && view.focusSite===i) return {x:cx,y:cy,radius,sites:[i]};
+      if (!best || (highlighted && !best.highlighted) || (highlighted===best.highlighted && d<best.d)) {
+        best = {x:cx,y:cy,radius,sites:[i],highlighted,d};
+      } else if (best.highlighted===highlighted && best.x===cx && best.y===cy) best.sites.push(i);
+    }
+    if (best && best.sites.length>1) {
+      const matching = best.sites.filter(i => related(S[i].o));
+      if (matching.length) best.sites = matching;
+    }
+    return best;
   }
   cv.addEventListener("pointermove", (ev) => {
     if (ev.pointerType==="touch") return;
-    const i = pick(ev), tip = $("tip");
-    if (i !== state.hover) { state.hover = i; draw(); }
-    if (i < 0) { tip.hidden = true; return; }
-    const s = S[i];
-    tip.replaceChildren(document.createTextNode(s.n), Object.assign(document.createElement("small"), { textContent: `${O[s.o].l} · ${[s.c, s.s].filter(Boolean).join(", ")}` }));
+    const hit = pick(ev), tip = $("tip");
+    if (hit?.x !== state.hover?.x || hit?.y !== state.hover?.y) { state.hover = hit; draw(); }
+    if (!hit) { tip.hidden = true; return; }
+    if (hit.tag != null) tip.textContent = T[hit.tag].l;
+    else if (hit.sites.length>1) tip.textContent = hit.sites.length+" sites at this point";
+    else {
+      const s = S[hit.sites[0]];
+      tip.replaceChildren(document.createTextNode(s.n), Object.assign(document.createElement("small"), { textContent: `${O[s.o].l} · ${[s.c, s.s].filter(Boolean).join(", ")}` }));
+    }
     const box = cv.getBoundingClientRect();   // the tooltip sits inside the stage, so its position is relative to the stage, not the window
     tip.hidden = false; tip.style.left = Math.min(ev.clientX - box.left + 14, vw - tip.offsetWidth) + "px"; tip.style.top = Math.min(ev.clientY - box.top + 14, vh - tip.offsetHeight) + "px";
   });
-  cv.addEventListener("pointerleave", () => { $("tip").hidden = true; state.hover = -1; draw(); });
+  cv.addEventListener("pointerleave", () => { clearHover(); draw(); });
+  // Click rounds to whole pixels. Keep the release precision, but let D3 suppress drags.
+  let release;
+  cv.addEventListener("pointerup", ev => { release = ev; });
   cv.addEventListener("click", ev => {
-    const i = pick(ev);
-    select(i >= 0 ? S[i].o : null, i >= 0 && state.mode==="geo" ? i : null);
+    const hit = pick(release && Math.abs(release.clientX-ev.clientX)<1 && Math.abs(release.clientY-ev.clientY)<1 ? release : ev);
+    release = null;
+    if (!hit) return select(null);
+    if (hit.tag != null) return select(O.length+hit.tag);
+    const choose = i => select(S[i].o, state.mode==="geo" ? i : null);
+    if (hit.sites.length===1) return choose(hit.sites[0]);
+    choices.textContent = "Choose a site at this point";
+    for (const i of hit.sites) {
+      choices.append(Object.assign(document.createElement("button"), {className:"line",
+        textContent: (S[i].n || O[S[i].o].l)+" · "+S[i].id, onclick:() => choose(i)}));
+    }
+    $("card").prepend(choices);
+    choices.querySelector("button").focus();
   });
 
   $("arcs").onchange = e => { state.arcs = e.target.checked; draw(); };
@@ -396,7 +440,7 @@ SCRIPT = r"""window.atlasNetwork?.(async ({raw:D,rings:RING,pick:select,$}) => {
       (next.focusSite != null && next.focusSite !== view?.focusSite);
     view = next;
     state.org = view.selected != null && view.selected<O.length ? view.selected : -1;
-    state.hover = -1; $("tip").hidden=true; quad=null;
+    choices.remove();
     if (changed) {
       clearTimeout(timer); worker?.kill(); worker=null;
       cancelAnimationFrame(anim); state.netReady=false; state.t=0; cur.set(geo);
