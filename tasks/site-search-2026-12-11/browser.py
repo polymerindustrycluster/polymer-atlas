@@ -7,7 +7,7 @@ import io
 import json
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
@@ -50,7 +50,7 @@ def activation(phone):
     for path, field, results in [("directory.html", "#dq", links), ("search.html", "#q", national)]:
         for keyboard in (False, True):
             fresh(path, field)
-            page.wait_for_function("document.querySelector('#ddl:enabled, #state option:nth-child(2)')")
+            page.wait_for_function("document.querySelector('#ddl:enabled') || document.querySelector('#count')?.innerText.startsWith('Type')")
             page.locator(field).focus()
             page.keyboard.type("Avient")
             a = page.locator(results).first
@@ -108,6 +108,53 @@ def loading(path, field, status, data, result):
     page.unroute(glob)
 
 
+def recovery(regional):
+    # Start with a valid saved selection, edit during a stalled request, then edit again after failure.
+    path, data, field, results = (("directory.html?county=Summit&page=2#find", "directory.json", "#dq", links)
+                                  if regional else ("search.html?q=Avient&state=OH#main", "orgs.json", "#q", national))
+    pending = []
+    glob = "**/" + data
+    page.route(glob, pending.append)
+    with page.expect_request(glob):
+        page.goto(BASE + path, wait_until="domcontentloaded")
+    q = page.locator(field)
+    if regional:
+        check("page=2" in page.evaluate("location.search"), "saved page retained while pending")
+    q.fill("Goodyear")
+    if regional:
+        page.locator('input[name=co][value=Stark]').check()
+        wanted = {"q": ["Goodyear"], "county": ["Stark,Summit"]}
+    else:
+        page.locator("#ring").select_option("1")
+        page.locator("#tomb").uncheck()
+        wanted = {"q": ["Goodyear"], "state": ["OH"], "ring": ["1"], "tomb": ["0"]}
+    check(parse_qs(page.evaluate("location.search.slice(1)")) == wanted, field + " pending selection in URL")
+    pending.pop().abort()
+    page.get_by_role("button", name="Retry").wait_for()
+    if regional:
+        page.locator('input[name=co][value=Stark]').uncheck()
+        wanted = {"q": ["Cima"], "county": ["Summit"]}
+    else:
+        state = page.locator("#state")
+        check(state.is_enabled(), "HQ editable during failure")
+        if state.is_enabled():
+            state.select_option("PA")
+            check("state=PA" in page.evaluate("location.search"), "HQ selection in URL")
+            state.select_option("OH")
+        wanted["q"] = ["Goodyear Chemical"]
+    q.fill(wanted["q"][0])
+    check(parse_qs(page.evaluate("location.search.slice(1)")) == wanted, field + " failed selection in URL")
+    page.evaluate("location.hash = 'main-result'")
+    page.wait_for_url("**#main-result")
+    check(q.input_value() == wanted["q"][0], field + " fragment popstate")
+    page.unroute(glob)
+    page.reload()
+    page.wait_for_selector(results)
+    expected = ["Cima Plastics Group"] if regional else ["Goodyear Chemical"]
+    check(parse_qs(page.evaluate("location.search.slice(1)")) == wanted and page.locator(results).all_text_contents() == expected
+          and (not regional or "page 1 of 1" in page.locator("#dpos").inner_text()), field + " real reload")
+
+
 def lists():
     fresh("directory.html?county=Summit#find", links)
     page.locator("#dnext").press("Enter")
@@ -140,9 +187,14 @@ def lists():
     saved = page.url
     page.goto("about:blank")
     page.goto(saved)
-    page.wait_for_function("document.querySelector('#state').options.length > 1")
+    page.wait_for_selector(national)
     check(page.locator(national).count() == 2 and page.locator("#state").input_value() == "OH"
           and page.locator("#ring").input_value() == "1" and not page.locator("#tomb").is_checked(), "HQ filters restored")
+
+
+def visible_cells(table):
+    return table.locator("tbody tr:visible").evaluate_all(
+        "rows => rows.map(r => Array.from(r.cells, c => c.innerText.trim().split(/\\s+/).join(' ')))")
 
 
 def county():
@@ -152,19 +204,25 @@ def county():
     bar.locator("input").fill("injection molding")
     table.locator("button.sort").first.click()
     table.locator("button.sort").nth(3).click(click_count=2)
-    expected = table.locator("tbody tr:visible").all_text_contents()
-    saved = download(bar.get_by_text("Download these rows (CSV)"))
-    assert len(saved) == len(expected) > 1
+    expected = visible_cells(table)
+    assert len(expected) == 14 and all(len(row) == 8 for row in expected)
+    export = bar.get_by_text("Download these rows (CSV)")
+    check(download(export) == expected, "Summit CSV matches all visible cells in order")
     bar.get_by_text("Copy link").click()
     copied = page.evaluate("window.copied")
     assert copied.startswith(BASE + "counties/summit.html")
     page.goto("about:blank")
     page.goto(copied)
     check(page.url.endswith("#sites") and "other=" not in copied and "bands-filter=" not in copied
-          and table.locator("tbody tr:visible").all_text_contents() == expected
-          and saved == download(bar.get_by_text("Download these rows (CSV)")), "sorted county share + CSV")
+          and visible_cells(table) == expected, "sorted county share")
+    check(download(export) == expected, "restored Summit CSV matches all visible cells in order")
     bar.locator("input").fill("NoSuchOwner123")
-    check(bar.get_by_text("Download these rows (CSV)").is_disabled(), "empty county filter")
+    check(export.is_disabled(), "empty county filter")
+    fresh("directory/summit.html", ".tbar")
+    addresses = [r["addr"] for r in summit[:50]]
+    assert len(addresses[13]) == 2
+    saved = download(page.get_by_text("Download these rows (CSV)"))
+    check([r[1] for r in saved] == ["; ".join(a) for a in addresses], "static address boundaries")
 
 
 with sync_playwright() as pw:
@@ -181,6 +239,8 @@ with sync_playwright() as pw:
         if not phone:
             loading("directory.html", "#dq", "#dstatus", "directory.json", links)
             loading("search.html", "#q", "#count", "orgs.json", national)
+            recovery(True)
+            recovery(False)
             lists()
             county()
         page.close()

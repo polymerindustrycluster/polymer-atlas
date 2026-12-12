@@ -1826,7 +1826,7 @@ DIRECTORY_JS = r"""(function () {
     });
     var n = u.get('page');
     page = /^[1-9]\d*$/.test(n) && Number.isSafeInteger(+n) ? +n - 1 : 0;
-    if (data) run();
+    run();
   }
   function selection() {
     var params = {q: q.value.trim(), page: page ? String(page + 1) : ''};
@@ -1880,6 +1880,7 @@ DIRECTORY_JS = r"""(function () {
   }
   function size(o) { return o ? Object.keys(o).length : 0; }
   function run() {
+    if (!data) return window.atlasUpdate(selection());
     var sel = {}, term = q.value.trim().toLowerCase(), counts = {};   // counts[f][v] = the organization ids behind a value: companies, not rows
     F.forEach(function (f) { sel[f] = chosen(f); counts[f] = {}; });
     hits = [];
@@ -1935,7 +1936,7 @@ DIRECTORY_JS = r"""(function () {
   prev.addEventListener('click', function () { turn(-1); });
   next.addEventListener('click', function () { turn(1); });
   // Input fires for typing and checkbox changes. A second render on blur would detach the clicked link.
-  form.addEventListener('input', function () { page = 0; if (data) run(); });
+  form.addEventListener('input', function () { page = 0; run(); });
   fromUrl();
   window.addEventListener('popstate', fromUrl);
   window.atlasLoadIndex('directory.json', status, body, function (d) {
@@ -1972,26 +1973,24 @@ SEARCH_JS = r"""(function () {
     q.value = u.get('q') || '';
     select(ringSel, u.get('ring'));
     tomb.checked = u.get('tomb') !== '0';
-    if (recs) { select(stSel, u.get('state')); run(); }
+    select(stSel, u.get('state'));
+    run();
   }
   restore();
   window.addEventListener('popstate', restore);
-  q.form.addEventListener('input', function () { if (recs) run(); });
+  q.form.addEventListener('input', run);
   window.atlasLoadIndex('orgs.json', count, out, function (d) {
     d.cols.forEach(function (c, i) { C[c] = i; });
     recs = d.rows.map(function (r) {
       return {r: r, name: norm(r[C.name]), hay: norm([r[C.name], r[C.trade], r[C.city], r[C.st]].join(' '))};
     });
-    var states = {};
-    d.rows.forEach(function (r) { if (r[C.st]) states[r[C.st]] = 1; });
-    Object.keys(states).sort().forEach(function (s) { stSel.appendChild(el('option', s, {value: s})); });
-    select(stSel, new URLSearchParams(location.search).get('state'));
-    stSel.disabled = false;
     run();
   });
   function run() {
     var query = norm(q.value), terms = query ? query.split(' ') : [];
     var ring = ringSel.value, st = stSel.value, inclTomb = tomb.checked;
+    window.atlasUpdate({q: q.value.trim(), ring: ring, state: st, tomb: inclTomb ? '' : '0'});
+    if (!recs) return;
     var hits = [];
     recs.forEach(function (x) {
       var r = x.r;
@@ -2024,7 +2023,6 @@ SEARCH_JS = r"""(function () {
     });
     if (!terms.length && !ring && !st) count.textContent = 'Type a name, trade name or city to search ' + recs.length.toLocaleString() + ' organization rows (organizations and ecosystem organizations, all statuses and tiers).';
     else count.textContent = hits.length.toLocaleString() + ' organization row' + (hits.length === 1 ? ' matches' : 's match') + (hits.length > cap ? ' (showing the first ' + cap + ')' : '') + '.';
-    window.atlasUpdate({q: q.value.trim(), ring: ring, state: st, tomb: inclTomb ? '' : '0'});
   }
 })();
 """
@@ -2399,7 +2397,8 @@ def directory_static_pages(ctx, rows):
             part = crows[(n - 1) * DIRECTORY_PAGE:n * DIRECTORY_PAGE]
             trs = "".join(
                 f'<tr><th scope="row"><a href="../orgs/{esc(safe_id(r["id"]))}.html">{esc(r["name"])}</a>'
-                f'{badge if r["member"] else ""}</th><td>{"<br>".join(esc(x) for x in r["addr"])}</td>'
+                f'{badge if r["member"] else ""}</th><td data-csv="{esc("; ".join(r["addr"]))}">'
+                f'{"<br>".join(esc(x) for x in r["addr"])}</td>'
                 f'<td>{esc(", ".join(r["rings"]) or "unknown")}</td><td>{esc(", ".join(r["tiers"]))}</td>'
                 f'<td>{esc(cell_text(*r["proc"], labels=r["proc_lbl"]))}</td><td>{esc(cell_text(*r["band"], always_basis=True))}</td></tr>' for r in part)
             nav = " · ".join(x for x in [
@@ -2844,7 +2843,12 @@ shown as the institution words them, lightly normalized for search. To request a
                 '<script src="experts.js"></script>')
 
 
-def build_search_page(ctx, n, integrity):
+def build_search_page(ctx, index, integrity):
+    # HQ choices must be usable and validated even when the index request fails.
+    n = len(index["rows"])
+    state_col = index["cols"].index("st")
+    states = sorted({r[state_col] for r in index["rows"] if r[state_col]})
+    state_opts = "".join(f'<option value="{esc(st)}">{esc(st)}</option>' for st in states)
     ring_opts = '<option value="">Any ring</option>' + "".join(
         f'<option value="{r}">Ring {r}: {esc(RINGS[r])}</option>' for r in RINGS)
     body = f"""
@@ -2856,7 +2860,7 @@ and all verification tiers) by name, trade name or city. Results are records, no
 <input type="search" id="q" autocomplete="off"></p>
 <div class="filters">
 <p><label for="ring">Ring</label><br><select id="ring">{ring_opts}</select></p>
-<p><label for="state">HQ state</label><br><select id="state" disabled><option value="">Any state</option></select></p>
+<p><label for="state">HQ state</label><br><select id="state"><option value="">Any state</option>{state_opts}</select></p>
 <p><label><input type="checkbox" id="tomb" checked> Include closed, acquired and merged records</label></p>
 </div>
 </form>
@@ -3548,7 +3552,7 @@ search for the company by name, or start from one of the views below.</p>
     write(out_dir / "map.html", build_map_page(ctx, sj["rows"]))
     oj = orgs_json(ctx)
     integrity = write_index(out_dir / "orgs.json", oj)
-    write(out_dir / "search.html", build_search_page(ctx, len(oj["rows"]), integrity))
+    write(out_dir / "search.html", build_search_page(ctx, oj, integrity))
     xj = experts_json(ctx)
     write(out_dir / "experts.json", json.dumps(xj, separators=(",", ":"), ensure_ascii=False))
     write(out_dir / "experts.js", EXPERTS_JS)
