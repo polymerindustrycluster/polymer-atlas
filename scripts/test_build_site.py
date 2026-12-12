@@ -4,6 +4,7 @@
     python3 -m unittest scripts/test_build_site.py
 """
 import base64
+import copy
 import csv
 import hashlib
 import html as html_lib
@@ -211,6 +212,17 @@ class BuildSiteTest(unittest.TestCase):
             self.assertIn('<meta name="referrer" content="no-referrer">', html)
             self.assertIn('id="retry" hidden', html)
 
+    def test_national_search_has_a_static_path_and_scope_before_the_index_loads(self):
+        page = self.read("search.html")
+        fallback = re.search(r'<p id="static-search">(.*?)</p>', page)[1]
+        self.assertIn('href="counties/index.html"', fallback)
+        self.assertIn('href="directory.html"', page)
+        self.assertIn('5 records</strong> across all verification tiers, including ecosystem organizations', page)
+        self.assertIn('Include closed, acquired and merged records', page)
+        self.assertIn('<option value="OH">OH</option>', page)
+        self.assertIn('id="tomb" checked', page)
+        self.assertIn('id="pages" aria-label="Result pages" hidden', page)
+
     def test_search_index_is_data_not_markup(self):
         data = json.loads(self.read("orgs.json"))
         names = [r[data["cols"].index("name")] for r in data["rows"]]
@@ -325,6 +337,21 @@ class BuildSiteTest(unittest.TestCase):
         html = self.read("experts.html")
         self.assertIn("researcher records", html)  # unit named (AGENTS.md section 7)
         self.assertNotIn("Ada Researcher", html)   # names reach the page only through the finder data
+
+    def test_research_fallback_and_index_are_from_the_same_build(self):
+        page = self.read("experts.html")
+        data = (self.out / "experts.json").read_bytes()
+        digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
+        self.assertIn(f'data-integrity="sha256-{digest}"', page)
+        self.assertIn('<meta name="referrer" content="no-referrer">', page)
+        self.assertIn("window.atlasLoadIndex('experts.json'", self.read("experts.js"))
+        fallback = page.split('id="xfallback">', 1)[1].split("</div>", 1)[0]
+        insts = json.loads(data)["insts"]
+        self.assertCountEqual(re.findall(r'href="orgs/([^"]+)\.html"', fallback), insts.keys())
+        for key, (name, _, state, _) in insts.items():
+            self.assertIn(f'href="orgs/{key}.html">{html_lib.escape(name)}</a>', fallback)
+            if state == "OH":
+                self.assertIn('value="OH" data-name="Ohio"', page)
 
     def test_specialty_display_labels(self):
         n = build_site.norm_specialty
@@ -490,6 +517,10 @@ class ValueBasisDisplayTest(unittest.TestCase):
         directory = json.loads(self.labelled["directory.json"])["rows"]
         row = next(r for r in directory if r["id"] == "ORG-000001")
         self.assertIn("injection molding (stated)", row["show"]["proc"])
+        self.assertEqual([s["id"] for s in row["sites"]], ["SITE-000001"])  # no tier-U annex
+        self.assertEqual(row["sites"][0]["proc"]["injection_molding"], "injection molding (stated)")
+        self.assertEqual(row["fallback"]["proc"], {})  # no parent extrusion at the site
+        self.assertIn('href="../orgs/ORG-000001.html#SITE-000001"', self.labelled["directory/summit.html"])
 
     def test_directory_csv_carries_the_labels(self):
         rows = list(csv.DictReader(io.StringIO(self.labelled["directory.csv"].lstrip("\ufeff"))))
@@ -533,6 +564,96 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(set(ids), {"ORG-000001", "ORG-000004", "ORG-000005", "ORG-000006", "ORG-000501"})  # eco-owned site counts
         self.assertEqual(sum(r["n_sites"] for r in rows), len(build_site.pic18_active_sites(self.atlas.sites)))
         self.assertEqual(sum(r["n_sites"] for r in rows), 5)     # not the closed, tier U or Pennsylvania-Erie site rows
+
+    def test_directory_range_requires_current_site_note_and_matching_evidence(self):
+        a = copy.deepcopy(self.atlas)
+        site = next(s for s in a.sites if s["site_id"] == "SITE-000005")
+        site.update(street_address="12 Elm Rd", zip="44701", verification_tier="C")
+        vendor = "Data Axle U.S. Businesses"
+        note = (f"BAND-SOURCE: employee_band_site=50-99 from {vendor} (library access), "
+                "read 2026-12-06 (directory; band only, not a headcount).")
+        site["notes"] = note
+        ev = dict(evidence_id="EVD-999999", record_table="sites", record_id=site["site_id"], claim_type="size_band",
+                  source_class="directory", tier_effect="supports_C", observed_date="2026-12-06",
+                  source_ref=f"{vendor} (library access, read 2026-12-06; raw/data-axle/sample/test.csv row 1)",
+                  claim_detail="employee_band_site=50-99; directory location employee size range, band only; quote: "
+                               "company_name: Stark Molders; address: 12 Elm Road, Canton, OH 44701",
+                  notes=None, address_role=None, created_by="fixture")
+        evidence = a.evidence["sites", site["site_id"]]
+        evidence.append(ev)
+        self.assertIn("location estimate", build_site.site_article(site, a))
+        for change in (dict(notes=""), dict(notes="OLD-" + note), dict(notes="Historical (superseded) " + note),
+                       dict(notes=note.replace("12-06", "12-05")),
+                       dict(employee_band_site="10-49"),
+                       dict(notes=note + " BAND-SOURCE: employee_band_site=50-99 from a filing."),
+                       dict(state="PA"), dict(street_address="12 Elm Rd Unit 2"), dict(zip="44702")):
+            with self.subTest(change=change):
+                self.assertNotIn(vendor, build_site.site_article({**site, **change}, a))
+        for change in (dict(record_id="SITE-000006"), dict(record_table="organizations"), dict(claim_type="address"),
+                       dict(source_class="own_site"), dict(observed_date="2026-12-05"), dict(source_ref=""),
+                       dict(tier_effect="contradicts"), dict(claim_detail=ev["claim_detail"].replace("50-99", "1-9")),
+                       dict(claim_detail=ev["claim_detail"].replace("_site", "_ohio"))):
+            with self.subTest(change=change):
+                evidence[-1] = {**ev, **change}
+                self.assertNotIn(vendor, build_site.site_article(site, a))
+        evidence.pop()
+        self.assertNotIn(vendor, build_site.site_article(site, a))
+        evidence.append(ev)
+        self.assertIn(vendor, build_site.site_article(site, a))
+        self.assertNotIn("raw/", build_site.site_article(site, a))
+        self.assertIn(vendor, build_site.site_article({**site, "notes": "BAND-SOURCE: earlier. " + note}, a))
+        self.assertNotIn(vendor, build_site.band_table([{**site, "employee_band_site": ""}], a, "Stark"))
+
+        ctx = build_site.Ctx(a, {}, {"sha": "test", "date": "2026-12-06", "dirty": False}, "x/", "2026-12-06", "")
+        # A filing can replace an estimate without changing the band, even if history comes last.
+        site["notes"] = ("Current BAND-SOURCE: employee_band_site=50-99 from OSHA ITA Form 300A, "
+                         "2019-12-31 (government_filing). Historical (superseded) " + note)
+        rows = [r for r in build_site.directory_rows(a) if r["id"] == site["org_id"]]
+        for surface, output in (
+                ("profile", build_site.site_article(site, a)),
+                ("directory and filtered CSV", build_site.directory_json(rows)["rows"][0]["show"]["band"]),
+                ("static", build_site.directory_static_pages(ctx, rows)["stark.html"]),
+                ("CSV", build_site.directory_csv(rows, "x/")),
+                ("county", build_site.band_table([site], a, "Stark"))):
+            with self.subTest(surface=surface):
+                self.assertIn("50-99", output)
+                self.assertNotIn(vendor, output)
+        site["notes"] = note
+
+        # One owner, three sites. Sharing a band does not mean sharing a source.
+        a.sites.extend([{**site, "site_id": "SITE-000009", "street_address": "14 Elm Rd"},
+                        {**site, "site_id": "SITE-000010", "street_address": "16 Elm Rd", "employee_band_site": "10-49"}])
+        row = next(r for r in build_site.directory_rows(a) if r["id"] == site["org_id"])
+        obj = build_site.directory_json([row])["rows"][0]
+        self.assertIn("min50", obj["tok"]["band"])
+        self.assertNotIn("min100", obj["tok"]["band"])
+        text = obj["show"]["band"]
+        self.assertEqual(text.count(vendor), 1)
+        for number in (12, 14, 16):
+            self.assertIn(f"{number} Elm Rd", text)
+        static = build_site.directory_static_pages(ctx, [row])["stark.html"]
+        self.assertIn(text, static)
+        self.assertIn("SITE-000009 · injection molding", static)
+        exported = next(csv.DictReader(io.StringIO(build_site.directory_csv([row], "x/"))))
+        self.assertEqual(exported["employee_band_basis"], "site")
+        self.assertEqual(exported["employee_band"], "10-49; 50-99")
+        sources = json.loads(exported["employee_band_sources"])
+        self.assertEqual([(r["site_id"], r["band"], r.get("source")) for r in sources],
+                         [("SITE-000005", "50-99", vendor), ("SITE-000009", "50-99", None), ("SITE-000010", "10-49", None)])
+        self.assertEqual(sources[0]["read_date"], "2026-12-06")
+        self.assertIn("1 location estimate from " + vendor, build_site.band_table(a.sites[-2:] + [site], a, "Stark"))
+        # A second, independently dated estimate must stay attached to its own address.
+        second = a.sites[-1]
+        second["notes"] = note.replace("50-99", "10-49").replace("12-06", "12-05")
+        a.evidence["sites", second["site_id"]].append(dict(
+            ev, evidence_id="EVD-999998", record_id=second["site_id"], observed_date="2026-12-05",
+            source_ref=ev["source_ref"].replace("12-06", "12-05").replace("row 1", "row 2"),
+            claim_detail=ev["claim_detail"].replace("50-99", "10-49").replace("12 Elm", "16 Elm")))
+        row = next(r for r in build_site.directory_rows(a) if r["id"] == site["org_id"])
+        text = build_site.directory_json([row])["rows"][0]["show"]["band"]
+        self.assertIn("read 2026-12-05) at 16 Elm Rd", text)
+        self.assertIn("read 2026-12-06) at 12 Elm Rd", text)
+        self.assertEqual(text.count(vendor), 2)
 
     def test_employee_band_basis_is_site_then_org_then_unknown(self):
         by = {r["id"]: r["band"] for r in build_site.directory_rows(self.atlas)}
@@ -660,6 +781,8 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual([r["co"] for r in rows], sorted(r["co"] for r in rows))   # grouped by county
         main = next(r for r in rows if r["id"] == "ORG-000001")
         self.assertIn("1 Main St, Akron, OH 44301", main["addr"])
+        foam = next(r for r in rows if r["id"] == "ORG-000005")
+        self.assertEqual(foam["fallback"]["proc"], {"foam_fabrication": "foam fabrication"})
         stark = next(r for r in rows if r["id"] == "ORG-000004")
         self.assertEqual(stark["addr"], ["Street not recorded, Canton, OH"])
 
@@ -1071,9 +1194,10 @@ class RealDataHeadlineTest(unittest.TestCase):
         page = self.directory_page
         county = re.search(r"<caption>[^<]* by county</caption>.*?</table>", page, re.S).group(0)
         got = {m.group(1): (int(m.group(2).replace(",", "")), int(m.group(3).replace(",", "")))
-               for m in re.finditer(r'<th scope="row"><a href="directory\.html\?county=[^"]+">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
+               for m in re.finditer(r'<th scope="row"><a href="directory/[a-z]+\.html">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
         for c in {c for _, c in self.by_key}:
             orgs = {o for o, k in self.by_key if k == c}
+            self.assertIn(f'<a href="directory/{c.lower()}.html">{c}</a>', county)
             self.assertEqual(got[c], (len(orgs), sum(len(ss) for (o, k), ss in self.by_key.items() if k == c)), c)
         self.assertEqual(sum(n for _, n in got.values()), len(self.sites))   # site rows add up to the headline
         self.assertEqual(sum(n for n, _ in got.values()), len(self.by_key))  # organization rows per county add up to the rows
@@ -1092,6 +1216,13 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertGreater(len(self.member_rows), 10)
         listed = json.loads(json.dumps(build_site.directory_json(self.directory)))["rows"]
         self.assertEqual({(r["id"], r["co"]) for r in listed if r["member"]}, self.member_rows)   # the badge is the public flag
+
+    def test_regional_trade_names_match_national_records_including_blanks(self):
+        index = build_site.orgs_json(self.ctx)
+        trade = index["cols"].index("trade")
+        by_id = {r[0]: r[trade] for r in index["rows"]}
+        for row in build_site.directory_json(self.directory)["rows"]:
+            self.assertEqual(row["trade"], by_id[row["id"]], row["id"])
 
     def test_pages_stay_small(self):
         rows = build_site.directory_rows(self.atlas)
@@ -1530,7 +1661,8 @@ class BlockingFixesTest(unittest.TestCase):
         self.assertIn("window.atlasUpdate(selection())", js)
         self.assertIn("selection(), location.hash", js)
         self.assertIn("var url = new URL(location.href)", self.read("shell.js"))
-        self.assertIn("Name, street or city contains", self.read("directory.html"))
+        self.assertIn('<label for="dq"><strong>Company, trade name or address</strong></label>', self.read("directory.html"))
+        self.assertRegex(self.read("directory.html"), r'id="dq"[^>]*placeholder="Name, street, city or ZIP"')
 
     def test_experts_finder_has_sortable_downloadable_tables_and_one_population(self):
         js = self.read("experts.js")
@@ -1752,7 +1884,9 @@ class RefuteFixesTest(unittest.TestCase):
 
     def test_layout_shift_and_long_task_fixes_are_in_place(self):
         css = self.read("style.css")
-        self.assertIn("#browse{min-height:100vh}", css)
+        # The static directory now holds the space until the checked index arrives.
+        self.assertIn("#xfallback{min-height:100vh}", css)
+        self.assertIn('<div id="xfallback">', self.read("experts.html"))
         self.assertIn("#chips{min-height:5.6rem}", css)
         self.assertIn('rel="preload" href="fonts/lato-400-latin.woff2"', self.read("index.html"))
         self.assertIn("new IntersectionObserver", self.read("sortable.js"))               # pages with dozens of tables enhance them as they near the screen
