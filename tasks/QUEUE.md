@@ -872,3 +872,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-directepa 2026-12-12` **PIC-18 direct EPA lookup keys.** Check only the 16 authorized RCRA and NPDES identifiers against the original facility records. Keep seven other keys on hold. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-direct-epa-2026-12-12/README.md).
 
 - [ ] `claimed:atlas-1211-ein 2026-12-12` **PIC-18 sponsor identifiers.** Check three blank organization EINs against the original EFAST2 sponsor filings and competing records. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-sponsor-ids-2026-12-12/README.md).
+
+- [ ] `claimed:atlas-1211-sourcereg 2026-12-12` **Source register.** Reconcile 33 shared-store folder names with held receipts and document use limits. First user John at PIC on 2026-12-14. Check use on 2027-01-10.
