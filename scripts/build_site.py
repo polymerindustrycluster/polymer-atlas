@@ -3943,8 +3943,54 @@ def reviewed_bands(site, sizes):
     return current, previous, prior_date
 
 
+def reviewed_address(site, rows):
+    """Recognize only the explicit street-number correction cited by both the site and the physical filing."""
+    pair = [r for r in rows if r.get("claim_type") == "address"]
+    if len(pair) != 2 or not all(site.get(k) for k in ("site_id", "site_name", "street_address", "city", "state", "zip")):
+        return None
+    for r in pair:
+        eid = r.get("evidence_id")
+        if (r.get("record_table") != "sites" or r.get("record_id") != site["site_id"]
+                or r.get("tier_effect") not in {"supports_A", "supports_B", "supports_C", "supports_U"}
+                or not re.fullmatch(r"EVD-[0-9]{6}", eid or "")
+                or sum(other.get("evidence_id") == eid for other in rows) != 1):
+            return None
+
+    street = site["street_address"]
+    number, _, road = street.partition(" ")
+    note = site.get("notes") or ""
+    prefix, _, correction = note.partition("Street corrected ")
+    date, _, statement = correction.partition(". ")
+    if (not number.isdigit() or not road or (prefix and not prefix[-1].isspace())
+            or "Street corrected " in correction or not gate._iso_date(date)):
+        return None
+    for filing, earlier in (pair, pair[::-1]):
+        if (filing.get("address_role") != "physical" or filing.get("source_class") != "government_filing"
+                or earlier.get("address_role") not in (None, "", "physical") or earlier.get("source_class") != "own_site"):
+            continue
+        current, previous = filing["evidence_id"], earlier["evidence_id"]
+        head, _, quote = (filing.get("claim_detail") or "").partition("; quote: ")
+        m = re.fullmatch(r"street_address (.+) for CY([0-9]{4}), correcting the ([0-9]+) attribution in (EVD-[0-9]{6})", head)
+        if not m or m[1] != street or m[3] == number or m[4] != previous:
+            continue
+        year, old_number = m[2], m[3]
+        citation = re.match(rf"OSHA ITA Form 300A CY{year}; ITA record id [0-9]+; filing year {year}(?=;|$)",
+                            filing.get("source_ref") or "")
+        if not citation or not (site.get("sources") or "").endswith(citation[0]):
+            continue
+        prior = site_address(dict(site, street_address=f"{old_number} {road}"))
+        name = site["site_name"]
+        if (quote == f"{name}, {site_address(site)}" and earlier.get("claim_detail") == f"street_address {prior}"
+                and statement == f"{current} places {name} at {street} in CY{year}. "
+                                 f"{previous} gave {old_number} without identifying this establishment. "
+                                 "Current occupancy remains unverified."):
+            return current, previous
+    return None
+
+
 def evidence_table(rows, caption, site=None):
     """Structured observations and public links only. The CSV uses the same cells in display order."""
+    address = reviewed_address(site, rows) if site else None
     sizes = [r for r in rows if r.get("claim_type") == "size_band"]
     review = reviewed_bands(site, sizes) if site and sizes else None
     current, previous, prior_date = review or (None, None, None)
@@ -3954,6 +4000,9 @@ def evidence_table(rows, caption, site=None):
     def claim(r):
         kind = r.get("claim_type")
         label = EVIDENCE_CLAIM.get(kind, kind)
+        if kind == "address" and address:
+            status = "Current basis" if r["evidence_id"] == address[0] else "Superseded"
+            return f'{label} · {status} · {r["evidence_id"]}'
         if kind != "size_band":
             return label
         eid = r.get("evidence_id") or ""
@@ -3976,6 +4025,8 @@ def evidence_table(rows, caption, site=None):
 
     order = list(EVIDENCE_CLAIM)
     rows = sorted(rows, key=lambda r: r.get("observed_date") or "", reverse=True)
+    if address:
+        rows.sort(key=lambda r: r.get("evidence_id") != address[0])
     if current:
         rows.sort(key=lambda r: r.get("evidence_id") != current)
     rows.sort(key=lambda r: order.index(r["claim_type"]) if r.get("claim_type") in order else len(order))
