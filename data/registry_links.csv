@@ -8098,3 +8098,6 @@ ORG-001609,RCRA_EPA_ID,OHD004155347,echo_join_name_street_exact,2026-11-21,SITE-
 ORG-000004,RCRA_EPA_ID,OHD981793359,echo_join_name_street_exact,2026-11-21,SITE-001688
 ORG-001631,RCRA_EPA_ID,OHD045212776,echo_join_name_street_exact,2026-11-21,SITE-001703
 ORG-001667,RCRA_EPA_ID,OHD982205882,echo_join_name_street_exact,2026-11-21,SITE-001743
+ORG-000225,EIN,341727092,form5500_sf_sponsor_name+site_street,2026-11-21,
+ORG-001710,EIN,061662596,form5500_sf_sponsor_name+site_street,2026-11-21,
+ORG-001933,EIN,272977420,form5500_sf_sponsor_name+site_street,2026-11-21,
