@@ -5,7 +5,7 @@ Built by: Codex (OpenAI)
 ## Pass journal
 
 The base is `6fa13ed7351b7d1f7fc7101c7c7032dd9889fd79`. This review
-covers five blank fields on three active PIC-18 manufacturing sites.
+covers four blank fields on two active PIC-18 manufacturing sites.
 Each owner has exactly one site across all Atlas site shards, including
 inactive records. Each street has one Atlas site. The operator pages
 identify no competing manufacturer or production location for the work.
@@ -51,36 +51,28 @@ establish resin inputs. Equipment development and testing do not settle
 current rotational molding. Foam walls do not establish structural foam
 molding. Those values stay out.
 
-### SITE-000436 · American Marble Industries, Canton · C
+### SITE-000436 · Canton · held
 
-The [operator](https://amisurfaces.com/) identifies itself as a
-Northeast Ohio manufacturer and explicitly describes its fabrication
-division. EVD-483434 supports only `fabrication_unspecified`. The
-company's earlier EVD-483311 alone cannot establish a site claim.
-Dealer cities and nationwide shipping do not identify factories.
+The operator’s fabrication statement and sole identified premises
+satisfy the November 23 location test at the shared address. They
+cannot distinguish Plant 1 from Plant 2. The public organization page
+and expanded site entry identify Plant 1 by name and omit the limiting
+note. A site tag would therefore assign the process to Plant 1.
 
-The site record says 2700 Atlantic Blvd, Canton, OH 44705. Its
-EVD-340208 address quote includes NE, as does the operator's contact
-information. The operator catalog at page 34 corroborates the address.
-The held OSHA history places Plant 1 and Plant 2 at this same address.
-The 1997 inspection on 7th Street does not establish a second current
-location. No other current manufacturing premises appeared in the
-reviewed material. This is a bounded one-site finding. Evidence of
-another active production address would require a new review.
-
-One physical address is one Atlas site under §4.5 and AGENTS §3.
-Despite the held site name, the claim covers the shared premises only.
-It makes no assignment to Plant 1 or Plant 2, no combined size estimate
-and no change to the site name, street or direction. The process comes
-from the live operator page. The catalog and filing history only help
-check location.
+This hold supersedes the preliminary premises-level admission. The
+operator must identify the numbered plant before the current site
+record can carry that claim. The company record, site record and prior
+evidence remain unchanged. `REMOVALS.csv` retires draft EVD-483434 and
+its archive link. Neither existed on the base. The replay plants the
+unsupported process on SITE-000436 and requires the check to reject it.
 
 ## Holds and controls
 
 The December 1 reading rules apply. A heading, invitation, joined text
 or product inference cannot establish a process. For the separate
-single-location pilot one of three process cases and zero of three
-market cases qualified. No market expansion followed. The Smithville
+single-location pilot one of three process cases initially passed
+and zero of three market cases qualified. The Canton hold leaves
+zero process admissions from that pilot. No market expansion followed. The Smithville
 leads at SITE-000623 remain held. Historical printing in Wooster cannot
 supply a current plastic substrate in Smithville.
 
@@ -88,7 +80,7 @@ Following the December 1 held-claim ruling, `CLAIMS_CHECKED.csv`
 records each site field by outcome, with the first witness for each
 corrected field. A field can have both accepted and withheld proposals.
 `HELD.csv` gives the individual exclusions and reasons. `CAPTURES.csv`
-gives all nine admitted values and their source locators. Only seven
+gives all eight admitted values and their source locators. Only six
 processes have rows in `BASIS.csv`. The generator under §4.24 covers
 processes and markets. It does not label materials or ZIPs.
 
@@ -108,7 +100,7 @@ can fall on December 12. The archive dates come from the indexed
 timestamps. The proof uses the exact Wayback `id_` bytes. The archive
 link retains the original URL and timestamp without that modifier.
 
-The check fetches four HTTPS pages and their four public captures once
+The check fetches three HTTPS pages and their three public captures once
 each. It checks complete main-text digests and zero-based Unicode offsets,
 then requires each quote in body text with headings removed. The live
 HTML digests identify the responses read here. Both Comdess pages varied
@@ -119,14 +111,14 @@ shifted quotes or changed archive bytes fail the check.
 After backups and a failing comparison on the unedited base, the
 integrator applied the scripted site, evidence and archive changes
 and ran `python3 scripts/value_basis.py`. The check compares the four
-complete data files and rejects other data changes. Only five fills
-and three source notes change on existing sites. There are no tier,
+complete data files and rejects other data changes. Only four fills
+and two source notes change on existing sites. There are no tier,
 owner, status, activity, website, street or capability edits.
 
 ## Coverage
 
 Among 879 active tier A–C PIC-18 sites under 792 owners, excluding
-withheld values, sites missing a process fall from 504 to 501, sites
+withheld values, sites missing a process fall from 504 to 502, sites
 missing materials from 572 to 571 and sites missing a ZIP from 73 to
 72. Owners without an in-frame site ZIP fall from 62 to 61. Counting
 both owner and site tags, 328 owners still lack a process and 362

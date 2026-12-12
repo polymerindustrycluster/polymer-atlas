@@ -1,4 +1,4 @@
-"""Replay the nine operator statements on live HTTPS and Wayback, then compare the entire pass."""
+"""Replay the eight operator statements on live HTTPS and Wayback, then compare the entire pass."""
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -9,7 +9,7 @@ ROOT = HERE.parents[1]
 BASE = "6fa13ed7351b7d1f7fc7101c7c7032dd9889fd79"
 DAY = "2026-12-11"
 LABEL = "codex " + HERE.name
-SEAL = "056001011b4ef89014d4ae23a0208e8641dd4f0179f6d7c3dd9a810abbf74a5a"
+SEAL = "e20423b7293d2a195b6bdf077cad7581ccb3fa7d7fb2d6eda2f0038b6783bebe"
 plants = runpy.run_path(str(HERE.parent / "pic18-plant-pages-2026-12-11/check.py"))
 prior = plants["prior"]
 git, parse, require, sha, unique, csv_bytes, gate, Body, value_basis = (
@@ -26,13 +26,10 @@ PLANTS = {
              "7555 Tyler Blvd Unit 11 Mentor, OH 44060"),
     COMDESS: ("Comdess Company, Inc.", "8733 Wooster Pike", "Seville", "", "EVD-340233",
               "8733 Wooster Pike , Seville, OH 44273"),
-    AMI: ("American Marble Industries", "2700 Atlantic Blvd", "Canton", "44705", "EVD-340208",
-          "2700 Atlantic Blvd., NE , Canton, Ohio 44705"),
 }
 NOTES = {
     APOLLO: "Apollo lists custom injection molding, ultrasonic welding, mold making, assembly and PVC at Unit 11",
     COMDESS: "Comdess describes molding inserts and assembling products. Its contact page gives ZIP 44273",
-    AMI: "AMI describes fabrication. The single-site rule ties it to the Canton address only, without a plant number",
 }
 HELD = [
     (APOLLO, "processes", "insert_overmolding", "Joined text obscures the boundary with a product label."),
@@ -47,6 +44,7 @@ HELD = [
     (SPROSTY, "materials", "polypropylene_pp", "No explicit polypropylene use at Smithville."),
     (SPROSTY, "processes", "printing_decorating_plastics", "Historical Wooster work does not settle the current substrate."),
     (SPROSTY, "markets_served", "agriculture", "No explicit agricultural market for the Smithville plant."),
+    (AMI, "processes", "fabrication_unspecified", "Shared premises only. The public site record attributes this to Plant 1 without support."),
     (AMI, "processes", "injection_molding", "Cultured marble products do not state injection molding."),
     (AMI, "employee_band_site", "combined plants", "No combined establishment size supported."),
 ]
@@ -58,7 +56,7 @@ def inputs():
     sealed = prior["inputs"](manifest, ROOT)
     captures, reads = [list(parse(sealed[str((HERE / name).relative_to(ROOT))]))
                        for name in ("CAPTURES.csv", "READS.csv")]
-    require(len(captures) == 9 and len(reads) == 18, "missing row")
+    require(len(captures) == 8 and len(reads) == 16, "missing row")
 
     def key(r):
         return r["site_id"], r["field"], r["value"]
@@ -108,16 +106,15 @@ def page(r, raw, quote, live):
         if r["field"] == "zip":
             require(quote == "Comdess Company, Inc. 8733 Wooster Pike Seville, OH 44273"
                     and r["value"] == "44273", "wrong ZIP")
-    else:
-        require(sid == AMI and "AMI is a trusted manufacturer located in Northeast Ohio" in text[:start]
-                and "Our fabrication division" in quote, "wrong fabrication context")
 
 
 def expected():
     captures, reads = inputs()
     base, idx = gate.Index.load(BASE), gate.Index.load()
     held = unique(gate.rows(BASE, "evidence_*.csv"), lambda r: r["evidence_id"], "evidence")
-    used = set(held) | {r["evidence_id"] for r in gate.rows(BASE, "archive_links.csv")} | reserved_ids(ROOT / "tasks")["EVD"]
+    retired = reserved_ids(ROOT / "tasks")["EVD"]
+    require("EVD-483434" in retired, "withdrawn draft ID must stay reserved")
+    used = set(held) | {r["evidence_id"] for r in gate.rows(BASE, "archive_links.csv")} | (retired - {"EVD-483434"})
     first = max(int(i[4:]) for i in used) + 1
     builder = gate.builder_family((HERE / "README.md").read_bytes())
     require(builder == "openai" and first == 483426, "builder or allocation changed")
@@ -131,7 +128,7 @@ def expected():
 
     for (sid, field, value), r in captures.items():
         site, eid = base.sites[sid], r["evidence_id"]
-        require(eid == f"EVD-{first+len(evidence):06d}" and site["org_id"] == r["org_id"]
+        require(eid not in retired and eid == f"EVD-{first+len(evidence):06d}" and site["org_id"] == r["org_id"]
                 and site["operating_status"] == "active" and site["verification_tier"] in {"A", "B", "C"}
                 and site["state"] == "OH" and site["county"] in prior["PIC18"] and site[field] == "",
                 f"{sid}: changed ID, cohort or field")
@@ -141,13 +138,11 @@ def expected():
         quote = google["quote"]
         require(20 <= len(quote) <= 200 and all((a["quote"], a["reader_date"], a["verdict"]) ==
                 (quote, DAY, "VERIFIED") for a in (google, codex)), "inconsistent readings")
-        scope = "at the shared premises under the one-site rule" if sid == AMI else "at the single site"
         ev = dict(evidence_id=eid, record_table="sites", record_id=sid,
                   claim_type="address" if field == "zip" else "scope",
-                  claim_detail=f'{field} {value} {scope} on the live page; identical wording in Wayback capture {r["capture_date"]}; quote: {quote}',
+                  claim_detail=f'{field} {value} at the single site on the live page; identical wording in Wayback capture {r["capture_date"]}; quote: {quote}',
                   source_class="own_site", source_ref=r["url"], observed_date=DAY,
-                  tier_effect="supports_" + site["verification_tier"], created_by=LABEL, address_role="",
-                  notes="Premises only. No assignment to a numbered plant." if sid == AMI else "")
+                  tier_effect="supports_" + site["verification_tier"], created_by=LABEL, address_role="", notes="")
         proof = dict(evidence_id=eid, record_id=sid, claim_sha256=gate.claim_sha256(ev), capture=r["capture"],
                      capture_date=r["capture_date"], capture_sha256=r["archive_sha256"], quote_offset=r["archive_offset"],
                      verdict=google["verdict"], reader_family=google["reader_family"], reader_date=google["reader_date"])
@@ -167,7 +162,7 @@ def expected():
         links.append(link)
         if len(evidence) == 1:
             controls(r, site, base, held, cache, quote, proof, ev, idx, link, builder, fetch)
-    require(len(cache) == 8 and len(basis) == 7 and changes.keys() == PLANTS.keys(), "incomplete replay")
+    require(len(cache) == 6 and len(basis) == 6 and changes.keys() == PLANTS.keys(), "incomplete replay")
 
     def append(path, additions):
         original = git("show", f"{BASE}:{path}")
@@ -190,7 +185,11 @@ def expected():
         claims[sid, field, "held"] = ""
     checked = [dict(zip(fields, ("sites", *key, eid))) for key, eid in claims.items()]
     hold_cols = ("site_id", "field", "candidate", "reason")
-    return {SITES: csv_bytes(sites, reader.fieldnames), EVIDENCE: append(EVIDENCE, evidence),
+    retired_cols = ("table", "key", "reason")
+    removals = [dict(table=table, key="EVD-483434", reason="Retire withdrawn draft Plant 1 attribution. No base row removed.")
+                for table in ("evidence", "archive_links")]
+    return {"REMOVALS.csv": csv_bytes(removals, retired_cols),
+            SITES: csv_bytes(sites, reader.fieldnames), EVIDENCE: append(EVIDENCE, evidence),
             ARCHIVES: append(ARCHIVES, links), "BINDING_PROOF.csv": csv_bytes(proofs, gate.PROOF_COLS),
             "CLAIMS_CHECKED.csv": csv_bytes(checked, fields), "BASIS.csv": csv_bytes(basis, value_basis.COLS),
             "HELD.csv": csv_bytes([dict(zip(hold_cols, row)) for row in HELD], hold_cols)}
@@ -230,6 +229,7 @@ def check(files):
         reject("omission " + path, compare, path, b"".join(data.splitlines(keepends=True)[:-1]))
     for sid, field, token in ((APOLLO, "processes", "insert_overmolding"), (COMDESS, "materials", "pvc"),
                               (COMDESS, "zip", "44272"), (AMI, "employee_band_site", "10-49"),
+                              (AMI, "processes", "fabrication_unspecified"),
                               (AMI, "site_name", "Plant 2"), (SPROSTY, "processes", "printing_decorating_plastics")):
         data = list(parse(files[SITES]))
         row, = [s for s in data if s["site_id"] == sid]
@@ -243,7 +243,7 @@ def check(files):
             "unexpected data paths")
     problems, info = value_basis.check()
     require(not problems, f"basis generation differs: {problems[:3]}")
-    print("PASS: 3 sites, 9 witnesses and links, 7 stated processes, 1 material, 1 ZIP, complete delta")
+    print("PASS: 2 sites, 8 witnesses and links, 6 stated processes, 1 material, 1 ZIP, complete delta")
     print("Separate website corpus quotes outside this replay:", info["stated_not_replayed"])
 
 
