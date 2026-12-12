@@ -4,7 +4,7 @@ Built by: Codex (OpenAI)
 
 ## Pass journal · December 12, 2026
 
-Base `54be4731c27eca6274dbc36a404c444f70aede75`. Two active tier B
+Base `8b22ade88ed18673dca65e74a5302688a19c13d4`. Two active tier B
 organizations receive a website, one also gets a group-site note. Both
 links serve navigation. Each has a new organization existence witness
 and an indexed archive link. No tier, ownership, scope, activity,

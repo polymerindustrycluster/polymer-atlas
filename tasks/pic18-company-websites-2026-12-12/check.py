@@ -13,7 +13,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TASK = HERE.relative_to(ROOT).as_posix()
-BASE = "54be4731c27eca6274dbc36a404c444f70aede75"
+BASE = "8b22ade88ed18673dca65e74a5302688a19c13d4"
 DAY = "2026-12-12"
 LABEL = "codex " + HERE.name
 SEAL = "4503fa468dab0d6b8a728c92ad385b79b138062cbaf257d4ec4c6bfa8d4078b3"
