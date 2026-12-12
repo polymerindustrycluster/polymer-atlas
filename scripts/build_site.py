@@ -1389,16 +1389,92 @@ button,select,input[type=search]{font:inherit;color:var(--fg);background:var(--p
 button{cursor:pointer;background:var(--panel)}
 button:hover{border-color:var(--accent)}
 input[type=search]{width:100%;max-width:34em;font-size:16px}
-#map{height:70vh;min-height:380px;border:1px solid var(--line);border-radius:8px}
+/* Street map */
+.street{line-height:1.38}
+.street-title{flex-wrap:wrap;gap:0 16px}
+.street-title #coords{margin:0 0 0 auto}
+.street-title #coords[open]{flex-basis:100%}
+.street #index-error:empty,.street #map-error:empty{display:none}
+.street-title,.street-query>div,.map-tools,#map-status,.street #selected>div{display:flex;align-items:center;justify-content:space-between}
+.street-query>div{gap:10px}
+.street-title h1{font-size:1.9rem;color:var(--proc);margin:0}
+.street a,.street-query label,.maplist a,#states a{font-weight:700}
+.street-title a,.map-tools a,#states a{display:inline-flex;align-items:center;min-height:44px}
+#states a{padding:0 12px}
+.street button,.street input[type=search]{min-height:44px;border-color:var(--accent)}
+.street-query>div{margin-top:5px}
+#mq{min-width:0;max-width:none;background:var(--bg)}
+.street-query{grid-area:query}
+.street #coords summary,#mapfilters summary{margin:0;color:var(--accent)}
+#filters{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"query query" "opts tools" "results results"}
+#mapfilters{grid-area:opts;min-width:0}
+#mapfilters[open]{grid-column:1/-1}
+#mapfilters .filters{margin:0 0 8px}
+#mapfilters label{display:flex;gap:6px;align-items:center;min-height:38px}
+#mapfilters input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+#mapfilters .swatch{flex:none;margin:0}
+#mapfilters .scroll{display:grid;grid-template-columns:repeat(3,1fr)}
+.map-tools{grid-area:tools;justify-content:flex-end;gap:12px}
+#pan{display:none}
+#pan[aria-pressed=true],.street #mapreset{background:var(--accent);color:var(--accent-fg)}
+.map-stage{grid-area:results;min-width:0}
+#map-status{border-top:1px solid var(--line);margin-top:6px;padding:9px 0;flex-wrap:wrap;gap:2px 12px}
+#map-status strong{color:var(--proc);font-size:1.1rem}
+#map-status span,.street .small,.maplist small{color:var(--muted);font-size:var(--t-sm)}
+#map-error:not(:empty),#index-error:not(:empty){margin:5px 0;padding:9px 12px;border-left:4px solid var(--accent);background:var(--panel)}
+#map{height:clamp(240px,36svh,420px);border:1px solid var(--line);border-radius:8px;isolation:isolate}
+#map .leaflet-control-zoom a{width:42px;height:42px;line-height:42px}
+#map:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#selected{background:var(--panel);padding:12px;border-bottom:3px solid var(--accent)}
+.map-stage p,.map-stage h2{margin:10px 0}
+.map-stage h2{font-size:1.2rem;padding:0;border:0}
+.maplist{list-style:none;padding:0;margin:0;line-height:1.45;overflow-wrap:anywhere}
+.maplist li{border-top:1px solid var(--line);padding:10px 0}
+.maplist small{display:block}
+.maplist button{margin-top:6px}
+.maplist a{display:inline-block;min-height:28px}
+.maplist .swatch{margin-right:5px}
+@media (pointer:coarse){#pan{display:block}}
+@media (max-width:719px){
+  .street-title #coords{flex-basis:100%}
+  .street #coords summary{font-size:.875rem}
+  #mapfilters[open]+.map-tools{grid-area:auto;grid-column:1/-1;grid-row:3}
+  #mapfilters[open]~.map-stage{grid-row:4}
+  .map-tools{gap:8px}
+  .map-tools button{padding:6px 8px}
+  #mapfilters summary{gap:8px;font-size:1rem}
+  #mapfilters label{min-height:44px}
+}
+@media (min-width:720px){
+  .street-title{margin-bottom:8px}
+  #filters{grid-template-columns:minmax(0,1fr) auto clamp(240px,26%,320px);grid-template-areas:"query tools opts" "results results opts";grid-template-rows:auto 1fr}
+  #mapfilters[open]{grid-column:3;margin-left:18px}
+  #mapfilters .filters{grid-template-columns:1fr}
+  .street-query{padding-right:12px}
+  .map-tools{align-self:end}
+  #map{height:clamp(310px,52svh,590px)}
+  #maplist li{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  #maplist button{flex:none}
+}
+@media (max-width:359px){
+  .street-title h1{font-size:1.55rem}
+  .street #coords summary{font-size:.8rem;gap:6px;min-height:36px}
+  .street-title a{min-height:36px}
+  #map{height:220px}
+  #map-status{margin-top:2px;padding:5px 0}
+  .street-query label{font-size:.94rem}
+}
+@media (max-height:500px) and (min-width:720px){
+  .street-title h1{font-size:1.45rem}
+  #map-status{margin-top:3px;padding:4px 0;font-size:.875rem}
+  .street-query label{font-size:.875rem}
+  .street-title{margin:0}
+  #map{height:245px}
+}
 .btn-row{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}
 ul.results{list-style:none;padding:0}
-ol.maplist{list-style:none;margin:0 0 var(--s-3);padding:0}
-ol.maplist li{border-top:1px solid var(--line);padding:var(--s-2) 0}
-ol.maplist button,#maplist>button{min-height:36px;margin-left:var(--s-2)}
 ul.results li{border-top:1px solid var(--line);padding:10px 0}
 ul.results .meta{color:var(--muted);font-size:.9rem}
-.leaflet-popup-content{color:#2b2c2a}
-.leaflet-popup-content a{color:#15727f}
 @media print{.site-header nav,.menu-btn,.views,.skip,.filters,#map{display:none}}
 
 /* ---- home: industry skyline hero (deep-teal stage) + explorers ---- */
@@ -1722,142 +1798,201 @@ main.viz{max-width:none;padding:0;position:relative;height:max(540px,calc(100svh
 
 MAP_JS = r"""(function () {
   'use strict';
-  // Ring colours come from the page's own tokens (--r1..--r5, --rx in style.css), so the dots, the key and every other page agree.
-  var COLORS = {};
-  function readColors() { var css = getComputedStyle(document.documentElement); ['1', '2', '3', '4', '5', 'x'].forEach(function (k) { COLORS[k] = css.getPropertyValue('--r' + k).trim(); }); }
-  readColors();
-  var RING_NAMES = {'1': 'Core Producers & Processors', '2': 'Materials, Compounding & Formulated Polymers',
-    '3': 'Value Chain', '4': 'Downstream OEMs & Heavy Users', '5': 'Ecosystem'};
-  var status = document.getElementById('map-status');
+  var $ = id => document.getElementById(id);
+  var status = $('map-status'), form = $('filters'), list = $('maplist'), selected = $('selected');
   function el(tag, text, attrs) {
     var n = document.createElement(tag);
-    if (text !== undefined && text !== null) n.textContent = text;
-    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text) n.textContent = text;
+    for (var key in attrs) n.setAttribute(key, attrs[key]);
     return n;
   }
-  if (typeof L === 'undefined') {
-    status.textContent = 'The map library (Leaflet) could not be loaded. Check your connection; the county pages and search still work offline.';
-    return;
+  function count(n, unit) { return n.toLocaleString('en-US') + ' ' + unit + (n === 1 ? '' : 's'); }
+  function point(r) { return [r[C.lat], r[C.lon]]; }
+  var C = {}, rows, orgs, terms, matches, positions, limit, choice, map, dots, tiles, deadline;
+  var pic = $('f-pic18'), counties = pic.dataset.counties.split(','), all = $('f-allstatus'), query = $('mq');
+  var checks = Array.from(form.querySelectorAll('input[type=checkbox]'));
+  function save(focus) {
+    history.replaceState({query: query.value, checked: checks.map(i => i.checked), limit: limit,
+      site: choice && choice[C.id], focus: focus}, '');
   }
-  fetch('sites.json').then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).then(init).catch(function (e) {
-    status.textContent = 'Could not load sites.json (' + e.message + '). If you opened this file directly from disk, serve the folder over http instead (see docs/SITE_HOWTO.md).';
-  });
-
+  function restore() {
+    var saved = history.state;
+    if (saved && saved.checked && saved.checked.length === checks.length) {
+      query.value = saved.query;
+      checks.forEach((i, j) => i.checked = saved.checked[j]);
+      apply(saved.limit);
+      var row = matches.find(r => r[C.id] === saved.site);
+      if (row && map) select(row);
+      var link = saved.focus && Array.from(form.querySelectorAll('a')).find(a => a.hash === saved.focus);
+      if (link) link.focus();
+    } else apply();
+  }
+  function result(r, locate) {
+    var li = el('li'), text = el('div'), ring = r[C.ring], org = orgs[r[C.org]];
+    var addr = [r[C.street] || 'Street not recorded', r[C.city], [r[C.st], r[C.zip]].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    var link = el('a', r[C.name], {href: 'orgs/' + r[C.org] + '.html#' + r[C.id]});
+    link.onclick = () => save(link.hash);
+    text.append(link);
+    if (org && !r[C.name].toLowerCase().includes(org.toLowerCase())) text.append(el('small', 'Parent organization: ' + org));
+    text.append(el('div', 'Address: ' + addr));
+    var meta = el('small'), swatch = el('span', '', {class: 'swatch'});
+    swatch.style.background = 'var(--r' + (ring || 'x') + ')';
+    meta.append(swatch, (ring ? 'Ring ' + ring + (r[C.inh] ? ' (from parent)' : '') : 'Ring not recorded') +
+      ' · Tier ' + r[C.tier] + ' · ' + r[C.status].replace(/_/g, ' ') + ' · ' + r[C.id]);
+    text.append(meta);
+    li.append(text);
+    if (locate && map) {
+      var button = el('button', 'Show on map', {type: 'button', 'aria-label': 'Show on map: ' + r[C.name]});
+      button.onclick = () => select(r);
+      li.append(button);
+    }
+    return li;
+  }
+  function select(r) {
+    var group = positions.get(String(point(r)));
+    choice = r;
+    map.setView(point(r), 15, {animate: false});
+    var heading = el('div'), close = el('button', 'Close', {type: 'button'});
+    close.onclick = function () {
+      choice = null; selected.hidden = true; selected.replaceChildren(); save();
+      $('map').focus();
+    };
+    heading.append(el('strong', count(group.length, 'site') + ' at this reference point'), close);
+    var ol = el('ol', '', {class: 'maplist'});
+    ol.append(result(r));
+    group.forEach(other => { if (other !== r) ol.append(result(other)); });
+    selected.replaceChildren(heading, ol);
+    selected.hidden = false;
+    ol.querySelector('a').focus({preventScroll: true});
+    var top = selected.offsetHeight + $('map').offsetHeight <= innerHeight ? $('map') : selected;
+    top.scrollIntoView({block: 'start'});
+    save();
+  }
+  function renderList(start = 0) {
+    var ol = start ? list.firstChild : el('ol', '', {class: 'maplist'});
+    matches.slice(start, limit).forEach(r => ol.append(result(r, true)));
+    if (!start) list.replaceChildren(ol);
+    if (limit < matches.length) {
+      var more = el('button', 'Show ' + count(Math.min(50, matches.length - limit), 'more site'), {type: 'button'});
+      more.onclick = function () {
+        var first = limit;
+        more.remove(); limit += 50; renderList(first); save();
+        var added = list.querySelectorAll('li')[first];
+        added.querySelector('a').focus();
+      };
+      list.append(more);
+    } else if (!matches.length) list.append(el('p', 'No mapped sites match. Check the filters or reset the search.'));
+    $('maplist-h').textContent = 'Matching sites · ' + Math.min(limit, matches.length) + ' of ' + matches.length.toLocaleString('en-US');
+  }
+  function unavailable(message) {
+    clearTimeout(deadline);
+    var old = map;
+    map = null;
+    if (old) old.remove();
+    $('map-error').textContent = message + ' Select a site from the list below.';
+    $('map').hidden = $('pan').hidden = $('fit').hidden = true;
+    // A late tile failure must not replace the list or lose the returning reader's focus.
+    list.querySelectorAll('li button').forEach(button => {
+      if (button === document.activeElement) button.closest('li').querySelector('a').focus();
+      button.remove();
+    });
+  }
+  function fit() {
+    if (matches.length) {
+      map.invalidateSize();
+      map.fitBounds(matches.map(point), {padding: [14, 14], maxZoom: 15, animate: false});
+    }
+  }
+  var palette = getComputedStyle(document.documentElement);
+  function color(k) {
+    return k ? palette.getPropertyValue('--r' + k).trim() : '#fff';
+  }
+  function plot() {
+    $('map').hidden = $('fit').disabled = $('pan').disabled = !matches.length;
+    dots.clearLayers();
+    if (!matches.length) return;
+    fit();
+    positions.forEach(group => {
+      var r = group[0], k = group.length > 1 ? null : r[C.ring] || 'x';
+      L.circleMarker(point(r), {radius: group.length > 1 ? 8 : 5, weight: group.length > 1 ? 3 : 1,
+        color: '#073f49', ring: k, fillColor: color(k), fillOpacity: 0.93})
+        .on('click', () => select(r)).addTo(dots);
+    });
+    if (!tiles) {
+      var fail = () => unavailable('Street tiles unavailable.');
+      tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).on('loading', () => { clearTimeout(deadline); deadline = setTimeout(fail, 10000); })
+        .on('load', () => clearTimeout(deadline)).once('tileerror', fail).addTo(map);
+    }
+  }
+  function apply(size) {
+    var checked = name => checks.filter(i => i.name === name && i.checked).map(i => i.value);
+    var rings = checked('ring'), tiers = checked('tier'), states = checked('state');
+    var picOnly = pic.checked, q = query.value.trim().toLowerCase();
+    matches = rows.filter((r, i) => rings.includes(r[C.ring] || 'x') && tiers.includes(r[C.tier] || 'x') &&
+      states.includes(r[C.st]) && (!picOnly || (r[C.st] === 'OH' && counties.includes(r[C.co]))) &&
+      (all.checked || r[C.status] === 'active') && terms[i].includes(q));
+    positions = new Map();
+    matches.forEach(r => {
+      var key = String(point(r));
+      if (!positions.has(key)) positions.set(key, []);
+      positions.get(key).push(r);
+    });
+    var scope = [picOnly ? 'PIC-18' : 'Nationwide', all.checked ? 'All statuses' : 'Active'];
+    if (states.length !== form.querySelectorAll('[name=state]').length) scope.push(states.join(', ') || 'No states');
+    scope.push(tiers.length === form.querySelectorAll('[name=tier]').length ? 'All tiers' : 'Tiers ' + (tiers.join(', ') || 'none'));
+    if (rings.length !== form.querySelectorAll('[name=ring]').length) scope.push('Rings ' + (rings.join(', ').replace('x', 'unknown') || 'none'));
+    status.replaceChildren(el('strong', count(matches.length, 'site') + ' · ' +
+      count(new Set(matches.map(r => r[C.org])).size, 'owner')), el('span', scope.join(' · ')));
+    selected.hidden = true; selected.replaceChildren(); choice = null;
+    limit = size || 50;
+    if (map) {
+      try { plot(); } catch (e) { unavailable('Street map unavailable.'); }
+    }
+    renderList(); save();
+  }
   function init(data) {
-    var C = {}; data.cols.forEach(function (c, i) { C[c] = i; });
-    var rows = data.rows;
-    var map = L.map('map', {preferCanvas: true}).setView([40.5, -96], 4);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
-    var canvas = L.canvas({padding: 0.5});
-    var group = L.layerGroup().addTo(map);
-    var markers = rows.map(function (r) {
-      var key = r[C.ring] || 'x';
-      var m = L.circleMarker([r[C.lat], r[C.lon]], {
-        renderer: canvas, radius: 5, weight: 1, color: '#222', fillColor: COLORS[key] || COLORS.x, fillOpacity: 0.85
-      });
-      m.ringKey = key;
-      m.bindPopup(function () { return popup(r); });
-      return m;
+    if (!data.rows.length) throw Error();
+    data.cols.forEach((key, i) => C[key] = i);
+    rows = data.rows; orgs = data.orgs;
+    terms = rows.map(r => [r[C.name], orgs[r[C.org]], r[C.street], r[C.city], r[C.zip], r[C.id]].join(' ').toLowerCase());
+    form.hidden = false; $('plain-sites').hidden = true;
+    try {
+      map = L.map('map', {preferCanvas: true, scrollWheelZoom: false, dragging: !matchMedia('(pointer:coarse)').matches,
+        zoomAnimation: false, fadeAnimation: false, inertia: false});
+      dots = L.layerGroup().addTo(map);
+      map.on('resize', () => { if (!choice) fit(); });
+    } catch (e) { unavailable('Street map unavailable.'); }
+    $('pan').onclick = function () {
+      if (map.dragging.enabled()) map.dragging.disable(); else map.dragging.enable();
+      this.setAttribute('aria-pressed', String(map.dragging.enabled()));
+    };
+    $('fit').onclick = fit;
+    form.onsubmit = e => e.preventDefault();
+    query.oninput = () => apply();
+    checks.forEach(i => i.onchange = () => apply());
+    $('mapreset').onclick = () => { form.reset(); apply(); query.focus(); };
+    for (const [id, state] of [['all', '*'], ['oh', 'OH'], ['none', '']]) {
+      $('st-' + id).onclick = () => {
+        checks.forEach(i => { if (i.name === 'state') i.checked = state === '*' || i.value === state; });
+        apply();
+      };
+    }
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (map) dots.eachLayer(dot => dot.setStyle({fillColor: color(dot.options.ring)}));
     });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {   // the key follows the scheme; so do the dots
-      readColors(); markers.forEach(function (m) { m.setStyle({fillColor: COLORS[m.ringKey] || COLORS.x}); });
-    });
-
-    function popup(r) {
-      var box = el('div');
-      box.appendChild(el('strong', r[C.name]));
-      var org = data.orgs[r[C.org]];
-      var lines = [];
-      var p = el('div'); p.appendChild(document.createTextNode('Parent organization: '));
-      if (org) { p.appendChild(el('a', org, {href: 'orgs/' + r[C.org] + '.html'})); }
-      else { p.appendChild(document.createTextNode(r[C.org])); }
-      box.appendChild(p);
-      box.appendChild(el('div', 'Address: ' + [r[C.street] || 'Street not recorded', r[C.city], [r[C.st], r[C.zip]].filter(Boolean).join(' ')].filter(Boolean).join(', ')));
-      var ring = r[C.ring] ? 'Ring ' + r[C.ring] + ' (' + (RING_NAMES[r[C.ring]] || '') + ')' + (r[C.inh] ? ' *' : '') : 'Ring not recorded';
-      box.appendChild(el('div', ring));
-      box.appendChild(el('div', 'Verification tier: ' + (r[C.tier] || 'n/a')));
-      box.appendChild(el('div', 'Operating status: ' + (r[C.status] || 'n/a').replace(/_/g, ' ')));
-      if (r[C.inh]) box.appendChild(el('div', '* site ring not recorded; parent organization ring shown', {'class': 'small'}));
-      box.appendChild(el('div', 'Coordinates: reference data (interpolated), not evidence.', {'class': 'small'}));
-      return box;
-    }
-
-    function checked(name) {
-      return Array.prototype.slice.call(document.querySelectorAll('input[name="' + name + '"]:checked'))
-        .map(function (i) { return i.value; });
-    }
-    // The dots cannot take keyboard focus, so every site that is shown is also in this list, with the address and a Show on map button.
-    var LIST_PAGE = 50, listLimit = LIST_PAGE, lastIdx = [];
-    function renderList() {
-      var box = document.getElementById('maplist'); box.textContent = '';
-      var note = el('p', lastIdx.length ? 'Showing ' + Math.min(listLimit, lastIdx.length).toLocaleString() + ' of ' + lastIdx.length.toLocaleString() +
-        ' site rows shown on the map; narrow the filters to list the rest.' : 'No site rows match the filters.', {'class': 'small muted'});
-      box.appendChild(note);
-      var ol = el('ol', null, {'class': 'maplist'});
-      lastIdx.slice(0, listLimit).forEach(function (i) {
-        var r = rows[i], li = el('li');
-        li.appendChild(el('a', r[C.name], {href: 'orgs/' + r[C.org] + '.html#' + r[C.id]}));
-        li.appendChild(document.createTextNode(' \u2014 ' + [r[C.street] || 'Street not recorded', r[C.city], [r[C.st], r[C.zip]].filter(Boolean).join(' ')].filter(Boolean).join(', ') +
-          (r[C.ring] ? ' \u00b7 Ring ' + r[C.ring] : ' \u00b7 Ring not recorded') + ' '));
-        // the accessible name starts with the visible words (WCAG 2.5.3)
-        var b = el('button', 'Show on map', {type: 'button', 'aria-label': 'Show on map: ' + r[C.name]});
-        b.addEventListener('click', function () { map.setView([r[C.lat], r[C.lon]], 15); markers[i].openPopup(); document.getElementById('map').scrollIntoView({block: 'center'}); });
-        li.appendChild(b); ol.appendChild(li);
-      });
-      box.appendChild(ol);
-      if (lastIdx.length > listLimit) {
-        var more = el('button', 'Show 50 more sites', {type: 'button'});
-        more.addEventListener('click', function () {
-          var first = listLimit; listLimit += LIST_PAGE; renderList();
-          var added = document.querySelectorAll('#maplist ol.maplist li')[first];   // keep keyboard focus where the new rows begin
-          if (added) added.querySelector('a').focus();
-        });
-        box.appendChild(more);
-      }
-    }
-    function apply(fit) {
-      var rings = checked('ring'), tiers = checked('tier'), states = checked('state');
-      var allStatus = document.getElementById('f-allstatus').checked;
-      var pic = document.getElementById('f-pic18'), picOnly = pic.checked, picCounties = pic.getAttribute('data-counties').split(',');
-      var rs = {}, ts = {}, ss = {};
-      rings.forEach(function (v) { rs[v] = 1; }); tiers.forEach(function (v) { ts[v] = 1; });
-      states.forEach(function (v) { ss[v] = 1; });
-      group.clearLayers();
-      var shown = [], idx = [];
-      rows.forEach(function (r, i) {
-        if (!rs[r[C.ring] || 'x']) return;
-        if (!ts[r[C.tier] || 'x']) return;
-        if (!ss[r[C.st] || 'x']) return;
-        if (picOnly && !(r[C.st] === 'OH' && picCounties.indexOf(r[C.co]) >= 0)) return;
-        if (!allStatus && r[C.status] !== 'active') return;
-        group.addLayer(markers[i]); shown.push(markers[i]); idx.push(i);
-      });
-      listLimit = LIST_PAGE; lastIdx = idx; renderList();
-      status.textContent = 'Showing ' + shown.length.toLocaleString() + ' of ' + rows.length.toLocaleString() +
-        ' site rows that have coordinates (filters applied: ring, tier, state' + (picOnly ? ', PIC-18 counties only' : '') + (allStatus ? '' : ', operating status active only') + ').';
-      if (fit && shown.length) {
-        map.fitBounds(L.featureGroup(shown).getBounds().pad(0.05), {maxZoom: 11});
-      }
-    }
-    Array.prototype.forEach.call(document.querySelectorAll('#filters input'), function (i) {
-      i.addEventListener('change', function () { apply(false); });
-    });
-    function setStates(fn) {
-      Array.prototype.forEach.call(document.querySelectorAll('input[name="state"]'), function (i) { i.checked = fn(i.value); });
-      apply(true);
-    }
-    document.getElementById('st-all').addEventListener('click', function () { setStates(function () { return true; }); });
-    document.getElementById('st-none').addEventListener('click', function () { setStates(function () { return false; }); });
-    document.getElementById('st-oh').addEventListener('click', function () { setStates(function (v) { return v === 'OH'; }); });
-    document.getElementById('fit').addEventListener('click', function () { apply(true); });
-    apply(true);
+    restore();
   }
+  // The generated digest covers every byte, including the site IDs used for links.
+  var abort = new AbortController();
+  var timer = setTimeout(() => abort.abort(), 12000);
+  fetch('sites.json', {integrity: status.dataset.integrity, cache: 'no-cache', signal: abort.signal})
+    .then(response => { if (!response.ok) throw Error(); return response.json(); })
+    .then(init).catch(() => {
+      form.hidden = true; $('plain-sites').hidden = false;
+      $('index-error').textContent = 'Could not load the interactive site list. Reload to try again.';
+    }).finally(() => clearTimeout(timer));
 })();
 """
 
@@ -2728,7 +2863,37 @@ Positions are interpolated from addresses and are never evidence.</p>
                 main_attrs=f' data-libs="{THREE_JS}" data-boot="skyline.js"')
 
 
-def build_map_page(ctx, data_rows):
+def map_site_links(sites):
+    return '<ul class="maplist">' + "".join(
+        f'<li><a href="orgs/{safe_id(s["org_id"])}.html#{safe_id(s["site_id"])}">{esc(s["site_name"])}</a>'
+        f'<br>{esc(site_address(s))} · {esc((s.get("operating_status") or "unknown").replace("_", " "))}'
+        f' · Tier {esc(s.get("verification_tier") or "unknown")}</li>'
+        for s in sorted(sites, key=lambda s: s["site_name"].casefold())) + '</ul>'
+
+
+def map_site_index(ctx, mapped, missing):
+    """Keep the complete plain list off the interactive page's initial download."""
+    states = defaultdict(list)
+    for s in mapped:
+        states[s.get("state") or "Unknown"].append(s)
+    links, lists = [], []
+    for state, sites in sorted(states.items()):
+        links.append(f'<a href="#state-{safe_id(state)}">{esc(state)}</a>')
+        lists.append(f'<h2 id="state-{safe_id(state)}">{esc(state)} · {plural(len(sites), "site")}</h2>'
+                     + map_site_links(sites) + '<a href="#states">Back to states</a>')
+    return page(ctx, "Map site index", f"""
+<h1>Map site index</h1>
+<p>{plural(len(mapped), "site")} with coordinates · all statuses and tiers.
+<a href="map.html">Open street map</a> or <a href="#unmapped">see active PIC-18 sites without coordinates</a>.</p>
+<nav id="states" aria-label="Sites by state">{" ".join(links)}</nav>
+{"".join(lists)}
+<h2 id="unmapped">Active PIC-18 sites without coordinates</h2>
+<p>{plural(len(missing), "site")} · all tiers. These records are outside the mapped list.</p>
+{map_site_links(missing)}
+<a href="#states">Back to states</a>""", "", "map")
+
+
+def build_map_page(ctx, data_rows, integrity, regional, missing):
     states = sorted({r[6] for r in data_rows if r[6]})
     rings_cb = "".join(
         f'<label><input type="checkbox" name="ring" value="{r}" checked> '
@@ -2742,46 +2907,58 @@ def build_map_page(ctx, data_rows):
     states_cb = "".join(
         f'<label><input type="checkbox" name="state" value="{esc(s)}" checked> {esc(s)}</label>' for s in states)
     n_sites = len(ctx.atlas.sites)
+    sample = sorted(regional, key=lambda s: s["site_name"].casefold())[:5]
     body = f"""
-<h1>Map of sites</h1>
-<p class="lede">Physical establishments (site rows) that have coordinates, colored by ring. Use the filters to
-narrow by ring, verification tier and state. Click a dot for details and a link to the parent organization.</p>
-<form id="filters" onsubmit="return false">
+<div class="street">
+<div class="street-title"><h1>Street map</h1><a href="map-sites.html">Site index</a>
 <details class="dsummary note" id="coords"><summary>Pins are approximate (not rooftop locations).</summary>
-<p><strong>Coordinates are reference data.</strong> They are interpolated from street
-addresses (not rooftop locations) and are never evidence of a site's existence, scope or verification tier.
-{fmt_int(len(data_rows))} of {fmt_int(n_sites)} site rows carry coordinates; the others are not on the map.
-By default only sites with operating status active are shown. Dots for Ring 5 are
-ecosystem organizations. A ring marked with an asterisk in a popup is inherited from the parent
-organization because the site row has no ring of its own.</p>
-</details>
+<p>Coordinates are reference data. Positions interpolated from street addresses (not rooftop locations)
+are never evidence of a site's existence, scope or verification tier. A shared position does not establish a shared facility.
+{fmt_int(len(data_rows))} of {fmt_int(n_sites)} site rows have coordinates. Colors show rings. Large white dots mark shared positions.
+A parent ring appears only where the site has no recorded ring.</p>
+</details></div>
+<p id="index-error" role="status"></p>
+<div id="plain-sites">
+<p><a href="map-sites.html">Browse {plural(len(data_rows), "site")} with coordinates by state</a> · all statuses and tiers.
+The interactive map needs JavaScript and the site data.</p>
+<h2>Active PIC-18 sites with coordinates</h2>
+<p>First {len(sample)} of {fmt_int(len(regional))} by name · all tiers. Map filters do not apply.</p>
+{map_site_links(sample)}
+</div>
+<form id="filters" hidden autocomplete="off">
+<div class="street-query">
+<label for="mq">Company, street, city or ZIP code</label>
+<div><input type="search" id="mq"><button type="button" id="mapreset">Reset</button></div>
+</div>
 <details class="dsummary phone" id="mapfilters" data-fold open><summary>Filters</summary>
 <div class="filters">
+<fieldset><legend>Area and status</legend>
+<label><input type="checkbox" id="f-pic18" checked data-counties="{esc(",".join(PIC12))}"> PIC-18 counties only (Ohio)</label>
+<label><input type="checkbox" id="f-allstatus"> Include all operating statuses</label></fieldset>
+<fieldset><legend>Verification tier</legend>{tiers_cb}</fieldset>
 <fieldset><legend>Ring</legend>{rings_cb}</fieldset>
-<fieldset><legend>Verification tier</legend>{tiers_cb}
-<label><input type="checkbox" id="f-allstatus"> Include closed, idled and unknown-status sites</label></fieldset>
-<fieldset><legend>Area</legend>
-<label><input type="checkbox" id="f-pic18" checked data-counties="{esc(",".join(PIC12))}"> Only the 18 PIC counties (Ohio)</label></fieldset>
 <fieldset><legend>State</legend>
 <div class="btn-row"><button type="button" id="st-all">All</button><button type="button" id="st-oh">Ohio only</button><button type="button" id="st-none">None</button></div>
 <div class="scroll">{states_cb}</div></fieldset>
 </div>
-<div class="btn-row"><button type="button" id="fit">Zoom to visible sites</button></div>
 </details>
-</form>
-<p id="map-status" role="status" aria-live="polite">Loading map data...</p>
+<div class="map-tools"><button type="button" id="fit">Fit sites</button>
+<button type="button" id="pan" aria-pressed="false">Pan</button><a href="#maplist-h">Site list</a></div>
+<div class="map-stage">
+<div id="map-status" role="status" data-integrity="{integrity}"></div>
+<p id="map-error" role="status"></p>
 <div id="map" role="application" aria-label="Map of polymer industry sites"></div>
-<noscript><p>The map needs JavaScript. County pages and search are available without the map.</p></noscript>
-<h2 id="maplist-h">Sites shown on the map, as a list</h2>
-<p class="small">The dots on the map cannot be reached with the keyboard. This list holds the same site rows, with their street
-addresses; "Show on map" centres the map on one and opens its details. Every site is also on its
-<a href="counties/index.html">county page</a> (PIC-18) or its organization page, reachable via <a href="search.html">search</a>.</p>
+<div id="selected" hidden></div>
+<p class="small"><a href="map-sites.html#unmapped">{plural(len(missing), "active PIC-18 site")} without coordinates</a> · outside map filters</p>
+<h2 id="maplist-h" tabindex="-1">Matching sites</h2>
 <div id="maplist" aria-labelledby="maplist-h"></div>
+</div>
+</form>
 <p class="small muted">Map tiles &copy; OpenStreetMap contributors.</p>
-"""
+</div>"""
     head = '<link rel="stylesheet" href="vendor/leaflet/leaflet.css">'
-    scripts = ('<script src="vendor/leaflet/leaflet.js"></script>\n'
-               '<script src="map.js"></script>')
+    scripts = ('<script src="vendor/leaflet/leaflet.js" defer></script>\n'
+               '<script src="map.js" defer></script>')
     return page(ctx, "Street map", body, "", "map", "Street map of polymer industry sites by ring.", head, scripts)
 
 
@@ -3663,8 +3840,15 @@ search for the company by name, or start from one of the views below.</p>
 
     sj = sites_json(ctx)
     assert sj["cols"][6] == "st"
-    write(out_dir / "sites.json", json.dumps(sj, separators=(",", ":"), ensure_ascii=False))
-    write(out_dir / "map.html", build_map_page(ctx, sj["rows"]))
+    integrity = write_index(out_dir / "sites.json", sj)
+    ids = {r[0] for r in sj["rows"]}
+    mapped = [s for s in atlas.sites if s["site_id"] in ids]
+    regional = [s for s in atlas.sites if s.get("state") == "OH" and s.get("county") in PIC12
+                and s.get("operating_status") == "active"]
+    missing = [s for s in regional if s["site_id"] not in ids]
+    write(out_dir / "map-sites.html", map_site_index(ctx, mapped, missing))
+    write(out_dir / "map.html", build_map_page(ctx, sj["rows"], integrity,
+                                              [s for s in regional if s["site_id"] in ids], missing))
     oj = orgs_json(ctx)
     integrity = write_index(out_dir / "orgs.json", oj)
     write(out_dir / "search.html", build_search_page(ctx, oj, integrity))
