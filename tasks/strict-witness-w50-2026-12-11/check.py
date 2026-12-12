@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK = "tasks/strict-witness-w50-2026-12-11"
-BASE = "b8bfe87eed94b2bd49c4e5f8e913cdf4b76a2874"
+BASE = "ccd3fe733493dc7675a049893fa9ef6165348435"
 RECHECK = "tasks/strict-repair-2026-12-01/RECHECK-2026-12-02.csv"
 SEAL = "538bebb0a20a30192167ae8cb87bb08e1996fcbb4f853948adb6119b11a1fa9b"
 SHARD = "data/evidence_sites_OH.csv"

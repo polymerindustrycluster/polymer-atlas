@@ -39,7 +39,7 @@ original packets.
 ## Reproduce
 
 Set `ATLAS_STORE` to the shared store root. Run from the clean pass
-commit with base `b8bfe87eed94b2bd49c4e5f8e913cdf4b76a2874` available.
+commit with base `ccd3fe733493dc7675a049893fa9ef6165348435` available.
 
 ```sh
 python3 -I tasks/strict-witness-w50-2026-12-11/check.py --store "$ATLAS_STORE"
