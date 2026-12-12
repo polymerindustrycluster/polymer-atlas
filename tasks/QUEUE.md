@@ -595,6 +595,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `done 2026-11-16` #341 Ohio federal re-match on newly addressed sites: 73 FRS + 32 TRI_TRIFID registry links on 91 sites, 12 site employee bands, 103 evidence rows (frame: 570 existing active Ohio sites).
 - [x] `done 2026-11-16` #340 PIC membership snapshot: 61 public listings (54 Investing, 7 Cornerstone); 60 member rows refreshed, 1 added (Custom Rubber, MBR-000061, ORG-000113).
 - [x] `done 2026-11-16` #338 NEI SCC scout (packet only, 0 canonical rows): 45 Ohio address/ZIP site candidates (30 in PIC-18); 20 seeded checks = 2 VERIFIED / 18 STILL_UNCERTAIN; NO-GO on bulk fills.
+- [ ] `claimed:atlas-1211-ppp 2026-12-12` **PIC-18 historical PPP bands.** Check previously missed corporate loans for blank Ohio bands under R13. [Journal](pic18-ppp-bands-2026-12-12/README.md)
 - [x] `done 2026-11-16` #345 PPP scout (packet only, 0 applied): 1,953 retained business-loan rows screen to 152 of 490 street-less and 346 of 827 blank-band active PIC-18 sites.
 - [x] `done 2026-11-16` #337 Backlog 4: 13 evidence rows on 5 organizations and 3 sites; 4 of 9 cases VERIFIED-applied, 5 STILL_UNCERTAIN; Silgan Thomaston and Kingspan Stillwater materials filled, tiers unchanged.
 - [x] `done 2026-11-16` #342 Census ZIPs: 348 blank site ZIPs filled of 473 blank in the 5,631-row frame, 125 held; SCHEMA v1.13.2 reference-normalization exemption; changed sites A 54 / B 223 / C 63 / U 8.
