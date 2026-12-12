@@ -1,0 +1,99 @@
+site_id,field,street_hits,reason
+SITE-000013,zip,0,no held street
+SITE-000014,zip,0,no held street
+SITE-000032,zip,0,no held street
+SITE-000036,zip,0,no held street
+SITE-000040,zip,0,no held street
+SITE-000056,zip,0,no Ohio street key match
+SITE-000062,naics_primary,12,"company differs, inspection stale with no usable code"
+SITE-000064,zip,0,no Ohio street key match
+SITE-000065,zip,0,no held street
+SITE-000066,zip,0,no held street
+SITE-000067,zip,0,no held street
+SITE-000078,zip,0,no held street
+SITE-000093,naics_primary,13,no held operator name at street
+SITE-000106,zip,0,no held street
+SITE-000115,zip,0,no held street
+SITE-000123,zip,0,no held street
+SITE-000136,zip,0,no held street
+SITE-000147,zip,0,no held street
+SITE-000148,zip,0,no held street
+SITE-000156,naics_primary,0,no held street
+SITE-000188,zip,0,no held street
+SITE-000199,zip,0,no held street
+SITE-000209,zip,3,no held operator name at street
+SITE-000210,zip,0,no held street
+SITE-000211,zip,0,no held street
+SITE-000212,zip,0,no held street
+SITE-000216,zip,0,no held street
+SITE-000255,zip,0,no held street
+SITE-000293,naics_primary,0,no Ohio street key match
+SITE-000308,zip,0,no held street
+SITE-000410,zip,0,no held street
+SITE-000425,zip,0,no held street
+SITE-000429,zip,0,no Ohio street key match
+SITE-000453,zip,10,44632 vs 44630
+SITE-000480,zip,0,no held street
+SITE-000524,zip,1,no held operator name at street
+SITE-000527,zip,0,no held street
+SITE-000549,naics_primary,12,no held operator name at street
+SITE-000577,naics_primary,0,no held street
+SITE-000626,naics_primary,12,no held operator name at street
+SITE-000734,naics_primary,18,no held operator name at street
+SITE-000761,zip,0,no held street
+SITE-001025,naics_primary,0,no Ohio street key match
+SITE-001150,zip,0,no held street
+SITE-001392,zip,0,no held street
+SITE-001430,naics_primary,2,no held operator name at street
+SITE-001433,zip,19,44102 vs historical 44111
+SITE-001435,zip,0,no held street
+SITE-001436,naics_primary,11,no held operator name at street
+SITE-001441,zip,0,no held street
+SITE-001483,zip,0,no held street
+SITE-001485,zip,9,44513 vs Census 44512
+SITE-001522,naics_primary,11,no held operator name at street
+SITE-001545,zip,0,no held street
+SITE-001652,zip,0,no held street
+SITE-001665,zip,0,no held street
+SITE-001670,zip,0,no held street
+SITE-001673,zip,0,no Ohio street key match
+SITE-001676,zip,0,no held street
+SITE-001708,zip,0,no held street
+SITE-001709,zip,0,no held street
+SITE-001714,naics_primary,1,no held operator name at street
+SITE-001718,zip,0,no held street
+SITE-001719,zip,3,no held operator name at street
+SITE-001720,zip,0,no held street
+SITE-001721,zip,2,no held operator name at street
+SITE-001731,zip,0,no held street
+SITE-001733,zip,0,no Ohio street key match
+SITE-001767,zip,0,no Ohio street key match
+SITE-001774,zip,0,no held street
+SITE-001777,zip,0,no held street
+SITE-001784,zip,0,no held street
+SITE-001795,zip,0,no held street
+SITE-001796,zip,0,no Ohio street key match
+SITE-001797,zip,0,no held street
+SITE-001846,naics_primary,0,no Ohio street key match
+SITE-001868,zip,0,no held street
+SITE-001909,naics_primary,0,no Ohio street key match
+SITE-001911,zip,0,no held street
+SITE-001912,zip,0,no held street
+SITE-001913,zip,0,no Ohio street key match
+SITE-002050,naics_primary,0,no held street
+SITE-002056,zip,0,no held street
+SITE-002096,zip,0,no held street
+SITE-002100,zip,0,no held street
+SITE-002103,zip,13,Progressive name not held
+SITE-002124,zip,16,no held operator name at street
+SITE-002131,zip,0,no Ohio street key match
+SITE-003229,naics_primary,7,no held operator name at street
+SITE-003327,naics_primary,2,no held operator name at street
+SITE-003406,naics_primary,23,no held operator name at street
+SITE-003622,naics_primary,8,no held operator name at street
+SITE-003983,zip,0,no held street
+SITE-003983,naics_primary,0,no held street
+SITE-004018,naics_primary,13,inspection 334419 vs later filings 334513
+SITE-004208,naics_primary,11,no held operator name at street
+SITE-004341,naics_primary,30,inspection 325211 vs later 325991 at 44821 instead of 44281
+SITE-004436,naics_primary,10,HB name fails strict operator match
