@@ -2315,6 +2315,47 @@ The evidence table is a public table in a public repo, and AGENTS.md
 
 ---
 
+**Ohio NEI point processes (2026-12-12).** Only the 2023 annual EPA
+National Emissions Inventory, Region 5, Ohio submission (2023OHEPA),
+routine and untagged. A direct coating-line description may witness
+§3.1 coating_applying in that inventory year. Use a sites activity
+row, government_filing, supports_A for the explicit statement only,
+empty address_role. Set observed_date to 2023-12-31 as the annual
+period end for the strict ten-year check. This date makes no claim
+about the day of operation. The filing ceiling and V-25 still apply.
+
+Use this closed form. Brackets mark substitutions. Row numbers count
+CSV data records starting at one, excluding the header.
+
+    source_ref
+    EPA NEI 2023 annual point inventory, Region 5, 2023OHEPA, Ohio agency ID <agency>, EIS facility <facility>, unit <unit>, process <process>, raw/ghgrp-nei/2026-11-23-archive-snapshot/nei/2023nei_facility_process_byregion_21jul2026.zip!eis_report_38215_process_R5.zip!emis_sum_proc_38215.csv@<row>
+
+    claim_detail
+    processes coating_applying in the 2023 inventory only; quote: site name: <operator> (<agency>); physical address: <street>, <city>, OH <ZIP5>; county: <county>; EIS facility ID: <facility>; EIS unit ID: <unit>; EIS process ID: <process>; unit description: Adhesive coating line.; process description: Adhesive Coating Line equipped with a catalytic oxidizer
+
+    notes
+    Operator <org_id>. Annual routine inventory, untagged. Process row <row>.
+
+Preserve the ten-digit agency ID, including leading zeros and the
+printed suffix. The three EIS IDs must agree across the citation and
+quote. Require the held legal name including ending, physical street
+including unit, city, county (case ignored only), Ohio, ZIP5 and site
+ownership on both revisions. Hold parent or successor ambiguity,
+duplicate legal names, competing premises and conflicting uses of one
+source row. No trade, former, site or parent name substitution.
+
+The gate checks the submitted fields and the records. It does **not**
+read EPA files. Before any admission, separately replay the sealed
+process row and its national facility summary against the original
+members. Confirm the agency, EIS IDs, reporting period, source and
+routine/untagged flags, pollutant pairing, exact text and premises.
+Verify the Ohio air ID through ICIS-AIR and the site's held FRS links.
+The summary corroborates location within the same inventory. It
+supplies no independent activity witness. Codes, pollutants, permit
+authority, equipment inference and other submissions cannot substitute
+for the direct words. No manufacturing, service, capability, status,
+current operation or tier inference follows.
+
 **SBA PPP `size_band` rows [v1.21.1]** (§1 R13 source 4; owner ruling 2026-11-26 07:36, "Gate PR for PPP first"). A row is
 `source_class=government_filing`, `claim_type=size_band`, `source_ref` `SBA PPP LoanNumber <n> (<file>, release <yyyy-mm-dd>)`,
 `observed_date` the loan's approval date, `tier_effect` `supports_B` (`supports_U` on a tier-U record), and `claim_detail`

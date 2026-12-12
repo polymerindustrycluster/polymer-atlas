@@ -1824,6 +1824,264 @@ class V120Routes(unittest.TestCase):
         self.assertIn("filing variant addition has no matching evidence row", output)
 
 
+class OhioNeiRoute(unittest.TestCase):
+    """Synthetic business and locators model the Region 5 application-line case."""
+    def setUp(self):
+        self.site = dict(site_id="SITE-000001", org_id="ORG-000001", street_address="10 Mill Road Unit 3",
+                         city="Kent", county="Portage", state="OH", country="US", zip="44240")
+        self.org = dict(org_id="ORG-000001", legal_name="Mill-Finish Co.", trade_names="Mill Coatings")
+        self.idx = b.Index([self.site], [self.org])
+        self.row = dict(
+            evidence_id="EVD-000001", _at="fixture", record_table="sites", record_id="SITE-000001",
+            claim_type="activity", source_class="government_filing", address_role="", tier_effect="supports_A",
+            created_by="codex inventory-test", observed_date="2023-12-31",
+            source_ref="EPA NEI 2023 annual point inventory, Region 5, 2023OHEPA, Ohio agency ID 0200000001, "
+                       "EIS facility 10000001, unit 21000002, process 310000003, "
+                       "raw/ghgrp-nei/2026-11-23-archive-snapshot/nei/2023nei_facility_process_byregion_21jul2026.zip!"
+                       "eis_report_38215_process_R5.zip!emis_sum_proc_38215.csv@12",
+            claim_detail="processes coating_applying in the 2023 inventory only; quote: "
+                         "site name: Mill-Finish Co. (0200000001); physical address: 10 Mill Road Unit 3, Kent, OH 44240; "
+                         "county: Portage; EIS facility ID: 10000001; EIS unit ID: 21000002; EIS process ID: 310000003; "
+                         "unit description: Adhesive coating line.; "
+                         "process description: Adhesive Coating Line equipped with a catalytic oxidizer",
+            notes="Operator ORG-000001. Annual routine inventory, untagged. Process row 12.")
+
+    def verdict(self, idx=None, day=None, **changes):
+        result, = b.judge_all([dict(self.row, **changes)], idx or self.idx, strict_as_of=day)
+        return result["verdict"]
+
+    def reject(self, **changes):
+        for day in (None, b.date(2026, 12, 12)):
+            with self.subTest(changes=changes, day=day):
+                self.assertNotEqual(self.verdict(day=day, **changes), "PASS")
+
+    def test_real_shape_and_age(self):
+        self.assertEqual(self.verdict(), "PASS")
+        self.assertEqual(self.verdict(day=b.date(2026, 12, 12)), "PASS")
+        self.assertEqual(self.verdict(day=b.date(2033, 12, 31)), "PASS")
+        for day in (b.date(2034, 1, 1), b.date(2022, 12, 31)):
+            self.assertNotEqual(self.verdict(day=day), "PASS")
+        self.assertEqual(b.strict_family(self.row["source_ref"]), "epa_nei")
+        self.assertEqual(b.strict_filing_date(self.row, "epa_nei"), ("2023-12-31", "period_year"))
+
+    def test_only_dated_site_application(self):
+        for key, bad in dict(record_table="organizations", record_id="SITE-000002", claim_type="scope",
+                             source_class="registry", tier_effect="supports_B", address_role="physical",
+                             observed_date="2023-02-29", notes="", extra="other").items():
+            self.reject(**{key: bad})
+        self.reject(observed_date="2024-12-31")
+        self.reject(notes=self.row["notes"] + " raw/other@12")
+        self.reject(notes=self.row["notes"].replace("000001", "000002"))
+        self.reject(notes=self.row["notes"].replace("row 12", "row 13"))
+        for old, new in (("Region 5", "Region 4"), ("2023", "2020"), ("OHEPA", "EPA"), ("OHEPA", "TRI"),
+                         ("0200000001", "0200000002"), ("10000001", "10000002"), ("21000002", "21000003"),
+                         ("310000003", "310000004"), ("R5", "R1"), ("@12", "@0"), ("@12", ""), ("@12", "@14"),
+                         ("@12", "@12 raw/a@4"), ("@12", "@1517648"), ("proc", "fac")):
+            self.reject(source_ref=self.row["source_ref"].replace(old, new))
+        for old, new in (("coating_applying", "coating_formulation"), ("coating_applying", "adhesive manufacture"),
+                         ("coating_applying", "customer coating"), ("2023", "2024"), ("Mill-Finish", "Mill Finish"),
+                         ("Co.", "LLC"), ("Mill-Finish Co.", "Mill Coatings"), (" (0200000001)", ""),
+                         ("0200000001", "0200000002"), ("Unit 3", ""), ("Unit 3", "Unit 4"), ("Kent", "Akron"),
+                         ("Portage", "Summit"), ("OH", "PA"), ("44240", "44241"), ("10 Mill", "11 Mill"),
+                         ("Adhesive coating line.", ""), ("Adhesive coating line.", "SCC 40209990"),
+                         ("Adhesive coating line.", "Mixing Station No. 6"), ("Coating Line", "Mixing No. 6"),
+                         ("Adhesive Coating", "No Adhesive Coating"), ("oxidizer", "oxidizer; quote: extra")):
+            self.reject(claim_detail=self.row["claim_detail"].replace(old, new))
+
+    def test_identity_at_both_revisions(self):
+        for field, value in (("parent_org_id", "ORG-000009"), ("ultimate_parent_name", "Mill Holdings"),
+                             ("successor_org_id", "ORG-000002"), ("legal_name", "Mill-Finish Inc.")):
+            idx = b.Index([self.site], [dict(self.org, **{field: value})])
+            self.assertNotEqual(self.verdict(idx), "PASS")
+        other = dict(self.org, org_id="ORG-000002")
+        for bad in (b.Index([self.site], [self.org, other]),
+                    b.Index([dict(self.site, org_id=other["org_id"])], [other]),
+                    b.Index([self.site, dict(self.site, site_id="SITE-000002")], [self.org]),
+                    b.Index([dict(self.site, street_address="10 Mill Road")], [self.org]),
+                    b.Index([dict(self.site, country="CA")], [self.org])):
+            self.assertNotEqual(self.verdict(bad), "PASS")
+            results = b.judge_all([self.row], self.idx)
+            b.check_address_routes(results, {"EVD-000001": self.row}, self.idx, bad, [], None, [self.row])
+            self.assertNotEqual(results[0]["verdict"], "PASS")
+
+    def cli(self, head, passed, base=()):
+        def rows(ref, table):
+            if table == "archive_links.csv":
+                return []
+            return list(base if ref == "base" else head)
+
+        for mode in ("--new-since", "--verify-proofs"):
+            out = io.StringIO()
+            with (self.subTest(mode=mode), patch.object(b, "resolve_base", return_value="base"),
+                  patch.object(b, "rows", side_effect=rows), patch.object(b.Index, "load", return_value=self.idx),
+                  contextlib.redirect_stdout(out)):
+                code = b.main([mode, "base"])
+                self.assertEqual(code, 0 if passed else 1, out.getvalue())
+                self.assertIn(f"; {passed} PASS,", out.getvalue())
+
+    def test_inventory_cannot_pass_as_an_ohio_permit(self):
+        ref = "Ohio EPA {}, Facility ID 0200000001, issued 2026-07-21"
+        quote = "quote: permittee: Mill-Finish Co.; address: 10 Mill Road Unit 3, Kent, OH 44240"
+        permit = dict(self.row, source_ref=ref.format("permit"), claim_detail="activity; " + quote, notes="")
+        self.cli([permit], 1)
+        for name in ("2023 National Emissions Inventory (NEI)", "National Emissions Inventory",
+                     "National Emission Inventory", "National-Emissions/Inventory", "N%2EE%2EI",
+                     "2023 NEI", "2023_NEI", "N.E.I.", "NEI: annual", "NEI_2023", "NEI (2023)", "NEI - Region 5",
+                     "2023-OHEPA", "2023OHEPA", "EPA-NEI", "NEI"):
+            with self.subTest(name=name):
+                src = ref.format(name)
+                self.assertEqual(b.strict_family(src), "epa_nei")
+                self.reject(source_ref=src, claim_detail=permit["claim_detail"], notes="")
+        detail = ("processes coating_applying in the 2023 inventory only; " + quote
+                  + "; process description: No Adhesive Coating Line")
+        self.cli([dict(permit, claim_detail=detail)], 0)
+        self.cli([dict(permit, notes="National Emissions Inventory")], 0)
+        self.reject(source_ref=permit["source_ref"], claim_detail=detail, notes="")
+        self.cli([dict(permit, source_ref=ref.format("2023 National Emissions Inventory (NEI)"), claim_detail=detail)], 0)
+
+    def test_coating_needs_a_process_permit_and_positive_excerpt(self):
+        ref = ("Ohio EPA Air Services eDocument 1234567, permit P0123456, issued 2026-07-21, "
+               "process PDF p. 26, premises PDF p. 5")
+        quote = "quote: permittee: Mill-Finish Co.; address: 10 Mill Road Unit 3, Kent, OH 44240"
+        claim = "processes coating_applying authorized for the site"
+        line = "Coating line includes 2 spray booths and a cure oven."
+        detail = f'{claim}; process excerpt: "{line}"; {quote}'
+        positive = dict(self.row, notes="", source_ref=ref, claim_detail=detail, observed_date="2026-07-21")
+        self.cli([positive], 1)
+        self.assertEqual(self.verdict(source_ref=ref, claim_detail=detail, notes="", observed_date="2026-07-21"), "PASS")
+        denial = "processes coating_applying; " + quote + "; process description: No coating is applied at this site"
+        fake = "Ohio EPA 2023 EIS point inventory, Region 5, Facility ID 0200000001, issued 2026-07-21"
+        for kind in ("scope", "existence", "address", "invalid"):
+            with self.subTest(claim_type=kind):
+                bad = dict(positive, claim_type=kind, source_ref=fake, claim_detail=denial)
+                self.cli([bad], 0)
+                self.reject(claim_type=kind, source_ref=fake, claim_detail=denial, notes="")
+                self.cli([dict(positive, claim_type=kind)], int(kind == "scope"))
+        for src, value in ((fake, denial), (fake, detail), (ref.replace("process PDF", "material PDF"), detail),
+                           (ref.replace("P0123456", "P0000000"), detail), (ref.replace("p. 26", "p. 0"), detail),
+                           (ref.replace("07-21", "02-30"), detail), (ref, denial), (ref, claim + "; " + quote),
+                           (ref, detail.replace(line, "No coating is applied at this site")),
+                           (ref, detail.replace(line, "Coating formulation")),
+                           (ref, detail.replace(line, line + " No coating is permitted.")),
+                           (ref, detail + "; process description: No coating is applied")):
+            with self.subTest(src=src, detail=value):
+                self.cli([dict(positive, source_ref=src, claim_detail=value)], 0)
+                self.reject(source_ref=src, claim_detail=value, notes="", observed_date="2026-07-21")
+
+    def test_real_permit_coating_excerpt(self):
+        # Use the first excerpt from the two-page materials witness in an isolated activity fixture.
+        with (ROOT / "data/evidence_sites_OH.csv").open(encoding="utf-8", newline="") as f:
+            held, = (r for r in csv.DictReader(f) if r["evidence_id"] == "EVD-483399")
+        excerpt = held["claim_detail"].split('"')[1]
+        quote = held["claim_detail"].split("; quote: ")[1]
+        ref = held["source_ref"].replace("material PDF pp. 5 and 15", "process PDF p. 5")
+        detail = f'processes coating_applying named in site permit; process excerpt: "{excerpt}"; quote: {quote}'
+        row = dict(held, _at="fixture", claim_type="activity", source_ref=ref, claim_detail=detail)
+        with patch.object(b, "TREE", ROOT):
+            self.idx = b.Index.load()
+        self.cli([row], 1)
+        self.cli([dict(row, claim_detail=detail.replace(excerpt, "No coating is applied at this site"))], 0)
+
+    def test_inventory_shorthand_cannot_disguise_negation(self):
+        ref = "Ohio EPA {}, Facility ID 0200000001, issued 2026-07-21"
+        quote = "quote: permittee: Mill-Finish Co.; address: 10 Mill Road Unit 3, Kent, OH 44240"
+        negated = quote + "; process description: No Adhesive Coating Line"
+        detail = "processes coating_applying in the 2023 annual inventory only; " + negated
+        for label in ("National Emissions Inventory2023", "2023NationalEmissionsInventory", "Emissions Inventory System",
+                      "Emissions Inventory System (EIS)", "EIS #10000001", "E.I.S.ID:10000001", "EIS10000001",
+                      "emis_sum_fac_38234.csv", "eis_report_38234", "2023NEI"):
+            with self.subTest(label=label):
+                src = ref.format(label)
+                self.cli([dict(self.row, notes="", source_ref=src, claim_detail=detail)], 0)
+                self.assertEqual(b.strict_family(src), "epa_nei")
+                self.reject(source_ref=src, claim_detail="activity; " + quote, notes="")
+        permit = dict(self.row, source_ref=ref.format("permit"), notes="")
+        self.cli([dict(permit, claim_detail=detail)], 0)
+        self.cli([dict(permit, claim_detail="processes coating_applying; " + negated)], 0)
+        self.cli([dict(permit, claim_detail="activity; " + quote, notes="EIS #10000001")], 0)
+        for label in ("Toxics Release Inventory", "permit NEIGHBOR", "WEISS permit"):
+            self.assertEqual(b.strict_family(ref.format(label)), "ohio_epa")
+        self.cli([dict(permit, claim_detail="activity; " + quote, notes="EISEN permit")], 1)
+        frs = dict(permit, claim_type="existence", source_class="registry", source_ref="EPA FRS registry 110000000001",
+                   claim_detail="quote: programs EIS:10000001, ICIS:12345")
+        self.assertEqual(b.judge(frs, self.idx), b.judge(dict(frs, claim_detail="quote: programs ICIS:12345"), self.idx))
+        mixed = dict(frs, claim_detail=frs["claim_detail"] + "; Emissions Inventory System")
+        self.assertEqual(b.judge(mixed, self.idx)[1], "nei_claim")
+
+    def process_rows(self):
+        org = dict(self.org, org_id="ORG-000002", legal_name="Second Co.")
+        site = dict(self.site, org_id=org["org_id"], site_id="SITE-000002", street_address="20 Mill Road Unit 3")
+        self.idx = b.Index([self.site, site], [self.org, org])
+        first = self.row
+        repeat = dict(first, evidence_id="EVD-000002", source_ref=first["source_ref"].replace("@12", "@13"),
+                      notes=first["notes"].replace("row 12.", "row 13."))
+        other = dict(repeat, record_id=site["site_id"], notes=repeat["notes"].replace("ORG-000001", "ORG-000002"),
+                     claim_detail=repeat["claim_detail"].replace("Mill-Finish Co.", "Second Co.").replace("10 Mill", "20 Mill"))
+        return first, repeat, other
+
+    def test_one_process_can_repeat_but_cannot_move(self):
+        first, repeat, other = self.process_rows()
+        self.cli([other], 1)
+        self.cli([first, repeat], 2)  # same equipment can have several pollutant rows
+        self.cli([first, repeat], 1, base=[first])
+        self.cli([first, other], 0)
+        self.cli([other, first], 0)
+        self.cli([first, other], 0, base=[first])
+        self.cli([dict(other, evidence_id=first["evidence_id"])], 0, base=[first])
+        self.cli([dict(repeat, evidence_id=first["evidence_id"])], 1, base=[first])
+        third = dict(other, evidence_id="EVD-000003", source_ref=other["source_ref"].replace("@13", "@14"),
+                     notes=other["notes"].replace("row 13.", "row 14."))
+        self.cli([first, repeat, third], 0)
+        for old, new in (("0200000001", "0200000002"), ("10000001", "10000002"), ("21000002", "21000003"),
+                         ("310000003", "310000004")):
+            with self.subTest(key=old):
+                changed = dict(repeat, source_ref=repeat["source_ref"].replace(old, new),
+                               claim_detail=repeat["claim_detail"].replace(old, new))
+                self.cli([changed], 1)
+                self.cli([first, changed], 2 if old == "310000003" else 0)
+
+    def test_compatible_siblings_and_conflicting_inventory_keys(self):
+        first, repeat, other = self.process_rows()
+        keys = (("310000003", "310000004"), ("21000002", "21000005"),
+                ("10000001", "10000006"), ("0200000001", "0200000009"))
+
+        def change(row, changes):
+            row = dict(row)
+            for field in ("source_ref", "claim_detail"):
+                for old, new in changes:
+                    row[field] = row[field].replace(old, new)
+            return row
+
+        for changes in (keys[:1], keys[:2]):  # sibling process, then sibling unit
+            sibling = change(repeat, changes)
+            self.cli([first, sibling], 2)
+            self.cli([first, sibling], 1, base=[first])
+        distinct = change(other, keys)
+        self.cli([first, distinct], 2)
+        self.cli([first, distinct], 1, base=[first])
+        for changes in (keys[:1], keys[:2], keys[:3], keys[:2] + keys[3:], keys[:1] + keys[2:]):
+            with self.subTest(changes=changes):
+                conflict = change(other, changes)
+                self.cli([conflict], 1)
+                self.cli([first, conflict], 0)
+                self.cli([conflict, first], 0)
+                self.cli([first, conflict], 0, base=[first])
+                self.cli([dict(conflict, evidence_id=first["evidence_id"])], 0, base=[first])
+
+    def test_same_ordinal_in_another_file_is_unrelated(self):
+        other = dict(self.row, source_ref="OSHA inspection raw/other.csv@12")
+        results = b.judge_all([self.row], self.idx)
+        b.check_address_routes(results, {"EVD-000001": self.row}, self.idx, self.idx, [other], None, [self.row])
+        self.assertEqual(results[0]["verdict"], "PASS")
+
+    def test_locator_conflict(self):
+        for old in (dict(self.row, record_id="SITE-000002"),
+                    dict(self.row, source_ref=self.row["source_ref"].replace("10000001", "10000003"))):
+            results = b.judge_all([self.row], self.idx)
+            b.check_address_routes(results, {"EVD-000001": self.row}, self.idx, self.idx, [old], None, [self.row])
+            self.assertNotEqual(results[0]["verdict"], "PASS")
+
+
 class OhioRouteStreets(unittest.TestCase):
     def test_state_route_spellings_in_both_directions(self):
         for form in ("160 OH-45", "160 SR 45", "160 State Route 45"):
@@ -2117,6 +2375,15 @@ class SbaPppRoute(unittest.TestCase):
             v, why, info = b.judge(self.row(rid, quote, table=table), self.idx)
             self.assertEqual(v, "FAIL", (why, info))
             self.assertIn(reason, why.split("+"))
+
+    def test_nei_markers_cannot_ride_a_loan(self):
+        good = self.row("S-ONE", self.OK, table="sites")
+        self.check(good, "PASS")
+        for key, extra in (("source_ref", " EPA NEI"), ("claim_detail", "; EIS process ID: 100000003"),
+                           ("notes", "raw/ghgrp-nei/report.csv@1"), ("notes", "2023OHEPA")):
+            with self.subTest(key=key):
+                bad = dict(good, **{key: good.get(key, "") + extra})
+                self.assertNotEqual(b.judge(bad, self.idx)[0], "PASS")
 
     def test_correct_row_passes_on_organization_and_site(self):
         self.both(self.OK, "PASS")
