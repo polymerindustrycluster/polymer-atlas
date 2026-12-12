@@ -23,7 +23,7 @@ import match_program_capabilities as pm
 import site_corpus
 import value_basis as vb
 
-BASE = "e9e2b2917ede7268d7d44412d12b9cda06e0ff8e"
+BASE = "a462c4eb33811d0792e2b02f4854a42cf3af79e2"
 CAPS = "data/site_capabilities.csv"
 CID, SID, ORG = "CAP-000348", "SITE-000279", "ORG-000262"
 TERM, DAY = "polyurethane_pu", "2026-12-12"

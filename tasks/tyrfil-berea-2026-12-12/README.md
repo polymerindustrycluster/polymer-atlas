@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-One existing material key, CAP-000348, SITE-000279, ORG-000262, polyurethane_pu. Compare e9e2b2917ede7268d7d44412d12b9cda06e0ff8e. Before application the integrator saved both files to be changed, checked the old assertion against the two national TRI Basic extracts, read the three operator pages listed in CAPTURES.csv and rejected the original attribution. The pass changes provenance, source_ref, observed_date and notes only. Retain the original creator and the original source and date in the supersession history. No hold, allocation, tier, evidence, relationship or activity change.
+One existing material key, CAP-000348, SITE-000279, ORG-000262, polyurethane_pu. Compare a462c4eb33811d0792e2b02f4854a42cf3af79e2. Before application the integrator saved both files to be changed, checked the old assertion against the two national TRI Basic extracts, read the three operator pages listed in CAPTURES.csv and rejected the original attribution. The pass changes provenance, source_ref, observed_date and notes only. Retain the original creator and the original source and date in the supersession history. No hold, allocation, tier, evidence, relationship or activity change.
 
 ## Reading under §§3.6 and 4.15
 
