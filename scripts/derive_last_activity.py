@@ -89,12 +89,15 @@ def load_streets(files):
     return out
 
 
-def candidates(path: Path, kind: str, streets: dict, *, digest=None):
+def candidates(path: Path, kind: str, streets: dict, *, digest=None, replacement=False):
     """-> (applied [(site_id, date, source_label, day_precise)], rejected [(site_id, kind, printed)], tier_b).
     A tier-A row is applied only when same_street() holds."""
     applied, rejected, tier_b = [], [], 0
     raw = Path(path).read_bytes()
-    if digest and hashlib.sha256(raw).hexdigest() != digest:
+    actual = hashlib.sha256(raw).hexdigest()
+    if replacement and any(actual == pair[1][1] for pair in DEFAULTS.values()):
+        raise SystemExit(f"{path}: a supplement cannot replace a complete extract")
+    if digest and actual != digest:
         raise SystemExit(f"{path}: activity input checksum mismatch")
     with io.StringIO(raw.decode("utf-8"), newline="") as f:
         rows = csv.DictReader(f, strict=True)
@@ -146,7 +149,7 @@ def derive(data: Path, inspection=None, ita=None):
             sources = [(path, sources[0][1] if path.resolve() == sources[0][0] else None)]
         count = excluded = failed = 0
         for path, digest in sources:
-            applied, rej, tier_b = candidates(path, kind, streets, digest=digest)
+            applied, rej, tier_b = candidates(path, kind, streets, digest=digest, replacement=replacement is not None)
             count += len(applied)
             excluded += tier_b
             failed += len(rej)

@@ -64,6 +64,13 @@ class Derive(unittest.TestCase):
             for kind, pair in dl.DEFAULTS.items():
                 with self.assertRaises(SystemExit):
                     dl.derive(dl.ROOT / "data", **{kind: pair[1][0]})
+                shutil.copyfile(pair[1][0], path)
+                with (self.subTest(copied=kind),
+                      mock.patch("sys.argv", ["derive", "--data-dir", tmp, "--" + kind, str(path)]),
+                      mock.patch.object(Path, "write_bytes") as write):
+                    with self.assertRaisesRegex(SystemExit, "a supplement cannot replace"):
+                        dl.main()
+                    write.assert_not_called()
                 for i, (source, digest) in enumerate(pair):
                     raw = source.read_bytes()
                     for bad in (None, b"", raw[:raw.rfind(b"\n", 0, -1) + 1], raw.replace(b"SITE-", b"SWAP-")):
