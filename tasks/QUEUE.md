@@ -875,3 +875,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-ein 2026-12-12` **PIC-18 sponsor identifiers.** Check three blank organization EINs against the original EFAST2 sponsor filings and competing records. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-sponsor-ids-2026-12-12/README.md).
 
 - [ ] `claimed:atlas-1211-techdoc 2026-12-12` **ATLAS-33 Ohio TechCred source correction.** Reconcile the recipient file and discovery limits in the registry and source guide. First user John at PIC on 2026-12-14. Check use on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-sourcereg 2026-12-12` **Source register.** Reconcile 33 shared-store folder names with held receipts and document use limits. First user John at PIC on 2026-12-14. Check use on 2027-01-10.
