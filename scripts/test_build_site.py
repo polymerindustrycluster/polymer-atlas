@@ -927,6 +927,9 @@ class RealDataHeadlineTest(unittest.TestCase):
             self.assertIn(f'<strong>{len(self.sites):,} active sites</strong>', html)
             picker = html.split('<svg class="county-map"', 1)[1].split('</svg>', 1)[0]
             self.assertEqual(picker.count('<a '), len(owners))
+            listing = html.split('<details class="county-list">', 1)[1].split("</details>", 1)[0]
+            self.assertEqual(re.findall(r'<a ([^>]+?) class="', picker),
+                             re.findall(r'<a ([^>]+)>', listing))
             for county, ids in owners.items():
                 start = (f'<a href="directory/{county.lower()}.html" data-county="{county}" '
                          f'aria-label="{county} County, {len(ids):,} owners"')
@@ -940,6 +943,11 @@ class RealDataHeadlineTest(unittest.TestCase):
         for loss in ['2026-11-16', 'directory/summit.html', 'data-county="Erie"', 'class="total"']:
             with self.subTest(loss=loss), self.assertRaises(AssertionError):
                 check(home.replace(loss, "", 1))
+
+        prefix, svg = home.split('<svg class="county-map"', 1)
+        for loss in ['directory/summit.html', 'data-county="Erie"']:
+            with self.subTest(map_loss=loss), self.assertRaises(AssertionError):
+                check(prefix + '<svg class="county-map"' + svg.replace(loss, "", 1))
 
     def test_directory_rows_are_the_organizations_and_counties_of_those_sites(self):
         rows = build_site.directory_rows(self.atlas)
@@ -1156,6 +1164,25 @@ class SiteShellTest(unittest.TestCase):
                 self.assertNotIn("claude:", text)
                 self.assertRegex(text, r"(?s)<head>.*<title>.*</title>.*</head>.*<body")   # title in the head, not the body
                 self.assertNotRegex(text, r"--ring[1-5x]")                # one Ring 1-5 palette: --r1..--r5
+
+    def test_views_precede_content_on_every_page(self):
+        routes = ["map.html", "graph/map.html", "graph/index.html", "graph/events.html", "skyline.html"]
+        for path in self.pages:
+            rel = path.relative_to(self.out).as_posix()
+            root = "/" + build_site.SITE_URL.split("/", 3)[3] if rel == "404.html" else "../" * rel.count("/")
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(page=rel):
+                shell, main = text.split('<main id="main"', 1)
+                self.assertEqual(shell.count('aria-label="Views"'), 1)
+                views = shell.split('aria-label="Views"', 1)[1].split("</nav>", 1)[0]
+                self.assertEqual(re.findall(r'<a href="([^"]+)"', views), [root + p for p in routes])
+                self.assertEqual(views.count('aria-current="page"'), int(rel in routes))
+                if rel in routes:
+                    self.assertIn(f'href="{root}{rel}" aria-current="page"', views)
+                if rel == "index.html":
+                    self.assertIn('<details class="county-list">', main)
+                    for route in routes:
+                        self.assertNotIn(f'href="{route}"', main)
 
     def test_home_hero_is_static(self):
         home = (self.out / "index.html").read_text(encoding="utf-8")

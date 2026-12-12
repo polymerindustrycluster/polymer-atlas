@@ -608,12 +608,11 @@ def git_info(repo_root):
 # --------------------------------------------------------------------------
 # page layout
 
-# The five menu items (owner ruling 2026-11-23, ATLAS-40). Map is the street map; the other three map and graph views and the
-# 3D skyline sit one click away in the "Views" strip shown under the header on those pages.
+# The five main destinations (owner ruling 2026-11-23) and a separate strip for the five views.
 NAV = [("directory", "Find companies", "directory.html"), ("map", "Map", "map.html"), ("counties", "Counties", "counties/index.html"),
        ("experts", "Research & programs", "experts.html"), ("about", "About the data", "index.html#method")]
 VIEWS = [("map", "Street map", "map.html"), ("geo", "Map + network", "graph/map.html"), ("graph", "Industry graph", "graph/index.html"),
-         ("shows", "Trade shows in 3D", "graph/events.html"), ("sky", "3D skyline", "skyline.html")]
+         ("shows", "Trade shows", "graph/events.html"), ("sky", "3D skyline", "skyline.html")]
 # Fonts and three.js are self-hosted (copied from scripts/assets/ into the site) so the site keeps
 # its rule of no third-party requests outside the street map (test_external_requests_only_on_map_page).
 FONT_FILES = ["lato-400-latin", "lato-700-latin"]
@@ -639,14 +638,14 @@ class Ctx:
 def page(ctx, title, body, root="", active="", description="", head_extra="", scripts="", main_class="wrap", main_attrs=""):
     """The one shell every built page goes through, the graph pages included (build_graph.py and friends import this).
     root: path from the page to the site root; main_class "viz" makes <main> a full-width stage for the explorers."""
-    nav = "".join(
-        '<li><a href="%s%s"%s>%s</a></li>' % (root, href, ' aria-current="page"' if key == active else "", esc(label))
-        for key, label, href in NAV)
-    views = ""
-    if active in {k for k, _, _ in VIEWS}:
-        views = ('<nav class="views" aria-label="Views"><div class="wrap"><ul>' + "".join(
+    def links(items):
+        return "".join(
             '<li><a href="%s%s"%s>%s</a></li>' % (root, href, ' aria-current="page"' if key == active else "", esc(label))
-            for key, label, href in VIEWS) + "</ul></div></nav>")
+            for key, label, href in items)
+
+    # On phones the five views are always in reach on home and within the views themselves.
+    direct = active == "index" or any(key == active for key, _, _ in VIEWS)
+    controls = "site-nav" if direct else "site-nav view-nav"
     if active in ("directory", "search", "counties"):
         head_extra += '<meta name="referrer" content="no-referrer">'
     desc = esc(description or "Public, source-backed database of the US polymer, plastics and rubber industry.")
@@ -668,7 +667,6 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 <link rel="preload" href="{root}fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{root}fonts/lato-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}style.css">
-<noscript><style>.menu-btn{{display:none}}.site-header nav{{display:block}}</style></noscript>
 {head_extra}
 </head>
 <body>
@@ -676,11 +674,11 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
 <header class="site-header">
 <div class="wrap">
 <a class="brand" href="{root}index.html"><img src="{root}brand/pic-mark-white.svg" alt="" width="30" height="30">Polymer Industry Atlas</a>
-<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-<nav id="site-nav" aria-label="Main"><ul>{nav}</ul></nav>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="{controls}" hidden>Menu</button>
+<nav id="site-nav" aria-label="Main"><ul>{links(NAV)}</ul></nav>
 </div>
 </header>
-{views}
+<nav class="views" aria-label="Views" id="view-nav"{'' if direct else ' data-in-menu'}><div class="wrap"><ul>{links(VIEWS)}</ul></div></nav>
 <main id="main" class="{main_class}" tabindex="-1"{main_attrs}>
 {body}
 </main>
@@ -821,12 +819,22 @@ SHELL_JS = r"""(function () {
   // Phone menu: the Menu button shows and hides the main nav; Escape closes it and returns focus to the button.
   var btn = document.querySelector('.menu-btn'), nav = document.getElementById('site-nav');
   if (!btn || !nav) return;
+  btn.hidden = false;
+  var views = document.getElementById('view-nav');
   function set(open) { btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
   });
-  nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  function closeOnLink(e) {
+    if (btn.getAttribute('aria-expanded') === 'true' && e.target.closest('a')) {
+      set(false);
+      btn.focus({preventScroll: true});
+    }
+  }
+  nav.addEventListener('click', closeOnLink);
+  views.addEventListener('click', closeOnLink);
+  window.matchMedia('(max-width: 60rem)').addEventListener('change', function () { set(false); });
 })();
 """
 
@@ -1528,18 +1536,23 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .menu-btn:hover{border-color:#fff;background:rgba(255,255,255,.08)}
 .menu-btn:focus-visible{outline:3px solid var(--light-blue)}
 .menu-btn[aria-expanded=true]{background:rgba(255,255,255,.14);border-color:#fff}
-@media (max-width:720px){
+@media (max-width:60rem){
   .menu-btn{display:inline-flex}
-  .site-header .wrap{flex-wrap:wrap}
-  .site-header nav{display:none;width:100%}
-  .menu-btn[aria-expanded=true]+nav{display:block}
+  .site-header nav{width:100%}
+  .menu-btn:not([hidden])[aria-expanded=false]+nav,
+  .site-header:has(.menu-btn:not([hidden])[aria-expanded=false]) + .views[data-in-menu]{display:none}
   .site-header nav ul{flex-direction:column;gap:0;padding-bottom:var(--s-2)}
   .site-header nav a{display:block;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:var(--t-sm)}
 }
-.views{background:var(--panel-2);border-bottom:1px solid var(--line)}
+.views{position:relative;z-index:4;background:var(--panel-2);border-bottom:1px solid var(--line)}
 .views ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--s-5)}
 .views a{display:inline-flex;align-items:center;min-height:44px;font:700 var(--t-sm)/1.2 var(--f-display);text-decoration:none;border-bottom:3px solid transparent;color:var(--fg)}
-.views a:hover{color:var(--accent-hover)}
+.views a:hover{color:var(--accent-hover);border-bottom-color:currentColor}
+.views a:focus-visible{outline-offset:-2px}
+@media (max-width:32rem){
+  .views ul{column-gap:clamp(12px,15vw - 36px,24px)}
+  .views a{font-size:.875rem}
+}
 .views a[aria-current=page]{border-bottom-color:var(--accent);color:var(--accent)}
 
 @media (max-width:359px){
@@ -1601,27 +1614,30 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
   .county-map text{font-size:19.5px}
   .county-map [data-county=Summit] .place{font-size:17px}
   .county-map .total{font-size:25px}
-  .county-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));column-gap:1rem;margin-top:.75rem}
+  .county-list{display:block;margin-bottom:.6rem}
+  .county-list summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:44px;line-height:44px}
+  .county-list[open]+.county-map{display:none}
+  .county-list div{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));column-gap:1rem}
   .county-list a{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);gap:4px;font-size:.95rem}
 }
 .research{display:grid;grid-template-columns:1fr 3fr;gap:1rem;border-block:1px solid var(--line);padding:1.5rem 0}
 .research h2{margin:.3rem 0;border:0;color:var(--proc)}
-.research-links{display:grid;grid-template-columns:repeat(3,1fr);column-gap:1rem}
+.research-links{display:grid;grid-template-columns:repeat(2,1fr);column-gap:1rem}
 .research-links a{justify-content:space-between;border-bottom:1px solid var(--line);text-decoration:none}
 .research-links a:after{content:"→";margin-left:6px}
 .research-links a:hover{text-decoration:underline}
 .home-totals .card{display:grid;grid-template-columns:6rem 2fr 4fr;align-items:baseline;gap:.5rem;background:none;box-shadow:none;border:0;border-radius:0;border-top:1px solid var(--line);padding:.6rem 0}
 .home-totals .big{font-size:1.45rem}
 @media (max-width:68rem){
-  .entry{grid-template-columns:minmax(0,1fr);gap:1.5rem;width:min(100%,38rem);margin:auto;padding:1.5rem 0}
+  .entry{grid-template-columns:minmax(0,1fr);gap:1rem;width:min(100%,38rem);margin:auto;padding:1rem 0}
   .research{display:block}
   .entry h1{font-size:clamp(2rem,8.6vw,3.5rem)}
   .entry-intro .scope{font-size:1.06rem}
-  .entry-intro .edition{margin-bottom:1rem}
+  .entry-intro .edition{margin-bottom:.75rem}
   .entry button{padding:0 .85rem;gap:6px}
   .entry input{font-size:1rem}
   .entry label{margin-top:1rem}
-  .entry-national{margin-top:.5rem;padding-top:.4rem}
+  .entry-national{margin-top:.35rem;padding-top:.25rem}
 }
 @media (max-width:44rem){
   .research-links{grid-template-columns:1fr}
@@ -2544,8 +2560,8 @@ def county_picker(counts):
 <div class="owner-key"><span class="tone0">0–19</span><span class="tone1">20–49</span>
 <span class="tone2">50–99</span><span class="tone3">100+</span></div></figcaption>
 <a class="skip-counties" href="#explore">Skip county links</a>
+<details class="county-list"><summary>Show county list</summary><div>{"".join(links)}</div></details>
 <svg class="county-map" viewBox="-6 -4 588 576" role="group" aria-label="Northeast Ohio county directory">{"".join(shapes)}</svg>
-<div class="county-list">{"".join(links)}</div>
 <p class="county-count-note">Owners with sites in several counties count once in each.</p>
 </figure>"""
 
@@ -2627,9 +2643,8 @@ Includes sites in verification tiers A–C.</p>
 <section class="research" aria-labelledby="explore">
 <h2 id="explore" tabindex="-1">Explore the Atlas</h2>
 <div class="research-links">
-<a href="map.html">Street map</a><a href="counties/index.html">County profiles</a><a href="experts.html">Research &amp; programs</a>
-<a href="graph/index.html">Industry graph</a><a href="graph/map.html">Map + network</a><a href="graph/events.html">Trade shows in 3D</a>
-<a href="skyline.html">3D skyline</a><a href="#rings">The five rings</a><a href="#method">Sources and methods</a>
+<a href="counties/index.html">County profiles</a><a href="experts.html">Research &amp; programs</a>
+<a href="#rings">The five rings</a><a href="#method">Sources and methods</a>
 </div></section>
 
 <h2 id="counts">Headline counts</h2>
