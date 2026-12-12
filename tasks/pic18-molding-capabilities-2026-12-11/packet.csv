@@ -1,0 +1,10 @@
+site_id,org_id,address_evidence_id,decision,capability_id,url,scope
+SITE-000039,ORG-000039,EVD-152013,admit,CAP-002005,https://www.landmarkplastic.com/About,Landmark describes manufacturing injection molded products in Akron. No outside work assumed.
+SITE-000361,ORG-000340,EVD-150303,admit,CAP-002006,https://www.flambeau.com/facility-locations/middlefield-oh/,Flambeau lists injection molding equipment in the Valplast Street plant entry in Middlefield.
+SITE-000418,ORG-000390,EVD-340302,admit,CAP-002007,https://jandoplastics.com/about-us/,J&O identifies custom injection molding at its centrally located Ohio facility and locates production in Rittman.
+SITE-000420,ORG-000391,EVD-150343,admit,CAP-002008,https://www.jacomfg.com/,JACO Manufacturing identifies its Berea facility as the source of custom injection molded parts.
+SITE-000631,ORG-000592,EVD-340219,admit,CAP-002009,https://www.sunstateplastics.com/,Sun State describes injection molding machines at its North Canton facility.
+SITE-000655,ORG-000614,EVD-150523,hold,,https://www.tc-tm.com/wp-content/uploads/2025/12/0141059_ENG_Tri-Craft%20Inc%202025.pdf,Certificate only. Need the operator's own production statement tied to the Middleburg Heights plant.
+SITE-000971,ORG-000902,EVD-275157,admit,CAP-002010,https://pei-us.com/molding.html,Premere locates its in-house work in Bolivar and describes molding and mold building at one location.
+SITE-001390,ORG-001379,EVD-152177,admit,CAP-002011,https://elyriapp.com/injection-molding,Elyria Plastic Products describes molding parts on its presses and identifies its current facility on Taylor Street.
+SITE-001770,ORG-001694,EVD-152328,admit,CAP-002012,https://novatex.us/,Novatex describes in-house injection presses and identifies its North American facility in Ashland.
