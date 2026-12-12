@@ -993,10 +993,32 @@ class DirectoryFixtureTest(unittest.TestCase):
         def render(r, s=site):
             return build_site.evidence_table([r], "test", site=s)
 
+        # Check the complete table, including the caption and everything outside the row.
+        for eid, row in rows.items():
+            with self.subTest(eid=eid):
+                doc, permit = re.search(r"eDocument ([0-9]+), permit (P[0-9]+),", row["source_ref"]).groups()
+                kind, pages, premises = re.search(
+                    r"(process|material) PDF (pp?\. [0-9]+(?: and [0-9]+)?), premises PDF p\. ([0-9]+)",
+                    row["source_ref"]).groups()
+                label = kind.capitalize() + " in filing" + (" · Pilot unit only" if eid == "EVD-483452" else "")
+                url = "https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid=" + doc
+                out = render(row, sites[row["record_id"]])
+                self.assertEqual(re.findall(r'href="([^"]*)"', out), [url])
+                self.assertEqual(out, (
+                    '<div class="table-wrap" role="region" aria-label="test" tabindex="0">'
+                    '<table data-nocsv><caption>test</caption><thead><tr><th scope="col">Claim</th>'
+                    '<th scope="col">Source class</th><th scope="col">Strength</th><th scope="col">Observed</th>'
+                    '<th scope="col">Source</th></tr></thead><tbody>'
+                    f'<tr><td>{label}</td><td>Government filing</td><td>Tier {row["tier_effect"][-1]} for this claim</td>'
+                    f'<td>{row["observed_date"]}</td><td><a href="{url}" rel="noopener nofollow">'
+                    f'Ohio EPA permit {permit} · eDocument {doc}</a> · PDF {pages} · Premises p. {premises}'
+                    '</td></tr></tbody></table></div>'))
+
         for eid, doc, permit, pages, label in (
             ("EVD-483452", "3915322", "P0138488", "p. 16", "Material in filing · Pilot unit only"),
             ("EVD-483099", "4023003", "P0138283", "p. 26", "Process in filing"),
             ("EVD-483334", "4359369", "P0139216", "p. 4", "Process in filing"),
+            ("EVD-483397", "4238201", "P0140443", "p. 25", "Process in filing"),
             ("EVD-483398", "1583652", "P0130064", "pp. 7 and 19", "Material in filing"),
         ):
             row = rows[eid]
@@ -1015,6 +1037,7 @@ class DirectoryFixtureTest(unittest.TestCase):
             ref.replace("3915322", "4359369"), ref.replace("P0138488", "P0138489"),
             ref.replace("16", "19"), ref.replace("2025", "2024"), ref.replace(", issued 2025-11-25", ""),
             "https://invalid.example/", ref + "; https://invalid.example/", "CRM " + ref, ref + "<script>", ref + "\n")]
+        bad.append(dict(pilot, evidence_id="EVD-999999", source_ref=ref + "; https://invalid.example/"))
         for key, value in (("source_class", "own_site"), ("record_table", "organizations"),
                            ("record_id", "SITE-002130"), ("evidence_id", "EVD-483099"),
                            ("tier_effect", "contradicts"), ("observed_date", ""), ("claim_type", "activity"),
