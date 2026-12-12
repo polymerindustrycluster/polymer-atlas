@@ -1,0 +1,9 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-000734,naics_primary,corrected,EVD-483442
+sites,SITE-000062,naics_primary,held,
+sites,SITE-003327,naics_primary,held,
+sites,SITE-003622,naics_primary,held,
+sites,SITE-004341,naics_primary,held,
+sites,SITE-004436,naics_primary,held,
+sites,SITE-001433,zip,held,
+sites,SITE-002124,zip,held,

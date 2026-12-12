@@ -1,0 +1,2 @@
+evidence_id,site_id,org_id,field,value,source,observed_date,read_date,naics_edition,frs,trifid,biennial_rows,limitation
+EVD-483442,SITE-000734,ORG-000683,naics_primary,325520,"EPA ECHO RCRAInfo bulk, handler OHD071114375, facilities row 987169 and NAICS row 71251, snapshot 2026-11-22; EPA RCRAInfo BR_SITE_SUMMARY report cycle 2025, row 186265",2026-11-22,2026-12-12,,110000741886,44805SHLND1745C,186265|186266,FRS also lists undated TRIS 325110 without a primary marker. Its history remains unresolved.
