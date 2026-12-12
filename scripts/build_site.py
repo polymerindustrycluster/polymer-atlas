@@ -31,6 +31,8 @@ Usage:
                                   [--rebuild-db] [--repo-url URL]
 """
 import argparse
+import base64
+import hashlib
 import importlib.util
 import csv
 import io
@@ -645,6 +647,8 @@ def page(ctx, title, body, root="", active="", description="", head_extra="", sc
         views = ('<nav class="views" aria-label="Views"><div class="wrap"><ul>' + "".join(
             '<li><a href="%s%s"%s>%s</a></li>' % (root, href, ' aria-current="page"' if key == active else "", esc(label))
             for key, label, href in VIEWS) + "</ul></div></nav>")
+    if active in ("directory", "search", "counties"):
+        head_extra += '<meta name="referrer" content="no-referrer">'
     desc = esc(description or "Public, source-backed database of the US polymer, plastics and rubber industry.")
     return f"""<!doctype html>
 <html lang="en">
@@ -747,6 +751,64 @@ SHELL_JS = r"""(function () {
     setFolds(!e.matches);
     if (e.matches) window.atlasHashFolds().folds.forEach(function (d) { d.open = true; });
   });
+  // Only the page's own controls can change its search parameters. Keep the path and fragment.
+  function searchUrl(values, hash) {
+    var url = new URL(location.href);
+    if (hash !== undefined) { url.search = ''; url.hash = hash; }
+    Object.keys(values).forEach(function (key) {
+      if (values[key]) url.searchParams.set(key, values[key]);
+      else url.searchParams.delete(key);
+    });
+    return url;
+  }
+  window.atlasUpdate = function (values) {
+    var url = searchUrl(values);
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  };
+  // Copy only this list's selections. Leave unrelated parameters and other tables' searches in the tab.
+  window.atlasCopy = async function (msg, values, hash) {
+    var link = values ? searchUrl(values, hash).href : location.href;
+    try {
+      await navigator.clipboard.writeText(link);
+      msg.textContent = 'Link copied';
+      setTimeout(function () { msg.textContent = ''; }, 2500);
+    } catch (e) {
+      var box = document.createElement('input');
+      box.readOnly = true; box.value = link; box.setAttribute('aria-label', 'Copy this link');
+      msg.replaceChildren(box); box.select();
+    }
+  };
+  // The HTML and its index must come from the same build, even during a deployment.
+  window.atlasLoadIndex = function (file, status, results, draw) {
+    var retry = document.getElementById('retry'), loading = status.textContent;
+    async function load() {
+      retry.hidden = true;
+      status.textContent = loading;
+      try {
+        var integrity = status.dataset.integrity;
+        if (!integrity) throw new Error();
+        var response = await fetch(file, {integrity: integrity, cache: 'no-cache'});
+        if (!response.ok) throw new Error();
+        var index = await response.json();
+      } catch (e) {
+        status.textContent = 'Could not load the search results. Check your connection or reload this page.';
+        retry.hidden = false;
+        return;
+      }
+      draw(index);
+      // Back can run before the dynamic rows exist. Focus only the same result, never a URL from history.
+      var saved = history.state, link = saved && results.querySelectorAll('a')[saved.position];
+      if (link && link.href === saved.record && document.activeElement === document.body) link.focus();
+    }
+    results.addEventListener('click', function (e) {
+      var link = e.target.closest('a');
+      if (link && link.origin === location.origin) {
+        history.replaceState({position: Array.from(results.querySelectorAll('a')).indexOf(link), record: link.href}, '');
+      }
+    });
+    retry.addEventListener('click', load);
+    load();
+  };
   // Phone menu: the Menu button shows and hides the main nav; Escape closes it and returns focus to the button.
   var btn = document.querySelector('.menu-btn'), nav = document.getElementById('site-nav');
   if (!btn || !nav) return;
@@ -1018,33 +1080,54 @@ SORTABLE_JS = r"""(function () {
     return b;
   }
   // The one toolbar above a table: row count, optional filter box, Download these rows (CSV), Copy link.
-  function toolbar(table, rows, filterable, withCsv, idx) {
+  function toolbar(table, rows, filterable, withCsv, idx, section) {
     var body = table.tBodies[0], wrap = table.closest('.table-wrap') || table;
     var data = rows.filter(function (r) { return !r.classList.contains('total'); });
     var bar = document.createElement('div'); bar.className = 'tbar';
     var count = document.createElement('span'); count.className = 'tcount'; count.setAttribute('aria-live', 'polite');
-    function show(n) { count.textContent = n === data.length ? plural(n, 'row', 'rows') : n + ' of ' + plural(data.length, 'row', 'rows'); }
+    var download = withCsv && csvButton(table);
+    function show(n) {
+      count.textContent = n === data.length ? plural(n, 'row', 'rows') : n + ' of ' + plural(data.length, 'row', 'rows');
+      if (download) download.disabled = !n;
+    }
     show(data.length); bar.appendChild(count);
     if (filterable) {
       var box = document.createElement('label'); box.className = 'tfilter';
       var inp = document.createElement('input'); inp.type = 'search'; inp.id = 'tfilter-' + idx; inp.placeholder = 'Filter these rows';
       box.appendChild(document.createTextNode('Filter')); box.appendChild(inp); bar.appendChild(box);
-      inp.addEventListener('input', function () {
+      inp.autocomplete = 'off';
+      function filter() {
         var q = inp.value.trim().toLowerCase(), shown = 0;
         Array.prototype.forEach.call(body.rows, function (r) {
-          var hit = !q || r.classList.contains('total') || r.textContent.toLowerCase().indexOf(q) !== -1;
-          r.hidden = !hit; if (hit && !r.classList.contains('total')) shown++;
+          var total = r.classList.contains('total');
+          r.hidden = !!q && (total || r.textContent.toLowerCase().indexOf(q) === -1);
+          if (!r.hidden && !total) shown++;
         });
         show(shown);
+      }
+      inp.addEventListener('input', function () {
+        filter();
+        if (section) window.atlasUpdate({[section + '-filter']: inp.value.trim()});
       });
+      if (section) {
+        function restoreFilter() {
+          inp.value = new URLSearchParams(location.search).get(section + '-filter') || '';
+          filter();
+        }
+        restoreFilter();
+        window.addEventListener('popstate', restoreFilter);
+      }
     }
-    if (withCsv) bar.appendChild(csvButton(table));
+    if (download) bar.appendChild(download);
     var msg = document.createElement('span'); msg.className = 'tmsg'; msg.setAttribute('role', 'status');
     var copy = document.createElement('button'); copy.type = 'button'; copy.textContent = 'Copy link';
     copy.addEventListener('click', function () {
-      var done = function (t) { msg.textContent = t; setTimeout(function () { msg.textContent = ''; }, 2500); };
-      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { done('Link copied'); }, function () { done('Copy failed: copy the address bar'); });
-      else done('Copy the address bar');
+      if (!section) return window.atlasCopy(msg);
+      var order = table.querySelector('thead th[aria-sort]:not([aria-sort="none"])');
+      window.atlasCopy(msg, {
+        [section + '-filter']: filterable && inp.value.trim(),
+        [section + '-sort']: order && order.cellIndex + '-' + order.getAttribute('aria-sort')
+      }, section);
     });
     bar.appendChild(copy); bar.appendChild(msg);
     wrap.parentNode.insertBefore(bar, wrap);
@@ -1055,34 +1138,53 @@ SORTABLE_JS = r"""(function () {
     var rows = Array.prototype.slice.call(body.rows);
     if (rows.length < 2) return;
     var ths = head.rows[head.rows.length - 1].cells;
+    // County links use a stable section id, independent of which other tables have data.
+    var wrap = table.closest('.table-wrap');
+    var section = wrap && wrap.closest('[data-share-tables]') && (wrap.previousElementSibling?.id || wrap.parentElement.id);
     var phone = matchMedia('(max-width: 640px)');
     function tabs() { Array.prototype.forEach.call(table.querySelectorAll('thead button.sort'), function (x) { x.tabIndex = phone.matches && table.classList.contains('stack') ? -1 : 0; }); }
-    if (!table.hasAttribute('data-nosort')) Array.prototype.forEach.call(ths, function (th, col) {   // data-nosort: no sort buttons; the toolbar stays
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'sort';
-      while (th.firstChild) b.appendChild(th.firstChild);
-      th.appendChild(b); th.setAttribute('aria-sort', 'none');
-      b.addEventListener('click', function () {
-        var dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
-        Array.prototype.forEach.call(ths, function (o) { o.setAttribute('aria-sort', 'none'); });
-        th.setAttribute('aria-sort', dir);
-        var sign = dir === 'ascending' ? 1 : -1;
-        var all = Array.prototype.slice.call(body.rows);
-        var pinned = all.filter(function (r) { return r.classList.contains('total'); });
-        var sortable = all.filter(function (r) { return !r.classList.contains('total'); });
-        sortable.map(function (r, i) { return { r: r, k: key(r.cells[col]), i: i }; }).sort(function (a, b) {
-          var ea = a.k.t === '' || a.k.t === '\u2014', eb = b.k.t === '' || b.k.t === '\u2014';
-          if (ea !== eb) return ea ? 1 : -1;                       // blanks always last
-          var c = (a.k.n !== null && b.k.n !== null) ? a.k.n - b.k.n : a.k.t.localeCompare(b.k.t, undefined, { numeric: true });
-          return c * sign || a.i - b.i;
-        }).forEach(function (o) { body.appendChild(o.r); });
-        pinned.forEach(function (r) { body.appendChild(r); });
+    function order(col, dir) {
+      Array.from(ths).forEach(function (th, i) { th.setAttribute('aria-sort', i === col ? dir : 'none'); });
+      if (!dir) { rows.forEach(function (r) { body.appendChild(r); }); return; }
+      var sign = dir === 'ascending' ? 1 : -1;
+      var all = section ? rows : Array.from(body.rows);
+      var pinned = all.filter(function (r) { return r.classList.contains('total'); });
+      var sortable = all.filter(function (r) { return !r.classList.contains('total'); });
+      sortable.map(function (r, i) { return { r: r, k: key(r.cells[col]), i: i }; }).sort(function (a, b) {
+        var ea = a.k.t === '' || a.k.t === '\u2014', eb = b.k.t === '' || b.k.t === '\u2014';
+        if (ea !== eb) return ea ? 1 : -1;                       // blanks always last
+        var c = (a.k.n !== null && b.k.n !== null) ? a.k.n - b.k.n : a.k.t.localeCompare(b.k.t, section ? 'en' : undefined, { numeric: true });
+        return c * sign || a.i - b.i;
+      }).forEach(function (o) { body.appendChild(o.r); });
+      pinned.forEach(function (r) { body.appendChild(r); });
+    }
+    if (!table.hasAttribute('data-nosort')) {
+      Array.from(ths).forEach(function (th, col) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'sort';
+        while (th.firstChild) b.appendChild(th.firstChild);
+        th.appendChild(b); th.setAttribute('aria-sort', 'none');
+        b.addEventListener('click', function () {
+          var dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+          order(col, dir);
+          if (section) window.atlasUpdate({[section + '-sort']: col + '-' + dir});
+        });
       });
-    });
+      if (section) {
+        function restoreSort() {
+          var value = new URLSearchParams(location.search).get(section + '-sort');
+          var match = /^(0|[1-9]\d*)-(ascending|descending)$/.exec(value);
+          if (match && +match[1] < ths.length) order(+match[1], match[2]);
+          else if (table.querySelector('th[aria-sort]:not([aria-sort="none"])')) order();
+        }
+        restoreSort();
+        window.addEventListener('popstate', restoreSort);
+      }
+    }
     tabs(); phone.addEventListener('change', tabs);   // the stacked phone cards hide the header, so its buttons must not take focus
     var filterable = rows.length > 12 && !table.hasAttribute('data-nofilter');   // data-nofilter: the page filters its own rows
     var withCsv = !table.hasAttribute('data-nocsv');
-    if (filterable || withCsv) toolbar(table, rows, filterable, withCsv, idx);
+    if (filterable || withCsv) toolbar(table, rows, filterable, withCsv, idx, section);
   }
   // Phone layout: every cell carries its column heading, so CSS can stack a row as a labelled card.
   function label(table) {
@@ -1694,7 +1796,8 @@ DIRECTORY_JS = r"""(function () {
   var NAME = {co: 'county', ring: 'ring', tier: 'site tier', band: 'employee band', proc: 'process', mat: 'material', mkt: 'market', own: 'ownership', mem: 'public member list flag'};
   var COLS = ['Street address', 'Ring', 'Site tier', 'Process', 'Material', 'Market', 'Employees', 'Ownership', 'Evidence rows',
               'Organization record (status, tier)', 'Website'];
-  var boxes = {}, data = [], hits = [], page = 0;
+  var boxes = {}, data, hits = [], page = 0;
+  status.textContent = 'Loading the list...';
   var summary = document.getElementById('counts');
   if (matchMedia('(max-width: 719.98px)').matches) {   // phones: the list first (closed blocks hold no tab stops), the filters and the county counts on tap
     Array.prototype.forEach.call(form.querySelectorAll('details.facet'), function (d) { d.open = false; });
@@ -1702,7 +1805,6 @@ DIRECTORY_JS = r"""(function () {
     if (summary && location.hash === '#counts') summary.open = true;   // a link straight to the counts opens them
   }
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#counts"]'), function (a) { a.addEventListener('click', function () { if (summary) summary.open = true; }); });
-  status.textContent = 'Loading the list...';
   F.forEach(function (f) { boxes[f] = Array.prototype.slice.call(form.querySelectorAll('input[name="' + f + '"]')); });
   function chosen(f) { return boxes[f].filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); }
   function pass(r, f, sel) {
@@ -1722,13 +1824,14 @@ DIRECTORY_JS = r"""(function () {
       var want = (u.get(PARAM[f]) || '').split(',').filter(Boolean);
       boxes[f].forEach(function (b) { b.checked = want.indexOf(b.value) >= 0; });
     });
+    var n = u.get('page');
+    page = /^[1-9]\d*$/.test(n) && Number.isSafeInteger(+n) ? +n - 1 : 0;
+    if (data) run();
   }
-  function toUrl() {
-    var u = new URLSearchParams();
-    if (q.value.trim()) u.set('q', q.value.trim());
-    F.forEach(function (f) { var c = chosen(f); if (c.length) u.set(PARAM[f], c.join(',')); });
-    var s = u.toString();
-    history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);   // keep #find
+  function selection() {
+    var params = {q: q.value.trim(), page: page ? String(page + 1) : ''};
+    F.forEach(function (f) { params[PARAM[f]] = chosen(f).join(','); });
+    return params;
   }
   function el(tag, text, attrs) {
     var n = document.createElement(tag);
@@ -1807,9 +1910,9 @@ DIRECTORY_JS = r"""(function () {
     var nc = size(companies), nr = hits.length;
     status.textContent = 'Showing ' + nc.toLocaleString() + (nc === 1 ? ' company (' : ' companies (') + nr.toLocaleString() + (nr === 1 ? ' row' : ' rows') + ', one per owner and county).';
     left.textContent = notes.length ? 'Left out because the field is unknown (within your other choices): ' + notes.join('; ') + '. Choose "Unknown" in that filter to see them.' : '';
-    page = 0;
+    document.getElementById('ddl').disabled = !nr;
     render();
-    toUrl();
+    window.atlasUpdate(selection());
   }
   function csvCell(s) {
     s = String(s).replace(/\s+/g, ' ').trim();
@@ -1825,28 +1928,22 @@ DIRECTORY_JS = r"""(function () {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
-  document.getElementById('dcopy').addEventListener('click', function () {   // the address bar holds the filters
-    var msg = document.getElementById('dmsg'), done = function (t) { msg.textContent = t; setTimeout(function () { msg.textContent = ''; }, 2500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { done('Link copied'); }, function () { done('Copy failed: copy the address bar'); });
-    else done('Copy the address bar');
+  document.getElementById('dcopy').addEventListener('click', function () {
+    window.atlasCopy(document.getElementById('dmsg'), selection(), location.hash);
   });
-  function turn(d) { page += d; render(); status.focus(); }
+  function turn(d) { page += d; render(); window.atlasUpdate(selection()); status.focus(); }
   prev.addEventListener('click', function () { turn(-1); });
   next.addEventListener('click', function () { turn(1); });
-  var timer;
-  form.addEventListener('change', run);
-  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
-  fetch('directory.json').then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).then(function (d) {
+  // Input fires for typing and checkbox changes. A second render on blur would detach the clicked link.
+  form.addEventListener('input', function () { page = 0; if (data) run(); });
+  fromUrl();
+  window.addEventListener('popstate', fromUrl);
+  window.atlasLoadIndex('directory.json', status, body, function (d) {
     data = d.rows;
-    data.forEach(function (r) { r.tok.mem = [r.member ? 'yes' : 'no']; });   // the filter is read from the public badge flag; the data file states no absence
+    data.forEach(function (r) { r.tok.mem = [r.member ? 'yes' : 'no']; });
+    run();
     list.hidden = false;
-    document.getElementById('ddl').disabled = false; document.getElementById('dcopy').disabled = false;
-    fromUrl(); run();
-  }).catch(function (e) {
-    status.textContent = 'Could not load directory.json (' + e.message + '). If you opened this file directly from disk, serve the folder over http instead (see docs/SITE_HOWTO.md). The county pages and directory.csv hold the same rows.';
+    document.getElementById('dcopy').disabled = false;
   });
 })();
 """
@@ -1857,7 +1954,8 @@ SEARCH_JS = r"""(function () {
   var q = document.getElementById('q'), ringSel = document.getElementById('ring'),
       stSel = document.getElementById('state'), tomb = document.getElementById('tomb'),
       out = document.getElementById('results'), count = document.getElementById('count');
-  var recs = [], C = {};
+  var recs, C = {};
+  count.textContent = 'Loading index...';
   function norm(s) { return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function el(tag, text, attrs) {
     var n = document.createElement(tag);
@@ -1865,10 +1963,21 @@ SEARCH_JS = r"""(function () {
     if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
     return n;
   }
-  fetch('orgs.json').then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).then(function (d) {
+  function select(sel, value) {
+    sel.value = value || '';
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  }
+  function restore() {
+    var u = new URLSearchParams(location.search);
+    q.value = u.get('q') || '';
+    select(ringSel, u.get('ring'));
+    tomb.checked = u.get('tomb') !== '0';
+    if (recs) { select(stSel, u.get('state')); run(); }
+  }
+  restore();
+  window.addEventListener('popstate', restore);
+  q.form.addEventListener('input', function () { if (recs) run(); });
+  window.atlasLoadIndex('orgs.json', count, out, function (d) {
     d.cols.forEach(function (c, i) { C[c] = i; });
     recs = d.rows.map(function (r) {
       return {r: r, name: norm(r[C.name]), hay: norm([r[C.name], r[C.trade], r[C.city], r[C.st]].join(' '))};
@@ -1876,15 +1985,10 @@ SEARCH_JS = r"""(function () {
     var states = {};
     d.rows.forEach(function (r) { if (r[C.st]) states[r[C.st]] = 1; });
     Object.keys(states).sort().forEach(function (s) { stSel.appendChild(el('option', s, {value: s})); });
-    var m = /[?&]q=([^&]*)/.exec(location.search);
-    if (m) q.value = decodeURIComponent(m[1].replace(/\+/g, ' '));
+    select(stSel, new URLSearchParams(location.search).get('state'));
+    stSel.disabled = false;
     run();
-  }).catch(function (e) {
-    count.textContent = 'Could not load orgs.json (' + e.message + '). If you opened this file directly from disk, serve the folder over http instead (see docs/SITE_HOWTO.md).';
   });
-  var timer;
-  function later() { clearTimeout(timer); timer = setTimeout(run, 120); }
-  [q, ringSel, stSel, tomb].forEach(function (n) { n.addEventListener('input', later); n.addEventListener('change', later); });
   function run() {
     var query = norm(q.value), terms = query ? query.split(' ') : [];
     var ring = ringSel.value, st = stSel.value, inclTomb = tomb.checked;
@@ -1920,6 +2024,7 @@ SEARCH_JS = r"""(function () {
     });
     if (!terms.length && !ring && !st) count.textContent = 'Type a name, trade name or city to search ' + recs.length.toLocaleString() + ' organization rows (organizations and ecosystem organizations, all statuses and tiers).';
     else count.textContent = hits.length.toLocaleString() + ' organization row' + (hits.length === 1 ? ' matches' : 's match') + (hits.length > cap ? ' (showing the first ' + cap + ')' : '') + '.';
+    window.atlasUpdate({q: q.value.trim(), ring: ring, state: st, tomb: inclTomb ? '' : '0'});
   }
 })();
 """
@@ -2207,7 +2312,7 @@ def summary_table(label, rows, caption):
             f'<th scope="col" class="num">Site rows</th></tr></thead><tbody>{body}{total}</tbody></table>')
 
 
-def build_directory_page(ctx, rows):
+def build_directory_page(ctx, rows, integrity):
     n_orgs = len({r["id"] for r in rows})
     n_eco = len({r["id"] for r in rows if r["eco"]})
     n_sites = sum(r["n_sites"] for r in rows)
@@ -2244,7 +2349,7 @@ add up to more than the All PIC-18 line. Counts are owners, not unique ultimate 
 {county_links}. Every row is also in <a href="directory.csv">directory.csv</a>.</p></noscript>
 <div id="dfind" hidden>
 <h2 id="find">Find a company</h2>
-<form id="dfilters" onsubmit="return false" role="search" aria-label="Find a company">
+<form id="dfilters" autocomplete="off" onsubmit="return false" role="search" aria-label="Find a company">
 <p><label for="dq"><strong>Name, street or city contains</strong></label><br><input type="search" id="dq" autocomplete="off"></p>
 <p>Search by name, narrow with the filters, and download what you see. The address bar holds your choices, so you can send the link.
 A <span class="badge">PIC member</span> badge marks an owner on PIC's public member list.</p>
@@ -2262,7 +2367,8 @@ own row. Bands are bands, never headcounts. "N or more" means the band starts at
 <div class="facets">{facets}</div>
 <p><a href="directory.html">Clear all filters</a></p>
 </form>
-<div class="tbar"><span id="dstatus" class="tcount" role="status" aria-live="polite" tabindex="-1"></span>
+<div class="tbar"><span id="dstatus" class="tcount" role="status" aria-live="polite" tabindex="-1" data-integrity="{integrity}"></span>
+<button type="button" id="retry" hidden>Retry</button>
 <button type="button" id="ddl" disabled>Download these rows (CSV)</button><button type="button" id="dcopy" disabled>Copy link</button>
 <span class="tmsg" id="dmsg" role="status"></span></div>
 <p id="dleft" class="small" aria-live="polite"></p>
@@ -2310,7 +2416,8 @@ def directory_static_pages(ctx, rows):
                     f'This plain page needs no JavaScript; <a href="../directory.html">the directory</a> adds search and filters.</p>\n'
                     f'<p>{nav}</p>\n{tbl}\n<p>{nav}</p>')
             out[name] = page(ctx, f"Northeast Ohio polymer companies: {c} County", body, "../", "directory",
-                             f"Polymer companies in {c} County, Ohio, with street addresses, {DIRECTORY_PAGE} a page.")
+                             f"Polymer companies in {c} County, Ohio, with street addresses, {DIRECTORY_PAGE} a page.",
+                             main_attrs=" data-share-tables")
     return out
 
 
@@ -2737,28 +2844,29 @@ shown as the institution words them, lightly normalized for search. To request a
                 '<script src="experts.js"></script>')
 
 
-def build_search_page(ctx, n):
+def build_search_page(ctx, n, integrity):
     ring_opts = '<option value="">Any ring</option>' + "".join(
         f'<option value="{r}">Ring {r}: {esc(RINGS[r])}</option>' for r in RINGS)
     body = f"""
 <h1>Search organizations</h1>
 <p class="lede">Search {fmt_int(n)} organization rows (organizations and ecosystem organizations; all statuses
 and all verification tiers) by name, trade name or city. Results are records, not unique companies.</p>
-<form onsubmit="return false" role="search">
+<form onsubmit="return false" role="search" autocomplete="off">
 <p><label for="q"><strong>Name, trade name or city</strong></label><br>
 <input type="search" id="q" autocomplete="off"></p>
 <div class="filters">
 <p><label for="ring">Ring</label><br><select id="ring">{ring_opts}</select></p>
-<p><label for="state">HQ state</label><br><select id="state"><option value="">Any state</option></select></p>
+<p><label for="state">HQ state</label><br><select id="state" disabled><option value="">Any state</option></select></p>
 <p><label><input type="checkbox" id="tomb" checked> Include closed, acquired and merged records</label></p>
 </div>
 </form>
-<p id="count" role="status" aria-live="polite">Loading index...</p>
+<p id="count" role="status" aria-live="polite" data-integrity="{integrity}"></p>
+<button type="button" id="retry" hidden>Retry</button>
 <ul id="results" class="results"></ul>
 <noscript><p>Search needs JavaScript.</p></noscript>
 """
     return page(ctx, "Search", body, "", "search", "Search the Atlas by organization name.", "",
-                '<script src="search.js"></script>')
+                '<script src="search.js" defer></script>')
 
 
 def orgs_json(ctx):
@@ -3263,17 +3371,17 @@ that figure; it is not zero.</p>"""
 <div class="card"><div class="big">{fmt_int(len(progs))}</div><div class="unit">Program rows</div><div class="filter">located in the county; status active; all tiers</div></div>
 </div>
 {f'<p class="small muted">{plural(not_active, "further site row")} in this county {"has" if not_active == 1 else "have"} another operating status (closed, idled, unknown, pre-revenue) and are not listed or counted.</p>' if not_active else ''}
-<h2>Establishments by ring</h2>
+<h2 id="rings">Establishments by ring</h2>
 {ring_tbl}
 <p class="small muted">An asterisk (*) marks a ring inherited from the parent organization because the site row records none.
 Tier U rows are candidates; they are included here because this page shows all tiers.</p>
-<h2>Establishments by NAICS (3-digit)</h2>
+<h2 id="naics">Establishments by NAICS (3-digit)</h2>
 {naics_tbl}
 <p class="small muted">The site's own NAICS code is used. NAICS values are not company facts by default; see each site's provenance on its organization page.</p>
-<h2>Establishments by process</h2>
+<h2 id="processes">Establishments by process</h2>
 {process_table(ac, county) if ac else "<p>No active tier A-C site rows.</p>"}
 <p class="small muted">Process is what the site row records. Unknown means none is recorded, not that there is none.</p>
-<h2>Establishments by employee band</h2>
+<h2 id="bands">Establishments by employee band</h2>
 {band_table(ac, a, county) if ac else "<p>No active tier A-C site rows.</p>"}
 <p class="small muted">Bands, not headcounts. Where a site row records no band, the parent organization's Ohio band is counted in its own column.</p>
 <h2>Benchmark: BLS QCEW</h2>
@@ -3286,7 +3394,8 @@ Tier U rows are candidates; they are included here because this page shows all t
 {eco_html}
 """
     return page(ctx, f"{county} County", body, "../", "counties",
-                f"{county} County, Ohio: polymer industry establishments by ring and NAICS, programs, ecosystem and QCEW benchmark.")
+                f"{county} County, Ohio: polymer industry establishments by ring and NAICS, programs, ecosystem and QCEW benchmark.",
+                main_attrs=" data-share-tables")
 
 
 def ohio_counties(a):
@@ -3359,7 +3468,7 @@ county, which is not a zero. County is taken from each site's physical address.<
 {table_wrap(f"<table><caption>Other Ohio counties with at least one Atlas row</caption>{head}<tbody>{other_rows}</tbody></table>", "Other Ohio counties")}
 </details>
 """
-    return page(ctx, "Ohio counties", body, "../", "counties")
+    return page(ctx, "Ohio counties", body, "../", "counties", main_attrs=" data-share-tables")
 
 
 # --------------------------------------------------------------------------
@@ -3369,6 +3478,12 @@ county, which is not a zero. County is taken from each site's physical address.<
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+
+def write_index(path, data):
+    payload = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    path.write_bytes(payload)
+    return "sha256-" + base64.b64encode(hashlib.sha256(payload).digest()).decode("ascii")
 
 
 def build_site(db_path, out_dir, qcew_path=None, repo_url=DEFAULT_REPO, git=None, today=None):
@@ -3432,16 +3547,16 @@ search for the company by name, or start from one of the views below.</p>
     write(out_dir / "sites.json", json.dumps(sj, separators=(",", ":"), ensure_ascii=False))
     write(out_dir / "map.html", build_map_page(ctx, sj["rows"]))
     oj = orgs_json(ctx)
-    write(out_dir / "orgs.json", json.dumps(oj, separators=(",", ":"), ensure_ascii=False))
-    write(out_dir / "search.html", build_search_page(ctx, len(oj["rows"])))
+    integrity = write_index(out_dir / "orgs.json", oj)
+    write(out_dir / "search.html", build_search_page(ctx, len(oj["rows"]), integrity))
     xj = experts_json(ctx)
     write(out_dir / "experts.json", json.dumps(xj, separators=(",", ":"), ensure_ascii=False))
     write(out_dir / "experts.js", EXPERTS_JS)
     write(out_dir / "experts.html", build_experts_page(ctx, len(xj["people"]), len(xj["programs"])))
 
     directory = directory_rows(atlas)
-    write(out_dir / "directory.html", build_directory_page(ctx, directory))
-    write(out_dir / "directory.json", json.dumps(directory_json(directory), separators=(",", ":"), ensure_ascii=False))
+    integrity = write_index(out_dir / "directory.json", directory_json(directory))
+    write(out_dir / "directory.html", build_directory_page(ctx, directory, integrity))
     for name in ("directory.csv", "prospects.csv"):   # prospects.csv is a copy, so links shared before the rename still work
         with open(out_dir / name, "w", newline="", encoding="utf-8-sig") as f:   # BOM: Excel reads it as UTF-8
             f.write(directory_csv(directory, SITE_URL))
