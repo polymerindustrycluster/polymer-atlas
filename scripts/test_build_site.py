@@ -620,7 +620,9 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(text.count(vendor), 1)
         for number in (12, 14, 16):
             self.assertIn(f"{number} Elm Rd", text)
-        self.assertIn(text, build_site.directory_static_pages(ctx, [row])["stark.html"])
+        static = build_site.directory_static_pages(ctx, [row])["stark.html"]
+        self.assertIn(text, static)
+        self.assertIn("SITE-000009 · injection molding", static)
         exported = next(csv.DictReader(io.StringIO(build_site.directory_csv([row], "x/"))))
         self.assertEqual(exported["employee_band_basis"], "site")
         self.assertEqual(exported["employee_band"], "10-49; 50-99")
@@ -768,6 +770,8 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual([r["co"] for r in rows], sorted(r["co"] for r in rows))   # grouped by county
         main = next(r for r in rows if r["id"] == "ORG-000001")
         self.assertIn("1 Main St, Akron, OH 44301", main["addr"])
+        foam = next(r for r in rows if r["id"] == "ORG-000005")
+        self.assertEqual(foam["fallback"]["proc"], {"foam_fabrication": "foam fabrication"})
         stark = next(r for r in rows if r["id"] == "ORG-000004")
         self.assertEqual(stark["addr"], ["Street not recorded, Canton, OH"])
 
@@ -1150,6 +1154,13 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertGreater(len(self.member_rows), 10)
         listed = json.loads(json.dumps(build_site.directory_json(self.directory)))["rows"]
         self.assertEqual({(r["id"], r["co"]) for r in listed if r["member"]}, self.member_rows)   # the badge is the public flag
+
+    def test_regional_trade_names_match_national_records_including_blanks(self):
+        index = build_site.orgs_json(self.ctx)
+        trade = index["cols"].index("trade")
+        by_id = {r[0]: r[trade] for r in index["rows"]}
+        for row in build_site.directory_json(self.directory)["rows"]:
+            self.assertEqual(row["trade"], by_id[row["id"]], row["id"])
 
     def test_pages_stay_small(self):
         rows = build_site.directory_rows(self.atlas)
@@ -1588,7 +1599,7 @@ class BlockingFixesTest(unittest.TestCase):
         self.assertIn("window.atlasUpdate(selection())", js)
         self.assertIn("selection(), location.hash", js)
         self.assertIn("var url = new URL(location.href)", self.read("shell.js"))
-        self.assertIn('<label for="dq"><strong>Company or site address</strong></label>', self.read("directory.html"))
+        self.assertIn('<label for="dq"><strong>Company, trade name or address</strong></label>', self.read("directory.html"))
         self.assertRegex(self.read("directory.html"), r'id="dq"[^>]*placeholder="Name, street, city or ZIP"')
 
     def test_experts_finder_has_sortable_downloadable_tables_and_one_population(self):

@@ -2382,6 +2382,7 @@ DIRECTORY_JS = r"""(function () {
       var tr = el('tr'), th2 = el('th', null, {scope: 'row'});
       th2.appendChild(el('a', r.name, {href: 'orgs/' + r.id + '.html'}));
       if (r.member) { th2.appendChild(document.createTextNode(' ')); th2.appendChild(el('span', 'PIC member', {'class': 'badge'})); }
+      if (r.matchedTrade) th2.append(el('div', 'Trade name · ' + r.matchedTrade.trim(), {'class': 'trade small muted'}));
       tr.append(th2, addressCell(r));
       body.appendChild(tr);
     });
@@ -2421,7 +2422,11 @@ DIRECTORY_JS = r"""(function () {
     data.forEach(function (r) {
       var ok = {}, all = true;
       F.forEach(function (f) { ok[f] = pass(r, f, sel[f]); if (!ok[f]) all = false; });
-      var okq = !term || (r.name + ' ' + r.addr.join(' ')).toLowerCase().indexOf(term) >= 0;   // name, street, city or ZIP
+      var primary = !term || (r.name + ' ' + r.addr.join(' ')).toLowerCase().includes(term);
+      r.matchedTrade = primary ? null : (r.trade || '').split(';').find(function (name) {
+        return name.toLowerCase().includes(term);
+      });
+      var okq = primary || r.matchedTrade;
       if (all && okq) hits.push(r);
       F.forEach(function (f) {   // counts for one filter: rows that pass every OTHER filter
         if (!okq || !F.every(function (g) { return g === f || ok[g]; })) return;
@@ -2733,6 +2738,7 @@ def directory_rows(a):
                          "mat": tags(rec, "materials") if mat[1] == "org record" else {}},
             "id": oid, "name": rec.get("legal_name") or oid, "website": safe_href(rec.get("website")) or "",
             "hq_city": rec.get("hq_city") or rec.get("city") or "", "hq_state": rec.get("hq_state") or rec.get("state") or "",
+            "trade": a.orgs.get(oid, {}).get("trade_names") or "",
             "county": county, "eco": oid not in a.orgs, "addr": sorted({site_address(s) for s in sites}), "n_sites": len(sites),
             "rings": known(s["_ring"] for s in sites if s["_ring"]), "ring_sites": Counter(s["_ring"] or "_" for s in sites),
             "tiers": sorted({s["verification_tier"] for s in sites}),
@@ -2831,7 +2837,7 @@ def directory_json(rows):
     out = []
     for r in rows:
         out.append({
-            "id": r["id"], "name": r["name"], "co": r["county"], "addr": r["addr"], "member": r["member"],
+            "id": r["id"], "name": r["name"], "trade": r["trade"], "co": r["county"], "addr": r["addr"], "member": r["member"],
             "web": r["website"], "ev": r["evidence"], "sites": r["sites"], "fallback": r["fallback"],
             "org": ", ".join(x for x in [str(r["status"]).replace("_", " ") if r["status"] else "status unknown",
                                          f"tier {r['org_tier']}" if r["org_tier"] else ""] if x),
@@ -2930,7 +2936,7 @@ add up to more than the All PIC-18 line. Counts are owners, not unique ultimate 
 {county_links}. Get every row in <a href="directory.csv">directory.csv</a>.</p></noscript>
 <div id="dfind" hidden>
 <form id="dfilters" autocomplete="off" role="search" aria-label="Find a company">
-<div class="dir-query"><p><label for="dq"><strong>Company or site address</strong></label>
+<div class="dir-query"><p><label for="dq"><strong>Company, trade name or address</strong></label>
 <input type="search" id="dq" autocomplete="off" placeholder="Name, street, city or ZIP"></p>
 <button class="skip" type="button" id="skip-results">Skip to results</button>
 <div id="dchips"></div></div>

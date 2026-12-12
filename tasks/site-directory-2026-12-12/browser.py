@@ -59,6 +59,17 @@ def exercise(width):
     for query in ("", "q=Avient"):
         visit(query)
         first_screen(width)
+    sites = page.locator(addresses).evaluate_all("links => links.map(a => a.getAttribute('href'))")
+    assert len(sites) == 4 and page.locator("#dtable .trade").count() == 0
+    page.locator("#dq").fill("pOlYoNe")
+    assert page.locator(addresses).evaluate_all("links => links.map(a => a.getAttribute('href'))") == sites
+    labels = page.locator("#dtable tbody .trade")
+    expect(labels).to_have_text(["Trade name · PolyOne"] * 4)
+    assert all(label.is_visible() for label in labels.all())
+    page.locator("#dq").fill("Plastics Hedstrom")  # spans two separate names
+    assert not page.locator(names).count()
+    page.locator("#dq").fill("Avient")
+    assert page.locator("#dtable .trade").count() == 0
     toggle = page.locator("#counts > summary")
     if width == 390:
         toggle.tap()
@@ -104,7 +115,7 @@ def exercise(width):
     expect(hb).to_contain_text("different site records")
     for sid, value in [("000385", "distribution"), ("004436", "polymer additives")]:
         expect(hb.locator(f'.premise:has(a[href$="SITE-{sid}"]) .hit')).to_contain_text(value)
-    print("PASS", browser.version, width, base, "first screen, ZIP, Back, Summit 12+3, export, share, sort, reset, split match")
+    print("PASS", browser.version, width, base, "first screen, trade name, ZIP, Back, Summit 12+3, export, share, sort, reset, split match")
 
 
 with sync_playwright() as p:
