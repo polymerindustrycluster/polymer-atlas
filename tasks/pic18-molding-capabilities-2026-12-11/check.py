@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 HERE = Path(__file__).resolve().parent
 BASE = "0eff5bd55b270d6eceec2550758aa16148415379"
 SCREEN = "3dc405711b7e41acd178f382180931398faab641"
-SEAL = "a08f3d2adac2ddc4dce921b5c6a41a80e41b502ccd4962aed3b8ac150dc046d6"
+SEAL = "e60765579bc5261081f87088c9e678746f5eb601663f88732047b1d10e772b12"
 TERM = "injection_molding"
 prior = runpy.run_path(str(HERE.parent / "pic18-bound-capabilities-2026-12-11/check.py"))
 ROOT, CAPS, DAY, git, parse, require, sha, unique, csv_bytes, gate, reject, rollup = (

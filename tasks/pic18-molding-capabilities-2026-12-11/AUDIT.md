@@ -28,3 +28,8 @@ pairs cover 87 sites and 79 operators, up from 80 and 72.
 Individual reversals restored each site's previous matches. The SQLite
 view grew from 303 to 311 organization/type/term groups across all
 states and returned to precisely the prior groups on withdrawal.
+
+The Novatex recheck replaced the redirecting June URL with a
+separately read April 22 archive. All four passages and the live
+reading agree. The fetcher rejects planted HTTP 301 and 302 responses
+without reading their bodies.

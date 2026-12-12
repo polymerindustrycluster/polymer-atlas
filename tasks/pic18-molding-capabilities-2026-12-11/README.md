@@ -79,3 +79,16 @@ the append and rejects any other data change. It compares exact terms,
 source rows and operator IDs across all Ohio site and Ohio program
 pairs, reverses each addition separately and withdraws all eight in
 a scratch database. A shared term indicates a possible topical fit only.
+
+### Novatex capture correction
+
+On December 12 UTC (December 11 in Ohio), the June 16 archive URL
+returned HTTP 302. The fetcher stopped before reading the body. A
+separate direct read of the April 22 snapshot verified a different
+HTML digest and identical normalized text. The Ashland facility,
+operator name, in-house presses and Faultless Drive address replay
+at offsets 419, 1342, 1766 and 2037. The address supplies location
+context. The first three passages occur in the body. Only the April
+snapshot supports the archived reading here. No site or capability
+value changes. The redirect regression is
+`scripts.test_check_evidence_binding.WebProofs.test_fetch_rejects_redirects_before_reading_body`.
