@@ -7,7 +7,7 @@ from 697 to 712. The 22 sites retain their tiers (5 A, 5 B, 12 C).
 
 ## Pass journal
 
-Base `602c40eece24d9b893ff53833f9c68c482f6de58`. Of 879 sites, 728 had a
+Base `a9446b47b783715df325028f59943ba0da64a0f6`. Of 879 sites, 728 had a
 street and 116 lacked coordinates. We checked the 76 that had a street and
 lacked a point. The other 40 had neither. We left the 111 points without
 a recorded street alone. No point supplies a street or verifies a business.

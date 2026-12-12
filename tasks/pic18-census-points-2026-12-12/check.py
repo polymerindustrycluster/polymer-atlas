@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "602c40eece24d9b893ff53833f9c68c482f6de58"
+BASE = "a9446b47b783715df325028f59943ba0da64a0f6"
 DEC = HERE.parent / "pic18-census-zip-2026-12-11"
 prior = runpy.run_path(str(DEC / "check.py"))
 git, sha, require, parse, unique, csv_bytes, rows, checked_batch, OLD, OH, PIC18 = (
