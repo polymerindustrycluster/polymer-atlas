@@ -1,0 +1,11 @@
+evidence_id,site_id,org_id,field,value,source,source_id,establishment_id,as_of,read_date,naics_edition,locator
+EVD-483407,SITE-000448,ORG-000419,zip,44266,ita,2952201,1437176,2025-12-31,2026-12-11,,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2025_partial.csv!@275682
+EVD-483408,SITE-001419,ORG-001380,naics_primary,326199,ita,2920026,922605,2025-12-31,2026-12-11,2012,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2025_partial.csv!@99482
+EVD-483409,SITE-001428,ORG-001389,zip,44601,ita,3238954,1207571,2025-12-31,2026-12-11,,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2025_partial.csv!@186861
+EVD-483410,SITE-001437,ORG-001394,naics_primary,334418,ita,3019916,950083,2025-12-31,2026-12-11,2012,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2025_partial.csv!@107393
+EVD-483411,SITE-001703,ORG-001631,zip,44321,inspection,348256025,,2025-05-20,2026-12-11,,raw/osha/2026-11-22-archive-snapshot/raw/OSHA_inspection.zip!2026-11-20_chunk_6.csv@182365
+EVD-483412,SITE-001747,ORG-001671,zip,44270,ita,520658,422847,2018-12-31,2026-12-11,,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_Data_CY2018.zip!ITA Data CY 2018.csv@44693
+EVD-483413,SITE-001801,ORG-001725,zip,44870,inspection,345250559,,2021-04-14,2026-12-11,,raw/osha/2026-11-22-archive-snapshot/raw/OSHA_inspection.zip!2026-11-20_chunk_5.csv@216976
+EVD-483414,SITE-001847,ORG-001764,naics_primary,332323,ita,3062698,434968,2025-12-31,2026-12-11,2012,raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2025_partial.csv!@42624
+EVD-483415,SITE-002897,ORG-000001,naics_primary,325211,inspection,347953002,,2024-12-30,2026-12-11,,raw/osha/2026-11-22-archive-snapshot/raw/OSHA_inspection.zip!2026-11-20_chunk_5.csv@401105
+EVD-483416,SITE-002904,ORG-000009,naics_primary,326199,inspection,347031122,,2023-10-13,2026-12-11,,raw/osha/2026-11-22-archive-snapshot/raw/OSHA_inspection.zip!2026-11-20_chunk_5.csv@489950
