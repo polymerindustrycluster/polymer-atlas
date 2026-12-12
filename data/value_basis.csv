@@ -4657,6 +4657,10 @@ sites,SITE-000241,processes,ultrasonic_solvent_bonding,stated,EVD-015008,2026-11
 sites,SITE-000243,processes,injection_molding,not_yet_checked,EVD-396500,
 sites,SITE-000243,processes,tooling_mold_die,not_yet_checked,,
 sites,SITE-000244,processes,extrusion_wire_cable_coating,not_yet_checked,EVD-015012,
+sites,SITE-000245,processes,assembly_secondary_ops,stated,EVD-483430,2026-12-11
+sites,SITE-000245,processes,injection_molding,stated,EVD-483426,2026-12-11
+sites,SITE-000245,processes,mold_tool_making,stated,EVD-483429,2026-12-11
+sites,SITE-000245,processes,ultrasonic_solvent_bonding,stated,EVD-483428,2026-12-11
 sites,SITE-000247,markets_served,automotive_unspecified,not_yet_checked,EVD-015013,
 sites,SITE-000247,markets_served,marine,not_yet_checked,EVD-015014,
 sites,SITE-000247,markets_served,rail_transportation,stated,EVD-015015,2026-11-24
@@ -4942,6 +4946,7 @@ sites,SITE-000432,processes,rubber_molding_injection,not_yet_checked,EVD-015413,
 sites,SITE-000432,processes,transfer_molding,not_yet_checked,EVD-015414,
 sites,SITE-000435,processes,machinery_equipment,not_yet_checked,,
 sites,SITE-000436,markets_served,construction_building_products,stated,EVD-015415,2026-11-24
+sites,SITE-000436,processes,fabrication_unspecified,stated,EVD-483434,2026-12-11
 sites,SITE-000437,markets_served,appliances,not_yet_checked,EVD-015416,
 sites,SITE-000437,markets_served,automotive_oem,not_yet_checked,EVD-015417,
 sites,SITE-000437,markets_served,construction_building_products,not_yet_checked,EVD-015418,
@@ -6298,6 +6303,8 @@ sites,SITE-001726,processes,ink_formulation,not_yet_checked,EVD-018744,
 sites,SITE-001728,markets_served,plastics_rubber_processors,not_yet_checked,EVD-018745,
 sites,SITE-001728,processes,mold_tool_making,not_yet_checked,EVD-018746,
 sites,SITE-001729,markets_served,appliances,not_yet_checked,EVD-016093,
+sites,SITE-001733,processes,assembly_secondary_ops,stated,EVD-483433,2026-12-11
+sites,SITE-001733,processes,insert_overmolding,stated,EVD-483432,2026-12-11
 sites,SITE-001734,markets_served,construction_building_products,not_yet_checked,EVD-018748,
 sites,SITE-001734,markets_served,water_wastewater,not_yet_checked,EVD-018749,
 sites,SITE-001734,processes,adhesive_sealant_formulation,not_yet_checked,EVD-018753,

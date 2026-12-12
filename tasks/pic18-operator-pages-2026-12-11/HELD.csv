@@ -1,0 +1,15 @@
+site_id,field,candidate,reason
+SITE-000245,processes,insert_overmolding,Joined text obscures the boundary with a product label.
+SITE-000245,processes,extrusion_film_blown,No blown-film statement.
+SITE-000245,processes,printing_decorating_plastics,Hot stamping lacks an explicit plastic substrate.
+SITE-000245,markets_served,medical_healthcare_general,Joined product text does not establish a market.
+SITE-000245,street_address,Unit 10,The current site page states Unit 11. Suite 10 is historical.
+SITE-001733,materials,pvc,Graphics on vinyl products do not establish use of PVC as an input.
+SITE-001733,materials,polyethylene_pe,Graphics on polyethylene products do not establish resin use.
+SITE-001733,processes,rotational_molding,Equipment history does not specify current production.
+SITE-001733,processes,foam_molding_structural,Foam walls and cores do not specify structural foam molding.
+SITE-000623,materials,polypropylene_pp,No explicit polypropylene use at Smithville.
+SITE-000623,processes,printing_decorating_plastics,Historical Wooster work does not settle the current substrate.
+SITE-000623,markets_served,agriculture,No explicit agricultural market for the Smithville plant.
+SITE-000436,processes,injection_molding,Cultured marble products do not state injection molding.
+SITE-000436,employee_band_site,combined plants,No combined establishment size supported.

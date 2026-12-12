@@ -1,0 +1,19 @@
+site_id,field,value,reader_family,reader_date,verdict,quote
+SITE-000245,processes,injection_molding,Codex (OpenAI),2026-12-11,VERIFIED,Custom Injection Molding
+SITE-000245,processes,injection_molding,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,Custom Injection Molding
+SITE-000245,materials,pvc,Codex (OpenAI),2026-12-11,VERIFIED,"The types of materials we use Commodity Materials Engineering Resins Filled and Modified resins Elastomer Resins(i.e.-PVC, TPR)"
+SITE-000245,materials,pvc,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"The types of materials we use Commodity Materials Engineering Resins Filled and Modified resins Elastomer Resins(i.e.-PVC, TPR)"
+SITE-000245,processes,ultrasonic_solvent_bonding,Codex (OpenAI),2026-12-11,VERIFIED,Ultrasonic Welding Mold Making/ Tooling Assembly and Contract Manufacturing
+SITE-000245,processes,ultrasonic_solvent_bonding,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,Ultrasonic Welding Mold Making/ Tooling Assembly and Contract Manufacturing
+SITE-000245,processes,mold_tool_making,Codex (OpenAI),2026-12-11,VERIFIED,Mold Making/ Tooling
+SITE-000245,processes,mold_tool_making,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,Mold Making/ Tooling
+SITE-000245,processes,assembly_secondary_ops,Codex (OpenAI),2026-12-11,VERIFIED,Assembly and Contract Manufacturing
+SITE-000245,processes,assembly_secondary_ops,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,Assembly and Contract Manufacturing
+SITE-001733,zip,44273,Codex (OpenAI),2026-12-11,VERIFIED,"Comdess Company, Inc. 8733 Wooster Pike Seville, OH 44273"
+SITE-001733,zip,44273,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"Comdess Company, Inc. 8733 Wooster Pike Seville, OH 44273"
+SITE-001733,processes,insert_overmolding,Codex (OpenAI),2026-12-11,VERIFIED,"A variety of inserts can be molded into a product during processing, they include tubes, frames, stamped components, machine fasteners and castings."
+SITE-001733,processes,insert_overmolding,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"A variety of inserts can be molded into a product during processing, they include tubes, frames, stamped components, machine fasteners and castings."
+SITE-001733,processes,assembly_secondary_ops,Codex (OpenAI),2026-12-11,VERIFIED,"We have met the challenges to finish, machine, assemble and packaging products of any size or complexity."
+SITE-001733,processes,assembly_secondary_ops,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,"We have met the challenges to finish, machine, assemble and packaging products of any size or complexity."
+SITE-000436,processes,fabrication_unspecified,Codex (OpenAI),2026-12-11,VERIFIED,Our fabrication division can quickly render solid surface kitchens and laminate tops.
+SITE-000436,processes,fabrication_unspecified,Gemini 4 Hydrogen (Google),2026-12-11,VERIFIED,Our fabrication division can quickly render solid surface kitchens and laminate tops.
