@@ -10,11 +10,14 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+if not __debug__:
+    raise SystemExit("Run without -O")
+
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(sys.argv[1]).resolve()
 rows = json.loads((root / "directory.json").read_text())["rows"]
-assert __debug__ and len(rows) == 834 and len({r["id"] for r in rows}) == 792
+assert len(rows) == 834 and len({r["id"] for r in rows}) == 792
 summit = [r for r in rows if r["co"] == "Summit" and "1" in r["tok"]["ring"]
           and "injection_molding" in r["tok"]["proc"]]
 assert len(summit) == 15
