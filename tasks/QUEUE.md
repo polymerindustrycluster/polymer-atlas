@@ -2,6 +2,8 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-1211-forms 2026-12-12` **ATLAS-40/38 regional tubing search.** Show dated company disclosures at the reporting site. John and a PIC supplier researcher will use the directory on 2026-12-14. Check use again on 2027-01-10.
+
 - [ ] `claimed:atlas-1211-marketvis 2026-12-12` **ATLAS-40 regional market matches.** Show which site or organization supplied each selected market and its evidence label. First user John at PIC evaluating a shortlist on 2026-12-14. Check use again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-directory 2026-12-12` **ATLAS-40 regional directory.** Connect company and address searches to the matching PIC-18 sites and evidence. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
@@ -595,10 +597,12 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `done 2026-11-16` #341 Ohio federal re-match on newly addressed sites: 73 FRS + 32 TRI_TRIFID registry links on 91 sites, 12 site employee bands, 103 evidence rows (frame: 570 existing active Ohio sites).
 - [x] `done 2026-11-16` #340 PIC membership snapshot: 61 public listings (54 Investing, 7 Cornerstone); 60 member rows refreshed, 1 added (Custom Rubber, MBR-000061, ORG-000113).
 - [x] `done 2026-11-16` #338 NEI SCC scout (packet only, 0 canonical rows): 45 Ohio address/ZIP site candidates (30 in PIC-18); 20 seeded checks = 2 VERIFIED / 18 STILL_UNCERTAIN; NO-GO on bulk fills.
+- [ ] `claimed:atlas-1211-ppp 2026-12-12` **PIC-18 historical PPP bands.** Check previously missed corporate loans for blank Ohio bands under R13. [Journal](pic18-ppp-bands-2026-12-12/README.md)
 - [x] `done 2026-11-16` #345 PPP scout (packet only, 0 applied): 1,953 retained business-loan rows screen to 152 of 490 street-less and 346 of 827 blank-band active PIC-18 sites.
 - [x] `done 2026-11-16` #337 Backlog 4: 13 evidence rows on 5 organizations and 3 sites; 4 of 9 cases VERIFIED-applied, 5 STILL_UNCERTAIN; Silgan Thomaston and Kingspan Stillwater materials filled, tiers unchanged.
 - [x] `done 2026-11-16` #342 Census ZIPs: 348 blank site ZIPs filled of 473 blank in the 5,631-row frame, 125 held; SCHEMA v1.13.2 reference-normalization exemption; changed sites A 54 / B 223 / C 63 / U 8.
 - [x] `done 2026-11-16` #335 SAM entity scout (packet only, 0 canonical rows): 911,820 source rows → 911,352 indexed rows / 903,667 UEIs after excluding 466 D&B and 2 undated rows.
+- [ ] `claimed:atlas-1211-ueipair 2026-12-12` **PIC-18 federal recipient identifiers.** Check two blank organization UEIs against the public SAM extract and FY2024 recipient records. [Pass journal](pic18-federal-recipient-ids-2026-12-12/README.md).
 - [x] `done 2026-11-16` #355 SAM UEI links: +472 organization UEI links in registry_links.csv from 595 exact pairs; 123 held.
 - [x] `done 2026-11-19` (merged PR #412; was `in-pr:claude-code 2026-11-19`) **Wrong LEI links: 3 removed** (Vertex ORG-000174, Custom Molded Products ORG-000780, Delco ORG-001383). Each pointed at a same-name company in another state; codex and Antigravity both SOUND. `tasks/lei-link-removals-2026-11-19/README.md`.
   - **Sterilite ORG-001384: LEI kept** (owner ruling 2026-11-19e): the record is the parent, Sterilite Corporation (its legal name, its Townsend MA HQ plant and three other out-of-state plants operated by Sterilite Corporation). Its HQ field (Massillon, OH) and its staging note are wrong: see the follow-up under `tasks/owner-rulings-2026-11-19e/`. **Still open:** LyondellBasell ORG-000735 (unclear).
@@ -773,6 +777,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-p3-fetch-fallback 2026-11-25` **HTTP/1.1 transport fallback and ACQUISITION rows for the two 2026-11-25 bare-curl runs (fetcher, split from the browser PR):** one retry over HTTP/1.1 on curl exits 35, 60 and 92. Branch `agent/claude-code/fetch-fallback-docs-2026-11-25`. Non-data PR.
 - [ ] `claimed:atlas-1211-decnav 2026-12-12` **PIC-18 December company navigation.** Verify blank LinkedIn destinations against held corporate pages under section 4.4. Branch `agent/codex/atlas-1211-decnav`.
 - [ ] `claimed:atlas-1211-anchors 2026-12-12` **PIC-18 company navigation.** Check four blank company links against operator pages and dated lookup records. [Journal](pic18-operator-navigation-2026-12-12/README.md)
+- [ ] `claimed:atlas-1211-archive4 2026-12-12` **PIC-18 archived company navigation.** Check four blank links against archived operator pages and dated company lookups. [Journal](pic18-archived-navigation-2026-12-12/README.md)
 - [ ] `claimed:atlas-1211-guestnav 2026-12-12` **PIC-18 company navigation.** Check November guest pages for blank organization LinkedIn links under section 4.4. Branch `agent/codex/atlas-1211-guestnav`.
 
 - [ ] `claimed:atlas-p2-linkedin-evidence-route 2026-11-25` **LinkedIn evidence route (SCHEMA v1.21.0, binding gate, validator, docs):** `source_class=linkedin_company`, org grain, replayed capture, tier ceiling proposed `supports_A` (owner to confirm). Branch `agent/claude-code/linkedin-evidence-route-2026-11-25`. Non-data PR; adds no data rows.
@@ -867,5 +872,13 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-charter 2026-12-12` **PIC-18 Ohio charter numbers.** Check the 76 screened organizations against the December Ohio Secretary of State sessions. Fill only unambiguous blank organization links. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-charters-2026-12-12/README.md).
 
 - [ ] `claimed:atlas-1211-punct 2026-12-12` **PIC-18 Ohio registration suffix check.** Check only the 22 authorized titles and add unambiguous organization numbers. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-suffix-2026-12-12/README.md).
+
+- [ ] `claimed:atlas-1211-directepa 2026-12-12` **PIC-18 direct EPA lookup keys.** Check only the 16 authorized RCRA and NPDES identifiers against the original facility records. Keep seven other keys on hold. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-direct-epa-2026-12-12/README.md).
+
+- [ ] `claimed:atlas-1211-ein 2026-12-12` **PIC-18 sponsor identifiers.** Check three blank organization EINs against the original EFAST2 sponsor filings and competing records. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-sponsor-ids-2026-12-12/README.md).
+
+- [ ] `claimed:atlas-1211-techdoc 2026-12-12` **ATLAS-33 Ohio TechCred source correction.** Reconcile the recipient file and discovery limits in the registry and source guide. First user John at PIC on 2026-12-14. Check use on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-sourcereg 2026-12-12` **Source register.** Reconcile 33 shared-store folder names with held receipts and document use limits. First user John at PIC on 2026-12-14. Check use on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-permitvis 2026-12-12` **ATLAS-40 Ohio air permit citations.** Link verified filing references on site profiles and show the Akron material’s pilot scope. First user John on 2026-12-14. Check use on 2027-01-10. Run `python3 -B -m unittest scripts.test_build_site.DirectoryFixtureTest.test_profile_air_permits`.
