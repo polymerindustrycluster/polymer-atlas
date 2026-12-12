@@ -20,17 +20,37 @@ if not __debug__:
 
 class Targets(HTMLParser):
     """Only real profile IDs and index hrefs count, in document order."""
+    # These generated pages use a small vocabulary. HTMLParser also reports
+    # tags inside detached template contents and some text-only elements.
+    TAGS = frozenset("""html head title meta link body header button nav main footer script h1 h2
+        div p span a strong abbr br img ul li dl dt dd details summary table caption thead tbody tr th td""".split())
+
     def __init__(self, text):
         super().__init__()
         self.ids = []
         self.links = []
         self.boundary = None
+        self.text_only = None
         self.feed(text)
         self.close()
+        assert self.text_only is None, self.text_only
+
+    def handle_endtag(self, tag):
+        if self.text_only:
+            assert tag == self.text_only, tag
+            self.text_only = None
+
+    def handle_startendtag(self, tag, attrs):
+        assert tag in ("meta", "link", "br", "img"), tag
+        self.handle_starttag(tag, attrs)
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
-        assert tag != "base" and len(fields) == len(attrs), tag
+        assert tag in self.TAGS and not self.text_only and len(fields) == len(attrs), tag
+        assert not {"inert", "popover", "aria-hidden", "style"}.intersection(fields), tag
+        assert "hidden" not in fields or tag == "button", tag
+        if tag in ("title", "button", "script"):
+            self.text_only = tag
         sid = fields.get("id", "")
         if sid.startswith("SITE-"):
             assert tag == "details" and fields.get("class") == "site", sid
@@ -106,5 +126,12 @@ def reconcile(root):
 if __name__ == "__main__":
     assert not Targets('<details class="site" data-id="SITE-001643">').ids
     assert Targets('<a href="orgs/ORG-000299/html#SITE-000318">').links != [("orgs/ORG-000299.html", "SITE-000318")]
+    for target in ('<details class="site" id="SITE-001643"></details>', '<a href="orgs/ORG-000299.html#SITE-000318">Site</a>'):
+        try:
+            Targets(f"<template>{target}</template>")
+        except AssertionError as exc:
+            assert str(exc) == "template"
+        else:
+            raise AssertionError("accepted a template destination")
     reconcile(Path(sys.argv[1]))
     print("All mapped IDs, data fields, profile anchors and static index links agree")
