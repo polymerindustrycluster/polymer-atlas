@@ -882,3 +882,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-sourcereg 2026-12-12` **Source register.** Reconcile 33 shared-store folder names with held receipts and document use limits. First user John at PIC on 2026-12-14. Check use on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-permitvis 2026-12-12` **ATLAS-40 Ohio air permit citations.** Link verified filing references on site profiles and show the Akron material’s pilot scope. First user John on 2026-12-14. Check use on 2027-01-10. Run `python3 -B -m unittest scripts.test_build_site.DirectoryFixtureTest.test_profile_air_permits`.
+
+- [ ] `claimed:atlas-1211-dot 2026-12-12` **PIC-18 carrier identifiers.** Verify three corporate USDOT links under §4.8 for organization lookup only. First user John at PIC on 2026-12-15. Check use on 2027-01-10. Replay `tasks/pic18-carrier-ids-2026-12-12/check.py`.
