@@ -1403,3 +1403,30 @@ gives the checks and reversal.
 
 These are lookup keys only. They establish no permit validity, current
 operations, activity, compliance, ownership or safety conclusion.
+
+## 2026-12-12 · Ohio EPA document pilot
+
+At 09:54 EST the owner reopened the December 6
+eDocument deferral for three sites only, in order SITE-000227,
+SITE-001490 and SITE-001439. Expansion required at least one verified
+final permit stating a missing process or material for that holder,
+unit and premises, with a second reading. The public route required
+human interaction before the permit search could proceed. No qualifying
+instrument was verified. Stop here. This access limit says nothing
+about permit existence or plant activity.
+
+## 2026-12-12 · Ohio submission to the National Emissions Inventory
+
+At 10:35 EST the owner chose “Allow the narrow NEI check and separate
+review”. The [November 16 scout](tasks/nei-scc-scout-2026-11-16/README.md)
+left source classification codes as leads. That limit stands. The
+new [§4.13 check](docs/SCHEMA.md) covers direct
+Ohio-submitted coating-line wording at the exact operator and site
+in the 2023 annual inventory. It uses the existing government filing
+ceiling only for that historical activity.
+
+The Sure-Foot candidate at SITE-001439 requires separate source replay
+and review before a data change. A line applying coating does not
+establish adhesive manufacture, contract work or present activity.
+Dudick's mixing and filling descriptions do not establish coating
+application. The separate eDocument stop stands.

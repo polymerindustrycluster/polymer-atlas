@@ -1824,6 +1824,100 @@ class V120Routes(unittest.TestCase):
         self.assertIn("filing variant addition has no matching evidence row", output)
 
 
+class OhioNeiRoute(unittest.TestCase):
+    """Synthetic business and locators model the Region 5 application-line case."""
+    def setUp(self):
+        self.site = dict(site_id="SITE-000001", org_id="ORG-000001", street_address="10 Mill Road Unit 3",
+                         city="Kent", county="Portage", state="OH", country="US", zip="44240")
+        self.org = dict(org_id="ORG-000001", legal_name="Mill-Finish Co.", trade_names="Mill Coatings")
+        self.idx = b.Index([self.site], [self.org])
+        self.row = dict(
+            evidence_id="EVD-000001", _at="fixture", record_table="sites", record_id="SITE-000001",
+            claim_type="activity", source_class="government_filing", address_role="", tier_effect="supports_A",
+            created_by="codex inventory-test", observed_date="2023-12-31",
+            source_ref="EPA NEI 2023 annual point inventory, Region 5, 2023OHEPA, Ohio agency ID 0200000001, "
+                       "EIS facility 10000001, unit 21000002, process 310000003, "
+                       "raw/ghgrp-nei/2026-11-23-archive-snapshot/nei/2023nei_facility_process_byregion_21jul2026.zip!"
+                       "eis_report_38215_process_R5.zip!emis_sum_proc_38215.csv@12",
+            claim_detail="processes coating_applying in the 2023 inventory only; quote: "
+                         "site name: Mill-Finish Co. (0200000001); physical address: 10 Mill Road Unit 3, Kent, OH 44240; "
+                         "county: Portage; EIS facility ID: 10000001; EIS unit ID: 21000002; EIS process ID: 310000003; "
+                         "unit description: Adhesive coating line.; "
+                         "process description: Adhesive Coating Line equipped with a catalytic oxidizer",
+            notes="Operator ORG-000001. Annual routine inventory, untagged. Process row 12.")
+
+    def verdict(self, idx=None, day=None, **changes):
+        result, = b.judge_all([dict(self.row, **changes)], idx or self.idx, strict_as_of=day)
+        return result["verdict"]
+
+    def reject(self, **changes):
+        for day in (None, b.date(2026, 12, 12)):
+            with self.subTest(changes=changes, day=day):
+                self.assertNotEqual(self.verdict(day=day, **changes), "PASS")
+
+    def test_real_shape_and_age(self):
+        self.assertEqual(self.verdict(), "PASS")
+        self.assertEqual(self.verdict(day=b.date(2026, 12, 12)), "PASS")
+        self.assertEqual(self.verdict(day=b.date(2033, 12, 31)), "PASS")
+        for day in (b.date(2034, 1, 1), b.date(2022, 12, 31)):
+            self.assertNotEqual(self.verdict(day=day), "PASS")
+        self.assertEqual(b.strict_family(self.row["source_ref"]), "epa_nei")
+        self.assertEqual(b.strict_filing_date(self.row, "epa_nei"), ("2023-12-31", "period_year"))
+
+    def test_only_dated_site_application(self):
+        for key, bad in dict(record_table="organizations", record_id="SITE-000002", claim_type="scope",
+                             source_class="registry", tier_effect="supports_B", address_role="physical",
+                             observed_date="2023-02-29", notes="", extra="other").items():
+            self.reject(**{key: bad})
+        self.reject(observed_date="2024-12-31")
+        self.reject(notes=self.row["notes"] + " raw/other@12")
+        self.reject(notes=self.row["notes"].replace("000001", "000002"))
+        self.reject(notes=self.row["notes"].replace("row 12", "row 13"))
+        for old, new in (("Region 5", "Region 4"), ("2023", "2020"), ("OHEPA", "EPA"), ("OHEPA", "TRI"),
+                         ("0200000001", "0200000002"), ("10000001", "10000002"), ("21000002", "21000003"),
+                         ("310000003", "310000004"), ("R5", "R1"), ("@12", "@0"), ("@12", ""), ("@12", "@14"),
+                         ("@12", "@12 raw/a@4"), ("@12", "@1517648"), ("proc", "fac")):
+            self.reject(source_ref=self.row["source_ref"].replace(old, new))
+        for old, new in (("coating_applying", "coating_formulation"), ("coating_applying", "adhesive manufacture"),
+                         ("coating_applying", "customer coating"), ("2023", "2024"), ("Mill-Finish", "Mill Finish"),
+                         ("Co.", "LLC"), ("Mill-Finish Co.", "Mill Coatings"), (" (0200000001)", ""),
+                         ("0200000001", "0200000002"), ("Unit 3", ""), ("Unit 3", "Unit 4"), ("Kent", "Akron"),
+                         ("Portage", "Summit"), ("OH", "PA"), ("44240", "44241"), ("10 Mill", "11 Mill"),
+                         ("Adhesive coating line.", ""), ("Adhesive coating line.", "SCC 40209990"),
+                         ("Adhesive coating line.", "Mixing Station No. 6"), ("Coating Line", "Mixing No. 6"),
+                         ("Adhesive Coating", "No Adhesive Coating"), ("oxidizer", "oxidizer; quote: extra")):
+            self.reject(claim_detail=self.row["claim_detail"].replace(old, new))
+
+    def test_identity_at_both_revisions(self):
+        for field, value in (("parent_org_id", "ORG-000009"), ("ultimate_parent_name", "Mill Holdings"),
+                             ("successor_org_id", "ORG-000002"), ("legal_name", "Mill-Finish Inc.")):
+            idx = b.Index([self.site], [dict(self.org, **{field: value})])
+            self.assertNotEqual(self.verdict(idx), "PASS")
+        other = dict(self.org, org_id="ORG-000002")
+        for bad in (b.Index([self.site], [self.org, other]),
+                    b.Index([dict(self.site, org_id=other["org_id"])], [other]),
+                    b.Index([self.site, dict(self.site, site_id="SITE-000002")], [self.org]),
+                    b.Index([dict(self.site, street_address="10 Mill Road")], [self.org]),
+                    b.Index([dict(self.site, country="CA")], [self.org])):
+            self.assertNotEqual(self.verdict(bad), "PASS")
+            results = b.judge_all([self.row], self.idx)
+            b.check_address_routes(results, {"EVD-000001": self.row}, self.idx, bad, [], None, [self.row])
+            self.assertNotEqual(results[0]["verdict"], "PASS")
+
+    def test_same_ordinal_in_another_file_is_unrelated(self):
+        other = dict(self.row, source_ref="OSHA inspection raw/other.csv@12")
+        results = b.judge_all([self.row], self.idx)
+        b.check_address_routes(results, {"EVD-000001": self.row}, self.idx, self.idx, [other], None, [self.row])
+        self.assertEqual(results[0]["verdict"], "PASS")
+
+    def test_locator_conflict(self):
+        for old in (dict(self.row, record_id="SITE-000002"),
+                    dict(self.row, source_ref=self.row["source_ref"].replace("10000001", "10000003"))):
+            results = b.judge_all([self.row], self.idx)
+            b.check_address_routes(results, {"EVD-000001": self.row}, self.idx, self.idx, [old], None, [self.row])
+            self.assertNotEqual(results[0]["verdict"], "PASS")
+
+
 class OhioRouteStreets(unittest.TestCase):
     def test_state_route_spellings_in_both_directions(self):
         for form in ("160 OH-45", "160 SR 45", "160 State Route 45"):
@@ -2117,6 +2211,15 @@ class SbaPppRoute(unittest.TestCase):
             v, why, info = b.judge(self.row(rid, quote, table=table), self.idx)
             self.assertEqual(v, "FAIL", (why, info))
             self.assertIn(reason, why.split("+"))
+
+    def test_nei_markers_cannot_ride_a_loan(self):
+        good = self.row("S-ONE", self.OK, table="sites")
+        self.check(good, "PASS")
+        for key, extra in (("source_ref", " EPA NEI"), ("claim_detail", "; EIS process ID: 100000003"),
+                           ("notes", "raw/ghgrp-nei/report.csv@1"), ("notes", "2023OHEPA")):
+            with self.subTest(key=key):
+                bad = dict(good, **{key: good.get(key, "") + extra})
+                self.assertNotEqual(b.judge(bad, self.idx)[0], "PASS")
 
     def test_correct_row_passes_on_organization_and_site(self):
         self.both(self.OK, "PASS")

@@ -617,6 +617,87 @@ def delegated_site(idx, org_id):
 
 
 
+# §4.13: the Ohio submission, not an SCC translation or an inventory-wide qualification.
+# The source packet must separately replay the files, crosswalk and exact descriptions.
+NEI_MEMBER = ("raw/ghgrp-nei/2026-11-23-archive-snapshot/nei/2023nei_facility_process_byregion_21jul2026.zip!"
+              "eis_report_38215_process_R5.zip!emis_sum_proc_38215.csv")
+NEI_REF = re.compile(
+    r"EPA NEI 2023 annual point inventory, Region 5, 2023OHEPA, Ohio agency ID (?P<agency>(?!0000000000)[0-9]{10}), "
+    r"EIS facility (?P<facility>[1-9][0-9]{0,8}), unit (?P<unit>[1-9][0-9]{0,8}), process (?P<process>[1-9][0-9]{0,8}), "
+    + re.escape(NEI_MEMBER) + r"@(?P<row>[1-9][0-9]{0,6})")
+NEI_DETAIL = re.compile(
+    r"processes coating_applying in the 2023 inventory only; quote: site name: (?P<name>[^;:|@()]+) "
+    r"\((?P<agency>[0-9]{10})\); physical address: (?P<address>(?P<street>[^;:|@]+), (?P<city>[^,;:|@]+), OH "
+    r"(?P<zip>[0-9]{5})); county: (?P<county>[^,;:|@]+); EIS facility ID: (?P<facility>[0-9]+); "
+    r"EIS unit ID: (?P<unit>[0-9]+); EIS process ID: (?P<process>[0-9]+); "
+    r"unit description: Adhesive coating line\.; process description: Adhesive Coating Line equipped with a catalytic oxidizer")
+NEI_NOTES = re.compile(r"Operator (?P<owner>ORG-[0-9]{6})\. Annual routine inventory, untagged\. Process row (?P<row>[0-9]+)\.")
+NEI_MARKER = re.compile(r"\b(?:EPA[\s_.-]*NEI|NEI[\s_-]+(?:2023|annual|point|inventory)|[0-9]{4}(?:NEI|OHEPA)|EIS[\s_-]+(?:facility|unit|process))\b"
+                        r"|ghgrp-nei|nei_facility_process|eis_report_38215|emis_sum_proc_38215", re.I)
+
+
+def nei_identity(ev, idx, form, owner):
+    site = idx.sites.get(ev["record_id"])
+    orgs = idx.tables["organizations"]
+    org = orgs.get(owner)
+    if not site or site.get("org_id") != owner or not org:
+        return "nei_site_owner"
+    name = form["name"].casefold()
+    if (org.get("parent_org_id") or org.get("ultimate_parent_name") or org.get("successor_org_id")
+            or not name_key(name) or (org.get("legal_name") or "").casefold() != name
+            or sum((o.get("legal_name") or "").casefold() == name for o in orgs.values()) != 1):
+        return "nei_legal_operator"
+    street = form["street"]
+    if (site.get("state") != "OH" or site.get("country") not in ("US", "USA")
+            or record_zip5(site.get("zip")) != form["zip"]
+            or any((site.get(k) or "").casefold() != form[f].casefold()
+                   for k, f in (("street_address", "street"), ("city", "city"), ("county", "county")))
+            or not has_civic_number(street_key(street)) or not same_street(site["street_address"], street)
+            or designators_compare(site["street_address"], street) != "equal"):
+        return "nei_premise"
+    if any(other.get("site_id") != ev["record_id"] and other.get("state") == "OH"
+           and (record_zip5(other.get("zip")) == form["zip"] or squash(other.get("city")) == squash(form["city"]))
+           and same_street(other.get("street_address") or "", street) for other in idx.sites.values()):
+        return "nei_ambiguous_premise"
+    return ""
+
+
+def judge_nei(ev, idx):
+    if None in ev.values() or set(ev) - {"_at"} != set(EVIDENCE_HEADER):
+        return "UNINSPECTABLE", "nei_row_width", {}
+    if (ev["record_table"], ev["source_class"], ev["claim_type"], ev["address_role"], ev["tier_effect"]) != (
+            "sites", "government_filing", "activity", "", "supports_A"):
+        return "UNINSPECTABLE", "nei_claim", {}
+    ref = NEI_REF.fullmatch(ev["source_ref"])
+    form = NEI_DETAIL.fullmatch(ev["claim_detail"])
+    note = NEI_NOTES.fullmatch(ev["notes"])
+    if (not ref or not form or not note or not ev["claim_detail"].isprintable() or not directory_label(ev["created_by"])
+            or ev["observed_date"] != "2023-12-31" or ref["row"] != note["row"] or int(ref["row"]) > 1517647
+            or any(form[k] != ref[k] for k in ("agency", "facility", "unit", "process"))):
+        return "UNINSPECTABLE", "nei_form", {}
+    if reason := nei_identity(ev, idx, form, note["owner"]):
+        return "HELD", reason, {}
+    return "PASS", "nei_reported_application", {}
+
+
+def check_nei_routes(results, evs, base_idx, base_evs, head_evs):
+    """Recheck the base identity and refuse conflicting versions of one physical process row."""
+    for result in results:
+        if result["reason"] != "nei_reported_application":
+            continue
+        ev = evs[result["evidence_id"]]
+        reason = nei_identity(ev, base_idx, NEI_DETAIL.fullmatch(ev["claim_detail"]), NEI_NOTES.fullmatch(ev["notes"])["owner"])
+        if reason:
+            result.update(verdict="HELD", reason="base:" + reason)
+            continue
+        locator = NEI_MEMBER + ev["source_ref"].partition(NEI_MEMBER)[2]
+        for row in (*base_evs, *head_evs):
+            if ((row.get("source_ref") or "").endswith(locator)
+                    and any(ev[k] != row.get(k) for k in ("record_id", "source_ref", "claim_detail", "notes"))):
+                result.update(verdict="HELD", reason="nei_locator_conflict")
+                break
+
+
 def judge_ppp(ev, idx, quote):
     """SBA PPP loan rows, `quote: borrower_name: X; business_type: T; address: STREET, CITY, OH ZIP` (SCHEMA §4.13).
     size_band only (every other use of PPP data stays a lead) and only a whitelisted borrower type. Returns a verdict, or None for a
@@ -850,6 +931,8 @@ def judge(ev, idx, _alone=False, final=False):
         or not detail.startswith("offers_line_from; quote: ") or not detail.partition("; quote: ")[2].strip()
     ):
         return "HELD", "line_offer_needs_own_site_quote", {}
+    if any(NEI_MARKER.search(v or "") for v in (src, detail, ev.get("notes"))):
+        return judge_nei(ev, idx)
     if table not in idx.tables:
         return "UNINSPECTABLE", "other_table", {}
     rec = idx.record(table, rid)
@@ -1035,6 +1118,7 @@ STRICT_FAMILIES = {
     "osha_insp": ({"government_filing"}, r"(?:inspection|activity)[ ,#:]*(?:id=)?(\d{6,10})|inspection_detail\?id=(\d{6,10})",
         r"opened (\d{4}-\d{2}-\d{2})"),
     "epa_echo": (STRICT_FILING_CLASSES, r"\b([A-Z]{2,3}[A-Z0-9]?\d{6,12}|\d{9,12})\b", None),
+    "epa_nei": ({"government_filing"}, None, None),
     "epa_frs": (STRICT_FILING_CLASSES, r"(?:registry(?: ID)?|registry_id=)[ =]*(\d{9,12})", None),
     "epa_tri": ({"government_filing"}, r"TRIFID[ =:]*([0-9A-Z]{10,15})|(?:facility record|trifid)[ =:]*([0-9A-Z]{10,15})",
         r"\bRY(\d{4})\b"),
@@ -1055,6 +1139,8 @@ STRICT_RAW_LOCATOR = re.compile(r"raw/\S+@\d+")
 
 
 def strict_family(s):
+    if NEI_MARKER.search(s):
+        return "epa_nei"
     if s.startswith("SBA PPP") or "data.sba.gov" in s:
         return "sba_ppp"
     if re.search(r"\bITA\b|ITA_300A", s):
@@ -1095,6 +1181,9 @@ def strict_citation_reason(ev, fk):
         if ref and _iso_date(ref[3]):
             return ""
         return "citation_not_loan_release" if "data.sba.gov" in s else "citation_malformed"
+    if fk == "epa_nei":
+        ref = NEI_REF.fullmatch(s)
+        return "" if ref and int(ref["row"]) <= 1517647 else "citation_malformed"
     if fk == "sec":
         return "" if edgar_ref(s) else "citation_not_edgar_accession_url"
     _, idrx, perrx = STRICT_FAMILIES[fk]
@@ -1137,6 +1226,8 @@ def strict_filing_date(ev, fk):
     m = re.search(r'DateApproved="(\d{2})/(\d{2})/(\d{4})"', t)
     if m:
         return f"{m[3]}-{m[1]}-{m[2]}", "filing_date"
+    if fk == "epa_nei":
+        return ("2023-12-31", "period_year") if NEI_REF.fullmatch(ev["source_ref"]) else ("", "none")
     if fk in ("epa_tri", "dol_efast", "sec"):
         y = first_group(r"\bRY(\d{4})\b|\bPY(\d{4})\b|\bFY(\d{4})\b", t)
         if y:
@@ -1176,6 +1267,8 @@ def strict_quote_parts(ev):
     """Operator fields and address from a quote already passed by judge()."""
     q = ev["claim_detail"].partition("quote:")[2].strip()
     src = ev["source_ref"]
+    if NEI_REF.fullmatch(src) and (form := NEI_DETAIL.fullmatch(ev["claim_detail"])):
+        return [form["name"]], form["address"]
     f = labelled_fields(q)
     if f:  # An establishment or facility label alone is not an operator field.
         ops = ("operator", "permittee", "company_name", "legal_name", "borrower_name", "dba_name")
@@ -1773,6 +1866,8 @@ def check_linkedin_routes(results, evs, idx, store, read):
 def source_family(src):
     if src.startswith("http"):
         return "url"
+    if NEI_MARKER.search(src):
+        return "EPA NEI"
     fam = family_of(src)
     return fam[0].strip() if fam else "other:" + re.split(r"[(,:;]", src)[0].strip()[:30]
 
@@ -1790,7 +1885,7 @@ def judge_all(evs, idx, *, strict_as_of=None):
         assert v in VERDICTS, v
         out.append({"evidence_id": ev["evidence_id"], "at": ev["_at"], "record_table": ev["record_table"],
                     "record_id": ev["record_id"], "claim_type": ev["claim_type"], "created_by": ev["created_by"],
-                    "source_family": source_family(ev["source_ref"]), "verdict": v, "reason": reason,
+                    "source_family": source_family(ev["source_ref"] or ""), "verdict": v, "reason": reason,
                     "name_alt": info.get("name_alt", ""), "street_limit": info.get("street_limit", ""),
                     "hq_basis": info.get("hq_basis", ""), "if_facility_operator": info.get("if_facility_operator", ""),
                     "name_basis": info.get("name_basis", ""), "also_passes_on": info.get("also_passes_on", "")})
@@ -2775,6 +2870,7 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
 
 
 def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs):
+    check_nei_routes(results, evs, base_idx, base_evs, head_evs)
     additions = set()
     for oid, org in idx.tables["organizations"].items():
         held = base_idx.orgs.get(oid, {}).get("trade_names")
