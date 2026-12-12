@@ -14,7 +14,7 @@ if not __debug__:
 HERE = Path(__file__).resolve().parent
 prior = runpy.run_path(str(HERE.parent / "pic18-direct-epa-2026-12-12/check.py"))
 git, rows, encode, reject, gate, m = (prior[k] for k in ("git", "rows", "encode", "reject", "gate", "m"))
-BASE = "50f0c8469d6bbff478a4c78e3b97855b25c877f4"
+BASE = "868dfad8e2c12b89f18f5fc5d88442690d6605a0"
 TABLE = "data/registry_links.csv"
 TOTALS = (232197, 227009, 186089, 764636, 800594, 775905, 394234, 398620, 400288,
           214978, 259758, 289534, 290475, 293391, 317978, 346799)  # INPUTS order
@@ -128,7 +128,7 @@ def main():
     files = {"check.py", "packet.csv", "INPUTS.sha256", "README.md"}
     paths = git("diff", "--no-renames", "--name-only", BASE, "HEAD").decode().splitlines()
     assert set(paths) == {TABLE, "tasks/QUEUE.md"} | {f"tasks/{HERE.name}/{f}" for f in files}
-    assert sha256(git("show", "HEAD:tasks/QUEUE.md")).hexdigest() == "10c47da76f3e183c1a84259c69ff4bd5f9a487229c35393a9eac9c9ee40b98ad"
+    assert sha256(git("show", "HEAD:tasks/QUEUE.md")).hexdigest() == "5941950b1eafce6d8d4907bbb11a89cd6f937aa6c5c318e263e4425c61c92ad9"
     packet = (HERE / "packet.csv").read_bytes()
     assert sha256(packet).hexdigest() == "dcefda90b7d6586942d8f92447c80763af4f58d2ff7f696534ad08ea25dd3091", "packet"
     links = rows(packet)

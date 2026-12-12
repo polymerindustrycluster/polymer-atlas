@@ -1,6 +1,6 @@
 # PIC-18 sponsor identifiers · December 12, 2026
 
-Pass base #666 `50f0c8469d6bbff478a4c78e3b97855b25c877f4`. The
+Pass base #667 `868dfad8e2c12b89f18f5fc5d88442690d6605a0`. The
 [packet](packet.csv) fixes the three blank organization links before
 application. Append only its first six fields, in order, to
 `data/registry_links.csv`. Preserve all 8,099 prior links byte for byte.
