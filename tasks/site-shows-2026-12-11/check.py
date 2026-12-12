@@ -1,4 +1,5 @@
 """Run with uv run --with playwright python check.py <build/pages>. Requires Chrome."""
+from base64 import b64encode
 from collections import Counter
 import csv
 from functools import partial
@@ -15,6 +16,88 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 def read(name):
     with name.open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
+
+
+def visible_nodes(phone):
+    """Find finger targets in the rendered image, below the legend. Canvas existence misses a tiny graph."""
+    return phone.evaluate("""async png => {
+      const image = await createImageBitmap(new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))]));
+      const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+      const w = canvas.width = image.width, h = canvas.height = image.height;
+      ctx.drawImage(image, 0, 0);
+      const rgb = ctx.getImageData(0, 0, w, h).data, hits = [];
+      const lit = (x,y) => {
+        const i = 4*(y*w+x);
+        return rgb[i]+rgb[i+1]+rgb[i+2] > 300;
+      };
+      const top = Math.ceil(document.querySelector("#legend").getBoundingClientRect().bottom);
+      for (let y=top+14; y<h-14; y+=2) for (let x=14; x<w-14; x+=2) {
+        if (!lit(x,y)) continue;
+        let r = 1;
+        while (r<14 && lit(x-r,y) && lit(x+r,y) && lit(x,y-r) && lit(x,y+r) &&
+               lit(x-r,y-r) && lit(x+r,y+r) && lit(x-r,y+r) && lit(x+r,y-r)) ++r;
+        if (r>=5) hits.push([x,y,r]);
+      }
+      const targets = [];
+      for (const [x,y] of hits.sort((a,b) => b[2]-a[2])) {
+        if (targets.every(([a,b]) => Math.hypot(a-x,b-y)>24)) targets.push([x,y]);
+        if (targets.length === 8) break;
+      }
+      return targets;
+    }""", b64encode(phone.screenshot(scale="css")).decode())
+
+
+def check_touch(phone):
+    phone.locator("#network").tap()
+    expect(phone.locator("#stage canvas")).to_be_visible(timeout=20000)
+    expect(phone.locator("#notice")).to_be_hidden()
+    phone.wait_for_timeout(300)
+    assert visible_nodes(phone), "empty first view"
+    phone.wait_for_timeout(4200)  # The previous late camera fit collapsed the plot after startup.
+    targets = visible_nodes(phone)
+    assert len(targets) >= 3, ("no usable network after settling", targets)
+    for x, y in targets:
+        phone.touchscreen.tap(x, y)
+        phone.wait_for_timeout(240)
+        if phone.locator("#caption").is_visible():
+            break
+    expect(phone.locator("#caption h2")).to_be_visible()
+    phone.locator("#reset").tap()
+    phone.set_viewport_size({"width": 320, "height": 568})
+    phone.locator("#next").tap()
+    phone.locator("#next").tap()
+    phone.locator("#p12").tap()
+    expect(phone.locator("#caption .step")).to_contain_text("Show 2 of 60")
+    show = phone.locator("#caption h2").inner_text()
+    phone.set_viewport_size({"width": 568, "height": 320})
+    expect(phone.locator("#caption h2")).to_have_text(show)
+    expect(phone.locator("#caption h2")).to_be_in_viewport(ratio=1)
+    expect(phone.locator("#caption a").first).to_be_in_viewport(ratio=1)
+    expect(phone.locator("#p12")).to_have_attribute("aria-pressed", "true")
+    phone.locator("#leave").tap()
+    expect(phone.locator("#network")).to_be_focused()
+    phone.close()
+
+
+def check_no_webgl(browser, url, errors):
+    phone = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    phone.on("pageerror", lambda exc: errors.append(str(exc)))
+    phone.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+          return type.startsWith("webgl") ? null : get.call(this, type, ...args);
+        };""")
+    phone.goto(url)
+    phone.locator("#network").tap()
+    expect(phone.locator("#notice")).to_contain_text("3D unavailable")
+    phone.locator("#next").tap()
+    link = phone.locator("#caption a").first
+    destination = link.get_attribute("href")
+    link.tap()
+    expect(phone.locator("#tour")).to_be_hidden()
+    expect(phone.locator("#results")).to_be_focused()
+    assert phone.url.endswith(destination)
+    expect(phone.locator("#list li").first).to_be_visible()
+    phone.close()
 
 
 def check(browser, url):
@@ -41,6 +124,10 @@ def check(browser, url):
         pg.locator("#forward").click()
     assert actual == expected
     assert not any("force-graph" in u or "trade-shows.json" in u for u in requests)
+    pg.locator("#q").fill("EVP-000025 PA International")
+    expect(rows).to_have_count(1)
+    assert "Pittsburgh, PA International Elastomer Conference" in rows.locator(".edition").text_content()
+    pg.locator("#clear").click()
     pg.goto(url + "#EVT-000072")
     pg.locator("#q").fill("Sherwin-Williams")
     expect(rows).to_have_count(4)
@@ -71,11 +158,15 @@ def check(browser, url):
     assert not errors, errors
     assert all(u.startswith(url.split("/graph/")[0] + "/") for u in requests)
     phone = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    phone.on("pageerror", lambda exc: errors.append(str(exc)))
     phone.goto(url + "#ORG-000238")
     phone.locator("#q").fill("Adhesives & Bonding Expo")
     expect(phone.locator("#list .role")).to_have_text(["Exhibitor", "Sponsor", "Exhibitor"])
     phone.locator("#clear").tap()
     assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    check_touch(phone)
+    check_no_webgl(browser, url, errors)
+    assert not errors, errors
     plain = browser.new_page(java_script_enabled=False)
     plain.goto(url)
     plain.locator('#fallback a').click()

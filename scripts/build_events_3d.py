@@ -143,7 +143,7 @@ def roster_page(data, root="../"):
             pid, oid, year, role = item["id"], item["org"], item["year"], item["role"]
             place = esc(item["place"])
             edition = esc(item["edition"])
-            extra = f'<small>{edition}</small>' if edition and edition != name else ""
+            extra = f' <small>{edition}</small>' if edition and edition != name else ""
             date = item["date"]
             rows.append(
                 f'<li id="{pid}" data-org="{oid}" data-role="{role}" data-year="{year}" data-pic="{int(bool(org.get("p")))}">'
@@ -301,7 +301,7 @@ SCRIPT = r"""(() => {
           more.textContent = "All shows";
           more.setAttribute("aria-label", "All shows for " + org);
           firm.append(more);
-          const terms = fold([id, name, org, row.dataset.org, row.id, row.querySelector(".edition").innerText].join(" "));
+          const terms = fold([id, name, org, row.dataset.org, row.id, row.querySelector(".edition").textContent].join(" "));
           listings.push({row, id, terms, ...row.dataset, company:org});
         }
       }
@@ -432,8 +432,9 @@ SCRIPT = r"""(() => {
   load();
 
   const tour = $("tour");
-  let controls, loading;
+  let controls, loading, opener;
   async function openTour(first) {
+    opener = $(first ? "first" : "network");
     tour.showModal();
     $("leave").focus();
     try {
@@ -448,7 +449,12 @@ SCRIPT = r"""(() => {
   $("network").onclick = () => openTour(false);
   $("first").onclick = () => openTour(true);
   $("leave").onclick = () => tour.close();
-  tour.onclose = () => { controls?.close(); if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {}); };
+  tour.onclose = () => {
+    if (tour.open) return;
+    controls?.close();
+    if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {});
+    opener?.focus();
+  };
   $("full").hidden = !document.fullscreenEnabled;
   $("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())
     .catch(() => { $("full").textContent = "Fullscreen unavailable"; $("full").disabled = true; });
@@ -500,7 +506,8 @@ SCRIPT = r"""(() => {
   const isLit = (l) => (!state.p12 || byId.get(l.target.id || l.target).p) && ((state.current && (l.source.id || l.source) === state.current) || (state.org && (l.target.id || l.target) === state.org));
   let graph;
   const stage = $("stage");
-  const fit = () => graph?.zoomToFit(reduced ? 0 : 700, 26, n => n.k === "event" && evLinks.get(n.id).length >= 8);
+  // Frame the main cluster on entry and reset. Distant outliers must not shrink the plot after a gesture.
+  const fit = () => graph?.cameraPosition({x:0, y:0, z:Math.max(520, stage.clientHeight * 1.1)});
   function resize() {
     if (tour.open && graph && stage.clientWidth && stage.clientHeight) graph.width(stage.clientWidth).height(stage.clientHeight);
   }
@@ -537,15 +544,14 @@ SCRIPT = r"""(() => {
     .linkDirectionalParticleColor(() => GOLD)
     .linkDirectionalParticleSpeed(0.006)
     .enableNodeDrag(false)
-    .warmupTicks(reduced ? 110 : 60)
-    .cooldownTicks(reduced ? 0 : 120)
+    .warmupTicks(110)
+    .cooldownTicks(0)
     .onNodeClick((n) => { stop(); if (n.k === "event") show(events.findIndex((e) => e.id === n.id)); else showOrg(n); });
   graph.d3Force("charge").strength(-34);
   graph.d3Force("link").distance((l) => 26 + Math.min(40, evLinks.get(l.source.id || l.source).length * 0.25));
 
       resize();
       graph.controls().autoRotate = false;
-      graph.onEngineStop(() => { if (!state.current && !state.org) fit(); });
       stage.querySelector("canvas").addEventListener("webglcontextlost", fallback);
       const id = state.org || state.current;
       if (id) fly(byId.get(id));
@@ -560,14 +566,15 @@ SCRIPT = r"""(() => {
   function fly(n, dist = 370) {
     if (!graph || !Number.isFinite(n.x)) return;
     const k = 1 + dist / (Math.hypot(n.x, n.y, n.z) || 1);
-    graph.cameraPosition({x:n.x*k, y:n.y*k, z:n.z*k}, {x:n.x, y:n.y, z:n.z}, reduced ? 0 : 850);
+    graph.cameraPosition({x:n.x*k, y:n.y*k, z:n.z*k}, {x:n.x, y:n.y, z:n.z},
+                         reduced || matchMedia("(pointer: coarse)").matches ? 0 : 850);
   }
   function rosterLink(id) {
     const link = document.createElement("a");
     link.textContent = "View listings →";
     link.href = "events.html#" + id;
     link.onclick = e => {
-      e.preventDefault(); tour.close(); $("filters").reset(); select(id);
+      e.preventDefault(); opener = null; tour.close(); $("filters").reset(); select(id);
     };
     $("caption").prepend(link);
     $("caption").scrollTop = 0;
@@ -791,7 +798,7 @@ body:has(#tour[open]) { overflow:hidden }
 #tour #prev,#tour #next { font-size:26px; line-height:1 }
 #tour .scene { position:relative; min-width:0; min-height:0; overflow:hidden }
 #stage { position:absolute; inset:0 }
-#tour .tour-title { position:absolute; pointer-events:none; top:0; left:0; padding:24px; background:linear-gradient(var(--bg),transparent) }
+#tour .tour-title { position:absolute; pointer-events:none; top:0; left:0; padding:24px; background:var(--bg); border-bottom-right-radius:10px }
 #tour .tour-title b { font:700 30px/1.2 var(--f-display) }
 #stat,#legend { margin-top:8px; font-size:14px }
 #legend span { display:flex; align-items:center; gap:6px }
@@ -816,6 +823,11 @@ body:has(#tour[open]) { overflow:hidden }
   #tour .tour-title { padding:12px }
   #tour .tour-title b { font-size:20px }
   #tour:has(#caption:not([hidden])) .tour-title { display:none }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  #tour[open] { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr) }
+  #caption { width:min(44vw,360px); max-height:none; min-height:0 }
+  #caption h2,#caption .nums b { font-size:22px }
 }
 """
 
