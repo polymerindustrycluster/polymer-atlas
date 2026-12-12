@@ -270,6 +270,11 @@ class BuildSiteTest(unittest.TestCase):
         self.assertIn("Tier A", summit)
         self.assertNotIn("Old Rubber - Cleveland", summit)    # closed, other county
 
+    def test_county_comparisons_name_the_two_tier_restricted_breakdowns(self):
+        summit = self.read("counties/summit.html")
+        self.assertNotIn("The headline counts cover active sites in tiers A–C.", summit)
+        self.assertIn("Process and employee band figures cover active sites in tiers A–C.", summit)
+
     def test_qcew_benchmark_is_labelled(self):
         summit = self.read("counties/summit.html")
         self.assertIn("count", summit)

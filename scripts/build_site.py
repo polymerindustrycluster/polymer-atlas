@@ -3633,7 +3633,7 @@ that figure; it is not zero.</p>"""
 <nav class="county-jump" aria-label="County comparisons">
 <a href="#rings">Ring</a><a href="#naics">NAICS</a><a href="#processes">Process</a><a href="#bands">Employee band</a><a href="#qcew">BLS benchmark</a>
 </nav>
-<p class="small muted">{esc(SOURCE_CLASS_NOTE)} The headline counts cover active sites in tiers A–C.
+<p class="small muted">{esc(SOURCE_CLASS_NOTE)} Process and employee band figures cover active sites in tiers A–C.
 The site list and breakdowns by ring and NAICS also include tier U candidates.
 Other statuses, including closed, idled, unknown and pre-revenue, fall outside the active counts.</p>
 <h2 id="rings">Establishments by ring</h2>
