@@ -3988,8 +3988,107 @@ def reviewed_address(site, rows):
     return None
 
 
+# Only reviewed Ohio EPA captures. Each site binds one owner, document, permit,
+# issue date, premises page and support tier. Witnesses pin the value and PDF pages.
+AIR_FILINGS = {
+    "SITE-002114": ("ORG-002157", "4359369", "P0139216", "2026-11-18", 5, "A", {
+        "EVD-483094": ("composites_pultrusion", "5"), "EVD-483095": ("composites_pultrusion", "4"),
+        "EVD-483333": ("composites_pultrusion", "5"), "EVD-483334": ("composites_pultrusion", "4"),
+        "EVD-483403": ("composites_frp", "5 and 23")}),
+    "SITE-002855": ("ORG-002080", "2242238", "P0133817", "2023-03-13", 7, "B", {
+        "EVD-483096": ("compounding_extrusion", "5"), "EVD-483335": ("compounding_extrusion", "5")}),
+    "SITE-002124": ("ORG-002167", "3267030", "P0135276", "2024-10-25", 5, "B", {
+        "EVD-483097": ("foam_production_unspecified", "4"), "EVD-483098": ("foam_production_unspecified", "5"),
+        "EVD-483336": ("foam_production_unspecified", "4"), "EVD-483337": ("foam_production_unspecified", "5")}),
+    "SITE-002130": ("ORG-001183", "4023003", "P0138283", "2026-02-26", 5, "B", {
+        "EVD-483099": ("coating_applying", "26")}),
+    "SITE-001937": ("ORG-001943", "3792297", "P0137909", "2025-08-14", 5, "B", {
+        "EVD-483100": ("foam_fabrication", "22"), "EVD-483338": ("foam_fabrication", "22"),
+        "EVD-483401": ("foams_polymeric", "5"), "EVD-483402": ("polystyrene_ps_hips", "16")}),
+    "SITE-000264": ("ORG-000248", "1315096", "P0127945", "2020-03-06", 7, "A", {
+        "EVD-483101": ("compounding_unspecified", "20"), "EVD-483339": ("compounding_unspecified", "20")}),
+    "SITE-000601": ("ORG-000562", "4238201", "P0140443", "2026-08-20", 5, "A", {
+        "EVD-483397": ("compounding_unspecified", "25")}),
+    "SITE-000630": ("ORG-001128", "1583652", "P0130064", "2021-06-10", 7, "C", {
+        "EVD-483398": ("polystyrene_ps_hips", "7 and 19")}),
+    "SITE-000997": ("ORG-000927", "3056606", "P0135320", "2024-07-15", 5, "C", {
+        "EVD-483399": ("coatings", "5 and 15"), "EVD-483400": ("epoxy", "15")}),
+    "SITE-001792": ("ORG-001716", "3915322", "P0138488", "2025-11-25", 5, "B", {
+        "EVD-483452": ("elastomers_rubber", "16")}),
+}
+
+
+AIR_WITNESSES = {eid for *_, witnesses in AIR_FILINGS.values() for eid in witnesses}
+
+
+def air_filing(site, row):
+    """Match a whole recorded citation. Never turn a number found in prose into a URL."""
+    entry = AIR_FILINGS.get(site.get("site_id"))
+    eid = row.get("evidence_id")
+    if not entry:
+        return None
+    owner, doc, permit, issued, premises, tier, witnesses = entry
+    if eid not in witnesses:
+        return None
+    token, pages = witnesses[eid]
+    material = eid >= "EVD-483398"  # Only the exact witnesses above reach this branch.
+    field, kind, claim = ("materials", "material", "scope") if material else ("processes", "process", "activity")
+    if (site.get("org_id") != owner or site.get("state") != "OH" or token not in vals(site.get(field))
+            or row.get("record_table") != "sites" or row.get("record_id") != site["site_id"]
+            or row.get("claim_type") != claim or row.get("source_class") != "government_filing"
+            or row.get("tier_effect") != "supports_" + tier or row.get("address_role")):
+        return None
+    prefix = f"Ohio EPA Air Services eDocument {doc}, permit {permit}"
+    page = "PDF " + ("pp. " if " and " in pages else "p. ") + pages
+    locator = f"{kind} {page}, premises PDF p. {premises}"
+    observed = issued
+    # The November activity citations omitted the issue date. Their December
+    # observations put it last and retained a separate observation date.
+    if eid <= "EVD-483339":
+        ref = f"{prefix}, {locator}"
+        if eid >= "EVD-483333":
+            ref += f", issued {issued}"
+            observed = "2026-12-01"
+        wording = "authorized for the site"
+    else:
+        ref = f"{prefix}, issued {issued}, {locator}"
+        wording = "named in site permit"
+    detail = row.get("claim_detail") or ""
+    header = f"{field} {token} {wording}; {kind} excerpt: "
+    if (row.get("source_ref") != ref or row.get("observed_date") != observed
+            or not re.fullmatch(re.escape(header) + r'".+"; quote: permittee: .+; address: .+', detail)):
+        return None
+    if eid == "EVD-483452":
+        # Pin the P005 observation without copying its quotation into the UI.
+        if (site_address(site) != "381 W WILBETH RD, Akron, OH 44301"
+                or hashlib.sha256(detail.encode()).hexdigest() != "61cf52bca0df043d68920f4b9e6c523cf379caf2925feb46468db97ec63a31b1"):
+            return None
+    link = f'<a href="https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid={doc}" rel="noopener nofollow">'
+    return f'{link}Ohio EPA permit {permit} · eDocument {doc}</a> · {page} · Premises p. {premises}'
+
+
+def pilot_label(a, site):
+    if site.get("site_id") == "SITE-001792":
+        rows = [r for r in evidence_view(a, "sites", site["site_id"]) if r.get("evidence_id") == "EVD-483452"]
+        if len(rows) == 1 and air_filing(site, rows[0]):
+            return " · Pilot unit only"
+    return ""
+
+
 def evidence_table(rows, caption, site=None):
     """Structured observations and public links only. The CSV uses the same cells in display order."""
+    filings = {}
+    if site and site.get("site_id") in AIR_FILINGS:
+        ids = Counter(r.get("evidence_id") for r in rows)
+        filings = {r["evidence_id"]: link for r in rows
+                   if ids[r.get("evidence_id")] == 1 and (link := air_filing(site, r))}
+
+    def links(r):
+        ref = r.get("source_ref") or ""
+        if r.get("evidence_id") in AIR_WITNESSES or "Ohio EPA Air Services eDocument" in ref:
+            return filings.get(r.get("evidence_id")) or "&mdash;"
+        return url_links(evidence_urls(ref)) or "&mdash;"
+
     address = reviewed_address(site, rows) if site else None
     sizes = [r for r in rows if r.get("claim_type") == "size_band"]
     review = reviewed_bands(site, sizes) if site and sizes else None
@@ -4000,6 +4099,10 @@ def evidence_table(rows, caption, site=None):
     def claim(r):
         kind = r.get("claim_type")
         label = EVIDENCE_CLAIM.get(kind, kind)
+        if r.get("evidence_id") in filings:
+            if kind == "activity":
+                return "Process in filing"
+            return "Material in filing" + (" · Pilot unit only" if r["evidence_id"] == "EVD-483452" else "")
         if kind == "address" and address:
             status = "Current basis" if r["evidence_id"] == address[0] else "Superseded"
             return f'{label} · {status} · {r["evidence_id"]}'
@@ -4034,7 +4137,7 @@ def evidence_table(rows, caption, site=None):
         f'<tr><td>{esc(claim(r))}</td>'
         f'<td>{esc(EVIDENCE_CLASS.get(r.get("source_class"), r.get("source_class")))}</td>'
         f'<td>{esc(evidence_strength(r.get("tier_effect")))}</td><td>{esc(r.get("observed_date"))}</td>'
-        f'<td>{url_links(evidence_urls(r.get("source_ref"))) or "&mdash;"}</td></tr>' for r in rows)
+        f'<td>{links(r)}</td></tr>' for r in rows)
     return table_wrap(
         f'<table{" data-nocsv" if nocsv else ""}><caption>{esc(caption)}</caption><thead><tr><th scope="col">Claim</th>'
         '<th scope="col">Source class</th><th scope="col">Strength</th><th scope="col">Observed</th><th scope="col">Source</th>'
@@ -4124,7 +4227,8 @@ def site_article(s, a, open_=False):
         ("Verification tier", tier_badge(s.get("verification_tier"))),
         ("Last verified", esc(s.get("last_verified"))),
         ("NAICS (site)", naics), ("Processes", a.labelled("sites", s["site_id"], "processes", s.get("processes"))),
-        ("Materials", esc(vocab(s.get("materials")))),
+        ("Materials", ", ".join(esc(vocab_label(v)) + (pilot_label(a, s) if v == "elastomers_rubber" else "")
+                                 for v in vals(s.get("materials")))),
         ("Markets served", a.labelled("sites", s["site_id"], "markets_served", s.get("markets_served"))),
         ("Site employee band", esc(location_band(s.get("employee_band_site"), directory_band_date(a, s)))),
     ])
@@ -4207,6 +4311,8 @@ def org_field_html(a, org, sites, field):
             if site is None:
                 origins.append("Company row" + tag)
                 continue
+            if field == "materials" and token == "elastomers_rubber" and site.get("org_id") == org["org_id"]:
+                tag += pilot_label(a, site)
             tier = site.get("verification_tier")
             detail = f" · {TIERS[tier][0].lower()}" if tier in ("C", "U") else ""
             origins.append(f'<a href="#{esc(safe_id(site["site_id"]))}">{esc(site.get("site_name") or site["site_id"])}</a> '
