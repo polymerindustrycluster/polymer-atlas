@@ -3,7 +3,7 @@
 
     python3 scripts/build_geo_graph.py                  # -> build/graph/map.html (rendered in the shared shell; scripts/build_pages.py)
 
-Geography mode: every site with coordinates sits at its address on an Albers USA
+Geography mode: every site with coordinates has an approximate position on an Albers USA
 map (state outlines, PIC-18 counties highlighted), with optional "company network"
 arcs linking each site to its parent's other sites. Network mode: the same dots fly
 into a force-directed layout around the capability tags their organization carries
@@ -46,6 +46,8 @@ def build_data():
                 org_labels[a][b] = label
     orgs, org_pos, tags, tag_pos, out_sites = [], {}, [], {}, []
 
+    details = []
+
     def org_ref(i):
         if i not in org_pos:
             n = nodes[i]
@@ -57,7 +59,7 @@ def build_data():
         if i not in tag_pos:
             n = nodes[i]
             tag_pos[i] = len(tags)
-            tags.append({"l": n["l"], "k": n["k"], "x": n.get("x", 0)})
+            tags.append({"id": n["id"], "l": n["l"], "k": n["k"], "x": n.get("x", 0)})
         return tag_pos[i]
 
     for s in sites:
@@ -69,6 +71,7 @@ def build_data():
         if oi is None:
             continue
         o = org_ref(oi)
+        details.append([s["site_id"], s["operating_status"], s["geocode_precision"]])
         out_sites.append({"n": s["site_name"], "o": o, "c": s["city"], "s": s["state"], "y": s["county"],
                           "p": int(s["state"] == "OH" and s["county"] in bg.PIC12),
                           "la": round(lat, 4), "lo": round(lon, 4)})
@@ -89,55 +92,27 @@ def build_data():
             with_coords += 1
         except (TypeError, ValueError):
             pass
-    return {"sites": out_sites, "orgs": orgs, "tags": tags, "held_sites": len(sites), "with_coords": with_coords}
+    return {"details": details, "status": bg.other_status(), "sites": out_sites, "orgs": orgs, "tags": tags, "held_sites": len(sites), "with_coords": with_coords}
 
 
-PAGE = r"""<canvas id="cv" class="stage" aria-label="Map of polymer industry sites that can morph into a capability network"></canvas>
-<div class="tip" id="tip" hidden></div>
+SCRIPT = r"""window.atlasNetwork?.(({raw:D,nodes,rings:RING,pick:select,$,fail}) => {
+  __LABELS__
+  const PIC12 = new Set(__REGION__);
+  const cv = $("cv"), ctx = cv.getContext("2d"), S = D.sites, O = D.orgs, T = D.tags;
+  if (!ctx || !window.d3 || !window.topojson || !window.graphologyLibrary) throw Error();
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let view, ready = false;
+  fetch("us-counties.json",{integrity:"__GEOMETRY__"}).then(res => {
+    if (!res.ok) throw Error();
+    return res.json();
+  }).then(US => {
+    setup(US);
+    ready = true; update(view);
+  }).catch(fail);
+  let update;
+  return {update(next) { if (ready) update(next); else view = next; }};
 
-<aside class="rail" id="rail">
-  <div class="vhead">
-    <h1>Map + network</h1>
-    <p>Where the industry is, and how it connects.</p>
-  </div>
-  <div class="morph" role="group" aria-label="View">
-    <button type="button" id="m-geo" aria-pressed="true">Geography</button>
-    <button type="button" id="m-net" aria-pressed="false">Network</button>
-  </div>
-  <div class="search">
-    <input id="q" type="search" placeholder="Find a company or city" autocomplete="off" aria-label="Search sites">
-    <div class="sugg" id="sugg" hidden></div>
-  </div>
-  <div class="stat" id="stat"></div>
-  <fieldset>
-    <legend>Zoom to</legend>
-    <div class="btns">
-      <button class="btn" type="button" id="z-us">United States</button>
-      <button class="btn" type="button" id="z-oh">Ohio</button>
-      <button class="btn" type="button" id="z-p12">PIC-18</button>
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>Show</legend>
-    <div class="toggles" id="rings"></div>
-    <label class="opt"><input type="checkbox" id="arcs">Company networks (sites of one parent)</label>
-    <label class="opt"><input type="checkbox" id="p12only" checked>Only PIC-18 sites</label>
-  </fieldset>
-  <p class="hint" id="modeHint"></p>
-  <p class="foot" id="foot"></p>
-</aside>
-<section class="card" id="card" hidden aria-live="polite"></section>
-
-"""
-
-
-SCRIPT = r"""(async () => {
-  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ": HTTP " + r.status); return r.json(); });
-  const [D, US] = await Promise.all([get("map-network.json"), get("us-counties.json")]);
-  const PIC12 = new Set(__REGION__);  // PIC-18 (AGENTS.md section 8), injected from scripts/regions.py
-  const RING = __RING_NAMES__;   // from RINGS in build_site.py, the one list of ring names
-  const $ = (id) => document.getElementById(id);
-  const cv = $("cv"), ctx = cv.getContext("2d");
+  function setup(US) {
   let P = {};
   const readTheme = () => { const s = getComputedStyle(document.documentElement), g = (n) => s.getPropertyValue(n).trim();
     P = { land: g("--land"), border: g("--border"), p12: g("--p12"), p12line: g("--p12-line"), arc: g("--arc"), arcHi: g("--arc-hi"),
@@ -158,7 +133,6 @@ SCRIPT = r"""(async () => {
   const ohCountyPath = new Path2D(ohioCounties.map((f) => d3.geoPath()(f)).join(""));
   const p12Path = new Path2D(p12Counties.map((f) => d3.geoPath()(f)).join(""));
 
-  const S = D.sites, O = D.orgs, T = D.tags;
   const geo = new Float32Array(S.length * 2), net = new Float32Array(S.length * 2 + T.length * 2), cur = new Float32Array(S.length * 2);
   let placed = 0;
   S.forEach((s, i) => { const p = proj([s.lo, s.la]); s.ok = !!p; if (p) { geo[2 * i] = p[0]; geo[2 * i + 1] = p[1]; placed++; } });
@@ -170,24 +144,18 @@ SCRIPT = r"""(async () => {
     const hq = list.findIndex((i) => S[i].c && O[o].c && S[i].c.toLowerCase() === O[o].c.toLowerCase() && S[i].s === O[o].s);
     if (hq > 0) list.unshift(...list.splice(hq, 1));
   }
-  const tagSites = new Uint32Array(T.length);
-  S.forEach((s) => { if (s.ok) for (const t of O[s.o].t) tagSites[t]++; });
-  const labelCut = [...tagSites].filter((_, n) => !T[n].x).sort((a, b) => b - a)[30] || 0;
-
-  const state = { mode: "geo", t: 0, rings: { "1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "": 1 }, arcs: false, p12only: true,
-    hover: -1, org: -1, netReady: false };
-  const color = (i) => P.ring[(O[S[i].o].r) || ""] || P.ring[""];
-  const visible = (i) => S[i].ok && state.rings[O[S[i].o].r || ""] && (!state.p12only || S[i].p);
-
-  // --- network layout: sites + capability tags, ForceAtlas2 in a worker ------------------
-  const netTagOn = new Uint8Array(T.length);
+  const state = {mode:"geo",t:0,arcs:false,hover:-1,org:-1,netReady:false};
+  const color = i => P.ring[O[S[i].o].r] || P.ring[""];
+  const visible = i => S[i].ok && view.sites.has(S[i].o) && (view.scope==="all" || S[i].p);
+  const related = o => view.selected == null || (state.org>=0 ? o===state.org : O[o].t.includes(view.selected-O.length));
+  let worker, timer;
   function computeNetwork() {
-    const g = new graphology.Graph({ type: "undirected" });
-    S.forEach((s, i) => { if (s.ok) g.addNode("s" + i, { x: geo[2 * i], y: geo[2 * i + 1], size: 1 }); });
-    S.forEach((s, i) => {
-      if (!s.ok) return;
+    const g = new graphology.Graph({type:"undirected"});
+    S.forEach((s,i) => { if (visible(i)) g.addNode("s"+i,{x:geo[2*i],y:geo[2*i+1],size:1}); });
+    S.forEach((s,i) => {
+      if (!visible(i)) return;
       for (const t of O[s.o].t) { const k = "t" + t; if (!g.hasNode(k)) g.addNode(k, { x: W / 2 + Math.cos(t) * 200, y: H / 2 + Math.sin(t) * 200, size: 3 }); g.mergeEdge("s" + i, k); }
-      const hub = sitesByOrg.get(s.o)[0]; if (hub !== i) g.mergeEdge("s" + i, "s" + hub);
+      const hub = view.sites.get(s.o).find(visible); if (hub !== i) g.mergeEdge("s" + i, "s" + hub);
     });
     const settings = Object.assign(graphologyLibrary.layoutForceAtlas2.inferSettings(g), { barnesHutOptimize: true, gravity: 0.5,
       strongGravityMode: true, scalingRatio: 12, outboundAttractionDistribution: false, slowDown: 3 });
@@ -199,15 +167,18 @@ SCRIPT = r"""(async () => {
       g.forEachNode((k, a) => {
         const n = +k.slice(1);
         if (k[0] === "s") { net[2 * n] = fx(a.x); net[2 * n + 1] = fy(a.y); }
-        else { const o = 2 * S.length + 2 * n; net[o] = fx(a.x); net[o + 1] = fy(a.y); netTagOn[n] = 1; }
+        else { const o = 2 * S.length + 2 * n; net[o] = fx(a.x); net[o + 1] = fy(a.y); }
       });
-      state.netReady = true; $("m-net").disabled = false; $("m-net").textContent = "Network";
-      if (state.pendingNet) { state.pendingNet = false; setMode("net"); }
+      state.netReady = true;
+      $("m-net").textContent="Network";
+      if (state.mode === "net") setMode("net");
     };
+    if (!g.size) { finish(); return; }
     try {
-      const fa2 = new graphologyLibrary.FA2Layout(g, { settings });
-      fa2.start(); setTimeout(() => { fa2.stop(); finish(); fa2.kill(); }, 4000);
-    } catch (e) { graphologyLibrary.layoutForceAtlas2.assign(g, { iterations: 150, settings }); finish(); }
+      worker = new graphologyLibrary.FA2Layout(g,{settings});
+      worker.start();
+      timer = setTimeout(() => { worker.stop(); worker.kill(); worker=null; finish(); }, g.order>2000 ? 2800 : 950);
+    } catch { graphologyLibrary.layoutForceAtlas2.assign(g,{iterations:100,settings}); finish(); }
   }
 
   // --- canvas + zoom --------------------------------------------------------------------
@@ -216,27 +187,42 @@ SCRIPT = r"""(async () => {
     dpr = window.devicePixelRatio || 1; vw = cv.clientWidth; vh = cv.clientHeight;   // the stage inside <main>, not the window
     if (vw < 10 || vh < 10) return;   // the stage is hidden (phone width): nothing to size or draw
     cv.width = vw * dpr; cv.height = vh * dpr;
-    const railW = vw > 720 ? 330 : 0, k = Math.min((vw - railW - 32) / W, (vh - 32) / H);
-    base = { k, x: railW + (vw - railW - W * k) / 2, y: (vh - H * k) / 2 };
+    const k = Math.min((vw-24)/W,(vh-24)/H);
+    base = {k,x:(vw-W*k)/2,y:(vh-H*k)/2};
     draw();
   }
-  const zoom = d3.zoom().scaleExtent([0.6, 40]).on("zoom", (e) => { tf = e.transform; draw(); });
-  d3.select(cv).call(zoom);
-  function zoomTo(x0, y0, x1, y1, ms = 900) {
-    const w = (x1 - x0) * base.k, h = (y1 - y0) * base.k, railW = vw > 720 ? 330 : 0;
-    const k = Math.min(40, 0.85 * Math.min((vw - railW) / w, vh / h));
-    const cx = (x0 + x1) / 2 * base.k, cy = (y0 + y1) / 2 * base.k;
-    const t = d3.zoomIdentity.translate(railW / 2 + vw / 2 - base.x - k * cx, vh / 2 - base.y - k * cy).scale(k);
-    d3.select(cv).transition().duration(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms).call(zoom.transform, t);
+  const zoom = d3.zoom().scaleExtent([0.6,140]).on("zoom", e => { tf = e.transform; draw(); });
+  const canvas = d3.select(cv).call(zoom);
+  function zoomTo(x0,y0,x1,y1,ms=350) {
+    const k = Math.min(100,0.88*Math.min(vw/((x1-x0)*base.k),vh/((y1-y0)*base.k)));
+    const t = d3.zoomIdentity.translate(vw/2-k*(base.x+(x0+x1)/2*base.k),vh/2-k*(base.y+(y0+y1)/2*base.k)).scale(k);
+    canvas.interrupt();
+    (reduced() || !ms ? canvas : canvas.transition().duration(ms)).call(zoom.transform,t);
   }
-  const boundsOf = (f) => d3.geoPath().bounds(f);
-
+  function frame(feature,ms) {
+    const [[x,y],[xx,yy]] = d3.geoPath().bounds(feature);
+    zoomTo(x,y,xx,yy,ms);
+  }
+  const region = {type:"FeatureCollection",features:p12Counties};
+  function fit(ms) {
+    if (state.mode === "net" || !ready) return;
+    const ids = view.focusSite != null ? [view.focusSite] : view.cityName ?
+      S.map((s,i) => i).filter(i => visible(i) && [S[i].c,S[i].s].filter(Boolean).join(", ")===view.cityName) :
+      state.org>=0 ? view.sites.get(state.org).filter(visible) : [];
+    if (!ids.length) {
+      if (view.scope==="p12") frame(region,ms);
+      else zoomTo(0,0,W,H,ms);
+      return;
+    }
+    const xs = ids.map(i => geo[2*i]), ys = ids.map(i => geo[2*i+1]);
+    zoomTo(Math.min(...xs)-4,Math.min(...ys)-4,Math.max(...xs)+4,Math.max(...ys)+4,ms);
+  }
   // --- draw ---------------------------------------------------------------------------
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = P.bg; ctx.fillRect(0, 0, vw, vh);
     ctx.save();
-    ctx.translate(base.x + tf.x, base.y + tf.y); ctx.scale(tf.k * base.k, tf.k * base.k);
+    ctx.translate(base.x * tf.k + tf.x, base.y * tf.k + tf.y); ctx.scale(tf.k * base.k, tf.k * base.k);
     const px = 1 / (tf.k * base.k), mapA = 1 - state.t;
     if (mapA > 0.01) {
       ctx.globalAlpha = mapA;
@@ -247,19 +233,19 @@ SCRIPT = r"""(async () => {
       ctx.globalAlpha = 1;
     }
     // links
-    const sel = state.org;
+    const sel = view.selected ?? -1;
     if (state.t < 0.5 && state.arcs) {
       ctx.lineWidth = 0.8 * px;
       for (const [o, list] of sitesByOrg) {
         if (list.length < 2) continue;
-        const hi = o === sel;
+        const hi = sel >= 0 && related(o);
         if (sel >= 0 && !hi) continue;
-        const h = list[0];
-        if (!visible(h)) continue;
+        const h = list.find(visible);
+        if (h == null) continue;
         ctx.strokeStyle = hi ? P.arcHi : P.arc; ctx.lineWidth = (hi ? 1.6 : 0.7) * px;
         ctx.beginPath();
         for (let m = 1; m < list.length; m++) {
-          const i = list[m]; if (!visible(i)) continue;
+          const i = list[m]; if (!visible(i) || i===h) continue;
           const x0 = cur[2 * h], y0 = cur[2 * h + 1], x1 = cur[2 * i], y1 = cur[2 * i + 1];
           const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - Math.hypot(x1 - x0, y1 - y0) * 0.18;
           ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1);
@@ -270,7 +256,7 @@ SCRIPT = r"""(async () => {
     if (state.t > 0.02 && state.netReady) {
       ctx.globalAlpha = Math.min(1, state.t) * (sel >= 0 ? 0.9 : 0.5); ctx.lineWidth = 0.5 * px;
       ctx.strokeStyle = sel >= 0 ? P.arcHi : P.arc; ctx.beginPath();
-      S.forEach((s, i) => { if (!visible(i) || (sel >= 0 && s.o !== sel)) return;
+      S.forEach((s, i) => { if (!visible(i) || !related(s.o)) return;
         for (const t of O[s.o].t) { const o = 2 * S.length + 2 * t; ctx.moveTo(cur[2 * i], cur[2 * i + 1]); ctx.lineTo(net[o], net[o + 1]); } });
       ctx.stroke(); ctx.globalAlpha = 1;
     }
@@ -278,44 +264,68 @@ SCRIPT = r"""(async () => {
     const r = Math.max(1.6, Math.min(3.2, 1.6 + Math.log2(tf.k))) * px;
     for (let i = 0; i < S.length; i++) {
       if (!visible(i)) continue;
-      const dim = sel >= 0 && S[i].o !== sel;
+      const dim = !related(S[i].o);
       ctx.globalAlpha = dim ? 0.18 : 0.9; ctx.fillStyle = color(i);
       ctx.beginPath(); ctx.arc(cur[2 * i], cur[2 * i + 1], Math.max(0, dim ? r * 0.8 : r), 0, 6.2832); ctx.fill();
     }
     ctx.globalAlpha = 1;
-    // tags (network mode)
-    if (state.t > 0.02 && state.netReady) {
-      ctx.globalAlpha = Math.min(1, state.t);
-      ctx.font = `600 ${12 * px}px ${P.font}`; ctx.textBaseline = "middle";
-      T.forEach((t, n) => {
-        if (!netTagOn[n]) return;
-        const o = 2 * S.length + 2 * n, x = net[o], y = net[o + 1];
-        ctx.fillStyle = t.x ? P.free : P[t.k];
-        ctx.beginPath(); ctx.arc(x, y, Math.max(0, (2.5 + Math.sqrt(tagSites[n]) * 0.35) * px), 0, 6.2832); ctx.fill();
-        if ((!t.x && tagSites[n] >= labelCut) || (!t.x && tf.k > 2.2) || tf.k > 5) {
-          ctx.lineWidth = 3 * px; ctx.strokeStyle = P.bg; ctx.strokeText(t.l, x + 6 * px, y);
-          ctx.fillStyle = P.fg; ctx.fillText(t.l, x + 6 * px, y); }
-      });
-      ctx.globalAlpha = 1;
-    }
-    // hover ring
-    if (state.hover >= 0) {
-      const i = state.hover; ctx.strokeStyle = P.accent; ctx.lineWidth = 2 * px;
-      ctx.beginPath(); ctx.arc(cur[2 * i], cur[2 * i + 1], Math.max(0, r + 3 * px), 0, 6.2832); ctx.stroke();
-    }
     ctx.restore();
+    const xAt = x => (x*base.k+base.x)*tf.k+tf.x, yAt = y => (y*base.k+base.y)*tf.k+tf.y;
+    const label = labeler(ctx,vw,vh,P.fg,P.panel,P.font);
+    if (state.t === 1 && state.netReady) {
+      const tags = T.map((t,i) => i).filter(i => view.shown.has(i+O.length));
+      const degree = i => view.near[O.length+i].length;
+      tags.sort((a,b) => degree(b)-degree(a));
+      const labels = [];
+      for (const n of tags) {
+        const t = T[n], offset = 2*(S.length+n), x=xAt(net[offset]), y=yAt(net[offset+1]);
+        const hi = state.org>=0 ? O[state.org].t.includes(n) : sel===n+O.length;
+        const radius = 3+Math.sqrt(degree(n))*0.34;
+        ctx.fillStyle = sel>=0 && !hi ? P.border : t.x ? P.free : P[t.k];
+        ctx.beginPath(); ctx.arc(x,y,Math.max(0,radius),0,2*Math.PI); ctx.fill();
+        if ((hi || sel<0) && x>0 && x<vw && y>0 && y<vh) labels.push([t.l,x,y,radius,hi]);
+      }
+      let num = 0;
+      for (const item of labels) if (label(...item) && ++num===18) break;
+    }
+    if (state.hover>=0) {
+      const i=state.hover;
+      ctx.strokeStyle=P.accent; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(xAt(cur[2*i]),yAt(cur[2*i+1]),Math.max(0,r/px+3),0,2*Math.PI); ctx.stroke();
+    }
+    if (state.org>=0 && state.t===0) {
+      const ids = view.focusSite != null ? [view.focusSite] : view.sites.get(state.org);
+      for (const i of ids) {
+        if (!visible(i)) continue;
+        const x = xAt(cur[2*i]), y = yAt(cur[2*i+1]);
+        ctx.strokeStyle=P.accent; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(x,y,Math.max(0,r/px+3),0,2*Math.PI); ctx.stroke();
+        if (x>0 && x<vw && y>0 && y<vh) label(S[i].c || S[i].n,x,y,7,true);
+      }
+    }
+    if (state.t===0) {
+      const features = tf.k<3 ? states : tf.k<12 ? ohioCounties : p12Counties;
+      for (const f of features) {
+        const [cx,cy] = d3.geoPath().centroid(f), x=xAt(cx), y=yAt(cy);
+        const text = f.properties.name;
+        if (x>0 && x<vw && y>0 && y<vh) label(text,x,y,0,false,true);
+      }
+    }
   }
 
-  // --- morph --------------------------------------------------------------------------
-  let anim = null;
+  let anim;
   function setMode(m) {
-    if (m === "net" && !state.netReady) { state.pendingNet = true; $("m-net").textContent = "Arranging…"; return; }
-    state.mode = m; $("m-geo").setAttribute("aria-pressed", String(m === "geo")); $("m-net").setAttribute("aria-pressed", String(m === "net"));
-    $("modeHint").textContent = m === "geo"
-      ? "Each dot is a site at its address. Arcs join the sites of one parent company."
-      : "Sites cluster around the processes and materials their company works with. Sites with no capability data drift to the edge.";
+    state.mode = m;
+    $("m-geo").setAttribute("aria-pressed",String(m==="geo"));
+    $("m-net").setAttribute("aria-pressed",String(m==="net"));
+    $("modeHint").textContent = m==="geo" ? "Colors show owner rings. Arcs join sites of the same owner." :
+      "Lines connect sites to their owner’s tags. A tag may come from another site.";
+    if (m==="net" && !state.netReady) {
+      if (!worker) { $("m-net").textContent="Arranging…"; computeNetwork(); }
+      return;
+    }
     const from = state.t, to = m === "net" ? 1 : 0, t0 = performance.now();
-    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1600;
+    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450;
     cancelAnimationFrame(anim);
     const step = (now) => {
       const u = dur ? Math.min(1, (now - t0) / dur) : 1, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -324,8 +334,11 @@ SCRIPT = r"""(async () => {
       quad = null; draw();
       if (u < 1) anim = requestAnimationFrame(step);
     };
-    anim = requestAnimationFrame(step);
-    if (m === "net") d3.select(cv).transition().duration(dur).call(zoom.transform, d3.zoomIdentity);
+    if (dur) anim = requestAnimationFrame(step); else step(t0);
+    if (m==="net") {
+      canvas.interrupt();
+      (dur ? canvas.transition().duration(dur) : canvas).call(zoom.transform,d3.zoomIdentity);
+    } else fit();
   }
   $("m-geo").onclick = () => setMode("geo");
   $("m-net").onclick = () => setMode("net");
@@ -335,7 +348,7 @@ SCRIPT = r"""(async () => {
   const getQuad = () => quad || (quad = d3.quadtree().x((i) => cur[2 * i]).y((i) => cur[2 * i + 1]).addAll(S.map((_, i) => i).filter(visible)));
   function pick(ev) {
     const rect = cv.getBoundingClientRect();
-    const x = (ev.clientX - rect.left - base.x - tf.x) / (tf.k * base.k), y = (ev.clientY - rect.top - base.y - tf.y) / (tf.k * base.k);
+    const x = (ev.clientX - rect.left - base.x * tf.k - tf.x) / (tf.k * base.k), y = (ev.clientY - rect.top - base.y * tf.k - tf.y) / (tf.k * base.k);
     const hit = getQuad().find(x, y, 8 / (tf.k * base.k));
     return hit == null ? -1 : hit;
   }
@@ -346,102 +359,49 @@ SCRIPT = r"""(async () => {
     const s = S[i];
     tip.replaceChildren(document.createTextNode(s.n), Object.assign(document.createElement("small"), { textContent: `${O[s.o].l} · ${[s.c, s.s].filter(Boolean).join(", ")}` }));
     const box = cv.getBoundingClientRect();   // the tooltip sits inside the stage, so its position is relative to the stage, not the window
-    tip.hidden = false; tip.style.left = Math.min(ev.clientX - box.left + 14, vw - 270) + "px"; tip.style.top = Math.min(ev.clientY - box.top + 14, vh - 60) + "px";
+    tip.hidden = false; tip.style.left = Math.min(ev.clientX - box.left + 14, vw - tip.offsetWidth) + "px"; tip.style.top = Math.min(ev.clientY - box.top + 14, vh - tip.offsetHeight) + "px";
   });
   cv.addEventListener("pointerleave", () => { $("tip").hidden = true; state.hover = -1; draw(); });
-  cv.addEventListener("click", (ev) => { const i = pick(ev); selectOrg(i >= 0 ? S[i].o : -1, i); });
+  cv.addEventListener("click", (ev) => { const i = pick(ev); select(i >= 0 ? S[i].o : null, i >= 0 ? i : null); });
 
-  // --- detail card ----------------------------------------------------------------------
-  const el = (t, p = {}, ...k) => { const e = document.createElement(t); Object.assign(e, p); e.append(...k); return e; };
-  function selectOrg(o, focusSite = -1) {
-    state.org = o; draw();
-    try { history.replaceState(null, "", o < 0 ? location.pathname + location.search : "#" + encodeURIComponent(O[o].id)); } catch (e) {}
-    const card = $("card");
-    if (o < 0) { card.hidden = true; return; }
-    const org = O[o], list = sitesByOrg.get(o) || [];
-    const kids = [el("button", { className: "close", type: "button", textContent: "×", ariaLabel: "Close details", onclick: () => selectOrg(-1) }),
-      el("div", { className: "kind", textContent: RING[org.r || ""] || "Company", style: `color:${P.ring[org.r || ""]}` }),
-      el("h2", { textContent: org.l })];
-    if (org.d) kids.push(el("p", { textContent: org.d }));
-    if (org.m) kids.push(el("p", { className: "kind", textContent: "PIC member (public list)" }));
-    if (org.w) kids.push(el("p", {}, el("a", { href: org.w, target: "_blank", rel: "noopener", textContent: org.w.replace(/^https?:\/\//, "").replace(/\/$/, "") })));
-    kids.push(el("p", {}, el("a", { href: "__ORGBASE__" + encodeURIComponent(org.id) + ".html", textContent: "Open " + org.l + " in the Atlas \u2192" })));
-    if (org.t.length) kids.push(el("h3", { textContent: `Capabilities · ${org.t.length}` }),
-      el("div", { className: "chips" }, ...org.t.map((t, k) => el("span", { className: "chip", textContent: T[t].l + (org.tl && org.tl[k] ? " · " + org.tl[k] : "") }))));
-    kids.push(el("h3", { textContent: `Sites on the map · ${list.length}` }),
-      el("div", { className: "chips" }, ...list.map((i) => el("button", { className: "chip", type: "button",
-        textContent: [S[i].c, S[i].s].filter(Boolean).join(", ") || S[i].n, onclick: () => zoomToSites([i]) }))));
-    card.replaceChildren(...kids); card.hidden = false;
-    if (state.mode === "geo") zoomToSites(focusSite >= 0 && list.length > 40 ? [focusSite] : list);
+  $("arcs").onchange = e => { state.arcs = e.target.checked; draw(); };
+  $("plus").onclick = () => canvas.interrupt().call(zoom.scaleBy,1.6);
+  $("minus").onclick = () => canvas.interrupt().call(zoom.scaleBy,1/1.6);
+  $("z-us").onclick = () => { setMode("geo"); zoomTo(0,0,W,H); };
+  $("z-oh").onclick = () => { setMode("geo"); frame(ohio); };
+  $("z-p12").onclick = () => { setMode("geo"); frame(region); };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readTheme(); draw(); });
+  new ResizeObserver(() => { resize(); if (vw && vh) fit(0); }).observe(cv);
+  for (const [r,text] of Object.entries(RING)) {
+    if (!r && !O.some(o => !o.r)) continue;
+    const item = document.createElement("span");
+    item.append($("r"+(r||"x")).nextSibling.cloneNode(),text);
+    $("legend").append(item);
   }
-  function zoomToSites(list) {
-    if (!list.length) return;
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const i of list) { x0 = Math.min(x0, cur[2 * i]); x1 = Math.max(x1, cur[2 * i]); y0 = Math.min(y0, cur[2 * i + 1]); y1 = Math.max(y1, cur[2 * i + 1]); }
-    const pad = 30; zoomTo(x0 - pad, y0 - pad, x1 + pad, y1 + pad);
-  }
-
-  // --- controls -------------------------------------------------------------------------
-  $("rings").append(...["1", "2", "3", "4", "5", ""].map((r) => {
-    const cb = el("input", { type: "checkbox", checked: true, id: "r" + (r || "x") });
-    cb.onchange = () => { state.rings[r] = cb.checked ? 1 : 0; quad = null; draw(); stats(); };
-    return el("label", {}, cb, el("span", { className: "sw", style: `background:var(--r${r || "x"})` }),
-      document.createTextNode(r ? `Ring ${r}` : "Ring not set"));
-  }));
-  $("arcs").onchange = (e) => { state.arcs = e.target.checked; draw(); };
-  $("p12only").onchange = (e) => { state.p12only = e.target.checked; quad = null; draw(); stats(); };
-  $("z-us").onclick = () => d3.select(cv).transition().duration(800).call(zoom.transform, d3.zoomIdentity);
-  $("z-oh").onclick = () => { if (state.mode !== "geo") setMode("geo"); const b = boundsOf(ohio); zoomTo(b[0][0], b[0][1], b[1][0], b[1][1]); };
-  $("z-p12").onclick = () => { if (state.mode !== "geo") setMode("geo"); const b = d3.geoPath().bounds({ type: "FeatureCollection", features: p12Counties }); zoomTo(b[0][0], b[0][1], b[1][0], b[1][1]); };
-
-  const LBL = O.map((o) => o.l.toLowerCase());
-  $("q").addEventListener("input", () => {
-    const q = $("q").value.trim().toLowerCase(), box = $("sugg");
-    if (q.length < 2) { box.hidden = true; return; }
-    const hits = [];
-    for (let o = 0; o < O.length && hits.length < 30; o++) if (LBL[o].includes(q) && sitesByOrg.has(o)) hits.push(["o", o]);
-    const cities = new Map();
-    S.forEach((s, i) => { if (s.ok && s.c && s.c.toLowerCase().startsWith(q)) { const k = `${s.c}, ${s.s}`; if (!cities.has(k)) cities.set(k, []); cities.get(k).push(i); } });
-    hits.sort((a, b) => (LBL[a[1]].startsWith(q) ? 0 : 1) - (LBL[b[1]].startsWith(q) ? 0 : 1));
-    const items = hits.slice(0, 6).map(([, o]) => el("button", { type: "button", onclick: () => { box.hidden = true; $("q").value = O[o].l; if (state.mode !== "geo") setMode("geo"); selectOrg(o); } },
-      el("span", { textContent: O[o].l }), el("small", { textContent: `${(sitesByOrg.get(o) || []).length} site(s)` })));
-    for (const [k, list] of [...cities].slice(0, 3)) items.push(el("button", { type: "button", onclick: () => { box.hidden = true; if (state.mode !== "geo") setMode("geo"); zoomToSites(list); } },
-      el("span", { textContent: k }), el("small", { textContent: `${list.length} site(s)` })));
-    box.replaceChildren(...items); box.hidden = items.length === 0;
-  });
-
-  function stats() {
-    let n = 0, p = 0; for (let i = 0; i < S.length; i++) if (visible(i)) { n++; if (S[i].p) p++; }
-    const L = (x) => x.toLocaleString();
-    $("stat").innerHTML = `<b>${L(n)}</b> site rows shown (not closed; every verification tier) · <b>${L(p)}</b> in the 18 PIC counties<br>` +
-      `${L(placed)} of ${L(D.held_sites)} non-closed site rows are on the map: ${L(D.held_sites - D.with_coords)} have no coordinates and ${L(D.with_coords - placed)} have coordinates but are not plotted (organization not in the graph, or outside the US frame)`;
-  }
-  const retheme = () => { readTheme(); draw(); };
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
-  addEventListener("resize", resize);
-  $("foot").textContent = "Site positions are interpolated from addresses: reference data, not evidence.";
-  $("m-net").disabled = true; $("m-net").textContent = "Arranging…";
-  setMode("geo"); stats(); resize();
-  if (!location.hash) $("z-p12").onclick();   // open on PIC-18
-  // deep links: graph/map.html#ORG-000001 opens zoomed to that organization's sites
-  const ORG_IDX = new Map(O.map((o, k) => [o.id, k]));
-  const fromHash = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (!ORG_IDX.has(id)) return;
-    const o = ORG_IDX.get(id);
-    if (state.p12only && !(sitesByOrg.get(o) || []).some((i) => S[i].p)) { state.p12only = false; $("p12only").checked = false; quad = null; stats(); }   // a deep link outside PIC-18 must still show
-    selectOrg(o);
+  update = next => {
+    const changed = view?.near !== next.near;
+    view = next;
+    state.org = view.selected != null && view.selected<O.length ? view.selected : -1;
+    state.hover = -1; $("tip").hidden=true; quad=null;
+    if (changed) {
+      clearTimeout(timer); worker?.kill(); worker=null;
+      cancelAnimationFrame(anim); state.netReady=false; state.t=0; cur.set(geo);
+      $("m-net").textContent="Network";
+    }
+    if (state.mode==="geo") $("modeHint").textContent = "Colors show owner rings. Arcs join sites of the same owner.";
+    resize();
+    if (view.cityName || view.focusSite != null) setMode("geo");
+    else if (changed && state.mode==="net") setMode("net");
+    else fit(0);
+    draw();
   };
-  addEventListener("hashchange", fromHash);
-  if (location.hash) setTimeout(fromHash, 60);
-  (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(computeNetwork);
-})().catch((e) => { document.getElementById("main").insertAdjacentText("afterbegin", "Could not load the map (" + e.message + "). Serve the site over http rather than opening the file."); });
+  }
+});
 """
 
 
 def script_text(root="../"):
-    return (SCRIPT.replace("__ORGBASE__", bg.org_base(root)).replace("__REGION__", json.dumps(sorted(bg.PIC12)))
-            .replace("__RING_NAMES__", bg.ring_names()))
+    return SCRIPT.replace("__REGION__", json.dumps(sorted(bg.PIC12))).replace("__LABELS__", bg.LABELS)
 
 
 def data_text(data):
@@ -450,13 +410,15 @@ def data_text(data):
 
 
 def page(data, root="../"):
-    facts = (f'<p><strong>{len(data["sites"]):,}</strong> site rows are on the map (of <strong>{data["held_sites"]:,}</strong> site rows that are '
-             f'not closed; <strong>{data["with_coords"]:,}</strong> have coordinates), belonging to <strong>{len(data["orgs"]):,}</strong> organization rows, plotted on a map of the United States '
-             f'and arranged by <strong>{len(data["tags"]):,}</strong> capability tags in network view. Coordinates are reference data, never evidence.</p>')
-    body = bg.summary("Map + network", "Where the industry is, and how it connects.", facts, root) + PAGE
-    return bg.explorer_page("Map + network", "geo",
-                            "Every mapped site on a US map, with company networks drawn across it, then arranged by process, material and market.",
-                            body, root, LIBS, "map-network.js")
+    facts = (f'<p>Across all states, {data["held_sites"]:,} site rows have a status other than closed. '
+             f'{data["with_coords"]:,} have coordinates. Of these, {len(data["sites"]):,} belong to the '
+             f'{len(data["orgs"]):,} mapped owners, with {len(data["tags"]):,} tags. '
+             'Owners marked closed, acquired or merged are excluded. Coordinates are reference data, never evidence.</p>')
+    regional = {s["o"] for s in data["sites"] if s["p"]}
+    examples = sorted((data["orgs"][i] for i in regional), key=lambda n: (-len(n["t"]), n["l"]))[:4]
+    return bg.network_page("Map + network", "geo",
+                           "PIC-18 covers sites in 18 Northeast Ohio counties. Colors show the owner’s ring.",
+                           facts, examples, root, LIBS, "map-network.js", "map-network")
 
 
 def main():
@@ -466,7 +428,10 @@ def main():
     a = ap.parse_args()
     data = build_data()
     out = Path(a.out)
-    bg.write_explorer(out, page(data, a.root), "map-network.js", script_text(a.root), "map-network.json", data_text(data))
+    text = data_text(data)
+    light = dict(data, sites=[{k:v for k,v in s.items() if k not in {"la", "lo", "y"}} for s in data["sites"]],
+                 orgs=[{k:v for k,v in o.items() if k not in {"d", "w"}} for o in data["orgs"]])
+    bg.write_network(out, page(data, a.root), "map-network", script_text(a.root), text, light, a.root, GEO.read_bytes())
     (out.parent / "us-counties.json").write_bytes(GEO.read_bytes())   # us-atlas, ISC licence (scripts/assets/us-atlas/)
     print(f"map: {len(data['sites'])} sites with coordinates (of {data['held_sites']} non-closed), "
           f"{len(data['orgs'])} orgs, {len(data['tags'])} tags -> {out} "

@@ -155,5 +155,49 @@ class GeoAndEventsTests(unittest.TestCase):
         self.assertIn("10 organization rows", self.events.page(data))  # the phone summary names its unit
 
 
+class NetworkReaderTests(unittest.TestCase):
+    """Reconcile published network identities and scopes with the shards independently."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("geo", HERE / "build_geo_graph.py")
+        cls.geo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.geo)
+        cls.nodes, cls.edges = bg.build_graph()
+        cls.owners = {r["org_id"]: r for table in (bg.shards("organizations"), bg.read(bg.DATA / "ecosystem.csv"))
+                      for r in table if r["status"] not in {"closed", "acquired", "merged"}}
+        cls.sites = [s for s in bg.shards("sites") if s["operating_status"] != "closed"]
+
+    def test_graph_owners_footprints_and_status(self):
+        owners = [n for n in self.nodes if n["k"] in {"org", "eco"}]
+        self.assertCountEqual((n["id"] for n in owners), self.owners.keys())
+        pic = {s["org_id"] for s in self.sites if s["state"] == "OH" and s["county"] in bg.PIC18}
+        status = bg.other_status()
+        for n in owners:
+            oid = n["id"]
+            row = self.owners[oid]
+            expected = (row["state"] == "OH" and row["county"] in bg.PIC18 if n["k"] == "eco" else
+                        oid in pic or (row["hq_state"] == "OH" and row["hq_county"] in bg.PIC18))
+            self.assertEqual(bool(n["p"]), expected, oid)
+            self.assertEqual(status.get(oid, "active"), row["status"], oid)
+            self.assertEqual(bool(n["m"]), row["pic_member"] == "true", oid)
+
+    def test_mapped_site_identity_and_tag_basis(self):
+        data = self.geo.build_data()
+        sites = {s["site_id"]: s for s in self.sites if s["org_id"] in self.owners and s["latitude"] and s["longitude"]}
+        self.assertCountEqual((d[0] for d in data["details"]), sites.keys())
+        for s, (sid, status, precision) in zip(data["sites"], data["details"], strict=True):
+            row = sites[sid]
+            self.assertEqual((data["orgs"][s["o"]]["id"], status, precision, s["n"]),
+                             (row["org_id"], row["operating_status"], row["geocode_precision"], row["site_name"]))
+            self.assertEqual(bool(s["p"]), row["state"] == "OH" and row["county"] in bg.PIC18)
+        mapped = {o["id"] for o in data["orgs"]}
+        self.assertEqual(mapped, {s["org_id"] for s in sites.values()})
+        expected = {(self.nodes[i]["id"], self.nodes[j]["id"], b) for i,j,_,b in self.edges
+                    if self.nodes[i]["id"] in mapped and self.nodes[j]["k"] in {"proc","mat","mkt"}}
+        self.assertCountEqual(((o["id"], data["tags"][t]["id"], b) for o in data["orgs"]
+                               for t,b in zip(o["t"], o.get("tl", [""] * len(o["t"])), strict=True)), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

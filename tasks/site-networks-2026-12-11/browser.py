@@ -1,0 +1,134 @@
+"""uv run --offline --with playwright python -B tasks/site-networks-2026-12-11/browser.py SITE [CAPTURES]"""
+import json
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+assert __debug__
+site = Path(sys.argv[1]).resolve()
+out = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+profile = "orgs/ORG-000001.html"
+graph = json.loads((site / "graph/graph.json").read_text())
+geo = json.loads((site / "graph/map-network.json").read_text())
+mapped = {o["id"] for o in geo["orgs"]}
+# A real graph record without plotted sites, even after stale incoming links are fixed.
+absent = next(n["id"] for n in graph["nodes"] if n["k"] == "org" and n["id"] not in mapped)
+assert "ORG-000001" in mapped
+
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check(page, label):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), label
+    expect(page.get_by_role("heading", level=1)).to_have_count(1)
+    if out:
+        page.screenshot(path=out / (label + ".png"))
+
+
+with ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Quiet(*a, directory=str(site))) as server, sync_playwright() as pw:
+    Thread(target=server.serve_forever, daemon=True).start()
+    url = "http://127.0.0.1:%d/" % server.server_port
+    b = pw.chromium.launch(channel="chrome")
+    errors, remote = [], []
+    for width in (390, 1366, 320, 768):
+        phone = width < 720
+        p = b.new_page(viewport={"width": width, "height": 844 if phone else 860}, is_mobile=phone,
+                       has_touch=phone, reduced_motion="reduce", color_scheme="dark" if width == 768 else "light")
+        p.on("pageerror", lambda e: errors.append(str(e)))
+        p.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        requests = []
+        p.on("request", lambda r: requests.append(urlsplit(r.url).path) if r.url.startswith(url) else remote.append(r.url))
+        for name, link in (("index", "See in the industry graph"), ("map", "See its sites on the map")):
+            geo_page = name == "map"
+            path = url + "graph/" + name + ".html"
+            p.goto(url + profile)
+            requests.clear()
+            follow = p.get_by_role("link", name=link, exact=True)
+            follow.tap() if phone else follow.click()
+            title = p.locator("#card h2")
+            expect(title).to_have_text("Avient Corporation")
+            expect(p.locator("#sc-p12")).to_be_checked()
+            expect(p.locator("#card")).to_contain_text("On the public PIC member list")
+            if phone:
+                assert not [r for r in requests if "/vendor/" in r or r.endswith(("/graph.json", "/map-network.json", "/us-counties.json"))]
+            else:
+                expect(p.locator("#legend")).to_be_visible()
+            check(p, f"{name}-{width}-profile")
+            if geo_page:
+                expect(p.locator("#card")).to_contain_text("address interpolated")
+                p.get_by_role("link", name="SITE-001393").click()
+                expect(p.locator("#SITE-001393")).to_be_visible()
+                assert p.url == url + profile + "#SITE-001393"
+                p.go_back()
+                expect(title).to_have_text("Avient Corporation")
+            else:
+                item = p.locator("#card button").filter(has_text="custom compounding").first
+                expect(item).to_contain_text("not yet checked")
+                item.focus()
+                p.keyboard.press("Enter")
+                expect(title).to_have_text("custom compounding")
+                expect(title).to_be_focused()
+                expect(p.locator("#card button").filter(has_text="Avient Corporation").first).to_contain_text("not yet checked")
+                p.go_back()
+                expect(title).to_have_text("Avient Corporation")
+            p.locator("#card a").first.click()
+            assert p.url == url + profile
+            p.goto(path)
+            if phone:
+                p.get_by_role("button", name="Browse connections").tap()
+            else:
+                expect(p.locator("#legend")).to_be_visible()
+            expect(title).to_have_text("Connected tags")
+            check(p, f"{name}-{width}")
+            stat = p.locator("#stat")
+            initial = stat.inner_text()
+            p.locator("label", has=p.locator("#sc-all")).click()
+            expect(stat).to_contain_text("National")
+            if geo_page:
+                expect(stat).to_contain_text(f'{len(geo["sites"]):,} site rows')
+            p.locator("label", has=p.locator("#sc-p12")).click()
+            expect(stat).to_have_text(initial)
+            q = p.get_by_role("searchbox")
+            q.fill("Avient")
+            q.press("ArrowDown")
+            expect(p.locator("#sugg button").first).to_be_focused()
+            p.keyboard.press("Enter")
+            expect(title).to_have_text("Avient Corporation")
+            expect(title).to_be_focused()
+            q.fill("custom compounding")
+            q.press("Enter")
+            expect(title).to_have_text("custom compounding")
+            if geo_page:
+                p.goto(path + "#" + absent)
+                expect(p.locator("#notice")).to_contain_text("No plotted owner")
+                expect(title).to_have_text("Connected tags")
+            print(width, name, initial, flush=True)
+        p.close()
+    assert not errors and not remote, (errors, remote)
+    for name, data in (("index", "graph"), ("map", "map-network")):
+        path = url + "graph/" + name + ".html#ORG-000001"
+        p = b.new_page(java_script_enabled=False, viewport={"width":320,"height":700})
+        p.goto(path)
+        expect(p.locator("#start a").first).to_be_visible()
+        check(p, name+"-static")
+        p.close()
+        for narrow in (False, True):
+            p = b.new_page(viewport={"width":390 if narrow else 1366,"height":844})
+            suffix = "-list.bin" if narrow else ".json"
+            p.route("**/"+data+suffix, lambda r: r.fulfill(body='{"nodes":[]}', content_type="application/json"))
+            p.goto(path)
+            expect(p.locator("#notice")).to_contain_text("Could not load")
+            expect(p.locator("#stat")).to_be_hidden()
+            expect(p.locator("#start a").first).to_be_visible()
+            p.close()
+    b.close()
+    server.shutdown()
+print("Network journeys and failure checks passed")
