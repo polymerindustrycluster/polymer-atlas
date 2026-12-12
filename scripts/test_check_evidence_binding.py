@@ -1904,6 +1904,69 @@ class OhioNeiRoute(unittest.TestCase):
             b.check_address_routes(results, {"EVD-000001": self.row}, self.idx, bad, [], None, [self.row])
             self.assertNotEqual(results[0]["verdict"], "PASS")
 
+    def cli(self, head, passed, base=()):
+        def rows(ref, table):
+            if table == "archive_links.csv":
+                return []
+            return list(base if ref == "base" else head)
+
+        for mode in ("--new-since", "--verify-proofs"):
+            out = io.StringIO()
+            with (self.subTest(mode=mode), patch.object(b, "resolve_base", return_value="base"),
+                  patch.object(b, "rows", side_effect=rows), patch.object(b.Index, "load", return_value=self.idx),
+                  contextlib.redirect_stdout(out)):
+                code = b.main([mode, "base"])
+                self.assertEqual(code, 0 if passed else 1, out.getvalue())
+                self.assertIn(f"; {passed} PASS,", out.getvalue())
+
+    def test_inventory_cannot_pass_as_an_ohio_permit(self):
+        ref = "Ohio EPA {}, Facility ID 0200000001, issued 2026-07-21"
+        quote = "quote: permittee: Mill-Finish Co.; address: 10 Mill Road Unit 3, Kent, OH 44240"
+        permit = dict(self.row, source_ref=ref.format("permit"), claim_detail="activity; " + quote, notes="")
+        self.cli([permit], 1)
+        for name in ("2023 National Emissions Inventory (NEI)", "National Emissions Inventory",
+                     "National Emission Inventory", "National-Emissions/Inventory", "N%2EE%2EI",
+                     "2023 NEI", "2023_NEI", "N.E.I.", "NEI: annual", "NEI_2023", "NEI (2023)", "NEI - Region 5",
+                     "2023-OHEPA", "2023OHEPA", "EPA-NEI", "NEI"):
+            with self.subTest(name=name):
+                src = ref.format(name)
+                self.assertEqual(b.strict_family(src), "epa_nei")
+                self.reject(source_ref=src, claim_detail=permit["claim_detail"], notes="")
+        detail = ("processes coating_applying in the 2023 inventory only; " + quote
+                  + "; process description: No Adhesive Coating Line")
+        self.cli([dict(permit, claim_detail=detail)], 0)
+        self.cli([dict(permit, notes="National Emissions Inventory")], 0)
+        self.reject(source_ref=permit["source_ref"], claim_detail=detail, notes="")
+        self.cli([dict(permit, source_ref=ref.format("2023 National Emissions Inventory (NEI)"), claim_detail=detail)], 0)
+
+    def test_one_process_can_repeat_but_cannot_move(self):
+        org = dict(self.org, org_id="ORG-000002", legal_name="Second Co.")
+        site = dict(self.site, org_id=org["org_id"], site_id="SITE-000002", street_address="20 Mill Road Unit 3")
+        self.idx = b.Index([self.site, site], [self.org, org])
+        first = self.row
+        repeat = dict(first, evidence_id="EVD-000002", source_ref=first["source_ref"].replace("@12", "@13"),
+                      notes=first["notes"].replace("row 12.", "row 13."))
+        other = dict(repeat, record_id=site["site_id"], notes=repeat["notes"].replace("ORG-000001", "ORG-000002"),
+                     claim_detail=repeat["claim_detail"].replace("Mill-Finish Co.", "Second Co.").replace("10 Mill", "20 Mill"))
+        self.cli([other], 1)
+        self.cli([first, repeat], 2)  # same equipment can have several pollutant rows
+        self.cli([first, repeat], 1, base=[first])
+        self.cli([first, other], 0)
+        self.cli([other, first], 0)
+        self.cli([first, other], 0, base=[first])
+        self.cli([dict(other, evidence_id=first["evidence_id"])], 0, base=[first])
+        self.cli([dict(repeat, evidence_id=first["evidence_id"])], 1, base=[first])
+        third = dict(other, evidence_id="EVD-000003", source_ref=other["source_ref"].replace("@13", "@14"),
+                     notes=other["notes"].replace("row 13.", "row 14."))
+        self.cli([first, repeat, third], 0)
+        for old, new in (("0200000001", "0200000002"), ("10000001", "10000002"), ("21000002", "21000003"),
+                         ("310000003", "310000004")):
+            with self.subTest(key=old):
+                changed = dict(repeat, source_ref=repeat["source_ref"].replace(old, new),
+                               claim_detail=repeat["claim_detail"].replace(old, new))
+                self.cli([changed], 1)
+                self.cli([first, changed], 2 if old == "310000003" else 0)
+
     def test_same_ordinal_in_another_file_is_unrelated(self):
         other = dict(self.row, source_ref="OSHA inspection raw/other.csv@12")
         results = b.judge_all([self.row], self.idx)
