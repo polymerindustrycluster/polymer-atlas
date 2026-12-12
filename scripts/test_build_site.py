@@ -746,6 +746,57 @@ class DirectoryFixtureTest(unittest.TestCase):
         portage = self.read("counties/portage.html")
         self.assertRegex(portage, r'<th scope="row">100-249</th><td class="num">0</td><td class="num">1</td><td class="num">1</td>')
 
+    def test_profile_maps_need_both_coordinates_on_the_same_nonclosed_site(self):
+        geo = dict(latitude="41", longitude="-81", operating_status="unknown")
+        for rows in ([], [dict(geo, operating_status="closed")], [dict(geo, longitude="bad")],
+                     [dict(geo, latitude=None), dict(geo, longitude="")]):
+            html = build_site.explore_links("ORG-000001", "active", rows)
+            self.assertNotIn("map.html", html)
+            self.assertIn("index.html#ORG-000001", html)
+        self.assertIn("map.html#ORG-000501", build_site.explore_links("ORG-000501", "active", [geo]))
+        for status in ("closed", "merged", "acquired"):
+            self.assertEqual(build_site.explore_links("ORG-000001", status, [geo]), "")
+
+    def test_profile_links_do_not_join_websites_or_publish_ambiguous_targets(self):
+        urls = ["https://a.example", "https://b.example"]
+        links = build_site.ext_link(" ; ".join(urls))
+        self.assertEqual(re.findall('href="([^"]+)"', links), urls)
+        for val in [" ".join(urls), "https://a.example ; https://b.example/%40", "https://a.example/%40"]:
+            self.assertNotIn("href", build_site.ext_link(val))
+            self.assertNotIn("%40", build_site.ext_link(val))
+
+    def test_profile_dispute_belongs_to_the_specific_site_and_value(self):
+        site = dict(self.atlas.sites[0], site_id="SITE-000545", ring_primary="1", _ring="1",
+                    _ring_inherited=False, naics_primary="326199", naics_primary_source_type="researcher_inferred")
+        def render(**changes):
+            return build_site.site_article(dict(site, **changes), self.atlas)
+
+        self.assertIn("Code questioned on 2026-12-11", render())
+        for sid in ("019018", "014003", "016017", "016401", "016410"):
+            body = render(site_id="SITE-" + sid)
+            self.assertIn("Questioned on 2026-11-06", body)
+            self.assertNotIn("Code questioned", body)
+        self.assertNotIn("question", render(site_id="SITE-000546"))
+        self.assertNotIn("Questioned on", render(ring_primary="3", _ring="3"))
+        self.assertNotIn("Questioned on", render(ring_primary="", _ring_inherited=True))
+        self.assertNotIn("Code questioned", render(naics_primary=""))
+        self.assertNotIn("Code questioned", render(naics_primary="326111"))
+        self.assertNotIn("Code questioned", render(naics_primary_source_type="government_filing"))
+
+    def test_profile_gap_does_not_borrow_owner_or_sibling_claims(self):
+        site = dict(site_id="SITE-999999", org_id="ORG-000001", sources="CRM https://hidden.invalid; https://a.example")
+        gap = build_site.site_evidence(self.atlas, site)
+        self.assertIn("No site claims recorded", gap)
+        self.assertIn('href="#evidence">Owner evidence', gap)
+        self.assertIn("https://a.example", gap)
+        self.assertIn("1 source entry left out", gap)
+        self.assertNotIn("hidden.invalid", gap)
+        self.assertNotIn("<table", gap)
+        empty = build_site.site_evidence(self.atlas, dict(site, org_id="ORG-000003", sources=None))
+        self.assertIn("or its owner", empty)
+        self.assertIn('href="#evidence">Owner sources', empty)
+        self.assertIn("No source link recorded", empty)
+
     def test_org_page_shows_structured_evidence_only(self):
         org = self.read("orgs/ORG-000001.html")
         self.assertIn('id="evidence">Evidence (4 rows for this organization; 1 more row listed with its sites above)', org)
