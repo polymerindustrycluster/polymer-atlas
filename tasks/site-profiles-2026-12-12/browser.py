@@ -89,6 +89,15 @@ def exercise(browser, engine, width, height, scripts=True):
         profile(158)
         jump("equipment")
         expect(find("#equipment ~ .table-wrap").first.locator("tbody tr")).to_have_count(12)
+        if width == 768:
+            # With the table helper unavailable, each single-word column label still fits.
+            heads = find("#equipment ~ .table-wrap").first.locator("thead th")
+            expect(heads).to_have_count(4)
+            assert heads.evaluate_all("""cells => cells.every(cell => {
+                const range = document.createRange();
+                range.selectNodeContents(cell);
+                return range.getClientRects().length === 1;
+            })"""), "equipment header wrapped"
         inspect("equipment")
     else:
         page.goto(base + "directory.html#find")

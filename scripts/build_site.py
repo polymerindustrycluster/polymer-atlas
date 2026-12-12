@@ -1580,6 +1580,7 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
 .profile .question{color:var(--warn-fg);background:var(--warn-bg);font-weight:700;padding:2px 5px}
 .profile .s-badges .question{font-size:.85rem}
 .profile .sources a,.profile td a{overflow-wrap:anywhere}
+@media(min-width:641px){.profile table{overflow-wrap:normal}.profile thead th{min-width:6rem}}
 @media(max-width:720px){
  .profile-facts{gap:8px 14px;font-size:.95rem}
  .profile-jumps{gap:0 16px}
