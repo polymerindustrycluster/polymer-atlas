@@ -1,4 +1,5 @@
 """Every published table needs a COUNTS.md unit, and sharded tables must publish as one merged export."""
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -62,7 +63,7 @@ class ValueBasisRelease(unittest.TestCase):
         for sql in ("CREATE TABLE organizations (org_id TEXT, processes TEXT, markets_served TEXT)",
                     "CREATE TABLE sites (site_id TEXT, org_id TEXT, processes TEXT, markets_served TEXT)",
                     "CREATE TABLE evidence (evidence_id TEXT, record_table TEXT, record_id TEXT, claim_detail TEXT, notes TEXT)",
-                    "CREATE TABLE site_capabilities (capability_id TEXT, site_id TEXT, capability_type TEXT, term TEXT)",
+                    "CREATE TABLE site_capabilities (capability_id TEXT, site_id TEXT, capability_type TEXT, term TEXT, review_status TEXT)",
                     "CREATE TABLE value_basis (record_table TEXT, record_id TEXT, field TEXT, value TEXT, basis TEXT, evidence_id TEXT, basis_date TEXT)"):
             con.execute(sql)
         con.execute("CREATE TABLE atlas_build (source_sha256 TEXT)")
@@ -75,7 +76,7 @@ class ValueBasisRelease(unittest.TestCase):
             ("EVD-3", "sites", "SITE-1", "sites.processes includes lamination (own-site disclosure)", "lamination read on the page"),
             ("EVD-5", "sites", "SITE-1", "sites.processes includes lamination (own-site disclosure)", "Blow Molding Equipment listed on the page"),
             ("EVD-4", "sites", "SITE-9", "sites.processes includes blow_molding (another plant)", "independent claim at another record")])
-        con.executemany("INSERT INTO site_capabilities VALUES (?,?,?,?)", [
+        con.executemany("INSERT INTO site_capabilities (capability_id,site_id,capability_type,term) VALUES (?,?,?,?)", [
             ("CAP-1", "SITE-1", "process", "blow_molding"), ("CAP-2", "SITE-1", "process", "lamination"),
             ("CAP-3", "SITE-9", "process", "blow_molding")])
         con.executemany("INSERT INTO value_basis VALUES (?,?,?,?,?,?,?)", [
@@ -85,6 +86,24 @@ class ValueBasisRelease(unittest.TestCase):
         con.commit()
         con.close()
         return d
+
+    def test_review_hold_removed_even_without_a_withheld_token(self):
+        d = self.fixture_db()
+        with closing(sqlite3.connect(d / "r.db")) as con:
+            con.execute("UPDATE site_capabilities SET review_status='review_hold' WHERE capability_id='CAP-2'")
+            con.commit()
+        er.withhold_values_db(d / "r.db", self.canonical(d))
+        with closing(sqlite3.connect(d / "r.db")) as con:
+            self.assertEqual(con.execute("SELECT capability_id FROM site_capabilities").fetchall(), [("CAP-3",)])
+        path = d / "caps.csv"
+        header = "capability_id,site_id,capability_type,term,review_status\n"
+        path.write_text(header + "CAP-2,SITE-1,process,lamination,review_hold\nCAP-3,SITE-9,process,blow_molding,\n")
+        er.withhold_values_csv(path, "site_capabilities", set())
+        self.assertEqual(path.read_text(), header + "CAP-3,SITE-9,process,blow_molding,\n")
+        for bad in ("bad", " review_hold", "review_hold,"):
+            path.write_text(header + "CAP-2,SITE-1,process,lamination," + bad + "\n")
+            with self.assertRaises(ValueError):
+                er.withhold_values_csv(path, "site_capabilities", set())
 
     def test_loose_names_matches_spellings_a_note_uses(self):
         self.assertTrue(er.loose_names("Dental Equipment", "dental"))
@@ -143,9 +162,9 @@ class ValueBasisRelease(unittest.TestCase):
         er.withhold_values_csv(evid, "evidence", keys, {"SITE-1": "ORG-1"})
         er.value_basis_release_csv(basis)
         cap = d / "caps.csv"
-        cap.write_text("capability_id,site_id,capability_type,term\nCAP-1,SITE-1,process,blow_molding\nCAP-2,SITE-1,process,lamination\nCAP-3,SITE-9,process,blow_molding\n")
+        cap.write_text("capability_id,site_id,capability_type,term,review_status\nCAP-1,SITE-1,process,blow_molding,\nCAP-2,SITE-1,process,lamination,\nCAP-3,SITE-9,process,blow_molding,\n")
         er.withhold_values_csv(cap, "site_capabilities", keys, {"SITE-1": "ORG-1"})
-        self.assertEqual(cap.read_text().splitlines()[1:], ["CAP-2,SITE-1,process,lamination", "CAP-3,SITE-9,process,blow_molding"])
+        self.assertEqual(cap.read_text().splitlines()[1:], ["CAP-2,SITE-1,process,lamination,", "CAP-3,SITE-9,process,blow_molding,"])
         self.assertEqual(sites.read_text().splitlines()[1], "SITE-1,ORG-1,lamination,marine")
         self.assertEqual(evid.read_text().splitlines()[1:], [f"EVD-1,sites,SITE-1,{er.WITHHELD}", "EVD-3,sites,SITE-1,x includes lamination"])
         self.assertEqual(basis.read_text().splitlines(), ["record_table,record_id,field,value,basis,evidence_id,basis_date,label",

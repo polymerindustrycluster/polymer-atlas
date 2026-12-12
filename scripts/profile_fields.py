@@ -19,6 +19,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+if __package__:
+    from . import atlas
+else:
+    import atlas
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
@@ -270,6 +275,10 @@ def counter_table(counter, total, label):
 
 def build_report(args):
     tables, shard_info = load_all()
+    cap_cols, caps = tables["site_capabilities"]
+    atlas.check_capability_columns(cap_cols)
+    live = [r for r in caps if not atlas.capability_held(r) and not r["withdrawn_date"]]
+    tables["site_capabilities"] = (cap_cols, live)
     orgs_cols, orgs = tables["organizations"]
     sites_cols, sites = tables["sites"]
     ev_cols, ev = tables["evidence"]
@@ -348,9 +357,8 @@ def build_report(args):
         f"{cell(*sub(oh_sites, 'materials'))}, versus "
         f"{cell(*sub(non_oh_sites, 'processes'))} and "
         f"{cell(*sub(non_oh_sites, 'materials'))} on non-Ohio site rows. "
-        f"`site_capabilities.csv` holds "
-        f"{len(tables['site_capabilities'][1]):,} capability rows (unit: "
-        f"capability rows) against {ns:,} site rows.")
+        f"`site_capabilities.csv` has {len(live):,} live capability rows against {ns:,} site rows. "
+        f"This profile excludes holds and withdrawals from the {len(caps):,} stored capability rows.")
     gaps.append(
         f"**Coordinates and street addresses are partial.** `latitude` is "
         f"filled on {cell(*sub(sites, 'latitude'))} site rows (precision of the "
