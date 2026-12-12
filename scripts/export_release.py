@@ -232,8 +232,7 @@ def csv_rewrite(path, edit):
 
 def loose_names(text, token):
     """The token as a word in any spelling a note uses: 'dental', 'Dental', 'rubber mixing compounding'. Release blanking errs toward withholding."""
-    words = r"(?:[\s_/&-]+|\s+and\s+)".join(map(re.escape, token.split("_")))
-    return re.search(r"(?<![A-Za-z0-9_])" + words + r"(?![A-Za-z0-9_])", text, re.I) is not None
+    return value_basis.token_pattern(token).search(text) is not None
 
 
 def evidence_names_withheld(table, rid, text, keys, site_org):
@@ -250,14 +249,17 @@ def capability_withheld(site_id, cap_type, term, keys):
 
 
 def withhold_values_csv(path, table, keys, site_org=None):
-    """Release copy only: drop withheld tokens from processes / markets_served cells, or blank evidence text that names one."""
+    """Drop held tags on the release copy and mask repetitions."""
     def edit(head, rows):
         ix = {c: i for i, c in enumerate(head)}
         if table == "evidence":
             for r in rows:
+                item = dict(zip(head, r))
+                value_basis.strip_withheld([item], "evidence", "evidence_id")
                 for col in ("claim_detail", "notes"):   # a note often repeats the claim
-                    if col in ix and evidence_names_withheld(r[ix["record_table"]], r[ix["record_id"]], r[ix[col]], keys, site_org):
-                        r[ix[col]] = WITHHELD
+                    if col in ix:
+                        hide = evidence_names_withheld(item["record_table"], item["record_id"], r[ix[col]], keys, site_org)
+                        r[ix[col]] = WITHHELD if hide else item[col]
             return
         if table == "site_capabilities":   # the row is the withheld tag itself: it leaves the release
             atlas.check_capability_columns(head)
@@ -268,18 +270,17 @@ def withhold_values_csv(path, table, keys, site_org=None):
             return
         idc = {"organizations": "org_id", "sites": "site_id"}[table]
         for r in rows:
-            cells = {f: r[ix[f]] for f in value_basis.FIELDS if f in ix}
-            d = dict(cells, **{idc: r[ix[idc]]})
+            d = dict(zip(head, r))
             value_basis.strip_withheld([d], table, idc, keys)
-            for f in cells:
-                r[ix[f]] = d[f]
+            r[:] = d.values()
     csv_rewrite(path, edit)
 
 
 def value_basis_release_csv(path):
     """Release copy of value_basis.csv: withheld rows dropped, `label` column added."""
     def edit(head, rows):
-        rows[:] = [r for r in rows if r[head.index("basis")] != value_basis.WITHHELD]
+        rows[:] = [r for r in rows if r[head.index("basis")] != value_basis.WITHHELD
+                   and value_basis.KEY(dict(zip(head, r))) not in value_basis.SITE_TAG_HOLDS]
         head.append("label")
         for r in rows:
             r.append(value_basis.LABELS[r[head.index("basis")]])
@@ -298,16 +299,23 @@ def withhold_values_db(db_path, canonical=None):
     keys = value_basis.withheld_keys(held_rows)
     site_org = dict(con.execute("SELECT site_id, org_id FROM sites"))
     for table, idc in (("organizations", "org_id"), ("sites", "site_id")):
-        for rid, proc, mkt in con.execute(f"SELECT {idc}, processes, markets_served FROM {table}").fetchall():
-            d = {idc: rid, "processes": proc, "markets_served": mkt}
+        cursor = con.execute(f"SELECT * FROM {table}")
+        fields = [c[0] for c in cursor.description]
+        for values in cursor.fetchall():
+            raw = dict(zip(fields, values))
+            d = raw.copy()
             value_basis.strip_withheld([d], table, idc, keys)
-            if (d["processes"], d["markets_served"]) != (proc, mkt):
-                con.execute(f"UPDATE {table} SET processes = ?, markets_served = ? WHERE {idc} = ?",
-                            (d["processes"] or None, d["markets_served"] or None, rid))
+            for col in (*ORG_SITE_FIELDS, "notes", "processes_other_note", "materials_other_note"):
+                if d.get(col) != raw.get(col):
+                    con.execute(f"UPDATE {table} SET {col} = ? WHERE {idc} = ?", (d[col] or None, d[idc]))
     for eid, table, rid, detail, note in con.execute("SELECT evidence_id, record_table, record_id, claim_detail, notes FROM evidence").fetchall():
+        item = dict(record_table=table, record_id=rid, claim_detail=detail, notes=note)
+        value_basis.strip_withheld([item], "evidence", "evidence_id")
         for col, text in (("claim_detail", detail), ("notes", note)):
             if text and evidence_names_withheld(table, rid, text, keys, site_org):
-                con.execute(f"UPDATE evidence SET {col} = ? WHERE evidence_id = ?", (WITHHELD, eid))
+                item[col] = WITHHELD
+            if text != item[col]:
+                con.execute(f"UPDATE evidence SET {col} = ? WHERE evidence_id = ?", (item[col], eid))
     for cid, sid, ctype, term, status in con.execute(
             "SELECT capability_id, site_id, capability_type, term, coalesce(review_status, '') FROM site_capabilities").fetchall():
         if atlas.capability_held(dict(capability_id=cid, review_status=status)) or capability_withheld(sid, ctype, term, keys):
@@ -315,6 +323,8 @@ def withhold_values_db(db_path, canonical=None):
     # This copy no longer represents the raw build. Strip its private stamp before VACUUM.
     con.execute("DROP TABLE IF EXISTS atlas_build")
     con.execute("DELETE FROM value_basis WHERE basis = ?", (value_basis.WITHHELD,))
+    con.executemany("DELETE FROM value_basis WHERE record_table=? AND record_id=? AND field=? AND value=?",
+                    value_basis.SITE_TAG_HOLDS)
     con.execute("ALTER TABLE value_basis ADD COLUMN label TEXT")
     for basis, label in value_basis.LABELS.items():
         con.execute("UPDATE value_basis SET label = ? WHERE basis = ?", (label, basis))
@@ -415,8 +425,7 @@ def build_is_current(data=None, build=None, db=None):
 
 def check_build_consistency(data=None, build=None, db=None):
     """Problems (a list of strings, empty when consistent) between what the release is built from: each merged export must hold exactly
-    the rows of its shards, and each database table exactly the rows of its merged export, cell for cell. A timestamp or a row count
-    alone accepts a stale or edited file."""
+    the display projection of its shards and the raw database must retain every original cell."""
     data, build, db = data or DATA, build or BUILD, db or DB
     problems = []
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -452,7 +461,11 @@ def check_build_consistency(data=None, build=None, db=None):
                 problems.append(f"{t}_all.csv columns differ from the {t} shards: missing {sorted(set(next(iter(shard_cols))) - set(cols))}, extra {sorted(set(cols) - set(next(iter(shard_cols))))}")
             if set(shard_rows) != set(by_id):
                 problems.append(f"{t}_all.csv and the {t} shards hold different {key}s ({len(by_id)} vs {len(shard_rows)})")
-            changed = [k for k in shard_rows.keys() & by_id.keys() if any(shard_rows[k].get(c, "") != by_id[k].get(c, "") for c in cols)]
+            projected = shard_rows
+            if t in ("sites", "evidence"):
+                projected = {k: r.copy() for k, r in shard_rows.items()}
+                value_basis.strip_withheld(projected.values(), t, key)
+            changed = [k for k in projected.keys() & by_id.keys() if projected[k] != by_id[k]]
             if changed:
                 problems.append(f"{t}_all.csv differs from its shards in {len(changed)} row(s), first {sorted(changed)[0]}")
             db_cols = [r[1] for r in con.execute(f'PRAGMA table_info("{t}")')]
@@ -462,9 +475,15 @@ def check_build_consistency(data=None, build=None, db=None):
                 continue
             names = ",".join(f'"{c}"' for c in cols)
             db_rows = {row[cols.index(key)]: row for row in con.execute(f'SELECT {names} FROM "{t}"')}
+            if t == "sites" and con.execute("SELECT COUNT(*) FROM sites").fetchone()[0] != len(db_rows):
+                problems.append("database table sites repeats a site_id")
             if set(db_rows) != set(by_id):
                 problems.append(f"database table {t} and {t}_all.csv hold different {key}s ({len(db_rows)} vs {len(by_id)})")
-            changed = [k for k in db_rows.keys() & by_id.keys() if any(("" if v is None else str(v)) != by_id[k][c] for c, v in zip(cols, db_rows[k]))]
+            # Compare projected records to the raw shards so erasing history also fails.
+            expected = {k: shard_rows[k] if k in shard_rows and projected[k] != shard_rows[k] else r
+                        for k, r in by_id.items()}
+            changed = [k for k in db_rows.keys() & expected.keys() if any(
+                ("" if v is None else str(v)) != expected[k].get(c, "") for c, v in zip(cols, db_rows[k]))]
             if changed:
                 problems.append(f"database table {t} differs from {t}_all.csv in {len(changed)} row(s), first {sorted(changed)[0]}")
     finally:

@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.23.0 — 2026-12-11 (§4.15 adds a reversible review hold for unsupported site capability claims).
+**Version:** v1.23.1 — 2026-12-11 (§4.24 holds 14 specific site tags for review).
+
+Previous: v1.23.0 — 2026-12-11 (§4.15 adds a reversible review hold for unsupported site capability claims).
 
 Previous: v1.22.1 — 2026-12-06 (§1 R13 source 5 and §4.13: the directory band route reads a spelling difference in the name and the street as equal; no other change).
 
@@ -3146,6 +3148,25 @@ Key: (`record_table`, `record_id`, `field`, `value`). One row per key.
   `data/value_basis.csv`, and ships `value_basis.csv` and its database table without withheld rows and with a
   `label` column. The record CSVs in `data/` are never rewritten for display.
 
+**Site tag holds [v1.23.1, owner decision 2026-12-11 22:28 EST].**
+For SITE-002874 through SITE-002880 only, hold each site's
+`processes=color_masterbatch` and `materials=inks_colorants_masterbatch`.
+Pass 16 added these pairs together. Avient's FY2025 10-K Item 2 lists
+facilities by segment and TRI identifies establishments. Neither
+establishes those two facts at these plants. This says nothing about
+closure or whether a plant has either capability.
+
+`SITE_TAG_HOLDS` in `scripts/value_basis.py` lists the exact keys.
+Omit them before display, matching, grouping, counting and export,
+including their basis rows in releases. Keep other values and sources,
+including Avon Lake's earlier process, the company record and all
+§4.15 decisions. The source shards, local research database and
+generated basis retain the originals. No page verdict follows from
+this hold. Materials gain no basis label. To lift one key, document
+a dated primary source stating that value at that site, preserve the
+history and remove only that key in a reviewed change. Apply the
+usual basis rules independently.
+
 ## 5. Entity Resolution Rules — Dedupe Identically
 
 **Goal:** Three researchers given the same firm reach the same Parent/Site split, the same canonical name, and the same merge decision. When in doubt, **do not merge** — link with `related_org_ids[]` + note and flag for review. A false merge destroys data; a false split is cheap to fix.
@@ -3484,6 +3505,11 @@ tables (schema unchanged) and additionally emits merged exports —
 Merged exports are never committed to `data/`; the validator treats
 their presence there as an error (V-37), because a committed merged
 file is a second canonical source waiting to drift.
+
+**2026-12-11 [v1.23.1].** The merged exports omit the exact site
+tags held under §4.24 and mask repetitions in site and site evidence
+notes or claim text. The local SQLite tables retain the raw cells.
+Published snapshots stay as issued.
 
 **2026-11-22 (owner ruling “Show, don't copy”).** The release bundle's
 `data/organizations_all.csv` adds `processes_incl_sites`,
