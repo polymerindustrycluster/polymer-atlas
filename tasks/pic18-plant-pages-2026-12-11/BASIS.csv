@@ -1,0 +1,4 @@
+record_table,record_id,field,value,basis,evidence_id,basis_date
+sites,SITE-000661,processes,injection_molding,stated,EVD-483404,2026-12-11
+sites,SITE-000661,processes,foam_molding_structural,stated,EVD-483405,2026-12-11
+sites,SITE-003465,markets_served,construction_building_products,stated,EVD-483406,2026-12-11
