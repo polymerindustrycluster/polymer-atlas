@@ -540,7 +540,8 @@ class DirectoryFixtureTest(unittest.TestCase):
         evidence = a.evidence["sites", site["site_id"]]
         evidence.append(ev)
         self.assertIn("location estimate", build_site.site_article(site, a))
-        for change in (dict(notes=""), dict(notes="OLD-" + note), dict(notes=note.replace("12-06", "12-05")),
+        for change in (dict(notes=""), dict(notes="OLD-" + note), dict(notes="Historical (superseded) " + note),
+                       dict(notes=note.replace("12-06", "12-05")),
                        dict(employee_band_site="10-49"),
                        dict(notes=note + " BAND-SOURCE: employee_band_site=50-99 from a filing."),
                        dict(state="PA"), dict(street_address="12 Elm Rd Unit 2"), dict(zip="44702")):
@@ -561,6 +562,22 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertIn(vendor, build_site.site_article({**site, "notes": "BAND-SOURCE: earlier. " + note}, a))
         self.assertNotIn(vendor, build_site.band_table([{**site, "employee_band_site": ""}], a, "Stark"))
 
+        ctx = build_site.Ctx(a, {}, {"sha": "test", "date": "2026-12-06", "dirty": False}, "x/", "2026-12-06", "")
+        # A filing can replace an estimate without changing the band, even if history comes last.
+        site["notes"] = ("Current BAND-SOURCE: employee_band_site=50-99 from OSHA ITA Form 300A, "
+                         "2019-12-31 (government_filing). Historical (superseded) " + note)
+        rows = [r for r in build_site.directory_rows(a) if r["id"] == site["org_id"]]
+        for surface, output in (
+                ("profile", build_site.site_article(site, a)),
+                ("directory and filtered CSV", build_site.directory_json(rows)["rows"][0]["show"]["band"]),
+                ("static", build_site.directory_static_pages(ctx, rows)["stark.html"]),
+                ("CSV", build_site.directory_csv(rows, "x/")),
+                ("county", build_site.band_table([site], a, "Stark"))):
+            with self.subTest(surface=surface):
+                self.assertIn("50-99", output)
+                self.assertNotIn(vendor, output)
+        site["notes"] = note
+
         # One owner, three sites. Sharing a band does not mean sharing a source.
         a.sites.extend([{**site, "site_id": "SITE-000009", "street_address": "14 Elm Rd"},
                         {**site, "site_id": "SITE-000010", "street_address": "16 Elm Rd", "employee_band_site": "10-49"}])
@@ -572,7 +589,6 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(text.count(vendor), 1)
         for number in (12, 14, 16):
             self.assertIn(f"{number} Elm Rd", text)
-        ctx = build_site.Ctx(a, {}, {"sha": "test", "date": "2026-12-06", "dirty": False}, "x/", "2026-12-06", "")
         self.assertIn(text, build_site.directory_static_pages(ctx, [row])["stark.html"])
         exported = next(csv.DictReader(io.StringIO(build_site.directory_csv([row], "x/"))))
         self.assertEqual(exported["employee_band_basis"], "site")

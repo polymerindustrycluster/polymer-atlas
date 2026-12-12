@@ -2186,7 +2186,8 @@ def directory_band_date(a, site):
     if not band or site.get("state") != "OH":
         return ""
     before, marker, note = (site.get("notes") or "").rpartition("BAND-SOURCE:")
-    if not marker or (before and not before[-1].isspace()):
+    # An explicitly superseded note can follow the current filing with the same band.
+    if not marker or (before and not before[-1].isspace()) or before.rstrip().endswith("Historical (superseded)"):
         return ""
     for row in evidence_view(a, "sites", site["site_id"]):
         if (row.get("claim_type") != "size_band" or row.get("source_class") != "directory"
