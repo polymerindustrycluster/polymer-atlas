@@ -5157,6 +5157,7 @@ sites,SITE-000592,processes,additive_manufacturing_polymer,not_yet_checked,EVD-0
 sites,SITE-000592,processes,additive_manufacturing_polymer_production,not_yet_checked,EVD-015735,
 sites,SITE-000592,processes,assembly_secondary_ops,not_yet_checked,EVD-015736,
 sites,SITE-000600,processes,tooling_mold_die,not_yet_checked,,
+sites,SITE-000601,processes,compounding_unspecified,filing,EVD-483397,2026-08-20
 sites,SITE-000603,markets_served,aerospace_defense,not_yet_checked,EVD-015739,
 sites,SITE-000603,markets_served,electronics_electrical,not_yet_checked,EVD-015740,
 sites,SITE-000603,processes,assembly_secondary_ops,stated,EVD-015744,2026-11-24
