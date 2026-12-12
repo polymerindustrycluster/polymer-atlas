@@ -1,4 +1,4 @@
-"""Replay three organization-only carrier IDs from the original Company Census."""
+"""Replay two organization-only carrier IDs from the original Company Census."""
 import argparse
 import csv
 from datetime import date
@@ -18,7 +18,7 @@ TABLE = "data/registry_links.csv"
 prior = runpy.run_path(str(HERE.parent / "pic18-direct-epa-2026-12-12/check.py"))
 git, rows, encode, reject, gate, m = (prior[k] for k in ("git", "rows", "encode", "reject", "gate", "m"))
 OWN = {"ORG-001755": "EVD-152351", "ORG-000626": "EVD-152161"}
-ITA = "ORG-002135"
+HELD = "ORG-002135"
 
 
 def pinned(name, digest):
@@ -28,10 +28,10 @@ def pinned(name, digest):
 
 
 def packet():
-    raw = pinned("packet.csv", "7ddcbcfbb2745b432e1f75c66a6e27c318b2365958aea378624fe0f131cba0b6")
+    raw = pinned("packet.csv", "b41f546e2accdd4caf254f604d92c1ec89f2000a5ffc6a9ea3f1ea27d29367cf")
     links = rows(raw)
-    assert len(links) == len({r["registry_id"] for r in links}) == 3
-    assert {r["org_id"] for r in links} == set(OWN) | {ITA}
+    assert len(links) == len({r["registry_id"] for r in links}) == 2
+    assert {r["org_id"] for r in links} == set(OWN)
     assert all(r["registry"] == "USDOT" and not r["site_id"] and r["as_of"] == "2026-11-21" for r in links)
     return links
 
@@ -73,6 +73,14 @@ def sealed(entry, total):
         print(path.name, n, "records, SHA-256 verified")
 
 
+def witness(site, e):
+    assert (e["record_id"], e["source_class"], e["claim_type"]) == (
+        site["site_id"], "own_site", "address"), "witness"
+    text = " " + m.squash(e["claim_detail"]) + " "
+    assert all(" " + m.squash(site[k]) + " " in text
+               for k in ("street_address", "city", "state", "zip")), "corroboration"
+
+
 def premises(idx, links):
     evidence = {r["evidence_id"]: r for r in rows(Path("data/evidence_sites_OH.csv").read_bytes())}
     result = {}
@@ -92,11 +100,10 @@ def premises(idx, links):
         assert {k for k in idx.sites if names & idx.held_keys("sites", k)} == {sid}
         street = m.street_key(site["street_address"])
         assert m.has_civic_number(street) and idx.street_sites(street) == {sid}
-        if oid in OWN:
-            e = evidence[OWN[oid]]
-            assert (e["record_id"], e["source_class"], e["claim_type"]) == (sid, "own_site", "address")
-            text = " " + m.squash(e["claim_detail"]) + " "
-            assert all(" " + m.squash(site[k]) + " " in text for k in ("street_address", "city", "state", "zip"))
+        e = evidence[OWN[oid]]
+        witness(site, e)
+        reject("witness", witness, site, dict(e, record_id=""))
+        reject("corroboration", witness, site, dict(e, claim_detail=""))
         result[oid] = org["legal_name"], site
     return result
 
@@ -111,21 +118,63 @@ def match(owner, title, street, city, state, postal):
     assert m.designators_compare(held, street) == "equal", "unit"
 
 
-def corroborate(entry, owner):
+def dispute(owner, nearby):
+    assert [(n, r["establishment_ID"]) for n, r in nearby] == [
+        (293, "43199"), (269574, "1430466")], "ITA premises"
+    a, b = (r for _, r in nearby)
+    assert a["year_filing_for"] == b["year_filing_for"] == "2025"
+    fields = ("street_address", "city", "state", "zip_code")
+    assert all(a[k] == b[k] for k in fields), "ITA address"
+    match(owner, a["company_name"], *(a[k] for k in fields))
+    assert a["ein"] and a["ein"] == b["ein"], "shared key"
+    assert a["naics_code"] and b["naics_code"] and a["naics_code"] != b["naics_code"], "industry"
+    title = m.squash(owner[0])
+    assert all(m.squash(label) not in ("", title)
+               for label in (a["establishment_name"], b["establishment_name"], b["company_name"])), "title"
+
+
+def corroborate(entry, idx, owners):
+    # Look for other establishments at the premises, independent of establishment ID.
+    held, = [s for s in idx.sites.values() if s["org_id"] == HELD]
+    addresses = {(s["zip"], m.street_key(s["street_address"])): oid
+                 for oid, (_, s) in owners.items()}
+    addresses[held["zip"], m.street_key(held["street_address"])] = HELD
+    assert len(addresses) == 3
     it = sealed(entry, 400288)
     head = next(it)
-    field = head.index("establishment_ID")
-    (n, row), = [(n, r) for n, r in enumerate(it, 1) if r[field] == "43199"]
-    assert n == 293 and row[head.index("year_filing_for")] == "2025", "ITA locator"
-    match(owner, *(row[head.index(k)] for k in ("company_name", "street_address", "city", "state", "zip_code")))
+    state, postal, street = map(head.index, ("state", "zip_code", "street_address"))
+    nearby = []
+    comparisons = 0
+    for n, row in enumerate(it, 1):
+        if row[state] != "OH":
+            continue
+        oid = addresses.get((row[postal][:5], m.street_key(row[street])))
+        if not oid:
+            continue
+        r = dict(zip(head, row, strict=True))
+        if oid == HELD:
+            nearby.append((n, r))
+        else:
+            comparisons += 1
+            titles = {m.squash(r[k]) for k in ("company_name", "establishment_name") if r[k]}
+            assert titles == {m.squash(owners[oid][0])}, "competing title"
+    owner = idx.orgs[HELD]["legal_name"], held
+    dispute(owner, nearby)
+    reject("ITA premises", dispute, owner, nearby[:1])
+    reject("ITA premises", dispute, owner, nearby + [(400288, dict(nearby[1][1], establishment_ID="0"))])
+    for field, bad, reason in (("establishment_ID", "43199", "ITA premises"), ("ein", "", "shared key"),
+                               ("company_name", owner[0], "title"), ("naics_code", nearby[0][1]["naics_code"], "industry")):
+        reject(reason, dispute, owner, [nearby[0], (269574, nearby[1][1] | {field: bad})])
+    print("ITA records at the two retained premises", comparisons)
+    print("HOLD", HELD, "two conflicting ITA records at the premises")
 
 
 def carrier(owner, link, n, r):
     assert str(n) == link["data_record"] and r["DOT_NUMBER"] == link["registry_id"], "locator"
     assert not r["DBA_NAME"] and (r["BUSINESS_ORG_ID"], r["BUSINESS_ORG_DESC"]) == ("3", "CORPORATION"), "form"
     assert r["STATUS_CODE"] == "A" and r["PHY_COUNTRY"] == "US" and "C" in r["CARSHIP"].split(";"), "carrier"
-    assert r["CARRIER_OPERATION"] in ("A", "B", "C") and not r["PRIOR_REVOKE_DOT_NUMBER"]
-    assert r["PRIOR_REVOKE_FLAG"] in ("", "N")
+    assert r["CARRIER_OPERATION"] in ("A", "B", "C"), "operation"
+    assert not r["PRIOR_REVOKE_DOT_NUMBER"] and r["PRIOR_REVOKE_FLAG"] in ("", "N"), "revocation"
     assert re.fullmatch(r"\d{8}", r["MCS150_DATE"]) and (
         date.fromisoformat(r["ADD_DATE"]) <= date.fromisoformat(r["MCS150_DATE"])
         and date(2016, 12, 12) <= date.fromisoformat(r["MCS150_DATE"]) <= date.fromisoformat(link["as_of"])
@@ -147,7 +196,7 @@ def census(entry, fields, owners, links):
         name, s = owners[link["org_id"]]
         names[compact(name)] = num
         streets[m.street_key(s["street_address"])] = num
-    assert len(names) == len(streets) == 3
+    assert len(names) == len(streets) == 2
     it = sealed(entry, 4533674)
     head = next(it)
     assert head == fields and len(fields) == 147
@@ -184,10 +233,18 @@ def census(entry, fields, owners, links):
     return found
 
 
+def veto(codes, leads):
+    assert all(codes.get(num) == oid and verdict == "PASS"
+               for _, num, oid, verdict in leads), "prior conflict"
+    assert sorted(key for key, *_ in leads) == [
+        "EVD-452646", "EVD-453602", "EVD-453603", "EVD-453779", "EVD-453780"], "history coverage"
+
+
 def history(idx, links):
     removed = HERE.parent / "revert-batches-5-6-2026-11-22/quarantine"
     assert not any(r["registry"] == "USDOT" for r in rows((removed / "registry_links.csv").read_bytes()))
     codes = {r["registry_id"]: r["org_id"] for r in links}
+    leads = []
     for r in rows((removed / "evidence_leads.csv").read_bytes()):
         if r["source"] != "FMCSA Company Census bulk file":
             continue
@@ -196,22 +253,30 @@ def history(idx, links):
         if r["record_table"] == "sites":
             oid = idx.sites[oid]["org_id"]
         if num in codes or oid in codes.values():
-            assert codes.get(num) == oid and r["verdict"] == "PASS", "prior conflict"
+            leads.append((r["evidence_id"], num, oid, r["verdict"]))
+    veto(codes, leads)
+    reject("history coverage", veto, codes, leads[1:])
+    reject("prior conflict", veto, codes, [(*leads[0][:3], "FAIL"), *leads[1:]])
 
 
 def controls(found, owners, links):
-    a, b, _ = links
+    a, b = links
     oid = a["org_id"]
     n, row = found[a["registry_id"]]
     for field, bad, reason in [
         ("DOT_NUMBER", b["registry_id"], "locator"), ("LEGAL_NAME", "Other Inc", "operator"),
         ("DBA_NAME", "Division", "form"), ("BUSINESS_ORG_ID", "", "form"),
         ("BUSINESS_ORG_DESC", "", "form"), ("STATUS_CODE", "I", "carrier"),
+        ("CARSHIP", "S", "carrier"), ("PHY_COUNTRY", "CA", "carrier"),
+        ("CARRIER_OPERATION", "", "operation"), ("PRIOR_REVOKE_FLAG", "Y", "revocation"),
+        ("PRIOR_REVOKE_DOT_NUMBER", "1", "revocation"), ("MCS150_DATE", "20261122", "filing"),
         ("MCS150_DATE", "20151201", "filing"), ("PHY_CITY", "Elsewhere", "locality"),
         ("PHY_STATE", "PA", "locality"), ("PHY_ZIP", "00000", "ZIP"),
         ("PHY_STREET", "1 Other Rd", "street"), ("PHY_STREET", row["PHY_STREET"]+" Suite 1", "unit"),
     ]:
         reject(reason, carrier, owners[oid], a, n, row | {field: bad})
+    mailing = dict(row, MAIL_STREET=row["PHY_STREET"], CARRIER_MAILING_STREET=row["PHY_STREET"], PHY_STREET="")
+    reject("street", carrier, owners[oid], a, n, mailing)
     reject("operator", carrier, owners[b["org_id"]], a, n, row)
     reject("locator", carrier, owners[oid], a, n + 1, row)
     for data, reason in [(b"a,a\n", "header"), (b"a,b\n1\n", "width")]:
@@ -237,6 +302,7 @@ def sources(store, links):
         assert sha256(data).hexdigest() == seal, "receipt"
         return data
 
+    reject("receipt", checked, (start[0], "0"*64))
     assert checked(start).strip() == b"2026-11-21" and checked(done).strip() == b"2026-11-21_23:01:40"
     assert checked(hashes).decode().strip() == company[1]+"  "+company[0].name
     assert b'"A": "ACTIVE"' in checked(script)
@@ -246,7 +312,7 @@ def sources(store, links):
     idx = gate.Index.load()
     history(idx, links)
     owners = premises(idx, links)
-    corroborate(ita, owners[ITA])
+    corroborate(ita, idx, owners)
     found = census(company, [x["name"] for x in info["columns"]], owners, links)
     controls(found, owners, links)
 
@@ -268,9 +334,13 @@ def check_head(links):
     suffix = encode([list(r.values())[:6] for r in links])
     delta(before, after, suffix)
     wrong_site = encode([[*list(r.values())[:5], "SITE-000001"] for r in links])
+    held = encode([[HELD, *list(links[0].values())[1:6]]])
+    reject("append or reversal", delta, before, after + held, suffix)
+    for r in links:
+        reject("append or reversal", delta, before, before + encode([list(r.values())[:6]]), suffix)
     for bad in (before, after+suffix, after[1:], before+wrong_site):
         reject("append or reversal", delta, before, bad, suffix)
-    print("PASS 3 corporate USDOT links, 8104 prior rows, byte reversal and controls")
+    print("PASS 2 corporate USDOT links, 8104 prior rows, byte reversal and controls")
 
 
 if __name__ == "__main__":
