@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-Compare 0246837dc9ebcbfe31c0d7fc0a08f18027f2d42d. Before application the integrator
+Compare 95b1d646e29a675cad2b024f6b7534708dc7d6f7. Before application the integrator
 saved the queue and capability files, read the seven existing site labels and
 checked each proposed addition against the original operator page and the
 business records below. The frame covers active tier A–C PIC-18 sites with a

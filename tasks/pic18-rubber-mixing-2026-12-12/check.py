@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = ROOT / "data"
-BASE = "0246837dc9ebcbfe31c0d7fc0a08f18027f2d42d"
+BASE = "95b1d646e29a675cad2b024f6b7534708dc7d6f7"
 SEAL = "798e7dbc74c7d757b01bc9cf67546530ef23d273c168df0ac5647e8eacc4598a"
 CAPS = "data/site_capabilities.csv"
 TERM, DAY = "rubber_mixing_compounding", "2026-12-12"
