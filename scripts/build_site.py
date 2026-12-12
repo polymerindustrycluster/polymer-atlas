@@ -878,6 +878,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var D, PAGE = 60, limit, inst, view, order, search;
   var states = {};
   Array.from($('state').options).forEach(function (o) { states[o.value] = o.dataset.name || ''; });
+  function institutionFragment() { return window.atlasHashFolds().folds.includes($('instfold')); }
   function restore() {
     var params = new URLSearchParams(location.search);
     inst = params.get('inst') || '';
@@ -888,7 +889,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     pick('state', ''); pick('kind', ''); pick('show', 'both'); pick('sort', 'inst');
     view = ['browse', 'results'].includes(params.get('view')) ? params.get('view') : '';
-    if (!view && ['#browse', '#browse-h', '#instfold', '#insts'].includes(location.hash)) view = 'browse';
+    if (!view && institutionFragment()) view = 'browse';
     if (view === 'browse') $('instfold').open = true;
     order = /^[0-4]-(ascending|descending)$/.test(params.get('order')) ? params.get('order') : '';
     limit = {};
@@ -1021,11 +1022,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Use the table's sort buttons even when the stacked layout hides its headings.
     var buttons = t.querySelectorAll('button.sort'), picker = $('order');
     $('xorder').hidden = !buttons.length;
-    picker.replaceChildren(new Option('Ohio first', ''));
-    buttons.forEach(function (b, col) {
-      picker.add(new Option(b.textContent + ' ↑', col + '-ascending'));
-      picker.add(new Option(b.textContent + ' ↓', col + '-descending'));
-    });
+    var ohioFirst = D.insts[ks[0]][2] === 'OH' && D.insts[ks[ks.length - 1]][2] !== 'OH';
+    picker.replaceChildren(new Option(ohioFirst ? 'Ohio first' : 'Most matches', ''));
     var rows = Array.from(t.tBodies[0].rows);
     function preview() {
       $('preview').innerHTML = Array.from(t.tBodies[0].rows).slice(0, 3).map(function (row) {
@@ -1035,15 +1033,16 @@ document.addEventListener('DOMContentLoaded', function () {
         return '<div>' + button(k) + '<div class="muted">' + esc(counts.filter(Boolean).join(' · ')) + '</div></div>';
       }).join('');
     }
-    // Keep ties in the same order after a shared link or reload.
-    t.tHead.addEventListener('click', function () { t.tBodies[0].replaceChildren(...rows); }, true);
-    t.tHead.onclick = function (e) {
-      var th = e.target.closest('th[aria-sort]');
-      if (th && e.target.closest('button')) {
-        picker.value = order = th.cellIndex + '-' + th.getAttribute('aria-sort');
+    buttons.forEach(function (b, col) {
+      picker.add(new Option(b.textContent + ' ↑', col + '-ascending'));
+      picker.add(new Option(b.textContent + ' ↓', col + '-descending'));
+      // Restore tie order only when the shared sort button is actually activated.
+      b.addEventListener('click', function () { t.tBodies[0].replaceChildren(...rows); }, true);
+      b.addEventListener('click', function () {
+        picker.value = order = col + '-' + b.parentNode.getAttribute('aria-sort');
         save(); preview();
-      }
-    };
+      });
+    });
     function apply(value) {
       var b = buttons[Number(value[0])];
       if (!b) return;
@@ -1066,6 +1065,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (order) u.set('order', order);
     Object.keys(limit).forEach(function (id) { if (limit[id] > PAGE) u.set(id, limit[id]); });
     var keep = window.atlasHashFolds().folds.length ? location.hash : '';
+    if (keep && view !== 'browse' && institutionFragment()) keep = '';
     if (location.hash === '#prg' && (!D || '?' + u.toString() === location.search)) keep = location.hash;
     var url = (u.toString() ? '?' + u.toString() : location.pathname) + keep;
     try {
@@ -1124,7 +1124,8 @@ document.addEventListener('DOMContentLoaded', function () {
     $(id).onchange = function () { if (id === 'sort') view = 'results'; resetPage(); };
   });
   $('clear').onclick = function () {
-    $('xfinder').reset(); $('xfilters').open = false;
+    $('xfinder').reset(); $('xfilters').open = $('xtopics').open = false;
+    $('instfold').open = !matchMedia('(max-width: 719.98px)').matches;
     inst = view = order = ''; resetPage(); $('q').focus();
   };
   $('noinst').onclick = function () { inst = ''; resetPage(); $('q').focus(); };

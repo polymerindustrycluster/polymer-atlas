@@ -62,9 +62,12 @@ def serve(route):
     route.fulfill(path=path)
 
 
+SETTLED = "() => /^(?:[0-9]|Could not)/.test(document.querySelector('#count').textContent)"
+
+
 def ready(query=""):
     page.goto(base + "experts.html" + query)
-    page.wait_for_function("() => /record|Could not/.test(document.querySelector('#count').textContent)")
+    page.wait_for_function(SETTLED)
 
 
 def result():
@@ -105,7 +108,7 @@ def recovery():
     q = page.locator("#q")
     assert q.input_value() == "polymer"
     q.fill("rheology")
-    assert not result() and not page.locator("#xlist").is_visible()
+    assert not page.evaluate(SETTLED) and not result() and not page.locator("#xlist").is_visible()
     pending.pop().abort()
     retry = page.locator("#retry")
     retry.wait_for()
@@ -159,6 +162,71 @@ def expected_csv(only_oh):
     return Counter(rows)
 
 
+def table_rows():
+    return page.locator("#insts tbody tr").evaluate_all("els => els.map(r=>Array.from(r.cells,c=>c.textContent))")
+
+
+def header_padding():
+    for column in (0, 1):  # active and inactive sort headings
+        ready("?q=rheology+Ohio&view=browse")
+        headers = page.locator("#insts thead th")
+        initial = table_rows()
+        headers.first.locator("button").click()
+        saved, ordered = page.url, table_rows()
+        assert len(ordered) == 5 and ordered != initial and ordered == sorted(initial)
+        assert parse_qs(urlsplit(saved).query)["order"] == ["0-ascending"]
+        cell = headers.nth(column)
+        assert cell.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return document.elementFromPoint(r.left + 3, r.top + 5) === el;
+        }""")
+        cell.click(position={"x": 3, "y": 5})
+        assert page.url == saved and headers.first.get_attribute("aria-sort") == "ascending"
+        drawn = table_rows()
+        exported = download(page.locator("#insts .tbar button").first)[1:]
+        page.reload()
+        page.wait_for_function(SETTLED)
+        ok = drawn == exported == ordered == table_rows() and page.url == saved
+        print("header padding", column, "draw and CSV match reload", ok)
+        if not ok:
+            failures.append(f"padding {column}")
+
+
+def institution_fragments():
+    for fragment in ("browse", "browse-h", "instfold", "insts"):
+        ready("?state=OH#" + fragment)
+        assert page.locator("#insts").is_visible() and page.url.endswith("#" + fragment)
+        page.locator("#q").fill("rheology")
+        assert result() == both and page.locator("#xcsv").is_visible()
+        page.locator("#xcopy").tap()
+        shared = page.get_by_label("Copy this link").input_value()
+        assert shared == page.url
+        page.reload()
+        page.wait_for_function(SETTLED)
+        ok = (page.locator("#xcsv").is_visible() and result() == both and page.url == shared
+              and not urlsplit(shared).fragment and page.locator("#people li").count() == 8)
+        print("copied results from", fragment, "survive reload", ok)
+        if not ok:
+            failures.append("share " + fragment)
+    ready("?state=OH#instfold")
+    page.locator("#clear").tap()
+    if page.url != base + "experts.html" or result() != all_rows:
+        failures.append("clear fragment")
+    ready("?state=OH#browse")
+    saved = page.url
+    page.locator("#insts .xinst").first.tap()
+    assert page.locator("#xcsv").is_visible() and not urlsplit(page.url).fragment
+    page.go_back()
+    assert page.url == saved and page.locator("#insts").is_visible()
+    page.locator("[data-view=results]").tap()
+    if urlsplit(page.url).fragment:
+        failures.append("results tab")
+    ready("?state=CA")
+    page.locator("#instfold > summary").tap()
+    if "Ohio" in page.locator("#order option:checked").inner_text():
+        failures.append("California sort label")
+
+
 def exports():
     ready("?q=rheology&sort=name")
     assert result() == rheology
@@ -180,7 +248,7 @@ def exports():
     page.locator("button.sort").last.click()
     page.locator("button.sort").last.click()
     saved = page.url
-    cells = page.locator("#insts tbody tr").evaluate_all("els => els.map(r=>Array.from(r.cells,c=>c.textContent))")
+    cells = table_rows()
     assert len(cells) == 5 and cells[0][-1]
     assert download(page.locator("#insts .tbar button").first)[1:] == cells
     page.reload()
@@ -247,14 +315,14 @@ def journey():
     page.reload()
     page.locator("#tabs").wait_for()
     assert [page.locator("#" + k).input_value() for k in ("kind", "show", "sort")] == ["other", "programs", "instaz"]
-    ready("?state=OH#browse")
-    assert page.locator("#insts").is_visible() and page.url.endswith("#browse")
+    institution_fragments()
     print("PASS touch, typing, one request on rotation, copy fallback, table, keyboard, Back focus, filters and fragment")
 
 
 with sync_playwright() as pw:
     browser = pw.webkit.launch(executable_path=sys.argv[2]) if len(sys.argv) > 2 else pw.chromium.launch(channel="chrome")
     errors = []
+    failures = []
     bad_index = False
     for js, phone in [(True, True), (True, False), (False, True)]:
         size = {"width": 390, "height": 844} if phone else {"width": 1366, "height": 860}
@@ -269,6 +337,7 @@ with sync_playwright() as pw:
             recovery()
             journey()
         if not phone:
+            header_padding()
             exports()
             page.close()
             continue
@@ -284,4 +353,5 @@ with sync_playwright() as pw:
         page.close()
     browser.close()
     assert not errors, Counter(errors)
+    assert not failures, failures
     print("PASS complete direct institution links without scripts, no script errors or unexpected requests")
