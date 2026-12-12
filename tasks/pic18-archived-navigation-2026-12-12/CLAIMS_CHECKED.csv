@@ -1,0 +1,5 @@
+table,record_id,field,verdict,evidence_id
+organizations,ORG-000239,linkedin_url,verified,
+organizations,ORG-000250,linkedin_url,verified,
+organizations,ORG-001563,linkedin_url,verified,
+organizations,ORG-001703,linkedin_url,verified,
