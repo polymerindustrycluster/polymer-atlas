@@ -12,6 +12,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [ ] `claimed:atlas-gate-routes 2026-11-23` **ATLAS-38 G8 evidence binding routes.** Replay real cases, reject planted near-misses, and reconcile the complete main census before handing off the gate PR.
 
+- [ ] `claimed:atlas-1211-shows 2026-12-11` **Trade shows.** Search the public listings by edition, role and organization, with sources and an optional 3D view. Branch `agent/codex/atlas-1211-shows`.
 - [ ] `claimed:atlas-p1-tradeshow 2026-11-23` **First-user task 12 — PIC-18 organizations at a trade show.** PIC staff can reach every recorded PIC-18 participant for each listed event and see the SQL-matching organization count. Branch `agent/codex/tradeshow-list-2026-11-23`.
 
 - [ ] `claimed:atlas-p1-value-basis 2026-11-24` **Per-value basis generator (SCHEMA §4.24, v1.20.1).** `scripts/value_basis.py`, validator V-69, the first `data/value_basis.csv`, site and release labels, withheld values hidden. Branch `agent/claude-code/value-basis-2026-11-24`. First user: PIC staff reading the directory and the Atlas controller. Check use by 2026-11-30.
@@ -822,3 +823,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-search 2026-12-11` **Find and share a record.** Keep search, navigation and downloads in sync across the Northeast Ohio directory, national search and county tables. First users John at PIC and a city analyst. Check use by 2026-12-14 and again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-design 2026-12-11` **Find Northeast Ohio companies from the Atlas homepage.** Search by name or address, or choose a county on the PIC-18 map to open its directory list. First users John at PIC and an Akron analyst. Check use by 2026-12-14 and again on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-skyline 2026-12-11` **3D skyline on phones and desktop.** Restore the interactive view, retain a usable map without graphics and test touch and keyboard access. First users John and a PIC supplier researcher on 2026-12-14. Check use by 2027-01-10.
+
+- [ ] `claimed:atlas-1211-counties 2026-12-12` **Ohio county profiles and index.** Bring site records, comparisons, programs and downloads within reach on phones. First users John at PIC and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
