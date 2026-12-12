@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/site_skyline.py (home-page 3D skyline data).
+"""Tests for scripts/site_skyline.py (3D skyline data).
 
 The key property: albers_usa() must reproduce d3.geoAlbersUsa so site points land
 inside the vendored us-atlas state shapes. Run: python3 -m unittest scripts/test_site_skyline.py
@@ -49,6 +49,17 @@ class SkylineTests(unittest.TestCase):
         self.assertIn("Akron, OH", p["hex"][0][5])
         self.assertTrue(p["borders"] and p["pic12"])
 
+    def test_preview_and_examples_follow_every_bin_in_count_order(self):
+        sites = [dict(latitude=a, longitude=b, city=city, state="OH", county="Summit")
+                 for a, b, city in [(39.10, -84.51, "Cincinnati"), (41.08, -81.52, "Akron"),
+                                    (41.08, -81.52, "Akron"), ("", "", "Unknown"), (61, -149, "Outside")]]
+        examples = {}
+        p = sk.payload(sites, lambda s: "1", PIC12, examples=examples)
+        self.assertEqual([examples[x, y] for x, y, *_ in p["hex"]], [sites[1], sites[0]])
+        self.assertEqual(len(examples), 2)
+        self.assertEqual(sk.preview(p).count("v-"), 2)
+        self.assertEqual(p, sk.payload(sites, lambda s: "1", PIC12))
+
 
 class SkylineMotionTests(unittest.TestCase):
     """WCAG 2.2.2: no automatic resume, a labelled pause/play, no drawing while off screen, a still view under reduced motion."""
@@ -59,28 +70,26 @@ class SkylineMotionTests(unittest.TestCase):
         self.assertNotIn("idleAt", self.js)                                 # the old idle timer that resumed the sway 2.5 s after a drag
         self.assertNotIn("2500", self.js)
         self.assertIn("pointerdown", self.js)
-        self.assertRegex(self.js, r"pointerdown'[^\n]*setPlaying\(false\)")      # taking over stops it
-        self.assertEqual(self.js.count("setPlaying(true)"), 0)
-        self.assertIn("playBtn.addEventListener('click', function () { setPlaying(!playing); })", self.js)   # only the button starts it again
-
-    def test_a_labelled_pause_play_button_is_wired(self):
-        self.assertIn("document.getElementById('sky-play')", self.js)
+        self.assertRegex(self.js, r"pointerdown'[^}]*setPlaying\(false\)")
+        self.assertNotIn("setPlaying(true)", self.js)
+        self.assertIn("playBtn.onclick = () => setPlaying(!playing)", self.js)
         self.assertIn("'Pause rotation' : 'Play rotation'", self.js)
 
-    def test_reduced_motion_starts_still(self):
-        self.assertIn("playing = !reduced", self.js)
-        self.assertIn("if (playing && !dragging)", self.js)                 # the sway is the only motion that is not a response to the visitor
+    def test_still_from_first_paint_and_on_motion_preference_change(self):
+        self.assertIn("playing = false", self.js)
+        self.assertIn("matchMedia('(prefers-reduced-motion: reduce)').onchange = () => setPlaying(false)", self.js)
+        self.assertIn("scale.set(1, height, 1)", self.js)  # full height without animation
 
-    def test_growth_finishes_even_if_the_view_was_off_screen_during_the_first_seconds(self):
-        self.assertIn("else if (!grown) { place(k); grown = true; }", self.js)   # the growth clock is wall time: a late first frame still sets final heights
-
-    def test_a_failed_load_leaves_no_inert_pause_button(self):
-        self.assertIn("var pb = document.getElementById('sky-play'); if (pb) pb.hidden = true;", self.js)
+    def test_a_failed_load_leaves_no_inert_controls(self):
+        self.assertIn("controls.forEach(el => el.hidden = true)", self.js)
+        self.assertIn("preview.removeAttribute('hidden')", self.js)
+        self.assertIn("setTimeout(fail,", self.js)
+        self.assertIn("'webglcontextlost', fail", self.js)
 
     def test_no_frames_are_drawn_while_the_view_is_off_screen(self):
         self.assertIn("new IntersectionObserver", self.js)
-        self.assertIn("if (!onScreen) { looping = false; return; }", self.js)   # the loop ends, so no requestAnimationFrame is scheduled
-        self.assertIn("if (onScreen) start();", self.js)                        # and comes back when the view does
+        self.assertIn("if (!playing || !onScreen || failed) return;", self.js)
+        self.assertIn("else cancelAnimationFrame(frame)", self.js)
 
 
 if __name__ == "__main__":

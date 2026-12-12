@@ -14,6 +14,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [ ] `claimed:atlas-gate-routes 2026-11-23` **ATLAS-38 G8 evidence binding routes.** Replay real cases, reject planted near-misses, and reconcile the complete main census before handing off the gate PR.
 
+- [ ] `claimed:atlas-1211-shows 2026-12-11` **Trade shows.** Search the public listings by edition, role and organization, with sources and an optional 3D view. Branch `agent/codex/atlas-1211-shows`.
 - [ ] `claimed:atlas-p1-tradeshow 2026-11-23` **First-user task 12 — PIC-18 organizations at a trade show.** PIC staff can reach every recorded PIC-18 participant for each listed event and see the SQL-matching organization count. Branch `agent/codex/tradeshow-list-2026-11-23`.
 
 - [ ] `claimed:atlas-p1-value-basis 2026-11-24` **Per-value basis generator (SCHEMA §4.24, v1.20.1).** `scripts/value_basis.py`, validator V-69, the first `data/value_basis.csv`, site and release labels, withheld values hidden. Branch `agent/claude-code/value-basis-2026-11-24`. First user: PIC staff reading the directory and the Atlas controller. Check use by 2026-11-30.
@@ -785,6 +786,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 ## Site phone fixes (2026-12-02)
 
+- [ ] `claimed:atlas-1211-navigation 2026-12-11` **Home and shared navigation on small screens.** Keep all five views in reach alongside search. [Check](site-navigation-2026-12-11/README.md).
 - [ ] `claimed:atlas-site-phone-fixes 2026-12-02` **Atlas site phone fixes:** first screens of the map and directory, closed folds on the long pages, 24 px link targets, 13 px table labels, Evidence Room and PIC Open footer links, a label for `offers_line_from`. Owner scope 2026-12-02. Branch `agent/claude-code/site-phone-fixes-2026-12-02`. First user is the PIC staff member opening the Atlas on a phone. Check use by 2026-12-16.
 - [ ] `claimed:atlas-docs-entry 2026-12-02` **Docs entry points:** README live-site link and history line, quickstart SCHEMA size, AGENTS.md Start here, revision notes moved to `docs/AGENTS_HISTORY.md`. Owner ruling 2026-12-02 18:20. Branch `agent/claude-code/docs-entry-2026-12-02`. First user is a new agent or researcher opening the repo. Check use by 2026-12-16.
 - [ ] `claimed:atlas-scripts-cleanup 2026-12-03` **Scripts cleanup:** remove 13 dead names and the always-true `if evidence or True:` in validate.py; keep `apply_p1_crm_scrub.py` and park `build_changelog.py` (owner ruling 2026-12-03 12:10). Owner ruling 2026-12-03 ("Small PR"). Branch `agent/claude-code/scripts-cleanup-2026-12-03`. Check: `python3 tasks/scripts-cleanup-2026-12-03/check.py`. No data change.
@@ -822,3 +824,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-search 2026-12-11` **Find and share a record.** Keep search, navigation and downloads in sync across the Northeast Ohio directory, national search and county tables. First users John at PIC and a city analyst. Check use by 2026-12-14 and again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-design 2026-12-11` **Find Northeast Ohio companies from the Atlas homepage.** Search by name or address, or choose a county on the PIC-18 map to open its directory list. First users John at PIC and an Akron analyst. Check use by 2026-12-14 and again on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-skyline 2026-12-11` **3D skyline on phones and desktop.** Restore the interactive view, retain a usable map without graphics and test touch and keyboard access. First users John and a PIC supplier researcher on 2026-12-14. Check use by 2027-01-10.
