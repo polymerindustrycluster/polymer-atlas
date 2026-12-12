@@ -1381,3 +1381,25 @@ This decision covers only the [listed pass](tasks/pic18-ohio-suffix-2026-12-12/R
 It changes no general matching rule. The number identifies a registration
 only. It supplies no site, status, address, date of incorporation,
 activity or ownership fact.
+
+## 2026-12-12 · Direct EPA checks for 16 PIC-18 identifiers
+
+At 08:09 EST John chose “Allow the direct EPA checks for those 16”.
+The [earlier pass](tasks/pic18-epa-identifiers-2026-11-22/README.md)
+left 23 identifiers on hold because the recorded basis could not be
+reproduced. This ruling permits a separate direct check of only the
+[16 marked keys](tasks/pic18-direct-epa-2026-12-12/scope.csv) at 15
+sites. Keep the seven exclusions, the original quarantine and the
+earlier findings.
+
+Under §4.8, require the original ECHO program record to match the
+held operator's legal or trade name and full site address. Check all
+competing references to the same identifier and require a unique
+reverse match to an FRS number already held for that operator and site.
+Use `echo_join_name_street_exact` and require independent review
+before merge. No former-name, parent or co-location exception. The old FRS basis stays
+unreproduced. The [pass journal](tasks/pic18-direct-epa-2026-12-12/README.md)
+gives the checks and reversal.
+
+These are lookup keys only. They establish no permit validity, current
+operations, activity, compliance, ownership or safety conclusion.

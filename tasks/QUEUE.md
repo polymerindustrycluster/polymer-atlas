@@ -732,6 +732,8 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-p1-integrator-1 2026-11-23` **ATLAS-9 PIC-18 corrections:** Replay the sealed evidence dispositions and apply the two ruled headquarters corrections. Branch `agent/codex/p1-atlas9-corrections-2026-11-23`. First user: the Atlas controller. Check use by 2026-11-30.
 - [ ] `claimed:atlas-p1-integrator-1 2026-11-23` **PIC-18 ten-year size integration:** Apply the sealed OSHA packet under R13, replay every filing date and reconcile the PIC-18 unknown-size count. Branch `agent/codex/pic18-size-10yr-2026-11-23`. First user: the Atlas controller. Check use by 2026-11-30.
 - [ ] `claimed:atlas-p1-integrator-1 2026-11-23` **PIC-18 own-site market integration (G2):** Apply the sealed verified market claims that clear archive and evidence binding. Branch `agent/codex/p1-market-web-2026-11-23`. First user: the Atlas controller. Check use by 2026-11-30.
+- [ ] `claimed:atlas-1211-rubber 2026-12-12` **ATLAS-34 Akron pilot plant.** Recheck the Ohio EPA permit for P005 at SITE-001792 and hold the other four material leads. [Pass journal](pic18-akron-pilot-permit-2026-12-12/README.md).
+
 - [ ] `claimed:atlas-1211-permits 2026-12-11` **ATLAS-34 PIC-18 Ohio air permits.** Check seven authorization claims at five sites and fill only supported blank processes and materials.
 - [ ] `claimed:atlas-p1-integrator-1 2026-11-23` **PIC-18 Ohio EPA process integration (G3):** Apply independently verified, current named processes at the matched tier A/B premises under owner round 24 item 3. Branch `agent/codex/p2-air-permits-2026-11-23`. First user: the Atlas controller. Check use by 2026-11-30.
 
@@ -866,3 +868,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-charter 2026-12-12` **PIC-18 Ohio charter numbers.** Check the 76 screened organizations against the December Ohio Secretary of State sessions. Fill only unambiguous blank organization links. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-charters-2026-12-12/README.md).
 
 - [ ] `claimed:atlas-1211-punct 2026-12-12` **PIC-18 Ohio registration suffix check.** Check only the 22 authorized titles and add unambiguous organization numbers. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-ohio-suffix-2026-12-12/README.md).
+
+- [ ] `claimed:atlas-1211-directepa 2026-12-12` **PIC-18 direct EPA lookup keys.** Check only the 16 authorized RCRA and NPDES identifiers against the original facility records. Keep seven other keys on hold. First user John at PIC on 2026-12-14. Check use on 2027-01-10. [Pass journal](pic18-direct-epa-2026-12-12/README.md).
