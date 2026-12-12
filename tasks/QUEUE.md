@@ -824,3 +824,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-design 2026-12-11` **Find Northeast Ohio companies from the Atlas homepage.** Search by name or address, or choose a county on the PIC-18 map to open its directory list. First users John at PIC and an Akron analyst. Check use by 2026-12-14 and again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-skyline 2026-12-11` **3D skyline on phones and desktop.** Restore the interactive view, retain a usable map without graphics and test touch and keyboard access. First users John and a PIC supplier researcher on 2026-12-14. Check use by 2027-01-10.
+
+- [ ] `claimed:atlas-1211-counties 2026-12-12` **Ohio county profiles and index.** Bring site records, comparisons, programs and downloads within reach on phones. First users John at PIC and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
