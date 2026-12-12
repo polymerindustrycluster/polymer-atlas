@@ -489,22 +489,34 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="compare data/value_basis.csv with a fresh generation")
     ap.add_argument("--summary", action="store_true", help="print PIC-18 owner counts by basis")
     a = ap.parse_args(argv)
+    compare = a.check or (a.summary and a.pages is not None)
+    if a.pages == "":
+        ap.error("--pages requires a nonempty store path")
+    summary_failed = False
     if a.summary:
-        n, out = pic18_summary(Path(a.tree) / "data")
-        print(f"PIC-18 owners of active tier A-C sites: {n}")
-        for field in FIELDS:
-            print(f"{field}: {dict(out[field])}")
-        return 0
-    if a.check:
+        try:
+            n, out = pic18_summary(Path(a.tree) / "data")
+        except (FileNotFoundError, KeyError, TypeError) as e:
+            # A truncated CSV row can leave a None basis. Still run the requested comparison.
+            print(f"PIC-18 summary unavailable: {e}")
+            summary_failed = True
+        else:
+            print(f"PIC-18 owners of active tier A-C sites: {n}")
+            for field in FIELDS:
+                print(f"{field}: {dict(out[field])}")
+        if not compare:
+            return int(summary_failed)
+    if compare:
         problems, info = check(Path(a.tree) / "data", Path(a.tree) / "tasks", a.pages)
         for p in problems:
             print(p)
+        store_note = " (no --pages)" if a.pages is None else ""
         print(f"value basis: {'differs from' if problems else 'matches'} a fresh generation; {info['held']} held values, "
               f"{sum(info['unnamed'].values())} named by no bound row (not_yet_checked, empty evidence_id), "
               f"NOT_INSPECTED: {info['stated_not_replayed']} STATED verdict quotes not replayed and "
-              f"{info['page_urls_not_checked']} page URLs not checked against the corpus manifest (no --pages), "
+              f"{info['page_urls_not_checked']} page URLs not checked against the corpus manifest{store_note}, "
               f"{len(info['verdict_unbound'])} verdict lines on another page of the cited site give no label")
-        return 1 if problems else 0
+        return 1 if problems or summary_failed else 0
     rows, problems, info = generate(Path(a.tree) / "data", Path(a.tree) / "tasks", a.pages)
     if problems:
         print("\n".join(problems))

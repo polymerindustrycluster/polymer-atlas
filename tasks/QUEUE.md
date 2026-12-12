@@ -2,9 +2,13 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-1211-directory 2026-12-12` **ATLAS-40 regional directory.** Connect company and address searches to the matching PIC-18 sites and evidence. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
+
 - [x] `done 2026-12-01 (PR #590, merged; Wayback follow-on in PR #593)` **PIC-18 live-site readings.** Record the owner-approved pilot and its stop decision. First user: the Atlas controller. Check use by 2026-12-01.
 
 - [x] `done 2026-12-01 (PRs #586 and #589, merged)` **Distributor line offers.** Apply the 13:31 owner ruling in the schema, then replay and publish the qualifying PIC-18 distributor–producer pairs in a separate PR. First user: the Atlas controller. Check use by 2026-12-20.
+
+- [ ] `claimed:atlas-1211-a2 2026-12-11` **Recheck the two sealed A2 matches for blank site size bands.** [Pass journal](pic18-a2-reconcile-2026-12-11/README.md).
 
 - [ ] `claimed:atlas-gate-directory-band 2026-12-05` **Gate route for library directory `size_band` rows (SCHEMA v1.22.0, §4.13).** `judge_directory` beside `judge_ppp` in `scripts/check_evidence_binding.py`, the V-22 and V-23 exceptions in `scripts/validate.py`, planted defects in the tests. Gate code and tests only: no data row changes, no band is filled. Branch `agent/claude/gate-directory-band-2026-12-05`.
 
@@ -15,6 +19,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 - [ ] `claimed:atlas-1211-shows 2026-12-11` **Trade shows.** Search the public listings by edition, role and organization, with sources and an optional 3D view. Branch `agent/codex/atlas-1211-shows`.
 - [ ] `claimed:atlas-p1-tradeshow 2026-11-23` **First-user task 12 — PIC-18 organizations at a trade show.** PIC staff can reach every recorded PIC-18 participant for each listed event and see the SQL-matching organization count. Branch `agent/codex/tradeshow-list-2026-11-23`.
 
+- [ ] `claimed:atlas-1211-basis 2026-12-12` **Value basis CLI.** Run requested comparisons alongside the owner summary. Branch `agent/codex/atlas-1211-basis`.
 - [ ] `claimed:atlas-p1-value-basis 2026-11-24` **Per-value basis generator (SCHEMA §4.24, v1.20.1).** `scripts/value_basis.py`, validator V-69, the first `data/value_basis.csv`, site and release labels, withheld values hidden. Branch `agent/claude-code/value-basis-2026-11-24`. First user: PIC staff reading the directory and the Atlas controller. Check use by 2026-11-30.
 
 - [ ] `claimed:atlas-p1-title-hq 2026-11-24` **Verbatim researcher titles.** Replay the flagged title frame against held institutional quotations.
@@ -130,6 +135,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 - [ ] `claimed:claude-code 2026-11-22` **Evidence binding gate (owner ruling 2026-11-22, batches 5–6 reverted; a row returns only through the gate):** `scripts/check_evidence_binding.py` decides PASS / FAIL / READ_REQUIRED / UNINSPECTABLE for each quoted evidence row (structured sources: operator name held by the record, site street, city and state by the shared `scripts/matching.py` test, headquarters only from an entity-address source; web quotes are never PASS); `--new-since` gates pull requests (FAIL, READ_REQUIRED and UNINSPECTABLE rows all block, with no waiver; web admission by per-row proof is the follow-up on branch `agent/claude-code/evidence-binding-web-proofs-2026-11-22`), and `--provenance-since` requires, without executing it, the non-empty `tasks/<folder>/check.py` each `created_by` label names (owner split 2026-11-22). `tasks/evidence-binding-gate-2026-11-22/`. Branch `agent/claude-code/evidence-binding-gate-2026-11-22`.
 - [ ] `claimed:claude-code 2026-11-22` **last_activity street leg (owner ruling 2026-11-22, "Fix script, re-derive"):** `scripts/derive_last_activity.py` applies an OSHA extract row only when `atlas.street_key` of the extract's street equals the site's, with a civic number and no suite/unit conflict (blank or number-less street: no date); re-derive the two derived columns from the 2026-11-22 extracts (3,746 -> 2,632 sites with a date). Branch `agent/claude-code/last-activity-street-leg-2026-11-22`; record in `tasks/last-activity-street-leg-2026-11-22/`.
 - [ ] `claimed:atlas-1211-activity 2026-12-11` **ATLAS-34 site activity replay.** Refresh the two derived activity fields for PIC-18 sites and check all current site shards against the held OSHA extracts. See `tasks/last-activity-replay-2026-12-11/`.
+- [ ] `claimed:atlas-1211-dates 2026-12-12` **ATLAS-34 PIC-18 activity supplement.** Replay 80 OSHA leads and verify six dated witnesses against the full site derivation. [Check](pic18-activity-supplement-2026-12-12/README.md).
 - [ ] `claimed:claude-code 2026-11-22` **PIC-18 site size bands from government filings (owner pick 2026-11-22, "Size sprint from pulled files"; PR "open the size PR"):** SCHEMA §1 R13 sources 1-3 matched from the raw store (street equal under `street_key`, a name the record itself holds exact or by the ruled corporate words, source date on or after 2021-11-22, no conflicting or superseding filing, Form 5500 only whole-company single plans): 78 `employee_band_site` cells (77 blank, 1 `unknown` placeholder) over 75 organizations, 78 `size_band` evidence rows from EVD-481000..481199 (20 ids left as gaps), SCHEMA v1.19.3 (R13 five-year limit) and a DECISIONS entry (owner rulings 2026-11-22, A and B). Branch `agent/claude-code/pic18-size-bands-2026-11-22`; packet `tasks/pic18-size-sprint-2026-11-22/`. Reserved IDs: EVD-481000–481199. 387 holds (121 no street) stay unapplied. **First user and non-use date:** the Atlas owner, for prospecting by size; non-use is a finding if no prospecting list uses the band by 2026-12-20.
 
 ## Events layer [v1.5]
@@ -721,6 +727,8 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-p1-integrator-1 2026-11-23` **PIC-18 Ohio EPA process integration (G3):** Apply independently verified, current named processes at the matched tier A/B premises under owner round 24 item 3. Branch `agent/codex/p2-air-permits-2026-11-23`. First user: the Atlas controller. Check use by 2026-11-30.
 
 ## Public site (ATLAS-40)
+- [ ] `claimed:atlas-1211-research 2026-12-12` **Research & programs.** Find a specialty and institution on phones and desktops. Branch `agent/codex/atlas-1211-research`. First users John and a PIC program analyst on Dec 14. Check use Jan 10. Run `tasks/site-research-2026-12-12/browser.py` against the built site.
+- [ ] `claimed:atlas-1211-networks 2026-12-11` **ATLAS-40 network explorers.** Search and inspect connections on phones and desktops. Branch `agent/codex/atlas-1211-networks`. First users John at PIC and an Akron analyst on Dec 14. Check use Jan 10. Run `python3 -m unittest scripts/test_build_graph.py` and `tasks/site-networks-2026-12-11/browser.py` against the built site.
 - [ ] `claimed:atlas-1211-parity 2026-12-11` **ATLAS-34.** Match agent lookups to the public process and market rules in SCHEMA §4.24 and identify the SQLite build inputs. Branch `agent/codex/atlas-1211-parity`. Check with `python3 -m unittest scripts/test_atlas_mcp_server.py`.
 - [ ] `claimed:atlas-site-shell 2026-11-23` **ATLAS-40 round 3 fixes (Codex refute at 0a984e1):** release blanks a withheld researcher role (shared `role_withheld`), the release guard checks evidence_all.csv freshness and content, the marker wording and counts are true, `hf upload` replaces the removed `huggingface-cli upload`. Branch `agent/claude-code/site-r3-fixes-2026-11-23`. First user: the Atlas controller. Check: `python3 -m unittest scripts/test_site_release.py`.
 - [ ] `claimed:atlas-site-shell 2026-11-23` **Release drops `notes` (owner ruling 2026-11-23 22:01, ATLAS-40):** `scripts/export_release.py` omits `notes` from the release's organization and site CSVs and bundled SQLite tables; one test; docs. Branch `agent/claude-code/release-drop-notes-2026-11-23`. First user: the Atlas controller. Check: `python3 -m unittest scripts/test_site_release.py`.
@@ -823,3 +831,15 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-1211-search 2026-12-11` **Find and share a record.** Keep search, navigation and downloads in sync across the Northeast Ohio directory, national search and county tables. First users John at PIC and a city analyst. Check use by 2026-12-14 and again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-design 2026-12-11` **Find Northeast Ohio companies from the Atlas homepage.** Search by name or address, or choose a county on the PIC-18 map to open its directory list. First users John at PIC and an Akron analyst. Check use by 2026-12-14 and again on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-skyline 2026-12-11` **3D skyline on phones and desktop.** Restore the interactive view, retain a usable map without graphics and test touch and keyboard access. First users John and a PIC supplier researcher on 2026-12-14. Check use by 2027-01-10.
+
+- [ ] `claimed:atlas-1211-counties 2026-12-12` **Ohio county profiles and index.** Bring site records, comparisons, programs and downloads within reach on phones. First users John at PIC and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
+
+- [ ] `claimed:atlas-1211-labels 2026-12-11` **Attribute library directory size ranges.** Name the source and read date for current location estimates in site profiles, regional lists and downloads, and qualify affected county totals. First users John at PIC and a supplier researcher. Check use by 2026-12-14 and again on 2027-01-10.
+
+- [ ] `claimed:atlas-1211-national 2026-12-12` **National organization search.** Reach all matching profiles on phones and desktop, with links that restore filters and the selected page. First users John at PIC and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
+
+- [ ] `claimed:atlas-1211-profiles 2026-12-12` **ATLAS-40 company and ecosystem profiles.** Reach each establishment and its evidence on phones and desktops. First users John and PIC supplier analysts on Dec 14. Check use Jan 10. Branch `agent/codex/atlas-1211-profiles`. Run `tasks/site-profiles-2026-12-12/browser.py` against the generated site.
+
+- [ ] `claimed:atlas-1211-recovery 2026-12-12` **Recover from old or broken Atlas links.** Keep bookmarks, mobile navigation, searches and download choices usable. First users John and an Akron analyst on 2026-12-14. Check use by 2027-01-10.
