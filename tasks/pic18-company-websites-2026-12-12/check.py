@@ -43,6 +43,12 @@ def checked_bytes(r, raw):
     return raw
 
 
+def fresh_howmet(text):
+    # Two JavaScript variables changed between reads with identical main text.
+    require(sha(text.encode()) == "db5b02c55c5acaa0e097ed633df32b69325e1ce3676fb2a5589ee548b546b9e8",
+            "changed Howmet main text")
+
+
 def inputs(saved):
     manifest = (HERE / "INPUTS.sha256").read_bytes()
     require(sha(manifest) == SEAL, "source list changed")
@@ -57,7 +63,12 @@ def inputs(saved):
             raw = (saved / (key + ".bin")).read_bytes()
             require(meta["url"] == r["url"] and meta["when"][:10] == DAY and meta["sha256"] == r["sha256"]
                     and meta["size"] == len(raw), "wrong receipt " + key)
-        r["body"] = checked_bytes(r, raw)
+        if saved is None and key == "1441usa":
+            require(raw and r["record_id"] == TEMP and r["url"] == CASES[TEMP][2], "wrong Howmet source")
+            fresh_howmet(gate.capture_text(raw))
+            r["body"] = raw
+        else:
+            r["body"] = checked_bytes(r, raw)
     return records
 
 
@@ -125,6 +136,8 @@ def project(saved):
             reject("missing quote", passage, oid, r, text.replace(r["quote"], ""))
             if oid == TEMP:
                 reject("adjacent plant", passage, oid, r, text.replace("Products: Design", "Other Products: Design"))
+            if r["key"] == "1441usa":
+                reject("other main text", fresh_howmet, text + " changed")
         org["website"] = idx.orgs[oid]["website"] = website
         if oid == TEMP:
             org["notes"] += GROUP

@@ -56,6 +56,13 @@ five public URLs in [CAPTURES.csv](CAPTURES.csv). For the original reads
 use `--saved DIRECTORY` with each key’s response as KEY.bin and KEY.json
 containing url, when (ISO read time), sha256 and size in bytes. The
 read date is December 12. The archive dates come from their timestamps.
-The check requires the sealed bytes, exact quote offsets, both activity
-contexts, certificate page and the complete change against the base.
-Missing sources or later page changes stop the replay.
+
+All five saved responses must match their original bytes. A fresh replay
+also requires exact bytes for XL, both archives and the certificate. Only
+the live Howmet locations page varies. Two December 12 reads differed
+in two JavaScript variables while all 9,546 characters of extracted main
+text matched. For that URL the check pins the SHA-256 of the complete
+UTF-8 main text from `capture_text`. It still checks the organization,
+date, unique quote at offset 7145 and activity within the same listing.
+Missing sources, a change anywhere in that text or an unexpected change
+to the base records stop the replay.
