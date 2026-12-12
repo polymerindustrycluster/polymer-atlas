@@ -256,6 +256,79 @@ class Verdicts(unittest.TestCase):
                                      "sha256": hashlib.sha256(other).hexdigest()}],
               ["raw_file", "url", "final_url", "status", "sha256"])
 
+    def test_summary_preserves_requested_checks_without_writing(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        t = self.tree([verdict("STATED", QUOTE, str(OFFSET))])
+        site = dict(site_id="SITE-1", org_id="ORG-1", processes="custom_compounding", markets_served="",
+                    state="OH", county="Summit", operating_status="active", verification_tier="A")
+        write(t.root / "data" / "sites_OH.csv", [site], list(site))
+        t.write_table()
+
+        def run(*args):
+            with redirect_stdout(StringIO()) as out, patch.object(Path, "write_text", side_effect=AssertionError("write")):
+                status = vb.main(["--tree", str(t.root), *args])
+            return status, out.getvalue()
+
+        with patch.object(vb, "generate", side_effect=AssertionError("summary regenerated")):
+            status, summary = run("--summary")
+        self.assertEqual(status, 0)
+        self.assertIn("PIC-18 owners of active tier A-C sites: 1", summary)
+
+        for flags in [("--summary", "--check"), ()]:
+            with self.subTest(case="empty path", flags=flags), redirect_stderr(StringIO()):
+                with patch.object(vb, "generate", side_effect=AssertionError("empty store generated")):
+                    with self.assertRaises(SystemExit) as err:
+                        run(*flags, "--pages", "")
+                self.assertEqual(err.exception.code, 2)
+
+        pages = ("--pages", str(t.root / "pages"))
+        missing = ("--pages", str(t.root / "missing"))
+        for case, store, expected, message in [
+            ("missing", missing, 1, "missing from the store"),
+            ("valid", pages, 0, "NOT_INSPECTED: 0 STATED"),
+            ("no store", (), 0, "NOT_INSPECTED: 1 STATED"),
+            ("stale", (), 1, "never hand-edited"),
+        ]:
+            if case == "stale":
+                t.lines(lambda rows: rows[0].update(basis_date="2000-01-01"))
+            status, report = run("--check", *store)
+            self.assertEqual(status, expected)
+            self.assertIn(message, report)
+            with self.subTest(case=case, diagnostic="store wording"):
+                self.assertIn("corpus manifest, " if store else "corpus manifest (no --pages), ", report)
+            combinations = [("--summary", "--check", *store)]
+            if store:
+                combinations.append((*store, "--summary"))
+            for flags in combinations:
+                with self.subTest(case=case, flags=flags):
+                    self.assertEqual(run(*flags), (expected, summary + report))
+
+        t.lines(lambda rows: rows.clear())
+        status, report = run("--summary", "--check", *missing)
+        self.assertEqual(status, 1)
+        self.assertIn("missing from the store", report)
+        self.assertIn("has no basis row", report)
+
+        t.write_table()
+        path = t.root / "data" / "value_basis.csv"
+        lines = path.read_text().splitlines()
+        self.assertTrue(lines[-1].startswith(",".join(KEY) + ","))
+        lines[-1] = ",".join(KEY)  # Keep the four key cells, lose the basis and its evidence.
+        path.write_text("\n".join(lines) + "\n")
+        status, report = run("--check", *missing)
+        self.assertEqual(status, 1)
+        self.assertIn("missing from the store", report)
+        self.assertIn("never hand-edited", report)
+        for flags in [("--summary", "--check"), ("--summary",)]:
+            with self.subTest(case="four cells", flags=flags):
+                status, output = run(*flags, *missing)
+                self.assertEqual(status, 1)
+                self.assertIn("PIC-18 summary unavailable", output)
+                self.assertTrue(output.endswith(report), output)
+
     def test_stated_verdict_replays_against_the_stored_page(self):
         t = self.tree([verdict("STATED", QUOTE, str(OFFSET))])
         got, problems, info = t.basis(t.root / "pages")

@@ -17,6 +17,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 - [ ] `claimed:atlas-1211-shows 2026-12-11` **Trade shows.** Search the public listings by edition, role and organization, with sources and an optional 3D view. Branch `agent/codex/atlas-1211-shows`.
 - [ ] `claimed:atlas-p1-tradeshow 2026-11-23` **First-user task 12 — PIC-18 organizations at a trade show.** PIC staff can reach every recorded PIC-18 participant for each listed event and see the SQL-matching organization count. Branch `agent/codex/tradeshow-list-2026-11-23`.
 
+- [ ] `claimed:atlas-1211-basis 2026-12-12` **Value basis CLI.** Run requested comparisons alongside the owner summary. Branch `agent/codex/atlas-1211-basis`.
 - [ ] `claimed:atlas-p1-value-basis 2026-11-24` **Per-value basis generator (SCHEMA §4.24, v1.20.1).** `scripts/value_basis.py`, validator V-69, the first `data/value_basis.csv`, site and release labels, withheld values hidden. Branch `agent/claude-code/value-basis-2026-11-24`. First user: PIC staff reading the directory and the Atlas controller. Check use by 2026-11-30.
 
 - [ ] `claimed:atlas-p1-title-hq 2026-11-24` **Verbatim researcher titles.** Replay the flagged title frame against held institutional quotations.
