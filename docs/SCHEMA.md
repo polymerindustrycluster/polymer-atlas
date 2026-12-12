@@ -2376,6 +2376,48 @@ St), a different direction (N and S), a reordered street, a different street num
 different suite or city FAILs, as above. The value check does not use `street_key`, because that key drops a suite, an ordinal's
 suffix and a comma part, and these are words. The sealed 2026-12-05 dry run is re-run after this revision under its stop line.
 
+**SAM.gov company primary NAICS [owner ruling 2026-12-12].** Only the public monthly V2 entity extract supports
+this route. Use `record_table=organizations`, `claim_type=code`, `source_class=registry`, at most `supports_B`, and
+leave `address_role` empty. Under §2.1 the registrant states its own primary. The organization's `naics_primary`
+must equal field 33, with `company_disclosed` and source name `SAM.gov registration` or `SAM.gov`. No edition,
+site code, activity, registration-year or status claim follows. A registry witness alone cannot meet V-25
+for a tier-A organization’s code. Use `supports_U` only if both revisions show tier U.
+
+Use the following complete forms. Dates are ISO calendar dates. N is the physical DAT line counting BOF as
+line 1. ID is the verbatim 12-character uppercase alphanumeric UEI, CODE the six ASCII digits of PRIMARY NAICS.
+Use the update date for `observed_date`. In `notes` name the actual held ZIP for V-23. Repeat the retrieval
+date in its archive directory and the monthly snapshot date without hyphens in the filename. For example,
+`Retrieved 2026-11-22; raw/sam/2026-11-22-archive-snapshot/raw/SAM_PUBLIC_UTF-8_MONTHLY_V2_20261101.ZIP`.
+A live-fetch marker cannot stand in for the held extract.
+Use a plain task label for `created_by` as in the directory route above.
+
+```text
+source_ref
+SAM.gov PUBLIC UTF-8 MONTHLY V2 YYYY-MM-DD, DAT line N, UEI ID, updated YYYY-MM-DD
+claim_detail
+naics_primary CODE; quote: sam_uei: ID; legal_name: NAME; physical_address: STREET, CITY, OH ZIP; country: USA; primary_naics: CODE; extract_code: A; entity_structure: STRUCTURE; expires: YYYY-MM-DD; db_open: -; evs: EVS; no_public_display: -; exclusion: -
+```
+
+A dash represents an empty field. Quote the corporate structure (2L or 8H) and EVS source (`E&Y` or an empty
+field as `-`). Require active registration, empty D&B open-data, no-public-display and exclusion flags, and
+last update on or after 2022-04-04. The ten-year test uses that update. Update, snapshot, retrieval, check
+and expiration must be in that order, with equality allowed. Admission checks use the run date. Undated
+diagnostics replay the registration at retrieval. API responses stay outside this route.
+
+The PR gate reserves SAM citation, ZIP and field markers in the reference, detail and notes before other
+filing parsers run. For one snapshot and physical DAT line, held and proposed rows must agree on the
+organization, UEI, update date and entire quoted record. Evidence IDs and retrieval dates may differ.
+For this route hold organizations with a recorded direct or ultimate parent on either revision.
+At both base and head, require one held organization UEI, unique in reverse, and the registrant's legal name
+with its company ending, using the spelling comparison above. No alias, division or parent substitution.
+Use the single active Ohio site rule below and match its entire physical street (including any second-line
+unit), city, state and ZIP5. Apply the shared street and designator checks and the spelling comparison above.
+
+The gate checks the submitted fields. The separate data packet must verify the official archive and member
+checksums, layout and edition, physical row, raw flags, dates and public eligibility. Replay all fields, resolve
+duplicate keys, co-registrants, replacements and prior company codes, and compare the proposed organization
+cells with the base. Keep differences from site codes visible. [Decision](../DECISIONS.md#2026-12-12--samgov-company-primary-naics).
+
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
 `source_ref`, (b) a quoted city that matches the record and a stated ZIP5 that matches any ZIP5 the record holds, (c) a quoted
