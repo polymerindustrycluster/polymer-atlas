@@ -560,11 +560,24 @@ def cmd_dedupe(a, tables):
 
 # ---------------------------------------------------------------- show
 
+def display_rules():
+    # Lazy import: the basis generator uses the binding gate, which imports atlas.
+    if __package__:
+        from . import value_basis
+    else:
+        import value_basis
+    return value_basis
+
+
 def find_records(tables, rid):
+    value_basis = display_rules()
     out = []
     for t in tables.values():
         for col in pk_columns(t):
-            out += [(t.name, col, r) for r in visible_rows(t) if (r[col] or "").strip() == rid]
+            matches = [r.copy() for r in visible_rows(t) if (r[col] or "").strip() == rid]
+            if t.name in ("sites", "evidence"):
+                value_basis.strip_withheld(matches, t.name, "site_id")
+            out.extend((t.name, col, r) for r in matches)
     return out
 
 
@@ -573,10 +586,12 @@ def clean(r):
 
 
 def show(tables, rid):
+    value_basis = display_rules()
     recs = find_records(tables, rid)
     res = {"id": rid, "records": [{"table": t, "file": r["__file__"], "line": r["__line__"], "fields": clean(r)} for t, c, r in recs]}
     T = lambda n: visible_rows(tables.get(n, Table(n)))
     res["evidence"] = [clean(r) for r in T("evidence") if r["record_id"] == rid]
+    value_basis.strip_withheld(res["evidence"], "evidence", "evidence_id")
     res["relationships"] = [clean(r) for r in T("relationships") if rid in (r["from_org_id"], r["to_org_id"])]
     res["registry_links"] = [clean(r) for r in T("registry_links") if r["org_id"] == rid]
     if rid.startswith("ORG-"):
@@ -593,6 +608,8 @@ def show(tables, rid):
     for t in tables.values():
         for col in ref_columns(t):
             n = [r for r in visible_rows(t) if rid in tokens(r[col])]
+            if t.name == "value_basis":
+                n = [r for r in n if value_basis.KEY(r) not in value_basis.SITE_TAG_HOLDS]
             if n:
                 pk = (pk_columns(t) or [None])[0]
                 refs[f"{t.name}.{col}"] = [(r[pk] if pk else "") for r in n]

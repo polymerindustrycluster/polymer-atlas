@@ -37,6 +37,35 @@ def ev(eid, rid, detail, table="sites", cls="own_site", claim="activity", effect
             "source_class": cls, "source_ref": ref, "observed_date": "2026-11-20", "tier_effect": effect, "created_by": by}
 
 
+class SiteTagHolds(unittest.TestCase):
+    def test_exact_hold_sources_and_single_key_undo(self):
+        from unittest.mock import patch
+        sid = "SITE-002874"
+        raw = dict(site_id=sid, processes="color_masterbatch;custom_compounding",
+                   materials="thermoplastics;inks_colorants_masterbatch",
+                   notes="Color Masterbatch. Color_masterbatch_extra. Band 50-99.")
+        keys = (("sites", sid, "processes", "color_masterbatch"),
+                ("sites", sid, "materials", "inks_colorants_masterbatch"))
+        with patch.object(vb, "SITE_TAG_HOLDS", keys):
+            vb.check_tag_history("sites", [raw])
+            for broken in ([], [raw, raw], [dict(raw, materials="thermoplastics")]):
+                with self.assertRaisesRegex(ValueError, "expected one historical row"):
+                    vb.check_tag_history("sites", broken)
+            with self.assertRaisesRegex(ValueError, "expected one historical row"):
+                vb.check_tag_history("value_basis", [])
+            row = raw.copy()
+            vb.strip_withheld([row], "sites", "site_id")
+            self.assertEqual(row, dict(raw, processes="custom_compounding", materials="thermoplastics",
+                                       notes="[tag on hold]. Color_masterbatch_extra. Band 50-99."))
+        with patch.object(vb, "SITE_TAG_HOLDS", keys[1:]):
+            row = raw.copy()
+            vb.strip_withheld([row], "sites", "site_id")
+            self.assertEqual(row, dict(raw, materials="thermoplastics"))
+        with patch.object(vb, "SITE_TAG_HOLDS", keys * 2):
+            with self.assertRaisesRegex(ValueError, "duplicate site tag hold"):
+                vb.check_tag_history("sites", [raw])
+
+
 class Tree:
     """A throwaway repository root: ORG-1 with two sites; SITE-1 holds the values under test."""
 

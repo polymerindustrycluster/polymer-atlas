@@ -387,13 +387,70 @@ def withheld_keys(rows):
     return {(r["record_table"], r["record_id"], r["field"], r["value"]) for r in rows if r["basis"] == WITHHELD}
 
 
-def strip_withheld(rows, table, id_col, withheld):
-    """Display copy: remove withheld tokens from processes / markets_served cells, in place. A cell with none withheld
-    keeps its exact text; the record CSVs are never rewritten."""
+# §4.24, 2026-12-11. These keys have no page verdict and confer no hold on a CAP or parent.
+SITE_TAG_HOLDS = (
+    ("sites", "SITE-002874", "processes", "color_masterbatch"),
+    ("sites", "SITE-002874", "materials", "inks_colorants_masterbatch"),
+    ("sites", "SITE-002875", "processes", "color_masterbatch"),
+    ("sites", "SITE-002875", "materials", "inks_colorants_masterbatch"),
+    ("sites", "SITE-002876", "processes", "color_masterbatch"),
+    ("sites", "SITE-002876", "materials", "inks_colorants_masterbatch"),
+    ("sites", "SITE-002877", "processes", "color_masterbatch"),
+    ("sites", "SITE-002877", "materials", "inks_colorants_masterbatch"),
+    ("sites", "SITE-002878", "processes", "color_masterbatch"),
+    ("sites", "SITE-002878", "materials", "inks_colorants_masterbatch"),
+    ("sites", "SITE-002879", "processes", "color_masterbatch"),
+    ("sites", "SITE-002879", "materials", "inks_colorants_masterbatch"),
+    ("sites", "SITE-002880", "processes", "color_masterbatch"),
+    ("sites", "SITE-002880", "materials", "inks_colorants_masterbatch"),
+)
+
+
+def check_tag_history(table, rows):
+    """Refuse to generate an export if a hold lost its source tag or process basis."""
+    expected = set(SITE_TAG_HOLDS)
+    if len(expected) != len(SITE_TAG_HOLDS):
+        raise ValueError("duplicate site tag hold")
+    if table == "sites":
+        found = Counter(("sites", r["site_id"], field, token)
+                        for r in rows for field in ("processes", "materials") for token in toks(r[field]))
+    else:
+        expected = {k for k in expected if k[2] in FIELDS}
+        found = Counter(map(KEY, rows))
+    for key in expected:
+        if found[key] != 1:
+            raise ValueError(f"{table}: expected one historical row for {key}, found {found[key]}")
+
+
+def token_pattern(token):
+    words = r"(?:[\s_/&-]+|\s+and\s+)".join(map(re.escape, token.split("_")))
+    return re.compile(r"(?<![A-Za-z0-9_])" + words + r"(?![A-Za-z0-9_])", re.I)
+
+
+def mask_tag_mentions(row, site_id):
+    for _, sid, _, token in SITE_TAG_HOLDS:
+        if sid == site_id:
+            for col in ("notes", "claim_detail", "processes_other_note", "materials_other_note"):
+                if row.get(col):
+                    row[col] = token_pattern(token).sub("[tag on hold]", row[col])
+
+
+def strip_withheld(rows, table, id_col, withheld=()):
+    """Project display copies only. Keep the basis verdicts separate from site tag holds."""
     for r in rows:
-        for f in FIELDS:
-            parts = [t.strip() for t in (r.get(f) or "").split(";")]
-            kept = [t for t in parts if (table, r[id_col], f, t) not in withheld]
+        if table == "evidence":
+            if r.get("record_table") == "sites":
+                mask_tag_mentions(r, r["record_id"])
+            continue
+        rid = r[id_col]
+        if table == "sites":
+            mask_tag_mentions(r, rid)
+        for f in (*FIELDS, "materials"):
+            if not r.get(f):
+                continue
+            parts = [t.strip() for t in r[f].split(";")]
+            kept = [t for t in parts if (table, rid, f, t) not in withheld
+                    and (table, rid, f, t.lower()) not in SITE_TAG_HOLDS]
             if len(kept) != len(parts):
                 r[f] = ";".join(t for t in kept if t)
 
