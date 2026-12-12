@@ -850,13 +850,38 @@ def directory_result(ev, base_idx, idx, all_evs):
 # subset of fields and cannot bind the primary code or the registration flags.
 SAM_PREFIX = "SAM.gov PUBLIC UTF-8 MONTHLY V2 "
 SAM_DATE = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
-SAM_REF = re.compile(re.escape(SAM_PREFIX) + rf"(?P<snapshot>{SAM_DATE}), DAT line (?:[2-9]|[1-9][0-9]+), "
+SAM_REF = re.compile(re.escape(SAM_PREFIX) + rf"(?P<snapshot>{SAM_DATE}), DAT line (?P<line>[2-9]|[1-9][0-9]+), "
                      rf"UEI (?P<uei>[A-Z0-9]{{12}}), updated (?P<updated>{SAM_DATE})")
+SAM_NOTES = re.compile(rf"Retrieved (?P<read>{SAM_DATE}); raw/sam/(?P=read)-archive-snapshot/raw/"
+                       r"SAM_PUBLIC_UTF-8_MONTHLY_V2_(?P<edition>[0-9]{8})\.ZIP")
 SAM_DETAIL = re.compile(
     r"naics_primary (?P<code>[1-9][0-9]{5}); quote: sam_uei: (?P<uei>[A-Z0-9]{12}); legal_name: (?P<name>[^;:|@]+); "
     r"physical_address: (?P<street>[^;:|@]+), (?P<city>[^,;:|@]+), OH (?P<zip>[0-9]{5}); country: USA; "
     rf"primary_naics: (?P=code); extract_code: A; entity_structure: (?:2L|8H); expires: (?P<expires>{SAM_DATE}); "
     r"db_open: -; evs: (?:E&Y|-); no_public_display: -; exclusion: -")
+
+
+# Reserve the extract's markers even inside another agency's citation. Do not reserve
+# ordinary words like "registration" or "primary_naics" used by unrelated sources.
+SAM_MARKER = re.compile(r"\bsam[\s_.-]*(?:uei\b|public[\s_-]+utf[\s_-]*8(?![a-z0-9])|gov[\s_-]+public(?![a-z0-9]))"
+                        r"|\b(?:db[\s_-]*open|no[\s_-]*public[\s_-]*display|extract[\s_-]*code)\s*[:=]", re.I)
+
+
+def sam_marked(src, detail):
+    return re.search(r"\bsam\s*\.\s*gov\b", src, re.I) or SAM_MARKER.search(src) or SAM_MARKER.search(detail)
+
+
+def sam_collisions(rows):
+    """One snapshot and physical DAT line cannot identify different organizations or UEIs."""
+    seen, conflicts = {}, set()
+    for row in rows:
+        ref = SAM_REF.fullmatch(row.get("source_ref") or "")
+        if ref:
+            key = ref["snapshot"], ref["line"]
+            party = row["record_id"], ref["uei"]
+            if seen.setdefault(key, party) != party:
+                conflicts.add(key)
+    return conflicts
 
 
 def sam_identity(idx, oid, form):
@@ -865,6 +890,8 @@ def sam_identity(idx, oid, form):
     if (not org or org.get("successor_org_id") or not name_key(form["name"])
             or name_spelling(org.get("legal_name")) != name_spelling(form["name"])):
         return "sam_legal_operator"
+    if org.get("parent_org_id") or org.get("ultimate_parent_name"):
+        return "sam_parent"
     if idx.ueis.get(oid) != [form["uei"]] or idx.uei_count[form["uei"]] != 1:
         return "sam_uei_not_unique"
     site, reason = delegated_site(idx, oid)
@@ -885,13 +912,14 @@ def judge_sam(ev, idx, as_of):
         return "UNINSPECTABLE", "sam_claim", {}
     ref = SAM_REF.fullmatch(ev["source_ref"])
     form = SAM_DETAIL.fullmatch(ev["claim_detail"])
-    read = re.fullmatch("Retrieved (" + SAM_DATE + ")", ev["notes"])
+    read = SAM_NOTES.fullmatch(ev["notes"])
     if not (ref and form and read and ev["claim_detail"].isprintable() and ref["uei"] == form["uei"]
+            and read["edition"] == ref["snapshot"].replace("-", "")
             and ev["tier_effect"] in ("supports_B", "supports_C", "supports_U") and directory_label(ev["created_by"])):
         return "UNINSPECTABLE", "sam_registration_form", {}
-    update, snapshot, retrieved, expires = map(_iso_date, (ref["updated"], ref["snapshot"], read[1], form["expires"]))
+    update, snapshot, retrieved, expires = map(_iso_date, (ref["updated"], ref["snapshot"], read["read"], form["expires"]))
     if (not all((update, snapshot, retrieved, expires)) or ev["observed_date"] != ref["updated"]
-            or not date(2022, 4, 4) <= update <= snapshot <= retrieved <= as_of <= expires):
+            or not date(2022, 4, 4) <= update <= snapshot <= retrieved <= (as_of or retrieved) <= expires):
         return "FAIL", "sam_registration_dates", {}
     oid = ev["record_id"]
     if reason := sam_identity(idx, oid, form):
@@ -908,8 +936,8 @@ def judge(ev, idx, _alone=False, final=False, as_of=None):
     row gets the legs' own verdict, as directory_result asks for it on the base and the head index (SCHEMA §4.13); otherwise a
     directory row that clears its row-only legs stops at directory_needs_base, whatever its identity verdict would be."""
     table, rid, detail, src = ev["record_table"], ev["record_id"], ev["claim_detail"], ev["source_ref"]
-    if (src or "").startswith("SAM.gov ") or "; quote: sam_uei:" in (detail or ""):
-        return judge_sam(ev, idx, as_of or date.today())
+    if sam_marked(src or "", detail or ""):
+        return judge_sam(ev, idx, as_of)
     if ev["claim_type"] == "offers_line_from" and (
         table != "organizations" or ev["source_class"] != "own_site" or not src.startswith("https://")
         or not detail.startswith("offers_line_from; quote: ") or not detail.partition("; quote: ")[2].strip()
@@ -1855,12 +1883,16 @@ def source_family(src):
 VERDICTS = ("PASS", "FAIL", "HELD", "READ_REQUIRED", "UNINSPECTABLE")
 
 
-def judge_all(evs, idx, *, strict_as_of=None):
+def judge_all(evs, idx, *, strict_as_of=None, historical=False):
     out = []
     for ev in evs:
-        v, reason, info = judge(ev, idx, as_of=strict_as_of)
+        # Undated diagnostics replay the registration as retrieved. The PR modes always supply today.
+        as_of = strict_as_of
+        if historical and (ev["source_ref"] or "").startswith(SAM_PREFIX) and (read := SAM_NOTES.fullmatch(ev["notes"] or "")):
+            as_of = _iso_date(read["read"])
+        v, reason, info = judge(ev, idx, as_of=as_of)
         if v == "PASS" and strict_as_of is not None and ev["source_class"] in STRICT_FILING_CLASSES:
-            if strict := strict_filing_verdict(ev, idx, strict_as_of):
+            if strict := strict_filing_verdict(ev, idx, as_of):
                 v, reason = strict
         assert v in VERDICTS, v
         out.append({"evidence_id": ev["evidence_id"], "at": ev["_at"], "record_table": ev["record_table"],
@@ -2860,10 +2892,16 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs)
         base_sites[site["org_id"]].append(site)
     evidence = {ev["evidence_id"]: ev for ev in base_evs}
     matched = Counter()
+    collisions = None
     for result in results:
         ev = evs[result["evidence_id"]]
         if result["verdict"] == "PASS" and ev["source_ref"].startswith(SAM_PREFIX):
-            if reason := sam_identity(base_idx, ev["record_id"], SAM_DETAIL.fullmatch(ev["claim_detail"])):
+            if collisions is None:
+                collisions = sam_collisions([*base_evs, *head_evs])
+            ref = SAM_REF.fullmatch(ev["source_ref"])
+            if (ref["snapshot"], ref["line"]) in collisions:
+                result.update(verdict="HELD", reason="sam_dat_collision")
+            elif reason := sam_identity(base_idx, ev["record_id"], SAM_DETAIL.fullmatch(ev["claim_detail"])):
                 result.update(verdict="HELD", reason="base:" + reason)
             continue
         if result["reason"] == "map_listing_needs_base":
@@ -2979,7 +3017,7 @@ def main(argv=None):
         return 1 if problems else 0
 
     idx = Index.load(a.head)
-    results = judge_all(evs, idx, strict_as_of=date.today() if gate or a.all else None)
+    results = judge_all(evs, idx, strict_as_of=date.today() if gate or a.all else None, historical=a.all)
     problems = []
     if gate:
         try:

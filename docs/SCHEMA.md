@@ -2380,11 +2380,15 @@ suffix and a comma part, and these are words. The sealed 2026-12-05 dry run is r
 this route. Use `record_table=organizations`, `claim_type=code`, `source_class=registry`, at most `supports_B`, and
 leave `address_role` empty. Under §2.1 the registrant states its own primary. The organization's `naics_primary`
 must equal field 33, with `company_disclosed` and source name `SAM.gov registration` or `SAM.gov`. No edition,
-site code, activity, registration-year or status claim follows.
+site code, activity, registration-year or status claim follows. A registry witness alone cannot meet V-25
+for a tier-A organization’s code.
 
 Use the following complete forms. Dates are ISO calendar dates. N is the physical DAT line counting BOF as
 line 1. ID is the verbatim 12-character uppercase alphanumeric UEI, CODE the six ASCII digits of PRIMARY NAICS.
-Use the update date for `observed_date` and exactly `Retrieved YYYY-MM-DD` for `notes`.
+Use the update date for `observed_date`. In `notes` name the actual held ZIP for V-23. Repeat the retrieval
+date in its archive directory and the monthly snapshot date without hyphens in the filename. For example,
+`Retrieved 2026-11-22; raw/sam/2026-11-22-archive-snapshot/raw/SAM_PUBLIC_UTF-8_MONTHLY_V2_20261101.ZIP`.
+A live-fetch marker cannot stand in for the held extract.
 Use a plain task label for `created_by` as in the directory route above.
 
 ```text
@@ -2397,8 +2401,12 @@ naics_primary CODE; quote: sam_uei: ID; legal_name: NAME; physical_address: STRE
 A dash represents an empty field. Quote the corporate structure (2L or 8H) and EVS source (`E&Y` or an empty
 field as `-`). Require active registration, empty D&B open-data, no-public-display and exclusion flags, and
 last update on or after 2022-04-04. The ten-year test uses that update. Update, snapshot, retrieval, check
-and expiration must be in that order, with equality allowed. API responses stay outside this route.
+and expiration must be in that order, with equality allowed. Admission checks use the run date. Undated
+diagnostics replay the registration at retrieval. API responses stay outside this route.
 
+The PR gate reserves SAM-specific citation and field markers before other filing parsers run. One physical
+DAT line in a snapshot can identify only one organization and UEI across held and proposed evidence.
+For this route hold organizations with a recorded direct or ultimate parent on either revision.
 At both base and head, require one held organization UEI, unique in reverse, and the registrant's legal name
 with its company ending, using the spelling comparison above. No alias, division or parent substitution.
 Use the single active Ohio site rule below and match its entire physical street (including any second-line

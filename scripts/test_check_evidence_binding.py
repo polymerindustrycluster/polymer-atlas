@@ -2086,7 +2086,8 @@ class SamPrimary(unittest.TestCase):
     link = dict(org_id="O-1", registry="UEI", registry_id="ABC123ABC123", site_id="")
     row = dict(evidence_id="EVD-T", record_table="organizations", record_id="O-1", claim_type="code",
                source_class="registry", observed_date="2026-05-08", tier_effect="supports_B", created_by="test",
-               notes="Retrieved 2026-11-22", address_role="", _at="memory",
+               notes="Retrieved 2026-11-22; raw/sam/2026-11-22-archive-snapshot/raw/SAM_PUBLIC_UTF-8_MONTHLY_V2_20261101.ZIP",
+               address_role="", _at="memory",
                source_ref="SAM.gov PUBLIC UTF-8 MONTHLY V2 2026-11-01, DAT line 23, UEI ABC123ABC123, updated 2026-05-08",
                claim_detail="naics_primary 326121; quote: sam_uei: ABC123ABC123; legal_name: PELICAN INCORPORATED; "
                             "physical_address: 123 PINE RD UNIT 7, AKRON, OH 44301; country: USA; primary_naics: 326121; "
@@ -2169,6 +2170,63 @@ class SamPrimary(unittest.TestCase):
             results = b.judge_all([self.row], head, strict_as_of=self.day)
             b.check_address_routes(results, {"EVD-T": self.row}, head, base, [], None, [self.row])
             self.assertEqual(results[0]["verdict"], expected)
+
+    def test_extract_pointer_and_v23(self):
+        # V-23 requires raw/ on a held registry extract. A fetched date denotes a different route.
+        notes = self.row["notes"]
+        self.assertIn("raw/sam/2026-11-22-archive-snapshot/raw/SAM_PUBLIC_UTF-8_MONTHLY_V2_20261101.ZIP", notes)
+        self.assertNotIn("fetched", notes)
+        self.check(True)
+        for bad in ("Retrieved 2026-11-22", "fetched 2026-11-22", notes + ".bak", notes.replace("11-22;", "11-21;"),
+                    notes.replace("20261101", "20261001"), notes.replace("11-22-", "11-21-"), notes.replace("V2", "V3")):
+            self.check(notes=bad)
+        self.check(source_ref=self.row["source_ref"].replace("2026-11-01", "2026-10-01"))
+
+    def test_undated_replay_uses_retrieval_only_for_diagnostics(self):
+        idx = b.Index([self.site], [self.org], links=[self.link])
+        expired = b.date(2028, 1, 1)
+        for args, expected in (({}, "PASS"), (dict(strict_as_of=expired, historical=True), "PASS"),
+                               (dict(strict_as_of=expired), "FAIL")):
+            result, = b.judge_all([self.row], idx, **args)
+            self.assertEqual(result["verdict"], expected)
+
+    def test_family_confusion(self):
+        # A generic labelled parser can ignore the conflicting code and the D&B flag (PR #675).
+        other = "FMCSA Company Census registry 123456 "
+        bad = self.row["claim_detail"].replace("quote: ", "quote:  ").replace("db_open: -", "db_open: Y").replace(
+            "primary_naics: 326121", "primary_naics: 326122")
+        for src, detail in ((other + self.row["source_ref"], bad),
+                            (other + "sAm . GOV updated 2026-05-08", "quote: legal_name: PELICAN INC; physical_address: A"),
+                            (other + "updated 2026-05-08", bad.replace("sam_uei:", "SAM Uei :")),
+                            (other + "updated 2026-05-08", bad.replace("sam_uei:", "key:"))):
+            ev = self.row | dict(source_ref=src, claim_detail=detail, source_class="government_filing", notes="")
+            result, = b.judge_all([ev], b.Index([self.site], [self.org]), strict_as_of=self.day)
+            self.assertEqual(result["reason"], "sam_claim")
+        self.assertFalse(b.sam_marked("USAspending bulk", "quote: recipient_name: Samuel Corp; primary_naics: 326121"))
+
+    def test_same_spelling_parent_on_either_revision(self):
+        clean = b.Index([self.site], [self.org], links=[self.link])
+        parent = self.org | dict(org_id="O-2", legal_name="Pelican Incorporated")
+        ambiguous = b.Index([self.site], [self.org | dict(parent_org_id="O-2"), parent], links=[self.link])
+        for base, head in ((clean, ambiguous), (ambiguous, clean)):
+            out = b.judge_all([self.row], head, strict_as_of=self.day)
+            b.check_address_routes(out, {"EVD-T": self.row}, head, base, [], None, [self.row])
+            self.assertNotEqual(out[0]["verdict"], "PASS")
+
+    def test_dat_collision_in_new_or_held_rows(self):
+        peer = self.row | dict(record_id="O-2", evidence_id="EVD-X",
+            source_ref=self.row["source_ref"].replace("ABC123", "XYZ124"),
+            claim_detail=self.row["claim_detail"].replace("PELICAN", "WOODS").replace("123 PINE", "776 CREEK").replace("ABC123", "XYZ124"))
+        idx = b.Index([self.site, self.site | dict(site_id="S-2", org_id="O-2", street_address="776 Creek Road Unit 7")],
+                      [self.org, self.org | dict(org_id="O-2", legal_name="Woods Incorporated")],
+                      links=[self.link, self.link | dict(org_id="O-2", registry_id="XYZ124XYZ124")])
+        distinct = peer | dict(source_ref=peer["source_ref"].replace("line 23", "line 24"))
+        for old, added, expected in (([], [peer, self.row], ["HELD", "HELD"]),
+                                     ([self.row], [peer], ["HELD"]), ([peer], [self.row], ["HELD"]),
+                                     ([], [self.row, distinct], ["PASS", "PASS"])):
+            out = b.judge_all(added, idx, strict_as_of=self.day)
+            b.check_address_routes(out, {r["evidence_id"]: r for r in added}, idx, idx, old, None, old + added)
+            self.assertEqual([x["verdict"] for x in out], expected)
 
     def test_last_update_is_age_basis(self):
         for update, ok in (("2022-04-03", False), ("2022-04-04", True), ("2026-11-02", False), ("2026-02-29", False)):

@@ -602,7 +602,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `done 2026-11-16` #337 Backlog 4: 13 evidence rows on 5 organizations and 3 sites; 4 of 9 cases VERIFIED-applied, 5 STILL_UNCERTAIN; Silgan Thomaston and Kingspan Stillwater materials filled, tiers unchanged.
 - [x] `done 2026-11-16` #342 Census ZIPs: 348 blank site ZIPs filled of 473 blank in the 5,631-row frame, 125 held; SCHEMA v1.13.2 reference-normalization exemption; changed sites A 54 / B 223 / C 63 / U 8.
 - [x] `done 2026-11-16` #335 SAM entity scout (packet only, 0 canonical rows): 911,820 source rows → 911,352 indexed rows / 903,667 UEIs after excluding 466 D&B and 2 undated rows.
-- [ ] `claimed:atlas-1211-samgate 2026-12-12` **SAM.gov primary NAICS check.** Bind a public monthly V2 registration to the organization and its sole active Ohio site. Separate review for any company codes.
 - [ ] `claimed:atlas-1211-ueipair 2026-12-12` **PIC-18 federal recipient identifiers.** Check two blank organization UEIs against the public SAM extract and FY2024 recipient records. [Pass journal](pic18-federal-recipient-ids-2026-12-12/README.md).
 - [x] `done 2026-11-16` #355 SAM UEI links: +472 organization UEI links in registry_links.csv from 595 exact pairs; 123 held.
 - [x] `done 2026-11-19` (merged PR #412; was `in-pr:claude-code 2026-11-19`) **Wrong LEI links: 3 removed** (Vertex ORG-000174, Custom Molded Products ORG-000780, Delco ORG-001383). Each pointed at a same-name company in another state; codex and Antigravity both SOUND. `tasks/lei-link-removals-2026-11-19/README.md`.
@@ -713,6 +712,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:claude-code 2026-11-22` **PIC-18 evidence queue from the NAS files (V-65 / V-68):** one witness per missing claim, existence and address, from the public OSHA and Form 5500 files; 78 of 419 PIC-18 records cured in the first packet (EVD-482000..482122, `tasks/pic18-evidence-queue-2026-11-22/`), baseline shrunk by 78. Remaining: 341 records (189 sites with no civic street need a street route first; organizations with no held-name filing need another source), then the rest of Ohio on the same build (`--region oh_rest`) once this merges. Branch `agent/claude-code/pic18-evidence-2026-11-22`; reserved IDs EVD-482000..482999.
 
 ## Working rules (owner adoption 2026-11-22)
+- [ ] `claimed:atlas-1211-samgate 2026-12-12` **SAM.gov primary NAICS check.** Bind a public monthly V2 registration to the organization and its sole active Ohio site. Separate review for any company codes.
 - [ ] `claimed:atlas-p2-size-10yr 2026-11-23` **PIC-18 R13 ten-year size rule:** document the owner’s dated-source and newer-contradiction ruling. Branch `agent/codex/size-age-10yr-schema-2026-11-23`.
 - [ ] `claimed:claude-code 2026-11-22` **Working rules into AGENTS.md section 2a, with checks:** `scripts/check_pr_rules.py` (rules 5 and 6), workflow `pr-rules`, `tasks/working-rules-2026-11-22/`. Board card ATLAS-4. Rules 2 and 3 land with the evidence-binding-gate branch; not built here.
 
