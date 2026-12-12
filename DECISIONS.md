@@ -1403,3 +1403,15 @@ gives the checks and reversal.
 
 These are lookup keys only. They establish no permit validity, current
 operations, activity, compliance, ownership or safety conclusion.
+
+## 2026-12-12 — SAM.gov company primary NAICS
+
+At 10:36 EST the owner chose “Allow the SAM.gov check and separate company review”.
+The November 22 public-extract permission and R-SAM exclusions still apply.
+The December 1 strict checks previously had no parser for this registry.
+[SCHEMA §4.13](docs/SCHEMA.md)
+now covers a registrant's explicit primary NAICS on an eligible public monthly V2 row.
+Require the existing unique UEI, legal operator and full physical address of the sole active Ohio site.
+
+Review the five supported company candidates separately. The ten other companies stay on hold.
+All site codes stand, including three differences. This decision changes no company or site value.

@@ -2075,6 +2075,109 @@ class LinkedInCompanyRoute(unittest.TestCase):
             self.assertEqual(b.linkedin_url_kind(url), kind, url)
 
 
+class SamPrimary(unittest.TestCase):
+    """Synthetic monthly V2 record. Probe the strict admission path at a fixed date."""
+    day = b.date(2026, 12, 12)
+    org = dict(org_id="O-1", legal_name="Pelican, Inc.", trade_names="Pilot LLC",
+               naics_primary="326121", naics_primary_source_type="company_disclosed",
+               naics_primary_source_name="SAM.gov registration")
+    site = dict(site_id="S-1", org_id="O-1", operating_status="active", street_address="123 Pine Road Unit 7",
+                city="Akron", state="OH", zip="44301", country="US")
+    link = dict(org_id="O-1", registry="UEI", registry_id="ABC123ABC123", site_id="")
+    row = dict(evidence_id="EVD-T", record_table="organizations", record_id="O-1", claim_type="code",
+               source_class="registry", observed_date="2026-05-08", tier_effect="supports_B", created_by="test",
+               notes="Retrieved 2026-11-22", address_role="", _at="memory",
+               source_ref="SAM.gov PUBLIC UTF-8 MONTHLY V2 2026-11-01, DAT line 23, UEI ABC123ABC123, updated 2026-05-08",
+               claim_detail="naics_primary 326121; quote: sam_uei: ABC123ABC123; legal_name: PELICAN INCORPORATED; "
+                            "physical_address: 123 PINE RD UNIT 7, AKRON, OH 44301; country: USA; primary_naics: 326121; "
+                            "extract_code: A; entity_structure: 2L; expires: 2027-05-08; db_open: -; evs: E&Y; "
+                            "no_public_display: -; exclusion: -")
+
+    def check(self, ok=False, *, org=None, sites=None, links=None, day=None, **changes):
+        idx = b.Index(sites if sites is not None else [self.site], [org or self.org],
+                      links=[self.link] if links is None else links)
+        result, = b.judge_all([self.row | changes], idx, strict_as_of=day or self.day)
+        self.assertEqual(result["verdict"] == "PASS", ok, result)
+
+    def test_exact_primary_and_expiry(self):
+        self.check(True)
+        self.check(True, day=b.date(2027, 5, 8), claim_detail=self.row["claim_detail"].replace("E&Y", "-"))
+        self.check(day=b.date(2027, 5, 9))
+        self.check(day=b.date(2026, 11, 21))  # future retrieval
+        self.check(True, org=self.org | {"legal_name": "Pelican Incorporated"})
+        self.check(True, sites=[self.site, self.site | {"site_id": "S-2", "operating_status": "closed"}])
+
+    def test_wrong_record_or_unheld_identity(self):
+        for links in ([], [self.link, self.link], [self.link | {"site_id": "S-1"}],
+                      [self.link | {"registry_id": "ABC123ABC124"}], [self.link, self.link | {"org_id": "O-2"}],
+                      [self.link, self.link | {"registry_id": "ABC123ABC124"}]):
+            with self.subTest(links=links):
+                self.check(links=links)
+        for field, value in (("legal_name", "Pelican"), ("legal_name", "Pelican LLC"), ("successor_org_id", "O-2"),
+                             ("naics_primary", ""), ("naics_primary", "326122"), ("naics_primary_source_name", "Directory"),
+                             ("naics_primary_source_type", "government_filing")):
+            with self.subTest(field=field, value=value):
+                self.check(org=self.org | {field: value})
+        self.check(sites=[self.site, self.site | {"site_id": "S-2"}])
+        self.check(sites=[self.site, self.site | {"site_id": "S-2", "state": "PA", "operating_status": "closed"}])
+        for field, value in (("zip", ""), ("city", "Kent"), ("street_address", "123 Pine Road"),
+                             ("street_address", "123 Pine Rd Unit 7/B"), ("country", "CA")):
+            self.check(sites=[self.site | {field: value}])
+
+    def test_closed_form(self):
+        for change in (dict(claim_type="scope"), dict(source_class="government_filing"), dict(source_class="own_site"),
+                       dict(record_id="S-1", record_table="sites"), dict(address_role="physical"), dict(tier_effect="supports_A"),
+                       dict(observed_date="2026-05-09"), dict(notes="Retrieved 2026-10-01"), dict(unquoted="extra"),
+                       dict(created_by="test; market cars"), dict(claim_type="address"), dict(source_ref=""),
+                       dict(notes=self.row["notes"] + "; markets aviation"), dict(source_ref="https://api.sam.gov/records"),
+                       dict(source_ref="Other registry"), dict(source_ref="FMCSA Company Census")):
+            with self.subTest(change=change):
+                self.check(**change)
+        for a, z in (("PUBLIC", "API"), ("MONTHLY", "DAILY"), ("V2", "V1"), ("line 23", "line 1"),
+                     ("line 23", "line 00"), ("ABC123ABC123", "abc123abc123"), ("2026-11-01", "2026-04-01"),
+                     ("2026-11-01", "2026-02-31"), ("2026-05-08", "2026-05-08; Ohio EPA permit")):
+            self.check(source_ref=self.row["source_ref"].replace(a, z))
+        for a, z in (("PELICAN INCORPORATED", "PILOT LLC"), ("PELICAN", "OTHER"), ("ABC123ABC123", "ABC123ABC124"),
+                     (" UNIT 7", ""), ("7,", "7/B,"), ("RD", "ST"), ("AKRON", "KENT"), ("44301", "44302"),
+                     ("OH", "PA"), ("123 PINE", "123 W PINE"), ("primary_naics: 326121", "primary_naics: 326122"),
+                     ("326121", "32612"), ("326121", "３２６１２１"), ("326121", "326122"), ("extract_code: A", "extract_code: E"),
+                     ("2L", "2J"), ("db_open: -", "db_open: Y"), ("E&Y", "D&B"), ("display: -", "display: NPDY"),
+                     ("2027-05-08", "2026-11-12"), ("2027-05-08", "2027-02-30"), ("exclusion: -", "exclusion: D"),
+                     ("legal_name:", "legal_name: OTHER; legal_name:"), ("; quote:", "; market cars; quote:"),
+                     ("exclusion: -", "exclusion: -; primary_naics: 123456"), ("PELICAN", "PELI\nCAN")):
+            with self.subTest(a=a, z=z):
+                self.check(claim_detail=self.row["claim_detail"].replace(a, z))
+
+    def test_other_family_and_parent_cannot_supply_the_code(self):
+        org = self.org | {"parent_org_id": "O-2", "trade_names": "Pelican Incorporated", "legal_name": "Other Inc"}
+        idx = b.Index([self.site], [org, self.org | {"org_id": "O-2"}], links=[self.link])
+        result, = b.judge_all([self.row], idx, strict_as_of=self.day)
+        self.assertEqual(result["reason"], "sam_legal_operator")
+        # A SAM quote on a familiar non-SAM registry must not reach its looser labelled parser.
+        self.check(source_ref="state-entity-files-bulk Ohio entity 123456")
+        self.check(source_ref="Unrecognized source", claim_detail="naics_primary 326121; quote: legal_name: Pelican Inc")
+        self.check(claim_detail=self.row["claim_detail"].replace("legal_name:", "dba_name:"))
+        self.check(claim_detail=self.row["claim_detail"].replace("primary_naics:", "listed_naics:"))
+        self.check(source_ref=self.row["source_ref"].replace("ABC123ABC123", "ABC123ABC124"),
+                   claim_detail=self.row["claim_detail"].replace("ABC123ABC123", "ABC123ABC124"))
+
+    def test_pr_cannot_supply_its_own_identity(self):
+        head = b.Index([self.site], [self.org], links=[self.link])
+        for site, links, expected in ((self.site, [self.link], "PASS"), (self.site, [], "HELD"),
+                                      (self.site | {"street_address": "123 Pine Road"}, [self.link], "HELD")):
+            base = b.Index([site], [self.org | {"naics_primary": ""}], links=links)
+            results = b.judge_all([self.row], head, strict_as_of=self.day)
+            b.check_address_routes(results, {"EVD-T": self.row}, head, base, [], None, [self.row])
+            self.assertEqual(results[0]["verdict"], expected)
+
+    def test_last_update_is_age_basis(self):
+        for update, ok in (("2022-04-03", False), ("2022-04-04", True), ("2026-11-02", False), ("2026-02-29", False)):
+            self.check(ok, source_ref=self.row["source_ref"].replace("2026-05-08", update), observed_date=update)
+        changes = dict(claim_detail=self.row["claim_detail"].replace("2027-05-08", "2037-05-08"))
+        self.check(True, day=b.date(2036, 5, 8), **changes)
+        self.check(day=b.date(2036, 5, 9), **changes)
+
+
 class SbaPppRoute(unittest.TestCase):
     """SBA PPP size_band rows (SCHEMA §1 R13 source 4, §4.13): `borrower_name; business_type; address`, judged on the record's
     name, street and locality. Synthetic only. Planted defects must not PASS; a correct row must."""
