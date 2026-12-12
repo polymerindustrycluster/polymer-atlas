@@ -1431,7 +1431,7 @@ ul.results .meta{color:var(--muted);font-size:.9rem}
 .sky-focus{justify-self:start}
 .sky-tools{grid-column:2;grid-row:1}
 #skyline,.sky-info,.sky-key{grid-column:1/-1}
-#skyline{position:relative;width:100%;max-width:100%;aspect-ratio:1.95;min-height:190px;max-height:62vh}
+#skyline{position:relative;overflow:clip;width:100%;max-width:100%;aspect-ratio:1.95;min-height:190px;max-height:62vh}
 #skyline canvas,#skyline svg{display:block;width:100%;height:100%;position:absolute;inset:0}
 #skyline canvas{cursor:grab;touch-action:pan-y pinch-zoom}
 #skyline canvas:active{cursor:grabbing}

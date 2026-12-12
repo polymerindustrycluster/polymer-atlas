@@ -227,11 +227,17 @@ SKYLINE_JS = r"""(function () {
   function fail() {
     failed = true;
     clearTimeout(timer);
+    const restoreFocus = stage.parentElement.contains(document.activeElement) ||
+      (!open.hidden && document.activeElement.contains(open));
     stage.querySelector('canvas')?.remove();
     preview.removeAttribute('hidden');
     controls.forEach(el => el.hidden = true);
     pin.hidden = open.hidden = true;
     status.textContent = '3D unavailable. The map and largest clusters are still available.';
+    if (restoreFocus) {
+      status.tabIndex = -1;
+      status.focus({preventScroll: true});
+    }
   }
 
   async function load() {
@@ -353,7 +359,7 @@ SKYLINE_JS = r"""(function () {
       p.copy(tops[selected]).project(camera);
       pin.style.left = (1 + p.x) * 50 + '%';
       pin.style.top = (1 - p.y) * 50 + '%';
-      pin.hidden = false;
+      pin.hidden = Math.abs(p.x) > 1 || Math.abs(p.y) > 1;
     }
     function choose(i) {
       if (selected === i) return;
@@ -466,15 +472,19 @@ SKYLINE_JS = r"""(function () {
     plus.onclick = () => { setPlaying(false); setZoom(zoom * 1.5); };
     minus.onclick = () => { setPlaying(false); setZoom(zoom / 1.5); };
     document.getElementById('sky-reset').onclick = () => { setPlaying(false); region(ohio); };
+    choose(0);
+    resize();
+    // WebGL1 without instancing can draw borders alone. Only the columns use triangles.
+    if (!renderer.info.render.triangles) {
+      renderer.dispose();
+      throw Error();
+    }
     new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       if (onScreen) { draw(); setPlaying(playing); }
       else cancelAnimationFrame(frame);
     }).observe(stage);
     new ResizeObserver(resize).observe(stage);
-    choose(0);
-    resize();
-    if (!renderer.info.render.calls) throw Error();
     clearTimeout(timer);
     const engaged = !open.hidden;
     open.hidden = true;
