@@ -428,6 +428,15 @@ def safe_href(url):
 def ext_link(url, text=None):
     if text is None and str(url or "").strip() == "none_found":   # the data's marker for "looked, found no website"
         return "No website found"
+    # Some profile website fields list two addresses. Neither is designated primary.
+    if len(re.findall(r"https?://", str(url or ""), re.I)) > 1:
+        links = re.split(r"\s*;\s*(?=https?://)", url.strip(), flags=re.I)
+        if all(public_url(u) and len(re.findall(r"https?://", u, re.I)) == 1 and not re.search(r"\s", u)
+               for u in links):
+            return url_links(links)
+        return "Multiple addresses recorded. Check the source before visiting."
+    if embeds_email(url):
+        return "Website withheld"
     href = safe_href(url)
     if not href:
         return esc(text if text is not None else url)
@@ -1651,6 +1660,65 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
   font:700 .88rem/1 var(--f-display);text-decoration:none;color:var(--accent);transition:color .15s,border-color .15s}
 .pill:hover{border-color:var(--accent-hover);color:var(--accent-hover)}
 .notfound{padding:48px 0 24px}.notfound .big404{font:700 6rem/1 var(--f-display);color:var(--accent);margin:0}
+/* Company and ecosystem profiles */
+.profile{padding-block:18px 40px;overflow-wrap:anywhere;line-height:1.48}
+.profile .trail{font-size:var(--t-sm);color:var(--muted);margin:0 0 8px}
+.profile h1{margin:0;font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.035em;color:var(--proc)}
+.profile-facts,.profile-jumps,.overview-title{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.profile-facts{margin:14px 0 18px}
+.profile-facts .badge{font-size:.9rem}
+.profile-jumps{border-block:1px solid var(--line);gap:0 22px}
+.profile-jumps a,.profile .site-link,.profile .pill{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.profile-jumps a{min-height:52px}
+.profile-jumps a:first-child{color:var(--proc);text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.profile h2{margin-top:1.25em;color:var(--proc);scroll-margin-top:12px}
+.overview-title{justify-content:space-between;margin-top:24px}
+.overview-title h2,.overview-title .explore-links{margin:0;border:0;padding:0}
+.overview-title .pill{border-radius:6px;font-size:.95rem}
+.profile .lede{margin:.65em 0}
+.profile .fields{grid-template-columns:minmax(0,12rem) minmax(0,1fr);gap:0}
+.profile .fields>*{border-top:1px solid var(--line);padding:8px 0;margin:0}
+.profile .fields dt{padding-right:10px;font-size:.94rem}
+.profile .fields dd>div+div{margin-top:8px}
+.profile details.site{scroll-margin-top:10px}
+.profile details.site>summary{position:relative;padding:12px 16px 12px 36px}
+.profile details.site>summary::before{display:block;position:absolute;left:14px;top:19px;width:7px;height:7px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.profile details.site[open]>summary::before{transform:rotate(45deg)}
+.profile .s-name{line-height:1.3}
+.profile .site-link{float:right;margin-left:10px;font-size:.9rem}
+.profile .srcs{margin:0}
+.profile .srcs>summary{font-weight:700;min-height:44px;padding:10px 0;color:var(--accent);font-size:1rem}
+.profile .site-gap{font-size:.94rem;margin:.4em 0 0}
+.profile .srcs .table-wrap,.profile .s-body .fields{clear:both}
+.profile .question{color:var(--warn-fg);background:var(--warn-bg);font-weight:700;padding:2px 5px}
+.profile .s-badges .question{font-size:.85rem}
+.profile .sources a,.profile td a{overflow-wrap:anywhere}
+@media(min-width:641px){.profile table{overflow-wrap:normal}.profile thead th{min-width:6rem}}
+@media(max-width:720px){
+ .profile-facts{gap:8px 14px;font-size:.95rem}
+ .profile-jumps{gap:0 16px}
+ .profile-jumps a{min-height:44px}
+ .profile .fields{grid-template-columns:minmax(0,33%) minmax(0,1fr)}
+ .profile .fields dt{font-size:.88rem}
+ .profile h2{font-size:1.32rem}
+ .profile details.site .s-body{padding-inline:12px}
+ .profile .pill{padding-inline:10px;font-size:.9rem}
+ .profile table:not(.stack){min-width:38rem;overflow-wrap:normal}
+ .profile table.stack td::before{flex:0 0 max(32%,5rem);overflow-wrap:normal}
+ .profile table.stack td{gap:8px;text-align:left}
+ .profile table.stack td a{min-width:0}
+ .profile table.stack td:has(a+a){display:block}
+ .profile table.stack td:has(a+a)::before,.profile table.stack td:has(a+a) a{display:block;margin-bottom:4px}
+}
+@media print{
+ .profile .profile-jumps,.profile .tbar{display:none}
+ .profile details::details-content{display:block;content-visibility:visible}
+ .profile .table-wrap{overflow:visible}
+ .profile table:not(.stack){min-width:0;overflow-wrap:anywhere}
+ .profile h2,.profile summary{break-after:avoid}
+ .profile tr{break-inside:avoid}
+}
+
 /* ---- programs & researchers finder ---- */
 .eyebrow-ink{font:700 .75rem/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:1.4em 0 0}
 .experts{padding-block:clamp(20px,3vw,36px);line-height:1.45;overflow-wrap:anywhere}
@@ -3747,21 +3815,113 @@ EVIDENCE_CLAIM = {"existence": "Exists", "activity": "Does the work", "scope": "
 
 def evidence_strength(effect):
     if effect == "contradicts":
-        return "Contradicts the record"
+        return "Contradicts this claim"
     t = str(effect or "").replace("supports_", "")
     return f"Supports tier {t} ({TIERS[t][0].lower()})" if t in TIERS else str(effect or "")
 
 
-def evidence_table(rows, caption, nocsv=False):
-    """Claim type, source class, strength, date and source links for each evidence row. Never the claim text, lane id or notes."""
+def evidence_urls(ref):
+    # Apply entry masks and whole-token exclusions before separating adjacent links.
+    urls = []
+    for token in source_urls(ref):
+        for url in re.split(r";(?=https?://)", token, flags=re.I):
+            if public_url(url) and url not in urls:
+                urls.append(url)
+    return urls
+
+
+def observation_band(row):
+    """Only the controlled band at the start of the claim, never a count or quote."""
+    field = "site" if row.get("record_table") == "sites" else "ohio"
+    m = re.match(rf"employee_band_{field}=([0-9+-]+)(?=[:;]| from )", row.get("claim_detail") or "")
+    return m[1] if m and m[1] in {name for name, _, _ in gate.ATLAS_BANDS} else ""
+
+
+def reviewed_bands(site, sizes):
+    """Match the explicit December 11 review. Observation order and equal ranges cannot identify a witness."""
+    note = site.get("notes") or ""
+    if note.count("Current BAND-SOURCE:") != 1 or note.count("Witness EVD-") != 1:
+        return None
+    m = re.search(
+        r"(?<!\S)Current BAND-SOURCE: employee_band_site=([0-9+-]+) from OSHA ITA Form 300A, "
+        r"([0-9]{4}-12-31) \(government_filing\)\. Witness (EVD-[0-9]{6})\."
+        r"(?: Supersedes (EVD-[0-9]{6}) dated ([0-9]{4}-[0-9]{2}-[0-9]{2})\.)?$", note.strip())
+    if not m:
+        return None
+    band, filed, current, previous, prior_date = m.groups()
+    by_id = {r.get("evidence_id"): r for r in sizes}
+    if (len(by_id) != len(sizes) or current == previous or
+            set(by_id) != ({current, previous} if previous else {current})):
+        return None
+    if any(r.get("record_table") != "sites" or r.get("record_id") != site["site_id"] or
+           r.get("source_class") != "government_filing" or r.get("tier_effect") != "supports_B" or
+           not observation_band(r) or not r.get("source_ref") or
+           not gate._iso_date(r.get("observed_date") or "") for r in sizes):
+        return None
+    now = by_id[current]
+    if (band != site.get("employee_band_site") or band != observation_band(now) or
+            filed != now.get("observed_date") or
+            not now["claim_detail"].startswith(f"employee_band_site={band}; OSHA ITA Form 300A, filing year {filed[:4]};") or
+            not re.match(rf"OSHA ITA Form 300A; ITA record id [0-9]+; filing year {filed[:4]};", now["source_ref"])):
+        return None
+    if note.count("Supersedes EVD-") != int(bool(previous)):
+        return None
+    if previous:
+        old = by_id[previous]
+        # The inspection's open date can predate the date the evidence was observed.
+        if not gate._iso_date(prior_date) or prior_date >= filed or gate.dated_osha_or_ppp(old) != prior_date:
+            return None
+        if "Historical (superseded) BAND-SOURCE:" in note:
+            history = (f"Historical (superseded) BAND-SOURCE: employee_band_site={observation_band(old)} "
+                       f"from OSHA inspection record, opened {prior_date} (government_filing; band only, not a headcount).")
+            if not note.strip()[:m.start()].rstrip().endswith(history):
+                return None
+    elif "Historical (superseded) BAND-SOURCE:" in note:
+        return None
+    return current, previous, prior_date
+
+
+def evidence_table(rows, caption, site=None):
+    """Structured observations and public links only. The CSV uses the same cells in display order."""
+    sizes = [r for r in rows if r.get("claim_type") == "size_band"]
+    review = reviewed_bands(site, sizes) if site and sizes else None
+    current, previous, prior_date = review or (None, None, None)
+    # Only the explicitly paired site histories add a download. Owner tables keep theirs.
+    nocsv = site is not None and not previous
+
+    def claim(r):
+        kind = r.get("claim_type")
+        label = EVIDENCE_CLAIM.get(kind, kind)
+        if kind != "size_band":
+            return label
+        eid = r.get("evidence_id") or ""
+        head = (r.get("claim_detail") or "").partition("quote:")[0]
+        status = "Observation"
+        if eid == current:
+            status = "Current basis"
+        elif eid == previous:
+            status = "Superseded"
+        elif re.search(r"; historical 20(?:20|21) borrower-reported employment figure,", head):
+            status = "Historical"
+        elif len(sizes) == 1 and not (site and "Current BAND-SOURCE:" in (site.get("notes") or "")):
+            return label
+        band = observation_band(r)
+        if band and re.fullmatch(r"EVD-[0-9]{6}", eid):
+            label += f" · {status} · {band} · {eid}"
+            if eid == previous and prior_date != r.get("observed_date"):
+                label += f" · Source dated {prior_date}"
+        return label
+
     order = list(EVIDENCE_CLAIM)
-    rows = sorted(sorted(rows, key=lambda r: r.get("observed_date") or "", reverse=True),
-                  key=lambda r: order.index(r["claim_type"]) if r.get("claim_type") in order else len(order))
+    rows = sorted(rows, key=lambda r: r.get("observed_date") or "", reverse=True)
+    if current:
+        rows.sort(key=lambda r: r.get("evidence_id") != current)
+    rows.sort(key=lambda r: order.index(r["claim_type"]) if r.get("claim_type") in order else len(order))
     body = "".join(
-        f'<tr><td>{esc(EVIDENCE_CLAIM.get(r.get("claim_type"), r.get("claim_type")))}</td>'
+        f'<tr><td>{esc(claim(r))}</td>'
         f'<td>{esc(EVIDENCE_CLASS.get(r.get("source_class"), r.get("source_class")))}</td>'
         f'<td>{esc(evidence_strength(r.get("tier_effect")))}</td><td>{esc(r.get("observed_date"))}</td>'
-        f'<td>{url_links(source_urls(r.get("source_ref"))) or "&mdash;"}</td></tr>' for r in rows)
+        f'<td>{url_links(evidence_urls(r.get("source_ref"))) or "&mdash;"}</td></tr>' for r in rows)
     return table_wrap(
         f'<table{" data-nocsv" if nocsv else ""}><caption>{esc(caption)}</caption><thead><tr><th scope="col">Claim</th>'
         '<th scope="col">Source class</th><th scope="col">Strength</th><th scope="col">Observed</th><th scope="col">Source</th>'
@@ -3772,16 +3932,15 @@ def evidence_section(a, table, rec, kind):
     """The record's evidence rows; records with none yet fall back to the source links on the record."""
     shown = evidence_view(a, table, rec["org_id"])
     if not shown:
-        return (f'<h2 id="evidence">Sources</h2><p class="small muted">No claim-level evidence rows are recorded for this {kind} yet; '
-                f'the source links on the record are shown. Last verified {esc(rec.get("last_verified")) or "n/a"}; '
+        return (f'<h2 tabindex="-1" id="evidence">Owner sources</h2><p class="small muted">No claim-level evidence rows are recorded for this {kind}. '
+                f'Last verified {esc(rec.get("last_verified")) or "n/a"} · '
                 f'tier {esc(rec.get("verification_tier")) or "n/a"}.</p>{source_list(rec.get("sources"))}')
     n_sites = sum(len(evidence_view(a, "sites", x["site_id"])) for x in a.sites_by_org.get(rec["org_id"], []))
     more = f"; {plural(n_sites, 'more row')} listed with its sites above" if n_sites else ""
-    return (f'<h2 id="evidence">Evidence ({plural(len(shown), "row")} for this {kind}{more})</h2>'
-            '<p class="small muted">Each row is one observation: the claim, the class of source, how strongly it supports the '
-            "record's tier, when it was observed, and where. The wording of each claim stays in the repository's data; "
-            "follow the source link to check it. Rows from a platform category or a roster list are leads, "
-            f'never proof of scope. Last verified {esc(rec.get("last_verified")) or "n/a"}; '
+    return (f'<h2 tabindex="-1" id="evidence">Evidence ({plural(len(shown), "row")} for this {kind}{more})</h2>'
+            '<p class="small muted">Each row shows one observation. Follow its source to check the claim. '
+            'The repository holds the full wording. Platform categories and rosters are leads, never proof of scope. '
+            f'Last verified {esc(rec.get("last_verified")) or "n/a"} · '
             f'tier {esc(rec.get("verification_tier")) or "n/a"}.</p>'
             f'{evidence_table(shown, "Evidence for " + str(rec.get("legal_name") or rec["org_id"]))}')
 
@@ -3794,19 +3953,38 @@ def member_field(rec):
 
 
 def site_evidence(a, s):
-    shown = evidence_view(a, "sites", s["site_id"])
-    if not shown:
-        return f'<details class="srcs"><summary>Sources for this site</summary>{source_list(s.get("sources"))}</details>'
-    return (f'<details class="srcs"><summary>Evidence for this site ({plural(len(shown), "row")})</summary>'
-            f'{evidence_table(shown, "Evidence for " + str(s.get("site_name") or s["site_id"]), nocsv=True)}</details>')
+    sid, oid = s["site_id"], s["org_id"]
+    shown = evidence_view(a, "sites", sid)
+    key = f'evidence-{esc(safe_id(sid))}'
+    if shown:
+        return (f'<details class="srcs" id="{key}"><summary>Evidence for this site ({plural(len(shown), "row")})</summary>'
+                f'{evidence_table(shown, "Evidence for " + str(s.get("site_name") or sid), site=s)}</details>')
+    owner = evidence_view(a, "ecosystem" if oid in a.eco else "organizations", oid)
+    context = "No site claims recorded."
+    if not owner:
+        context = "No claim rows recorded for this site or its owner."
+    elif all(r.get("claim_type") == "offers_line_from" for r in owner):
+        context += " The owner only has product line claims."
+    link = "Owner evidence" if owner else "Owner sources"
+    return (f'<p class="site-gap">{context} <a href="#evidence">{link}</a> for context only.</p>'
+            f'<details class="srcs" id="{key}"><summary>Sources for this site</summary>{source_list(s.get("sources"))}</details>')
+
+
+# Six dated questions in inclusion_log.csv. The Nov 6 battery and addendum require individual
+# application. Never assign a ring from a site type or publish the log's free text.
+RING_QUESTIONS = {
+    "SITE-019018": ("2026-11-06", "The Chicago Ridge showroom is a sales office. The review chose Ring 3 for qualifying producer sales offices. Local production remains unconfirmed."),
+    "SITE-014003": ("2026-11-06", "The Corona warehouse distributes finished products. The review chose Ring 3 for that distribution role. Local production remains unconfirmed."),
+    "SITE-016017": ("2026-11-06", "This Auburndale warehouse distributes products. Extrusion at another address does not establish production here."),
+    "SITE-016401": ("2026-11-06", "The Neenah service center works on roll covers. Evidence does not settle whether servicing or polymer processing is its main activity."),
+    "SITE-016410": ("2026-11-06", "The De Pere site combines plastics fabrication and retail. Which activity predominates remains unclear."),
+    "SITE-000545": ("2026-12-11", "The North Canton warehouse and headquarters functions call the production classification into question."),
+}
 
 
 def site_article(s, a, open_=False):
     """One site as a collapsible row: a one-line summary (place, type, ring, status, tier) that opens to the full record."""
-    addr = ", ".join(x for x in [s.get("street_address"), s.get("city")] if nonempty(x))
-    region = " ".join(x for x in [s.get("state"), s.get("zip")] if nonempty(x))
-    if region:
-        addr = f"{addr}, {region}" if addr else region
+    addr = site_address(s)
     county = f"{s['county']} County" if nonempty(s.get("county")) else ""
     naics = ""
     if nonempty(s.get("naics_primary")):
@@ -3816,9 +3994,19 @@ def site_article(s, a, open_=False):
             if nonempty(s.get("naics_confidence")):
                 naics += f", confidence {esc(s['naics_confidence'])}"
             naics += ")"
+    question = RING_QUESTIONS.get(s["site_id"]) if s.get("ring_primary") == "1" else None
+    ring = ring_badge(s["_ring"], s["_ring_inherited"]) if s["_ring"] else ""
+    basis = ring
+    if question:
+        date, reason = question
+        ring += ' <span class="question">Questioned</span>'
+        basis += f' <span class="question">Questioned on {date}.</span> {esc(reason)}'
+    if (s["site_id"] == "SITE-000545" and s.get("naics_primary") == "326199"
+            and s.get("naics_primary_source_type") == "researcher_inferred"):
+        naics += ' <span class="question">Code questioned on 2026-12-11.</span> Warehouse and headquarters use does not establish this inferred code.'
     fields = dl([
         ("Address", esc(addr)), ("County", esc(county)), ("Site type", esc(vocab(s.get("site_type")))),
-        ("Ring", ring_badge(s["_ring"], s["_ring_inherited"]) if s["_ring"] else ""),
+        ("Ring", basis),
         ("Operating status", status_badge(s.get("operating_status"))),
         ("Verification tier", tier_badge(s.get("verification_tier"))),
         ("Last verified", esc(s.get("last_verified"))),
@@ -3829,13 +4017,13 @@ def site_article(s, a, open_=False):
     ])
     place = ", ".join(x for x in [s.get("city"), s.get("state")] if nonempty(x))
     meta = " · ".join(x for x in [esc(place), esc(vocab(s.get("site_type")))] if x)
-    badges = " ".join(x for x in [ring_badge(s["_ring"], s["_ring_inherited"]) if s["_ring"] else "",
+    badges = " ".join(x for x in [ring,
                                   status_badge(s.get("operating_status")), tier_badge(s.get("verification_tier"))] if x)
     return (f'<details class="site" id="{esc(safe_id(s["site_id"]))}"{" open" if open_ else ""}>'
             f'<summary><span class="s-name">{esc(s.get("site_name") or s["site_id"])}</span>'
             f'<span class="s-meta">{meta}</span><span class="s-badges">{badges}</span></summary>'
-            f'<div class="s-body"><p class="muted small">{esc(s["site_id"])}</p>{fields}'
-            f'{site_evidence(a, s)}</div></details>')
+            f'<div class="s-body"><a class="site-link" href="#{esc(safe_id(s["site_id"]))}">{esc(s["site_id"])}</a>'
+            f'{site_evidence(a, s)}{fields}</div></details>')
 
 
 def program_table(programs, a, with_inst=False, root=""):
@@ -3872,7 +4060,7 @@ def people_block(people, ctx):
     tbl = table_wrap("<table><thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Role (as published)</th>"
                      f"<th scope=\"col\">Research specialties</th></tr></thead><tbody>{rows}</tbody></table>",
                      "Researchers")
-    return (f"<h2>Researchers ({plural(len(people), 'public profile row')})</h2>"
+    return (f"<h2 id=\"researchers\" tabindex=\"-1\">Researchers ({plural(len(people), 'public profile row')})</h2>"
             "<p class=\"small muted\">Name, role, research specialty and the public profile page, each from "
             "the institution's own public pages. To request a correction or removal, "
             f"<a href=\"{esc(ctx.repo_url)}/issues\" rel=\"noopener\">open an issue</a>.</p>{tbl}")
@@ -3908,9 +4096,30 @@ def org_field_html(a, org, sites, field):
                 continue
             tier = site.get("verification_tier")
             detail = f" · {TIERS[tier][0].lower()}" if tier in ("C", "U") else ""
-            origins.append(f'{esc(site.get("site_name") or site["site_id"])} {tier_badge(tier)}{detail}{tag}')
+            origins.append(f'<a href="#{esc(safe_id(site["site_id"]))}">{esc(site.get("site_name") or site["site_id"])}</a> '
+                           f'{tier_badge(tier)}{detail}{tag}')
         items.append(f'<div>{esc(vocab(token))} <span class="muted small">({" / ".join(origins)})</span></div>')
     return "".join(items)
+
+
+def profile_header(a, rec, kind, location, successor, sites, sections):
+    oid = rec["org_id"]
+    table = "ecosystem" if oid in a.eco else "organizations"
+    owner = "Owner evidence" if evidence_view(a, table, oid) else "Owner sources"
+    jumps = [("sites", f"Sites ({fmt_int(len(sites))})", sites), ("evidence", owner, True),
+             ("overview", "Overview", True), *sections, ("equipment", "Equipment", a.equipment_by_host.get(oid))]
+    links = "".join(f'<a href="#{key}">{label}</a>' for key, label, present in jumps if present)
+    where = ("Headquarters" if table == "organizations" else "Location") + " · " + location if location else ""
+    tier = rec.get("verification_tier")
+    checked = f'Last verified {esc(rec["last_verified"])}' if rec.get("last_verified") else ""
+    facts = (status_badge(rec.get("status")), esc(where), tier_badge(tier) + " " + esc(TIERS.get(tier, ("",))[0]), checked)
+    summary = "".join(f'<span>{v}</span>' for v in facts if v)
+    return (f'<p class="trail"><a href="../search.html">Search</a> › {kind} · {esc(oid)}</p>'
+            f'<h1>{esc(rec.get("legal_name") or oid)}</h1><div class="profile-facts">{summary}</div>'
+            f'{tombstone_banner(rec, successor, a, "ecosystem record" if table == "ecosystem" else "organization record")}'
+            f'<nav class="profile-jumps" aria-label="On this page">{links}</nav>'
+            f'<div class="overview-title"><h2 id="overview" tabindex="-1">Overview</h2>'
+            f'{explore_links(oid, rec.get("status"), sites)}</div>')
 
 
 def build_org_page(ctx, o):
@@ -3949,17 +4158,16 @@ def build_org_page(ctx, o):
     n_active = sum(1 for s in site_rows if s.get("operating_status") == "active")
     sites_html = ""
     if site_rows:
-        sites_html = (f"<h2>Sites ({plural(len(site_rows), 'site row')}; {fmt_int(n_active)} with operating status active)</h2>"
+        sites_html = (f"<h2 id=\"sites\" tabindex=\"-1\">Sites ({plural(len(site_rows), 'site row')}; {fmt_int(n_active)} with operating status active)</h2>"
                       "<p class=\"small muted\">Site rows are physical establishments (plants, headquarters, "
                       "labs, warehouses). Each is owned by the operator."
                       + (" An asterisk (*) next to a ring means the site row records no ring, so the parent organization's ring is shown."
                          if any(s["_ring_inherited"] for s in site_rows) else "") + "</p>"
                       + "".join(site_article(s, a, len(site_rows) <= 3) for s in site_rows))
     fields = dl([
-        ("Record ID", esc(oid)), ("Status", status_badge(o.get("status"))),
         ("Status date", esc(o.get("status_date"))), ("Ring", rings),
         ("Entity type", esc(vocab(o.get("entity_type")))),
-        ("Headquarters", esc(hq)), ("Website", ext_link(o.get("website"))),
+        ("Website", ext_link(o.get("website"))),
         ("Parent organization", parent), ("Ultimate parent (as named)", ult),
         ("Year founded", esc(o.get("year_founded"))), ("Stock ticker", esc(o.get("stock_ticker"))),
         ("Ownership", esc(vocab(o.get("ownership_type")))),
@@ -3969,33 +4177,40 @@ def build_org_page(ctx, o):
         ("Certifications", esc(vocab(o.get("certifications")))),
         ("Ohio employee band", esc(o.get("employee_band_ohio"))),
         ("Public member list", member_field(o)),
-        ("Verification tier", tier_badge(o.get("verification_tier"))),
-        ("Last verified", esc(o.get("last_verified"))),
     ])
     body = f"""
-<p class="small"><a href="../search.html">Search</a> &rsaquo; Organization</p>
-<h1>{esc(o.get("legal_name"))}</h1>
-{('<p class="muted">Also known as: ' + esc(vocab(o.get("trade_names"))) + '</p>') if nonempty(o.get("trade_names")) else ''}
-{tombstone_banner(o, successor, a, "organization record")}
+{profile_header(a, o, "Organization", hq, successor, site_rows, [("children", "Subsidiaries", kids)])}
+{('<p class="muted">Also known as ' + esc(vocab(o.get("trade_names"))) + '</p>') if nonempty(o.get("trade_names")) else ''}
 {lede(o.get("description_1line"))}
-{explore_links(o["org_id"], o.get("status"), any(nonempty(x.get("latitude")) for x in a.sites if x.get("org_id") == o["org_id"]))}
 {fields}
-{('<h2>Subsidiary and child organizations</h2>' + kids_html) if kids_html else ''}
+{('<h2 id="children" tabindex="-1">Subsidiary and child organizations</h2>' + kids_html) if kids_html else ''}
 {equipment_block(a.equipment_by_host.get(o["org_id"], []))}
 {sites_html}
 {evidence_section(a, "organizations", o, "organization")}
 """
     return page(ctx, o.get("legal_name") or oid, body, "../", "",
-                f"{o.get('legal_name') or oid}: Polymer Industry Atlas record.")
+                f"{o.get('legal_name') or oid}: Polymer Industry Atlas record.", main_class="wrap profile")
 
 
-def explore_links(oid, status, on_map):
+def mapped_site(site):
+    # Same nonclosed, two-coordinate rule as build_geo_graph.build_data.
+    if site.get("operating_status") == "closed":
+        return False
+    try:
+        float(site.get("latitude"))
+        float(site.get("longitude"))
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
+def explore_links(oid, status, sites):
     """'See in graph / on the map' deep links (graph/index.html#ID, graph/map.html#ID); tombstones are not graph nodes."""
     if status in ("merged", "acquired", "closed"):
         return ""
-    links = [f'<a class="pill" href="../graph/index.html#{esc(oid)}">See in the industry graph</a>']
-    if on_map:
-        links.append(f'<a class="pill" href="../graph/map.html#{esc(oid)}">See its sites on the map</a>')
+    links = [f'<a class="pill" href="../graph/index.html#{esc(oid)}">Industry graph</a>']
+    if any(mapped_site(s) for s in sites):
+        links.append(f'<a class="pill" href="../graph/map.html#{esc(oid)}">Map + network</a>')
     return '<p class="explore-links">' + " ".join(links) + "</p>"
 
 
@@ -4008,7 +4223,7 @@ def equipment_block(rows):
         f'<td>{esc(str(r.get("access_mode") or "").replace("_", " "))}</td>'
         + (f'<td><a href="{esc(safe_href(r.get("source_ref")))}" rel="noopener nofollow">host page</a></td></tr>' if safe_href(r.get("source_ref")) else '<td></td></tr>')
         for r in sorted(rows, key=lambda r: (r.get("equipment_class") or "", (r.get("name") or "").lower())))
-    return (f"<h2>Equipment and testing ({plural(len(rows), 'equipment row')})</h2>"
+    return (f"<h2 id=\"equipment\" tabindex=\"-1\">Equipment and testing ({plural(len(rows), 'equipment row')})</h2>"
             '<p class="small muted">Instruments and pilot lines this organization lists on its own pages. Ask the host about access.</p>'
             + table_wrap('<table><thead><tr><th scope="col">Equipment</th><th scope="col">Class</th><th scope="col">Access</th>'
                          f'<th scope="col">Source</th></tr></thead><tbody>{body}</tbody></table>', "Equipment"))
@@ -4022,11 +4237,10 @@ def build_eco_page(ctx, e):
     county = f"{e['county']} County" if nonempty(e.get("county")) else ""
     parent_inst = a.org_link(e["parent_institution_org_id"]) if nonempty(e.get("parent_institution_org_id")) else ""
     fields = dl([
-        ("Record ID", esc(eid)), ("Status", status_badge(e.get("status"))),
         ("Ring", ring_badge("5")),
         ("Ecosystem type", esc(vocab(e.get("ecosystem_subtype")))),
         ("Part of", parent_inst),
-        ("Location", esc(loc)), ("County", esc(county)), ("Website", ext_link(e.get("website"))),
+        ("County", esc(county)), ("Website", ext_link(e.get("website"))),
         ("Polymer program", esc(e.get("polymer_program_name") or "")),
         ("Program page", ext_link(e.get("polymer_program_url"))),
         ("Services offered", esc(vocab(e.get("services_offered")))),
@@ -4034,21 +4248,17 @@ def build_eco_page(ctx, e):
         ("Industry partnership modes", esc(vocab(e.get("industry_partnership_modes")))),
         ("Technology areas", esc(vocab(e.get("technology_areas")))),
         ("Public member list", member_field(e)),
-        ("Verification tier", tier_badge(e.get("verification_tier"))),
-        ("Last verified", esc(e.get("last_verified"))),
     ])
     progs = a.programs_by_inst.get(eid, [])
-    progs_html = (f"<h2>Programs ({plural(len(progs), 'program row')})</h2>" + program_table(progs, a)) if progs else ""
+    progs_html = (f"<h2 id=\"programs\" tabindex=\"-1\">Programs ({plural(len(progs), 'program row')})</h2>" + program_table(progs, a)) if progs else ""
     site_rows = sorted(a.sites_by_org.get(eid, []), key=lambda s: (s.get("state") or "", s.get("city") or ""))
     sites_html = ""
     if site_rows:
-        sites_html = (f"<h2>Locations ({plural(len(site_rows), 'site row')})</h2>"
+        sites_html = (f"<h2 id=\"sites\" tabindex=\"-1\">Sites ({plural(len(site_rows), 'site row')})</h2>"
                       + "".join(site_article(s, a, len(site_rows) <= 3) for s in site_rows))
     body = f"""
-<p class="small"><a href="../search.html">Search</a> &rsaquo; Ecosystem organization</p>
-<h1>{esc(e.get("legal_name"))}</h1>
-{explore_links(e["org_id"], e.get("status"), False)}
-{tombstone_banner(e, successor, a, "ecosystem record")}
+{profile_header(a, e, "Ecosystem organization", loc, successor, site_rows,
+                [("programs", "Programs", progs), ("researchers", "Researchers", a.people_by_inst.get(eid))])}
 {lede(e.get("description_1line"))}
 {fields}
 {progs_html}
@@ -4058,7 +4268,7 @@ def build_eco_page(ctx, e):
 {evidence_section(a, "ecosystem", e, "ecosystem record")}
 """
     return page(ctx, e.get("legal_name") or eid, body, "../", "",
-                f"{e.get('legal_name') or eid}: Polymer Industry Atlas ecosystem record.")
+                f"{e.get('legal_name') or eid}: Polymer Industry Atlas ecosystem record.", main_class="wrap profile")
 
 
 def process_table(sites, county):
