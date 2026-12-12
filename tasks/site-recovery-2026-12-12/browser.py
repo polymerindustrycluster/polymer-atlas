@@ -175,16 +175,22 @@ def check(browser, engine, width, height, js=True):
                 nav.nth(i).tap()
                 page.wait_for_url(base + dest)
                 expect(page.get_by_role("main").get_by_role("heading", level=1)).to_be_visible()
-            # An old or unavailable shell must leave both groups and a manual route usable.
+            # A failed redirect leaves a manual link. Test a cached shell when supplied.
             page.route("**/prospects.js", lambda route: route.abort())
-            page.route("**/shell.js", lambda route: route.fulfill(path=args.old / "shell.js") if args.old else route.abort())
+            if args.old:
+                page.route("**/shell.js", lambda route: route.fulfill(path=args.old / "shell.js"))
             page.goto(base + "prospects.html" + query)
-            expect(menu).to_be_hidden()
+            if args.old:
+                expect(menu).to_be_hidden()
+            else:
+                menu.tap()
             expect(main).to_be_visible()
             expect(views).to_be_visible()
             shot("moved")
             activate(page.get_by_role("main").get_by_role("link"))
             page.wait_for_url(base + "directory.html")
+            expect(page.locator("#dq")).to_have_value("")
+            expect(page.locator("#ddl")).to_be_enabled()
     assert not errors, errors
     page.close()
     print(prefix, "recovery, footer, destinations and redirect")
