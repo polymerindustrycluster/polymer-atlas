@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.22.1 — 2026-12-06 (§1 R13 source 5 and §4.13: the directory band route reads a spelling difference in the name and the street as equal; no other change).
+**Version:** v1.23.0 — 2026-12-11 (§4.15 adds a reversible review hold for unsupported site capability claims).
+
+Previous: v1.22.1 — 2026-12-06 (§1 R13 source 5 and §4.13: the directory band route reads a spelling difference in the name and the street as equal; no other change).
 
 Previous: v1.21.3 — 2026-12-01 (§4.14.3 adds dated distributor line offers).
 
@@ -2628,9 +2630,31 @@ trusted at face value in a way a tag cannot.
 | `provenance` | enum | **MUST** | `company_disclosed` \| `government_filing` — **only these two, by construction** (see the PMIR rule below) |
 | `source_ref` | string | **MUST** | The specific source: URL of the company's capability/products page, or the filing's identity (form, filer, period, item — e.g. "10-K FY2025, Item 1", "FRS facility record <id>") |
 | `observed_date` | date | **MUST** | The date the source was read / the filing's period end. A capability is a claim as of this date; the layer keeps no `last_verified` — refresh mints a new row only when the claim changes, and notes the supersession |
-| `withdrawn_date` **[v1.6]** | date, nullable | as applicable | The date the source withdrew the claim, where it has; empty = live claim. Withdrawn rows are never deleted and are excluded from the rollup view (owner ruling 2026-10-30) |
+| `withdrawn_date` **[v1.6]** | date, nullable | as applicable | The date the source withdrew the claim, where it has. Empty means no recorded source withdrawal. See `review_status` for availability. Withdrawn rows are never deleted and are excluded from the rollup view (owner ruling 2026-10-30) |
 | `created_by` | string | **MUST** | Researcher/agent ID, as everywhere |
 | `notes` | string | Nice | Grain or scope qualifiers ("compounding is toll-only at this site"), supersession history, queue cross-references |
+| `review_status` **[v1.23.0]** | enum, nullable | as applicable | Blank or `review_hold`. A hold blocks live use pending site-specific proof. Give the reason in `notes`. |
+
+**Review holds [v1.23.0, owner decision 2026-12-11].** A capability
+is live only when both `withdrawn_date` and `review_status` are empty.
+A review hold records a gap in support for a particular claim. It says
+nothing about whether the plant has the capability. Keep the ID, key,
+source, original date and creator. Correct unsupported assertions in
+the notes, retaining the reason. A review hold leaves the withdrawal
+date alone. Missing cells and unknown status values are errors.
+
+A held row reserves its key under V-31. Exclude it from ordinary lookups,
+linked lists, views, program matching, public counts and releases.
+The canonical CSV and the raw local SQLite table retain the history.
+To lift the hold, supply a direct, dated source tying the capability
+to that site in a reviewed change to the same ID and key. Record the
+new source, provenance and observation date and the supersession in
+the notes. Clear the hold only with that correction. Do not copy a
+hold to independently sourced tags or other rows.
+
+For a held claim, `company_disclosed` on a 10-K identifies the author
+of the filing. It gives the disputed capability no support. The EDGAR
+evidence transport rule in §4.13 remains specific to evidence rows.
 
 **The provenance rule (the PMIR rule, binding).** Platform
 categories and directory assignments are **forbidden** as capability
@@ -2674,7 +2698,7 @@ org-level evidence has no representation in this table until the
 grain rule is satisfied — its absence asserts nothing (§4.8's
 guarded-no-hit doctrine).
 
-**Dedupe.** One live row per (`site_id`, `capability_type`, `term`):
+**Dedupe.** One row per (`site_id`, `capability_type`, `term`), including held or withdrawn claims:
 a second source for the same claim strengthens `notes` /
 `source_ref`, it does not mint a twin (validator V-31). If a claim is withdrawn by its source, the row is not deleted: `withdrawn_date` records the withdrawal date (owner ruling 2026-10-30: the column ships at birth), `notes` records the circumstances, and rows with a `withdrawn_date` are excluded from the org rollup view.
 
@@ -3885,3 +3909,9 @@ unchanged.
 - **v1.22.0 — 2026-12-05 (owner rulings 2026-12-04 17:00, "Allow a labelled fill now"; 2026-12-05 by 08:06, "PPP-style rule (Recommended)"; 2026-12-05 about 19:14, "Docs PR now, bands only (Recommended)").** §1 R13 gains source 5: a library business directory's size range fills a blank `employee_band_site` only, where name, street, city and ZIP5 equal the site's, lowest in precedence. §4.13 admits `source_class=directory` for `size_band` rows from source 5 alone, capped at `supports_C`, and states the row format and the gate conditions. The owner's option text said "tier C ceiling" and named no source class; the revision reads it as `directory` with ceiling `supports_C` (the controller's reading, as the map-listing route was read). No vocabulary changes. The gate route (`judge_directory`) is not built, so no row is admitted and no data row changes. Streets stay parked: of 24 blank-street sites a directory record reaches, 1 has a second held source that agrees, below the 3 needed. Recorded in `DECISIONS.md`.
 
 - **v1.22.1 — 2026-12-06 (owner ruling 2026-12-06 14:33, "Spelling fix, then fill (Recommended)").** §1 R13 source 5 and §4.13: the directory band route reads a spelling difference in the company name (case, punctuation, "&" and "and", the long and short spelling of the same company ending) and in the street (case, a period, the suffix and direction words of `atlas.SUFFIX`) as equal. An ending on one side only, a different ending and a leading "The" added or dropped stay HELD at the value check; a different suffix kind or direction, an added, missing or reordered name word, "Limited" against "Ltd" where the operator holds no name without the ending, and a different city keep the FAIL the earlier legs give; "Limited" against "Ltd" passes where the operator also holds the name without the ending (§4.13 lists each). Only ASCII punctuation is a space in a name, and a suite or unit part compares as folded text. No vocabulary change; no data row changes. Recorded in `DECISIONS.md`.
+
+- **v1.23.0 — 2026-12-11 (owner decision 20:52 EST).** §4.15 adds
+  `review_status` to site capabilities. A review hold preserves the
+  record and excludes the claim from live use pending direct site
+  proof and review. The first application covers 41 claims based on
+  the principal-facilities table of Avient's 2025 10-K.

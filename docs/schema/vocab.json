@@ -108,6 +108,13 @@
     "wire_cable"
    ]
   },
+  "CAP_REVIEW_STATUSES": {
+   "governs": "site_capabilities.review_status (blank when not held)",
+   "section": "SCHEMA §4.15",
+   "values": [
+    "review_hold"
+   ]
+  },
   "CERTS": {
    "governs": "organizations.certifications (multi, ';')",
    "section": "SCHEMA §3.4",

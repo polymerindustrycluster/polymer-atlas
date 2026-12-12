@@ -39,9 +39,10 @@ from pathlib import Path
 
 if __package__:
     from .build_site import org_field_sources, release_withheld
-    from . import build_sqlite, value_basis
+    from . import atlas, build_sqlite, value_basis
 else:
     from build_site import org_field_sources, release_withheld
+    import atlas
     import build_sqlite
     import value_basis
 
@@ -66,7 +67,7 @@ UNIT = {
     "evidence": "evidence rows (one claim-source observation each)",
     "relationships": "relationship edge rows",
     "line_offers": "distributor–producer line offer observations",
-    "site_capabilities": "site-capability rows",
+    "site_capabilities": "site-capability rows excluding review holds and withheld terms",
     "registry_links": "external registry-link rows",
     "inclusion_log": "inclusion/exclusion decision rows",
     "code_assignments": "code-assignment rows",
@@ -259,7 +260,11 @@ def withhold_values_csv(path, table, keys, site_org=None):
                         r[ix[col]] = WITHHELD
             return
         if table == "site_capabilities":   # the row is the withheld tag itself: it leaves the release
-            rows[:] = [r for r in rows if not capability_withheld(r[ix["site_id"]], r[ix["capability_type"]], r[ix["term"]], keys)]
+            atlas.check_capability_columns(head)
+            if any(len(r) != len(head) for r in rows):
+                raise ValueError("Malformed site_capabilities row")
+            rows[:] = [r for r in rows if not atlas.capability_held(dict(zip(head, r)))
+                       and not capability_withheld(r[ix["site_id"]], r[ix["capability_type"]], r[ix["term"]], keys)]
             return
         idc = {"organizations": "org_id", "sites": "site_id"}[table]
         for r in rows:
@@ -303,8 +308,9 @@ def withhold_values_db(db_path, canonical=None):
         for col, text in (("claim_detail", detail), ("notes", note)):
             if text and evidence_names_withheld(table, rid, text, keys, site_org):
                 con.execute(f"UPDATE evidence SET {col} = ? WHERE evidence_id = ?", (WITHHELD, eid))
-    for cid, sid, ctype, term in con.execute("SELECT capability_id, site_id, capability_type, term FROM site_capabilities").fetchall():
-        if capability_withheld(sid, ctype, term, keys):
+    for cid, sid, ctype, term, status in con.execute(
+            "SELECT capability_id, site_id, capability_type, term, coalesce(review_status, '') FROM site_capabilities").fetchall():
+        if atlas.capability_held(dict(capability_id=cid, review_status=status)) or capability_withheld(sid, ctype, term, keys):
             con.execute("DELETE FROM site_capabilities WHERE capability_id = ?", (cid,))
     # This copy no longer represents the raw build. Strip its private stamp before VACUUM.
     con.execute("DROP TABLE IF EXISTS atlas_build")
@@ -415,6 +421,18 @@ def check_build_consistency(data=None, build=None, db=None):
     problems = []
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
+        # A matching build stamp cannot detect a later edit inside SQLite.
+        cap_file = data / "site_capabilities.csv"
+        if cap_file.is_file():
+            cols, caps = read_csv(cap_file)
+            atlas.check_capability_columns(cols)
+            for row in caps:
+                atlas.capability_held(row)
+            db_cols = [r[1] for r in con.execute("PRAGMA table_info(site_capabilities)")]
+            if db_cols != cols or sorted(tuple("" if v is None else v for v in r)
+                                         for r in con.execute("SELECT * FROM site_capabilities")) != sorted(
+                    tuple(r[c] for c in cols) for r in caps):
+                problems.append("database site_capabilities differs from canonical claims or review holds")
         for t in SHARDED:
             key = ID_COL[t]
             cols, merged = read_csv(build / f"{t}_all.csv")

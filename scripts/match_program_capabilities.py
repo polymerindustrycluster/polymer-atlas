@@ -7,6 +7,11 @@ import hashlib
 import json
 from pathlib import Path
 
+if __package__:
+    from . import atlas
+else:
+    import atlas
+
 ROOT = Path(__file__).resolve().parents[1]
 TRAINING = {'degree', 'certificate', 'apprenticeship', 'training', 'course'}
 RESEARCH = {'center', 'lab_facility'}
@@ -34,7 +39,10 @@ def vocabulary(validator):
 
 def read_rows(path):
     with path.open(newline='', encoding='utf-8-sig') as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f)
+        if path.name == 'site_capabilities.csv':
+            atlas.check_capability_columns(reader.fieldnames)
+        return list(reader)
 
 
 def index_unique(rows, key):
@@ -96,6 +104,8 @@ def match(sites, programs, owners, capabilities, vocab, site_state='OH', program
     caps = {}
     ignored = {}
     for cap in capabilities:
+        if atlas.capability_held(cap):
+            continue
         sid, axis, term = cap.get('site_id'), cap.get('capability_type'), cap.get('term')
         if sid not in eligible_sites: continue
         reason = None
