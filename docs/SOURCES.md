@@ -1,6 +1,6 @@
 # Sources & Method
 
-> **Authority:** `docs/sources_registry.csv` is the source registry of record — one row per source, machine-readable. This page is its human-readable rendering, generated from the registry (reconciled 2026-12-12); the two are rebuilt together and must never be edited apart. If a fact here and the registry disagree, the registry governs.
+> **Authority:** `docs/sources_registry.csv` governs source facts and status. Update the tables here and the registry together. The tables summarize the registry as of 2026-12-12. Historical prose and methodology notes are separate from the registry fields.
 > **Standing rule (2026-11-21):** A source is registered in `docs/sources_registry.csv` in the same PR that first uses it; a lane that pulls a new source updates the registry row (status, last_pull, raw_location) in its integration PR.
 > **Acquisition stack:** the tools, routes and experiment results for finding and capturing websites, streets and pages are in `docs/ACQUISITION.md`.
 > **Panel candidates:** The 2026-11-21 panel added candidate sources. See the registry for their current status.
@@ -32,7 +32,7 @@ kind of database should be able to reuse this page wholesale.
    is cheap to fix. Records are never deleted — closed, acquired, and merged
    entities are tombstoned with a successor pointer.
 
-Registry totals at this rendering: **121 sources** — 96 pulled, 13 candidate, 6 listed_never_pulled, 3 lost_raw, 2 tested_and_closed, 1 registered_unverified.
+Registry totals at this rendering: **141 sources** — 117 pulled, 13 candidate, 5 listed_never_pulled, 3 lost_raw, 2 tested_and_closed, 1 registered_unverified.
 
 ## Sources pulled
 
@@ -87,13 +87,13 @@ The shared store is `atlas-store` on the NAS. It replaced the staging copy on No
 | Trade-show exhibitor lists | Trade-show organizers | web_per_record — Public rosters/directories, snapshotted per edition | none | harvest_roster | 2026-10-30 | ~/workspace/polymer-atlas-staging/raw/tradeshows/ (11 snapshot files + MANIFEST.md); the 2026-11-19 harvest survives derived only, at ~/workspace/trade-show-lists/ (page snapshots not retained) | liveness, activity, scope | US + international editions. Exhibiting is a dated, market-facing activity attestation with the exhibitor's own-words description — strong ring-classification evidence. Rosters are perishable: snapshot the current edition or lose it. |
 | Wikidata | Wikimedia Foundation | api — Wikidata SPARQL / entity API | keyless | n/a — enrichment cross-reference | 2026-10-31 | API responses not retained; derived at ~/workspace/polymer-atlas-staging/working/enrichment/wikidata_enrichment.csv | existence, parent | Named in IDEAS_AND_RESOURCES (B-12) but was missing from SOURCES.md. Used heavily in the enrichment pass. |
 
-## Pulls in flight
+## DOL developer API · tested and closed
 
-Pulls running now; their registry rows update (status, last_pull, raw_location) in the PR that lands them.
+The developer API test closed on November 22, 2026. The OSHA bulk route remains separate.
 
 | Source | Operator | Access | Credential | Citation class (§4.13) | Last pull | Raw location | Used for | Coverage notes |
 |---|---|---|---|---|---|---|---|---|
-| api.dol.gov developer API (OSHA and other DOL datasets) | US Department of Labor | api — https://api.dol.gov endpoints (OSHA inspection endpoint family); DOL developer keys are issued through api.data.gov | gap_not_registered | government_filing | — | n/a | existence, address, liveness | GAP, test in flight 2026-11-21: no DOL-specific key is saved; the OSHA lane is testing whether the api.data.gov umbrella key (see openfda-device) authenticates here. If it does, the credential becomes key_pointer:vault:~/.openfda/credentials.json; if not, a DOL key is a separate free signup. |
+| api.dol.gov developer API (OSHA and other DOL datasets) | US Department of Labor | api — https://api.dol.gov endpoints (OSHA inspection endpoint family); DOL developer keys are issued through api.data.gov | none — tested 2026-11-22: the api.data.gov umbrella key does not authenticate for DOL data retrieval | government_filing | — | n/a | existence, address, liveness | TESTED AND CLOSED 2026-11-22: the api.data.gov umbrella key (see openfda-device) does not authenticate for DOL endpoints. A DOL-specific key is a separate free signup the project does not need: the OSHA bulk route (DOL data catalog) is fuller and is the standing route (used by burn-down batch 5). Row kept as the negative-finding record. |
 
 ## Registered, not yet verified live
 
@@ -210,7 +210,7 @@ A pull records saved material, including failed requests where noted. The date d
 | NAICS reference on distribution centers | US Census Bureau | bulk_download — Census reference PDF | keyless | statistical context | 2026-12-05 | STORE/raw/census-naics/2026-12-05-er/ | Context only | One classification document. No company code assignments or full NAICS release. |
 | County population estimates | US Census Bureau | bulk_download — Vintage 2025 county estimates file | keyless | statistical context | 2026-12-05 | STORE/raw/census-popest/2026-12-05-er/ | Context only | Population denominators only. No establishment counts. |
 | ZIP Code Tabulation Area and county relationships | US Census Bureau | bulk_download — 2020 national relationship table | keyless | statistical context | 2026-12-05 | STORE/raw/census-zcta/2026-12-05-er/ | Context only | Statistical areas can span counties. A mailing ZIP cannot establish a site county. |
-| State exports by Harmonized System code | US Census Bureau | api — State HS export responses, HS4 detail and release notes | Census key for replay | statistical context | 2026-12-05 | STORE/raw/census-trade-api/2026-12-05-er/; STORE/raw/census-trade-api-story9/2026-12-05-er/; STORE/raw/census-trade-api-hs4-story9/2026-12-05-er/; STORE/raw/census-trade-notes-story9/2026-12-05-er/ | Context only | Selected 2021–25 queries for chapters 39 and 40. The two story 9 series overlap at different levels. The recorded keyless retries failed. Saved tables do not identify exporters. |
+| State exports by Harmonized System code | US Census Bureau | api — State HS export responses, HS4 detail and release notes | Census key per landing notes | statistical context | 2026-12-05 | STORE/raw/census-trade-api/2026-12-05-er/; STORE/raw/census-trade-api-story9/2026-12-05-er/; STORE/raw/census-trade-api-hs4-story9/2026-12-05-er/; STORE/raw/census-trade-notes-story9/2026-12-05-er/ | Context only | Selected 2021–25 queries for chapters 39 and 40. The two story 9 series overlap at different levels. Refetches for both returned “Missing Key” according to the landing notes. Saved tables do not identify exporters. |
 | College Scorecard | US Department of Education | bulk_download — Institution and field-of-study archives and documentation | keyless | statistical context | 2026-12-05 | STORE/raw/college-scorecard/2026-12-05-er/ | Context only | Selected releases. No individual records, current enrollment or employer links inferred. |
 | Higher Education Research and Development Survey | National Center for Science and Engineering Statistics, NSF | bulk_download — HERD short files, 2022–24 | keyless | statistical context | 2026-12-05 | STORE/raw/ncses-herd/2026-12-05-er/ | Context only | Institutional research context only. No company contracts or program participation inferred. |
 | Archived EDA announcement | US Economic Development Administration | web_per_record — Internet Archive copy of a July 2, 2024 release | none | press | 2026-12-05 | STORE/raw/eda/2026-12-05-controller-er/ | Context only | Archived announcement only. Separate blocked attempts yielded no usable release. No payment or project completion inferred. |
