@@ -2,7 +2,7 @@
 
 ## Pass journal
 
-Base `e34eacfc014d21541534f26e64271bf6a6418529`. Save byte copies of
+Base `adc846e3357c7e46c6b6fa2823d75f84f47d5c1a`. Save byte copies of
 the registry, claim ledger and decision log before applying this pass.
 The [owner decision](../../DECISIONS.md#2026-12-12--direct-epa-checks-for-16-pic-18-identifiers)
 limits this check to the 16 keys marked `1` in [scope.csv](scope.csv).

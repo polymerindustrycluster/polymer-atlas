@@ -18,7 +18,7 @@ if not __debug__:
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "e34eacfc014d21541534f26e64271bf6a6418529"
+BASE = "adc846e3357c7e46c6b6fa2823d75f84f47d5c1a"
 TABLE = "data/registry_links.csv"
 EARLIER = HERE.parent / "pic18-epa-identifiers-2026-11-22"
 sys.path.insert(0, str(ROOT / "scripts"))
