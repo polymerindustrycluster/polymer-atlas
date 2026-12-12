@@ -155,6 +155,29 @@ class WithheldValues(unittest.TestCase):
         srv.configure(self.db)
         self.addCleanup(srv.configure, srv.DEFAULT_DB)
 
+    def test_legacy_site_tag_holds_before_count_and_limit(self):
+        con = sqlite3.connect(self.db)
+        con.executescript("""
+            UPDATE sites SET site_id='SITE-002874', processes='color_masterbatch;custom_compounding',
+                materials='inks_colorants_masterbatch;thermoplastics',
+                notes='Color Masterbatch, custom_compounding. Band 50-99.' WHERE site_id='SITE-001891';
+            UPDATE evidence SET record_id='SITE-002874', claim_detail='Inks / Colorants & Masterbatch',
+                notes='color_masterbatch; sibling note' WHERE evidence_id='EVD-000002';
+        """)
+        con.close()
+        for query in (dict(process="COLOR_MASTERBATCH"), dict(material="inks_colorants_masterbatch"),
+                      dict(material="thermoplastics;inks_colorants_masterbatch")):
+            found = srv.find_sites(limit=1, **query)
+            self.assertEqual((found["total_matching"], found["rows"]), (0, []))
+        row, = srv.find_sites(county="Summit", material="thermoplastics", limit=1)["rows"]
+        record = srv.get_record("SITE-002874")
+        for site in (record["record"], row):
+            self.assertEqual((site["processes"], site["materials"]), ("custom_compounding", "thermoplastics"))
+        self.assertIn("custom_compounding. Band 50-99.", record["record"]["notes"])
+        for result in (record, srv.get_record("EVD-000002")):
+            self.assertNotIn("masterbatch", str(result).lower())
+            self.assertIn("sibling note", str(result))
+
     def test_site_001891_exact_hold_preserves_sibling_and_precedes_count_limit(self):
         for query in ("injection_molding", "INJECTION_MOLDING; injection_molding_lsr_silicone"):
             res = srv.find_sites(process=query, limit=1)
