@@ -1907,10 +1907,40 @@ MAP_JS = r"""(function () {
   function color(k) {
     return k ? palette.getPropertyValue('--r' + k).trim() : '#fff';
   }
+  function watchTiles() {
+    // Leaflet keeps neighbours and previous zooms. Only this viewport can lose its background.
+    var live = new Map(), size = tiles.getTileSize();
+    function check(expired) {
+      if (!map || !matches.length) return;
+      var bounds = map.getPixelBounds(), ready = 0, failed = 0, pending = 0;
+      live.forEach((coords, tile) => {
+        var corner = coords.scaleBy(size);
+        if (coords.z !== map.getZoom() || !bounds.overlaps(L.bounds(corner, corner.add(size)))) return;
+        if (!tile.complete) pending++;
+        else if (tile.naturalWidth) ready++;
+        else failed++;
+      });
+      if (pending && !expired) return;
+      clearTimeout(deadline);
+      if (!ready && (failed || pending)) return unavailable('Street tiles unavailable.');
+      var warning = failed || pending ? 'Some street tiles are unavailable. All matching sites remain in the list.' : '';
+      if ($('map-error').textContent !== warning) $('map-error').textContent = warning;
+    }
+    function refresh() {
+      clearTimeout(deadline);
+      deadline = setTimeout(() => check(true), 10000);
+      requestAnimationFrame(() => check(false));
+    }
+    tiles.on('tileloadstart', e => live.set(e.tile, e.coords))
+      .on('tileunload tileabort', e => live.delete(e.tile))
+      .on('tileload tileerror', () => requestAnimationFrame(() => check(false)))
+      .on('loading', refresh).addTo(map);
+    map.on('moveend', refresh);
+  }
   function plot() {
     $('map').hidden = $('fit').disabled = $('pan').disabled = !matches.length;
     dots.clearLayers();
-    if (!matches.length) return;
+    if (!matches.length) { $('map-error').textContent = ''; return; }
     fit();
     positions.forEach(group => {
       var r = group[0], k = group.length > 1 ? null : r[C.ring] || 'x';
@@ -1919,11 +1949,10 @@ MAP_JS = r"""(function () {
         .on('click', () => select(r)).addTo(dots);
     });
     if (!tiles) {
-      var fail = () => unavailable('Street tiles unavailable.');
       tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).on('loading', () => { clearTimeout(deadline); deadline = setTimeout(fail, 10000); })
-        .on('load', () => clearTimeout(deadline)).once('tileerror', fail).addTo(map);
+      });
+      watchTiles();
     }
   }
   function apply(size) {

@@ -152,6 +152,35 @@ def journey(browser):
     p.close()
 
 
+def partial_tiles(browser):
+    p = open_page(browser)
+    held = []
+
+    def delay_one(route):
+        if held:
+            return route.fallback()
+        held.append(route)
+
+    p.route("https://tile.openstreetmap.org/**", delay_one)
+    p.goto(base + "map.html", wait_until="domcontentloaded")
+    stage, message = p.locator("#map"), p.locator("#map-error")
+    expect(stage.locator(".leaflet-tile-loaded").nth(2)).to_be_visible()
+    locate = p.locator("#maplist li button").first
+    locate.focus()
+    held[0].abort()
+    expect(message).to_contain_text("unavailable")
+    expect(stage).to_be_visible()
+    expect(locate).to_be_focused()
+    expect(p.locator("#maplist li")).to_have_count(50)
+    capture(p, browser.browser_type.name + "-partial")
+    p.get_by_role("searchbox").fill("10421 industrial")
+    expect(message).to_be_empty()
+    stage.tap()
+    expect(p.locator("#selected a")).to_have_count(3)
+    p.close()
+    print(browser.browser_type.name, "PASS partial tiles, focus, viewport recovery and shared point")
+
+
 def failure(browser, fault):
     p = open_page(browser, fault)
     p.goto(base + "map.html")
@@ -193,6 +222,7 @@ if __name__ == "__main__":
                 print(b.version)
                 initial(b)
                 journey(b)
+                partial_tiles(b)
                 for kind in ("tiles", "leaflet.js", "malformed", "empty", "stale", "sites.json", "map.js", "nojs"):
                     failure(b, kind)
         assert not unexpected, unexpected[:3]
