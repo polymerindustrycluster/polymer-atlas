@@ -693,6 +693,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:claude-code 2026-11-22` **Working rules into AGENTS.md section 2a, with checks:** `scripts/check_pr_rules.py` (rules 5 and 6), workflow `pr-rules`, `tasks/working-rules-2026-11-22/`. Board card ATLAS-4. Rules 2 and 3 land with the evidence-binding-gate branch; not built here.
 
 ## PIC-18 street repairs from dated government filings
+- [ ] `claimed:atlas-1211-addr 2026-12-11` **ATLAS-34 PIC-18 OSHA fields.** Check dated OSHA filings for blank site ZIPs and primary NAICS codes. Hold ambiguous matches and conflicts.
 - [ ] `claimed:atlas-1211-geo 2026-12-11` **ATLAS-34 PIC-18 ZIP gaps.** Check retained Census Exact replies and fill qualifying blank ZIPs only.
 - [ ] `claimed:atlas-1211-filing-bands 2026-12-11` **ATLAS-34 PIC-18 site size.** Check every active tier A–C site with a missing band against dated OSHA filings under R13, including sites with a known owner or sibling band.
 - [ ] `claimed:atlas-p1-street-gaps 2026-11-24` **PIC-18 street gaps:** bind held filing addresses for the owner-approved site set. Branch `agent/codex/pic18-street-gaps-2026-11-24`. First user: City of Akron economic development staff. Check use by 2026-12-20.
