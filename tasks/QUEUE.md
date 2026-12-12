@@ -2,6 +2,8 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-1211-street 2026-12-12` **ATLAS-40 street map.** Find a mapped site by name or address on a phone, reach its location record and retain a usable site list when the map fails. First users John and a PIC researcher on 2026-12-14. Check use by 2027-01-10.
+
 - [x] `done 2026-12-01 (PR #590, merged; Wayback follow-on in PR #593)` **PIC-18 live-site readings.** Record the owner-approved pilot and its stop decision. First user: the Atlas controller. Check use by 2026-12-01.
 
 - [x] `done 2026-12-01 (PRs #586 and #589, merged)` **Distributor line offers.** Apply the 13:31 owner ruling in the schema, then replay and publish the qualifying PIC-18 distributor–producer pairs in a separate PR. First user: the Atlas controller. Check use by 2026-12-20.

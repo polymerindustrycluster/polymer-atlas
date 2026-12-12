@@ -359,6 +359,20 @@ class BuildSiteTest(unittest.TestCase):
         self.assertEqual(row[c["inh"]], 1)
         self.assertIn("*", self.read("counties/summit.html"))
 
+    def test_map_index_matches_build_and_static_links_keep_site_scope(self):
+        payload = self.read("sites.json").encode("utf-8")
+        digest = base64.b64encode(hashlib.sha256(payload).digest()).decode()
+        page = self.read("map.html")
+        self.assertIn(f'data-integrity="sha256-{digest}"', page)
+        self.assertIn('href="map-sites.html"', page)
+        self.assertIn('href="orgs/ORG-000001.html#SITE-000002"', page)  # active U with coordinates
+        self.assertNotIn('#SITE-000004', page)  # closed, not in the regional sample
+        mapped, missing = self.read("map-sites.html").split('id="unmapped"')
+        self.assertCountEqual(re.findall(r'href="orgs/([^"]+)"', mapped),
+                              [r[4] + ".html#" + r[0] for r in json.loads(payload)["rows"]])
+        self.assertNotIn("#SITE-000003", missing)  # outside PIC-18
+        self.assertNotIn("secret note", mapped + missing)
+
     def test_leaflet_is_vendored_and_osm_tiles_are_the_only_external_request(self):
         map_html = self.read("map.html")
         self.assertIn('href="vendor/leaflet/leaflet.css"', map_html)
