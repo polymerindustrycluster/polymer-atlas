@@ -1850,6 +1850,117 @@ a.url{display:inline-block;max-width:15em;overflow:hidden;text-overflow:ellipsis
   .county-map text{fill:CanvasText!important}
 }
 
+/* Regional directory. Counts, search and filters follow the same reading order at every width. */
+.dir-head,.dir-links,.dir-actions,#dchips,#dpager,#dend{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.dir-head{padding:1.1rem 0 .25rem;border-bottom:2px solid var(--accent);gap:0 1.5rem}
+.dir-head h1,.dir-head .lede{width:100%;margin:0 0 .25rem}
+.dir-links{gap:0 1rem;font-weight:700}
+.dir-links a,#plain a,.dir-static tbody a,#counts a{display:inline-flex;align-items:center;min-height:32px}
+.dir-head #units>summary,.directory details.dsummary>summary{margin:0}
+.dir-head #units{margin-right:auto}
+.directory{line-height:1.4;overflow-wrap:anywhere;padding-top:.5rem}
+.directory :is(button,select,summary){min-height:44px}
+#counts table{font-size:.92rem;line-height:1.22;margin-bottom:1rem}
+#counts caption{padding:4px 0 10px;font-weight:400}
+#counts :is(td,th){padding:4px 6px;vertical-align:middle}
+#counts th.num{letter-spacing:0;font-size:.78rem}
+#counts tbody th{padding-block:0}
+#counts .total>*{background:var(--deep);color:white;padding-block:6px}
+#counts a{display:flex;min-height:28px;padding-block:4px;text-decoration:none}
+#counts tr:has(a:hover){background:var(--panel-2)}
+#counts a:hover{text-decoration:underline}
+#find{scroll-margin-top:24rem;min-width:0}
+.dir-query p{margin:.45rem 0}
+.dir-query strong{font-size:1.15rem}
+#dq{max-width:none;display:block;margin-top:.4rem;border-color:var(--muted);min-height:48px}
+#dchips button{font-size:.88rem;line-height:1.2;padding:5px 9px;color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+#dchips #dreset{background:transparent;border:0;text-decoration:underline}
+#refine .facets{grid-template-columns:minmax(0,1fr);gap:0;margin:0}
+#refine details.facet,#refine details.more{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:0}
+#refine details summary{font-size:1rem;display:list-item;align-content:center;padding:.4rem 0}
+#refine .opts{max-height:none}
+#refine>p{margin:0 0 .6rem;color:var(--muted)}
+#refine .opt{cursor:pointer;font-size:.94rem;scroll-margin-block:3.5rem}
+#refine .opt:has(:checked){font-weight:700;color:var(--accent)}
+#refine .banner{padding:6px;margin:0}
+#refine .banner p{margin:0;font-size:.9rem}
+.dir-status{margin:.85rem 0 .55rem;font-weight:700}
+#dstatus{display:block}
+.dir-actions{gap:6px;font-size:.94rem}
+.dir-actions :is(button,select){padding-inline:.65rem;height:44px}
+#dfind:has(#dlist[hidden]) #refine :is(.n,p.small){visibility:hidden}
+#ddl,#dapply{background:var(--deep);color:white;border-color:var(--deep);font-weight:700}
+#ddl:enabled:hover,#dapply:hover{background:var(--blue-dark)}
+#ddl:focus-visible,#dapply:focus-visible{outline-color:var(--accent)}
+#dsort{margin-left:auto}
+#dmsg:not(:empty){flex-basis:100%}
+#dmsg input{font:inherit;width:100%}
+#dleft:empty{display:none}
+#dpager,#dend{justify-content:space-between;font-size:.9rem;margin:.7rem 0}
+#dtable,#dtable tbody,#dtable tr,#dtable tbody th,#dtable td{display:block;text-align:left;white-space:normal;padding:0;border:0}
+#dtable{margin:.8rem 0;width:100%;background:var(--panel);line-height:1.4}
+#dtable tr:not(.total){padding:12px 16px 2px;border-bottom:1px solid var(--line)}
+#dtable .total th{padding:8px 16px;background:var(--deep);color:var(--on-deep);font-size:.92rem}
+#dtable th a{display:inline-block;color:var(--accent);font-size:1.15rem;text-decoration-thickness:1px;padding-bottom:4px}
+#dtable .badge{margin-left:.35rem}
+#dtable th a,#dtable small{vertical-align:baseline}
+#dtable th a:hover{color:var(--accent);text-decoration:underline}
+#dtable td:before{display:none}
+.premise+.premise{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.premise .matched{font-weight:bold}
+.premise small,.dir-static td a small{display:inline-block;color:var(--muted);font-size:.85rem;margin-left:.4rem}
+.premise a{display:block;padding:4px 0;min-height:30px;color:var(--fg);text-decoration-color:var(--accent)}
+.premise a:hover{color:var(--accent-hover)}
+#dtable .hit{font-weight:400;color:var(--fg);margin:3px 0;border-left:3px solid var(--accent);padding-left:.5rem}
+#dtable .fallback{margin-top:6px;font-weight:700}
+#dtable summary,#plain summary{cursor:pointer;align-content:center;color:var(--accent);font-weight:700;font-size:.9rem}
+#dtable dl{display:grid;grid-template-columns:1fr 2fr;gap:8px 12px;font-size:.94rem;margin:.25rem 0 1rem}
+#dtable dt{font-weight:700}
+#dtable dd{margin:0}
+.dir-static .table-wrap{overflow:visible}
+.dir-static table{overflow-wrap:anywhere;table-layout:fixed}
+.dir-static thead th:first-child{width:23%}
+.dir-static th:nth-child(2){width:30%}
+.dir-static th:nth-child(3),.dir-static th:nth-child(4){width:7%}
+.dir-static thead th:last-child{width:12%}
+.dir-static td a{display:block;padding:4px 0}
+.dir-static .dir-links{margin:0;column-gap:1.25rem}
+@media(min-width:64.01rem){
+  .directory{display:grid;grid-template-columns:27% minmax(0,1fr);gap:2rem}
+  #dfind{display:grid;grid-template-columns:minmax(0,1fr) 30%;grid-template-rows:auto 1fr;gap:0 2rem}
+  #dfilters{display:contents}
+  #refine{grid-area:1/2/3;padding-left:1.25rem;border-left:1px solid var(--line)}
+  #counts{align-self:start}
+}
+@media(max-width:64rem){
+  #counts[open]{max-width:36rem}
+  .dir-head h1,.dir-static h1{font-size:clamp(1.55rem,5.8vw,2rem)}
+  .dir-head .lede{font-size:1rem;line-height:1.4}
+  #find{scroll-margin-top:4rem}
+  .dir-head{gap:0 .6rem;padding-top:.75rem}
+  .dir-head #units>summary{font-size:.87rem}
+  .dir-head .dir-links{gap:.7rem;font-size:.92rem}
+  #refine{border-block:1px solid var(--line)}
+  #dapply{position:sticky;bottom:0;width:100%}
+  #counts a,#refine .opt,.dir-links a,#plain a,.premise a,#dtable th a,.dir-static tbody a{min-height:44px;align-content:center}
+  .dir-static table,.dir-static tbody,.dir-static table tr{display:block;width:100%}
+  .dir-static table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .dir-static table tr{padding:10px 12px;border-top:1px solid var(--line)}
+  .dir-static table tbody :is(th,td){display:block;width:auto;text-align:left;border:0;padding:3px 0;white-space:normal}
+  .dir-static table td[data-label]::before{content:attr(data-label) " · ";color:var(--muted);font-size:.9rem}
+  .dir-static table td:nth-child(2)::before{display:none}
+}
+@media(max-width:36rem){
+  .dir-actions{font-size:.87rem}
+  .dir-actions :is(button,select){padding-inline:.4rem}
+  #dpager{display:grid;grid-template-columns:auto 1fr auto;gap:4px}
+  #dpager button,#dend button{padding:4px 6px}
+  #dpos{text-align:center}
+  .premise small,.dir-static td a small{display:block;margin-left:0}
+  #dtable dl{grid-template-columns:1fr;gap:2px}
+  #dtable dd{margin-bottom:6px}
+}
+
 /* ---- one table toolbar, above every table: count, filter, Download these rows (CSV), Copy link ---- */
 .tbar{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);align-items:center;margin:var(--s-4) 0 var(--s-2)}
 .tbar .tcount{font-weight:700;margin-right:auto}
@@ -2144,13 +2255,33 @@ DIRECTORY_JS = r"""(function () {
   var NAME = {co: 'county', ring: 'ring', tier: 'site tier', band: 'employee band', proc: 'process', mat: 'material', mkt: 'market', own: 'ownership', mem: 'public member list flag'};
   var COLS = ['Street address', 'Ring', 'Site tier', 'Process', 'Material', 'Market', 'Employees', 'Ownership', 'Evidence rows',
               'Organization record (status, tier)', 'Website'];
-  var boxes = {}, data, hits = [], page = 0;
+  var boxes = {}, sel = {}, data, hits = [], page = 0;
   status.textContent = 'Loading the list...';
-  var summary = document.getElementById('counts');
-  if (matchMedia('(max-width: 719.98px)').matches) {   // phones: the list first (closed blocks hold no tab stops), the filters and the county counts on tap
+  var summary = document.getElementById('counts'), refine = document.getElementById('refine');
+  var chips = document.getElementById('dchips'), sort = document.getElementById('dsort');
+  var end = document.getElementById('dend'), compact = matchMedia('(max-width: 64rem)');
+  function folds() {
+    refine.open = !compact.matches || refine.contains(document.activeElement);
+    summary.open = !compact.matches || location.hash === '#counts' || summary.contains(document.activeElement);
+  }
+  refine.open = !compact.matches;
+  compact.addEventListener('change', folds);
+  var skip = document.getElementById('skip-search');
+  summary.querySelectorAll('a[href^="directory/"]').forEach(function (a) {
+    a.href = 'directory.html?county=' + encodeURIComponent(a.textContent) + '#find';
+  });
+  skip.hidden = false;
+  skip.onclick = document.getElementById('dback').onclick = function () { q.focus(); };
+  function showResults() {
+    if (compact.matches) refine.open = false;
+    (body.querySelector('th a') || status).focus();
+  }
+  document.getElementById('skip-results').onclick = document.getElementById('dapply').onclick = showResults;
+  form.onsubmit = function (e) { e.preventDefault(); showResults(); };
+  if (compact.matches) {
     Array.prototype.forEach.call(form.querySelectorAll('details.facet'), function (d) { d.open = false; });
     if (summary) summary.open = false;
-    if (summary && location.hash === '#counts') summary.open = true;   // a link straight to the counts opens them
+    if (summary && location.hash === '#counts') summary.open = true;
   }
   Array.prototype.forEach.call(document.querySelectorAll('a[href="#counts"]'), function (a) { a.addEventListener('click', function () { if (summary) summary.open = true; }); });
   F.forEach(function (f) { boxes[f] = Array.prototype.slice.call(form.querySelectorAll('input[name="' + f + '"]')); });
@@ -2172,12 +2303,13 @@ DIRECTORY_JS = r"""(function () {
       var want = (u.get(PARAM[f]) || '').split(',').filter(Boolean);
       boxes[f].forEach(function (b) { b.checked = want.indexOf(b.value) >= 0; });
     });
+    sort.value = u.get('sort') === 'desc' ? 'desc' : '';
     var n = u.get('page');
     page = /^[1-9]\d*$/.test(n) && Number.isSafeInteger(+n) ? +n - 1 : 0;
     run();
   }
   function selection() {
-    var params = {q: q.value.trim(), page: page ? String(page + 1) : ''};
+    var params = {q: q.value.trim(), sort: sort.value, page: page ? String(page + 1) : ''};
     F.forEach(function (f) { params[PARAM[f]] = chosen(f).join(','); });
     return params;
   }
@@ -2187,19 +2319,52 @@ DIRECTORY_JS = r"""(function () {
     if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
     return n;
   }
-  function cell(i, label, v, r) {
-    var td = el('td', null, {'data-label': label});
-    if (i === 0) {   // one line per street address
-      r.addr.forEach(function (a, k) { if (k) td.appendChild(el('br')); td.appendChild(document.createTextNode(a)); });
-    } else if (i === 8) {
-      td.className = 'num';
-      td.appendChild(el('a', v, {href: 'orgs/' + r.id + '.html#evidence'}));
-    } else if (i === 10 && r.web) {
-      td.appendChild(el('a', v, {href: r.web, 'class': 'url', rel: 'noopener nofollow'}));
-    } else {
-      td.textContent = v;
-      if (v === 'unknown') td.className = 'muted';
+  function addressCell(r) {
+    var td = el('td'), path = 'orgs/' + r.id + '.html';
+    var details = el('details'), facts = el('dl'), s = r.show;
+    details.append(el('summary', 'Ring ' + s.ring + ' · Site tier ' + s.tier + ' · Details'));
+    function fact(label, value) {
+      var dd = el('dd');
+      dd.append(value);
+      facts.append(el('dt', label), dd);
     }
+    function tags(record, block, source) {
+      ['proc', 'mat'].forEach(function (f) {
+        var values = record[f], selected = sel[f].filter(function (v) { return Object.hasOwn(values, v); });
+        var label = f === 'proc' ? 'Process' : 'Material';
+        if (selected.length) block.append(el('div', label + ' · ' + selected.map(function (v) { return values[v]; }).join(', '),
+          {'class': 'hit ' + f}));
+        if (Object.keys(values).length) fact(source + ' · ' + label, Object.values(values).join(', '));
+      });
+    }
+    var joint = false;
+    r.sites.forEach(function (site) {
+      var block = el('div', null, {'class': 'premise'});
+      var link = el('a', site.addr, {href: path + '#' + site.id});
+      if (r.sites.length > 1 && q.value.trim() && site.addr.toLowerCase().includes(q.value.trim().toLowerCase())) link.className = 'matched';
+      link.append(' ', el('small', site.id));
+      block.append(link);
+      tags(site, block, site.id);
+      if (block.querySelectorAll('.hit').length === 2) joint = true;
+      td.append(block);
+    });
+    var org = el('div', 'Organization tag only', {'class': 'fallback'});
+    tags(r.fallback, org, 'Organization only');
+    if (org.children.length) td.append(org);
+    if (td.querySelector('.premise .proc') && td.querySelector('.premise .mat') && !joint) {
+      td.append(el('strong', 'Process and material match different site records.'));
+    }
+    if (!r.tok.proc.length) fact('Process', 'unknown');
+    if (!r.tok.mat.length) fact('Material', 'unknown');
+    fact('Market', s.mkt);
+    fact('Employees', s.band);
+    fact('Ownership', s.own);
+    fact('Organization', r.id + ' · ' + r.org);
+    fact('Owner and all sites', el('a', r.ev ? r.ev + (r.ev === 1 ? ' evidence row' : ' evidence rows') : 'Sources · no evidence rows',
+      {href: path + '#evidence'}));
+    fact('Website', r.web ? el('a', r.web, {href: r.web, rel: 'noopener nofollow'}) : 'unknown');
+    details.append(facts);
+    td.append(details);
     return td;
   }
   function render() {
@@ -2210,32 +2375,58 @@ DIRECTORY_JS = r"""(function () {
     var last = null;
     hits.slice(page * PAGE, page * PAGE + PAGE).forEach(function (r) {
       if (r.co !== last) {   // county heading row
-        var h = el('tr', null, {'class': 'total'}), th = el('th', r.co + ' County: ' + perCounty[r.co].toLocaleString() + ' owners',
-          {scope: 'colgroup', colspan: String(COLS.length + 1)});
+        var h = el('tr', null, {'class': 'total'}), th = el('th', r.co + ' County · ' + perCounty[r.co].toLocaleString() + (perCounty[r.co] === 1 ? ' owner' : ' owners'),
+          {colspan: '2'});
         h.appendChild(th); body.appendChild(h); last = r.co;
       }
       var tr = el('tr'), th2 = el('th', null, {scope: 'row'});
       th2.appendChild(el('a', r.name, {href: 'orgs/' + r.id + '.html'}));
       if (r.member) { th2.appendChild(document.createTextNode(' ')); th2.appendChild(el('span', 'PIC member', {'class': 'badge'})); }
-      tr.appendChild(th2);
-      values(r).forEach(function (v, i) { tr.appendChild(cell(i, COLS[i], v, r)); });
+      if (r.matchedTrade) th2.append(el('div', 'Trade name · ' + r.matchedTrade.trim(), {'class': 'trade small muted'}));
+      tr.append(th2, addressCell(r));
       body.appendChild(tr);
     });
     var from = hits.length ? page * PAGE + 1 : 0, to = Math.min(hits.length, page * PAGE + PAGE);
     pos.textContent = 'Rows ' + from.toLocaleString() + ' to ' + to.toLocaleString() + ' of ' + hits.length.toLocaleString() + ' (page ' + (page + 1) + ' of ' + pages + ')';
-    prev.disabled = page === 0;
-    next.disabled = page >= pages - 1;
+    prev.disabled = end.firstElementChild.disabled = page === 0;
+    next.disabled = end.lastElementChild.disabled = page >= pages - 1;
+    end.hidden = pos.parentElement.hidden = pages === 1;
+    body.closest('table').hidden = !hits.length;
   }
   function size(o) { return o ? Object.keys(o).length : 0; }
+  function edit() { page = 0; run(); }
+  function filters() {
+    chips.replaceChildren();
+    form.querySelectorAll('input:checked').forEach(function (b) {
+      var label = b.parentNode.querySelector('.t').textContent;
+      if (b.name === 'ring' || b.name === 'tier') label = label.split(':')[0];
+      if (b.value === '_') label = 'Unknown ' + NAME[b.name];
+      if (b.name === 'mem') label = 'Public list: ' + label;
+      var button = el('button', label + ' ×', {type: 'button', 'aria-label': 'Remove ' + NAME[b.name] + ': ' + label});
+      button.onclick = function () { b.checked = false; edit(); (chips.firstChild || q).focus(); };
+      chips.append(button);
+    });
+    document.getElementById('dmember').hidden = !chosen('mem').length;
+    if (chips.children.length || q.value || sort.value) {
+      var reset = el('button', 'Reset', {type: 'button', id: 'dreset'});
+      reset.onclick = function () { form.reset(); edit(); q.focus(); };
+      chips.append(reset);
+    }
+  }
   function run() {
+    filters();
     if (!data) return window.atlasUpdate(selection());
-    var sel = {}, term = q.value.trim().toLowerCase(), counts = {};   // counts[f][v] = the organization ids behind a value: companies, not rows
+    var term = q.value.trim().toLowerCase(), counts = {};   // counts[f][v] = the organization ids behind a value: companies, not rows
     F.forEach(function (f) { sel[f] = chosen(f); counts[f] = {}; });
     hits = [];
     data.forEach(function (r) {
       var ok = {}, all = true;
       F.forEach(function (f) { ok[f] = pass(r, f, sel[f]); if (!ok[f]) all = false; });
-      var okq = !term || (r.name + ' ' + r.addr.join(' ')).toLowerCase().indexOf(term) >= 0;   // name, street, city or ZIP
+      var primary = !term || (r.name + ' ' + r.addr.join(' ')).toLowerCase().includes(term);
+      r.matchedTrade = primary ? null : (r.trade || '').split(';').find(function (name) {
+        return name.toLowerCase().includes(term);
+      });
+      var okq = primary || r.matchedTrade;
       if (all && okq) hits.push(r);
       F.forEach(function (f) {   // counts for one filter: rows that pass every OTHER filter
         if (!okq || !F.every(function (g) { return g === f || ok[g]; })) return;
@@ -2244,6 +2435,10 @@ DIRECTORY_JS = r"""(function () {
         t.forEach(function (v) { (counts[f][v] = counts[f][v] || {})[r.id] = 1; });
       });
     });
+    if (sort.value === 'desc') {
+      // Reverse the published name order within each county, keeping county headings in place.
+      hits.reverse().sort(function (a, b) { return a.co.localeCompare(b.co, 'en'); });
+    }
     var notes = [], companies = {}; hits.forEach(function (r) { companies[r.id] = 1; });
     F.forEach(function (f) {
       boxes[f].forEach(function (b) {
@@ -2258,6 +2453,9 @@ DIRECTORY_JS = r"""(function () {
     });
     var nc = size(companies), nr = hits.length;
     status.textContent = 'Showing ' + nc.toLocaleString() + (nc === 1 ? ' company (' : ' companies (') + nr.toLocaleString() + (nr === 1 ? ' row' : ' rows') + ', one per owner and county).';
+    var sites = hits.reduce(function (n, r) { return n + r.sites.length; }, 0);
+    status.textContent += nr ? ' Includes ' + sites.toLocaleString() + (sites === 1 ? ' site record.' : ' site records.') : ' Try a shorter search or reset the filters.';
+    document.getElementById('dapply').textContent = 'Show ' + nc + (nc === 1 ? ' company' : ' companies');
     left.textContent = notes.length ? 'Left out because the field is unknown (within your other choices): ' + notes.join('; ') + '. Choose "Unknown" in that filter to see them.' : '';
     document.getElementById('ddl').disabled = !nr;
     render();
@@ -2281,10 +2479,11 @@ DIRECTORY_JS = r"""(function () {
     window.atlasCopy(document.getElementById('dmsg'), selection(), location.hash);
   });
   function turn(d) { page += d; render(); window.atlasUpdate(selection()); status.focus(); }
-  prev.addEventListener('click', function () { turn(-1); });
-  next.addEventListener('click', function () { turn(1); });
+  prev.onclick = end.firstElementChild.onclick = function () { turn(-1); };
+  next.onclick = end.lastElementChild.onclick = function () { turn(1); };
   // Input fires for typing and checkbox changes. A second render on blur would detach the clicked link.
-  form.addEventListener('input', function () { page = 0; run(); });
+  form.addEventListener('input', edit);
+  sort.addEventListener('change', edit);
   fromUrl();
   window.addEventListener('popstate', fromUrl);
   window.atlasLoadIndex('directory.json', status, body, function (d) {
@@ -2292,6 +2491,8 @@ DIRECTORY_JS = r"""(function () {
     data.forEach(function (r) { r.tok.mem = [r.member ? 'yes' : 'no']; });
     run();
     list.hidden = false;
+    var saved = history.state, link = saved && body.querySelectorAll('a')[saved.position];
+    if (link && link.href === saved.record && link.closest('details')) link.closest('details').open = true;
     document.getElementById('dcopy').disabled = false;
   });
 })();
@@ -2520,16 +2721,31 @@ def directory_rows(a):
         def picked_labels(field, picked):   # the label of each shown token, from the records that supplied it
             origins = [("sites", s["site_id"]) for s in sites] if picked[1] == "site" else [("organizations", oid)]
             return a.best_labels(field, picked[0], origins)
+
+        def tags(record, field):
+            # Use the same public records as pick(), but keep the individual basis at each address.
+            site = record.get("site_id")
+            def tag(t):
+                label = a.label_of("sites" if site else "organizations", site or oid, field, t)
+                return vocab_label(t) + (f" ({label})" if label else "")
+            return {tok(t): tag(t) for t in known(vals(record.get(field)))}
+
+        proc, mat = pick("processes", "processes"), pick("materials", "materials")
         rows.append({
+            "sites": [{"id": s["site_id"], "addr": site_address(s), "proc": tags(s, "processes"), "mat": tags(s, "materials")}
+                      for s in sorted(sites, key=lambda s: (site_address(s), s["site_id"]))],
+            "fallback": {"proc": tags(rec, "processes") if proc[1] == "org record" else {},
+                         "mat": tags(rec, "materials") if mat[1] == "org record" else {}},
             "id": oid, "name": rec.get("legal_name") or oid, "website": safe_href(rec.get("website")) or "",
             "hq_city": rec.get("hq_city") or rec.get("city") or "", "hq_state": rec.get("hq_state") or rec.get("state") or "",
+            "trade": a.orgs.get(oid, {}).get("trade_names") or "",
             "county": county, "eco": oid not in a.orgs, "addr": sorted({site_address(s) for s in sites}), "n_sites": len(sites),
             "rings": known(s["_ring"] for s in sites if s["_ring"]), "ring_sites": Counter(s["_ring"] or "_" for s in sites),
             "tiers": sorted({s["verification_tier"] for s in sites}),
-            "proc": pick("processes", "processes"), "mat": pick("materials", "materials"),
+            "proc": proc, "mat": mat,
             "mkt": pick("markets_served", "markets_served"), "band": pick("employee_band_site", "employee_band_ohio"),
             "band_sources": band_sources(a, sites),
-            "proc_lbl": picked_labels("processes", pick("processes", "processes")), "mkt_lbl": picked_labels("markets_served", pick("markets_served", "markets_served")),
+            "proc_lbl": picked_labels("processes", proc), "mkt_lbl": picked_labels("markets_served", pick("markets_served", "markets_served")),
             "own": known(vals(rec.get("ownership_type"))), "member": rec.get("pic_member") == "true",
             "evidence": org_evidence_count(a, oid), "status": rec.get("status") or "", "org_tier": rec.get("verification_tier") or "",
         })
@@ -2601,8 +2817,10 @@ def facet_html(rows, key, heading, open_):
     items = "".join(
         f'<label class="opt"><input type="checkbox" name="{key}" value="{esc(t)}"> '
         f'<span class="t">{esc(label)}</span> <span class="n">{n}</span></label>' for t, label, n in opts)
+    caveat = (f'<div class="banner note"><p>"{MEMBER_NO}" is not the same as "not a member".</p></div>'
+              if key == "mem" else "")
     return (f'<details class="facet"{" open" if open_ else ""}><summary>{esc(heading)}<span class="sel"></span></summary>'
-            f'<div class="opts">{items}</div></details>')
+            f'{caveat}<div class="opts">{items}</div></details>')
 
 
 def cell_text(tokens, basis, always_basis=False, labels=None):
@@ -2619,8 +2837,8 @@ def directory_json(rows):
     out = []
     for r in rows:
         out.append({
-            "id": r["id"], "name": r["name"], "co": r["county"], "addr": r["addr"], "member": r["member"],
-            "web": r["website"], "ev": r["evidence"],
+            "id": r["id"], "name": r["name"], "trade": r["trade"], "co": r["county"], "addr": r["addr"], "member": r["member"],
+            "web": r["website"], "ev": r["evidence"], "sites": r["sites"], "fallback": r["fallback"],
             "org": ", ".join(x for x in [str(r["status"]).replace("_", " ") if r["status"] else "status unknown",
                                          f"tier {r['org_tier']}" if r["org_tier"] else ""] if x),
             "tok": {k: row_tokens(r, k) for k, _ in DIRECTORY_FACETS if k != "mem"},   # the member filter is derived in directory.js from "member"
@@ -2664,10 +2882,6 @@ def directory_csv(rows, base_url):
     return out.getvalue()
 
 
-DIRECTORY_HEAD = ["Organization", "Street address", "Ring", "Site tier", "Process", "Material", "Market", "Employees",
-                  "Ownership", "Evidence rows", "Organization record (status, tier)", "Website"]
-
-
 def summary_table(label, rows, caption):
     """Summary table: (label, link or None, owners, site rows) lines plus the All PIC-18 total."""
     def name(text, href):
@@ -2679,7 +2893,7 @@ def summary_table(label, rows, caption):
              f'<td class="num">{fmt_int(sum(r["n_sites"] for r in rows))}</td></tr>')
     return (f'<table data-nosort data-nofilter data-nocsv><caption>{esc(caption)}</caption><thead><tr>'
             f'<th scope="col">{esc(caption.rsplit(" ", 1)[1].capitalize())}</th><th scope="col" class="num">Owners</th>'
-            f'<th scope="col" class="num">Site rows</th></tr></thead><tbody>{body}{total}</tbody></table>')
+            f'<th scope="col" class="num">Site rows</th></tr></thead><tbody>{total}{body}</tbody></table>')
 
 
 def build_directory_page(ctx, rows, integrity):
@@ -2687,43 +2901,48 @@ def build_directory_page(ctx, rows, integrity):
     n_eco = len({r["id"] for r in rows if r["eco"]})
     n_sites = sum(r["n_sites"] for r in rows)
     counties = sorted({r["county"] for r in rows})
-    by_county = [(c, f"directory.html?county={c}#find", sum(1 for r in rows if r["county"] == c),
+    by_county = [(c, f"directory/{slug(c)}.html", sum(1 for r in rows if r["county"] == c),
                   sum(r["n_sites"] for r in rows if r["county"] == c)) for c in counties]
     ring_keys = sorted({k for r in rows for k in r["ring_sites"]}, key=lambda k: (k == "_", k))
-    by_ring = [(f"Ring {k}: {RINGS.get(k, '')}" if k != "_" else "Ring not recorded", None,
+    by_ring = [(f"Ring {k}: {RINGS.get(k, '')}" if k != "_" else "Ring not recorded", f"directory.html?ring={k}#find",
                 len({r["id"] for r in rows if r["ring_sites"].get(k)}), sum(r["ring_sites"].get(k, 0) for r in rows))
                for k in ring_keys]
-    cap = "owners with an active tier A-C site row, by"
-    summary = (table_wrap(summary_table(by_county, rows, f"PIC-18 {cap} county"), "Counts by county")
-               + table_wrap(summary_table(by_ring, rows, f"PIC-18 {cap} ring"), "Counts by ring"))
-    facets = "".join(facet_html(rows, k, h, k in ("co", "ring", "tier", "band")) for k, h in DIRECTORY_FACETS)
-    num = ' class="num"'
-    head = "".join(f'<th scope="col"{num if h == "Evidence rows" else ""}>{esc(h)}</th>' for h in DIRECTORY_HEAD)
+    cap = "active sites (tiers A-C) by"
+    summary = (summary_table(by_ring, rows, f"PIC-18 {cap} ring")
+               + summary_table(by_county, rows, f"PIC-18 {cap} county"))
+    facets = "".join(facet_html(rows, k, h, k == "co") for k, h in sorted(DIRECTORY_FACETS, key=lambda x: x[0] == "co"))
     county_links = " · ".join(f'<a href="directory/{slug(c)}.html">{esc(c)} ({fmt_int(sum(1 for r in rows if r["county"] == c))})</a>'
                               for c in counties)
     body = f"""
+<div class="dir-head">
 <h1>Northeast Ohio polymer companies</h1>
 <p class="lede">The Atlas holds {fmt_int(n_orgs)} owners with at least one active, tier A-C site row in the 18 PIC counties.</p>
 <details class="dsummary note" id="units"><summary>Units and filters</summary>
 <p>The {fmt_int(n_orgs)} owners are {fmt_int(n_orgs - n_eco)} organization records and
 {fmt_int(n_eco)} ecosystem records, with {fmt_int(n_sites)} such site rows.
-Each count below is owners with an active tier A-C site row in that county or ring.</p>
+The <a href="#counts">regional totals</a> count owners with an active tier A-C site row in that county or ring.</p>
 <p>An owner with site rows in more than one county or ring is counted in each, so the columns below can
 add up to more than the All PIC-18 line. Counts are owners, not unique ultimate parents.</p>
 </details>
-<p class="small"><a href="#counts">Counts by county and ring</a> · <a href="search.html">Search every organization, any state</a></p>
+<div class="dir-links"><a href="search.html">National search</a><a href="directory.csv" download>Full CSV</a></div>
+</div>
+<div class="directory">
+<button class="skip" type="button" id="skip-search" hidden>Skip to search</button>
 <details class="dsummary" id="counts" open><summary>Counts by county and ring</summary>
 {summary}
 </details>
-<noscript><p>Search, filters and the paged list need JavaScript. Without it, browse by county, {DIRECTORY_PAGE} rows a page, with street addresses:
-{county_links}. Every row is also in <a href="directory.csv">directory.csv</a>.</p></noscript>
+<div id="find">
+<noscript><p>Search and ring filters need JavaScript. Browse by county, {DIRECTORY_PAGE} rows per page:
+{county_links}. Get every row in <a href="directory.csv">directory.csv</a>.</p></noscript>
 <div id="dfind" hidden>
-<h2 id="find">Find a company</h2>
-<form id="dfilters" autocomplete="off" onsubmit="return false" role="search" aria-label="Find a company">
-<p><label for="dq"><strong>Name, street or city contains</strong></label><br><input type="search" id="dq" autocomplete="off"></p>
-<p>Search by name, narrow with the filters, and download what you see. The address bar holds your choices, so you can send the link.
-A <span class="badge">PIC member</span> badge marks an owner on PIC's public member list.</p>
-<div class="banner note"><p><strong>Unknown means nothing is recorded: not zero, not small.</strong> "{MEMBER_NO}" is not the same as "not a member".</p></div>
+<form id="dfilters" autocomplete="off" role="search" aria-label="Find a company">
+<div class="dir-query"><p><label for="dq"><strong>Company, trade name or address</strong></label>
+<input type="search" id="dq" autocomplete="off" placeholder="Name, street, city or ZIP"></p>
+<button class="skip" type="button" id="skip-results">Skip to results</button>
+<div id="dchips"></div></div>
+<details class="dsummary" id="refine" open><summary>Filters</summary>
+<p class="small">Owner counts reflect your other filters.</p>
+<div class="facets">{facets}</div>
 <details class="more"><summary>How to read the list</summary>
 <p><strong>Unknown means nothing is recorded: not zero, not small.</strong> Every filter except the member flag (which is yes or no by construction) shows how many companies are unknown in at least one county (a company with one known and one unknown county row counts under both its value and Unknown).</p>
 <p><strong>Counts are companies.</strong> A company with sites in two counties has two rows (one per owner and county) and counts once in the figures above the list and beside each filter choice; the download has one row per owner and county.</p>
@@ -2733,22 +2952,30 @@ with the street addresses of the site rows in that county. Ring and site tier li
 filter the choices are "or", across filters "and". Street addresses are as recorded; a site row with no street says so.</p>
 <p><strong>Employees</strong> is the band recorded on the site rows in that county, otherwise the organization's Ohio band, and each row
 says which (site or org record). Process, material and market follow the same rule and say so when they come from the organization's
-own row. Bands are bands, never headcounts. "N or more" means the band starts at N or higher.</p></details>
-<div class="facets">{facets}</div>
-<p><a href="directory.html">Clear all filters</a></p>
+own row. A row can match filters across different sites. Tags are leads, not verified capabilities.
+Materials have no per-value rating. Evidence totals cover the owner and all its sites. Downloads include all matching rows.
+Bands are bands, never headcounts. "N or more" means the band starts at N or higher.</p></details>
+<button type="button" id="dapply">Show results</button>
+</details>
 </form>
-<div class="tbar"><span id="dstatus" class="tcount" role="status" aria-live="polite" tabindex="-1" data-integrity="{integrity}"></span>
-<button type="button" id="retry" hidden>Retry</button>
-<button type="button" id="ddl" disabled>Download these rows (CSV)</button><button type="button" id="dcopy" disabled>Copy link</button>
-<span class="tmsg" id="dmsg" role="status"></span></div>
+<div class="dir-results">
+<div class="dir-status"><span id="dstatus" role="status" aria-live="polite" tabindex="-1" data-integrity="{integrity}"></span>
+<button type="button" id="retry" hidden>Retry</button></div>
+<p id="dmember" hidden>The public list filter checks for a PIC badge. A missing badge says nothing about membership.</p>
+<div class="dir-actions">
+<button type="button" id="ddl" disabled>Download CSV</button><button type="button" id="dcopy" disabled>Copy link</button>
+<select aria-label="Sort names within each county" id="dsort" form="dfilters"><option value="">Name A–Z</option><option value="desc">Name Z–A</option></select>
+<span id="dmsg" role="status"></span></div>
 <p id="dleft" class="small" aria-live="polite"></p>
 <div id="dlist" hidden>
-{table_wrap(f'<table id="dtable" class="stack" data-nosort data-nofilter data-nocsv><caption>Northeast Ohio polymer companies: owners by PIC-18 county (operating status active; verification tiers A-C)</caption><thead><tr>{head}</tr></thead><tbody></tbody></table>', "Northeast Ohio polymer companies")}
-<p id="dpager"><button type="button" id="dprev">Previous {DIRECTORY_PAGE}</button> <span id="dpos"></span> <button type="button" id="dnext">Next {DIRECTORY_PAGE}</button></p>
-<p class="small muted">The download saves every row that matches your filters, not only the {DIRECTORY_PAGE} on screen. For the whole table,
-take <a href="directory.csv">directory.csv</a> ({fmt_int(len(rows))} rows, one per owner and county, unfiltered).
-Evidence rows count the claim-level evidence on the owner's page (its own and its site rows').
-Website is the owner's recorded website. No contact people are published.</p>
+<p id="dpager"><button type="button" id="dprev" aria-label="Previous {DIRECTORY_PAGE} rows">Previous</button> <span id="dpos"></span> <button type="button" id="dnext" aria-label="Next {DIRECTORY_PAGE} rows">Next</button></p>
+<table id="dtable" class="stack" data-nosort data-nofilter data-nocsv><caption class="sr-only">Northeast Ohio polymer companies by PIC-18 county, active tier A-C sites</caption>
+<thead class="sr-only"><tr><th scope="col">Owner</th><th scope="col">Site addresses and record details</th></tr></thead><tbody></tbody></table>
+<div id="dend"><button type="button">Previous {DIRECTORY_PAGE}</button><button type="button" id="dback">Back to search</button><button type="button">Next {DIRECTORY_PAGE}</button></div>
+</div>
+</div>
+</div>
+<details id="plain"><summary>County lists without search</summary>{county_links}</details>
 </div>
 </div>
 """
@@ -2765,18 +2992,30 @@ def directory_static_pages(ctx, rows):
         pages = -(-len(crows) // DIRECTORY_PAGE)
         names = [f"{slug(c)}.html" if n == 1 else f"{slug(c)}-{n}.html" for n in range(1, pages + 1)]
         badge = ' <span class="badge">PIC member</span>'
+
+        def addresses(r):
+            return "".join(f'<a href="../orgs/{esc(safe_id(r["id"]))}.html#{esc(safe_id(s["id"]))}">'
+                           f'{esc(s["addr"])} <small>{esc(s["id"])}</small></a>' for s in r["sites"])
+
+        def processes(r):
+            if r["proc"][1] != "site" or r["n_sites"] == 1:
+                return esc(cell_text(*r["proc"], labels=r["proc_lbl"]))
+            return "<br>".join(esc(s["id"] + " · " + ", ".join(s["proc"].values())) for s in r["sites"] if s["proc"])
+
         for n, name in enumerate(names, 1):
             part = crows[(n - 1) * DIRECTORY_PAGE:n * DIRECTORY_PAGE]
             trs = "".join(
                 f'<tr><th scope="row"><a href="../orgs/{esc(safe_id(r["id"]))}.html">{esc(r["name"])}</a>'
                 f'{badge if r["member"] else ""}</th><td data-csv="{esc("; ".join(r["addr"]))}">'
-                f'{"<br>".join(esc(x) for x in r["addr"])}</td>'
-                f'<td>{esc(", ".join(r["rings"]) or "unknown")}</td><td>{esc(", ".join(r["tiers"]))}</td>'
-                f'<td>{esc(cell_text(*r["proc"], labels=r["proc_lbl"]))}</td><td>{esc(directory_band_text(r))}</td></tr>' for r in part)
-            nav = " · ".join(x for x in [
+                f'{addresses(r)}</td>'
+                f'<td data-label="Ring">{esc(", ".join(r["rings"]) or "unknown")}</td><td data-label="Site tier">{esc(", ".join(r["tiers"]))}</td>'
+                f'<td data-label="Process" data-csv="{esc(cell_text(*r["proc"], labels=r["proc_lbl"]))}">{processes(r)}</td>'
+                f'<td data-label="Employees">{esc(directory_band_text(r))}</td></tr>' for r in part)
+            nav = "".join([
                 f'<a href="{names[n - 2]}">Previous {DIRECTORY_PAGE}</a>' if n > 1 else "",
                 f'<a href="{names[n]}">Next {DIRECTORY_PAGE}</a>' if n < pages else "",
-                '<a href="../directory.html">Counts for all counties</a>'] if x)
+                '<a href="../directory.html">All counties</a>',
+                f'<a href="../directory.html?county={c}#find">Search {c} County</a>'])
             tbl = table_wrap(
                 f'<table data-nosort><caption>{esc(c)} County owners with an active tier A-C site row, '
                 f'rows {(n - 1) * DIRECTORY_PAGE + 1} to {(n - 1) * DIRECTORY_PAGE + len(part)} of {len(crows)}</caption><thead><tr>'
@@ -2784,11 +3023,11 @@ def directory_static_pages(ctx, rows):
                 f'<th scope="col">Process</th><th scope="col">Employees</th></tr></thead><tbody>{trs}</tbody></table>', f"{c} County owners")
             body = (f'<h1>{esc(c)} County: Northeast Ohio polymer companies</h1>\n'
                     f'<p class="lede">{plural(len(crows), "owner")} with an active tier A-C site row in {esc(c)} County; page {n} of {pages}. '
-                    f'This plain page needs no JavaScript; <a href="../directory.html">the directory</a> adds search and filters.</p>\n'
-                    f'<p>{nav}</p>\n{tbl}\n<p>{nav}</p>')
+                    f'Addresses open individual sites. Process tags marked “org record” apply only to the organization.</p>\n'
+                    f'<p class="dir-links">{nav}</p>\n{tbl}\n<p class="dir-links">{nav}</p>')
             out[name] = page(ctx, f"Northeast Ohio polymer companies: {c} County", body, "../", "directory",
                              f"Polymer companies in {c} County, Ohio, with street addresses, {DIRECTORY_PAGE} a page.",
-                             main_attrs=" data-share-tables")
+                             main_class="wrap dir-static", main_attrs=" data-share-tables")
     return out
 
 

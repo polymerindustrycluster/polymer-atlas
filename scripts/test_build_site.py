@@ -506,6 +506,10 @@ class ValueBasisDisplayTest(unittest.TestCase):
         directory = json.loads(self.labelled["directory.json"])["rows"]
         row = next(r for r in directory if r["id"] == "ORG-000001")
         self.assertIn("injection molding (stated)", row["show"]["proc"])
+        self.assertEqual([s["id"] for s in row["sites"]], ["SITE-000001"])  # no tier-U annex
+        self.assertEqual(row["sites"][0]["proc"]["injection_molding"], "injection molding (stated)")
+        self.assertEqual(row["fallback"]["proc"], {})  # no parent extrusion at the site
+        self.assertIn('href="../orgs/ORG-000001.html#SITE-000001"', self.labelled["directory/summit.html"])
 
     def test_directory_csv_carries_the_labels(self):
         rows = list(csv.DictReader(io.StringIO(self.labelled["directory.csv"].lstrip("\ufeff"))))
@@ -616,7 +620,9 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual(text.count(vendor), 1)
         for number in (12, 14, 16):
             self.assertIn(f"{number} Elm Rd", text)
-        self.assertIn(text, build_site.directory_static_pages(ctx, [row])["stark.html"])
+        static = build_site.directory_static_pages(ctx, [row])["stark.html"]
+        self.assertIn(text, static)
+        self.assertIn("SITE-000009 · injection molding", static)
         exported = next(csv.DictReader(io.StringIO(build_site.directory_csv([row], "x/"))))
         self.assertEqual(exported["employee_band_basis"], "site")
         self.assertEqual(exported["employee_band"], "10-49; 50-99")
@@ -764,6 +770,8 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertEqual([r["co"] for r in rows], sorted(r["co"] for r in rows))   # grouped by county
         main = next(r for r in rows if r["id"] == "ORG-000001")
         self.assertIn("1 Main St, Akron, OH 44301", main["addr"])
+        foam = next(r for r in rows if r["id"] == "ORG-000005")
+        self.assertEqual(foam["fallback"]["proc"], {"foam_fabrication": "foam fabrication"})
         stark = next(r for r in rows if r["id"] == "ORG-000004")
         self.assertEqual(stark["addr"], ["Street not recorded, Canton, OH"])
 
@@ -1124,9 +1132,10 @@ class RealDataHeadlineTest(unittest.TestCase):
         page = self.directory_page
         county = re.search(r"<caption>[^<]* by county</caption>.*?</table>", page, re.S).group(0)
         got = {m.group(1): (int(m.group(2).replace(",", "")), int(m.group(3).replace(",", "")))
-               for m in re.finditer(r'<th scope="row"><a href="directory\.html\?county=[^"]+">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
+               for m in re.finditer(r'<th scope="row"><a href="directory/[a-z]+\.html">([^<]+)</a></th><td class="num">([\d,]+)</td><td class="num">([\d,]+)</td>', county)}
         for c in {c for _, c in self.by_key}:
             orgs = {o for o, k in self.by_key if k == c}
+            self.assertIn(f'<a href="directory/{c.lower()}.html">{c}</a>', county)
             self.assertEqual(got[c], (len(orgs), sum(len(ss) for (o, k), ss in self.by_key.items() if k == c)), c)
         self.assertEqual(sum(n for _, n in got.values()), len(self.sites))   # site rows add up to the headline
         self.assertEqual(sum(n for n, _ in got.values()), len(self.by_key))  # organization rows per county add up to the rows
@@ -1145,6 +1154,13 @@ class RealDataHeadlineTest(unittest.TestCase):
         self.assertGreater(len(self.member_rows), 10)
         listed = json.loads(json.dumps(build_site.directory_json(self.directory)))["rows"]
         self.assertEqual({(r["id"], r["co"]) for r in listed if r["member"]}, self.member_rows)   # the badge is the public flag
+
+    def test_regional_trade_names_match_national_records_including_blanks(self):
+        index = build_site.orgs_json(self.ctx)
+        trade = index["cols"].index("trade")
+        by_id = {r[0]: r[trade] for r in index["rows"]}
+        for row in build_site.directory_json(self.directory)["rows"]:
+            self.assertEqual(row["trade"], by_id[row["id"]], row["id"])
 
     def test_pages_stay_small(self):
         rows = build_site.directory_rows(self.atlas)
@@ -1583,7 +1599,8 @@ class BlockingFixesTest(unittest.TestCase):
         self.assertIn("window.atlasUpdate(selection())", js)
         self.assertIn("selection(), location.hash", js)
         self.assertIn("var url = new URL(location.href)", self.read("shell.js"))
-        self.assertIn("Name, street or city contains", self.read("directory.html"))
+        self.assertIn('<label for="dq"><strong>Company, trade name or address</strong></label>', self.read("directory.html"))
+        self.assertRegex(self.read("directory.html"), r'id="dq"[^>]*placeholder="Name, street, city or ZIP"')
 
     def test_experts_finder_has_sortable_downloadable_tables_and_one_population(self):
         js = self.read("experts.js")
