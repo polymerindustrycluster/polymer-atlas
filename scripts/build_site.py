@@ -521,6 +521,7 @@ class Atlas:
         self.evidence = defaultdict(list)   # (record_table, record_id) -> evidence rows (SCHEMA 4.13)
         for r in rows_of(con, "evidence"):
             self.evidence[(r.get("record_table"), r.get("record_id"))].append(r)
+        self.office_captures = [r for r in rows_of(con, "archive_links") if r.get("evidence_id") == OFFICE_WITNESS]
         self.ref_titles = {r["code_value"]: r["code_title"] for r in rows_of(con, "ref_codes")
                            if r.get("code_system") == "NAICS" and r.get("code_value")}
         self.sites_by_org = defaultdict(list)
@@ -4130,8 +4131,35 @@ def pilot_label(a, site):
     return ""
 
 
-def evidence_table(rows, caption, site=None):
+OFFICE_WITNESS = "EVD-483459"
+OFFICE_LIMIT = "August 2022 agreement. Later occupancy unconfirmed."
+
+
+def office_capture(a, site, rows):
+    """Bind the dated office qualification to the reviewed claim and its own capture."""
+    if (site.get("site_id") != "SITE-000155" or site.get("org_id") != "ORG-000155"
+            or a.orgs.get(site["org_id"], {}).get("legal_name") != "Eaton Corporation"
+            or site.get("site_type") != "hq_only" or site.get("street_address") != "1000 Eaton Blvd"
+            or site.get("city") != "Beachwood" or site.get("state") != "OH" or site.get("zip") != "44122"):
+        return None
+    claims = [r for r in rows if r.get("evidence_id") == OFFICE_WITNESS or r.get("claim_type") == "address"]
+    captures = a.office_captures
+    if len(claims) != 1 or len(captures) != 1:
+        return None
+    row, capture = claims[0], captures[0]
+    # BINDING_PROOF claim hash pins the quote, source, class, tier effect and observation date.
+    if (row.get("evidence_id") == OFFICE_WITNESS and row.get("record_id") == site["site_id"]
+            and row.get("address_role") == "physical" and row.get("source_ref") in vals(site.get("sources"))
+            and gate.claim_sha256(defaultdict(str, row)) == "83cbbb23da3e1506f5b3c55c57637fa91ea74b3f1405a598e5979748e2b1e763"
+            and capture.get("captured_at") == "2026-11-22"
+            and capture.get("archive_ref") == "https://web.archive.org/web/20261122023333/" + row["source_ref"]):
+        return capture["archive_ref"]
+    return None
+
+
+def evidence_table(rows, caption, site=None, atlas=None):
     """Structured observations and public links only. The CSV uses the same cells in display order."""
+    office = office_capture(atlas, site, rows) if site and atlas else None
     filings = {}
     if site and site.get("site_id") in AIR_FILINGS:
         ids = Counter(r.get("evidence_id") for r in rows)
@@ -4140,6 +4168,9 @@ def evidence_table(rows, caption, site=None):
 
     def links(r):
         ref = r.get("source_ref") or ""
+        if office and r.get("evidence_id") == OFFICE_WITNESS:
+            return (f'<a href="{esc(office)}" rel="noopener nofollow">Archived Nov 22, 2026</a><br>'
+                    f'<a href="{esc(ref)}" rel="noopener nofollow">Original page</a>')
         if r.get("evidence_id") in AIR_WITNESSES or "Ohio EPA Air Services eDocument" in ref:
             return filings.get(r.get("evidence_id")) or "&mdash;"
         return url_links(evidence_urls(ref)) or "&mdash;"
@@ -4154,6 +4185,8 @@ def evidence_table(rows, caption, site=None):
     def claim(r):
         kind = r.get("claim_type")
         label = EVIDENCE_CLAIM.get(kind, kind)
+        if office and r.get("evidence_id") == OFFICE_WITNESS:
+            return "Office address · " + OFFICE_LIMIT
         if r.get("evidence_id") in filings:
             if kind == "activity":
                 return "Process in filing"
@@ -4229,7 +4262,7 @@ def site_evidence(a, s):
     key = f'evidence-{esc(safe_id(sid))}'
     if shown:
         return (f'<details class="srcs" id="{key}"><summary>Evidence for this site ({plural(len(shown), "row")})</summary>'
-                f'{evidence_table(shown, "Evidence for " + str(s.get("site_name") or sid), site=s)}</details>')
+                f'{evidence_table(shown, "Evidence for " + str(s.get("site_name") or sid), site=s, atlas=a)}</details>')
     owner = evidence_view(a, "ecosystem" if oid in a.eco else "organizations", oid)
     context = "No site claims recorded."
     if not owner:
@@ -4255,7 +4288,9 @@ RING_QUESTIONS = {
 
 def site_article(s, a, open_=False):
     """One site as a collapsible row: a one-line summary (place, type, ring, status, tier) that opens to the full record."""
-    addr = site_address(s)
+    addr = esc(site_address(s))
+    if office_capture(a, s, evidence_view(a, "sites", s["site_id"])):
+        addr += "<br>" + OFFICE_LIMIT
     county = f"{s['county']} County" if nonempty(s.get("county")) else ""
     naics = ""
     if nonempty(s.get("naics_primary")):
@@ -4276,7 +4311,7 @@ def site_article(s, a, open_=False):
             and s.get("naics_primary_source_type") == "researcher_inferred"):
         naics += ' <span class="question">Code questioned on 2026-12-11.</span> Warehouse and headquarters use does not establish this inferred code.'
     fields = dl([
-        ("Address", esc(addr)), ("County", esc(county)), ("Site type", esc(vocab(s.get("site_type")))),
+        ("Address", addr), ("County", esc(county)), ("Site type", esc(vocab(s.get("site_type")))),
         ("Ring", basis),
         ("Operating status", status_badge(s.get("operating_status"))),
         ("Verification tier", tier_badge(s.get("verification_tier"))),
