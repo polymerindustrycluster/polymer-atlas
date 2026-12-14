@@ -392,6 +392,8 @@ organizations,ORG-000138,markets_served,consumer_goods_housewares,stated,EVD-013
 organizations,ORG-000138,processes,adhesive_sealant_formulation,not_yet_checked,,
 organizations,ORG-000139,processes,adhesive_sealant_formulation,not_yet_checked,,
 organizations,ORG-000140,markets_served,plastics_rubber_processors,not_yet_checked,EVD-370001,
+organizations,ORG-000142,markets_served,electronics_electrical,stated,EVD-483460,2026-12-14
+organizations,ORG-000142,markets_served,medical_healthcare_general,stated,EVD-483461,2026-12-14
 organizations,ORG-000143,processes,mold_tool_making,not_yet_checked,,
 organizations,ORG-000145,markets_served,plastics_rubber_processors,not_yet_checked,EVD-370002,
 organizations,ORG-000147,markets_served,construction_building_products,stated,EVD-483156,2026-11-25
@@ -428,6 +430,7 @@ organizations,ORG-000177,markets_served,automotive_unspecified,not_yet_checked,E
 organizations,ORG-000177,markets_served,chemical_mining_metals_processing,not_yet_checked,EVD-389013,
 organizations,ORG-000177,markets_served,construction_building_products,not_yet_checked,EVD-389014,
 organizations,ORG-000177,markets_served,energy_oil_gas,not_yet_checked,EVD-389017,
+organizations,ORG-000177,markets_served,food_processing_foodservice,stated,EVD-483462,2026-12-14
 organizations,ORG-000177,markets_served,marine,not_yet_checked,EVD-389015,
 organizations,ORG-000177,markets_served,medical_healthcare_general,not_yet_checked,EVD-389016,
 organizations,ORG-000177,markets_served,pharmaceutical_biotech,not_yet_checked,EVD-389018,
@@ -585,6 +588,9 @@ organizations,ORG-000248,markets_served,chemical_mining_metals_processing,not_ye
 organizations,ORG-000248,markets_served,energy_oil_gas,not_yet_checked,EVD-240145,
 organizations,ORG-000248,markets_served,rail_transportation,not_yet_checked,EVD-240147,
 organizations,ORG-000248,markets_served,water_wastewater,not_yet_checked,EVD-240146,
+organizations,ORG-000250,markets_served,agriculture,stated,EVD-483463,2026-12-14
+organizations,ORG-000250,markets_served,electronics_electrical,stated,EVD-483464,2026-12-14
+organizations,ORG-000250,markets_served,telecom_datacom,stated,EVD-483465,2026-12-14
 organizations,ORG-000250,processes,additive_manufacturing_polymer,not_yet_checked,EVD-076094,
 organizations,ORG-000250,processes,assembly_secondary_ops,not_yet_checked,EVD-076092,
 organizations,ORG-000250,processes,injection_molding,not_yet_checked,EVD-076089,
@@ -988,6 +994,8 @@ organizations,ORG-000511,processes,extrusion_unspecified,stated,EVD-483032,2026-
 organizations,ORG-000512,markets_served,medical_healthcare_general,not_yet_checked,EVD-389116,
 organizations,ORG-000512,markets_served,pharmaceutical_biotech,not_yet_checked,EVD-389117,
 organizations,ORG-000513,markets_served,aerospace_defense,not_yet_checked,EVD-013887,
+organizations,ORG-000513,markets_served,agriculture,stated,EVD-483466,2026-12-14
+organizations,ORG-000513,markets_served,construction_building_products,stated,EVD-483467,2026-12-14
 organizations,ORG-000513,markets_served,energy_oil_gas,not_yet_checked,EVD-013888,
 organizations,ORG-000513,markets_served,rail_transportation,not_yet_checked,EVD-013889,
 organizations,ORG-000518,processes,die_cutting_converting,not_yet_checked,EVD-076057,
@@ -1248,6 +1256,7 @@ organizations,ORG-000640,processes,injection_molding,stated,EVD-014170,2026-11-2
 organizations,ORG-000640,processes,insert_overmolding,not_yet_checked,EVD-014171,
 organizations,ORG-000640,processes,plastics_machining_cnc,not_yet_checked,EVD-014172,
 organizations,ORG-000640,processes,transfer_molding,stated,EVD-014173,2026-11-24
+organizations,ORG-000641,markets_served,plastics_rubber_processors,stated,EVD-483468,2026-12-14
 organizations,ORG-000641,processes,tooling_mold_die,not_yet_checked,,
 organizations,ORG-000644,processes,tooling_mold_die,not_yet_checked,,
 organizations,ORG-000647,markets_served,cosmetics_personal_care,not_yet_checked,EVD-016408,
@@ -1704,8 +1713,10 @@ organizations,ORG-001024,markets_served,aerospace_defense,not_yet_checked,EVD-01
 organizations,ORG-001024,processes,extrusion_profile,not_yet_checked,EVD-016805,
 organizations,ORG-001024,processes,extrusion_sheet,not_yet_checked,EVD-016806,
 organizations,ORG-001027,markets_served,aerospace_defense,not_yet_checked,EVD-240060,
+organizations,ORG-001027,markets_served,chemical_mining_metals_processing,stated,EVD-483469,2026-12-14
 organizations,ORG-001027,markets_served,electronics_electrical,not_yet_checked,EVD-240063,
 organizations,ORG-001027,markets_served,energy_oil_gas,not_yet_checked,EVD-240061,
+organizations,ORG-001027,markets_served,food_processing_foodservice,stated,EVD-483470,2026-12-14
 organizations,ORG-001027,markets_served,medical_healthcare_general,not_yet_checked,EVD-240062,
 organizations,ORG-001027,processes,distribution,not_yet_checked,,
 organizations,ORG-001029,markets_served,electronics_electrical,not_yet_checked,EVD-240280,
@@ -2316,6 +2327,9 @@ organizations,ORG-001774,markets_served,food_processing_foodservice,not_yet_chec
 organizations,ORG-001774,markets_served,tire_rubber_goods,not_yet_checked,EVD-370021,
 organizations,ORG-001779,processes,laminating,stated,EVD-483037,2026-11-23
 organizations,ORG-001781,markets_served,automotive_unspecified,not_yet_checked,EVD-370025,
+organizations,ORG-001781,markets_served,cosmetics_personal_care,stated,EVD-483471,2026-12-14
+organizations,ORG-001781,markets_served,electronics_electrical,stated,EVD-483472,2026-12-14
+organizations,ORG-001781,markets_served,food_processing_foodservice,stated,EVD-483473,2026-12-14
 organizations,ORG-001781,markets_served,medical_healthcare_general,not_yet_checked,EVD-370024,
 organizations,ORG-001783,markets_served,general_industrial,not_yet_checked,EVD-397362,
 organizations,ORG-001783,markets_served,marine,not_yet_checked,EVD-397336,
