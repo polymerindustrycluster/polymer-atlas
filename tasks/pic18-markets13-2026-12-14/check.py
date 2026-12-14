@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Replay the thirteen market values and compare the whole tree with the pinned base.
+"""Replay the twelve market values and compare the whole tree with the pinned base.
 
     python3 -IB check.py                    fetch the five archived pages with the declared transport
     python3 -IB check.py --saved DIR        offline: DIR holds the five pinned ORG-NNNNNN-capture .bin/.json receipts and nothing else named ORG-*
-    python3 -IB check.py ... --binding-gate  also run the binding gate on the committed tree
+    python3 -IB check.py ... --binding-gate   in binding mode `git commit-tree` writes one temporary, unreferenced Git object; no ref or file changes  also run the binding gate on the committed tree
 """
 import argparse, ast, copy, json, shutil, tempfile
 from collections import Counter
@@ -80,8 +80,8 @@ def plants(base, inp, srcs, saved):
     expect("owner already holds markets", "holds markets already", holder)
     expect("foreign domain", "outside the owner's domain", lambda: edit(lambda i: cand(i, "ORG-001591", url="https://unrelated.example/")))
     expect("citation differs within owner", "differ within the owner", lambda: edit(lambda i: cand(i, "ORG-000358", only="dental", capture_date="2026-05-18")))
-    expect("short pair list", "thirteen unique pairs", lambda: edit(lambda i: i["SPEC"].pop()))
-    expect("extra pair (food tag on Poly Source)", "thirteen unique pairs", lambda: edit(lambda i: i["SPEC"].append(dict(owner="ORG-000505", value="food_processing_foodservice"))))
+    expect("short pair list", "twelve unique pairs", lambda: edit(lambda i: i["SPEC"].pop()))
+    expect("extra pair (food tag on Poly Source)", "twelve unique pairs", lambda: edit(lambda i: i["SPEC"].append(dict(owner="ORG-000505", value="food_processing_foodservice"))))
     expect("swapped sources", "differ from the pinned sha256", lambda: run(inp, dict(srcs, **{"ORG-000391": srcs["ORG-000515"], "ORG-000515": srcs["ORG-000391"]})))
     expect("missing source", "archive bytes missing", lambda: run(inp, dict(srcs, **{"ORG-000358": None})))
     expect("orphan reading", "orphan", lambda: edit(lambda i: i["READS"].append(dict(i["READS"][0], value="water_wastewater"))))
@@ -92,6 +92,28 @@ def plants(base, inp, srcs, saved):
             f.write_text("owner,value\nORG-000358,agriculture,extra\n")
             build.read_csv(f, ["owner", "value"])
     expect("extra cell", "missing or extra cell", shape)
+    # EVD-483494, ORG-000515 furniture_office: "Furniture/Furnishings" does not say office
+    def furniture():  # the unsupported pair in place of another tag on the same quote
+        i = copy.deepcopy(inp)
+        for n in ("SPEC", "CANDIDATES", "READS"):
+            [r.update(value="furniture_office") for r in i[n] if key(r) == ("ORG-000515", "medical_healthcare_general")]
+        return i
+    rule = build.NEEDS_WORD
+    build.NEEDS_WORD = {}
+    try:
+        build.plan(base, furniture(), srcs)  # the old false pass: without the rule the unsupported pair builds
+    finally:
+        build.NEEDS_WORD = rule
+    expect("furniture_office in place of another tag", "needs the word 'office'", lambda: build.plan(base, furniture(), srcs))
+    expect("furniture_office reintroduced as a thirteenth pair", "twelve unique pairs", lambda: edit(lambda i: i["SPEC"].append(dict(owner="ORG-000515", value="furniture_office"))))
+    def reissue():
+        keep = build.RETIRED
+        build.RETIRED = set()
+        try:
+            run()
+        finally:
+            build.RETIRED = keep
+    expect("retired id reissued to the next row", "evidence ids differ", reissue)
     # first coverage at every level: the planned site markets are exact
     held = build.SITE_HELD
     def site(o, want):
@@ -137,7 +159,7 @@ def plants(base, inp, srcs, saved):
     def pf_apps():
         i = copy.deepcopy(inp)
         t = gate.capture_text(pf)
-        cand(i, "ORG-000515", only="furniture_office", quote=apps, quote_offset=str(t.find(apps)))
+        cand(i, "ORG-000515", only="medical_healthcare_general", quote=apps, quote_offset=str(t.find(apps)))
         return run(i)
     expect("Precision Foam: applications column in place of industries", "industries column", pf_apps)
     ps = gate.capture_text(srcs["ORG-000505"])
@@ -206,6 +228,8 @@ def main():
     a = ap.parse_args()
     for n in ("build.py", "check.py"):  # tests are explicit raises, so -O changes nothing; prove there is no assert statement
         require(not any(isinstance(x, ast.Assert) for x in ast.walk(ast.parse((HERE / n).read_text()))), f"{n} contains an assert statement")
+    readme = (HERE / "README.md").read_text()
+    require("EVD-483494" in readme and "retired" in readme and "EVD-483494" in build.RETIRED, "README must retire EVD-483494")
     base, inp = build.base_ref(), build.load_inputs()
     srcs = build.saved_sources(a.saved, inp["CANDIDATES"]) if a.saved else build.fresh_sources(inp["CANDIDATES"])
     data, packet, evidence, proofs, links, basis = build.plan(base, inp, srcs)
@@ -239,7 +263,7 @@ def main():
         require(not was, f"{o}: held markets before this packet")
         first.add(o)
     rows = sorted(list(parse(base_blob(base, BASIS))[1]) + basis, key=value_basis.KEY)
-    require((ROOT / BASIS).read_bytes() == value_basis.render(rows).encode(), "value_basis.csv is not base + thirteen stated rows")
+    require((ROOT / BASIS).read_bytes() == value_basis.render(rows).encode(), "value_basis.csv is not base + twelve stated rows")
     problems, _ = value_basis.check()
     require(not problems, f"basis generation differs: {problems[:3]}")
     idx, bidx = gate.Index.load(), gate.Index.load(base)
@@ -263,7 +287,7 @@ def main():
         rc = gate.main(["--new-since", base, "--head", merge, "--pr-head", head])
         if rc:
             raise SystemExit(rc)
-    print(f"PASS: 13 pairs on 5 owners ({len(first)} first-coverage owners), {len(evidence)} evidence rows and links, 13 stated basis rows, two baseline lines, ten-file packet folder, whole-tree delta, loss 0")
+    print(f"PASS: 12 pairs on 5 owners ({len(first)} blank company fields, {len([o for o in first if not build.SITE_HELD[o]])} owners first at company and site level), {len(evidence)} evidence rows and links, 12 stated basis rows, two baseline lines, ten-file packet folder, whole-tree delta, loss 0")
 
 
 if __name__ == "__main__":

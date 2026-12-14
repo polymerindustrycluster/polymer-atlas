@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thirteen own-site market values on five PIC-18 organizations, from pinned Wayback bytes (no live pages).
+"""Twelve own-site market values on five PIC-18 organizations, from pinned Wayback bytes (no live pages).
 
 A read-only library for check.py: plan() rebuilds every changed file from the pinned base and writes nothing. The data was
 written once from this plan; this file has no writer, so a later checkout cannot be overwritten by rerunning it.
@@ -20,7 +20,7 @@ from atlas import reserved_ids  # noqa: E402
 
 DAY, WINDOW = "2026-12-14", "2024-12-14"  # read day; archive must fall within two years of it
 LABEL = f"claude-code {HERE.name}"
-# One exact sha256 per retrieval receipt file (six of them), each pinned on its own: a change to any one fails by name
+# One exact sha256 per retrieval receipt file (five of them), each pinned on its own: a change to any one fails by name
 RECEIPT_PINS = {
     "ORG-000358-capture.json": "773dc5212ef833207a83771a4d1edb2eb33deecd08e1909e04e898a7d2daac50",
     "ORG-000391-capture.json": "0d2e0cc5f6518837384a78bda0b34f422731d1c3d0bc2b4dd5a424678ca24aeb",
@@ -37,6 +37,10 @@ BASELINE = "scripts/validate_debt_baseline.json"
 BASELINE_IDS = ("ORG-000505", "ORG-000515")  # Poly Source (tier A) and Precision Foam (tier B): the first supports_A / supports_B evidence ends each V-65 debt (SCHEMA §4.13), so exactly these two baseline lines go
 PACKET_FILES = {"README.md", "AUDIT.md", "SPEC.csv", "READS.csv", "CANDIDATES.csv", "BINDING_PROOF.csv", "CLAIMS_CHECKED.csv", "INPUTS.sha256", "build.py", "check.py"}
 FAMILIES = {"openai", "anthropic"}
+# EVD-483494 (ORG-000515 furniture_office) was built, then retired after review: "Furniture/Furnishings" does not say office. Never reused; the other twelve keep their ids.
+RETIRED = {"EVD-483494"}
+ISSUED = [f"EVD-{n}" for n in (483484, 483485, 483486, 483487, 483488, 483489, 483490, 483491, 483492, 483493, 483495, 483496)]
+NEEDS_WORD = {"furniture_office": "office"}  # a bare "furniture" or "furnishings" never supports furniture (office) (tasks/pic18-market-scale-1-2026-11-18/README.md, -2)
 FIRST_ID = 483484  # the base maximum is EVD-483483; allocate from here, or above the base maximum if that is higher
 INPUTS = ("SPEC.csv", "READS.csv", "CANDIDATES.csv")
 READ_COLS = ["owner", "value", "quote", "verdict", "reader_family", "reader_date", "reading"]
@@ -272,6 +276,7 @@ def verify_candidate(c, website, arch):
     require(len(q) >= 20 and not CONTACT.search(q) and "█" not in q, f"{o}: quote is short or carries contact data")
     require(text.count(q) == 1 and text.startswith(q, int(c["quote_offset"])), f"{o}: archive quote is not once at its offset")
     require(in_body(arch, q), f"{o}: archive quote is only in a heading")
+    require(NEEDS_WORD.get(v, "") in q.lower(), f"{o}: {v} needs the word '{NEEDS_WORD.get(v)}' in the quote")
     cue(o, text, int(c["quote_offset"]), q, arch)
 
 
@@ -292,7 +297,7 @@ def prior_withdrawal(base, o, v):
 def plan(base, inp, srcs):
     spec, cands, reads = inp["SPEC"], inp["CANDIDATES"], inp["READS"]
     ks = [key(c) for c in cands]
-    require(len(ks) == 13 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the thirteen unique pairs")
+    require(len(ks) == 12 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the twelve unique pairs")
     owners = {o for o, _ in ks}
     require(owners == set(SITE_HELD), "the pairs must cover the five planned owners")
     require(all(v.strip() for r in cands for v in r.values()) and all(v.strip() for r in reads for v in r.values()),
@@ -322,6 +327,12 @@ def plan(base, inp, srcs):
     used |= {r["evidence_id"] for r in parse(base_blob(base, "data/archive_links.csv"))[1]} | reserved_ids(ROOT / "tasks")["EVD"]
     first = max(max(int(i.split("-")[1]) for i in used) + 1, FIRST_ID)
     new, evidence, proofs, links, claims, basis = {}, [], [], [], [], []
+    ids, k = [], first
+    while len(ids) < len(cands):  # skip retired ids; every other row keeps its number
+        if f"EVD-{k:06d}" not in RETIRED:
+            ids.append(f"EVD-{k:06d}")
+        k += 1
+    require(ids == ISSUED, "evidence ids differ from the issued list (a retired id was reused or a row renumbered)")
     for n, c in enumerate(sorted(cands, key=key)):
         o, v = key(c)
         path, org = orgs[o]
@@ -335,7 +346,7 @@ def plan(base, inp, srcs):
         for r in rs:
             require((r["verdict"], r["reader_date"], r["quote"]) == ("VERIFIED", DAY, c["quote"]), f"{o}: {v} reading is not VERIFIED on the candidate quote")
         reader = next(r for r in rs if gate.family_of_text(r["reader_family"]) == "openai")
-        eid = f"EVD-{first + n:06d}"
+        eid = ids[n]
         ev = dict(evidence_id=eid, record_table="organizations", record_id=o, claim_type="scope",
                   claim_detail=f"Markets served: {v} (Wayback capture); quote: {c['quote']}", source_class="own_site", source_ref=c["url"],
                   observed_date=DAY, tier_effect=f"supports_{org['verification_tier']}", created_by=LABEL, notes="", address_role="")
