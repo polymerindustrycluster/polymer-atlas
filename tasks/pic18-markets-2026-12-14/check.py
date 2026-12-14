@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Replay the nine market values and compare the whole tree with the pinned base.
+"""Replay the fourteen market values and compare the whole tree with the pinned base.
 
-    python3 -I check.py                     fetch the five archived pages and four live pages with the declared transport
+    python3 -I check.py                     fetch the six live pages and seven archived pages with the declared transport
     python3 -I check.py --saved DIR         offline: DIR holds ORG-NNNNNN-capture.bin/.json and -live.bin/.json
     python3 -I check.py ... --binding-gate  also run the binding gate on the committed tree
 """
-import argparse, copy
+import argparse, copy, tempfile
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -13,10 +13,10 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
-from build import ROOT, HERE, DAY, gate, value_basis, require, git, parse, key  # noqa: E402
+from build import ROOT, HERE, DAY, gate, value_basis, require, git, parse, key, base_blob  # noqa: E402
 
-BASIS = "data/value_basis.csv"
-QUEUE = "tasks/QUEUE.md"
+BASIS, QUEUE = "data/value_basis.csv", "tasks/QUEUE.md"
+CAUGHT = []
 
 
 def expect(name, needle, fn):
@@ -24,6 +24,7 @@ def expect(name, needle, fn):
         fn()
     except SystemExit as e:
         require(needle in str(e), f"plant '{name}' failed for another reason: {e}")
+        CAUGHT.append(name)
         print("Plant caught:", name)
         return
     raise SystemExit("missed plant: " + name)
@@ -38,29 +39,46 @@ def rename(inp, old, new):
     return inp
 
 
-def plants(base, inp, srcs, strict):
-    run = lambda i=inp, s=srcs: build.plan(base, i, s, strict)  # noqa: E731
+def plants(base, inp, srcs):
+    run = lambda i=inp, s=srcs: build.plan(base, i, s)  # noqa: E731
     def edit(fn):
         i = copy.deepcopy(inp)
         fn(i)
         return run(i)
-    def cand(i, o, **kw):
-        [r.update(kw) for r in i["CANDIDATES"] if r["owner"] == o]
+    def cand(i, o, only=None, **kw):
+        [r.update(kw) for r in i["CANDIDATES"] if r["owner"] == o and (only is None or r["value"] == only)]
+    def live(o, data):
+        return dict(srcs, **{o: (srcs[o][0], data)})
     expect("bad quote", "once at its offset", lambda: edit(lambda i: cand(i, "ORG-000641", quote="This quote is absent from the pinned capture.")))
     expect("one reader", "needs both readers", lambda: edit(lambda i: i["READS"].remove(next(r for r in i["READS"] if "Claude" in r["reader_family"]))))
     expect("same-family readers", "needs both readers", lambda: edit(lambda i: [r.update(reader_family="Codex (OpenAI)") for r in i["READS"]]))
     expect("unknown tag", "outside MARKETS", lambda: run(rename(inp, ("ORG-000177", "food_processing_foodservice"), ("ORG-000177", "made_up_market"))))
     expect("value already held", "already held", lambda: run(rename(inp, ("ORG-000513", "agriculture"), ("ORG-000513", "aerospace_defense"))))
     expect("foreign domain", "outside the owner's domain", lambda: edit(lambda i: cand(i, "ORG-000641", url="https://unrelated.example/")))
-    expect("held owner as a pair", "holds must be exactly", lambda: edit(lambda i: i["HELD"].pop()))
-    swapped = dict(srcs, **{"ORG-000250": srcs["ORG-000641"], "ORG-000641": srcs["ORG-000250"]})
-    expect("swapped sources", "differ from the pinned sha256", lambda: run(inp, swapped))
+    expect("citation differs within owner", "differ within the owner", lambda: edit(lambda i: cand(i, "ORG-000250", only="agriculture", capture_date="2026-05-18")))
+    expect("short pair list", "fourteen unique pairs", lambda: edit(lambda i: i["SPEC"].pop()))
+    expect("swapped sources", "differ from the pinned sha256", lambda: run(inp, dict(srcs, **{"ORG-000250": srcs["ORG-000641"], "ORG-000641": srcs["ORG-000250"]})))
     expect("missing source", "archive bytes missing", lambda: run(inp, dict(srcs, **{"ORG-000142": (None, None)})))
+    expect("orphan reading", "orphan", lambda: edit(lambda i: i["READS"].append(dict(i["READS"][0], value="dental"))))
+    expect("blank reading", "blank cell", lambda: edit(lambda i: i["READS"][0].update(reading="")))
+    expect("archive-only owner added", "exactly Nordson", lambda: edit(lambda i: cand(i, "ORG-000177", live_offset="", live_text_sha256="")))
+    def shape():
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "SPEC.csv"
+            f.write_text("owner,value\nORG-000142,agriculture,extra\n")
+            build.read_csv(f, ["owner", "value"])
+    expect("extra cell", "missing or extra cell", shape)
     text = gate.capture_text(srcs["ORG-000177"][0])
     twice = next(text[i:i + 30] for i in range(len(text) - 30) if text.count(text[i:i + 30]) > 1)
     expect("quote twice", "once at its offset", lambda: edit(lambda i: cand(i, "ORG-000177", quote=twice, quote_offset=str(text.index(twice)))))
-    expect("live quote gone", "live quote is not once", lambda: run(inp, dict(srcs, **{"ORG-000177": (srcs["ORG-000177"][0], b"<p>changed</p>")})))
-    print("Planted defects: 11/11 caught")
+    expect("live quote gone", "live quote is not once", lambda: run(inp, live("ORG-000177", b"<p>changed</p>")))
+    expect("live hash wrong", "live text differs", lambda: edit(lambda i: cand(i, "ORG-000641", live_text_sha256="0" * 64)))
+    expect("live offset wrong", "live text differs", lambda: edit(lambda i: cand(i, "ORG-000177", live_offset="1")))
+    q0 = next(c for c in inp["CANDIDATES"] if c["owner"] == "ORG-000177")["quote"][:25].encode()
+    raw = srcs["ORG-000177"][1]
+    require(raw.count(q0) == 1, "context plant needs the quote start once in the live bytes")
+    expect("changed live context", "live text differs", lambda: run(inp, live("ORG-000177", raw.replace(q0, b"Extra words here. " + q0))))
+    print(f"Planted defects: {len(CAUGHT)}/{len(CAUGHT)} caught")
 
 
 def main():
@@ -70,34 +88,37 @@ def main():
     a = ap.parse_args()
     base, inp = build.base_ref(), build.load_inputs()
     srcs = build.saved_sources(a.saved, inp["CANDIDATES"]) if a.saved else build.fresh_sources(inp["CANDIDATES"])
-    data, packet, evidence, proofs, links, basis = build.plan(base, inp, srcs, bool(a.saved))
-    # the whole tree: every planned file equals the working tree, and nothing else changed
+    data, packet, evidence, proofs, links, basis = build.plan(base, inp, srcs)
     for p, b in {**data, **{str((HERE / n).relative_to(ROOT)): b for n, b in packet.items()}}.items():
         require((ROOT / p).read_bytes() == b, f"{p}: differs from the reconstruction")
+    # whole tree against the pinned base: tracked changes must all be planned; only untracked skills/ is ignored
     prefix = str(HERE.relative_to(ROOT)) + "/"
-    changed = set(git("diff", "--name-only", base).decode().split()) | set(git("ls-files", "--others", "--exclude-standard").decode().split())
-    changed = {p for p in changed if not p.startswith("skills/")}
+    tracked = set(git("diff", "--name-only", base).decode().split())
+    untracked = {p for p in git("ls-files", "--others", "--exclude-standard").decode().split() if not p.startswith("skills/")}
     allowed = set(data) | {BASIS, QUEUE}
-    require(set(data) | {BASIS, QUEUE} <= changed | {QUEUE} and all(p in allowed or p.startswith(prefix) for p in changed), f"unexpected changed paths: {sorted(changed - allowed)[:5]}")
-    stat = git("diff", "--numstat", base, "--", QUEUE).decode().split()
-    require(not stat or stat[1] == "0", "QUEUE.md lost a line")
-    for p in data:  # loss: nothing in the base disappears except the five organization rows
-        before, after = (Counter(tuple(r.values()) for r in parse(b)[1]) for b in (git("show", f"{base}:{p}"), (ROOT / p).read_bytes()))
-        lost = before - after
-        require(len(lost) == (5 if p == "data/organizations_OH.csv" else 0), f"{p}: rows lost: {len(lost)}")
-    old = {r["org_id"]: r for r in parse(git("show", f"{base}:data/organizations_OH.csv"))[1]}
+    require((set(data) | {BASIS, QUEUE}) <= tracked | untracked | {QUEUE}, "a planned path is unchanged")
+    stray = sorted(p for p in tracked | untracked if p not in allowed and not p.startswith(prefix))
+    require(not stray, f"unexpected changed paths: {stray[:5]}")
+    queue = git("diff", base, "--", QUEUE).decode()
+    require("claimed:atlas-1214-markets" in (ROOT / QUEUE).read_text() and "claimed:atlas-1214-markets" in queue, "the QUEUE claim is missing")
+    require(not [l for l in queue.splitlines() if l.startswith("-") and not l.startswith("---")], "QUEUE.md lost a line")
+    for p in data:  # loss: only the seven organization rows leave, and seven return
+        before, after = (Counter(tuple(r.values()) for r in parse(b)[1]) for b in (base_blob(base, p), (ROOT / p).read_bytes()))
+        want = 7 if p == "data/organizations_OH.csv" else 0
+        require(len(before - after) == want and len(after - before) == (want or len(after - before)), f"{p}: rows lost {len(before - after)}")
+    old = {r["org_id"]: r for r in parse(base_blob(base, "data/organizations_OH.csv"))[1]}
     new = {r["org_id"]: r for r in parse((ROOT / "data/organizations_OH.csv").read_bytes())[1]}
-    for o in build.HELD_OWNERS:
-        require(old[o] == new[o], f"{o}: held owner changed")
+    first = set()
     for o in {r["owner"] for r in inp["CANDIDATES"]}:
-        diff = {k for k in old[o] if old[o][k] != new[o][k]}
-        require(diff == {"markets_served"}, f"{o}: changed columns {diff}")
-    # generated basis: base rows plus nine stated rows, nothing else
-    rows = sorted(list(parse(git("show", f"{base}:{BASIS}"))[1]) + basis, key=value_basis.KEY)
-    require((ROOT / BASIS).read_bytes() == value_basis.render(rows).encode(), "value_basis.csv is not base + nine stated rows")
+        require({k for k in old[o] if old[o][k] != new[o][k]} == {"markets_served"}, f"{o}: a column other than markets_served changed")
+        was = set(old[o]["markets_served"].split(";")) - {""}
+        require(was <= set(new[o]["markets_served"].split(";")), f"{o}: a held value left")
+        if not was:
+            first.add(o)
+    rows = sorted(list(parse(base_blob(base, BASIS))[1]) + basis, key=value_basis.KEY)
+    require((ROOT / BASIS).read_bytes() == value_basis.render(rows).encode(), "value_basis.csv is not base + fourteen stated rows")
     problems, _ = value_basis.check()
     require(not problems, f"basis generation differs: {problems[:3]}")
-    # the binding gate's own judgement of every row, with the pinned archive bytes
     idx, bidx = gate.Index.load(), gate.Index.load(base)
     builder = gate.builder_family((HERE / "README.md").read_bytes())
     require(builder == "anthropic", "README must name the builder's family")
@@ -110,7 +131,7 @@ def main():
     for bad in (dict(record_id="ORG-000641"), dict(quote_offset="1"), dict(reader_family="Claude Sonnet 5.5 (Anthropic)"), dict(capture_sha256="0" * 64), dict(verdict="REJECT")):
         require(gate.proof_problem(dict(proofs[0], **bad), evidence[0], idx, bidx, links[0], date.fromisoformat(DAY), builder, fetch), f"accepted altered {list(bad)}")
         print("Gate rejected altered", next(iter(bad)))
-    plants(base, inp, srcs, bool(a.saved))
+    plants(base, inp, srcs)
     if a.binding_gate:
         require(not git("status", "--porcelain", "--", "data/", prefix.rstrip("/")), "commit the checked data and packet first")
         head = git("rev-parse", "HEAD").decode().strip()
@@ -119,7 +140,7 @@ def main():
         rc = gate.main(["--new-since", base, "--head", merge, "--pr-head", head])
         if rc:
             raise SystemExit(rc)
-    print(f"PASS: 9 pairs on 5 owners, {len(evidence)} evidence rows and links, 9 stated basis rows, whole-tree delta, loss 0")
+    print(f"PASS: 14 pairs on 7 owners ({len(first)} first-coverage owners, {7 - len(first)} adding to held values), {len(evidence)} evidence rows and links, 14 stated basis rows, whole-tree delta, loss 0")
 
 
 if __name__ == "__main__":

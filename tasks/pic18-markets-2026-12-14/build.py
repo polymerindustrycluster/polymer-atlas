@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Nine own-site market values on five PIC-18 organizations, from pinned Wayback bytes and the live pages.
+"""Fourteen own-site market values on seven PIC-18 organizations, from pinned Wayback bytes and the live pages.
 
-    python3 -I build.py --apply --saved DIR    write data/ and the packet proofs (DIR: ORG-NNNNNN-capture.bin/.json, -live.bin/.json)
-    python3 -I build.py --apply                fetch the pages with the declared transport, then write
-
+A read-only library for check.py: plan() rebuilds every changed file from the pinned base and writes nothing. The data was
+written once from this plan; this file has no writer, so a later checkout cannot be overwritten by rerunning it.
 Every test is an explicit raise, so `python -O` checks the same things.
 """
-import argparse, csv, hashlib, io, json, re, subprocess, sys
+import csv, hashlib, io, json, re, subprocess, sys
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -18,10 +18,12 @@ from atlas import reserved_ids  # noqa: E402
 
 DAY, WINDOW = "2026-12-14", "2024-12-14"  # read day; archive must fall within two years of it
 LABEL = f"claude-code {HERE.name}"
-HELD_OWNERS = {"ORG-001027", "ORG-001781"}
+BASE = "a76dc3ea7150948b942014495392bee0e3e1ed13"  # the only base this packet rebuilds from
 FAMILIES = {"openai", "anthropic"}
 FIRST_ID = 483460  # EVD-483459 is assigned to another pending batch; allocate from here whatever the base maximum is
-INPUTS = ("SPEC.csv", "READS.csv", "CANDIDATES.csv", "HELD.csv")
+INPUTS = ("SPEC.csv", "READS.csv", "CANDIDATES.csv")
+READ_COLS = ["owner", "value", "quote", "verdict", "reader_family", "reader_date", "reading"]
+HEADERS = {"SPEC.csv": ["owner", "value"], "READS.csv": READ_COLS, "CANDIDATES.csv": None}
 CAND_COLS = ["owner", "value", "url", "capture", "capture_date", "capture_sha256", "quote_offset", "quote", "live_offset", "live_text_sha256"]
 CLAIM_COLS = ("table", "record_id", "field", "verdict", "evidence_id")
 CONTACT = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]*\d{3}[ .-]*\d{4}\b|\b\d{1,6}\s+(?:(?:[\w.'-]+)\s+){1,6}(?:street|avenue|road|lane|drive|boulevard|court|place|terrace|way|st|ave|rd|ln|dr|blvd|ct)\b", re.I)
@@ -37,7 +39,13 @@ def git(*a):
 
 
 def base_ref():
-    return git("merge-base", "HEAD", "origin/main").decode().strip()
+    require(subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", BASE, "HEAD"]).returncode == 0, "HEAD does not descend from the pinned base")
+    return BASE
+
+
+@lru_cache(None)
+def base_blob(base, path):
+    return git("show", f"{base}:{path}")
 
 
 def sha(b):
@@ -48,9 +56,13 @@ def key(r):
     return r["owner"], r["value"]
 
 
-def read_csv(p):
+def read_csv(p, cols):
     with open(p, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rd = csv.DictReader(f)
+        require(rd.fieldnames == cols, f"{Path(p).name}: header is not {cols}")
+        rows = list(rd)
+    require(all(None not in r and None not in r.values() for r in rows), f"{Path(p).name}: a row has a missing or extra cell")
+    return rows
 
 
 def encode(rows, header, ending="\n"):
@@ -70,19 +82,20 @@ def parse(blob):
 
 
 def append_csv(base, path, rows):
-    old = git("show", f"{base}:{path}")
+    old = base_blob(base, path)
     cols = parse(old)[0]
     s = io.StringIO(newline="")
     csv.DictWriter(s, cols, lineterminator="\r\n" if old.endswith(b"\r\n") else "\n").writerows(rows)
     return old + s.getvalue().encode()
 
 
+@lru_cache(None)
 def shards(base, pattern):
-    return [p for p in git("ls-tree", "--name-only", base, "data/").decode().split() if re.fullmatch(pattern, p)]
+    return tuple(p for p in git("ls-tree", "--name-only", base, "data/").decode().split() if re.fullmatch(pattern, p))
 
 
 def load_inputs():
-    return {n[:-4]: read_csv(HERE / n) for n in INPUTS}
+    return {n[:-4]: read_csv(HERE / n, HEADERS[n] or CAND_COLS) for n in INPUTS}
 
 
 def input_files():
@@ -124,7 +137,7 @@ def fresh_sources(cands):
     return out
 
 
-def verify_candidate(c, website, arch, live, strict_live):
+def verify_candidate(c, website, arch, live):
     o, v = key(c)
     require(v in vocabulary(), f"{o}: {v} is outside MARKETS")
     require(website and gate.own_domain(gate.host_path(c["url"], preserve_path=True), gate.host_path(website, preserve_path=True)),
@@ -141,43 +154,58 @@ def verify_candidate(c, website, arch, live, strict_live):
         require(live is not None, f"{o}: live page missing")
         lt = gate.capture_text(live)
         require(lt.count(q) == 1, f"{o}: live quote is not once")
-        if strict_live:
-            require(lt.find(q) == int(c["live_offset"]) and sha(lt.encode()) == c["live_text_sha256"], f"{o}: live text differs from the 2026-12-14 reading")
+        require(lt.find(q) == int(c["live_offset"]) and sha(lt.encode()) == c["live_text_sha256"], f"{o}: live text differs from the 2026-12-14 reading")
     else:
-        require(live is None, f"{o}: live bytes given for an archive-only owner")
+        require(live is None and not c["live_text_sha256"], f"{o}: live bytes given for an archive-only owner")
 
 
+@lru_cache(None)
+def hold_files(base):
+    return tuple((p, tuple(base_blob(base, p).decode("utf-8", "replace").splitlines()))
+                 for p in git("ls-tree", "-r", "--name-only", base, "tasks/").decode().split("\n")
+                 if re.search(r"(HELD|REMOVALS|NEGATIVES|WITHDRAW)[^/]*\.csv$", p, re.I))
+
+
+@lru_cache(None)
 def prior_withdrawal(base, o, v):
-    for p in git("ls-tree", "-r", "--name-only", base, "tasks/").decode().split("\n"):
-        if re.search(r"(HELD|REMOVALS|NEGATIVES|WITHDRAW)[^/]*\.csv$", p, re.I):
-            for line in git("show", f"{base}:{p}").decode("utf-8", "replace").splitlines():
-                if o in line and v in line:
-                    raise SystemExit(f"{o}: {v} has a prior hold or withdrawal in {p}")
+    for p, lines in hold_files(base):
+        if any(o in line and v in line for line in lines):
+            raise SystemExit(f"{o}: {v} has a prior hold or withdrawal in {p}")
 
 
-def plan(base, inp, srcs, strict_live):
-    spec, cands, reads, held = inp["SPEC"], inp["CANDIDATES"], inp["READS"], inp["HELD"]
+def plan(base, inp, srcs):
+    spec, cands, reads = inp["SPEC"], inp["CANDIDATES"], inp["READS"]
     ks = [key(c) for c in cands]
-    require(len(ks) == 9 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the nine unique pairs")
+    require(len(ks) == 14 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the fourteen unique pairs")
     owners = {o for o, _ in ks}
-    require(len(owners) == 5 and {r["owner"] for r in held} == HELD_OWNERS and not owners & HELD_OWNERS, "holds must be exactly Astro and Paramont, outside the pairs")
+    require(len(owners) == 7, "the pairs must cover seven owners")
+    optional = {"live_offset", "live_text_sha256"}
+    require(all(v.strip() for r in cands for k, v in r.items() if k not in optional) and all(v.strip() for r in reads for v in r.values()),
+            "a candidate or reading has a blank cell")
+    require({c["owner"] for c in cands if not c["live_offset"]} == {"ORG-000142"} and all(bool(c["live_offset"]) == bool(c["live_text_sha256"]) for c in cands),
+            "exactly Nordson (ORG-000142) is archive-only")
+    require({key(r) for r in reads} == set(ks), "a reading has no pair, or a pair has no reading (orphan)")
+    cite = {}
+    for c in cands:
+        tup = tuple(c[k] for k in ("url", "capture", "capture_date", "capture_sha256", "live_text_sha256"))
+        require(cite.setdefault(c["owner"], tup) == tup, f"{c['owner']}: citations differ within the owner")
     orgs = {}
     for p in shards(base, r"data/organizations_[A-Z]+\.csv"):
-        for r in parse(git("show", f"{base}:{p}"))[1]:
+        for r in parse(base_blob(base, p))[1]:
             if r["org_id"] in owners:
                 orgs[r["org_id"]] = (p, r)
     require(set(orgs) == owners, "owner missing from the organization shards")
     site_markets = {}
     for p in shards(base, r"data/sites_[A-Z]+\.csv"):
-        for r in parse(git("show", f"{base}:{p}"))[1]:
+        for r in parse(base_blob(base, p))[1]:
             if r["org_id"] in owners:
                 site_markets.setdefault(r["org_id"], set()).update(t for t in r["markets_served"].split(";") if t)
     by = {}
     for r in reads:
         by.setdefault(key(r), []).append(r)
     ev_paths = shards(base, r"data/evidence_[A-Za-z_]+\.csv")
-    used = {r["evidence_id"] for p in ev_paths for r in parse(git("show", f"{base}:{p}"))[1]}
-    used |= {r["evidence_id"] for r in parse(git("show", f"{base}:data/archive_links.csv"))[1]} | reserved_ids(ROOT / "tasks")["EVD"]
+    used = {r["evidence_id"] for p in ev_paths for r in parse(base_blob(base, p))[1]}
+    used |= {r["evidence_id"] for r in parse(base_blob(base, "data/archive_links.csv"))[1]} | reserved_ids(ROOT / "tasks")["EVD"]
     first = max(max(int(i.split("-")[1]) for i in used) + 1, FIRST_ID)
     new, evidence, proofs, links, claims, basis = {}, [], [], [], [], []
     for n, c in enumerate(sorted(cands, key=key)):
@@ -187,7 +215,7 @@ def plan(base, inp, srcs, strict_live):
         require(existing == sorted(existing) and v not in existing, f"{o}: {v} is already held or the cell is unsorted")
         require(v not in site_markets.get(o, set()), f"{o}: {v} is already held on a site")
         prior_withdrawal(base, o, v)
-        verify_candidate(c, org["website"], srcs[o][0], srcs[o][1], strict_live)
+        verify_candidate(c, org["website"], srcs[o][0], srcs[o][1])
         rs = by.get((o, v), [])
         require(len(rs) == 2 and {gate.family_of_text(r["reader_family"]) for r in rs} == FAMILIES, f"{o}: {v} needs both readers (openai and anthropic)")
         for r in rs:
@@ -207,34 +235,14 @@ def plan(base, inp, srcs, strict_live):
         new.setdefault(path, {}).setdefault(o, []).append(v)
     data = {}
     for path, adds in new.items():
-        header, rows, ending = parse(git("show", f"{base}:{path}"))
+        header, rows, ending = parse(base_blob(base, path))
         for r in rows:
             if r["org_id"] in adds:
                 r["markets_served"] = ";".join(sorted({t for t in r["markets_served"].split(";") if t} | set(adds[r["org_id"]])))
         data[path] = encode(rows, header, ending)
     evp = "data/evidence_organizations_OH.csv"
-    require(evp in ev_paths and set(new) == {"data/organizations_OH.csv"}, "all five owners must be Ohio rows")
+    require(evp in ev_paths and set(new) == {"data/organizations_OH.csv"}, "all seven owners must be Ohio rows")
     data[evp] = append_csv(base, evp, evidence)
     data["data/archive_links.csv"] = append_csv(base, "data/archive_links.csv", links)
     packet = {"BINDING_PROOF.csv": encode(proofs, gate.PROOF_COLS), "CLAIMS_CHECKED.csv": encode(claims, CLAIM_COLS), "INPUTS.sha256": input_files().encode()}
     return data, packet, evidence, proofs, links, basis
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--apply", action="store_true", required=True)
-    ap.add_argument("--saved", type=Path)
-    a = ap.parse_args()
-    inp, base = load_inputs(), base_ref()
-    srcs = saved_sources(a.saved, inp["CANDIDATES"]) if a.saved else fresh_sources(inp["CANDIDATES"])
-    data, packet, *_ = plan(base, inp, srcs, bool(a.saved))
-    for p, b in data.items():
-        (ROOT / p).write_bytes(b)
-    for n, b in packet.items():
-        (HERE / n).write_bytes(b)
-    subprocess.check_call([sys.executable, str(ROOT / "scripts/value_basis.py")], cwd=ROOT)
-    print(f"Applied 9 pairs on 5 owners; new evidence {packet['BINDING_PROOF.csv'].count(b'EVD-')} rows")
-
-
-if __name__ == "__main__":
-    main()
