@@ -5,7 +5,7 @@
     python3 -I check.py --saved DIR         offline: DIR holds ORG-NNNNNN-capture.bin/.json and -live.bin/.json
     python3 -I check.py ... --binding-gate  also run the binding gate on the committed tree
 """
-import argparse, copy, tempfile
+import argparse, copy, json, shutil, tempfile
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -39,7 +39,7 @@ def rename(inp, old, new):
     return inp
 
 
-def plants(base, inp, srcs):
+def plants(base, inp, srcs, saved):
     run = lambda i=inp, s=srcs: build.plan(base, i, s)  # noqa: E731
     def edit(fn):
         i = copy.deepcopy(inp)
@@ -78,6 +78,45 @@ def plants(base, inp, srcs):
     raw = srcs["ORG-000177"][1]
     require(raw.count(q0) == 1, "context plant needs the quote start once in the live bytes")
     expect("changed live context", "live text differs", lambda: run(inp, live("ORG-000177", raw.replace(q0, b"Extra words here. " + q0))))
+    def heading(raw, quote):  # the quote's paragraph becomes a heading; the extracted text stays the same
+        marker = b"plays a vital role in the"
+        require(raw.count(marker) == 1 and quote.encode().startswith(b"Paramont"), "heading plant needs the Paramont paragraph once")
+        pos = raw.index(marker)
+        a, end = raw.rfind(b"<p", 0, pos), raw.index(b"</p>", pos)
+        out = raw[:a] + b"<h2>" + raw[raw.index(b">", a) + 1:end] + b"</h2>" + raw[end + 4:]
+        require(a >= 0 and gate.capture_text(out) == gate.capture_text(raw), "heading plant must keep the extracted text")
+        return out
+    pq = next(c for c in inp["CANDIDATES"] if key(c) == ("ORG-001027", "food_processing_foodservice"))["quote"]
+    h_arch = heading(srcs["ORG-001027"][0], pq)
+    expect("heading-only archive", "only in a heading", lambda: build.plan(
+        base, (lambda i: (cand(i, "ORG-001027", capture_sha256=build.sha(h_arch)), i)[1])(copy.deepcopy(inp)), dict(srcs, **{"ORG-001027": (h_arch, srcs["ORG-001027"][1])})))
+    expect("heading-only live", "only in a heading", lambda: run(inp, live("ORG-001027", heading(srcs["ORG-001027"][1], pq))))
+    if saved:
+        def receipts(mut):
+            with tempfile.TemporaryDirectory() as t:
+                for f in Path(saved).glob("ORG-*-*.*"):
+                    shutil.copy(f, t)
+                mut(Path(t))
+                build.saved_sources(t, inp["CANDIDATES"])
+        def jedit(name, **kw):
+            def run_(t):
+                f = t / name
+                f.write_text(json.dumps(dict(json.loads(f.read_text()), **kw)))
+            return run_
+        expect("Nordson live receipt missing", "receipt missing", lambda: receipts(lambda t: (t / "ORG-000142-live.json").unlink()))
+        expect("Nordson receipt not HTTP 403", "HTTP 403", lambda: receipts(jedit("ORG-000142-live.json", error="capture returned HTTP 500")))
+        expect("Nordson receipt wrong url", "receipt url", lambda: receipts(jedit("ORG-000142-live.json", url="https://nordson.com/")))
+        expect("live observed in the future", "not observed", lambda: receipts(jedit("ORG-000177-live.json", observed="2027-01-01T00:00:00+00:00")))
+        expect("observed without a time zone", "not observed", lambda: receipts(jedit("ORG-000177-live.json", observed="2026-12-14T16:16:14")))
+        expect("error and digest together", "receipt fields", lambda: receipts(jedit("ORG-000177-live.json", error="capture returned HTTP 403")))
+        def prepend(name, pair):  # a repeated key with the genuine value last
+            def run_(t):
+                f = t / name
+                f.write_text(f.read_text().replace("{", "{" + pair + ", ", 1))
+            return run_
+        expect("Nordson receipt repeats error", "repeated key", lambda: receipts(prepend("ORG-000142-live.json", '"error": "capture returned HTTP 200"')))
+        expect("capture receipt repeats sha256", "repeated key", lambda: receipts(prepend("ORG-000177-capture.json", '"sha256": "' + "0" * 64 + '"')))
+        expect("receipt edited within the day", "manifest pin", lambda: receipts(jedit("ORG-000177-live.json", observed="2026-12-14T16:16:15.000000+00:00")))
     print(f"Planted defects: {len(CAUGHT)}/{len(CAUGHT)} caught")
 
 
@@ -131,7 +170,7 @@ def main():
     for bad in (dict(record_id="ORG-000641"), dict(quote_offset="1"), dict(reader_family="Claude Sonnet 5.5 (Anthropic)"), dict(capture_sha256="0" * 64), dict(verdict="REJECT")):
         require(gate.proof_problem(dict(proofs[0], **bad), evidence[0], idx, bidx, links[0], date.fromisoformat(DAY), builder, fetch), f"accepted altered {list(bad)}")
         print("Gate rejected altered", next(iter(bad)))
-    plants(base, inp, srcs)
+    plants(base, inp, srcs, a.saved)
     if a.binding_gate:
         require(not git("status", "--porcelain", "--", "data/", prefix.rstrip("/")), "commit the checked data and packet first")
         head = git("rev-parse", "HEAD").decode().strip()

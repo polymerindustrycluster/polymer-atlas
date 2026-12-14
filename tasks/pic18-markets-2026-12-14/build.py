@@ -6,6 +6,7 @@ written once from this plan; this file has no writer, so a later checkout cannot
 Every test is an explicit raise, so `python -O` checks the same things.
 """
 import csv, hashlib, io, json, re, subprocess, sys
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,6 +19,9 @@ from atlas import reserved_ids  # noqa: E402
 
 DAY, WINDOW = "2026-12-14", "2024-12-14"  # read day; archive must fall within two years of it
 LABEL = f"claude-code {HERE.name}"
+ARCHIVE_ONLY = "ORG-000142"
+NORDSON_ERROR = "capture returned HTTP 403"
+MANIFEST_SHA256 = "2527035f45cd33e294ed70aa3163da3b3338a398b8b964a301e43db9f4564be6"  # one hash over the 14 retrieval receipts of 2026-12-14
 BASE = "a76dc3ea7150948b942014495392bee0e3e1ed13"  # the only base this packet rebuilds from
 FAMILIES = {"openai", "anthropic"}
 FIRST_ID = 483460  # EVD-483459 is assigned to another pending batch; allocate from here whatever the base maximum is
@@ -107,20 +111,49 @@ def vocabulary():
     return set(re.findall(r"`([a-z0-9_]+)`", s.split("### 3.3 Markets")[1].split("### 3.4 Certifications")[0]))
 
 
+def no_repeats(pairs):
+    require(len({k for k, _ in pairs}) == len(pairs), "receipt has a repeated key")
+    return dict(pairs)
+
+
+def observed_today(text):
+    try:
+        t = datetime.fromisoformat(text)
+    except (TypeError, ValueError):
+        return False
+    return t.tzinfo is not None and t.utcoffset() == timedelta(0) and t.date().isoformat() == DAY
+
+
+def receipt_digest(records):
+    """One hash over every receipt in a stable order: the pin for the 2026-12-14 retrieval record."""
+    return sha(json.dumps(sorted(records), sort_keys=True, separators=(",", ":")).encode())
+
+
 def saved_sources(d, cands):
-    out = {}
+    out, records = {}, []
     for o in sorted({c["owner"] for c in cands}):
         c = next(c for c in cands if c["owner"] == o)
         pair = []
         for kind, url in (("capture", c["capture"]), ("live", c["url"])):
+            j = Path(d) / f"{o}-{kind}.json"
+            require(j.is_file(), f"{o}: {kind} receipt missing")
+            rec = json.loads(j.read_text(), object_pairs_hook=no_repeats)
+            require(isinstance(rec, dict), f"{o}: {kind} receipt is not an object")
+            records.append([j.name, rec])
+            ok = {"url", "observed", "error"} if "error" in rec else {"url", "observed", "sha256"}
+            require(set(rec) == ok and ("error" not in rec or (kind, o) == ("live", ARCHIVE_ONLY)),
+                    f"{o}: {kind} receipt fields are inconsistent")
+            require(rec["url"] == url, f"{o}: {kind} receipt url differs")
+            require(observed_today(rec["observed"]), f"{o}: {kind} receipt was not observed on {DAY} UTC")
             f = Path(d) / f"{o}-{kind}.bin"
-            if not f.is_file():
+            if (kind, o) == ("live", ARCHIVE_ONLY):
+                require(rec.get("error") == NORDSON_ERROR and not f.exists(), f"{o}: archive-only owner needs the {NORDSON_ERROR} live receipt and no live bytes")
                 pair.append(None)
                 continue
-            rec = json.loads(f.with_suffix(".json").read_text())
-            require(rec.get("url") == url and rec.get("sha256") == sha(f.read_bytes()), f"{o}: {kind} receipt differs from its bytes")
+            require(f.is_file() and rec["sha256"] == sha(f.read_bytes()), f"{o}: {kind} bytes differ from their receipt")
             pair.append(f.read_bytes())
         out[o] = tuple(pair)
+    require(len(records) == 14 and receipt_digest(records) == MANIFEST_SHA256, "receipt manifest pin differs")
     return out
 
 
@@ -137,6 +170,19 @@ def fresh_sources(cands):
     return out
 
 
+class Body(gate._Text):
+    # a heading alone cannot supply a market quote
+    SKIP = gate._Text.SKIP | {"h1", "h2", "h3", "h4", "h5", "h6"}
+    SKIP_ROLES = gate._Text.SKIP_ROLES | {"heading"}
+
+
+def in_body(raw, quote):
+    body = Body()
+    body.feed(raw.decode("utf-8", "replace"))
+    body.close()
+    return quote in gate.norm_space(" ".join(body.main or body.parts))
+
+
 def verify_candidate(c, website, arch, live):
     o, v = key(c)
     require(v in vocabulary(), f"{o}: {v} is outside MARKETS")
@@ -150,11 +196,13 @@ def verify_candidate(c, website, arch, live):
     q, text = c["quote"], gate.capture_text(arch)
     require(len(q) >= 20 and not CONTACT.search(q) and "█" not in q, f"{o}: quote is short or carries contact data")
     require(text.count(q) == 1 and text.startswith(q, int(c["quote_offset"])), f"{o}: archive quote is not once at its offset")
+    require(in_body(arch, q), f"{o}: archive quote is only in a heading")
     if c["live_offset"]:
         require(live is not None, f"{o}: live page missing")
         lt = gate.capture_text(live)
         require(lt.count(q) == 1, f"{o}: live quote is not once")
         require(lt.find(q) == int(c["live_offset"]) and sha(lt.encode()) == c["live_text_sha256"], f"{o}: live text differs from the 2026-12-14 reading")
+        require(in_body(live, q), f"{o}: live quote is only in a heading")
     else:
         require(live is None and not c["live_text_sha256"], f"{o}: live bytes given for an archive-only owner")
 
