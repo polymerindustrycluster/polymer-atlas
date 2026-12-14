@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Twenty-two own-site company values (3 markets, 17 materials, 2 processes) on twelve PIC-18 organizations, from pinned Wayback bytes and same-day live pages.
+"""Twenty-one own-site company values (3 markets, 17 materials, 1 process) on eleven PIC-18 organizations, from pinned Wayback bytes and same-day live pages.
 
 A read-only library for check.py: plan() rebuilds every changed file from the pinned base and writes nothing. The data was
 written once from this plan; this file has no writer, so a later checkout cannot be overwritten by rerunning it.
@@ -19,9 +19,7 @@ from atlas import reserved_ids  # noqa: E402
 
 DAY, WINDOW = "2026-12-14", "2024-12-14"  # read day; archive must fall within two years of it
 LABEL = f"claude-code {HERE.name}"
-RECEIPT_PINS = {  # one exact sha256 per retrieval receipt file (24: a capture and a live receipt for each of 12 pages), each pinned on its own
-    "ORG-000029-862752751342-capture.json": "ddffbbb8438a165725aca735e44772d084037382e33c98851e01ecd66d5fb41a",
-    "ORG-000029-862752751342-live.json": "8bf7dfa01299c1409ad688a4bc53c12d34d1eab599b204197bedfa79c56489b5",
+RECEIPT_PINS = {  # one exact sha256 per retrieval receipt file (22: a capture and a live receipt for each of 11 pages), each pinned on its own
     "ORG-000030-9fb1d09319c9-capture.json": "3d8816f03d84f96421ecd2cbbab610ccbc4ea78137d651c34556e692962082fc",
     "ORG-000030-9fb1d09319c9-live.json": "af9a3dcb5d42be3c6786b954e7f52abc9e2939effd8d824bb0e300455d679818",
     "ORG-000041-e0affef95024-capture.json": "695093cae758795e4e027e84f2e0eec26e7b991d145889946d19b4de0c7c6cf4",
@@ -50,9 +48,9 @@ BASELINE = "scripts/validate_debt_baseline.json"
 BASELINE_IDS = ("ORG-000468",)  # North American Seal (tier A): its first supports_A evidence ends its V-65 debt (SCHEMA §4.13); the validator reports the entry stale until the line goes
 PACKET_FILES = {"README.md", "AUDIT.md", "SPEC.csv", "READS.csv", "CANDIDATES.csv", "BINDING_PROOF.csv", "CLAIMS_CHECKED.csv", "INPUTS.sha256", "build.py", "check.py"}
 FAMILIES = {"openai", "anthropic"}
-FIRST_ID = 483515  # the base maximum is EVD-483514; EVD-483494 and EVD-483499 are retired and never reused
-RETIRED = {"EVD-483494", "EVD-483499"}
-ISSUED = [f"EVD-{n}" for n in range(483515, 483537)]
+FIRST_ID = 483515  # the base maximum is EVD-483514; EVD-483494, EVD-483499 and EVD-483515 are retired and never reused
+RETIRED = {"EVD-483494", "EVD-483499", "EVD-483515"}
+ISSUED = [f"EVD-{n}" for n in range(483516, 483537)]
 INPUTS = ("SPEC.csv", "READS.csv", "CANDIDATES.csv")
 READ_COLS = ["owner", "field", "value", "quote", "verdict", "reader_family", "reader_date", "reading"]
 CAND_COLS = ["owner", "field", "value", "stem", "url", "capture", "capture_date", "capture_sha256", "quote_offset", "quote", "live_url", "live_offset", "live_text_sha256"]
@@ -64,7 +62,7 @@ BASIS_FIELDS = ("markets_served", "processes")  # SCHEMA §4.24 generates basis 
 # A quote must match one of these patterns for its value; a value with no entry cannot be added, so no tag can be swapped in.
 NEEDS_WORD = {"polycarbonate_pc": (r"(?i)polycarbonate",), "nylon_pa": (r"(?i)nylon",), "abs": (r"\bABS\b",), "acetal_pom": (r"(?i)acetal",),
               "thermoplastic_elastomers_tpe_tpu": (r"\bTPE\b", r"\bTPU\b"), "coatings": (r"(?i)coating",), "elastomers_rubber": (r"(?i)rubber",),
-              "mold_tool_making": (r"(?i)toolmaker", r"(?i)builds and repairs molds"), "calendering": (r"(?i)calender",), "polyethylene_pe": (r"\bHDPE\b", r"\bLDPE\b", r"(?i)polyethylene"),
+              "mold_tool_making": (r"(?i)toolmaker", r"(?i)builds and repairs molds"), "polyethylene_pe": (r"\bHDPE\b", r"\bLDPE\b", r"(?i)polyethylene"),
               "pvc": (r"\bPVC\b",), "peek_high_performance": (r"\bPEEK\b",), "fluoropolymers": (r"\bPTFE\b", r"(?i)fluoropolymer"), "polyurethane_pu": (r"(?i)polyurethane",),
               "polypropylene_pp": (r"(?i)polypropylene",), "adhesives_sealants": (r"(?i)adhesive",), "plastics_rubber_processors": (r"(?i)plastics molders",),
               "rv_powersports_trailers": (r"\bRV\b",), "aerospace_defense": (r"(?i)aircraft", r"(?i)aerospace")}
@@ -73,8 +71,7 @@ CUES = {("ORG-000148", v): [("before", "Products"), ("starts", "Nylon, polycarbo
 CUES.update({("ORG-000480", "coatings"): [("starts", "Palmer Holland delivers specialty polymers")],
              ("ORG-000468", "elastomers_rubber"): [("starts", "North American Seal and Supply is a distributor/fabricator of rubber")],
              ("ORG-001383", "mold_tool_making"): [("starts", "Delco builds and repairs molds")],
-             ("ORG-000029", "calendering"): [("has", "laboratory scale"), ("has", "calendering capabilities")],
-             ("ORG-001817", "adhesives_sealants"): [("near", "Die Cutting:")],
+              ("ORG-001817", "adhesives_sealants"): [("near", "Die Cutting:")],
              ("ORG-000041", "plastics_rubber_processors"): [("starts", "Next Generation Plastics serves"), ("has", "Plastics molders")],
              ("ORG-000189", "rv_powersports_trailers"): [("before", "Industries we serve"), ("has", "· RV ·")],
              ("ORG-000600", "aerospace_defense"): [("has", "aircraft manufacturing")],
@@ -313,21 +310,43 @@ def verify_candidate(c, website, arch, live):
     require(len(q) >= 20 and not CONTACT.search(q) and "█" not in q, f"{o}: quote is short or carries contact data")
     require(text.count(q) == 1 and text.startswith(q, int(c["quote_offset"])), f"{o}: archive quote is not once at its offset")
     require(in_body(arch, q), f"{o}: archive quote is only in a heading")
+    require(same_reading(arch, text, q, int(c["quote_offset"])), f"{o}: archive quote differs when deleted text is dropped and aria-hidden text is kept")
     cue(c, text, int(c["quote_offset"]))
     require(live is not None, f"{o}: live page missing")
     lt = gate.capture_text(live)
     require(lt.count(q) == 1, f"{o}: live quote is not once")
     require(lt.find(q) == int(c["live_offset"]) and sha(lt.encode()) == c["live_text_sha256"], f"{o}: live text differs from the 2026-12-14 reading")
     require(in_body(live, q), f"{o}: live quote is only in a heading")
+    require(same_reading(live, lt, q, int(c["live_offset"])), f"{o}: live quote differs when deleted text is dropped and aria-hidden text is kept")
     cue(c, lt, int(c["live_offset"]))
+
+
+class Review(gate._Text):
+    """A second reading: deleted or struck text is dropped and aria-hidden text is kept, so a quote that is only positive in the first reading shows."""
+    SKIP = gate._Text.SKIP | {"del", "s", "strike"}
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, [(k, v) for k, v in attrs if k != "aria-hidden"])
+
+
+def same_reading(raw, text, quote, off, n=8):
+    """The quote sits once in the second reading, with the same eight words on each side as in the first (text, at off); icon glyphs are not words."""
+    p = Review()
+    p.feed(raw.decode("utf-8", "replace"))
+    p.close()
+    t2 = gate.norm_space(" ".join(p.main or p.parts))
+    i = t2.find(quote)
+    words = lambda s: re.findall(r"\w+", s)  # noqa: E731
+    return (t2.count(quote) == 1 and words(text[:off])[-n:] == words(t2[:i])[-n:]
+            and words(text[off + len(quote):])[:n] == words(t2[i + len(quote):])[:n])
 
 
 def plan(base, inp, srcs):
     spec, cands, reads = inp["SPEC"], inp["CANDIDATES"], inp["READS"]
     ks = [key(c) for c in cands]
-    require(len(ks) == 22 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the twenty-two unique pairs")
+    require(len(ks) == 21 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the twenty-one unique pairs")
     owners = {c["owner"] for c in cands}
-    require(len(owners) == 12 and len({c["stem"] for c in cands}) == 12, "the pairs must cover twelve owners and twelve pages")
+    require(len(owners) == 11 and len({c["stem"] for c in cands}) == 11, "the pairs must cover eleven owners and eleven pages")
     require(all(v.strip() for r in cands for v in r.values()) and all(v.strip() for r in reads for v in r.values()), "a candidate or reading has a blank cell")
     require({key(r) for r in reads} == set(ks), "a reading has no pair, or a pair has no reading (orphan)")
     cite = {}
