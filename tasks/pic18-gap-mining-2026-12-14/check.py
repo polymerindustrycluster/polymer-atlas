@@ -2,7 +2,7 @@
 """Replay the twenty-one company values and compare the whole tree with the pinned base.
 
     python3 -IB check.py                    fetch the eleven archived pages and their live pages with the declared transport
-    python3 -IB check.py --saved DIR        offline: DIR holds the 24 pinned ORG-NNNNNN-HASH-capture/-live .bin/.json receipts and nothing else named ORG-*
+    python3 -IB check.py --saved DIR        offline: DIR holds the 22 pinned ORG-NNNNNN-HASH-capture/-live .bin/.json receipts and nothing else named ORG-*
     python3 -IB check.py ... --binding-gate also run the binding gate on the committed tree (`git commit-tree` writes one temporary, unreferenced Git object; no ref or file changes)
 """
 import argparse, ast, copy, json, re, shutil, tempfile
@@ -83,7 +83,7 @@ def plants(base, inp, srcs, saved):
             f.write_text("owner,field,value\nORG-000037,markets_served,agriculture,extra\n")
             build.read_csv(f, ["owner", "field", "value"])
     expect("extra cell", "missing or extra cell", shape)
-    # live page: the live offset and the pinned live text; a fresh live page may differ in raw bytes, never in extracted text
+    # live page: the live offset and the pinned live text; the live raw bytes must be one of the observed responses (build.LIVE_RAW), and the extracted text and quote are pinned too
     q = rows_of(inp, "ORG-000600")[0]
     live = srcs[q["stem"]][1]
     expect("live quote gone", "live quote is not once", lambda: run(inp, src("ORG-000600", None, live=b"<p>changed</p>")))
@@ -92,7 +92,14 @@ def plants(base, inp, srcs, saved):
     cut = q["quote"][:25].encode()
     require(live.count(cut) == 1, "context plant needs the quote start once in the live bytes")
     expect("changed live context", "live text differs", lambda: run(inp, src("ORG-000600", None, live=live.replace(cut, b"Extra words here. " + cut))))
-    run(inp, src("ORG-000600", None, live=live + b"<!-- a fresh live page may differ in raw bytes -->"))  # must pass: only the extracted text and quote are pinned
+    expect("live bytes with a new comment (same text)", "complete raw responses", lambda: run(inp, src("ORG-000600", None, live=live + b"<!-- a fresh live page may differ in raw bytes -->")))
+    require(len(build.LIVE_RAW) == 11 and sum(len(v) for v in build.LIVE_RAW.values()) == 19 and {c["live_url"] for c in inp["CANDIDATES"]} == set(build.LIVE_RAW), "LIVE_RAW must hold 11 urls and 19 observed responses")
+    for o, old, bad in (("ORG-000189", b"RV", b'<span style="text-decoration:line-through">RV</span>'),
+                        ("ORG-000480", b"delivers", b'<span aria-hidden="true" class="notice-header">no longer </span>delivers'),
+                        ("ORG-001817", b"<em>Die Cutting: </em>", b'<em>Die Cutting: </em><span aria-hidden="true">We no longer offer the adhesive option described below. </span>')):
+        lv = srcs[stem(o)][1]
+        require(lv.count(old) == 1 and gate.capture_text(lv.replace(old, bad)) == gate.capture_text(lv), f"{o}: the live plant must keep the extracted text")
+        expect(f"{o}: live page edited where the readings cannot see it", "complete raw responses", lambda: run(inp, src(o, None, live=lv.replace(old, bad))))
     def wrapped(raw, qb, head, tail):
         out = raw.replace(qb, head + qb + tail)
         require(out != raw and gate.capture_text(out) == gate.capture_text(raw), "the plant must keep the extracted text")

@@ -295,6 +295,21 @@ def cue(c, text, off):
         require(ok, f"{o}: {v} quote fails its scope cue ({kind} {arg!r})")
 
 
+LIVE_RAW = {  # live url -> sha256 of each complete raw response collected on 2026-12-14 (11 first, 8 second; no others)
+    "https://www.piedmontplastics.com/products": ("37987d5f58eea0cde8d4ecd85b04fbc82a97d578d0fe63039d2d8c3d35f13c3b", "7bdceaf0d4056a11d00c0d5c500216ae9c97491062727ab53c52de9e2b6f7938"),
+    "https://nextgenplastics.com/our-story/": ("03a5be11069faef04cc7eb16e5dd4b3400ccc421f022485854023d459f3e2779", "4e7df2b44886deae9d6e8f1b739011be9d59972460902012cc8ce511e84a1f1a"),
+    "https://lairdplastics.com/": ("f8ac1a79848bd0dba980e6a6f8132a8d54687d2300f75a43a856d60d67d7fee9", "5acb6284c63ee5544b4504140dd44951938241b3be590a2c8d4e7260ab362fc2"),
+    "https://wvintl.com/": ("99faa1999ed59b8720fa86cf9b919cb89be33045475adc669adb2b00009ec386", "f833a9a0054f8a25ebb9909ebfac2203a719f288b1d20dd40ca7e27993968c81"),
+    "https://www.gbsa.com/": ("d7ff9e5605428a8ff1b3f18836656a99020b58747490d5f520dc7fd2dae7275e",),
+    "https://northamericanseal.com/": ("f37ad684b45c38e165aca31f65a786461b204bfcbf6ef1871a47bb77eb366b3a", "3d51cec8d47bb155a91f9a2055a4c73eed4cb4da45cb4acacefa6899864a9d72"),
+    "https://www.palmerholland.com/markets-landing/consumer-life-sciences/food-and-nutrition/processing-and-packaging": ("758c09335372efa74f0218cb252865b6840cd7e3791ea7e798a22f928b411082",),
+    "https://www.technoform.com/en/about-us": ("2c25816e8a8cec6d48cb20536746ee6b244f4f3b7b2fd14905f43a582a7aef31", "0c16f93871f7249fab95ff8f2f69101826f6ab50032ea3ad288ef4222d63589a"),
+    "https://delcollc.com/": ("e2d8f4933c42b464afdc3fb5aead1ab1415d31fa22e32eaeeb89c319cab20058", "b1ddac5f7baf6a193b07401b29b63e449973fb06a7b0d55f2eb86ba803be91c2"),
+    "https://www.akronbelting.com/products": ("43dea8cd1b5e0e08145e681f8c095505c565e080daa2b1658179b5117e7d960d", "eb36f2c32f95a8e90736e6de718ffd4ed19a05f747fb11556daa757b798279ff"),
+    "https://www.g2materials.com/services": ("e7a24cd854691a31f1d87e97a985a5acfbe5eb30e6402f201e46d5d0fb72ab0c",),
+}
+
+
 def verify_candidate(c, website, arch, live):
     o, f, v = key(c)
     require(v in vocabulary(f), f"{o}: {v} is outside the {f} vocabulary")
@@ -319,6 +334,8 @@ def verify_candidate(c, website, arch, live):
     require(in_body(live, q), f"{o}: live quote is only in a heading")
     require(same_reading(live, lt, q, int(c["live_offset"])), f"{o}: live quote differs when deleted text is dropped and aria-hidden text is kept")
     cue(c, lt, int(c["live_offset"]))
+    # last: any edit to a live page, even one the readings above cannot see, fails closed. A legitimate change of the live markup needs a new dated, reviewed response set.
+    require(sha(live) in LIVE_RAW.get(c["live_url"], ()), f"{o}: live bytes are not one of the complete raw responses observed on {DAY} for {c['live_url']}")
 
 
 class Review(gate._Text):
