@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Eighteen own-site company values (9 markets, 8 materials, 1 process) on fifteen PIC-18 organizations, from pinned Wayback bytes and same-day live pages.
+"""Seventeen own-site company values (8 markets, 8 materials, 1 process) on fifteen PIC-18 organizations, from pinned Wayback bytes and same-day live pages.
 
 A read-only library for check.py: plan() rebuilds every changed file from the pinned base and writes nothing. The data was
 written once from this plan; this file has no writer, so a later checkout cannot be overwritten by rerunning it.
@@ -69,16 +69,21 @@ SECTIONS = {"processes": ("### 3.1 Processes", "### 3.2 Materials"), "materials"
 BASIS_FIELDS = ("markets_served", "processes")  # SCHEMA §4.24 generates basis for these two; materials adds no basis row
 # A quote must carry one of these words for its value; a value with no entry cannot be added, so no tag can be swapped in.
 NEEDS_WORD = {"acrylic_pmma": ("acrylic",), "coatings": ("coating",), "thermosets": ("thermoset",), "composites_frp": ("frp",), "pvc": ("pvc",),
-              "thermoplastics": ("thermoplastic",), "extrusion_profile": ("profile",), "agriculture": ("agricultur",), "food_processing_foodservice": ("food",),
+              "thermoplastics": ("thermoplastic",), "extrusion_profile": ("profile",), "agriculture": ("agricultur",), "food_processing_foodservice": ("food processing", "food service", "foodservice", "institutional food"),
               "medical_healthcare_general": ("healthcare", "medical"), "appliances": ("appliances",), "cosmetics_personal_care": ("personal care",),
               "automotive_unspecified": ("automotive",), "energy_oil_gas": ("oil and gas",)}
 # Per-claim scope cues on the page text: the heading line just before the list, the list's last item, or the company or product named first.
-CUES = {("ORG-000751", "food_processing_foodservice"): ("before", "Industries Served"),
-        ("ORG-000189", "food_processing_foodservice"): ("before", "Industries we serve"), ("ORG-000189", "medical_healthcare_general"): ("before", "Industries we serve"),
-        ("ORG-000909", "appliances"): ("ends", "Appliances"), ("ORG-000156", "energy_oil_gas"): ("starts", "Swagelok Company"),
-        ("ORG-000289", "composites_frp"): ("has", "PVC/FRP"), ("ORG-000289", "pvc"): ("has", "PVC/FRP"),
-        ("ORG-000525", "extrusion_profile"): ("starts", "Profile Plastics, Inc. manufactures extruded"),
-        ("ORG-000312", "agriculture"): ("has", "utility sliders for the agricultural"), ("ORG-001667", "medical_healthcare_general"): ("starts", "Markets we serve include:")}
+CUES = {("ORG-000751", "food_processing_foodservice"): [("before", "Industries Served"), ("has", "Institutional Food Industry")],
+        ("ORG-000189", "medical_healthcare_general"): [("before", "Industries we serve")],
+        ("ORG-000909", "appliances"): [("ends", "Appliances")], ("ORG-000156", "energy_oil_gas"): [("starts", "Swagelok Company")],
+        ("ORG-000289", "composites_frp"): [("has", "PVC/FRP")], ("ORG-000289", "pvc"): [("has", "PVC/FRP")],
+        ("ORG-000525", "extrusion_profile"): [("starts", "Profile Plastics, Inc. manufactures extruded")],
+        ("ORG-000312", "agriculture"): [("has", "utility sliders for the agricultural")], ("ORG-001667", "medical_healthcare_general"): [("starts", "Markets we serve include:")]}
+# Field-only holds (the line names the owner and field but not the value) that this packet's own claim settles; any other one stops the build.
+FIELD_HOLDS = {("ORG-000312", "markets_served"): ("tasks/pic18-markets-3-2026-11-16/holds.csv", "tasks/pic18-markets-certs-2026-11-16/holds.csv")}  # settling fact: an exact-entity own-product narrative naming the market (utility sliders for the agricultural market)
+# EVD-483499 (ORG-000189 food_processing_foodservice) was built, then dropped after review: "Food & Beverage" alone may include packaging (SCHEMA §3.3, §4.4; tasks/markets-certs-tier1-round7-2026-11-06/holds.csv lines 102 and 104). Never reused; every other id and proof is unchanged.
+RETIRED = {"EVD-483499"}
+ISSUED = [f"EVD-{n}" for n in range(483497, 483515) if f"EVD-{n}" not in RETIRED]
 CONTACT = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]*\d{3}[ .-]*\d{4}\b|\b\d{1,6}\s+(?:(?:[\w.'-]+)\s+){1,6}(?:street|avenue|road|lane|drive|boulevard|court|place|terrace|way|st|ave|rd|ln|dr|blvd|ct)\b", re.I)
 
 
@@ -256,10 +261,21 @@ def in_body(raw, quote, cls=None):
 
 
 @lru_cache(None)
+def is_hold_file(path):
+    return re.search(r"(HELD|HOLDS?|REMOVALS|NEGATIVES|WITHDRAW)[^/]*\.csv$", path, re.I) is not None
+
+
+@lru_cache(None)
 def hold_files(base):
     return tuple((p, tuple(base_blob(base, p).decode("utf-8", "replace").splitlines()))
                  for p in git("ls-tree", "-r", "--name-only", base, "tasks/").decode().split("\n")
-                 if re.search(r"(HELD|REMOVALS|NEGATIVES|WITHDRAW)[^/]*\.csv$", p, re.I))
+                 if is_hold_file(p))
+
+
+@lru_cache(None)
+def field_only_holds(base, o, f, v):
+    """Hold lines that name the owner and the field but not the value: a literal-key scan cannot read what they hold."""
+    return sorted(p for p, lines in hold_files(base) for line in lines if o in line and f in line and v not in line)
 
 
 @lru_cache(None)
@@ -269,14 +285,14 @@ def prior_withdrawal(base, o, v):
             raise SystemExit(f"{o}: {v} has a prior hold or withdrawal in {p}")
 
 
-def cue(c, text):
+def cue(c, text, off):
+    """text is the page text the quote sits in (archive or live) and off its offset in that text."""
     o, f, v = key(c)
-    q, off = c["quote"], int(c["quote_offset"])
+    q = c["quote"]
     require(v in NEEDS_WORD and any(w in q.lower() for w in NEEDS_WORD[v]), f"{o}: {v} needs one of {NEEDS_WORD.get(v)} in the quote")
-    kind, arg = CUES.get((o, v), (None, None))
-    ok = {None: True, "before": text[:off].rstrip().endswith(arg or ""), "ends": q.rstrip().endswith(arg or ""),
-          "starts": q.startswith(arg or ""), "has": (arg or "") in q}[kind]
-    require(ok, f"{o}: {v} quote fails its scope cue ({kind} {arg!r})")
+    for kind, arg in CUES.get((o, v), []):
+        ok = {"before": text[:off].rstrip().endswith(arg), "ends": q.rstrip().endswith(arg), "starts": q.startswith(arg), "has": arg in q}[kind]
+        require(ok, f"{o}: {v} quote fails its scope cue ({kind} {arg!r})")
 
 
 def verify_candidate(c, website, arch, live):
@@ -294,19 +310,19 @@ def verify_candidate(c, website, arch, live):
     require(len(q) >= 20 and not CONTACT.search(q) and "█" not in q, f"{o}: quote is short or carries contact data")
     require(text.count(q) == 1 and text.startswith(q, int(c["quote_offset"])), f"{o}: archive quote is not once at its offset")
     require(in_body(arch, q), f"{o}: archive quote is only in a heading")
-    cue(c, text)
+    cue(c, text, int(c["quote_offset"]))
     require(live is not None, f"{o}: live page missing")
     lt = gate.capture_text(live)
     require(lt.count(q) == 1, f"{o}: live quote is not once")
     require(lt.find(q) == int(c["live_offset"]) and sha(lt.encode()) == c["live_text_sha256"], f"{o}: live text differs from the 2026-12-14 reading")
     require(in_body(live, q), f"{o}: live quote is only in a heading")
-    cue(c, lt)
+    cue(c, lt, int(c["live_offset"]))
 
 
 def plan(base, inp, srcs):
     spec, cands, reads = inp["SPEC"], inp["CANDIDATES"], inp["READS"]
     ks = [key(c) for c in cands]
-    require(len(ks) == 18 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the eighteen unique pairs")
+    require(len(ks) == 17 == len(set(ks)) == len(spec) and {key(r) for r in spec} == set(ks), "SPEC must match the seventeen unique pairs")
     owners = {c["owner"] for c in cands}
     require(len(owners) == 15 and len({c["stem"] for c in cands}) == 16, "the pairs must cover fifteen owners and sixteen pages")
     require(all(v.strip() for r in cands for v in r.values()) and all(v.strip() for r in reads for v in r.values()), "a candidate or reading has a blank cell")
@@ -334,6 +350,12 @@ def plan(base, inp, srcs):
     used |= {r["evidence_id"] for r in parse(base_blob(base, "data/archive_links.csv"))[1]} | reserved_ids(ROOT / "tasks")["EVD"]
     first = max(max(int(i.split("-")[1]) for i in used) + 1, FIRST_ID)
     new, evidence, proofs, links, claims, basis = {}, [], [], [], [], []
+    ids, k = [], first
+    while len(ids) < len(cands):  # skip retired ids; every other row keeps its number
+        if f"EVD-{k:06d}" not in RETIRED:
+            ids.append(f"EVD-{k:06d}")
+        k += 1
+    require(ids == ISSUED, "evidence ids differ from the issued list (a retired id was reused or a row renumbered)")
     for n, c in enumerate(sorted(cands, key=key)):
         o, f, v = key(c)
         path, org = orgs[o]
@@ -342,13 +364,15 @@ def plan(base, inp, srcs):
         require(v not in held, f"{o}: {v} is already held on the company")
         require(v not in held_sites.get((o, f), set()), f"{o}: {v} is already held on a site")
         prior_withdrawal(base, o, v)
+        require(set(field_only_holds(base, o, f, v)) <= set(FIELD_HOLDS.get((o, f), ())) and (not FIELD_HOLDS.get((o, f)) or (o, v) in CUES),
+                f"{o}: {v} has an unacknowledged field-only hold: {field_only_holds(base, o, f, v)[:2]}")
         verify_candidate(c, org["website"], *srcs[c["stem"]])
         rs = by.get((o, f, v), [])
         require(len(rs) == 2 and {gate.family_of_text(r["reader_family"]) for r in rs} == FAMILIES, f"{o}: {v} needs both readers (openai and anthropic)")
         for r in rs:
             require((r["verdict"], r["reader_date"], r["quote"]) == ("VERIFIED", DAY, c["quote"]), f"{o}: {v} reading is not VERIFIED on the candidate quote")
         reader = next(r for r in rs if gate.family_of_text(r["reader_family"]) == "openai")
-        eid = f"EVD-{first + n:06d}"
+        eid = ids[n]
         ev = dict(evidence_id=eid, record_table="organizations", record_id=o, claim_type="scope",
                   claim_detail=f"{LABELS[f]}: {v} (Wayback capture); quote: {c['quote']}", source_class="own_site", source_ref=c["url"],
                   observed_date=DAY, tier_effect=f"supports_{org['verification_tier']}", created_by=LABEL, notes="", address_role="")

@@ -5,7 +5,7 @@
     python3 -IB check.py --saved DIR        offline: DIR holds the 32 pinned ORG-NNNNNN-HASH-capture/-live .bin/.json receipts and nothing else named ORG-*
     python3 -IB check.py ... --binding-gate also run the binding gate on the committed tree (`git commit-tree` writes one temporary, unreferenced Git object; no ref or file changes)
 """
-import argparse, ast, copy, json, shutil, tempfile
+import argparse, ast, copy, json, re, shutil, tempfile
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -69,9 +69,9 @@ def plants(base, inp, srcs, saved):
     expect("value already held on a site", "already held on a site", lambda: retag("ORG-000586", "thermoplastics", "adhesives_sealants"))
     expect("foreign domain", "outside the owner's domain", lambda: edit(lambda i: cand(i, "ORG-000751", url="https://unrelated.example/")))
     expect("live page not the cited page", "must be the cited page", lambda: edit(lambda i: cand(i, "ORG-000751", live_url="https://unrelated.example/")))
-    expect("citation differs within a page", "differ within a page", lambda: edit(lambda i: cand(i, "ORG-000189", "medical_healthcare_general", capture_date="2026-05-18")))
-    expect("short pair list", "eighteen unique pairs", lambda: edit(lambda i: i["SPEC"].pop()))
-    expect("extra pair", "eighteen unique pairs", lambda: edit(lambda i: i["SPEC"].append(dict(owner="ORG-000289", field="materials", value="coatings"))))
+    expect("citation differs within a page", "differ within a page", lambda: edit(lambda i: cand(i, "ORG-000289", "pvc", capture_date="2026-05-18")))
+    expect("short pair list", "seventeen unique pairs", lambda: edit(lambda i: i["SPEC"].pop()))
+    expect("extra pair", "seventeen unique pairs", lambda: edit(lambda i: i["SPEC"].append(dict(owner="ORG-000289", field="materials", value="coatings"))))
     expect("swapped sources", "differ from the pinned sha256", lambda: run(inp, dict(srcs, **{stem("ORG-000458"): srcs[stem("ORG-000156")], stem("ORG-000156"): srcs[stem("ORG-000458")]})))
     expect("missing archive", "archive bytes missing", lambda: run(inp, src("ORG-000458", None, arch=None)))
     expect("missing live", "live page missing", lambda: run(inp, src("ORG-000458", None, live=None)))
@@ -120,13 +120,60 @@ def plants(base, inp, srcs, saved):
     def cue(o, v, quote=None, text=None):
         c = dict(rows_of(inp, o, v)[0])
         c["quote"] = quote or c["quote"]
-        build.cue(c, text if text is not None else gate.capture_text(srcs[c["stem"]][0]))
+        build.cue(c, text if text is not None else gate.capture_text(srcs[c["stem"]][0]), int(c["quote_offset"]))
     expect("Convertapax: no Industries Served heading before the list", "scope cue", lambda: cue("ORG-000751", "food_processing_foodservice", text=gate.capture_text(srcs[stem("ORG-000751")][0]).replace("Industries Served", "Our partners")))
     expect("GBSA: no Industries we serve heading before the list", "scope cue", lambda: cue("ORG-000189", "medical_healthcare_general", text=gate.capture_text(srcs[stem("ORG-000189")][0]).replace("Industries we serve", "Our partners")))
     expect("CRT: quote without the combined PVC/FRP wording", "scope cue", lambda: cue("ORG-000289", "pvc", quote=rows_of(inp, "ORG-000289", "pvc")[0]["quote"].replace("PVC/FRP", "PVC and FRP")))
     expect("Jerico: list continues past Appliances", "scope cue", lambda: cue("ORG-000909", "appliances", quote=rows_of(inp, "ORG-000909", "appliances")[0]["quote"] + " Transportation"))
     expect("Swagelok: quote not led by the company", "scope cue", lambda: cue("ORG-000156", "energy_oil_gas", quote="The " + rows_of(inp, "ORG-000156", "energy_oil_gas")[0]["quote"]))
     expect("Profile Plastics: not the opening sentence", "scope cue", lambda: cue("ORG-000525", "extrusion_profile", quote="We offer " + rows_of(inp, "ORG-000525", "extrusion_profile")[0]["quote"]))
+    # GBSA "Food & Beverage" as food_processing_foodservice: the old false pass, then the rejection (SCHEMA §3.3, §4.4)
+    def gbsa_food():
+        i = copy.deepcopy(inp)
+        for n in ("SPEC", "CANDIDATES", "READS"):
+            [r.update(value="food_processing_foodservice") for r in i[n] if r["owner"] == "ORG-000189"]
+        return i
+    rule = build.NEEDS_WORD
+    build.NEEDS_WORD = dict(rule, food_processing_foodservice=("food",))
+    try:
+        build.plan(base, gbsa_food(), srcs)  # the old rule let a bare "Food & Beverage" stand for food processing and foodservice
+    finally:
+        build.NEEDS_WORD = rule
+    expect("GBSA Food & Beverage as food_processing_foodservice", "needs one of", lambda: build.plan(base, gbsa_food(), srcs))
+    expect("GBSA food pair reintroduced as an eighteenth pair", "seventeen unique pairs", lambda: edit(lambda i: i["SPEC"].append(dict(owner="ORG-000189", field="markets_served", value="food_processing_foodservice"))))
+    cq = rows_of(inp, "ORG-000751", "food_processing_foodservice")[0]["quote"]
+    expect("Convertapax food without Institutional Food Industry", "needs one of", lambda: cue("ORG-000751", "food_processing_foodservice", quote=cq.replace("Institutional Food Industry", "Food Industry")))
+    def reissue():
+        keep = build.RETIRED
+        build.RETIRED = set()
+        try:
+            run()
+        finally:
+            build.RETIRED = keep
+    expect("retired id reissued to the next row", "evidence ids differ", reissue)
+    # live cues read the live offset
+    lc = dict(rows_of(inp, "ORG-000751", "food_processing_foodservice")[0])
+    shifted = "Shift " + gate.capture_text(srcs[lc["stem"]][1])
+    build.cue(lc, shifted, int(lc["live_offset"]) + 6)  # must pass: the shifted live text with its own offset
+    expect("live cue read at the archive offset", "scope cue", lambda: build.cue(lc, shifted, int(lc["quote_offset"])))
+    # hold scan: holds.csv and HOLDS.csv count, and field-only holds are named, not skipped
+    old_pattern = r"(HELD|REMOVALS|NEGATIVES|WITHDRAW)[^/]*\.csv$"
+    require(not re.search(old_pattern, "tasks/x/holds.csv", re.I) and build.is_hold_file("tasks/x/holds.csv") and build.is_hold_file("tasks/x/HOLDS.csv") and not build.is_hold_file("tasks/x/inputs.csv"), "holds.csv must be scanned, which the old pattern missed")
+    duo = "tasks/pic18-markets-certs-2026-11-16/holds.csv"
+    require(set(build.field_only_holds(base, "ORG-000312", "markets_served", "agriculture")) == set(build.FIELD_HOLDS[("ORG-000312", "markets_served")]), "the real field-only holds on Duo-Corp differ from the acknowledged list")
+    def with_holds(path, line):
+        keep = build.hold_files
+        build.hold_files = lambda b: ((path, (line,)),)
+        build.prior_withdrawal.cache_clear(), build.field_only_holds.cache_clear()
+        try:
+            return run()
+        finally:
+            build.hold_files = keep
+            build.prior_withdrawal.cache_clear(), build.field_only_holds.cache_clear()
+    expect("literal hold in a holds.csv", "prior hold or withdrawal", lambda: with_holds("tasks/x/holds.csv", "ORG-000751,markets_served,STILL_UNCERTAIN,food_processing_foodservice"))
+    expect("field-only hold on another owner", "unacknowledged field-only hold", lambda: with_holds("tasks/x/holds.csv", "ORG-000458,markets_served,STILL_UNCERTAIN,held"))
+    expect("Duo-Corp field-only hold in an unlisted file", "unacknowledged field-only hold", lambda: with_holds("tasks/x/holds.csv", "ORG-000312,markets_served,STILL_UNCERTAIN,held"))
+    with_holds(duo, "ORG-000312,markets_served,STILL_UNCERTAIN,held")  # must pass: Duo-Corp's utility-slider narrative is the settling fact
     # baseline and folder
     want = build.expected_baseline(base)
     expect("baseline entry kept", "baseline differs", lambda: build.check_baseline(base, base_blob(base, build.BASELINE)))
@@ -184,7 +231,7 @@ def main():
     for p, b in {**data, **{str((HERE / n).relative_to(ROOT)): b for n, b in packet.items()}}.items():
         require((ROOT / p).read_bytes() == b, f"{p}: differs from the reconstruction")
     ids = [e["evidence_id"] for e in evidence]
-    require(ids == [f"EVD-{n}" for n in range(483497, 483515)] and "EVD-483494" not in ids, "evidence ids must run EVD-483497 to EVD-483514, above the retired EVD-483494")
+    require(ids == build.ISSUED and len(ids) == 17 and not set(ids) & {"EVD-483494", "EVD-483499"}, "evidence ids must run EVD-483497 to EVD-483514 without the retired EVD-483499, above the retired EVD-483494")
     # whole tree against the pinned base: tracked changes must all be planned; only untracked skills/ is ignored
     prefix = str(HERE.relative_to(ROOT)) + "/"
     tracked = set(git("diff", "--name-only", base).decode().split())
@@ -215,7 +262,7 @@ def main():
             require(set(was) <= set(now) and set(now) - set(was) == {r["value"] for r in mine if r["field"] == f}, f"{o}: {f} differs from held values plus the claimed values")
             blank += not was
     rows = sorted(list(parse(base_blob(base, BASIS))[1]) + basis, key=value_basis.KEY)
-    require(len(basis) == 10 and (ROOT / BASIS).read_bytes() == value_basis.render(rows).encode(), "value_basis.csv is not base + ten stated rows")
+    require(len(basis) == 9 and (ROOT / BASIS).read_bytes() == value_basis.render(rows).encode(), "value_basis.csv is not base + nine stated rows")
     problems, _ = value_basis.check()
     require(not problems, f"basis generation differs: {problems[:3]}")
     idx, bidx = gate.Index.load(), gate.Index.load(base)
