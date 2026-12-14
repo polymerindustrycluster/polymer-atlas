@@ -30,6 +30,9 @@ RECEIPT_PINS = {
     "ORG-002131-capture.json": "0d7eed81b1beb8cbbf2b0df17ff82754d5e8fc5354d503605f1deea95ba3ef12",
 }
 BASE = "5489f1831041f80e779328c322abeddd095c0156"  # the only base this packet rebuilds from
+BASELINE = "scripts/validate_debt_baseline.json"
+BASELINE_ID = "ORG-001640"  # M-Line: its first supports_A evidence ends its V-65 debt (SCHEMA §4.13), so the one baseline line goes
+PACKET_FILES = {"README.md", "AUDIT.md", "SPEC.csv", "READS.csv", "CANDIDATES.csv", "BINDING_PROOF.csv", "CLAIMS_CHECKED.csv", "INPUTS.sha256", "build.py", "check.py"}
 FAMILIES = {"openai", "anthropic"}
 FIRST_ID = 483474  # the base maximum is EVD-483473; allocate from here, or above the base maximum if that is higher
 INPUTS = ("SPEC.csv", "READS.csv", "CANDIDATES.csv")
@@ -172,14 +175,45 @@ def fresh_sources(cands):
     return out
 
 
+def expected_baseline(base):
+    """The pinned base baseline minus the one V-65 line for BASELINE_ID, and nothing else."""
+    old = base_blob(base, BASELINE)
+    lines = old.split(b"\n")
+    gone = [i for i, l in enumerate(lines) if l.strip().rstrip(b",") == f'"{BASELINE_ID}"'.encode()]
+    require(len(gone) == 1 and BASELINE_ID in json.loads(old)["rules"]["V-65"], f"the base baseline must list {BASELINE_ID} once, under V-65")
+    return b"\n".join(lines[:gone[0]] + lines[gone[0] + 1:])
+
+
+def check_baseline(base, blob):
+    require(blob == expected_baseline(base), f"baseline differs from the pinned base minus the {BASELINE_ID} V-65 line")
+    require(BASELINE_ID not in json.loads(blob)["rules"]["V-65"], f"{BASELINE_ID} is still in the V-65 baseline")
+
+
+def packet_names():
+    """Files in this folder that git tracks or would add (ignored files such as __pycache__ do not count)."""
+    rel = str(HERE.relative_to(ROOT))
+    return sorted(p[len(rel) + 1:] for p in git("ls-files", "-co", "--exclude-standard", "--", rel).decode().split("\n") if p)
+
+
+def check_packet(names):
+    require(sorted(names) == sorted(PACKET_FILES), f"packet folder differs from its ten files: {sorted(set(names) ^ PACKET_FILES)}")
+
+
 class Body(gate._Text):
     # a heading alone cannot supply a market quote
     SKIP = gate._Text.SKIP | {"h1", "h2", "h3", "h4", "h5", "h6"}
     SKIP_ROLES = gate._Text.SKIP_ROLES | {"heading"}
 
+    def handle_starttag(self, tag, attrs):
+        # role is a case-blind token list: "heading ", "heading\t" and "presentation heading" all name a heading
+        def role(v):
+            tokens = (v or "").lower().split()
+            return next((t for t in tokens if t in self.SKIP_ROLES), " ".join(tokens))
+        super().handle_starttag(tag, [(k, role(v) if k == "role" else v) for k, v in attrs])
 
-def in_body(raw, quote):
-    body = Body()
+
+def in_body(raw, quote, cls=None):
+    body = (cls or Body)()
     body.feed(raw.decode("utf-8", "replace"))
     body.close()
     return quote in gate.norm_space(" ".join(body.main or body.parts))

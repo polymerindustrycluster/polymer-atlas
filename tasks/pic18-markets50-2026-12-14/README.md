@@ -14,6 +14,8 @@ Ten `markets_served` values on five Ohio organizations, each with one own-site s
 - M-Line (ORG-001640, tier A): aerospace_defense (aerospace named; defense is not), automotive_unspecified (no OEM or aftermarket split), medical_healthcare_general (no device claim), from "Our Industries include aerospace, medical, automotive, instrumentation and more." Instrumentation is not added.
 - US Molding Machinery (ORG-002131, tier B): tire_rubber_goods, from "our customers in the rubber products industry". The page names no tire customers; the tag is read as rubber goods.
 
+The packet also removes one line from `scripts/validate_debt_baseline.json`: ORG-001640 leaves the V-65 list, because M-Line's new `supports_A` evidence ends its debt (SCHEMA §4.13). The V-65 count of baselined rows falls from 1321 to 1320. No other script changes.
+
 Each statement names a customer industry of the company. No claim covers a plant, a sale or current activity. Tiers and every other value stay as they were. The #679 packet and its journal are not touched.
 
 ## Archive and live pages
@@ -28,11 +30,11 @@ Each statement names a customer industry of the company. No claim covers a plant
 
 ## Replay
 
-`python3 -I tasks/pic18-markets50-2026-12-14/check.py --binding-gate` fetches the five archived pages and the Polycase live page with the declared transport. `--saved DIR` replays offline from the six pinned receipt pairs (`ORG-NNNNNN-capture|live.bin/.json`). The quote must appear once, in the page body outside headings, in each archive and in the Polycase live page, with the pinned live text hash and offset. The check also fails on missing, altered or reformatted inputs, wrong CSV headers, a blank or extra cell, citations that differ within an owner, swapped sources, a repeated quote, an owner that already holds a market, an unplanned changed path, a lost row or a basis that differs. `--saved` requires exactly six receipts, each pinned by its own sha256 and observed on 2026-12-14 UTC, no repeated JSON key, no extra field, and no other file named `ORG-*` in the directory; a live receipt for any owner but Polycase counts as unexpected. It rebuilds from the pinned base only and writes nothing; `build.py` is a read-only library with no apply step. It uses no `assert`, so `python3 -O` runs the same tests. Only untracked `skills/` is ignored. It plants 39 defects and requires each to fail for its own stated reason.
+`python3 -I tasks/pic18-markets50-2026-12-14/check.py --binding-gate` fetches the five archived pages and the Polycase live page with the declared transport. `--saved DIR` replays offline from the six pinned receipt pairs (`ORG-NNNNNN-capture|live.bin/.json`). The quote must appear once, in the page body outside headings, in each archive and in the Polycase live page, with the pinned live text hash and offset. The check also fails on missing, altered or reformatted inputs, wrong CSV headers, a blank or extra cell, citations that differ within an owner, swapped sources, a repeated quote, an owner that already holds a market, an unplanned changed path, a lost row or a basis that differs. `--saved` requires exactly six receipts, each pinned by its own sha256 and observed on 2026-12-14 UTC, no repeated JSON key, no extra field, and no other file named `ORG-*` in the directory; a live receipt for any owner but Polycase counts as unexpected. It rebuilds from the pinned base only and writes nothing; `build.py` is a read-only library with no apply step. It uses no `assert`, so `python3 -O` runs the same tests. Only untracked `skills/` is ignored. The heading test reads `role` as a case-blind token list, so `role="heading "`, a tab, capitals or a second token still count as a heading; the check proves each variant passed the first commit's test and fails now. The baseline file must equal the pinned base minus that one line, byte for byte. The packet folder must hold exactly its ten files, tracked or not ignored; any other file fails. It plants 49 defects and requires each to fail for its own stated reason.
 
 ## Journal
 
-Base `5489f1831041f80e779328c322abeddd095c0156` (#679). One pass, one commit. Pre-pass copies of the five files below were taken before the first edit.
+Base `5489f1831041f80e779328c322abeddd095c0156` (#679). One pass, one commit. Pre-pass copies of the five files below were taken before the first edit. The baseline file's digest before this packet was `e93cd50531b09f14370f0f7aa119591f1628768b687a2dd222ec4c8e9f2604b5` (unchanged from the base).
 
 File digests before the pass:
 - `tasks/QUEUE.md`: 259d48feb35a41822285ba19facde255431e36d4f86576e05b94b367bb3a7727
@@ -45,4 +47,6 @@ Evidence ids start above the base maximum (EVD-483473) and above every id a `REM
 
 Limits: the pairs are what these five pages say about customer industries on their capture dates. They say nothing about plants, volumes, current activity or other industries on the same pages. The quote files and receipts live in a private store outside the repo, so a clean-checkout replay needs `--saved` with those files or the public fetch.
 
-Rollback: revert the commit, or restore the five files from their pre-pass copies and delete this folder; then rerun validation and the row-loss review. Later changes stay.
+Review round 1 (one commit on 498f8ac2): removed the ORG-001640 line from the V-65 baseline (digest before `e93cd50531b09f14370f0f7aa119591f1628768b687a2dd222ec4c8e9f2604b5`, after `ecf5f6979bab516b52522fa47e51fb13bb98e3c50a1266572e48abc870366672`); made the task heading test role-token aware; restricted the folder to ten files; extended the checker and its plants. Data, inputs and shared scripts are otherwise unchanged. A pre-round copy of the baseline and of this folder's README, build.py and check.py was taken first.
+
+Rollback: revert the commits, or restore the five data and queue files from their pre-pass copies, restore `scripts/validate_debt_baseline.json` (put the ORG-001640 line back in the V-65 list, after `ORG-001632`), and delete this folder; then rerun validation and the row-loss review. Later changes stay.
