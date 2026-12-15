@@ -1,0 +1,19 @@
+scope_method_id,accreditation_id,method_id,material,restrictions,page,created_by
+LSM-000001,LAC-000001,TST-000001,Plastics,,10,claude-code lab-finder-2026-12-14
+LSM-000002,LAC-000001,TST-000002,Vulcanized rubber and thermoplastic elastomers,Method A only,10,claude-code lab-finder-2026-12-14
+LSM-000003,LAC-000001,TST-000003,Thin plastic sheeting,,10,claude-code lab-finder-2026-12-14
+LSM-000004,LAC-000001,TST-000004,Plastics,,11,claude-code lab-finder-2026-12-14
+LSM-000005,LAC-000001,TST-000005,Plastics,,11,claude-code lab-finder-2026-12-14
+LSM-000006,LAC-000001,TST-000006,Vulcanized or thermoplastic rubber,,11,claude-code lab-finder-2026-12-14
+LSM-000007,LAC-000001,TST-000007,Nonmetallic gasket materials,,11,claude-code lab-finder-2026-12-14
+LSM-000008,LAC-000001,TST-000016,Conventional vulcanized rubber and thermoplastic elastomers,,10,claude-code lab-finder-2026-12-14
+LSM-000009,LAC-000001,TST-000017,Rubber,"Types A, D, M and OO",8,claude-code lab-finder-2026-12-14
+LSM-000010,LAC-000001,TST-000018,Rubber,Flexible substrates,10,claude-code lab-finder-2026-12-14
+LSM-000011,LAC-000001,TST-000019,Rubber,Rigid substrates,10,claude-code lab-finder-2026-12-14
+LSM-000012,LAC-000002,TST-000020,,,1,claude-code lab-finder-2026-12-14
+LSM-000013,LAC-000002,TST-000021,,,1,claude-code lab-finder-2026-12-14
+LSM-000014,LAC-000002,TST-000022,,,1,claude-code lab-finder-2026-12-14
+LSM-000015,LAC-000002,TST-000023,,,1,claude-code lab-finder-2026-12-14
+LSM-000016,LAC-000002,TST-000024,,,1,claude-code lab-finder-2026-12-14
+LSM-000017,LAC-000002,TST-000025,,,1,claude-code lab-finder-2026-12-14
+LSM-000018,LAC-000002,TST-000026,Rubber and rubber products,Sections 19 and 35 only,1,claude-code lab-finder-2026-12-14

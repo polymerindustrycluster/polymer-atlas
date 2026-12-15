@@ -163,6 +163,49 @@ class ValidatorMutationTests(unittest.TestCase):
         self.append_row("equipment.csv", dict(self.EQP_OK, source_ref="Ohio Innovation Exchange listing"))
         self.assert_fails_with("source_ref must be the host's own page URL (V-52)")
 
+    LAB_ROWS = {
+        "test_methods": {"method_id": "TST-990001", "standard_code": "ASTM D256", "name": "Izod impact, Method A",
+                         "family": "impact", "aliases": "", "source_ref": "https://www.astm.org/d0256",
+                         "observed_date": "2026-12-14", "created_by": "test"},
+        "lab_test_offerings": {"offering_id": "LTO-990001", "method_id": "TST-990001", "host_org_id": "ORG-000002",
+                               "site_id": "SITE-000002", "program_id": "", "equipment_id": "", "material": "plastics",
+                               "restrictions": "", "access_mode": "fee_for_service",
+                               "source_ref": "https://www.lubrizol.com/testing", "observed_date": "2026-12-14",
+                               "withdrawn_date": "", "created_by": "test"},
+        "lab_accreditations": {"accreditation_id": "LAC-990001", "site_id": "SITE-000002", "accreditor": "A2LA",
+                               "certificate_number": "00123.01", "standard": "ISO/IEC 17025:2017",
+                               "scope_date": "2025-03-01", "valid_to": "2027-03-31",
+                               "source_ref": "https://portal.a2la.org/scopepdf/00123.pdf",
+                               "observed_date": "2026-12-14", "withdrawn_date": "", "created_by": "test"},
+        "accreditation_scope_methods": {"scope_method_id": "LSM-990001", "accreditation_id": "LAC-990001",
+                                        "method_id": "TST-990001", "material": "plastics",
+                                        "restrictions": "Method A only", "page": "2", "created_by": "test"},
+    }
+
+    def append_lab_rows(self, **change):
+        for table, row in self.LAB_ROWS.items():
+            self.append_row(f"{table}.csv", dict(row, **change.get(table, {})))
+
+    def test_v71_lab_finder_rows_accepted(self):
+        self.append_lab_rows()
+        code, out = run_validator(self.data)
+        self.assertEqual(code, 0, out[-1500:])
+
+    def test_v71_offering_site_of_another_host(self):
+        self.append_lab_rows(lab_test_offerings={"site_id": "SITE-000001"})
+        self.assert_fails_with("site_id does not resolve to a site of host_org_id (V-71)")
+
+    def test_v71_accreditation_without_scope_rows(self):
+        for table in ("test_methods", "lab_accreditations"):
+            self.append_row(f"{table}.csv", self.LAB_ROWS[table])
+        self.assert_fails_with("has no accreditation_scope_methods row (V-71)")
+
+    def test_v71_missing_file_and_header(self):
+        (self.data / "lab_accreditations.csv").unlink()
+        self.assert_fails_with("lab_accreditations.csv: file missing")
+        (self.data / "lab_accreditations.csv").write_text("accreditation_id,site_id\n", encoding="utf-8")
+        self.assert_fails_with("lab_accreditations.csv: header does not match the \u00a74.25 field set (V-71)")
+
     def test_v53_engagement_rejects_email_url(self):
         self.append_row("people_engagement.csv", {"engagement_id": "ENG-000001", "person_id": "PERSON-000001",
                         "mode": "consulting", "source_ref": "https://example.edu/people/someone@example.edu",

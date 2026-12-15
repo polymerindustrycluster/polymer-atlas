@@ -11,6 +11,7 @@ import html as html_lib
 import io
 import json
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -2495,6 +2496,292 @@ class PhoneFixesTest(unittest.TestCase):
         self.assertTrue(target(css))
         self.assertFalse(target(css.replace("min-height:24px;line-height:24px", "min-height:17px;line-height:17px")))
         self.assertFalse(target(css.replace(".flinks a{", ".flink a{")))   # the footer row lost its target size
+
+
+LAB_COLS = {
+    "test_methods": ["method_id", "standard_code", "name", "family", "aliases", "source_ref", "observed_date", "created_by"],
+    "lab_test_offerings": ["offering_id", "method_id", "host_org_id", "site_id", "program_id", "equipment_id", "material", "restrictions",
+                           "access_mode", "source_ref", "observed_date", "withdrawn_date", "created_by"],
+    "lab_accreditations": ["accreditation_id", "site_id", "accreditor", "certificate_number", "standard", "scope_date", "valid_to",
+                           "source_ref", "observed_date", "withdrawn_date", "created_by"],
+    "accreditation_scope_methods": ["scope_method_id", "accreditation_id", "method_id", "material", "restrictions", "page", "created_by"],
+}
+EQUIP_COLS = ["equipment_id", "host_org_id", "site_id", "program_id", "name", "equipment_class", "access_mode", "source_ref",
+              "observed_date", "withdrawn_date", "created_by", "notes"]
+HIDDEN = "PRIVATE-CREATOR"   # a created_by value that must never reach a page
+GIT = {"sha": "abc1234", "date": "2026-11-01", "dirty": False}
+
+
+def add_labs(path, tables=tuple(LAB_COLS)):
+    """The fixture database plus synthetic lab tables (invented records, not data)."""
+    con = sqlite3.connect(path)
+
+    def ins(table, cols, **kw):
+        con.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({", ".join(chr(34) + c + chr(34) + " TEXT" for c in cols)})')
+        con.execute(f'INSERT INTO "{table}" ({",".join(kw)}) VALUES ({",".join("?" * len(kw))})', list(kw.values()))
+    for t in tables:
+        con.execute(f'CREATE TABLE "{t}" ({", ".join(chr(34) + c + chr(34) + " TEXT" for c in LAB_COLS[t])})')
+
+    def m(i, code, name, aliases=""):
+        ins("test_methods", LAB_COLS["test_methods"], method_id=f"TST-{i:06d}", standard_code=code, name=name, aliases=aliases,
+            source_ref="https://example.edu/m", created_by=HIDDEN)
+
+    def off(i, mid, host, **kw):
+        ins("lab_test_offerings", LAB_COLS["lab_test_offerings"], offering_id=f"LTO-{i:06d}", method_id=f"TST-{mid:06d}", host_org_id=host,
+            source_ref="https://example.edu/offer", observed_date="2026-12-14", created_by=HIDDEN, **kw)
+
+    def sm(i, acc, mid, **kw):
+        ins("accreditation_scope_methods", LAB_COLS["accreditation_scope_methods"], scope_method_id=f"LSM-{i:06d}",
+            accreditation_id=f"LAC-{acc:06d}", method_id=f"TST-{mid:06d}", created_by=HIDDEN, **kw)
+    if "test_methods" in tables:
+        m(1, "ASTM D638", "Tensile properties of plastics", "tensile;ASTM D-638")
+        m(2, "ASTM D6380", "Fictional neighbour code")
+        m(3, "ISO 527-1", "Plastics tensile, general principles")
+        m(4, "ISO 527-2", "Plastics tensile, moulding and extrusion plastics")
+        m(5, "", "Differential scanning calorimetry", "DSC")
+        m(6, "ASTM D412", "Rubber tension")
+    if "lab_test_offerings" in tables:
+        off(1, 1, "ORG-000501", program_id="PROG-000001", access_mode="fee_for_service", material="plastics")
+        off(2, 5, "ORG-000501", access_mode="collaboration")
+        off(3, 2, "ORG-000501", access_mode="fee_for_service", withdrawn_date="2026-12-01")
+        off(4, 4, "ORG-000001", site_id="SITE-000001", access_mode="not_stated")
+    if "lab_accreditations" in tables:
+        for i, site, wd in ((1, "SITE-000001", ""), (2, "SITE-000002", "2026-11-01")):
+            ins("lab_accreditations", LAB_COLS["lab_accreditations"], accreditation_id=f"LAC-{i:06d}", site_id=site, accreditor="A2LA",
+                certificate_number=f"0255.0{i}", standard="ISO/IEC 17025:2017", scope_date="2025-01-31", valid_to="2028-01-31",
+                source_ref="https://example.org/scope.pdf", observed_date="2026-12-14", withdrawn_date=wd, created_by=HIDDEN)
+    if "accreditation_scope_methods" in tables:
+        sm(1, 1, 6, material="rubber", restrictions="Method A only", page="3")
+        sm(2, 1, 3, page="4")
+        sm(3, 2, 6, restrictions="Withdrawn certificate entry", page="1")
+    for i, host, name, cls, acc in ((1, "ORG-000501", "Differential Scanning Calorimetry (DSC)", "dsc", "not_stated"),
+                                    (2, "ORG-000001", "Capillary rheometer", "rheometer_capillary", "fee_for_service")):
+        ins("equipment", EQUIP_COLS, equipment_id=f"EQP-{i:06d}", host_org_id=host, name=name, equipment_class=cls, access_mode=acc,
+            source_ref="https://example.edu/eq", observed_date="2026-12-14", created_by=HIDDEN, notes="private booking note")
+    con.commit()
+    con.close()
+
+
+# A stand-in page for labs.js: no browser, just the elements the script reads. Each query is a fresh page load.
+LABS_NODE = r"""
+const fs = require('fs'), vm = require('vm');
+const cfg = JSON.parse(fs.readFileSync(0, 'utf8'));
+function El(attrs) { this.a = attrs || {}; this.hidden = false; this.textContent = ''; this.children = []; this.open = false; }
+El.prototype.getAttribute = function (k) { return this.a[k]; };
+El.prototype.setAttribute = function (k, v) { this.a[k] = v; };
+El.prototype.addEventListener = function () {};
+El.prototype.appendChild = function (c) { this.children.push(c); return c; };
+El.prototype.querySelector = function (sel) { return sel === '.count' ? this.count : null; };
+const items = cfg.items.map(function (i) { return new El(i); });
+const secs = ['o', 's', 'e'].map(function (k) { const s = new El({'data-sec': k}); s.count = new El(); return s; });
+const out = [];
+cfg.queries.forEach(function (c) {
+  const q = new El(), acc = new El(), kind = new El(); q.value = ''; acc.value = ''; kind.value = ''; acc.options = [{value: ''}, {value: 'fee_for_service'}]; kind.options = [{value: ''}, {value: 's'}];
+  const byId = {labform: {elements: {q: q, access: acc, kind: kind}, addEventListener() {}}, labstatus: new El(), labnone: new El(), labvariants: new El(),
+    labhost: new El(), labsites: {textContent: '{}'}, labmapbtn: new El(), labmap: new El(), labmapnote: new El(), labtiles: new El()};
+  const doc = {addEventListener() {}, getElementById: function (id) { return byId[id]; }, createTextNode: function (t) { return {textContent: t}; },
+    createElement: function () { return new El(); }, querySelectorAll: function (s) { return s === '.lab' ? items : s === '[data-sec]' ? secs : []; }};
+  const search = '?q=' + encodeURIComponent(c.q) + (c.access ? '&access=' + c.access : '') + (c.kind ? '&kind=' + c.kind : '') + (c.host ? '&host=' + c.host : '');
+  const ctx = {document: doc, location: {search: search, pathname: '/labs.html', hash: ''}, history: {replaceState() {}}, setTimeout: setTimeout, clearTimeout: clearTimeout, addEventListener() {},
+    URLSearchParams: URLSearchParams, encodeURIComponent: encodeURIComponent};
+  items.forEach(function (i) { i.hidden = false; });
+  vm.runInNewContext(cfg.js, ctx);
+  out.push({shown: items.map(function (i, n) { return i.hidden ? -1 : n; }).filter(function (n) { return n >= 0; }),
+            variants: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.textContent; }).filter(function (t) { return /\(\d+\)$/.test(t); })});
+});
+console.log(JSON.stringify(out));
+"""
+
+
+class LabFinderTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.dir = Path(cls.tmp.name)
+        cls.db = cls.dir / "labs.db"
+        make_db(cls.db)
+        con = sqlite3.connect(cls.db)
+        con.execute("UPDATE sites SET latitude='41.08', longitude='-81.51' WHERE site_id='SITE-000001'")
+        con.commit()
+        con.close()
+        add_labs(cls.db)
+        cls.out = cls.dir / "site"
+        cls.result = build_site.build_site(cls.db, cls.out, None, repo_url="https://example.com/repo", git=GIT, today="2026-11-01")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, rel):
+        return (self.out / rel).read_text(encoding="utf-8")
+
+    def items(self):
+        return re.findall(r'<li class="lab" ([^>]*)>(.*?)</li>', self.read("labs.html"), re.S)
+
+    def build(self, name, fn):
+        db = self.dir / f"{name}.db"
+        db.unlink(missing_ok=True)
+        make_db(db)
+        fn(db)
+        return lambda **kw: build_site.build_site(db, self.dir / name, None, git=GIT, today="2026-11-01", **kw)
+
+    def test_page_is_well_formed_and_the_five_views_and_main_menu_are_unchanged(self):
+        html_ = self.read("labs.html")
+        wf = WellFormed()
+        wf.feed(html_)
+        wf.close()
+        self.assertEqual((wf.errors, wf.stack), ([], []))
+        for _, _, href in build_site.VIEWS:
+            self.assertIn(f'href="{href}"', html_)
+        self.assertEqual(len(build_site.NAV), 5)
+        self.assertEqual(self.result["labs"], {"offers": 3, "scope": 1, "equipment": 2})
+
+    def test_home_and_profiles_link_to_the_lab_finder(self):
+        home = self.read("index.html")
+        self.assertIn('href="labs.html">Lab Finder</a>', home)
+        self.assertEqual(home.count('href="directory.html"'), 2)   # the existing links are untouched
+        self.assertIn('href="../labs.html?host=ORG-000501"', self.read("orgs/ORG-000501.html"))   # an ecosystem host
+        self.assertIn('href="../labs.html?host=ORG-000001"', self.read("orgs/ORG-000001.html"))   # an organization host
+        self.assertNotIn("labs.html", self.read("orgs/ORG-000003.html"))                         # a host with no entry gets no link
+
+    def test_three_kinds_stay_apart_and_withdrawn_rows_do_not_show(self):
+        kinds = [re.search(r'data-k="(\w)"', a).group(1) for a, _ in self.items()]
+        self.assertEqual({k: kinds.count(k) for k in "ose"}, {"o": 3, "s": 2, "e": 2})   # 4 offers less 1 withdrawn, 3 scope rows less 1 withdrawn certificate
+        html_ = self.read("labs.html")
+        for gone in ("D6380", "Fictional neighbour", "Withdrawn certificate entry", "0255.02"):
+            self.assertNotIn(gone, html_)
+        for shown in ("Dated accredited scope entries", "not proof of current status", "valid through 2028-01-31",
+                      "Scope document dated 2025-01-31", "Method A only", "A2LA", "0255.01", "does not confirm any test or standard"):
+            self.assertIn(shown, html_)
+
+    def test_equipment_is_listed_without_a_test_or_a_place_and_scope_has_no_access_terms(self):
+        for attrs, body in self.items():
+            if 'data-k="e"' in attrs:
+                self.assertNotIn("data-site", attrs)
+                self.assertNotIn('<span class="badge">', body)   # no standard code on an equipment listing
+            if 'data-k="s"' in attrs:
+                self.assertNotIn("data-a=", attrs)
+
+    def test_sources_and_site_links_are_the_exact_records(self):
+        html_ = self.read("labs.html")
+        for href in ("https://example.org/scope.pdf", "https://example.edu/offer", "orgs/ORG-000001.html#SITE-000001"):
+            self.assertIn(f'href="{href}"', html_)
+        offer = [b for a, b in self.items() if 'data-k="o"' in a and "Tensile properties of plastics" in b][0]
+        self.assertIn("service site not pinned", offer)   # a host-level offer is not placed on any site
+        self.assertNotIn("#SITE", offer)
+
+    def test_the_map_pins_only_exact_sites_with_coordinates(self):
+        pins = json.loads(re.search(r'id="labsites">(.*?)</script>', self.read("labs.html"), re.S).group(1))
+        self.assertEqual(list(pins), ["SITE-000001"])
+        self.assertEqual(pins["SITE-000001"][:2], [41.08, -81.51])
+        for attrs, body in self.items():   # a host-level offer carries no site, so it has no pin
+            if 'data-k="o"' in attrs and "service site not pinned" in body:
+                self.assertNotIn("data-site", attrs)
+
+    def test_no_private_field_reaches_the_site_and_the_page_makes_no_external_request(self):
+        for p in self.out.rglob("*"):
+            if p.is_file() and p.suffix in {".html", ".js", ".json", ".csv"}:
+                text = p.read_text(encoding="utf-8-sig")
+                self.assertNotIn(HIDDEN, text, p.name)
+                self.assertNotIn("private booking note", text, p.name)
+        labs = self.read("labs.html")
+        self.assertIsNone(re.search(r'<(?:script|link|img)\b[^>]*(?:src|href)="https?://', labs))
+        self.assertIn('href="vendor/leaflet/leaflet.css"', labs)
+        self.assertEqual(re.findall(r"https?://[^'\"]+", self.read("labs.js")), ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"])   # tiles load only when the map opens
+        self.assertNotIn("fetch(", self.read("labs.js"))
+
+    def test_profiles_with_no_lab_entries_are_byte_identical_to_a_build_without_the_tables(self):
+        self.build("plain", lambda db: None)(repo_url="https://example.com/repo")
+        for oid in ("ORG-000003", "ORG-000002", "ORG-000004"):
+            self.assertEqual((self.dir / "plain" / "orgs" / f"{oid}.html").read_bytes(), (self.out / "orgs" / f"{oid}.html").read_bytes(), oid)
+        self.assertIn("</p>\n", self.read("orgs/ORG-000501.html").split("Lab Finder: ")[1])   # a host with entries gets the pill and its own newline
+
+    def test_search_text_holds_trade_names_and_the_page_shows_street_and_pdf_page(self):
+        html_ = self.read("labs.html")
+        rheo = [a for a, b in self.items() if 'data-k="o"' in a and "ORG-000001" in a][0]
+        self.assertIn("Zed Rubber", rheo)                                # a held trade name of the host is searchable
+        self.assertEqual(build_site.initials("National Polymer Innovation Center"), "NPIC")
+        self.assertEqual(build_site.initials("Polymer Science"), "")      # fewer than three words makes no alias
+        self.assertIn("1 Main St", html_)                                 # the exact site's street sits beside its name
+        self.assertIn('href="https://example.org/scope.pdf#page=3"', html_)
+        self.assertIn("<h1>Lab Finder</h1>", html_)
+        self.assertIn('<span class="gcount" data-n="2">2 entries</span>', html_)   # the page script narrows this to "n of 2 entries match"
+        self.assertIn("Testing services", html_)
+        self.assertNotIn("host offer", html_)
+        self.assertIn("ISO/IEC 17025:2017", [a for a, _ in self.items() if 'data-k="s"' in a][0])   # a scope row is searchable by its standard
+
+    def test_a_pin_press_focuses_the_map_without_scrolling_and_is_attached_once(self):
+        js = build_site.LABS_JS
+        guard = "box.addEventListener('mousedown'"
+        self.assertEqual(js.count(guard), 1)
+        self.assertEqual(js.count("preventScroll: true"), 1)
+        self.assertLess(js.index("function start()"), js.index(guard))      # inside start(), which runs once
+        self.assertIn("ev.target.closest('.leaflet-interactive')", js)       # only a pin press, never a link or button
+
+    def test_without_javascript_every_entry_is_in_the_page_with_its_source(self):
+        html_ = self.read("labs.html")
+        self.assertIn("<noscript>", html_)
+        self.assertEqual(len(self.items()), 7)
+        self.assertNotIn("No public source link", html_)
+
+    def test_older_database_has_no_lab_finder_and_a_partial_set_stops_the_build(self):
+        run = self.build("old", lambda db: None)
+        self.assertIsNone(run()["labs"])
+        self.assertFalse((self.dir / "old" / "labs.html").exists())
+        self.assertNotIn("labs.html", (self.dir / "old" / "index.html").read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(SystemExit, "no lab tables"):
+            run(require_labs=True)
+        part = self.build("part", lambda db: add_labs(db, tables=("test_methods", "lab_test_offerings")))
+        with self.assertRaisesRegex(SystemExit, "incomplete, missing: lab_accreditations, accreditation_scope_methods"):
+            part()
+
+    def test_a_link_to_a_record_that_is_not_held_stops_the_build(self):
+        for sql, msg in (("UPDATE lab_test_offerings SET method_id='TST-999999' WHERE offering_id='LTO-000001'", "method TST-999999"),
+                         ("UPDATE lab_test_offerings SET host_org_id='ORG-999999' WHERE offering_id='LTO-000001'", "host ORG-999999"),
+                         ("UPDATE lab_test_offerings SET site_id='SITE-000003' WHERE offering_id='LTO-000004'", "does not belong to host"),
+                         ("UPDATE lab_accreditations SET site_id='SITE-999999' WHERE accreditation_id='LAC-000001'", "site SITE-999999")):
+            def prep(db, sql=sql):
+                add_labs(db)
+                con = sqlite3.connect(db)
+                con.execute(sql)
+                con.commit()
+                con.close()
+            with self.subTest(msg=msg), self.assertRaisesRegex(SystemExit, msg):
+                self.build("bad", prep)()
+
+    def test_the_search_script_keeps_codes_exact(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node is required to test the Lab Finder search script")
+        rows = [("o", "Tensile properties of plastics ASTM D638 tensile ASTM D-638 University of Akron", "H1", "fee_for_service"),   # 0
+                ("o", "Fictional ASTM D6380", "H1", "fee_for_service"),                                                              # 1
+                ("o", "Tensile ASTM D638-14 2014 edition", "H2", "not_stated"),                                                      # 2
+                ("s", "Rubber tension ASTM D412 Method A only ARDL ISO/IEC 17025:2017", "H3", ""),                                                           # 3
+                ("s", "Rubber tension ASTM D412 Method B only ARDL ISO/IEC 17025:2017", "H3", ""),                                                           # 4
+                ("s", "Plastics tensile ISO 527-1 ISO/IEC 17025:2017", "H3", ""),                                                                       # 5
+                ("o", "Plastics tensile ISO 527-2", "H3", "not_stated"),                                                             # 6
+                ("e", "Differential Scanning Calorimetry (DSC) dsc NPIC", "H1", "not_stated"),
+                ("o", "Rubber hardness ISO 37 and ISO 3750", "H1", "not_stated")]                                            # 7
+        items = [{"data-k": k, "data-s": s, "data-h": h, "data-hn": h, "data-a": a} for k, s, h, a in rows]
+        want = {"D638": [0], "ASTM D-638": [0], "D 638": [0], "d638": [0], "D6380": [1], "D638-14": [2], "D412 Method B": [4], "D412 method a": [3],
+                "ISO 527-2": [6], "ISO 527": [], "dsc": [7], "tensil": [0, 2, 5, 6], "calor": [7], "akron": [0], "": list(range(9)),
+                "ARDL": [3, 4], "NPIC": [7], "DSC testing": [7], "tensile testing": [0, 2, 5, 6], "who does ASTM D638 testing?": [0],
+                "who does D412 method B testing?": [4], "testing": [], "Who Does": [],
+                "ISO/IEC 17025:2017": [3, 4, 5], "ISO 17025": [3, 4, 5], "17025": [3, 4, 5], "ISO 17025:2005": [], "ISO527-1": [5], "iso527-2": [6],
+                "ISO37": [8], "ISO 37": [8], "ISO 3": [], "ISO527": []}
+        queries = [{"q": q} for q in want] + [{"q": "", "access": "fee_for_service"}, {"q": "", "host": "H3"}, {"q": "", "kind": "s"}]
+        r = subprocess.run([node, "-e", LABS_NODE], input=json.dumps({"items": items, "queries": queries, "js": build_site.LABS_JS}),
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = json.loads(r.stdout)
+        want_keys = list(want)
+        for (q, idx), res in zip(want.items(), got):
+            self.assertEqual(res["shown"], idx, q)
+        self.assertEqual(got[0]["variants"], ["D638-14 (1)"])      # other editions are offered, never merged
+        self.assertEqual(got[9]["variants"], ["527-1 (1)", "527-2 (1)"])
+        self.assertEqual(got[want_keys.index("ISO527")], got[want_keys.index("ISO 527")])    # glued and spaced forms read alike
+        self.assertEqual(got[-3]["shown"], [0, 1])    # access filter keeps that mode's offers, hides scope and other modes
+        self.assertEqual(got[-2]["shown"], [3, 4, 5, 6])              # host filter
+        self.assertEqual(got[-1]["shown"], [3, 4, 5])                 # scope-only filter
 
 
 if __name__ == "__main__":

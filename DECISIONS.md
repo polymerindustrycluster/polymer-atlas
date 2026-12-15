@@ -1403,3 +1403,15 @@ gives the checks and reversal.
 
 These are lookup keys only. They establish no permit validity, current
 operations, activity, compliance, ownership or safety conclusion.
+
+## 2026-12-14 · Lab Finder pilot: four additive tables
+
+[SCHEMA §4.25](docs/SCHEMA.md) adds `test_methods`, `lab_test_offerings`, `lab_accreditations` and
+`accreditation_scope_methods`. They change no existing table or vocabulary.
+
+Keep a company, a program and a site distinct. An offer needs a page on the host's own domain. No offer is inferred
+from a scope, an equipment list, an example or an affiliated lab. A scope comes from a certificate or the accreditor
+only, for one exact site, with its qualifier and page. No status is confirmed from dates alone. Method variants stay
+separate rows.
+
+The [pilot packet](tasks/lab-finder-2026-12-14/README.md) holds the sources, the replay and the reversal.

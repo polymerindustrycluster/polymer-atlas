@@ -66,9 +66,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 if __package__:
-    from . import atlas
+    from . import atlas, lab_finder
 else:
-    import atlas
+    import atlas, lab_finder
 
 ROOT = Path(__file__).resolve().parent.parent
 # ATLAS_DATA_DIR lets scripts/test_validate.py run the validator against a
@@ -252,6 +252,7 @@ rel_fields, relationships = load("relationships.csv", new_file=True)
 cap_fields, capabilities = load("site_capabilities.csv", new_file=True)
 eqp_fields, equipment = load("equipment.csv", new_file=True)
 eng_fields, engagement = load("people_engagement.csv", new_file=True)
+lab_tables = {n: load(f"{n}.csv", new_file=True) for n in lab_finder.FIELDS}  # [v1.24] §4.25, V-71
 pil_fields, person_links = load("people_identifiers.csv", new_file=True)
 arc_fields, archive_links = load("archive_links.csv", new_file=True)  # [v1.11] §4.22; not an evidence_*.csv shard
 
@@ -1625,6 +1626,10 @@ for i, r in enumerate(equipment, 2):
     if tup in _eqp_tuples:
         errors.append(f"equipment.csv:{i} {eid} duplicate (host_org_id, name) (V-52)")
     _eqp_tuples.add(tup)
+# V-71 [v1.24] Lab Finder: test methods, host-published offerings, dated accreditation scopes (SCHEMA §4.25)
+errors.extend(lab_finder.check(
+    {n: t for n, t in lab_tables.items() if t[0] or t[1]}, {r["org_id"]: r["website"] for r in [*orgs, *eco]},
+    SITE_ORG, {r["program_id"]: r["institution_org_id"] for r in programs}, equipment))
 # V-53 [v1.9] people engagement: a person's publicly stated openness to industry (SCHEMA SS4.20)
 if eng_fields != ENG_FIELDS:
     errors.append("people_engagement.csv: header does not match the \u00a74.20 field set (V-53)")

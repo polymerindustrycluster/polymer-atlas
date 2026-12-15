@@ -1,0 +1,639 @@
+{
+  "sources": {
+    "pl": {
+      "file": "ardl-tensile.html",
+      "url": "https://ardl.com/testing/tensile-properties-of-plastic/",
+      "sha256": "c648df8b75cf00cd540f7f8a7f6d78c7e94c1cefff7c32907f7c01e20d49e8b5",
+      "utc": "2026-12-15T01:57:02Z",
+      "observed_date": "2026-12-14"
+    },
+    "rb": {
+      "file": "ardl-rubber.html",
+      "url": "https://ardl.com/testing/tensile-properties/",
+      "sha256": "e531c3f98bb7aa2d8a72a6fc4bd9c74dbb8d8bfbfdd64b5c04f9a251c25f8e34",
+      "utc": "2026-12-15T01:59:50Z",
+      "observed_date": "2026-12-14"
+    },
+    "ac": {
+      "file": "ace.html",
+      "url": "https://ace-laboratories.com/rubber-testing-laboratory/tensile/",
+      "sha256": "f2116561b1ece1bdd976e8b72899167e9ffac890c174ff7e63571bce8d605a88",
+      "utc": "2026-12-15T01:57:14Z",
+      "observed_date": "2026-12-14"
+    },
+    "np": {
+      "file": "ua-npic.html",
+      "url": "https://www.uakron.edu/npic/testing/",
+      "sha256": "b931d09bc58a085ca2750841f5c893ba2e2a1f777962e3afc88031e2ddb5a628",
+      "utc": "2026-12-15T01:57:02Z",
+      "observed_date": "2026-12-14"
+    },
+    "ar": {
+      "file": "ardl-scope.pdf",
+      "url": "https://ardl.com/wp-content/uploads/2026/05/Akron-Rubber-Development-Laboratory-ISO17025-A2LA-Cert-0255.01-valid-31Jan2028.pdf",
+      "sha256": "558a0d77258301b6ade6d370c95f67f09627c1836bb39cf4d0adcc9a93522219",
+      "utc": "2026-12-15T01:57:02Z",
+      "observed_date": "2026-12-14"
+    },
+    "sm": {
+      "file": "smithers.pdf",
+      "url": "https://customer.a2la.org/index.cfm?event=directory.getDocument&accreditationPID=7E8DC022-EA6D-41D6-B4CA-38E78AE11EDC&documentPID=774567D0-FB1A-4D3E-92EB-8F79732EF42F",
+      "sha256": "3390d8ec93b2b70a77a43187f394cbfe1c803350a339e70145ab8c71759edf7e",
+      "utc": "2026-12-15T01:59:17Z",
+      "observed_date": "2026-12-14"
+    }
+  },
+  "accreditations": [
+    {
+      "key": "ar",
+      "site_id": "SITE-000028",
+      "certificate_number": "0255.01",
+      "scope_date": "2026-05-18",
+      "valid_to": "2028-01-31",
+      "accreditor": "A2LA",
+      "standard": "ISO/IEC 17025:2017",
+      "page1": [
+        "SCOPE OF ACCREDITATION TO ISO/IEC 17025:2017",
+        "AKRON RUBBER DEVELOPMENT LABORATORY, INC. 2887 Gilchrist Road Akron, OH 44305",
+        "Valid To: January 31, 2028 Certificate Number: 0255.01",
+        "(A2LA Cert. No. 0255.01) 5/18/2026"
+      ]
+    },
+    {
+      "key": "sm",
+      "site_id": "SITE-000047",
+      "certificate_number": "0363.01",
+      "scope_date": "2026-04-10",
+      "valid_to": "2028-03-31",
+      "accreditor": "A2LA",
+      "standard": "ISO/IEC 17025:2017",
+      "page1": [
+        "SCOPE OF ACCREDITATION TO ISO/IEC 17025:2017",
+        "SMITHERS 425 West Market Street Akron, OH 44303-2088",
+        "Valid To: March 31, 2028 Certificate Number: 0363.01",
+        "(A2LA Cert. No. 0363.01) 04/10/2026"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "key": "plastic",
+      "standard_code": "ASTM D638",
+      "name": "Tensile properties of plastics",
+      "family": "Mechanical",
+      "aliases": "Plastic tensile testing",
+      "offer": {
+        "source": "pl",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Plastics",
+        "restrictions": "Some listings exclude elongation at yield. Confirm that measurement.",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Tensile Properties of Hard Plastics Standard Test Method for Tensile Properties of Plastics ASTM D 638 (except Elongation at Yield)"
+        ]
+      },
+      "scope": {
+        "source": "ar",
+        "page": 10,
+        "material": "Plastics",
+        "restrictions": "",
+        "fragments": [
+          "ASTM D638 Tensile Properties of Plastics"
+        ]
+      }
+    },
+    {
+      "key": "rubber",
+      "standard_code": "ASTM D412",
+      "name": "Tension of vulcanized rubber and thermoplastic elastomers",
+      "family": "Mechanical",
+      "aliases": "Rubber tensile testing;TPE tensile testing",
+      "offer": {
+        "source": "rb",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Vulcanized rubber and thermoplastic elastomers",
+        "restrictions": "Tensile, elongation and modulus. Confirm the method variant.",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Thermoplastic Elastomers - Tension ASTM D 412 - Tensile",
+          "ASTM D 412 - Elongation",
+          "ASTM D 412 - Modulus"
+        ]
+      },
+      "scope": {
+        "source": "ar",
+        "page": 10,
+        "material": "Vulcanized rubber and thermoplastic elastomers",
+        "restrictions": "Method A only",
+        "fragments": [
+          "ASTM D412 (Method A) Vulcanized Rubber and Thermoplastic Elastomers – Tension"
+        ]
+      }
+    },
+    {
+      "key": "film",
+      "standard_code": "ASTM D882",
+      "name": "Tensile properties of thin plastic sheeting",
+      "family": "Mechanical",
+      "aliases": "Film tensile testing",
+      "offer": {
+        "source": "pl",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Thin plastic sheeting",
+        "restrictions": "",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Tensile Properties of Thin Plastic Sheeting ASTM D 882"
+        ]
+      },
+      "scope": {
+        "source": "ar",
+        "page": 10,
+        "material": "Thin plastic sheeting",
+        "restrictions": "",
+        "fragments": [
+          "ASTM D882 Tensile Properties of Thin Plastic Sheeting"
+        ]
+      }
+    },
+    {
+      "key": "micro",
+      "standard_code": "ASTM D1708",
+      "name": "Tensile testing of plastic microtensile specimens",
+      "family": "Mechanical",
+      "aliases": "Microtensile",
+      "offer": {
+        "source": "pl",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Plastics",
+        "restrictions": "Primarily for PTFE on the provider page.",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Microtensile Specimens (Used Mainly for PTFE Material) ASTM D 1708"
+        ]
+      },
+      "scope": {
+        "source": "ar",
+        "page": 11,
+        "material": "Plastics",
+        "restrictions": "",
+        "fragments": [
+          "ASTM D1708 Tensile Properties of Plastics by Use of Microtensile Specimens"
+        ]
+      }
+    },
+    {
+      "key": "iso-plastic",
+      "standard_code": "ISO 527-1",
+      "name": "Tensile properties of plastics",
+      "family": "Mechanical",
+      "aliases": "Plastic tensile testing",
+      "offer": {
+        "source": "pl",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Plastics",
+        "restrictions": "Hot or cold.",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Modulus of Plastics - Hot or Cold ISO 527-1"
+        ]
+      },
+      "scope": {
+        "source": "ar",
+        "page": 11,
+        "material": "Plastics",
+        "restrictions": "",
+        "fragments": [
+          "ISO 527-1 Plastics – Determination of Tensile Properties"
+        ]
+      }
+    },
+    {
+      "key": "iso-rubber",
+      "standard_code": "ISO 37",
+      "name": "Tensile stress-strain properties of rubber",
+      "family": "Mechanical",
+      "aliases": "Rubber tensile testing",
+      "offer": {
+        "source": "rb",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Vulcanized or thermoplastic rubber",
+        "restrictions": "",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Rubber, Vulcanized or Thermoplastic - Determination of Tensile Stress-Strain Properties ISO 37"
+        ]
+      },
+      "scope": {
+        "source": "ar",
+        "page": 11,
+        "material": "Vulcanized or thermoplastic rubber",
+        "restrictions": "",
+        "fragments": [
+          "ISO 37 Rubber, Vulcanized or Thermoplastic – Determination of Tensile Stress-Strain Properties"
+        ]
+      }
+    },
+    {
+      "key": "gasket",
+      "standard_code": "ASTM F152",
+      "name": "Tension testing of gasket materials",
+      "family": "Mechanical",
+      "aliases": "Gasket tensile testing",
+      "offer": {
+        "source": "rb",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Nonmetallic gasket materials",
+        "restrictions": "",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Tension Testing of Nonmetallic Gasket Materials ASTM F 152"
+        ]
+      },
+      "scope": {
+        "source": "ar",
+        "page": 11,
+        "material": "Nonmetallic gasket materials",
+        "restrictions": "",
+        "fragments": [
+          "ASTM F152 Tension Testing of Nonmetallic Gasket Materials"
+        ]
+      }
+    },
+    {
+      "key": "tear",
+      "standard_code": "ASTM D1424",
+      "name": "Tearing strength of fabrics",
+      "family": "Mechanical",
+      "aliases": "Elmendorf;Falling pendulum",
+      "offer": {
+        "source": "pl",
+        "host_org_id": "ORG-000029",
+        "site_id": "",
+        "material": "Fabrics",
+        "restrictions": "Falling-pendulum apparatus.",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "Tearing Strength of Fabrics by Falling-Pendulum Type (Elmendorf) Apparatus ASTM D 1424"
+        ]
+      }
+    },
+    {
+      "key": "rubber-generic",
+      "standard_code": "",
+      "name": "Rubber tensile testing",
+      "family": "Mechanical",
+      "aliases": "Tensile properties of rubber",
+      "offer": {
+        "source": "ac",
+        "host_org_id": "ORG-001480",
+        "site_id": "",
+        "material": "Rubber",
+        "restrictions": "Confirm the specific standard with the lab.",
+        "program_id": "",
+        "equipment_id": "",
+        "access_mode": "not_stated",
+        "fragments": [
+          "ACE Laboratories is proud to offer tensile testing services for a wide range of rubber products and materials."
+        ]
+      }
+    },
+    {
+      "key": "Differential scanning calorimetry",
+      "standard_code": "",
+      "name": "Differential scanning calorimetry",
+      "family": "Thermal",
+      "aliases": "DSC",
+      "offer": {
+        "source": "np",
+        "host_org_id": "ORG-000501",
+        "site_id": "",
+        "material": "Polymers",
+        "restrictions": "",
+        "program_id": "PROG-000022",
+        "equipment_id": "EQP-000001",
+        "access_mode": "fee_for_service",
+        "fragments": [
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "Our equipment and capabilities include:",
+          "Differential Scanning Calorimetry (DSC)",
+          "Request a Quote"
+        ]
+      }
+    },
+    {
+      "key": "Gel permeation chromatography",
+      "standard_code": "",
+      "name": "Gel permeation chromatography",
+      "family": "Chromatography",
+      "aliases": "GPC",
+      "offer": {
+        "source": "np",
+        "host_org_id": "ORG-000501",
+        "site_id": "",
+        "material": "Polymers",
+        "restrictions": "Quad detection with MALS, RI, IV and UV.",
+        "program_id": "PROG-000022",
+        "equipment_id": "EQP-000003",
+        "access_mode": "fee_for_service",
+        "fragments": [
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "Our equipment and capabilities include:",
+          "Gel Permeation Chromatography (GPC) with quad detection (MALS, RI, IV, UV)",
+          "Request a Quote"
+        ]
+      }
+    },
+    {
+      "key": "Melt flow index",
+      "standard_code": "",
+      "name": "Melt flow index",
+      "family": "Flow",
+      "aliases": "MFI",
+      "offer": {
+        "source": "np",
+        "host_org_id": "ORG-000501",
+        "site_id": "",
+        "material": "Polymers",
+        "restrictions": "",
+        "program_id": "PROG-000022",
+        "equipment_id": "EQP-000005",
+        "access_mode": "fee_for_service",
+        "fragments": [
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "Our equipment and capabilities include:",
+          "Melt Flow Index",
+          "Request a Quote"
+        ]
+      }
+    },
+    {
+      "key": "Thermal gravimetric analysis",
+      "standard_code": "",
+      "name": "Thermal gravimetric analysis",
+      "family": "Thermal",
+      "aliases": "TGA;Thermogravimetric analysis",
+      "offer": {
+        "source": "np",
+        "host_org_id": "ORG-000501",
+        "site_id": "",
+        "material": "Polymers",
+        "restrictions": "",
+        "program_id": "PROG-000022",
+        "equipment_id": "EQP-000007",
+        "access_mode": "fee_for_service",
+        "fragments": [
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "Our equipment and capabilities include:",
+          "Thermal Gravimetric Analysis (TGA)",
+          "Request a Quote"
+        ]
+      }
+    },
+    {
+      "key": "Air permeability",
+      "standard_code": "",
+      "name": "Air permeability",
+      "family": "Physical",
+      "aliases": "",
+      "offer": {
+        "source": "np",
+        "host_org_id": "ORG-000501",
+        "site_id": "",
+        "material": "Polymers",
+        "restrictions": "",
+        "program_id": "PROG-000022",
+        "equipment_id": "",
+        "access_mode": "fee_for_service",
+        "fragments": [
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "Our equipment and capabilities include:",
+          "Air Permeability",
+          "Request a Quote"
+        ]
+      }
+    },
+    {
+      "key": "Electrical conductivity",
+      "standard_code": "",
+      "name": "Electrical conductivity",
+      "family": "Electrical",
+      "aliases": "",
+      "offer": {
+        "source": "np",
+        "host_org_id": "ORG-000501",
+        "site_id": "",
+        "material": "Polymers",
+        "restrictions": "",
+        "program_id": "PROG-000022",
+        "equipment_id": "",
+        "access_mode": "fee_for_service",
+        "fragments": [
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "Our equipment and capabilities include:",
+          "Electrical Conductivity",
+          "Request a Quote"
+        ]
+      }
+    },
+    {
+      "key": "D624",
+      "standard_code": "ASTM D624",
+      "name": "Tear strength of vulcanized rubber and thermoplastic elastomers",
+      "family": "Mechanical",
+      "aliases": "Rubber tear strength",
+      "scope": {
+        "source": "ar",
+        "page": 10,
+        "material": "Conventional vulcanized rubber and thermoplastic elastomers",
+        "restrictions": "",
+        "fragments": [
+          "ASTM D624 Tear Strength of Conventional Vulcanized Rubber and Thermoplastic Elastomers"
+        ]
+      }
+    },
+    {
+      "key": "D2240",
+      "standard_code": "ASTM D2240",
+      "name": "Durometer hardness of rubber",
+      "family": "Mechanical",
+      "aliases": "Rubber hardness",
+      "scope": {
+        "source": "ar",
+        "page": 8,
+        "material": "Rubber",
+        "restrictions": "Types A, D, M and OO",
+        "fragments": [
+          "ASTM D2240 Rubber Property – Durometer Hardness (Types A, D, M, and OO)"
+        ]
+      }
+    },
+    {
+      "key": "D413",
+      "standard_code": "ASTM D413",
+      "name": "Rubber adhesion to flexible substrates",
+      "family": "Mechanical",
+      "aliases": "Adhesion",
+      "scope": {
+        "source": "ar",
+        "page": 10,
+        "material": "Rubber",
+        "restrictions": "Flexible substrates",
+        "fragments": [
+          "ASTM D413 Rubber Property – Adhesion to Flexible Substrate"
+        ]
+      }
+    },
+    {
+      "key": "D429",
+      "standard_code": "ASTM D429",
+      "name": "Rubber adhesion to rigid substrates",
+      "family": "Mechanical",
+      "aliases": "Adhesion",
+      "scope": {
+        "source": "ar",
+        "page": 10,
+        "material": "Rubber",
+        "restrictions": "Rigid substrates",
+        "fragments": [
+          "ASTM D429 Rubber Property – Adhesion to Rigid Substrates"
+        ]
+      }
+    },
+    {
+      "key": "D3677",
+      "standard_code": "ASTM D3677",
+      "name": "Fourier transform infrared spectroscopy",
+      "family": "Spectroscopy",
+      "aliases": "FTIR;FT-IR",
+      "scope": {
+        "source": "sm",
+        "page": 1,
+        "material": "",
+        "restrictions": "",
+        "fragments": [
+          "FTIR (Fourier Transform Infrared) ASTM D3677, E1252, D2702"
+        ]
+      }
+    },
+    {
+      "key": "E1252",
+      "standard_code": "ASTM E1252",
+      "name": "Fourier transform infrared spectroscopy",
+      "family": "Spectroscopy",
+      "aliases": "FTIR;FT-IR",
+      "scope": {
+        "source": "sm",
+        "page": 1,
+        "material": "",
+        "restrictions": "",
+        "fragments": [
+          "FTIR (Fourier Transform Infrared) ASTM D3677, E1252, D2702"
+        ]
+      }
+    },
+    {
+      "key": "D2702",
+      "standard_code": "ASTM D2702",
+      "name": "Fourier transform infrared spectroscopy",
+      "family": "Spectroscopy",
+      "aliases": "FTIR;FT-IR",
+      "scope": {
+        "source": "sm",
+        "page": 1,
+        "material": "",
+        "restrictions": "",
+        "fragments": [
+          "FTIR (Fourier Transform Infrared) ASTM D3677, E1252, D2702"
+        ]
+      }
+    },
+    {
+      "key": "E794",
+      "standard_code": "ASTM E794",
+      "name": "Differential scanning calorimetry",
+      "family": "Thermal",
+      "aliases": "DSC",
+      "scope": {
+        "source": "sm",
+        "page": 1,
+        "material": "",
+        "restrictions": "",
+        "fragments": [
+          "DSC (Differential Scanning Calorimetry) ASTM E794, D3418"
+        ]
+      }
+    },
+    {
+      "key": "D3418",
+      "standard_code": "ASTM D3418",
+      "name": "Differential scanning calorimetry",
+      "family": "Thermal",
+      "aliases": "DSC",
+      "scope": {
+        "source": "sm",
+        "page": 1,
+        "material": "",
+        "restrictions": "",
+        "fragments": [
+          "DSC (Differential Scanning Calorimetry) ASTM E794, D3418"
+        ]
+      }
+    },
+    {
+      "key": "E1131",
+      "standard_code": "ASTM E1131",
+      "name": "Thermogravimetric analysis",
+      "family": "Thermal",
+      "aliases": "TGA;Thermal gravimetric analysis",
+      "scope": {
+        "source": "sm",
+        "page": 1,
+        "material": "",
+        "restrictions": "",
+        "fragments": [
+          "TGA (Thermogravimetric Analysis) ASTM E1131"
+        ]
+      }
+    },
+    {
+      "key": "D297",
+      "standard_code": "ASTM D297",
+      "name": "Chemical analysis of rubber and rubber products",
+      "family": "Chemical",
+      "aliases": "",
+      "scope": {
+        "source": "sm",
+        "page": 1,
+        "material": "Rubber and rubber products",
+        "restrictions": "Sections 19 and 35 only",
+        "fragments": [
+          "Chemical Analysis of Rubber and Rubber Products ASTM D297 Sections 19, 35"
+        ]
+      }
+    }
+  ]
+}

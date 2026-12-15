@@ -75,6 +75,11 @@ UNIT = {
     "ref_code_map": "code-concordance rows",
     "archive_links": "evidence archive-capture rows (§4.22)",
     "equipment": "equipment rows",
+    "test_methods": "test-method rows (§4.25): a named method or standard, with no claim about who offers it",
+    "lab_test_offerings": "lab test-offering rows (§4.25): a host-published offer of one method; not an accreditation",
+    "lab_accreditations": "lab accreditation-scope rows (§4.25): one dated certificate scope at one exact site; "
+                          "`valid_to` is the date printed on the certificate and is not a current status",
+    "accreditation_scope_methods": "accreditation scope-method rows (§4.25): one method on one scope, with its page",
     "people_engagement": "people-engagement rows",
     "people_identifiers": "person external-identifier rows (§4.21)",
     "value_basis": "per-value basis rows (§4.24): how well each published process and market value is supported "
@@ -89,7 +94,7 @@ UNIT = {
 # A type is declared only when a name hint AND every non-empty value agree;
 # otherwise the field stays `string` (the safe default).
 DATE_NAME = re.compile(r"(_date$|^date$|^last_verified$|^as_of$|^effective_from$|"
-                       r"^effective_to$)")
+                       r"^effective_to$|^valid_to$)")
 NUMBER_COLS = {"latitude", "longitude"}
 INTEGER_COLS = {"ring_primary", "ring_secondary", "latest_completions",
                 "first_year_awarded", "last_year_awarded"}

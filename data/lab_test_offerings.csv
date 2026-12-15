@@ -1,0 +1,16 @@
+offering_id,method_id,host_org_id,site_id,program_id,equipment_id,material,restrictions,access_mode,source_ref,observed_date,withdrawn_date,created_by
+LTO-000001,TST-000001,ORG-000029,,,,Plastics,Some listings exclude elongation at yield. Confirm that measurement.,not_stated,https://ardl.com/testing/tensile-properties-of-plastic/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000002,TST-000002,ORG-000029,,,,Vulcanized rubber and thermoplastic elastomers,"Tensile, elongation and modulus. Confirm the method variant.",not_stated,https://ardl.com/testing/tensile-properties/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000003,TST-000003,ORG-000029,,,,Thin plastic sheeting,,not_stated,https://ardl.com/testing/tensile-properties-of-plastic/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000004,TST-000004,ORG-000029,,,,Plastics,Primarily for PTFE on the provider page.,not_stated,https://ardl.com/testing/tensile-properties-of-plastic/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000005,TST-000005,ORG-000029,,,,Plastics,Hot or cold.,not_stated,https://ardl.com/testing/tensile-properties-of-plastic/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000006,TST-000006,ORG-000029,,,,Vulcanized or thermoplastic rubber,,not_stated,https://ardl.com/testing/tensile-properties/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000007,TST-000007,ORG-000029,,,,Nonmetallic gasket materials,,not_stated,https://ardl.com/testing/tensile-properties/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000008,TST-000008,ORG-000029,,,,Fabrics,Falling-pendulum apparatus.,not_stated,https://ardl.com/testing/tensile-properties-of-plastic/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000009,TST-000009,ORG-001480,,,,Rubber,Confirm the specific standard with the lab.,not_stated,https://ace-laboratories.com/rubber-testing-laboratory/tensile/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000010,TST-000010,ORG-000501,,PROG-000022,EQP-000001,Polymers,,fee_for_service,https://www.uakron.edu/npic/testing/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000011,TST-000011,ORG-000501,,PROG-000022,EQP-000003,Polymers,"Quad detection with MALS, RI, IV and UV.",fee_for_service,https://www.uakron.edu/npic/testing/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000012,TST-000012,ORG-000501,,PROG-000022,EQP-000005,Polymers,,fee_for_service,https://www.uakron.edu/npic/testing/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000013,TST-000013,ORG-000501,,PROG-000022,EQP-000007,Polymers,,fee_for_service,https://www.uakron.edu/npic/testing/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000014,TST-000014,ORG-000501,,PROG-000022,,Polymers,,fee_for_service,https://www.uakron.edu/npic/testing/,2026-12-14,,claude-code lab-finder-2026-12-14
+LTO-000015,TST-000015,ORG-000501,,PROG-000022,,Polymers,,fee_for_service,https://www.uakron.edu/npic/testing/,2026-12-14,,claude-code lab-finder-2026-12-14
