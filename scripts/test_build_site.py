@@ -2856,6 +2856,7 @@ class LabFinderTest(unittest.TestCase):
         extra_shown = [[0, 1, 10], [3, 4, 5, 6, 9, 11], [3, 4, 5, 9, 11], [], [], [7], [4], [10], [10], [], [0, 1, 2, 6, 8, 10, 12], [2, 6, 7, 8, 12], [3, 4], [3, 4]]
 
         def group_faults(qs, shown, res):   # what the visitor sees of the certificate group (items 3 to 5), from the expected answers and never from the page's own flags
+            self.assertEqual((len(qs), len(shown)), (len(res), len(res)))   # no case may drop out of the comparison
             bad = []
             for qd, exp, r in zip(qs, shown, res):
                 mine = len({3, 4, 5} & set(exp))
@@ -2871,6 +2872,7 @@ class LabFinderTest(unittest.TestCase):
             return json.loads(r.stdout)
         all_q = [{"q": q} for q in want] + extra
         got = run(build_site.LABS_JS, items, all_q)
+        self.assertEqual([r["shown"] for r in got], list(want.values()) + extra_shown)   # every answer, the extras included
         self.assertEqual(group_faults(all_q, list(want.values()) + extra_shown, got), [])   # every case, filter-only included, opens or hides the group as the answers say
         by_q = dict(zip(want, got))
         for q, idx in want.items():
@@ -2912,7 +2914,9 @@ class LabFinderTest(unittest.TestCase):
             self.assertTrue(by_q[single]["variants"], single)             # a single code still gets its genuine alternatives
         # The scope filter of the real page holds only the dated certificates, so the one alternate is the dated edition and never the short spelling.
         dated = [items[i] for i in (0, 1, 2, 3, 4, 5, 9)]
-        only = run(build_site.LABS_JS, dated, [{"q": "ISO 17025:2005", "kind": "s"}, {"q": "ISO 17025:2005"}, {"q": "17025:2017", "kind": "s"}])
+        only_q = [{"q": "ISO 17025:2005", "kind": "s"}, {"q": "ISO 17025:2005"}, {"q": "17025:2017", "kind": "s"}]
+        only = run(build_site.LABS_JS, dated, only_q)
+        self.assertEqual(group_faults(only_q, [[], [], [3, 4, 5, 6]], only), [])
         self.assertEqual([(o["shown"], o["variants"], o["links"]) for o in only],
                          [([], ["17025:2017 (4)"], ["labs.html?q=ISO+17025%3A2017&kind=s"]), ([], ["17025:2017 (4)"], ["labs.html?q=ISO+17025%3A2017"]), ([3, 4, 5, 6], [], [])])
         two = [{"q": "ISO ISO 17025:2005", "kind": "s"}, {"q": "ISO IEC 17025:2005", "kind": "s"}, {"q": "ISO/IEC 17025:2005", "kind": "s"}, {"q": "ISO ISO/IEC 17025:2005", "kind": "s"},
