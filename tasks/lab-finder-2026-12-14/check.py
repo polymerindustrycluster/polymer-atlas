@@ -323,7 +323,7 @@ def plants(packet, texts, ctx, tree, inputs, reader):
                       access_mode="not_stated", fragments=["ASTM D624 Tear Strength of Conventional Vulcanized Rubber and Thermoplastic Elastomers"])
 
     def service_from_scope(p, source):  # one real offer is replaced, so the row count stays 15
-        method(p, "Electrical conductivity").pop("offer")
+        method(p, "film").pop("offer")
         method(p, "D624")["offer"] = dict(scope_only, source=source)
     packet_plant("service inferred from a scope-only method", "never inferred from a scope", lambda p: service_from_scope(p, "ar"))
     packet_plant("scope wording passed off as a host page", "locator not on page 0", lambda p: service_from_scope(p, "pl"))
