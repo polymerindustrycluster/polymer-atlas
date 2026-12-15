@@ -4977,8 +4977,9 @@ def lab_source(url, date, what):
             + (f", read {esc(date)}" if nonempty(date) else ""))
 
 
-def lab_item(a, e, kind, extra="", acc=""):
-    """One result row. data-s is the plain text the page script searches. Never a note or a person."""
+def lab_item(a, e, kind, acc="", std=""):
+    """One result row. data-s is the plain text the page script searches. Never a note or a person.
+    A standard is never read from that text: data-m is the held method code and data-c the certificate's own standard, exactly as held."""
     host = e["host"]
     site = e.get("site")
     place = ""
@@ -4997,11 +4998,15 @@ def lab_item(a, e, kind, extra="", acc=""):
         f'Class: {lab_label(e["class"])}' if e.get("class") else "",
         f'Access: {lab_label(e["access"])}' if kind != "s" else "",
         f'Also called: {esc(e["aliases"])}' if e.get("aliases") else ""] if x)
-    text = " ".join(str(x) for x in [e.get("name"), e.get("code"), e.get("aliases"), e.get("material"), e.get("restrictions"), e.get("program"),
+    text = " ".join(str(x) for x in [e.get("name"), e.get("aliases"), e.get("material"), e.get("restrictions"), e.get("program"),
                                        e.get("equipment"), e.get("class"), a.name_of(host), vocab(a.orgs.get(host, {}).get("trade_names")),
                                        initials(e.get("program")), site and site.get("city"), acc] if x)
     hn = a.name_of(host)
     data = f'data-k="{kind}" data-h="{esc(host)}" data-hn="{esc(hn)}" data-s="{esc(text)}"'
+    if kind != "e" and nonempty(e.get("code")):
+        data += f' data-m="{esc(e["code"])}"'
+    if nonempty(std):
+        data += f' data-c="{esc(std)}"'
     if kind != "s":
         data += f' data-a="{esc(e["access"])}"'
     if site:
@@ -5037,7 +5042,7 @@ def build_labs_page(ctx):
         head = " · ".join(x for x in [esc(acc.get("accreditor")), f'certificate {esc(acc.get("certificate_number"))}',
                                       esc(acc.get("standard"))] if x)
         label = f'{a.name_of(g["host"])} · {head}'
-        rows = "".join(lab_item(a, {**r, "host": g["host"], "site": site}, "s", acc=f'{acc.get("accreditor")} {acc.get("certificate_number")} {acc.get("standard")} {re.sub(r":\d{4}", "", str(acc.get("standard") or ""))}')
+        rows = "".join(lab_item(a, {**r, "host": g["host"], "site": site}, "s", acc=f'{acc.get("accreditor")} {acc.get("certificate_number")}', std=acc.get("standard"))
                        for r in sorted(g["rows"], key=lambda r: ((r["code"] or ""), (r["name"] or ""), str(r.get("page") or ""))))
         groups += (f'<details class="lab-acc"><summary><span class="s-name">{esc(a.name_of(g["host"]))}</span>'
                    f'<span class="s-meta">{head} · <span class="gcount" data-n="{len(g["rows"])}">{plural(len(g["rows"]), "entry", "entries")}</span></span></summary><div class="s-body">'
@@ -5112,53 +5117,65 @@ LABS_JS = r"""(function () {
   var items = [].slice.call(document.querySelectorAll('.lab')), groups = [].slice.call(document.querySelectorAll('.lab-acc'));
   var secs = [].slice.call(document.querySelectorAll('[data-sec]'));
   var params = new URLSearchParams(location.search), host = params.get('host') || '';
-  // "D 638", "D-638" and "D638" are one code. A code with a digit matches only itself: D638 never finds D6380, D638-14 or ISO 527-2 for 527.
-  var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /[A-Z0-9]+(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME)(?=\d)/g, timer = null, FILLER = Object.create(null);
-  // Question words are dropped only when a real term remains. Method letters and qualifiers are never filler.
+  // "D 638", "D-638", "D638" and "ASTMD638" are one code. A standard is read only from an entry's own typed attributes: data-m is its
+  // method code and data-c its certificate standard. No name, alias, restriction or certificate number can supply one.
+  var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /[A-Z0-9]+(?:\.\d+)?(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME)(?=[\s-]?[A-Z]{0,2}[\s-]?\d)/g, timer = null, FILLER = Object.create(null);
+  var CODE = /^[A-Z]{0,2}\d+(?:-\d+[A-Z]?)*(?::\d{4})?$/, AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1};
+  var QUAL = {TYPE: 1, TYPES: 1, PART: 1, PARTS: 1, SECTION: 1, SECTIONS: 1, CLASS: 1, GRADE: 1, PROCEDURE: 1, NUMBER: 1, NO: 1};
+  // Question words and connectors are dropped when a real term remains. Method letters and qualifiers are never filler.
   'WHO WHAT WHERE WHICH DOES CAN GET FIND NEED FOR OF THE AND IN AT TO IS ARE WITH ANY TEST TESTS TESTING TESTED LAB LABS LABORATORY LABORATORIES'.split(' ').forEach(function (w) { FILLER[w] = 1; });
-  function toks(s) { return String(s).toUpperCase().replace(GLUE, '$1 ').replace(PRE, '$1').match(TOK) || []; }   // ISO527-1 reads as ISO 527-1
-  // An authority binds to the code that follows it (ASTM D638, ISO/IEC 17025:2017), so ISO D638 or IEC 37 match nothing and
-  // a method's code cannot pair with a certificate's authority. Bound pairs are stored as ISO|17025 beside the plain tokens.
-  var AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1}, QWORD = {WHO: 1, WHAT: 1, WHERE: 1, WHICH: 1, CAN: 1};
-  function bind(ts) {
-    var bound = [], plain = [], run = [];
-    ts.forEach(function (t) {
-      if (AUTH[t]) { run.push(t); return; }
-      if (run.length && /\d/.test(t)) run.forEach(function (a) { bound.push(a + '|' + t); }); else plain = plain.concat(run);
-      run = []; plain.push(t);
-    });
-    return {bound: bound, plain: plain.concat(run)};
+  function toks(s) { return String(s).toUpperCase().replace(GLUE, '$1 ').replace(PRE, '$1').match(TOK) || []; }
+  function ident(s) {   // "ISO/IEC 17025:2017" -> authorities ISO and IEC, held code 17025:2017, searchable also as 17025 (search only)
+    var a = {}, c = '';
+    toks(s || '').forEach(function (t) { if (c) return; if (AUTH[t]) a[t] = 1; else if (CODE.test(t)) c = t; });
+    if (!c) return null;
+    var k = {}; k[c] = 1; k[c.replace(/:\d{4}$/, '')] = 1;
+    return {a: a, k: k, f: c};
   }
   items.forEach(function (it) {
-    it._t = toks(it.getAttribute('data-s')); it._set = Object.create(null);
-    it._t.concat(bind(it._t).bound).forEach(function (t) { it._set[t] = 1; });
+    it._t = toks(it.getAttribute('data-s')); it._set = Object.create(null); it._auth = Object.create(null);
+    it._t.forEach(function (t) { it._set[t] = 1; });
+    it._ids = [ident(it.getAttribute('data-m')), ident(it.getAttribute('data-c'))].filter(Boolean);
+    it._ids.forEach(function (id) { Object.keys(id.a).forEach(function (a) { it._auth[a] = 1; }); });
   });
-  function hit(it, qt) {
-    if (/\d/.test(qt) || qt.length < 3) return it._set[qt] === 1;
-    return it._t.some(function (t) { return t.indexOf(qt) === 0; });
+  // An authority waits for the next code, whatever words come between (ISO test method D412 is ISO D412). A code is
+  // then matched inside one identity that holds that authority. One left over after the last code binds back to it.
+  function parse(ts) {
+    var out = [], run = [], last = null, qual = false;
+    ts.forEach(function (t) {
+      if (AUTH[t]) { run.push(t); return; }
+      var m = {t: t, a: [], q: qual};
+      if (CODE.test(t)) { m.a = run; run = []; last = m; }
+      out.push(m); qual = !!QUAL[t];
+    });
+    if (run.length) { if (last) last.a = last.a.concat(run); else run.forEach(function (a) { out.push({t: a, auth: true}); }); }
+    return out;
+  }
+  function holds(it, f, auths) { return it._ids.some(function (id) { return id.k[f] === 1 && auths.every(function (a) { return id.a[a] === 1; }); }); }
+  function hit(it, m) {
+    var t = m.t;
+    if (m.auth) return it._auth[t] === 1;
+    if (!/\d/.test(t)) return t.length < 3 ? it._set[t] === 1 : it._t.some(function (x) { return x.indexOf(t) === 0; });
+    if (!CODE.test(t)) return it._set[t] === 1;   // a certificate number or an accreditor such as A2LA
+    return holds(it, t, m.a) || (m.q && !m.a.length && it._set[t] === 1);   // a bare number is a code, unless a word such as Section or Part makes it a qualifier
   }
   function passes(it) {   // the filters other than the search words
     var k = it.getAttribute('data-k');
     return (!host || it.getAttribute('data-h') === host) && (!kindSel.value || k === kindSel.value) && (!accSel.value || (k !== 's' && it.getAttribute('data-a') === accSel.value));
   }
-  function variants(qb) {   // other editions, parts and methods held by entries your filters keep, so no link leads to nothing
-    var out = [];
-    qb.plain.forEach(function (qt) {
-      if (!/\d/.test(qt)) return;
-      // A suggestion keeps the authority the visitor typed: ISO 527 may offer 527-1, but IEC 527 or ASTM 37:2017 offer nothing from ISO.
-      var auths = qb.bound.filter(function (b) { return b.split('|')[1] === qt; }).map(function (b) { return b.split('|')[0]; });
-      var base = qt.split(/[-:]/)[0], c = Object.create(null), other = Object.create(null);
-      items.forEach(function (it) {
-        if (!passes(it)) return;
-        Object.keys(it._set).forEach(function (t) {
-          if (t === qt || t.indexOf('|') >= 0 || !/\d/.test(t) || t.split(/[-:]/)[0] !== base) return;
-          if (!auths.every(function (a) { return it._set[a + '|' + t] === 1; })) return;
-          c[t] = (c[t] || 0) + 1; if (it._set[qt] !== 1) other[t] = 1;   // an entry that holds both forms is one credential, not a variant
-        });
+  function variants(terms) {   // other held editions, parts and methods under the authority typed, counted as the link would show them
+    var out = [], pool = items.filter(passes);
+    terms.forEach(function (m) {
+      if (m.auth || !CODE.test(m.t) || !/\d/.test(m.t)) return;
+      var base = m.t.split(/[-:]/)[0], fs = Object.create(null);
+      pool.forEach(function (it) { it._ids.forEach(function (id) {
+        if (id.f !== m.t && id.f.split(/[-:]/)[0] === base && m.a.every(function (a) { return id.a[a] === 1; })) fs[id.f] = 1; }); });
+      Object.keys(fs).forEach(function (f) {
+        var set = pool.filter(function (it) { return holds(it, f, m.a); });
+        if (set.some(function (it) { return it.hidden; })) out.push([f, set.length, m.a.concat(f).join(' ')]);   // only a form that adds results
       });
-      Object.keys(other).forEach(function (t) { if (!out.some(function (o) { return o[0] === t; })) out.push([t, c[t]]); });
     });
-    return out.sort().slice(0, 8);
+    return out.sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).slice(0, 8);
   }
   function sync() {
     clearTimeout(timer);
@@ -5176,19 +5193,18 @@ LABS_JS = r"""(function () {
   }
   function apply() {
     var qs = toks(qIn.value), acc = accSel.value, kind = kindSel.value, n = {o: 0, s: 0, e: 0}, hosts = {}, filtering = qs.length > 0 || !!host || !!kind || !!acc;
-    // DO is a durometer type (D2240 Type DO) and also a helping verb (Which labs do DSC testing?). It is filler only
-    // when a question word comes before it with nothing but filler between.
-    var core = qs.filter(function (t, i) {
-      if (t !== 'DO') return !FILLER[t];
-      var j = i - 1, asked = false;
-      while (j >= 0 && FILLER[qs[j]]) { asked = asked || !!QWORD[qs[j]]; j--; }
-      return !(asked && j < i - 1);
+    // DO is a durometer type (D2240 Type DO) and a helping verb (Do any labs do DSC testing?). It is filler only while nothing but
+    // filler precedes it. METHOD and STANDARD are connectors unless a one-character qualifier follows (Method B, Method 2). Method 37 is a code.
+    var lead = true, core = qs.filter(function (t, i) {
+      var drop = FILLER[t] || (t === 'DO' && lead), conn = (t === 'METHOD' || t === 'METHODS' || t === 'STANDARD' || t === 'STANDARDS') && !/^(?:[A-Z0-9]|[A-Z]\d)$/.test(qs[i + 1] || '');
+      if (!drop && !conn) lead = false;
+      return !drop && !conn;
     });
     if (core.length) qs = core;
-    var qb = bind(qs), terms = qb.bound.concat(qb.plain);
+    var terms = parse(qs);
     items.forEach(function (it) {
       var k = it.getAttribute('data-k');
-      var ok = passes(it) && terms.every(function (t) { return t.indexOf('|') >= 0 ? it._set[t] === 1 : hit(it, t); });
+      var ok = passes(it) && terms.every(function (m) { return hit(it, m); });
       it.hidden = !ok; if (ok) { n[k]++; hosts[it.getAttribute('data-h')] = 1; }
     });
     groups.forEach(function (g) {
@@ -5200,11 +5216,11 @@ LABS_JS = r"""(function () {
     status.textContent = n.o + (n.o === 1 ? ' testing service, ' : ' testing services, ') + n.s + (n.s === 1 ? ' dated scope entry and ' : ' dated scope entries and ') +
       n.e + (n.e === 1 ? ' equipment listing' : ' equipment listings') + ' from ' + Object.keys(hosts).length + (Object.keys(hosts).length === 1 ? ' provider.' : ' providers.') + (acc ? ' Scope entries carry no access terms, so this filter hides them.' : '');
     none.hidden = n.o + n.s + n.e > 0;
-    var v = variants(qb); vbox.hidden = !v.length; vbox.textContent = '';
+    var v = variants(terms); vbox.hidden = !v.length; vbox.textContent = '';
     if (v.length) {
       vbox.appendChild(document.createTextNode('Under other editions, parts or methods, with your filters kept: '));
       v.forEach(function (tn, i) {
-        var t = tn[0], a = document.createElement('a'), u = new URLSearchParams(); u.set('q', t);   // the link keeps the current filters
+        var t = tn[0], a = document.createElement('a'), u = new URLSearchParams(); u.set('q', tn[2]);   // the link keeps the typed authority and the current filters
         if (accSel.value) u.set('access', accSel.value); if (kindSel.value) u.set('kind', kindSel.value); if (host) u.set('host', host);
         a.href = 'labs.html?' + u; a.textContent = t + ' (' + tn[1] + ')';
         if (i) vbox.appendChild(document.createTextNode(', ')); vbox.appendChild(a);
