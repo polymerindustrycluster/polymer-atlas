@@ -26,4 +26,3 @@
   pinned for all six NPIC offers. The replay requires each of these. IDs, references and every other row are unchanged.
   A scope-only method offered as a service and a quote invitation removed from the page text are now planted as such.
   Contact data in link parameters and `;` in accreditation fields are rejected.
-
