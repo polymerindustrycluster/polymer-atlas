@@ -5120,11 +5120,13 @@ LABS_JS = r"""(function () {
   // "D 638", "D-638", "D638" and "ASTMD638" are one code. A standard is read only from an entry's own typed attributes: data-m is its
   // method code and data-c its certificate standard. No name, alias, restriction or certificate number can supply one.
   var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /[A-Z0-9]+(?:\.\d+)?(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME)(?=[\s-]?[A-Z]{0,2}[\s-]?\d)/g, timer = null, FILLER = Object.create(null);
+  var NOJOIN = Object.create(null);   // question words are never method prefixes: Do any labs do 37 testing? keeps 37 apart
+  'DO IN AT IS TO OF AN AS BY IF IT NO ON OR SO UP US WE BE'.split(' ').forEach(function (w) { NOJOIN[w] = 1; });
   var CODE = /^[A-Z]{0,2}\d+(?:-\d+[A-Z]?)*(?::\d{4})?$/, AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1};
   var QUAL = {TYPE: 1, TYPES: 1, PART: 1, PARTS: 1, SECTION: 1, SECTIONS: 1, CLASS: 1, GRADE: 1, PROCEDURE: 1, NUMBER: 1, NO: 1};
   // Question words and connectors are dropped when a real term remains. Method letters and qualifiers are never filler.
   'WHO WHAT WHERE WHICH DOES CAN GET FIND NEED FOR OF THE AND IN AT TO IS ARE WITH ANY TEST TESTS TESTING TESTED LAB LABS LABORATORY LABORATORIES'.split(' ').forEach(function (w) { FILLER[w] = 1; });
-  function toks(s) { return String(s).toUpperCase().replace(GLUE, '$1 ').replace(PRE, '$1').match(TOK) || []; }
+  function toks(s) { return String(s).toUpperCase().replace(GLUE, '$1 ').replace(PRE, function (m, p) { return NOJOIN[p] ? p + ' ' : p; }).match(TOK) || []; }
   function ident(s) {   // "ISO/IEC 17025:2017" -> authorities ISO and IEC, held code 17025:2017, searchable also as 17025 (search only)
     var a = {}, c = '';
     toks(s || '').forEach(function (t) { if (c) return; if (AUTH[t]) a[t] = 1; else if (CODE.test(t)) c = t; });
@@ -5166,6 +5168,7 @@ LABS_JS = r"""(function () {
   function variants(terms) {   // alternatives only for one code, so a suggestion never relaxes a search for two things
     var m = terms[0], out = [];
     if (terms.length !== 1 || m.auth || !CODE.test(m.t) || !/\d/.test(m.t)) return out;
+    if (m.a.some(function (a, i) { return m.a.indexOf(a) !== i; })) return out;   // a repeated authority gets its exact hits and no suggestion
     var pool = items.filter(passes), have = pool.filter(function (it) { return hit(it, m); });
     var base = m.t.split(/[-:]/)[0], fs = Object.create(null);
     pool.forEach(function (it) { it._ids.forEach(function (id) {

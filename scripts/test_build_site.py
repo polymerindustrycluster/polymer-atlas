@@ -2579,7 +2579,7 @@ const out = [];
 const gc = {textContent: '', getAttribute() { return '3'; }};   // one certificate group holding items 3 to 5
 const grp = {hidden: false, open: false, querySelectorAll() { return [3, 4, 5].map(function (i) { return items[i]; }).filter(function (i) { return !i.hidden; }); }, querySelector() { return gc; }};
 cfg.queries.forEach(function (c) {
-  const q = new El(), acc = new El(), kind = new El(); q.value = ''; acc.value = ''; kind.value = ''; acc.options = [{value: ''}, {value: 'fee_for_service'}]; kind.options = [{value: ''}, {value: 's'}, {value: 'o'}];
+  const q = new El(), acc = new El(), kind = new El(); q.value = ''; acc.value = ''; kind.value = ''; acc.options = [{value: ''}, {value: 'fee_for_service'}, {value: 'not_stated'}]; kind.options = [{value: ''}, {value: 's'}, {value: 'o'}];
   const byId = {labform: {elements: {q: q, access: acc, kind: kind}, addEventListener() {}}, labstatus: new El(), labnone: new El(), labvariants: new El(),
     labhost: new El(), labsites: {textContent: '{}'}, labmapbtn: new El(), labmap: new El(), labmapnote: new El(), labtiles: new El()};
   const doc = {addEventListener() {}, getElementById: function (id) { return byId[id]; }, createTextNode: function (t) { return {textContent: t}; },
@@ -2841,16 +2841,37 @@ class LabFinderTest(unittest.TestCase):
                 "ISO 17025:2005 ISO 17025:2005": [], "ISO 17025:2005 rubber": [], "D638 tensile": [0], "D638 D638": [0], "ASTM D638 tensile ASTM D638-14": [],
                 "ISO 527 tensile": [], "ISO 527-1 ISO 17025:2005": [],
                 # a number after Section is a qualifier. A code after a qualifier word is still a code
-                "Type D638": [], "Type 17025:2017": [9], "Section D638": [], "Part ISO 17025:2017": []}
+                "Type D638": [], "Type 17025:2017": [9], "Section D638": [], "Part ISO 17025:2017": [],
+                # a question word is not a method prefix, and a bare number is an exact identity
+                "Do any labs do 37 testing?": [8], "Do any labs do ISO 37 testing?": [8], "37": [8], "Do 17025:2017 labs test ASTM D412?": [3, 4], "Do 17025:2017 labs": [3, 4, 5, 9],
+                "IS 37": [8], "AT 37": [8], "TO 37": [8], "IN 37": [8], "Do any labs do 638 testing?": [], "D 412": [3, 4], "d-412": [3, 4], "Do any labs do D 638 testing?": [0],
+                "Do any labs do ASTM D2240 Type DO testing?": [],
+                # a repeated authority gets its ordinary hits and no suggestion
+                "ISO ISO 17025:2005": [], "ISO 17025:2005 ISO": [], "iso Iso 17025:2005": [], "ISO ISO/IEC 17025:2005": [], "ISO/IEC ISO 17025:2005": [],
+                "ISO ISO 17025:2017": [3, 4, 5, 9], "ISO IEC 17025:2005": []}
         extra = [{"q": "", "access": "fee_for_service"}, {"q": "", "host": "H3"}, {"q": "", "kind": "s"},
                  {"q": "D638", "kind": "o", "host": "H2"}, {"q": "ISO 37:2017"}, {"q": "dsc"}, {"q": "D412 Method B"},
-                 {"q": "D297-15", "host": "H4", "kind": "o"}, {"q": "D297-15"}, {"q": "D638", "kind": "s"}]
+                 {"q": "D297-15", "host": "H4", "kind": "o"}, {"q": "D297-15"}, {"q": "D638", "kind": "s"},
+                 {"q": "", "kind": "o"}, {"q": "", "access": "not_stated"}, {"q": "ASTM D412 ISO 17025", "kind": "s"}, {"q": "ISO 17025 ASTM D412", "host": "H3"}]
+        extra_shown = [[0, 1, 10], [3, 4, 5, 6, 9, 11], [3, 4, 5, 9, 11], [], [], [7], [4], [10], [10], [], [0, 1, 2, 6, 8, 10, 12], [2, 6, 7, 8, 12], [3, 4], [3, 4]]
+
+        def group_faults(qs, shown, res):   # what the visitor sees of the certificate group (items 3 to 5), from the expected answers and never from the page's own flags
+            bad = []
+            for qd, exp, r in zip(qs, shown, res):
+                mine = len({3, 4, 5} & set(exp))
+                filtering = bool(re.search(r"[A-Za-z0-9]", qd["q"])) or any(qd.get(k) for k in ("host", "kind", "access"))
+                state = (r["groupHidden"], r["groupOpen"], r["group"])
+                if state != (mine == 0, mine > 0 and filtering, f"{mine} of 3 entries match" if mine < 3 else "3 entries"):
+                    bad.append((qd, state))
+            return bad
 
         def run(js, its, qs):
             r = subprocess.run([node, "-e", LABS_NODE], input=json.dumps({"items": its, "queries": qs, "js": js}), capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr)
             return json.loads(r.stdout)
-        got = run(build_site.LABS_JS, items, [{"q": q} for q in want] + extra)
+        all_q = [{"q": q} for q in want] + extra
+        got = run(build_site.LABS_JS, items, all_q)
+        self.assertEqual(group_faults(all_q, list(want.values()) + extra_shown, got), [])   # every case, filter-only included, opens or hides the group as the answers say
         by_q = dict(zip(want, got))
         for q, idx in want.items():
             self.assertEqual(by_q[q]["shown"], idx, q)
@@ -2860,7 +2881,9 @@ class LabFinderTest(unittest.TestCase):
         self.assertEqual(by_q["ISO 37:2017"]["variants"], ["37 (1)"])    # a year the data does not hold is not borrowed from another standard
         for same in ("ASTMD638", "ASTM D 638", "ASTMD-638", "D-638"):
             self.assertEqual(by_q[same]["shown"], by_q["ASTM D638"]["shown"], same)
-        access, host, kind, linked, iso37, dsc, method_b, ace, open_d297, scope_only = got[len(want):]
+        access, host, kind, linked, iso37, dsc, method_b, ace, open_d297, scope_only = got[len(want):len(want) + 10]
+        for r, exp in zip(got[len(want) + 10:], extra_shown[10:]):
+            self.assertEqual(r["shown"], exp)
         self.assertEqual(access["shown"], [0, 1, 10])    # access filter keeps that mode's services, hides scope and other modes
         self.assertEqual(host["shown"], [3, 4, 5, 6, 9, 11])
         self.assertEqual(kind["shown"], [3, 4, 5, 9, 11])
@@ -2882,7 +2905,7 @@ class LabFinderTest(unittest.TestCase):
             self.assertEqual(by_q[typed]["variants"], [], typed)   # never an alternative from another standard body
         self.assertEqual(by_q["ISO 17025:2005"]["variants"], ["17025 (5)", "17025:2017 (4)"])   # distinct original identities, each counted as its link shows
         for combined in ("ASTM D412 ISO 17025", "ISO 17025 ASTM D412", "ISO 17025:2005 ISO 17025:2005", "ISO 17025:2005 rubber", "D638 tensile", "D638 D638",
-                         "ASTM D638 tensile ASTM D638-14", "ISO 527 tensile", "ISO 527-1 ISO 17025:2005", "D412 Method B", "who does D412 method B testing?"):
+                         "ASTM D638 tensile ASTM D638-14", "ISO 527 tensile", "ISO 527-1 ISO 17025:2005", "ISO ISO 17025:2005", "ISO 17025:2005 ISO", "iso Iso 17025:2005", "ISO ISO/IEC 17025:2005", "ISO/IEC ISO 17025:2005", "ISO ISO 17025:2017", "D412 Method B", "who does D412 method B testing?"):
             self.assertEqual((by_q[combined]["variants"], by_q[combined]["links"]), ([], []), combined)   # a search for two things is never relaxed by a suggestion
         self.assertEqual(by_q["ASTM D412 ISO 17025"]["shown"], by_q["ISO 17025 ASTM D412"]["shown"])
         for single in ("D638", "ISO 527", "ASTM D638-14", "ISO 17025:2005", "who does ASTM D638 testing?"):
@@ -2892,9 +2915,16 @@ class LabFinderTest(unittest.TestCase):
         only = run(build_site.LABS_JS, dated, [{"q": "ISO 17025:2005", "kind": "s"}, {"q": "ISO 17025:2005"}, {"q": "17025:2017", "kind": "s"}])
         self.assertEqual([(o["shown"], o["variants"], o["links"]) for o in only],
                          [([], ["17025:2017 (4)"], ["labs.html?q=ISO+17025%3A2017&kind=s"]), ([], ["17025:2017 (4)"], ["labs.html?q=ISO+17025%3A2017"]), ([3, 4, 5, 6], [], [])])
+        two = [{"q": "ISO ISO 17025:2005", "kind": "s"}, {"q": "ISO IEC 17025:2005", "kind": "s"}, {"q": "ISO/IEC 17025:2005", "kind": "s"}, {"q": "ISO ISO/IEC 17025:2005", "kind": "s"},
+               {"q": "ISO 17025:2005 ISO", "kind": "s"}, {"q": "ASTM D412 ISO 17025", "kind": "s"}, {"q": "ISO 17025 ASTM D412", "kind": "s"}, {"q": "", "kind": "s"}, {"q": "", "kind": "o"}]
+        two_shown = [[], [], [], [], [], [3, 4], [3, 4], [3, 4, 5, 6], [0, 1, 2]]
+        res = run(build_site.LABS_JS, dated, two)
+        self.assertEqual([r["shown"] for r in res], two_shown)
+        self.assertEqual(group_faults(two, two_shown, res), [])
+        self.assertEqual([r["links"] for r in res][:9], [[], ["labs.html?q=ISO+IEC+17025%3A2017&kind=s"], ["labs.html?q=ISO+IEC+17025%3A2017&kind=s"], [], [], [], [], [], []])   # distinct ISO/IEC still offers the one dated edition, a repeat offers none
         # Each rule is pinned by a mutation of the real script that must change the answers.
         js = build_site.LABS_JS
-        probes = ["ISO test method 37", "Type D638", "ISO 17025:2005 ISO 17025:2005", "ISO 17025:2005 rubber", "ISO rubber D412", "7", "ASTM test method D412", "Do any labs do DSC testing?", "ASTMD638", "D412", "ISO 17025:2005", "D2240 Type DO", "section 7", "ISO 17025"]
+        probes = ["Do any labs do 37 testing?", "Do 17025:2017 labs test ASTM D412?", "ISO ISO 17025:2005", "ISO test method 37", "Type D638", "ISO 17025:2005 ISO 17025:2005", "ISO 17025:2005 rubber", "ISO rubber D412", "7", "ASTM test method D412", "Do any labs do DSC testing?", "ASTMD638", "D412", "ISO 17025:2005", "D2240 Type DO", "section 7", "ISO 17025"]
         pool = dated + [items[7], items[8], items[12]]
         base = run(js, pool, [{"q": q} for q in probes])
         for name, old, new in (
@@ -2908,6 +2938,9 @@ class LabFinderTest(unittest.TestCase):
                 ("a two-digit code reads as a qualifier", "[A-Z0-9]|[A-Z]\\d)$/", "[A-Z0-9]|[A-Z]\\d|\\d\\d)$/"),
                 ("a glued code is not split", "(?=[\\s-]?[A-Z]{0,2}[\\s-]?\\d)", "(?=\\d)"),
                 ("DO is always filler", "(t === 'DO' && lead)", "t === 'DO'"),
+                ("a question word joins the number", "function (m, p) { return NOJOIN[p] ? p + ' ' : p; }", "'$1'"),
+                ("a repeated authority is suggested", "if (m.a.some(function (a, i) { return m.a.indexOf(a) !== i; })) return out;", ""),
+                ("the group opens only for long queries", "if (m && filtering) g.open = true;", "if (m && filtering && terms.length >= 3) g.open = true;"),
                 ("a bare number is a qualifier", "(m.q && !m.a.length", "(!m.a.length")):
             self.assertEqual(js.count(old), 1, name)
             mutated = run(js.replace(old, new), pool, [{"q": q} for q in probes])
@@ -2915,6 +2948,9 @@ class LabFinderTest(unittest.TestCase):
             if name == "the short spelling is offered":   # the reversal alone: only the 2005 query changes, and it gains exactly the undated spelling
                 self.assertEqual([q for q, x, y in zip(probes, mutated, base) if x != y], ["ISO 17025:2005"])
                 self.assertEqual(mutated[probes.index("ISO 17025:2005")]["variants"], ["17025 (4)", "17025:2017 (4)"])
+        selective = js.replace("if (m && filtering) g.open = true;", "if (m && filtering && terms.length >= 3) g.open = true;")
+        self.assertNotEqual(selective, js)
+        self.assertTrue(group_faults(all_q, list(want.values()) + extra_shown, run(selective, items, all_q)))   # the committed expectations refuse a group that opens for some searches only
 
 
 if __name__ == "__main__":
