@@ -7,7 +7,7 @@ nothing here infers a finding, a host or a status from another table.
 """
 import re
 from datetime import date, datetime
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urlsplit
 
 FIELDS = {
     "test_methods": ["method_id", "standard_code", "name", "family", "aliases", "source_ref", "observed_date",
@@ -42,7 +42,7 @@ def norm(s):
 def url_problem(u):
     """Why a source_ref is not an ordinary public link, or ''."""
     try:
-        p = urlparse(u or "")
+        p = urlsplit(u or "")  # urlparse would cut ";params" off the path and hide them from the contact scan
         port, host = p.port, p.hostname
     except ValueError:
         return "is a malformed link"
@@ -118,7 +118,7 @@ def check(tables, orgs, sites, programs, equipment, today=None):
         if r.get("withdrawn_date") and _date(r["withdrawn_date"]) and _date(r.get("observed_date")) \
                 and _date(r["withdrawn_date"]) < _date(r["observed_date"]):
             err(name, i, rid, "withdrawn_date precedes observed_date")
-        for c in ("name", "family", "material", "restrictions", "standard_code"):
+        for c in ("name", "family", "material", "restrictions", "standard_code", "accreditor", "standard", "certificate_number"):
             if ";" in (r.get(c) or ""):
                 err(name, i, rid, f"{c} holds ';' (plain text; only aliases are ';'-separated)")
         if "source_ref" in r and (why := url_problem(r["source_ref"])):
@@ -185,7 +185,7 @@ def check(tables, orgs, sites, programs, equipment, today=None):
                 err("lab_test_offerings", i, oid, f"duplicates live row {elive[k]}")
             elive[k] = oid
 
-    alive, withdrawn = {}, {}
+    alive = {}
     for i, r in enumerate(accs, 2):
         aid = r["accreditation_id"]
         common("lab_accreditations", i, r, aid)
@@ -211,7 +211,6 @@ def check(tables, orgs, sites, programs, equipment, today=None):
         if k in alive:
             err("lab_accreditations", i, aid, f"duplicates {alive[k]} (same site, accreditor, certificate, scope date)")
         alive[k] = aid
-        withdrawn[aid] = r["withdrawn_date"]
 
     seen, covered = {}, set()
     for i, r in enumerate(scopes, 2):

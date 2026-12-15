@@ -123,6 +123,15 @@ class LabFinderCheck(unittest.TestCase):
         for good in ("https://www.uakron.edu:8443/lab", "https://portal.a2la.org/scopepdf/00123.pdf?x=7E8DC022-EA6D-41D6-B4CA"):
             self.assertEqual(L.url_problem(good), "")
 
+    def test_contact_in_url_parameters_and_semicolon_fields(self):
+        for path in (";email=lab%40example.org", ";phone=330-555-0167", ";mail=joe%2540example.com", ";mail=joe@example.com"):
+            with self.subTest(path):
+                self.rejects(edit("test_methods", source_ref="https://www.astm.org/d0256" + path), "source_ref carries contact data")
+        self.assertEqual(run(edit("test_methods", source_ref="https://www.astm.org/d0256;ext=pub")), [])
+        for key in ("accreditor", "certificate_number", "standard"):
+            with self.subTest(key):
+                self.rejects(edit("lab_accreditations", **{key: "one;two"}), "holds ';'")
+
     def test_page_ranges_cannot_descend(self):
         for bad in ("10-1", "3-2"):
             self.rejects(edit("accreditation_scope_methods", page=bad), "ascending range")

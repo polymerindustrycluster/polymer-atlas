@@ -21,6 +21,12 @@ and SITE-000047.
 - An offer rests on a page of the host's own domain. Nothing is inferred from a scope, an equipment list or an example.
 - The ACE row is one generic rubber tensile offer. It names no standard, no site and no accreditation.
 - ARDL offers carry no site (the pages name none). Each scope names one site, the certificate's printed address.
+- Offer material is a phrase the provider's own listing prints (the replay checks it). LTO-000001 keeps the printed
+  "except Elongation at Yield" and says the exception is not uniform and elongation at yield is not confirmed. LTO-000005
+  names tensile properties and modulus, hot or cold, as printed. LTO-000002 cites the "Vulcanized Rubber and Thermoplastic
+  Elastomers" titles for tension, elongation and modulus.
+- The NPIC material "Polymer materials" rests on one general statement on the testing page ("across a range of polymer
+  materials and applications"). The page names no material for any single service, so no narrower material is recorded.
 - The NPIC offers cite the page's "Request a Quote" button for `fee_for_service` and the equipment rows EQP-000001, -003, -005
   and -007 that already hold the same lines. Air permeability and electrical conductivity have no equipment row.
 - ASTM D412 is the plain method for the ARDL page and the same standard under "Method A only" on the scope, as printed.
@@ -46,13 +52,18 @@ The check pins the SHA-256 of `packet.json` and `INPUTS.sha256` and compares the
 `check_evidence_binding.capture_text`. PDF text comes from `pdftotext -layout`, split into pages before whitespace is
 collapsed.
 
-The planted defects, each caught for its own reason: wrong site, a standard with a missing suffix or part (`D41`, `D63`,
-`ISO 527`), a Method B qualifier, a dropped qualifier, an invented section, an expired scope, a wrong printed end date, a
-lost leading zero, a wrong or missing page, an offer from another host's domain, equipment of another line or host, a
-standard on a method with none, a quote with no quote button, contact data in a locator, a swapped scope method, a changed
-suffix, an offer moved to a site, a program link, a finding made from a scope, a dropped row, a changed source link, a changed
-source hash, a missing source file, an unpinned file, a changed `packet.json` or `INPUTS.sha256`, a duplicate JSON key and a
-duplicate, blank or extra CSV column.
+The planted defects, each caught for its own reason. In the rows: a wrong site, a standard with a missing suffix or part
+(`D41`, `D63`, `ISO 527`), a Method B qualifier, a dropped qualifier, an invented section, a wrong printed end date, a lost
+leading zero, a wrong or missing page, an offer from another host's domain, equipment of another line or host, a standard on
+a method with none, a quote fragment with the wrong access mode, a fee-for-service offer with no quote fragment, the quote
+invitation removed from the page text, contact data in a locator, a weakened printed exclusion, a dropped printed modulus or
+elongation, a material the provider text does not state, the host-wide material clause dropped, a swapped scope method, a
+changed suffix, an offer moved to a site, a program link, a lost leading zero in the tree, an extra offering row, a dropped
+scope row and a changed source link. A scope-only method offered as a service, once citing the certificate and once with the
+certificate wording passed off as a host page, replaces a real offer so the row count stays 15. In the inputs: a changed
+source hash, a missing source file, an unpinned file, a changed `packet.json` or `INPUTS.sha256`, a duplicate JSON key and
+a duplicate, blank or extra CSV column. The expired-scope rule is planted against the validator alone. Contact data in link
+parameters and `;` in accreditation fields are planted in `scripts/test_lab_finder.py`.
 
 ## Reversal and later changes
 

@@ -21,3 +21,9 @@
 - 2026-12-14. The own-domain test for an offer's source now uses the evidence gate's own-domain rule (registrable domain,
   three labels under a country second level, host and path on a shared platform). Contact strings in a link's path or query,
   plain or percent-escaped, and malformed ports or links, are rejected. A scope page range cannot descend.
+- 2026-12-14. Review corrections to nine offer rows (LTO-000001, -005, -006, -010 to -015) and to the replay. LTO-000002 and -004 keep their row and gain fuller provider fragments. Material
+  now reads as the provider prints it, the exclusion and measurements stay literal, and the NPIC general material statement is
+  pinned for all six NPIC offers. The replay requires each of these. IDs, references and every other row are unchanged.
+  A scope-only method offered as a service and a quote invitation removed from the page text are now planted as such.
+  Contact data in link parameters and `;` in accreditation fields are rejected.
+

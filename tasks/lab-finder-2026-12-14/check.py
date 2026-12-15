@@ -39,7 +39,7 @@ MONTHS = {m: i for i, m in enumerate("January February March April May June July
 
 
 BASE = "3f2fb472a45636d80ac26873127445f3021e4494"  # main before the pilot
-PACKET_SHA256 = "4ee9cb0dd3a05f401ea7cbf985c6e7594ac3c9dff73cf3d09f8d657a629cd84e"
+PACKET_SHA256 = "9b8869ae8a26c7694117abb42daabd0e4ec8cffc1a16829ce657f5a7fc3badb0"
 INPUTS_SHA256 = "fbbe78fee2f865170e423d2f8f9094bfd9e48a449a26a3b2b1d290c1c0ce1cf9"
 
 
@@ -144,6 +144,8 @@ def check_locators(packet, texts, ctx):
             fail(f"valid_to differs from the printed date for {a['key']}")
     for m in packet["methods"]:
         code, o, s = m["standard_code"], m.get("offer"), m.get("scope")
+        if o and o["source"] in {a["key"] for a in packet["accreditations"]}:
+            fail(f"{m['key']} offer cites a certificate (an offer is never inferred from a scope)")
         for part, where in ((o, "offer"), (s, "scope")):
             if not part:
                 continue
@@ -171,6 +173,15 @@ def check_locators(packet, texts, ctx):
                 fail(f"{m['key']} scope qualifier holds a number the scope line does not")
         if o:
             frags = o["fragments"]
+            read = " ".join(frags).lower()
+            if o["material"].lower() not in read:
+                fail(f"{m['key']} offer material {o['material']!r} is not stated in its provider fragments")
+            for ex in re.findall(r"\(except [^)]*\)", " ".join(frags)):
+                if ex[1:-1].lower() not in o["restrictions"].lower():
+                    fail(f"{m['key']} offer drops the printed exclusion {ex}")
+            for word in ("modulus", "elongation"):
+                if word in read and word not in o["restrictions"].lower():
+                    fail(f"{m['key']} offer drops the printed measurement {word}")
             quote = "Request a Quote" in frags
             if (o["access_mode"] == "fee_for_service") != quote:
                 fail(f"{m['key']} access_mode {o['access_mode']} does not match the page's Request a Quote")
@@ -304,7 +315,24 @@ def plants(packet, texts, ctx, tree, inputs, reader):
     packet_plant("code on the generic ACE offer", "does not hold the standard code", lambda p: method(p, "rubber-generic").update(standard_code="ASTM D638"))
     packet_plant("scope for a method with no code", "no standard code", lambda p: method(p, "rubber-generic").update(
         scope=dict(source="ar", page=10, material="", restrictions="", fragments=["ASTM D638 Tensile Properties of Plastics"])))
-    packet_plant("quote without the page's quote button", "Request a Quote", lambda p: method(p, "Air permeability")["offer"].update(access_mode="not_stated"))
+    packet_plant("quote fragment with access not stated", "Request a Quote", lambda p: method(p, "Air permeability")["offer"].update(access_mode="not_stated"))
+    packet_plant("fee for service with no quote fragment", "Request a Quote", lambda p: method(p, "Air permeability")["offer"]["fragments"].pop())
+    expect("quote invitation removed from the page text", "locator not on page 0: Request a Quote",
+           lambda: verify(packet, {**texts, "np": {0: texts["np"][0].replace("Request a Quote", "")}}, ctx, tree))
+    scope_only = dict(host_org_id="ORG-000029", site_id="", material="Rubber", restrictions="", program_id="", equipment_id="",
+                      access_mode="not_stated", fragments=["ASTM D624 Tear Strength of Conventional Vulcanized Rubber and Thermoplastic Elastomers"])
+
+    def service_from_scope(p, source):  # one real offer is replaced, so the row count stays 15
+        method(p, "Electrical conductivity").pop("offer")
+        method(p, "D624")["offer"] = dict(scope_only, source=source)
+    packet_plant("service inferred from a scope-only method", "never inferred from a scope", lambda p: service_from_scope(p, "ar"))
+    packet_plant("scope wording passed off as a host page", "locator not on page 0", lambda p: service_from_scope(p, "pl"))
+    packet_plant("material broader than the page", "is not stated in its provider fragments", lambda p: method(p, "rubber")["offer"].update(material="Rubber and plastics"))
+    packet_plant("host-wide material clause dropped", "is not stated in its provider fragments", lambda p: method(p, "Differential scanning calorimetry")["offer"]["fragments"].__setitem__(
+        0, "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services"))
+    packet_plant("printed exclusion weakened", "drops the printed exclusion", lambda p: method(p, "plastic")["offer"].update(restrictions="Some listings exclude elongation at yield."))
+    packet_plant("printed modulus dropped", "drops the printed measurement modulus", lambda p: method(p, "iso-plastic")["offer"].update(restrictions="Hot or cold."))
+    packet_plant("printed elongation dropped", "drops the printed measurement elongation", lambda p: method(p, "rubber")["offer"].update(restrictions="Tensile and modulus."))
     packet_plant("contact in a locator", "contact data", lambda p: method(p, "film")["offer"]["fragments"].append("write to a@b.org"))
     tree_plant("scope method swapped", "field method_id", lambda t: t["accreditation_scope_methods"][0].update(method_id="TST-000002"))
     tree_plant("scope qualifier changed", "field restrictions", lambda t: t["accreditation_scope_methods"][1].update(restrictions="Method B only"))
@@ -312,7 +340,7 @@ def plants(packet, texts, ctx, tree, inputs, reader):
     tree_plant("offer moved to a site", "field site_id", lambda t: t["lab_test_offerings"][0].update(site_id="SITE-000028"))
     tree_plant("link to another program", "field program_id", lambda t: t["lab_test_offerings"][8].update(program_id="PROG-000001"))
     tree_plant("leading zero lost in the tree", "field certificate_number", lambda t: t["lab_accreditations"][0].update(certificate_number="255.01"))
-    tree_plant("finding from a scope", "lab_test_offerings: 16 rows", lambda t: t["lab_test_offerings"].append(dict(t["lab_test_offerings"][0], offering_id="LTO-000016")))
+    tree_plant("extra offering row", "lab_test_offerings: 16 rows", lambda t: t["lab_test_offerings"].append(dict(t["lab_test_offerings"][0], offering_id="LTO-000016")))
     tree_plant("scope row dropped", "accreditation_scope_methods: 17 rows", lambda t: t["accreditation_scope_methods"].pop())
     tree_plant("source link changed", "field source_ref", lambda t: t["lab_test_offerings"][0].update(source_ref="https://ardl.com/other/"))
 

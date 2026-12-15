@@ -86,12 +86,13 @@
         "source": "pl",
         "host_org_id": "ORG-000029",
         "site_id": "",
-        "material": "Plastics",
-        "restrictions": "Some listings exclude elongation at yield. Confirm that measurement.",
+        "material": "Hard plastics",
+        "restrictions": "Printed as ASTM D 638 (except Elongation at Yield) in some listings and with no exception in another. Elongation at yield is not confirmed. Ask the provider.",
         "program_id": "",
         "equipment_id": "",
         "access_mode": "not_stated",
         "fragments": [
+          "Tensile Properties of Hard Plastics Standard Test Method for Tensile Properties of Plastics ASTM D 638 Tensile Properties of Hard Plastics",
           "Tensile Properties of Hard Plastics Standard Test Method for Tensile Properties of Plastics ASTM D 638 (except Elongation at Yield)"
         ]
       },
@@ -121,9 +122,9 @@
         "equipment_id": "",
         "access_mode": "not_stated",
         "fragments": [
-          "Thermoplastic Elastomers - Tension ASTM D 412 - Tensile",
-          "ASTM D 412 - Elongation",
-          "ASTM D 412 - Modulus"
+          "Standard Test Methods for Vulcanized Rubber and Thermoplastic Elastomers - Tension ASTM D 412 - Tensile",
+          "Standard Test Methods for Vulcanized Rubber and Thermoplastic Elastomers - Elongation ASTM D 412 - Elongation",
+          "Standard Test Methods for Vulcanized Rubber and Thermoplastic Elastomers - Modulus ASTM D 412 - Modulus"
         ]
       },
       "scope": {
@@ -181,7 +182,7 @@
         "equipment_id": "",
         "access_mode": "not_stated",
         "fragments": [
-          "Microtensile Specimens (Used Mainly for PTFE Material) ASTM D 1708"
+          "Standard Test Method for Tensile Properties of Plastics by Use of Microtensile Specimens (Used Mainly for PTFE Material) ASTM D 1708"
         ]
       },
       "scope": {
@@ -205,12 +206,12 @@
         "host_org_id": "ORG-000029",
         "site_id": "",
         "material": "Plastics",
-        "restrictions": "Hot or cold.",
+        "restrictions": "Tensile properties and modulus, hot or cold, as printed.",
         "program_id": "",
         "equipment_id": "",
         "access_mode": "not_stated",
         "fragments": [
-          "Modulus of Plastics - Hot or Cold ISO 527-1"
+          "Tensile Properties of Plastics and Modulus of Plastics - Hot or Cold ISO 527-1"
         ]
       },
       "scope": {
@@ -233,7 +234,7 @@
         "source": "rb",
         "host_org_id": "ORG-000029",
         "site_id": "",
-        "material": "Vulcanized or thermoplastic rubber",
+        "material": "Rubber, vulcanized or thermoplastic",
         "restrictions": "",
         "program_id": "",
         "equipment_id": "",
@@ -331,13 +332,13 @@
         "source": "np",
         "host_org_id": "ORG-000501",
         "site_id": "",
-        "material": "Polymers",
-        "restrictions": "",
+        "material": "Polymer materials",
+        "restrictions": "Material is the host's general statement of polymer materials. The page names no material for this service.",
         "program_id": "PROG-000022",
         "equipment_id": "EQP-000001",
         "access_mode": "fee_for_service",
         "fragments": [
-          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services to support research, development, and quality assurance across a range of polymer materials and applications",
           "Our equipment and capabilities include:",
           "Differential Scanning Calorimetry (DSC)",
           "Request a Quote"
@@ -354,13 +355,13 @@
         "source": "np",
         "host_org_id": "ORG-000501",
         "site_id": "",
-        "material": "Polymers",
-        "restrictions": "Quad detection with MALS, RI, IV and UV.",
+        "material": "Polymer materials",
+        "restrictions": "Quad detection with MALS, RI, IV and UV. Material is the host's general statement of polymer materials. The page names no material for this service.",
         "program_id": "PROG-000022",
         "equipment_id": "EQP-000003",
         "access_mode": "fee_for_service",
         "fragments": [
-          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services to support research, development, and quality assurance across a range of polymer materials and applications",
           "Our equipment and capabilities include:",
           "Gel Permeation Chromatography (GPC) with quad detection (MALS, RI, IV, UV)",
           "Request a Quote"
@@ -377,13 +378,13 @@
         "source": "np",
         "host_org_id": "ORG-000501",
         "site_id": "",
-        "material": "Polymers",
-        "restrictions": "",
+        "material": "Polymer materials",
+        "restrictions": "Material is the host's general statement of polymer materials. The page names no material for this service.",
         "program_id": "PROG-000022",
         "equipment_id": "EQP-000005",
         "access_mode": "fee_for_service",
         "fragments": [
-          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services to support research, development, and quality assurance across a range of polymer materials and applications",
           "Our equipment and capabilities include:",
           "Melt Flow Index",
           "Request a Quote"
@@ -400,13 +401,13 @@
         "source": "np",
         "host_org_id": "ORG-000501",
         "site_id": "",
-        "material": "Polymers",
-        "restrictions": "",
+        "material": "Polymer materials",
+        "restrictions": "Material is the host's general statement of polymer materials. The page names no material for this service.",
         "program_id": "PROG-000022",
         "equipment_id": "EQP-000007",
         "access_mode": "fee_for_service",
         "fragments": [
-          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services to support research, development, and quality assurance across a range of polymer materials and applications",
           "Our equipment and capabilities include:",
           "Thermal Gravimetric Analysis (TGA)",
           "Request a Quote"
@@ -423,13 +424,13 @@
         "source": "np",
         "host_org_id": "ORG-000501",
         "site_id": "",
-        "material": "Polymers",
-        "restrictions": "",
+        "material": "Polymer materials",
+        "restrictions": "Material is the host's general statement of polymer materials. The page names no material for this service.",
         "program_id": "PROG-000022",
         "equipment_id": "",
         "access_mode": "fee_for_service",
         "fragments": [
-          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services to support research, development, and quality assurance across a range of polymer materials and applications",
           "Our equipment and capabilities include:",
           "Air Permeability",
           "Request a Quote"
@@ -446,13 +447,13 @@
         "source": "np",
         "host_org_id": "ORG-000501",
         "site_id": "",
-        "material": "Polymers",
-        "restrictions": "",
+        "material": "Polymer materials",
+        "restrictions": "Material is the host's general statement of polymer materials. The page names no material for this service.",
         "program_id": "PROG-000022",
         "equipment_id": "",
         "access_mode": "fee_for_service",
         "fragments": [
-          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services",
+          "National Polymer Innovation Center (NPIC) offers a full suite of advanced characterization and testing services to support research, development, and quality assurance across a range of polymer materials and applications",
           "Our equipment and capabilities include:",
           "Electrical Conductivity",
           "Request a Quote"
