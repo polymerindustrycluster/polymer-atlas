@@ -2568,6 +2568,7 @@ const fs = require('fs'), vm = require('vm');
 const cfg = JSON.parse(fs.readFileSync(0, 'utf8'));
 function El(attrs) { this.a = attrs || {}; this.hidden = false; this.textContent = ''; this.children = []; this.open = false; }
 El.prototype.getAttribute = function (k) { return this.a[k]; };
+El.prototype.remove = function () {};
 El.prototype.setAttribute = function (k, v) { this.a[k] = v; };
 El.prototype.addEventListener = function () {};
 El.prototype.appendChild = function (c) { this.children.push(c); return c; };
@@ -2575,18 +2576,22 @@ El.prototype.querySelector = function (sel) { return sel === '.count' ? this.cou
 const items = cfg.items.map(function (i) { return new El(i); });
 const secs = ['o', 's', 'e'].map(function (k) { const s = new El({'data-sec': k}); s.count = new El(); return s; });
 const out = [];
+const gc = {textContent: '', getAttribute() { return '3'; }};   // one certificate group holding items 3 to 5
+const grp = {hidden: false, open: false, querySelectorAll() { return [3, 4, 5].map(function (i) { return items[i]; }).filter(function (i) { return !i.hidden; }); }, querySelector() { return gc; }};
 cfg.queries.forEach(function (c) {
-  const q = new El(), acc = new El(), kind = new El(); q.value = ''; acc.value = ''; kind.value = ''; acc.options = [{value: ''}, {value: 'fee_for_service'}]; kind.options = [{value: ''}, {value: 's'}];
+  const q = new El(), acc = new El(), kind = new El(); q.value = ''; acc.value = ''; kind.value = ''; acc.options = [{value: ''}, {value: 'fee_for_service'}]; kind.options = [{value: ''}, {value: 's'}, {value: 'o'}];
   const byId = {labform: {elements: {q: q, access: acc, kind: kind}, addEventListener() {}}, labstatus: new El(), labnone: new El(), labvariants: new El(),
     labhost: new El(), labsites: {textContent: '{}'}, labmapbtn: new El(), labmap: new El(), labmapnote: new El(), labtiles: new El()};
   const doc = {addEventListener() {}, getElementById: function (id) { return byId[id]; }, createTextNode: function (t) { return {textContent: t}; },
-    createElement: function () { return new El(); }, querySelectorAll: function (s) { return s === '.lab' ? items : s === '[data-sec]' ? secs : []; }};
+    createElement: function () { return new El(); }, querySelectorAll: function (s) { return s === '.lab' ? items : s === '[data-sec]' ? secs : s === '.lab-acc' ? [grp] : []; }};
   const search = '?q=' + encodeURIComponent(c.q) + (c.access ? '&access=' + c.access : '') + (c.kind ? '&kind=' + c.kind : '') + (c.host ? '&host=' + c.host : '');
   const ctx = {document: doc, location: {search: search, pathname: '/labs.html', hash: ''}, history: {replaceState() {}}, setTimeout: setTimeout, clearTimeout: clearTimeout, addEventListener() {},
     URLSearchParams: URLSearchParams, encodeURIComponent: encodeURIComponent};
-  items.forEach(function (i) { i.hidden = false; });
+  items.forEach(function (i) { i.hidden = false; }); grp.hidden = false; secs.forEach(function (x) { x.hidden = false; });
   vm.runInNewContext(cfg.js, ctx);
   out.push({shown: items.map(function (i, n) { return i.hidden ? -1 : n; }).filter(function (n) { return n >= 0; }),
+            group: gc.textContent, groupHidden: grp.hidden, secsHidden: secs.map(function (x) { return x.hidden; }),
+            links: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.href; }).filter(Boolean),
             variants: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.textContent; }).filter(function (t) { return /\(\d+\)$/.test(t); })});
 });
 console.log(JSON.stringify(out));
@@ -2687,7 +2692,7 @@ class LabFinderTest(unittest.TestCase):
         labs = self.read("labs.html")
         self.assertIsNone(re.search(r'<(?:script|link|img)\b[^>]*(?:src|href)="https?://', labs))
         self.assertIn('href="vendor/leaflet/leaflet.css"', labs)
-        self.assertEqual(re.findall(r"https?://[^'\"]+", self.read("labs.js")), ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"])   # tiles load only when the map opens
+        self.assertEqual(re.findall(r"https?://[^'\"]+", self.read("labs.js")), ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", "https://www.openstreetmap.org/copyright"])   # tiles load only when the map opens
         self.assertNotIn("fetch(", self.read("labs.js"))
 
     def test_profiles_with_no_lab_entries_are_byte_identical_to_a_build_without_the_tables(self):
@@ -2718,6 +2723,34 @@ class LabFinderTest(unittest.TestCase):
         self.assertLess(js.index("function start()"), js.index(guard))      # inside start(), which runs once
         self.assertIn("ev.target.closest('.leaflet-interactive')", js)       # only a pin press, never a link or button
 
+    def test_withdrawn_records_are_history_and_are_not_checked_against_current_links(self):
+        def prep(db):
+            add_labs(db)
+            con = sqlite3.connect(db)
+            con.executescript("UPDATE lab_test_offerings SET equipment_id='EQP-999999', program_id='PROG-999999' WHERE offering_id='LTO-000003';"
+                              "DELETE FROM accreditation_scope_methods WHERE accreditation_id='LAC-000002'")
+            con.commit()
+            con.close()
+        self.assertEqual(self.build("history", prep)(require_labs=True)["labs"], {"offers": 3, "scope": 1, "equipment": 2})
+
+    def test_every_service_equipment_and_scope_source_is_visible_with_its_date(self):
+        for attrs, body in self.items():
+            kind = re.search(r'data-k="(\w)"', attrs).group(1)
+            if kind == "o":
+                self.assertIn('Source: <a href="https://example.edu/offer" rel="noopener nofollow">provider page</a>, read 2026-12-14', body)
+            elif kind == "e":
+                self.assertIn('Source: <a href="https://example.edu/eq" rel="noopener nofollow">provider page</a>, read 2026-12-14', body)
+        group = re.search(r'<details class="lab-acc">.*?</details>', self.read("labs.html"), re.S).group(0)
+        self.assertIn('Source: <a href="https://example.org/scope.pdf" rel="noopener nofollow">scope document</a>, read 2026-12-14', group)
+        self.assertIn('<a href="https://example.org/scope.pdf#page=3" rel="noopener nofollow">Page 3 of the scope document</a>', group)
+
+    def test_map_tiles_send_the_origin_only_and_credit_openstreetmap_with_a_link(self):
+        js = self.read("labs.js")
+        self.assertEqual(js.count("referrerPolicy: 'strict-origin'"), 1)
+        self.assertIn('<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', js)
+        self.assertIn('<meta name="referrer" content="no-referrer">', self.read("labs.html"))   # the page itself still sends none
+        self.assertIn('href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer"', self.read("labs.html"))
+
     def test_without_javascript_every_entry_is_in_the_page_with_its_source(self):
         html_ = self.read("labs.html")
         self.assertIn("<noscript>", html_)
@@ -2739,11 +2772,17 @@ class LabFinderTest(unittest.TestCase):
         for sql, msg in (("UPDATE lab_test_offerings SET method_id='TST-999999' WHERE offering_id='LTO-000001'", "method TST-999999"),
                          ("UPDATE lab_test_offerings SET host_org_id='ORG-999999' WHERE offering_id='LTO-000001'", "host ORG-999999"),
                          ("UPDATE lab_test_offerings SET site_id='SITE-000003' WHERE offering_id='LTO-000004'", "does not belong to host"),
-                         ("UPDATE lab_accreditations SET site_id='SITE-999999' WHERE accreditation_id='LAC-000001'", "site SITE-999999")):
+                         ("UPDATE lab_accreditations SET site_id='SITE-999999' WHERE accreditation_id='LAC-000001'", "site SITE-999999"),
+                         ("UPDATE lab_test_offerings SET equipment_id='EQP-000002' WHERE offering_id='LTO-000001'", "equipment EQP-000002 is bound to a different host"),
+                         ("UPDATE lab_test_offerings SET equipment_id='EQP-123456' WHERE offering_id='LTO-000001'", "equipment EQP-123456 is not a held record"),
+                         ("UPDATE programs SET institution_org_id='ORG-000001' WHERE program_id='PROG-000001'", "program PROG-000001 does not belong to host"),
+                         ("UPDATE equipment SET program_id='PROG-000001' WHERE equipment_id='EQP-000001'; UPDATE lab_test_offerings SET equipment_id='EQP-000001' WHERE offering_id='LTO-000002'",
+                          "bound to a different program"),
+                         ("DELETE FROM accreditation_scope_methods WHERE accreditation_id='LAC-000001'", "certificate LAC-000001 has no scope entries")):
             def prep(db, sql=sql):
                 add_labs(db)
                 con = sqlite3.connect(db)
-                con.execute(sql)
+                con.executescript(sql)
                 con.commit()
                 con.close()
             with self.subTest(msg=msg), self.assertRaisesRegex(SystemExit, msg):
@@ -2752,36 +2791,54 @@ class LabFinderTest(unittest.TestCase):
     def test_the_search_script_keeps_codes_exact(self):
         node = shutil.which("node")
         self.assertIsNotNone(node, "node is required to test the Lab Finder search script")
+        cert = "ISO/IEC 17025:2017 ISO/IEC 17025"   # the standard as written and without its year, as the page emits it
         rows = [("o", "Tensile properties of plastics ASTM D638 tensile ASTM D-638 University of Akron", "H1", "fee_for_service"),   # 0
                 ("o", "Fictional ASTM D6380", "H1", "fee_for_service"),                                                              # 1
                 ("o", "Tensile ASTM D638-14 2014 edition", "H2", "not_stated"),                                                      # 2
-                ("s", "Rubber tension ASTM D412 Method A only ARDL ISO/IEC 17025:2017", "H3", ""),                                                           # 3
-                ("s", "Rubber tension ASTM D412 Method B only ARDL ISO/IEC 17025:2017", "H3", ""),                                                           # 4
-                ("s", "Plastics tensile ISO 527-1 ISO/IEC 17025:2017", "H3", ""),                                                                       # 5
+                ("s", f"Rubber tension ASTM D412 Method A only ARDL {cert}", "H3", ""),                                              # 3
+                ("s", f"Rubber tension ASTM D412 Method B only ARDL {cert}", "H3", ""),                                              # 4
+                ("s", f"Plastics tensile ISO 527-1 {cert}", "H3", ""),                                                               # 5
                 ("o", "Plastics tensile ISO 527-2", "H3", "not_stated"),                                                             # 6
-                ("e", "Differential Scanning Calorimetry (DSC) dsc NPIC", "H1", "not_stated"),
-                ("o", "Rubber hardness ISO 37 and ISO 3750", "H1", "not_stated")]                                            # 7
-        items = [{"data-k": k, "data-s": s, "data-h": h, "data-hn": h, "data-a": a} for k, s, h, a in rows]
+                ("e", "Differential Scanning Calorimetry (DSC) dsc NPIC", "H1", "not_stated"),                                       # 7
+                ("o", "Rubber hardness ISO 37 and ISO 3750", "H1", "not_stated"),                                                    # 8
+                ("s", f"Durometer ASTM D2240 Types A, D, M and OO {cert}", "H3", ""),                                                # 9
+                ("o", "ACE rubber ASTM D297-15", "H4", "fee_for_service"),                                                           # 10
+                ("s", "Smithers rubber ASTM D297 ISO/IEC 17025", "H3", "")]                                                          # 11
+        items = [{"data-k": k, "data-s": s_, "data-h": h, "data-hn": h, "data-a": a} for k, s_, h, a in rows]
         want = {"D638": [0], "ASTM D-638": [0], "D 638": [0], "d638": [0], "D6380": [1], "D638-14": [2], "D412 Method B": [4], "D412 method a": [3],
-                "ISO 527-2": [6], "ISO 527": [], "dsc": [7], "tensil": [0, 2, 5, 6], "calor": [7], "akron": [0], "": list(range(9)),
+                "ISO 527-2": [6], "ISO 527": [], "dsc": [7], "tensil": [0, 2, 5, 6], "calor": [7], "akron": [0], "": list(range(12)),
                 "ARDL": [3, 4], "NPIC": [7], "DSC testing": [7], "tensile testing": [0, 2, 5, 6], "who does ASTM D638 testing?": [0],
-                "who does D412 method B testing?": [4], "testing": [], "Who Does": [],
-                "ISO/IEC 17025:2017": [3, 4, 5], "ISO 17025": [3, 4, 5], "17025": [3, 4, 5], "ISO 17025:2005": [], "ISO527-1": [5], "iso527-2": [6],
-                "ISO37": [8], "ISO 37": [8], "ISO 3": [], "ISO527": []}
-        queries = [{"q": q} for q in want] + [{"q": "", "access": "fee_for_service"}, {"q": "", "host": "H3"}, {"q": "", "kind": "s"}]
-        r = subprocess.run([node, "-e", LABS_NODE], input=json.dumps({"items": items, "queries": queries, "js": build_site.LABS_JS}),
+                "who do ASTM D638 testing?": [0], "who does D412 method B testing?": [4], "testing": [], "Who Does": [],
+                "ISO/IEC 17025:2017": [3, 4, 5, 9], "ISO 17025": [3, 4, 5, 9, 11], "17025": [3, 4, 5, 9, 11], "ISO 17025:2005": [], "ISO527-1": [5], "iso527-2": [6],
+                "ISO37": [8], "ISO 37": [8], "ISO 3": [], "ISO527": [], "ISO 37:2017": [], "ISO 527-1:2017": [], "ISO37:2017": [],
+                "ASTM D2240 Type DO": [], "D2240 DO": [], "D2240 Type OO": [9], "D2240 Type D": [9], "D2240 Type M": [9], "D2240 Type A": [9],
+                "who do D2240 Type A testing": [9], "who do D2240 Type DO testing": []}
+        extra = [{"q": "", "access": "fee_for_service"}, {"q": "", "host": "H3"}, {"q": "", "kind": "s"},
+                 {"q": "D638", "kind": "o", "host": "H2"}, {"q": "ISO 37:2017"}, {"q": "dsc"}, {"q": "D412 Method B"},
+                 {"q": "D297-15", "host": "H4", "kind": "o"}, {"q": "D297-15"}, {"q": "D638", "kind": "s"}]
+        r = subprocess.run([node, "-e", LABS_NODE], input=json.dumps({"items": items, "queries": [{"q": q} for q in want] + extra, "js": build_site.LABS_JS}),
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         got = json.loads(r.stdout)
-        want_keys = list(want)
-        for (q, idx), res in zip(want.items(), got):
-            self.assertEqual(res["shown"], idx, q)
-        self.assertEqual(got[0]["variants"], ["D638-14 (1)"])      # other editions are offered, never merged
-        self.assertEqual(got[9]["variants"], ["527-1 (1)", "527-2 (1)"])
-        self.assertEqual(got[want_keys.index("ISO527")], got[want_keys.index("ISO 527")])    # glued and spaced forms read alike
-        self.assertEqual(got[-3]["shown"], [0, 1])    # access filter keeps that mode's offers, hides scope and other modes
-        self.assertEqual(got[-2]["shown"], [3, 4, 5, 6])              # host filter
-        self.assertEqual(got[-1]["shown"], [3, 4, 5])                 # scope-only filter
+        by_q = dict(zip(want, got))
+        for q, idx in want.items():
+            self.assertEqual(by_q[q]["shown"], idx, q)
+        self.assertEqual(by_q["D638"]["variants"], ["D638-14 (1)"])      # other editions are offered, never merged
+        self.assertEqual(by_q["ISO 527"]["variants"], ["527-1 (1)", "527-2 (1)"])
+        self.assertEqual(by_q["ISO527"], by_q["ISO 527"])                # glued and spaced forms read alike
+        self.assertEqual(by_q["ISO 37:2017"]["variants"], ["37 (1)"])    # a year the data does not hold is not borrowed from another standard
+        access, host, kind, linked, iso37, dsc, method_b, ace, open_d297, scope_only = got[len(want):]
+        self.assertEqual(access["shown"], [0, 1, 10])    # access filter keeps that mode's services, hides scope and other modes
+        self.assertEqual(host["shown"], [3, 4, 5, 6, 9, 11])
+        self.assertEqual(kind["shown"], [3, 4, 5, 9, 11])
+        self.assertEqual((linked["variants"], linked["links"]), (["D638-14 (1)"], ["labs.html?q=D638-14&kind=o&host=H2"]))   # links keep the filters and count within them
+        self.assertEqual((ace["shown"], ace["variants"]), ([10], []))             # ACE services only: Smithers' D297 scope is not offered as a variant, so no link leads to nothing
+        self.assertEqual(open_d297["variants"], ["D297 (1)"])                      # unfiltered, it is
+        self.assertEqual(scope_only["variants"], [])                               # D638-14 is a service, so a scope-only view has no such variant
+        self.assertEqual(by_q[""]["group"], "4 entries".replace("4", "3"))      # the group holds items 3 to 5 in this stand-in
+        self.assertEqual(method_b["group"], "1 of 3 entries match")           # a filtered certificate says how many match
+        self.assertEqual((dsc["groupHidden"], dsc["secsHidden"]), (True, [True, True, False]))   # empty groups and sections hide while filtering
+        self.assertEqual(by_q[""]["secsHidden"], [False, False, False])
 
 
 if __name__ == "__main__":
