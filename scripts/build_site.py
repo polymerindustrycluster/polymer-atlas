@@ -5117,9 +5117,21 @@ LABS_JS = r"""(function () {
   // Question words are dropped only when a real term remains. Method letters and qualifiers are never filler.
   'WHO WHAT WHERE WHICH DOES CAN GET FIND NEED FOR OF THE AND IN AT TO IS ARE WITH ANY TEST TESTS TESTING TESTED LAB LABS LABORATORY LABORATORIES'.split(' ').forEach(function (w) { FILLER[w] = 1; });
   function toks(s) { return String(s).toUpperCase().replace(GLUE, '$1 ').replace(PRE, '$1').match(TOK) || []; }   // ISO527-1 reads as ISO 527-1
+  // An authority binds to the code that follows it (ASTM D638, ISO/IEC 17025:2017), so ISO D638 or IEC 37 match nothing and
+  // a method's code cannot pair with a certificate's authority. Bound pairs are stored as ISO|17025 beside the plain tokens.
+  var AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1}, QWORD = {WHO: 1, WHAT: 1, WHERE: 1, WHICH: 1, CAN: 1};
+  function bind(ts) {
+    var bound = [], plain = [], run = [];
+    ts.forEach(function (t) {
+      if (AUTH[t]) { run.push(t); return; }
+      if (run.length && /\d/.test(t)) run.forEach(function (a) { bound.push(a + '|' + t); }); else plain = plain.concat(run);
+      run = []; plain.push(t);
+    });
+    return {bound: bound, plain: plain.concat(run)};
+  }
   items.forEach(function (it) {
     it._t = toks(it.getAttribute('data-s')); it._set = Object.create(null);
-    it._t.forEach(function (t) { it._set[t] = 1; });
+    it._t.concat(bind(it._t).bound).forEach(function (t) { it._set[t] = 1; });
   });
   function hit(it, qt) {
     if (/\d/.test(qt) || qt.length < 3) return it._set[qt] === 1;
@@ -5129,15 +5141,24 @@ LABS_JS = r"""(function () {
     var k = it.getAttribute('data-k');
     return (!host || it.getAttribute('data-h') === host) && (!kindSel.value || k === kindSel.value) && (!accSel.value || (k !== 's' && it.getAttribute('data-a') === accSel.value));
   }
-  function variants(qs) {   // other editions, parts and methods, counted among the entries your filters keep, so no link leads to nothing
-    var c = Object.create(null), out = [];
-    items.forEach(function (it) { if (passes(it)) Object.keys(it._set).forEach(function (t) { if (/\d/.test(t)) c[t] = (c[t] || 0) + 1; }); });
-    qs.forEach(function (qt) {
+  function variants(qb) {   // other editions, parts and methods held by entries your filters keep, so no link leads to nothing
+    var out = [];
+    qb.plain.forEach(function (qt) {
       if (!/\d/.test(qt)) return;
-      var base = qt.split(/[-:]/)[0];
-      Object.keys(c).forEach(function (t) { if (t !== qt && t.split(/[-:]/)[0] === base && out.indexOf(t) < 0) out.push(t); });
+      // A suggestion keeps the authority the visitor typed: ISO 527 may offer 527-1, but IEC 527 or ASTM 37:2017 offer nothing from ISO.
+      var auths = qb.bound.filter(function (b) { return b.split('|')[1] === qt; }).map(function (b) { return b.split('|')[0]; });
+      var base = qt.split(/[-:]/)[0], c = Object.create(null), other = Object.create(null);
+      items.forEach(function (it) {
+        if (!passes(it)) return;
+        Object.keys(it._set).forEach(function (t) {
+          if (t === qt || t.indexOf('|') >= 0 || !/\d/.test(t) || t.split(/[-:]/)[0] !== base) return;
+          if (!auths.every(function (a) { return it._set[a + '|' + t] === 1; })) return;
+          c[t] = (c[t] || 0) + 1; if (it._set[qt] !== 1) other[t] = 1;   // an entry that holds both forms is one credential, not a variant
+        });
+      });
+      Object.keys(other).forEach(function (t) { if (!out.some(function (o) { return o[0] === t; })) out.push([t, c[t]]); });
     });
-    return out.sort().slice(0, 8).map(function (t) { return [t, c[t]]; });
+    return out.sort().slice(0, 8);
   }
   function sync() {
     clearTimeout(timer);
@@ -5155,11 +5176,19 @@ LABS_JS = r"""(function () {
   }
   function apply() {
     var qs = toks(qIn.value), acc = accSel.value, kind = kindSel.value, n = {o: 0, s: 0, e: 0}, hosts = {}, filtering = qs.length > 0 || !!host || !!kind || !!acc;
-    // DO is a durometer type (D2240 Type DO), so it is filler only straight after a question word.
-    var core = qs.filter(function (t, i) { return !FILLER[t] && !(t === 'DO' && i > 0 && /^(WHO|WHICH|WHAT|WHERE|CAN)$/.test(qs[i - 1])); }); if (core.length) qs = core;
+    // DO is a durometer type (D2240 Type DO) and also a helping verb (Which labs do DSC testing?). It is filler only
+    // when a question word comes before it with nothing but filler between.
+    var core = qs.filter(function (t, i) {
+      if (t !== 'DO') return !FILLER[t];
+      var j = i - 1, asked = false;
+      while (j >= 0 && FILLER[qs[j]]) { asked = asked || !!QWORD[qs[j]]; j--; }
+      return !(asked && j < i - 1);
+    });
+    if (core.length) qs = core;
+    var qb = bind(qs), terms = qb.bound.concat(qb.plain);
     items.forEach(function (it) {
       var k = it.getAttribute('data-k');
-      var ok = passes(it) && qs.every(function (t) { return hit(it, t); });
+      var ok = passes(it) && terms.every(function (t) { return t.indexOf('|') >= 0 ? it._set[t] === 1 : hit(it, t); });
       it.hidden = !ok; if (ok) { n[k]++; hosts[it.getAttribute('data-h')] = 1; }
     });
     groups.forEach(function (g) {
@@ -5171,7 +5200,7 @@ LABS_JS = r"""(function () {
     status.textContent = n.o + (n.o === 1 ? ' testing service, ' : ' testing services, ') + n.s + (n.s === 1 ? ' dated scope entry and ' : ' dated scope entries and ') +
       n.e + (n.e === 1 ? ' equipment listing' : ' equipment listings') + ' from ' + Object.keys(hosts).length + (Object.keys(hosts).length === 1 ? ' provider.' : ' providers.') + (acc ? ' Scope entries carry no access terms, so this filter hides them.' : '');
     none.hidden = n.o + n.s + n.e > 0;
-    var v = variants(qs); vbox.hidden = !v.length; vbox.textContent = '';
+    var v = variants(qb); vbox.hidden = !v.length; vbox.textContent = '';
     if (v.length) {
       vbox.appendChild(document.createTextNode('Under other editions, parts or methods, with your filters kept: '));
       v.forEach(function (tn, i) {

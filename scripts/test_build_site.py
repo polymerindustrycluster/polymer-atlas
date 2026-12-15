@@ -2587,10 +2587,10 @@ cfg.queries.forEach(function (c) {
   const search = '?q=' + encodeURIComponent(c.q) + (c.access ? '&access=' + c.access : '') + (c.kind ? '&kind=' + c.kind : '') + (c.host ? '&host=' + c.host : '');
   const ctx = {document: doc, location: {search: search, pathname: '/labs.html', hash: ''}, history: {replaceState() {}}, setTimeout: setTimeout, clearTimeout: clearTimeout, addEventListener() {},
     URLSearchParams: URLSearchParams, encodeURIComponent: encodeURIComponent};
-  items.forEach(function (i) { i.hidden = false; }); grp.hidden = false; secs.forEach(function (x) { x.hidden = false; });
+  items.forEach(function (i) { i.hidden = false; }); grp.hidden = false; grp.open = false; secs.forEach(function (x) { x.hidden = false; });
   vm.runInNewContext(cfg.js, ctx);
   out.push({shown: items.map(function (i, n) { return i.hidden ? -1 : n; }).filter(function (n) { return n >= 0; }),
-            group: gc.textContent, groupHidden: grp.hidden, secsHidden: secs.map(function (x) { return x.hidden; }),
+            group: gc.textContent, groupHidden: grp.hidden, groupOpen: grp.open, secsHidden: secs.map(function (x) { return x.hidden; }),
             links: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.href; }).filter(Boolean),
             variants: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.textContent; }).filter(function (t) { return /\(\d+\)$/.test(t); })});
 });
@@ -2812,7 +2812,12 @@ class LabFinderTest(unittest.TestCase):
                 "ISO/IEC 17025:2017": [3, 4, 5, 9], "ISO 17025": [3, 4, 5, 9, 11], "17025": [3, 4, 5, 9, 11], "ISO 17025:2005": [], "ISO527-1": [5], "iso527-2": [6],
                 "ISO37": [8], "ISO 37": [8], "ISO 3": [], "ISO527": [], "ISO 37:2017": [], "ISO 527-1:2017": [], "ISO37:2017": [],
                 "ASTM D2240 Type DO": [], "D2240 DO": [], "D2240 Type OO": [9], "D2240 Type D": [9], "D2240 Type M": [9], "D2240 Type A": [9],
-                "who do D2240 Type A testing": [9], "who do D2240 Type DO testing": []}
+                "who do D2240 Type A testing": [9], "who do D2240 Type DO testing": [],
+                "IEC527-1": [], "IEC 527-1": [], "IEC 37": [], "ISO D638": [], "ISO D2240": [], "ASTM D2240": [9], "ASTM 527-1": [], "ISO 527-1": [5],
+                "IEC 17025": [3, 4, 5, 9, 11], "ISO/IEC 17025": [3, 4, 5, 9, 11], "ASTM D412": [3, 4], "ISO IEC 527-1": [],
+                "Which labs do D2240 Type A testing?": [9], "Which labs do ASTM D2240 Type A testing?": [9], "Which labs do D2240 Type DO testing?": [],
+                "Which labs do DSC testing?": [7], "Who does DSC testing?": [7], "who can do DSC testing": [7], "What labs do D2240 DO testing": [],
+                "IEC 527": [], "ASTM 37:2017": [], "ISO D638-14": [], "ASTM D638-14": [2]}
         extra = [{"q": "", "access": "fee_for_service"}, {"q": "", "host": "H3"}, {"q": "", "kind": "s"},
                  {"q": "D638", "kind": "o", "host": "H2"}, {"q": "ISO 37:2017"}, {"q": "dsc"}, {"q": "D412 Method B"},
                  {"q": "D297-15", "host": "H4", "kind": "o"}, {"q": "D297-15"}, {"q": "D638", "kind": "s"}]
@@ -2835,10 +2840,18 @@ class LabFinderTest(unittest.TestCase):
         self.assertEqual((ace["shown"], ace["variants"]), ([10], []))             # ACE services only: Smithers' D297 scope is not offered as a variant, so no link leads to nothing
         self.assertEqual(open_d297["variants"], ["D297 (1)"])                      # unfiltered, it is
         self.assertEqual(scope_only["variants"], [])                               # D638-14 is a service, so a scope-only view has no such variant
-        self.assertEqual(by_q[""]["group"], "4 entries".replace("4", "3"))      # the group holds items 3 to 5 in this stand-in
+        self.assertEqual(by_q[""]["group"], "3 entries")                          # the group holds items 3 to 5 in this stand-in
         self.assertEqual(method_b["group"], "1 of 3 entries match")           # a filtered certificate says how many match
         self.assertEqual((dsc["groupHidden"], dsc["secsHidden"]), (True, [True, True, False]))   # empty groups and sections hide while filtering
         self.assertEqual(by_q[""]["secsHidden"], [False, False, False])
+        self.assertEqual((by_q[""]["groupOpen"], method_b["groupOpen"], by_q["dsc"]["groupOpen"]), (False, True, False))   # a certificate with matches opens when the visitor filters
+        self.assertEqual(by_q["17025"]["variants"], [])                   # the year on the same certificate is one credential, not a variant (both ways)
+        self.assertEqual(by_q["ISO/IEC 17025:2017"]["variants"], ["17025 (5)"])   # only Smithers' fixture row lacks the year, so it is the one genuine variant
+        self.assertEqual(by_q["ISO 17025"]["variants"], [])
+        for typed, offered in (("ISO 527", ["527-1 (1)", "527-2 (1)"]), ("ASTM D638-14", ["D638 (1)"]), ("ISO 37:2017", ["37 (1)"])):
+            self.assertEqual(by_q[typed]["variants"], offered, typed)         # genuine variants under the authority typed
+        for typed in ("IEC 527", "ASTM 37:2017", "ISO D638-14"):
+            self.assertEqual(by_q[typed]["variants"], [], typed)              # never an alternative from another standard body
 
 
 if __name__ == "__main__":
