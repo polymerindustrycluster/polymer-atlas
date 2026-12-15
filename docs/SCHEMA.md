@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.23.1 — 2026-12-11 (§4.24 holds 14 specific site tags for review).
+**Version:** v1.24.0 — 2026-12-14 (§4.25 adds four Lab Finder tables: test methods, host-published offerings, dated accreditation scopes and their methods).
+
+Previous: v1.23.1 — 2026-12-11 (§4.24 holds 14 specific site tags for review).
 
 Previous: v1.23.0 — 2026-12-11 (§4.15 adds a reversible review hold for unsupported site capability claims).
 
@@ -3167,6 +3169,43 @@ a dated primary source stating that value at that site, preserve the
 history and remove only that key in a reviewed change. Apply the
 usual basis rules independently.
 
+### 4.25 Lab Finder tables **[v1.24.0]** (`data/test_methods.csv`, `lab_test_offerings.csv`, `lab_accreditations.csv`, `accreditation_scope_methods.csv`)
+
+**2026-12-14.** Four additive tables answer "who offers this test, and where is it accredited?".
+They add no vocabulary and change no existing table. A company, a program and a site stay distinct: an offer names the
+host, and a scope names one exact site.
+
+| Table | Key | Fields |
+|---|---|---|
+| `test_methods` | `method_id` `TST-######` | `standard_code` (optional, e.g. `ASTM D638`), `name`, `family`, `aliases` (`;` separated), `source_ref`, `observed_date`, `created_by` |
+| `lab_test_offerings` | `offering_id` `LTO-######` | `method_id`, `host_org_id`, `site_id`, `program_id`, `equipment_id`, `material`, `restrictions`, `access_mode`, `source_ref`, `observed_date`, `withdrawn_date`, `created_by` |
+| `lab_accreditations` | `accreditation_id` `LAC-######` | `site_id`, `accreditor`, `certificate_number`, `standard`, `scope_date`, `valid_to`, `source_ref`, `observed_date`, `withdrawn_date`, `created_by` |
+| `accreditation_scope_methods` | `scope_method_id` `LSM-######` | `accreditation_id`, `method_id`, `material`, `restrictions`, `page`, `created_by` |
+
+**Rules (validator V-71, `scripts/lab_finder.py`).**
+- **A method is a name, not a claim.** A method row says that a standard or technique exists. It says nothing about who
+  offers it. Suffixes, parts and methods stay separate rows (`ASTM D412` and `ASTM D412-16` are two methods; `ISO 527-1`
+  and `ISO 527-2` are two). Rows are unique by exact (`standard_code`, `name`) after case and punctuation folding, never by
+  a stem. A named technique without a standard (a DSC) has an empty `standard_code`. Nothing transfers between methods by
+  name alone. Similar aliases may return methods with different codes. Text fields are plain text with no `;`. Only `aliases` is `;` separated.
+- **An offer is what the host's own page says.** `source_ref` is a page on the host's own domain. `host_org_id` is an
+  organization or ecosystem record. `site_id`, `program_id` and `equipment_id` are blank unless the page pins them, and
+  each must belong to the same host. Equipment that names a site or program (§4.19) needs the same site or program on the
+  offer. `access_mode` is a §4.19 value and never `internal_only`. Scope, equipment lists, examples and an affiliated lab
+  never create an offer. No offer is inferred from a scope row.
+- **A scope is a dated result.** `lab_accreditations` holds one certificate scope at one exact site. `scope_date` is the
+  edition date printed on the scope. `valid_to` is the date printed on the certificate. Neither sets a status, and no
+  status is confirmed from dates alone. A row whose `valid_to` precedes `observed_date` enters only with `withdrawn_date`.
+  `certificate_number` is a serialized string (keep every leading zero). Each accreditation has at least one scope-method row.
+  A scope-method row inherits the source, edition date, certificate site and withdrawal of its accreditation. It adds its
+  own `material` and `restrictions` (the qualifier as printed, e.g. `Method A only`) and the `page` of the source.
+  One scope that lists three methods is three rows. An offer and a scope for the same host and method are independent rows.
+  The tables carry no accreditation badge.
+- **Keys and dates.** IDs are allocated at integration from the table maximum and never reused. Dates are full ISO dates.
+  A row is withdrawn with `withdrawn_date`, never deleted. A short or long row, a missing file or a wrong header is an error.
+  No contact data: no email, phone number or named person in any field.
+- **Release.** Each table publishes as a single CSV and a SQLite table. `valid_to` is typed as a date.
+
 ## 5. Entity Resolution Rules — Dedupe Identically
 
 **Goal:** Three researchers given the same firm reach the same Parent/Site split, the same canonical name, and the same merge decision. When in doubt, **do not merge** — link with `related_org_ids[]` + note and flag for review. A false merge destroys data; a false split is cheap to fix.
@@ -3941,3 +3980,8 @@ unchanged.
   record and excludes the claim from live use pending direct site
   proof and review. The first application covers 41 claims based on
   the principal-facilities table of Avient's 2025 10-K.
+
+- **v1.24.0 — 2026-12-14.** §4.25 adds `test_methods`, `lab_test_offerings`, `lab_accreditations`
+  and `accreditation_scope_methods`, with validator V-71. All four are additive. No vocabulary, ring or existing
+  column changes. The first rows are a pilot at existing Ohio hosts from their own pages and two dated accreditation
+  scopes (`tasks/lab-finder-2026-12-14/`). Recorded in `DECISIONS.md`.

@@ -27,6 +27,8 @@ KEYS = {
     "programs": "program_id", "events": "event_id", "event_participation": "participation_id",
     "relationships": "relationship_id", "site_capabilities": "capability_id",
     "equipment": "equipment_id", "people_engagement": "engagement_id",
+    "test_methods": "method_id", "lab_test_offerings": "offering_id",
+    "lab_accreditations": "accreditation_id", "accreditation_scope_methods": "scope_method_id",
     "people_identifiers": "person_id", "archive_links": "evidence_id",
     "ref_codes": "ref_code_id", "ref_code_map": "map_id", "code_assignments": "assignment_id",
 }
@@ -45,7 +47,8 @@ PREFIXES = {
     "org_id": "ORG", "site_id": "SITE", "evidence_id": "EVD", "member_row_id": "MBR",
     "person_id": "PERSON", "program_id": "PROG", "event_id": "EVT", "participation_id": "EVP",
     "relationship_id": "REL", "capability_id": "CAP", "equipment_id": "EQP",
-    "engagement_id": "ENG", "ref_code_id": "RC", "map_id": "RM", "assignment_id": "CA",
+    "engagement_id": "ENG", "method_id": "TST", "offering_id": "LTO", "accreditation_id": "LAC",
+    "scope_method_id": "LSM", "ref_code_id": "RC", "map_id": "RM", "assignment_id": "CA",
 }
 ET.register_namespace("", ATOM)
 

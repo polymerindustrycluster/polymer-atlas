@@ -42,7 +42,7 @@ def main():
         shutil.rmtree(out)
     run(SCRIPTS / "build_sqlite.py")                       # -> build/polymer-atlas.db
     db = ROOT / "build" / "polymer-atlas.db"
-    run(SCRIPTS / "build_site.py", "--db", db, "--out", out)
+    run(SCRIPTS / "build_site.py", "--db", db, "--out", out, "--require-labs")
     graph = out / "graph"
     graph.mkdir(parents=True, exist_ok=True)
     run(SCRIPTS / "build_graph.py", "--out", graph / "index.html")

@@ -510,7 +510,9 @@ class Atlas:
         self.people = rows_of(con, "people")
         # [v1.9] equipment (SCHEMA 4.19) and people engagement (4.20); live rows only (no withdrawn_date)
         self.equipment_by_host = defaultdict(list)
+        self.equipment_all = {}   # live and withdrawn, for reference checks
         for r in rows_of(con, "equipment"):
+            self.equipment_all[r["equipment_id"]] = r
             if not (r.get("withdrawn_date") or "").strip():
                 self.equipment_by_host[r.get("host_org_id")].append(r)
         self.engagement_by_person = defaultdict(list)
@@ -542,6 +544,8 @@ class Atlas:
         for r in self.rels:
             if r.get("relationship_type") == "merged_into":
                 self.merged_into[r["from_org_id"]] = r["to_org_id"]
+        raw = load_labs(con)   # Lab Finder tables (None on a database that predates them)
+        self.labs = lab_entries(self, raw) if raw else None
 
     def label_of(self, table, rid, field, token):
         return value_basis.LABELS.get(self.basis.get((table, rid, field, token), ""), "")
@@ -638,6 +642,8 @@ class Ctx:
     def __init__(self, atlas, qcew, git, repo_url, built_on, db_date):
         self.atlas, self.qcew, self.git, self.repo_url = atlas, qcew, git, repo_url
         self.built_on, self.db_date = built_on, db_date
+        self.labs = atlas.labs if atlas else None   # the recovery page builds a Ctx with no atlas
+        self.lab_hosts = lab_host_counts(self.labs) if self.labs else None
 
     def asof(self):
         g = self.git
@@ -3478,7 +3484,7 @@ Includes sites in verification tiers A–C.</p>
 <circle cx="10" cy="10" r="7"></circle><path d="M15 15L22 22"></path></svg>Search</button></div></form>
 </div>
 <noscript><p>Choose a county for names and addresses, or download the full regional list.</p></noscript>
-<div class="entry-links"><a href="directory.html">Browse directory</a><a download href="directory.csv">Download full CSV</a></div>
+<div class="entry-links"><a href="directory.html">Browse directory</a><a download href="directory.csv">Download full CSV</a>{'<a href="labs.html">Lab Finder</a>' if ctx.labs else ''}</div>
 <div class="entry-national" hidden><a href="search.html">Search all organizations nationwide&nbsp;→</a></div>
 <p class="small muted">Coverage varies. Check each record’s sources and dates.</p>
 </div>
@@ -4493,7 +4499,7 @@ def build_org_page(ctx, o):
 {lede(o.get("description_1line"))}
 {fields}
 {('<h2 id="children" tabindex="-1">Subsidiary and child organizations</h2>' + kids_html) if kids_html else ''}
-{equipment_block(a.equipment_by_host.get(o["org_id"], []))}
+{lab_link(ctx, o["org_id"])}{equipment_block(a.equipment_by_host.get(o["org_id"], []))}
 {sites_html}
 {evidence_section(a, "organizations", o, "organization")}
 """
@@ -4572,7 +4578,7 @@ def build_eco_page(ctx, e):
 {fields}
 {progs_html}
 {people_block(a.people_by_inst.get(eid, []), ctx)}
-{equipment_block(a.equipment_by_host.get(eid, []))}
+{lab_link(ctx, eid)}{equipment_block(a.equipment_by_host.get(eid, []))}
 {sites_html}
 {evidence_section(a, "ecosystem", e, "ecosystem record")}
 """
@@ -4853,6 +4859,448 @@ county, which is not a zero. County is taken from each site's physical address.<
 # driver
 
 
+# --------------------------------------------------------------------------
+# Lab Finder (labs.html): where a test can be run, from three kinds of evidence that are never mixed.
+# Host offers (lab_test_offerings), dated accredited scope entries (lab_accreditations + accreditation_scope_methods)
+# and the existing equipment listings (SCHEMA 4.19). Withdrawn rows are not shown. Contract: four additive tables.
+
+LAB_TABLES = ("test_methods", "lab_test_offerings", "lab_accreditations", "accreditation_scope_methods")
+
+
+def load_labs(con):
+    """The four lab tables as row lists, None when the database predates them. A partial set is an error, never a quiet gap."""
+    have = [t for t in LAB_TABLES if table_exists(con, t)]
+    if not have:
+        return None
+    if len(have) < len(LAB_TABLES):
+        raise SystemExit("Lab Finder tables incomplete, missing: " + ", ".join(t for t in LAB_TABLES if t not in have))
+    return {t: rows_of(con, t) for t in LAB_TABLES}
+
+
+def lab_entries(a, raw):
+    """Offers, scope groups and equipment listings as plain dicts. A link to a record that is not held stops the build."""
+    live = lambda r: not nonempty(r.get("withdrawn_date"))
+    methods = {r["method_id"]: r for r in raw["test_methods"]}
+    sites = {s["site_id"]: s for s in a.sites}
+    progs = {p["program_id"]: p for p in a.programs}
+    equip = {r["equipment_id"]: r for rows in a.equipment_by_host.values() for r in rows}   # live rows are what the page lists
+
+    def held(table, rid, what):
+        if rid not in table:
+            raise SystemExit(f"Lab Finder: {what} {rid} is not a held record")
+        return table[rid]
+
+    def site_of(sid, host=None):
+        if not nonempty(sid):
+            return None
+        s = held(sites, sid, "site")
+        if host and s["org_id"] != host:
+            raise SystemExit(f"Lab Finder: site {sid} does not belong to host {host}")
+        return s
+
+    def method_fields(m):
+        return {"name": m.get("name"), "code": m.get("standard_code") or "", "aliases": vocab(m.get("aliases"))}
+
+    offers = []
+    for r in raw["lab_test_offerings"]:
+        if not live(r):
+            continue
+        host = r["host_org_id"]
+        held({**a.orgs, **a.eco}, host, "host")
+        m = held(methods, r["method_id"], "method")
+        s = site_of(r.get("site_id"), host)
+        prog = held(progs, r["program_id"], "program") if nonempty(r.get("program_id")) else None
+        if prog and prog.get("institution_org_id") != host:
+            raise SystemExit(f"Lab Finder: program {r['program_id']} does not belong to host {host}")
+        held_eq = held(a.equipment_all, r["equipment_id"], "equipment") if nonempty(r.get("equipment_id")) else None
+        if held_eq:
+            for what, mine, theirs in (("host", host, held_eq.get("host_org_id")), ("site", r.get("site_id"), held_eq.get("site_id")),
+                                       ("program", r.get("program_id"), held_eq.get("program_id"))):
+                if nonempty(theirs) and mine != theirs:   # equipment that names a host, site or program binds the offering to it
+                    raise SystemExit(f"Lab Finder: equipment {r['equipment_id']} is bound to a different {what} than offering {r['offering_id']}")
+        eq = equip.get(r.get("equipment_id")) if held_eq else None
+        offers.append({**method_fields(m), "host": host, "site": s, "program": prog and prog.get("program_name"),
+                       "equipment": eq and eq.get("name"), "material": r.get("material"), "restrictions": r.get("restrictions"),
+                       "access": r.get("access_mode") or "not_stated", "source": r.get("source_ref"), "date": r.get("observed_date")})
+    scope = []
+    for acc in raw["lab_accreditations"]:
+        if not live(acc):
+            continue
+        s = site_of(acc["site_id"])
+        rows = []
+        for r in raw["accreditation_scope_methods"]:
+            if r["accreditation_id"] == acc["accreditation_id"]:
+                rows.append({**method_fields(held(methods, r["method_id"], "method")), "material": r.get("material"),
+                             "restrictions": r.get("restrictions"), "page": r.get("page"), "source": acc.get("source_ref")})
+        if not rows:
+            raise SystemExit(f"Lab Finder: certificate {acc['accreditation_id']} has no scope entries")
+        scope.append({"acc": acc, "site": s, "host": s["org_id"], "rows": rows})
+    equipment = [{"name": r.get("name"), "code": "", "aliases": "", "host": r["host_org_id"], "class": r.get("equipment_class"),
+                  "program": progs.get(r.get("program_id"), {}).get("program_name"), "access": r.get("access_mode") or "not_stated",
+                  "source": r.get("source_ref"), "date": r.get("observed_date")} for r in equip.values()]
+    return {"offers": offers, "scope": scope, "equipment": equipment}
+
+
+def lab_host_counts(entries):
+    """{host org_id: entries} across the three kinds, for the profile links."""
+    n = Counter()
+    for e in entries["offers"] + entries["equipment"] + entries["scope"]:
+        n[e["host"]] += len(e["rows"]) if "rows" in e else 1
+    return n
+
+
+def lab_link(ctx, oid):
+    """Profile pill to the Lab Finder, only where the host has entries in it."""
+    n = ctx.lab_hosts.get(oid, 0) if ctx.lab_hosts else 0
+    return (f'<p class="explore-links"><a class="pill" href="../labs.html?host={esc(urllib.parse.quote(oid))}">'
+            f'Lab Finder: {plural(n, "entry", "entries")}</a></p>\n') if n else ""   # newline only when present, so other profiles are unchanged
+
+
+def initials(name):
+    """A search alias only (never shown): National Polymer Innovation Center -> NPIC. Three or more words, else none."""
+    words = [w for w in re.findall(r"[A-Za-z]+", name or "") if w.lower() not in ("of", "the", "and", "for", "in")]
+    return "".join(w[0] for w in words).upper() if len(words) >= 3 else ""
+
+
+def lab_place(site):
+    return (f'<a href="orgs/{esc(safe_id(site["org_id"]))}.html#{esc(safe_id(site["site_id"]))}">{esc(site.get("site_name") or site["site_id"])}</a>'
+            f' ({esc(site_address(site))})')
+
+
+def lab_label(text):
+    return esc(str(text or "").replace("_", " "))
+
+
+def lab_source(url, date, what):
+    href = safe_href(url)
+    return ((f'<a href="{esc(href)}" rel="noopener nofollow">{what}</a>' if href else "No public source link")
+            + (f", read {esc(date)}" if nonempty(date) else ""))
+
+
+def lab_item(a, e, kind, acc="", std=""):
+    """One result row. data-s is the plain text the page script searches. Never a note or a person.
+    A standard is never read from that text: data-m is the held method code and data-c the certificate's own standard, exactly as held."""
+    host = e["host"]
+    site = e.get("site")
+    place = ""
+    if site:
+        place = " · " + lab_place(site)
+    elif kind == "o":
+        place = " · service site not pinned"
+    elif kind == "e":
+        place = " · site not stated"
+    code = f'<span class="badge">{esc(e["code"])}</span> ' if e.get("code") else ""
+    line = " · ".join(x for x in [
+        f'Material: {esc(e["material"])}' if nonempty(e.get("material")) else "",
+        f'<strong>Restriction:</strong> {esc(e["restrictions"])}' if nonempty(e.get("restrictions")) else "",
+        f'Program: {esc(e["program"])}' if nonempty(e.get("program")) else "",
+        f'Equipment: {esc(e["equipment"])}' if nonempty(e.get("equipment")) else "",
+        f'Class: {lab_label(e["class"])}' if e.get("class") else "",
+        f'Access: {lab_label(e["access"])}' if kind != "s" else "",
+        f'Also called: {esc(e["aliases"])}' if e.get("aliases") else ""] if x)
+    text = " ".join(str(x) for x in [e.get("name"), e.get("aliases"), e.get("material"), e.get("restrictions"), e.get("program"),
+                                       e.get("equipment"), e.get("class"), a.name_of(host), vocab(a.orgs.get(host, {}).get("trade_names")),
+                                       initials(e.get("program")), site and site.get("city"), acc] if x)
+    hn = a.name_of(host)
+    data = f'data-k="{kind}" data-h="{esc(host)}" data-hn="{esc(hn)}" data-s="{esc(text)}"'
+    if kind != "e" and nonempty(e.get("code")):
+        data += f' data-m="{esc(e["code"])}"'
+    if nonempty(std):
+        data += f' data-c="{esc(std)}"'
+    if kind != "s":
+        data += f' data-a="{esc(e["access"])}"'
+    if site:
+        data += f' data-site="{esc(site["site_id"])}"'
+    if kind == "s":
+        src = ""
+        if nonempty(e.get("page")):
+            page_no = str(e["page"]).strip()
+            href = safe_href(e.get("source"))
+            if href and re.fullmatch(r"\d+", page_no) and re.search(r"\.pdf$", href.split("#")[0].split("?")[0], re.I):
+                src = f'<p class="small"><a href="{esc(href.split("#")[0])}#page={page_no}" rel="noopener nofollow">Page {esc(page_no)} of the scope document</a></p>'
+            else:
+                src = f'<p class="small">Page {esc(page_no)} of the scope document</p>'
+    else:
+        src = f'<p class="small">Source: {lab_source(e.get("source"), e.get("date"), "provider page")}</p>'
+    return (f'<li class="lab" {data}><p class="lab-t">{esc(e["name"])} {code}</p>'
+            f'<p class="lab-m">{a.org_link(host, "orgs/")}{place}</p>' + (f'<p class="small">{line}</p>' if line else "") + src + "</li>")
+
+
+def lab_section(key, title, intro, body, n):
+    return (f'<section class="labsec" data-sec="{key}" aria-labelledby="lab-{key}"><h2 id="lab-{key}" tabindex="-1">{title} '
+            f'(<span class="count">{n}</span>)</h2><p class="small muted">{intro}</p>{body}</section>')
+
+
+def build_labs_page(ctx):
+    a, e = ctx.atlas, ctx.labs
+    scope_rows = sum(len(g["rows"]) for g in e["scope"])
+    offers = "".join(lab_item(a, o, "o") for o in sorted(e["offers"], key=lambda o: ((o["name"] or "").lower(), a.name_of(o["host"]) or "")))
+    equip = "".join(lab_item(a, q, "e") for q in sorted(e["equipment"], key=lambda q: ((a.name_of(q["host"]) or "").lower(), (q["name"] or "").lower())))
+    groups = ""
+    for g in sorted(e["scope"], key=lambda g: (a.name_of(g["host"]) or "", g["acc"]["certificate_number"] or "")):
+        acc, site = g["acc"], g["site"]
+        head = " · ".join(x for x in [esc(acc.get("accreditor")), f'certificate {esc(acc.get("certificate_number"))}',
+                                      esc(acc.get("standard"))] if x)
+        label = f'{a.name_of(g["host"])} · {head}'
+        rows = "".join(lab_item(a, {**r, "host": g["host"], "site": site}, "s", acc=f'{acc.get("accreditor")} {acc.get("certificate_number")}', std=acc.get("standard"))
+                       for r in sorted(g["rows"], key=lambda r: ((r["code"] or ""), (r["name"] or ""), str(r.get("page") or ""))))
+        groups += (f'<details class="lab-acc"><summary><span class="s-name">{esc(a.name_of(g["host"]))}</span>'
+                   f'<span class="s-meta">{head} · <span class="gcount" data-n="{len(g["rows"])}">{plural(len(g["rows"]), "entry", "entries")}</span></span></summary><div class="s-body">'
+                   f'<p class="small">Scope document dated {esc(acc.get("scope_date"))}, valid through {esc(acc.get("valid_to"))}. Site: '
+                   f'{lab_place(site)}. '
+                   f'Source: {lab_source(acc.get("source_ref"), acc.get("observed_date"), "scope document")}.</p>'
+                   f'<ul class="lablist">{rows}</ul></div></details>')
+    access = sorted({x["access"] for x in e["offers"] + e["equipment"]})
+    access_opts = '<option value="">Any access</option>' + "".join(f'<option value="{esc(v)}">{lab_label(v)}</option>' for v in access)
+    pins = {}
+    for s in [o["site"] for o in e["offers"]] + [g["site"] for g in e["scope"]]:
+        if s and mapped_site(s):
+            pins[s["site_id"]] = [round(float(s["latitude"]), 5), round(float(s["longitude"]), 5), s.get("site_name") or s["site_id"],
+                                  f'orgs/{safe_id(s["org_id"])}.html#{safe_id(s["site_id"])}']
+    pin_json = json.dumps(pins, separators=(",", ":")).replace("<", "\\u003c")
+    body = f"""
+<h1>Lab Finder</h1>
+<p class="lede">Search a test, standard, material, provider or program. Each result shows what its source says and links to it.</p>
+<form id="labform" role="search" action="labs.html" method="get">
+<div class="labrow"><div class="labq"><label for="labq">Test, standard, material or provider</label>
+<input type="search" id="labq" name="q" placeholder="Try D638, DSC or Akron" autocomplete="off"></div>
+<div><label for="labkind">Show</label><select id="labkind" name="kind"><option value="">All three kinds</option><option value="o">Testing services</option>
+<option value="s">Dated scope entries</option><option value="e">Equipment listings</option></select></div>
+<div><label for="labaccess">Access</label><select id="labaccess" name="access">{access_opts}</select></div>
+<button type="submit">Search</button></div>
+</form>
+<p id="labhost" class="small" hidden></p>
+<p id="labstatus" class="small" role="status" aria-live="polite">{plural(len(e["offers"]), "testing service")}, {plural(scope_rows, "dated scope entry", "dated scope entries")} and {plural(len(e["equipment"]), "equipment listing")}.</p>
+<p id="labvariants" class="small" role="status" hidden></p>
+<p id="labnone" class="note" role="status" hidden>No entry matches. A code matches only itself. Search the standard without its year, part or method letter to list the others.</p>
+<noscript><p class="note">Search and filters need JavaScript. Every entry is listed below.</p></noscript>
+<div class="btn-row"><button type="button" id="labmapbtn" aria-expanded="false" aria-controls="labmap" hidden>Show map</button></div>
+<p id="labmapnote" class="small" role="status" hidden></p>
+<div id="labmap" role="region" aria-label="Map of the listed sites" hidden></div>
+<p id="labtiles" class="small muted" role="status"></p>
+{lab_section("o", "Testing services", "Tests a provider says it offers on its own pages. Ask the provider about samples, price and turnaround.", f'<ul class="lablist">{offers}</ul>', len(e["offers"]))}
+{lab_section("s", "Dated accredited scope entries", "Entries copied from an accreditor's scope document, as it read on its date. They are not proof of current status or of work outside the listed scope. Check the certificate with the issuer.", groups or '<p class="muted">None held.</p>', scope_rows)}
+{lab_section("e", "Other equipment listings", "Instruments hosts list on their own pages. A listing does not confirm any test or standard, and none has a location here.", f'<ul class="lablist">{equip}</ul>', len(e["equipment"]))}
+<script type="application/json" id="labsites">{pin_json}</script>
+<p class="small muted">Pins are approximate reference data from street addresses. Map tiles &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors load only when you open the map.</p>
+"""
+    return page(ctx, "Lab Finder", body, "", "labs", "Search tests, standards and equipment at labs in the Polymer Industry Atlas.",
+                '<meta name="referrer" content="no-referrer">\n<link rel="stylesheet" href="vendor/leaflet/leaflet.css">',
+                '<script src="labs.js" defer></script>')
+
+
+LAB_CSS = """
+.labrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:.5em 0}
+.labrow label{display:block;font-weight:700}
+.labq{flex:1 1 16rem}
+.labq input[type=search]{max-width:none}
+.lablist{list-style:none;margin:0;padding:0}
+.lab{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 14px;margin:8px 0}
+.lab p{margin:.2em 0}
+.lab-t{font-weight:700}
+.lab-m{color:var(--muted)}
+details.lab-acc{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--panel-2)}
+details.lab-acc>summary{display:grid;gap:4px;padding:10px 16px;cursor:pointer}
+details.lab-acc .s-name{font-weight:700;color:var(--accent)}
+details.lab-acc .s-meta{color:var(--muted);font-size:.92rem}
+details.lab-acc .s-body{padding:0 12px 8px}
+#labmap{height:55vh;min-height:300px;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.labsec h2{margin-top:1.4em}
+"""
+
+LABS_JS = r"""(function () {
+  'use strict';
+  var form = document.getElementById('labform');
+  if (!form) return;
+  var qIn = form.elements.q, accSel = form.elements.access, kindSel = form.elements.kind, status = document.getElementById('labstatus');
+  var none = document.getElementById('labnone'), vbox = document.getElementById('labvariants'), chip = document.getElementById('labhost');
+  var items = [].slice.call(document.querySelectorAll('.lab')), groups = [].slice.call(document.querySelectorAll('.lab-acc'));
+  var secs = [].slice.call(document.querySelectorAll('[data-sec]'));
+  var params = new URLSearchParams(location.search), host = params.get('host') || '';
+  // "D 638", "D-638", "D638" and "ASTMD638" are one code. A standard is read only from an entry's own typed attributes: data-m is its
+  // method code and data-c its certificate standard. No name, alias, restriction or certificate number can supply one.
+  var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /[A-Z0-9]+(?:\.\d+)?(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME)(?=[\s-]?[A-Z]{0,2}[\s-]?\d)/g, timer = null, FILLER = Object.create(null);
+  var NOJOIN = Object.create(null);   // question words are never method prefixes: Do any labs do 37 testing? keeps 37 apart
+  'DO IN AT IS TO OF AN AS BY IF IT NO ON OR SO UP US WE BE'.split(' ').forEach(function (w) { NOJOIN[w] = 1; });
+  var CODE = /^[A-Z]{0,2}\d+(?:-\d+[A-Z]?)*(?::\d{4})?$/, AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1};
+  var QUAL = {TYPE: 1, TYPES: 1, PART: 1, PARTS: 1, SECTION: 1, SECTIONS: 1, CLASS: 1, GRADE: 1, PROCEDURE: 1, NUMBER: 1, NO: 1};
+  // Question words and connectors are dropped when a real term remains. Method letters and qualifiers are never filler.
+  'WHO WHAT WHERE WHICH DOES CAN GET FIND NEED FOR OF THE AND IN AT TO IS ARE WITH ANY TEST TESTS TESTING TESTED LAB LABS LABORATORY LABORATORIES'.split(' ').forEach(function (w) { FILLER[w] = 1; });
+  function toks(s) { return String(s).toUpperCase().replace(GLUE, '$1 ').replace(PRE, function (m, p) { return NOJOIN[p] ? p + ' ' : p; }).match(TOK) || []; }
+  function ident(s) {   // "ISO/IEC 17025:2017" -> authorities ISO and IEC, held code 17025:2017, searchable also as 17025 (search only)
+    var a = {}, c = '';
+    toks(s || '').forEach(function (t) { if (c) return; if (AUTH[t]) a[t] = 1; else if (CODE.test(t)) c = t; });
+    if (!c) return null;
+    var k = {}; k[c] = 1; k[c.replace(/:\d{4}$/, '')] = 1;
+    return {a: a, k: k, f: c};
+  }
+  items.forEach(function (it) {
+    it._t = toks(it.getAttribute('data-s')); it._set = Object.create(null); it._auth = Object.create(null);
+    it._t.forEach(function (t) { it._set[t] = 1; });
+    it._ids = [ident(it.getAttribute('data-m')), ident(it.getAttribute('data-c'))].filter(Boolean);
+    it._ids.forEach(function (id) { Object.keys(id.a).forEach(function (a) { it._auth[a] = 1; }); });
+  });
+  // An authority waits for the next code, whatever words come between (ISO test method D412 is ISO D412). A code is
+  // then matched inside one identity that holds that authority. One left over after the last code binds back to it.
+  function parse(ts) {
+    var out = [], run = [], last = null, qual = false;
+    ts.forEach(function (t) {
+      if (AUTH[t]) { run.push(t); return; }
+      var m = {t: t, a: [], q: qual};
+      if (CODE.test(t)) { m.a = run; run = []; last = m; }
+      out.push(m); qual = !!QUAL[t];
+    });
+    if (run.length) { if (last) last.a = last.a.concat(run); else run.forEach(function (a) { out.push({t: a, auth: true}); }); }
+    return out;
+  }
+  function holds(it, f, auths) { return it._ids.some(function (id) { return id.k[f] === 1 && auths.every(function (a) { return id.a[a] === 1; }); }); }
+  function hit(it, m) {
+    var t = m.t;
+    if (m.auth) return it._auth[t] === 1;
+    if (!/\d/.test(t)) return t.length < 3 ? it._set[t] === 1 : it._t.some(function (x) { return x.indexOf(t) === 0; });
+    if (!CODE.test(t)) return it._set[t] === 1;   // a certificate number or an accreditor such as A2LA
+    return holds(it, t, m.a) || (m.q && !m.a.length && /^\d+$/.test(t) && it._set[t] === 1);   // a plain number after Section or Part is a qualifier. A code is never read from text
+  }
+  function passes(it) {   // the filters other than the search words
+    var k = it.getAttribute('data-k');
+    return (!host || it.getAttribute('data-h') === host) && (!kindSel.value || k === kindSel.value) && (!accSel.value || (k !== 's' && it.getAttribute('data-a') === accSel.value));
+  }
+  function variants(terms) {   // alternatives only for one code, so a suggestion never relaxes a search for two things
+    var m = terms[0], out = [];
+    if (terms.length !== 1 || m.auth || !CODE.test(m.t) || !/\d/.test(m.t)) return out;
+    if (m.a.some(function (a, i) { return m.a.indexOf(a) !== i; })) return out;   // a repeated authority gets its exact hits and no suggestion
+    var pool = items.filter(passes), have = pool.filter(function (it) { return hit(it, m); });
+    var base = m.t.split(/[-:]/)[0], fs = Object.create(null);
+    pool.forEach(function (it) { it._ids.forEach(function (id) {
+      if (id.f !== m.t && id.f.split(/[-:]/)[0] === base && m.a.every(function (a) { return id.a[a] === 1; })) fs[id.f] = 1; }); });
+    Object.keys(fs).forEach(function (f) {
+      var set = pool.filter(function (it) { return holds(it, f, m.a); });
+      if (set.some(function (it) { return have.indexOf(it) < 0; })) out.push([f, set.length, m.a.concat(f).join(' ')]);   // only a form that adds results
+    });
+    return out.sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).slice(0, 8);
+  }
+  function sync() {
+    clearTimeout(timer);
+    timer = setTimeout(write, 300);   // Safari throws after about 100 replaceState calls in 30 seconds, so fast typing waits
+  }
+  function flush() { if (timer) write(); }   // before a link, a submit or a page hide, so Back returns to the search the visitor left
+  function write() {
+    clearTimeout(timer); timer = null;
+    var p = new URLSearchParams();
+    if (qIn.value.trim()) p.set('q', qIn.value.trim());
+    if (accSel.value) p.set('access', accSel.value);
+    if (kindSel.value) p.set('kind', kindSel.value);
+    if (host) p.set('host', host);
+    try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash); } catch (x) {}
+  }
+  function apply() {
+    var qs = toks(qIn.value), acc = accSel.value, kind = kindSel.value, n = {o: 0, s: 0, e: 0}, hosts = {}, filtering = qs.length > 0 || !!host || !!kind || !!acc;
+    // DO is a durometer type (D2240 Type DO) and a helping verb (Do any labs do DSC testing?). It is filler only while nothing but
+    // filler precedes it. METHOD and STANDARD are connectors unless a one-character qualifier follows (Method B, Method 2). Method 37 is a code.
+    var lead = true, core = qs.filter(function (t, i) {
+      var drop = FILLER[t] || (t === 'DO' && lead), conn = (t === 'METHOD' || t === 'METHODS' || t === 'STANDARD' || t === 'STANDARDS') && !/^(?:[A-Z0-9]|[A-Z]\d)$/.test(qs[i + 1] || '');
+      if (!drop && !conn) lead = false;
+      return !drop && !conn;
+    });
+    if (core.length) qs = core;
+    var terms = parse(qs);
+    items.forEach(function (it) {
+      var k = it.getAttribute('data-k');
+      var ok = passes(it) && terms.every(function (m) { return hit(it, m); });
+      it.hidden = !ok; if (ok) { n[k]++; hosts[it.getAttribute('data-h')] = 1; }
+    });
+    groups.forEach(function (g) {
+      var m = g.querySelectorAll('.lab:not([hidden])').length, c = g.querySelector('.gcount'), t = +c.getAttribute('data-n');
+      g.hidden = !m; if (m && filtering) g.open = true;
+      c.textContent = m < t ? m + ' of ' + t + ' entries match' : t + (t === 1 ? ' entry' : ' entries');
+    });
+    secs.forEach(function (s) { var k = n[s.getAttribute('data-sec')]; s.querySelector('.count').textContent = k; s.hidden = filtering && !k; });
+    status.textContent = n.o + (n.o === 1 ? ' testing service, ' : ' testing services, ') + n.s + (n.s === 1 ? ' dated scope entry and ' : ' dated scope entries and ') +
+      n.e + (n.e === 1 ? ' equipment listing' : ' equipment listings') + ' from ' + Object.keys(hosts).length + (Object.keys(hosts).length === 1 ? ' provider.' : ' providers.') + (acc ? ' Scope entries carry no access terms, so this filter hides them.' : '');
+    none.hidden = n.o + n.s + n.e > 0;
+    var v = variants(terms); vbox.hidden = !v.length; vbox.textContent = '';
+    if (v.length) {
+      vbox.appendChild(document.createTextNode('Under other editions, parts or methods, with your filters kept: '));
+      v.forEach(function (tn, i) {
+        var t = tn[0], a = document.createElement('a'), u = new URLSearchParams(); u.set('q', tn[2]);   // the link keeps the typed authority and the current filters
+        if (accSel.value) u.set('access', accSel.value); if (kindSel.value) u.set('kind', kindSel.value); if (host) u.set('host', host);
+        a.href = 'labs.html?' + u; a.textContent = t + ' (' + tn[1] + ')';
+        if (i) vbox.appendChild(document.createTextNode(', ')); vbox.appendChild(a);
+      });
+    }
+    chip.hidden = !host; chip.textContent = '';
+    if (host) {
+      var first = items.filter(function (it) { return it.getAttribute('data-h') === host; })[0];
+      chip.appendChild(document.createTextNode('Provider: ' + (first ? first.getAttribute('data-hn') : host) + '. '));
+      var clear = document.createElement('a'); clear.href = 'labs.html'; clear.textContent = 'Show all providers'; chip.appendChild(clear);
+    }
+    draw();
+  }
+  qIn.value = params.get('q') || '';
+  if ([].some.call(accSel.options, function (o) { return o.value === params.get('access'); })) accSel.value = params.get('access');
+  if ([].some.call(kindSel.options, function (o) { return o.value === params.get('kind'); })) kindSel.value = params.get('kind');
+  kindSel.addEventListener('change', function () { apply(); sync(); });
+  qIn.addEventListener('input', function () { apply(); sync(); });
+  accSel.addEventListener('change', function () { apply(); sync(); });
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); apply(); sync(); flush(); });
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (name) {
+    document.addEventListener(name, function (ev) {
+      if (ev.type === 'keydown' && ev.key !== 'Enter') return;
+      if (ev.target && ev.target.closest && ev.target.closest('a')) flush();
+    }, true);
+  });
+  addEventListener('pagehide', flush);
+
+  // Map: opens on request. Pins are the exact sites of the results shown. Equipment and unpinned offers have none.
+  var sites = {}; try { sites = JSON.parse(document.getElementById('labsites').textContent); } catch (x) {}
+  var btn = document.getElementById('labmapbtn'), box = document.getElementById('labmap'), note = document.getElementById('labmapnote');
+  var tiles = document.getElementById('labtiles'), map = null, layer = null, shown = false, loading = false;
+  btn.hidden = !Object.keys(sites).length;
+  function draw() {
+    if (!shown || !map) return;
+    layer.clearLayers();
+    var ids = {}, nopin = 0, pts = [];
+    items.forEach(function (it) { if (it.hidden) return; var s = it.getAttribute('data-site'); if (s && sites[s]) ids[s] = 1; else nopin++; });
+    Object.keys(ids).forEach(function (id) {
+      var d = sites[id], c = document.createElement('div'), b = document.createElement('strong'), a = document.createElement('a');
+      b.textContent = d[2]; a.href = d[3]; a.textContent = 'Open site record';
+      c.appendChild(b); c.appendChild(document.createElement('br')); c.appendChild(a);
+      L.circleMarker([d[0], d[1]], {radius: 8, weight: 2, color: '#073f49', fillColor: '#15727f', fillOpacity: 0.85}).bindPopup(c).addTo(layer);
+      pts.push([d[0], d[1]]);
+    });
+    note.textContent = pts.length + (pts.length === 1 ? ' site pinned. ' : ' sites pinned. ') + nopin + (nopin === 1 ? ' shown result has no pinned site and is not on the map.' : ' shown results have no pinned site and are not on the map.');
+    if (pts.length > 1) map.fitBounds(pts, {padding: [30, 30]}); else if (pts.length === 1) map.setView(pts[0], 12);
+  }
+  function start() {
+    if (map) return;   // one map only, however many times the button was pressed while the library loaded
+    map = L.map(box).setView([40.4, -82.8], 7); layer = L.layerGroup().addTo(map);
+    // WebKit desktop scrolls the page while it focuses the map, moving the pin between pointerdown and pointerup, so the first click is lost.
+    // Focus the map without scrolling on a pin press. Keyboard focus and the links and buttons are untouched.
+    box.addEventListener('mousedown', function (ev) {
+      if (ev.target.closest('.leaflet-interactive')) { ev.preventDefault(); box.focus({preventScroll: true}); }
+    }, true);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, referrerPolicy: 'strict-origin',   // tile requests name the site's origin only, never the search in the URL
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'})
+      .on('tileerror', function () { if (shown) tiles.textContent = 'Base map tiles did not load. Pins and links still work.'; }).addTo(map);
+    draw();
+  }
+  btn.addEventListener('click', function () {
+    shown = !shown; box.hidden = note.hidden = !shown; btn.setAttribute('aria-expanded', String(shown)); btn.textContent = shown ? 'Hide map' : 'Show map';
+    if (!shown) { tiles.textContent = ''; return; }
+    if (map) { map.invalidateSize(); draw(); return; }
+    if (typeof L !== 'undefined') return start();
+    if (loading) return;   // the first press already asked for the library
+    loading = true;
+    var s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js';
+    s.onload = function () { loading = false; start(); if (shown) { map.invalidateSize(); draw(); } };
+    s.onerror = function () { loading = false; s.remove(); if (shown) tiles.textContent = 'The map library did not load. Close the map and open it again to try again. The list still works.'; };
+    document.head.appendChild(s);
+  });
+  apply();
+})();
+"""
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -4864,7 +5312,7 @@ def write_index(path, data):
     return "sha256-" + base64.b64encode(hashlib.sha256(payload).digest()).decode("ascii")
 
 
-def build_site(db_path, out_dir, qcew_path=None, repo_url=DEFAULT_REPO, git=None, today=None):
+def build_site(db_path, out_dir, qcew_path=None, repo_url=DEFAULT_REPO, git=None, today=None, require_labs=False):
     """Build the whole site. Returns {'pages': n, 'bytes': n, 'counts': {...}}."""
     db_path, out_dir = Path(db_path), Path(out_dir)
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
@@ -4875,19 +5323,24 @@ def build_site(db_path, out_dir, qcew_path=None, repo_url=DEFAULT_REPO, git=None
     today = today or datetime.date.today().isoformat()
     db_date = datetime.datetime.fromtimestamp(db_path.stat().st_mtime).date().isoformat()
     ctx = Ctx(atlas, load_qcew(qcew_path), git or git_info(ROOT), repo_url, today, db_date)
+    if require_labs and not (atlas.labs and atlas.labs["offers"] and atlas.labs["scope"]):
+        raise SystemExit("Lab Finder: the database has no lab tables, no host offers or no scope entries")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for sub in ("orgs", "counties", "directory"):          # only generated subdirs are cleared
         if (out_dir / sub).exists():
             shutil.rmtree(out_dir / sub)
 
-    write(out_dir / "style.css", CSS.strip() + "\n")
+    write(out_dir / "style.css", CSS.strip() + "\n" + LAB_CSS.strip() + "\n")
     write(out_dir / "map.js", MAP_JS)
     write(out_dir / "search.js", SEARCH_JS)
     write(out_dir / "directory.js", DIRECTORY_JS.replace("__PAGE__", str(DIRECTORY_PAGE)))
     write(out_dir / "sortable.js", SORTABLE_JS)
     write(out_dir / "shell.js", SHELL_JS)
     write(out_dir / "explorer.js", EXPLORER_JS)
+    if ctx.labs:
+        write(out_dir / "labs.js", LABS_JS)
+        write(out_dir / "labs.html", build_labs_page(ctx))
     shutil.copyfile(Path(__file__).resolve().parent / "assets" / "brand" / "pic-mark-color.svg", out_dir / "favicon.svg")
     og = Path(__file__).resolve().parent / "assets" / "og-image.jpg"
     if og.exists():
@@ -4949,7 +5402,7 @@ def build_site(db_path, out_dir, qcew_path=None, repo_url=DEFAULT_REPO, git=None
     html_files = [p for p in files if p.suffix == ".html"]
     return {"pages": len(html_files), "files": len(files), "bytes": sum(p.stat().st_size for p in files),
             "org_pages": len(atlas.orgs), "eco_pages": len(atlas.eco),
-            "county_pages": len(county_names), "map_sites": len(sj["rows"])}
+            "county_pages": len(county_names), "map_sites": len(sj["rows"]), "labs": ctx.labs and {k: len(v) for k, v in ctx.labs.items()}}
 
 
 def main(argv=None):
@@ -4959,6 +5412,7 @@ def main(argv=None):
     ap.add_argument("--qcew", default=str(DEFAULT_QCEW), help="QCEW county benchmark CSV")
     ap.add_argument("--repo-url", default=DEFAULT_REPO)
     ap.add_argument("--rebuild-db", action="store_true", help="run scripts/build_sqlite.py first")
+    ap.add_argument("--require-labs", action="store_true", help="fail unless the Lab Finder has host offers and scope entries")
     args = ap.parse_args(argv)
     db = Path(args.db)
     if args.rebuild_db or (not db.exists() and db.resolve() == DEFAULT_DB.resolve()):
@@ -4967,11 +5421,12 @@ def main(argv=None):
                        stdout=subprocess.DEVNULL)
     if not db.exists():
         raise SystemExit(f"database not found: {db}")
-    res = build_site(db, args.out, args.qcew, args.repo_url)
+    res = build_site(db, args.out, args.qcew, args.repo_url, require_labs=args.require_labs)
     print(f"Built {args.out}: {res['pages']} HTML pages "
           f"({res['org_pages']} organization, {res['eco_pages']} ecosystem, {res['county_pages']} county + index, "
           f"index/map/search), {res['files']} files, {res['bytes'] / 1e6:.1f} MB; "
-          f"{res['map_sites']} site rows on the map")
+          f"{res['map_sites']} site rows on the map; "
+          + (f"Lab Finder {res['labs']}" if res["labs"] else "Lab Finder skipped (no lab tables in the database)"))
 
 
 if __name__ == "__main__":
