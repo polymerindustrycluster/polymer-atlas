@@ -2829,14 +2829,19 @@ class LabFinderTest(unittest.TestCase):
                 "ISO test method D412": [], "ISO method D412": [], "Who does ISO test method D412": [], "ISO standard D412": [], "ISO tensile D412": [],
                 "ASTM test method D412": [3, 4], "ASTM method D412": [3, 4], "Who does ASTM standard D412": [3, 4], "ASTM rubber D412": [3, 4], "ISO rubber D412": [],
                 "ISO test method 37": [8], "ISO standard 37": [8], "Who does ISO method 37": [8], "Do any labs test ISO test method 37": [8], "ASTM method 37": [],
-                "ISO method 3": [], "ISO test method D638-14": [], "ASTM test method D638-14": [2], "ISO test method 17025": [3, 4, 5, 9, 11], "ISO tensile 527-1": [5],
+                "ISO method 3": [], "ISO D412": [], "ASTM D638": [0], "ISO test method D638-14": [], "ASTM test method D638-14": [2], "ISO test method 17025": [3, 4, 5, 9, 11], "ISO tensile 527-1": [5],
                 "Do any labs test ASTM D2240 Type A?": [9], "Do any labs do DSC testing?": [7], "Do ASTM D2240 Type A": [9], "Does ASTM D2240 Type OO": [9],
                 "Do any labs do D2240 Type DO?": [], "Do any labs test D2240 DO": [], "Do": [], "do": [],
                 "ASTMD638": [0], "ASTMD-638": [0], "ASTM D 638": [0], "D-638": [0], "astmd412": [3, 4], "ASTMD6380": [1], "ISOD412": [], "ISO/IEC17025": [3, 4, 5, 9, 11],
                 "D412 ISO": [], "ASTM D412 ISO 17025": [3, 4], "ISO 17025 ASTM D412": [3, 4], "ASTM D638 ISO 17025": [], "ASTM": [0, 1, 2, 3, 4, 9, 10, 11],
                 # a name, alias, restriction or certificate number holding a standard is only words
                 "ASTM D638 ISO": [], "ISO 17025:2017": [3, 4, 5, 9], "ISO 3750": [], "17025.01": [12], "0255.01": [3, 4, 5, 9], "0255.02": [11], "0255": [], "A2LA": [3, 4, 5, 9, 11],
-                "section 7": [12], "7": [], "Type A": [9, 12], "D2240 Type A section 7": []}
+                "section 7": [12], "7": [], "Type A": [9, 12], "D2240 Type A section 7": [],
+                # two codes, a code and a word, or one code twice: the exact intersection and no suggestion that could relax it
+                "ISO 17025:2005 ISO 17025:2005": [], "ISO 17025:2005 rubber": [], "D638 tensile": [0], "D638 D638": [0], "ASTM D638 tensile ASTM D638-14": [],
+                "ISO 527 tensile": [], "ISO 527-1 ISO 17025:2005": [],
+                # a number after Section is a qualifier. A code after a qualifier word is still a code
+                "Type D638": [], "Type 17025:2017": [9], "Section D638": [], "Part ISO 17025:2017": []}
         extra = [{"q": "", "access": "fee_for_service"}, {"q": "", "host": "H3"}, {"q": "", "kind": "s"},
                  {"q": "D638", "kind": "o", "host": "H2"}, {"q": "ISO 37:2017"}, {"q": "dsc"}, {"q": "D412 Method B"},
                  {"q": "D297-15", "host": "H4", "kind": "o"}, {"q": "D297-15"}, {"q": "D638", "kind": "s"}]
@@ -2854,7 +2859,7 @@ class LabFinderTest(unittest.TestCase):
         self.assertEqual(by_q["ISO527"], by_q["ISO 527"])                # glued and spaced forms read alike
         self.assertEqual(by_q["ISO 37:2017"]["variants"], ["37 (1)"])    # a year the data does not hold is not borrowed from another standard
         for same in ("ASTMD638", "ASTM D 638", "ASTMD-638", "D-638"):
-            self.assertEqual(by_q[same]["shown"], by_q["ASTM D638"]["shown"] if "ASTM D638" in by_q else [0], same)
+            self.assertEqual(by_q[same]["shown"], by_q["ASTM D638"]["shown"], same)
         access, host, kind, linked, iso37, dsc, method_b, ace, open_d297, scope_only = got[len(want):]
         self.assertEqual(access["shown"], [0, 1, 10])    # access filter keeps that mode's services, hides scope and other modes
         self.assertEqual(host["shown"], [3, 4, 5, 6, 9, 11])
@@ -2873,9 +2878,15 @@ class LabFinderTest(unittest.TestCase):
         self.assertEqual(by_q["ISO 17025"]["variants"], [])
         for typed, offered in (("ISO 527", ["527-1 (1)", "527-2 (1)"]), ("ASTM D638-14", ["D638 (1)"]), ("ISO 37:2017", ["37 (1)"])):
             self.assertEqual(by_q[typed]["variants"], offered, typed)         # genuine variants under the authority typed
-        for typed in ("IEC 527", "ASTM 37:2017", "ISO D638-14", "ISO test method D638-14", "ISO test method D412", "ISO tensile D412", "ISO D412"):
-            self.assertEqual(by_q[typed]["variants"] if typed in by_q else [], [], typed)   # never an alternative from another standard body
+        for typed in ("IEC 527", "ASTM 37:2017", "ISO D638-14", "ISO test method D638-14", "ISO test method D412", "ISO tensile D412", "ISO D412", "ISO D638"):
+            self.assertEqual(by_q[typed]["variants"], [], typed)   # never an alternative from another standard body
         self.assertEqual(by_q["ISO 17025:2005"]["variants"], ["17025 (5)", "17025:2017 (4)"])   # distinct original identities, each counted as its link shows
+        for combined in ("ASTM D412 ISO 17025", "ISO 17025 ASTM D412", "ISO 17025:2005 ISO 17025:2005", "ISO 17025:2005 rubber", "D638 tensile", "D638 D638",
+                         "ASTM D638 tensile ASTM D638-14", "ISO 527 tensile", "ISO 527-1 ISO 17025:2005", "D412 Method B", "who does D412 method B testing?"):
+            self.assertEqual((by_q[combined]["variants"], by_q[combined]["links"]), ([], []), combined)   # a search for two things is never relaxed by a suggestion
+        self.assertEqual(by_q["ASTM D412 ISO 17025"]["shown"], by_q["ISO 17025 ASTM D412"]["shown"])
+        for single in ("D638", "ISO 527", "ASTM D638-14", "ISO 17025:2005", "who does ASTM D638 testing?"):
+            self.assertTrue(by_q[single]["variants"], single)             # a single code still gets its genuine alternatives
         # The scope filter of the real page holds only the dated certificates, so the one alternate is the dated edition and never the short spelling.
         dated = [items[i] for i in (0, 1, 2, 3, 4, 5, 9)]
         only = run(build_site.LABS_JS, dated, [{"q": "ISO 17025:2005", "kind": "s"}, {"q": "ISO 17025:2005"}, {"q": "17025:2017", "kind": "s"}])
@@ -2883,12 +2894,14 @@ class LabFinderTest(unittest.TestCase):
                          [([], ["17025:2017 (4)"], ["labs.html?q=ISO+17025%3A2017&kind=s"]), ([], ["17025:2017 (4)"], ["labs.html?q=ISO+17025%3A2017"]), ([3, 4, 5, 6], [], [])])
         # Each rule is pinned by a mutation of the real script that must change the answers.
         js = build_site.LABS_JS
-        probes = ["ISO test method 37", "ISO rubber D412", "ASTM test method D412", "Do any labs do DSC testing?", "ASTMD638", "D412", "ISO 17025:2005", "D2240 Type DO", "section 7", "ISO 17025"]
+        probes = ["ISO test method 37", "Type D638", "ISO 17025:2005 ISO 17025:2005", "ISO 17025:2005 rubber", "ISO rubber D412", "7", "ASTM test method D412", "Do any labs do DSC testing?", "ASTMD638", "D412", "ISO 17025:2005", "D2240 Type DO", "section 7", "ISO 17025"]
         pool = dated + [items[7], items[8], items[12]]
         base = run(js, pool, [{"q": q} for q in probes])
         for name, old, new in (
                 ("a word releases the authority", "if (AUTH[t]) { run.push(t); return; }", "if (AUTH[t]) { run.push(t); return; } if (!/\\d/.test(t)) { run.forEach(function (a) { out.push({t: a, auth: true}); }); run = []; }"),
-                ("text can establish a code", "|| (m.q && !m.a.length && it._set[t] === 1)", "|| it._set[t] === 1"),
+                ("text can establish a code", "|| (m.q && !m.a.length && /^\\d+$/.test(t) && it._set[t] === 1)", "|| it._set[t] === 1"),
+                ("a qualifier word lets a code match text", "/^\\d+$/.test(t) && ", ""),
+                ("suggestions relax a combined search", "terms.length !== 1 || ", ""),
                 ("the short spelling is offered", "})) fs[id.f] = 1; }); });", "})) { fs[id.f] = 1; fs[id.f.replace(/:\\d{4}$/, '')] = 1; } }); });"),
                 ("opening Do is not filler", "(t === 'DO' && lead)", "false"),
                 ("connectors are kept", "&& !/^(?:[A-Z0-9]|[A-Z]\\d)$/.test(qs[i + 1] || '');", "&& false;"),

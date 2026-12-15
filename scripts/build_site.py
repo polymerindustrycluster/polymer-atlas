@@ -5157,23 +5157,22 @@ LABS_JS = r"""(function () {
     if (m.auth) return it._auth[t] === 1;
     if (!/\d/.test(t)) return t.length < 3 ? it._set[t] === 1 : it._t.some(function (x) { return x.indexOf(t) === 0; });
     if (!CODE.test(t)) return it._set[t] === 1;   // a certificate number or an accreditor such as A2LA
-    return holds(it, t, m.a) || (m.q && !m.a.length && it._set[t] === 1);   // a bare number is a code, unless a word such as Section or Part makes it a qualifier
+    return holds(it, t, m.a) || (m.q && !m.a.length && /^\d+$/.test(t) && it._set[t] === 1);   // a plain number after Section or Part is a qualifier. A code is never read from text
   }
   function passes(it) {   // the filters other than the search words
     var k = it.getAttribute('data-k');
     return (!host || it.getAttribute('data-h') === host) && (!kindSel.value || k === kindSel.value) && (!accSel.value || (k !== 's' && it.getAttribute('data-a') === accSel.value));
   }
-  function variants(terms) {   // other held editions, parts and methods under the authority typed, counted as the link would show them
-    var out = [], pool = items.filter(passes);
-    terms.forEach(function (m) {
-      if (m.auth || !CODE.test(m.t) || !/\d/.test(m.t)) return;
-      var base = m.t.split(/[-:]/)[0], fs = Object.create(null);
-      pool.forEach(function (it) { it._ids.forEach(function (id) {
-        if (id.f !== m.t && id.f.split(/[-:]/)[0] === base && m.a.every(function (a) { return id.a[a] === 1; })) fs[id.f] = 1; }); });
-      Object.keys(fs).forEach(function (f) {
-        var set = pool.filter(function (it) { return holds(it, f, m.a); });
-        if (set.some(function (it) { return it.hidden; })) out.push([f, set.length, m.a.concat(f).join(' ')]);   // only a form that adds results
-      });
+  function variants(terms) {   // alternatives only for one code, so a suggestion never relaxes a search for two things
+    var m = terms[0], out = [];
+    if (terms.length !== 1 || m.auth || !CODE.test(m.t) || !/\d/.test(m.t)) return out;
+    var pool = items.filter(passes), have = pool.filter(function (it) { return hit(it, m); });
+    var base = m.t.split(/[-:]/)[0], fs = Object.create(null);
+    pool.forEach(function (it) { it._ids.forEach(function (id) {
+      if (id.f !== m.t && id.f.split(/[-:]/)[0] === base && m.a.every(function (a) { return id.a[a] === 1; })) fs[id.f] = 1; }); });
+    Object.keys(fs).forEach(function (f) {
+      var set = pool.filter(function (it) { return holds(it, f, m.a); });
+      if (set.some(function (it) { return have.indexOf(it) < 0; })) out.push([f, set.length, m.a.concat(f).join(' ')]);   // only a form that adds results
     });
     return out.sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).slice(0, 8);
   }
