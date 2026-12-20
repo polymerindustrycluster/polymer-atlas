@@ -22,7 +22,7 @@ METHOD_A = {"method_id": "TST-000001", "standard_code": "ASTM D256", "name": "Iz
 METHOD_B = dict(METHOD_A, method_id="TST-000002", name="Izod impact, Method B")
 OFFER = {"offering_id": "LTO-000001", "method_id": "TST-000001", "host_org_id": "ORG-1", "site_id": "SITE-1",
          "program_id": "PROG-1", "equipment_id": "EQP-000001", "material": "thermoplastics", "restrictions": "",
-         "access_mode": "fee_for_service", "source_ref": "https://polymer.uakron.edu/testing",
+         "access_mode": "fee_for_service", "source_ref": "https://polymer.uakron.edu/testing", "request_url": "",
          "observed_date": "2026-12-14", "withdrawn_date": "", "created_by": "test"}
 ACC = {"accreditation_id": "LAC-000001", "site_id": "SITE-1", "accreditor": "A2LA", "certificate_number": "00123.01",
        "standard": "ISO/IEC 17025:2017", "scope_date": "2025-03-01", "valid_to": "2027-03-31",
@@ -53,9 +53,28 @@ class LabFinderCheck(unittest.TestCase):
         errs = run(t, equipment)
         self.assertTrue(any(text in e for e in errs), (text, errs))
 
+    def test_commercial_is_a_dated_directory_fact(self):
+        good = dict(commercial_code="C1", commercial_observed_date="2026-12-14",
+                    commercial_source="https://customer.a2la.org/index.cfm?event=directory.detail&labPID=ABCDEF01-0000-0000-0000-000000000001")
+        for code in ("C1", "C2", "C3"):
+            self.assertEqual(run(edit("lab_accreditations", **dict(good, commercial_code=code))), [])
+        for change in ({"commercial_code": "C4"}, {"commercial_code": ""}, {"commercial_source": ""},
+                       {"commercial_observed_date": ""}, {"commercial_observed_date": "2099-12-14"},
+                       {"accreditor": "ANAB"}, {"commercial_source": good["commercial_source"] + "&extra=2"}):
+            self.rejects(edit("lab_accreditations", **(good | change)), "commercial")
+
     def test_valid_fixture_and_empty_tables_pass(self):
         self.assertEqual(run(tables()), [])
         self.assertEqual(run(tables((), (), (), ())), [])
+
+    def test_request_page_belongs_to_the_provider(self):
+        self.assertEqual(run(edit("lab_test_offerings", request_url="https://www.uakron.edu/npic/request")), [])
+        for url in ("https://uakron.edu.example.org/form", "https://example.org/quote",
+                    "https://user@uakron.edu/quote", "https://uakron.edu/staging/quote",
+                    "https://uakron.edu/ask/name%2540example.org", "https://uakron.edu/330-555-1234",
+                    "https://uakron.edu/form?to=person%40example.org", "javascript:alert(1)"):
+            with self.subTest(url=url):
+                self.rejects(edit("lab_test_offerings", request_url=url), "request_url")
 
     def test_missing_table_and_bad_header_fail_closed(self):
         t = tables()
