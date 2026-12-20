@@ -1,7 +1,7 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.0 — 2026-12-14 (§4.25 adds four Lab Finder tables: test methods, host-published offerings, dated accreditation scopes and their methods).
+**Version:** v1.24.2 — 2026-12-20 (§4.25 adds the source directory’s commercial code).
 
 Previous: v1.23.1 — 2026-12-11 (§4.24 holds 14 specific site tags for review).
 
@@ -3169,7 +3169,7 @@ a dated primary source stating that value at that site, preserve the
 history and remove only that key in a reviewed change. Apply the
 usual basis rules independently.
 
-### 4.25 Lab Finder tables **[v1.24.0]** (`data/test_methods.csv`, `lab_test_offerings.csv`, `lab_accreditations.csv`, `accreditation_scope_methods.csv`)
+### 4.25 Lab Finder tables **[v1.24.2]** (`data/test_methods.csv`, `lab_test_offerings.csv`, `lab_accreditations.csv`, `accreditation_scope_methods.csv`)
 
 **2026-12-14.** Four additive tables answer "who offers this test, and where is it accredited?".
 They add no vocabulary and change no existing table. A company, a program and a site stay distinct: an offer names the
@@ -3178,8 +3178,8 @@ host, and a scope names one exact site.
 | Table | Key | Fields |
 |---|---|---|
 | `test_methods` | `method_id` `TST-######` | `standard_code` (optional, e.g. `ASTM D638`), `name`, `family`, `aliases` (`;` separated), `source_ref`, `observed_date`, `created_by` |
-| `lab_test_offerings` | `offering_id` `LTO-######` | `method_id`, `host_org_id`, `site_id`, `program_id`, `equipment_id`, `material`, `restrictions`, `access_mode`, `source_ref`, `observed_date`, `withdrawn_date`, `created_by` |
-| `lab_accreditations` | `accreditation_id` `LAC-######` | `site_id`, `accreditor`, `certificate_number`, `standard`, `scope_date`, `valid_to`, `source_ref`, `observed_date`, `withdrawn_date`, `created_by` |
+| `lab_test_offerings` | `offering_id` `LTO-######` | `method_id`, `host_org_id`, `site_id`, `program_id`, `equipment_id`, `material`, `restrictions`, `access_mode`, `source_ref`, `observed_date`, `withdrawn_date`, `created_by`, `request_url` (optional) |
+| `lab_accreditations` | `accreditation_id` `LAC-######` | `site_id`, `accreditor`, `certificate_number`, `standard`, `scope_date`, `valid_to`, `source_ref`, `observed_date`, `withdrawn_date`, `created_by`, `commercial_code`, `commercial_source`, `commercial_observed_date` |
 | `accreditation_scope_methods` | `scope_method_id` `LSM-######` | `accreditation_id`, `method_id`, `material`, `restrictions`, `page`, `created_by` |
 
 **Rules (validator V-71, `scripts/lab_finder.py`).**
@@ -3193,6 +3193,14 @@ host, and a scope names one exact site.
   each must belong to the same host. Equipment that names a site or program (§4.19) needs the same site or program on the
   offer. `access_mode` is a §4.19 value and never `internal_only`. Scope, equipment lists, examples and an affiliated lab
   never create an offer. No offer is inferred from a scope row.
+- **Request page.** An offer may carry the generic public request link that the provider publishes on that
+  service page. Keep the service page in `source_ref`. Verify the invitation and destination against the saved page
+  for that offer. Use a clean HTTPS path on the host's own domain, without personal details, query or fragment.
+  Leave it blank if the page only lists contact information. A request link cannot establish a price, a service
+  location, acceptance of samples or accreditation. Never transfer a link from another offer at the same host.
+  **2026-12-19 exception.** Only for Chemsultants LTO-000049 through LTO-000051, the service page's Contact Us
+  link and its destination's explicit quote form with a Lab Services option together support the request URL.
+  Check both saved pages. Access stays `not_stated` and site stays blank.
 - **A scope is a dated result.** `lab_accreditations` holds one certificate scope at one exact site. `scope_date` is the
   edition date printed on the scope. `valid_to` is the date printed on the certificate. Neither sets a status, and no
   status is confirmed from dates alone. A row whose `valid_to` precedes `observed_date` enters only with `withdrawn_date`.
@@ -3201,6 +3209,11 @@ host, and a scope names one exact site.
   own `material` and `restrictions` (the qualifier as printed, e.g. `Method A only`) and the `page` of the source.
   One scope that lists three methods is three rows. An offer and a scope for the same host and method are independent rows.
   The tables carry no accreditation badge.
+- **Commercial availability (optional).** Record all three commercial fields together or leave all three blank.
+  Keep the [A2LA directory](https://customer.a2la.org/index.cfm?event=directory.index) code verbatim for this certificate
+  at this site. C1 means commercially available, C2 conditionally available, C3 normally unavailable.
+  Use the public detail page and the date checked. Match the operator, premises, number, standard and printed expiry.
+  No transfer to another location or to a service. A blank means unknown. An offer still requires the provider’s own evidence.
 - **Keys and dates.** IDs are allocated at integration from the table maximum and never reused. Dates are full ISO dates.
   A row is withdrawn with `withdrawn_date`, never deleted. A short or long row, a missing file or a wrong header is an error.
   No contact data: no email, phone number or named person in any field.
@@ -3985,3 +3998,8 @@ unchanged.
   and `accreditation_scope_methods`, with validator V-71. All four are additive. No vocabulary, ring or existing
   column changes. The first rows are a pilot at existing Ohio hosts from their own pages and two dated accreditation
   scopes (`tasks/lab-finder-2026-12-14/`). Recorded in `DECISIONS.md`.
+
+- **v1.24.1 — 2026-12-19.** §4.25 appends optional `request_url` to `lab_test_offerings`.
+  Previous databases still render without request links. No vocabulary changes.
+
+- **v1.24.2 — 2026-12-20.** §4.25 adds optional, dated A2LA commercial availability on certificates.

@@ -14,9 +14,10 @@ FIELDS = {
                      "created_by"],
     "lab_test_offerings": ["offering_id", "method_id", "host_org_id", "site_id", "program_id", "equipment_id",
                            "material", "restrictions", "access_mode", "source_ref", "observed_date",
-                           "withdrawn_date", "created_by"],
+                           "withdrawn_date", "created_by", "request_url"],
     "lab_accreditations": ["accreditation_id", "site_id", "accreditor", "certificate_number", "standard",
-                           "scope_date", "valid_to", "source_ref", "observed_date", "withdrawn_date", "created_by"],
+                           "scope_date", "valid_to", "source_ref", "observed_date", "withdrawn_date", "created_by",
+                           "commercial_code", "commercial_source", "commercial_observed_date"],
     "accreditation_scope_methods": ["scope_method_id", "accreditation_id", "method_id", "material", "restrictions",
                                     "page", "created_by"],
 }
@@ -72,6 +73,20 @@ def own_page(url, website):
     return any(re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}", h) and b.own_domain(src, (h, pth)) for h, pth in sites)
 
 
+def request_problem(url, website):
+    """Accept a generic public form path. Keep recipient and tracking parameters out of Atlas."""
+    if not url:
+        return ""
+    why = url_problem(url)
+    if why:
+        return why
+    if not re.fullmatch(r"https://[a-zA-Z0-9.-]+/[a-zA-Z0-9_/-]+", url):
+        return "must be a public HTTPS path"
+    if not own_page(url, website):
+        return "is not on the host's own domain"
+    return ""
+
+
 def check(tables, orgs, sites, programs, equipment, today=None):
     """tables: {name: (header, rows)}; orgs: {org_id: website}; sites: {site_id: org_id};
     programs: {program_id: institution_org_id}; equipment: [row dicts]. Returns error strings."""
@@ -103,7 +118,7 @@ def check(tables, orgs, sites, programs, equipment, today=None):
         for c, v in r.items():
             if v != v.strip() or "\n" in v or "\r" in v:
                 err(name, i, rid, f"{c} has stray whitespace or a line break")
-            elif c != "source_ref" and ("@" in v or PHONE.search(v)):
+            elif c not in ("source_ref", "commercial_source") and ("@" in v or PHONE.search(v)):
                 err(name, i, rid, f"{c} looks like contact data")
         key, pre = KEY[name]
         if not re.fullmatch(pre + r"-\d{6}", rid or ""):
@@ -177,6 +192,8 @@ def check(tables, orgs, sites, programs, equipment, today=None):
         if not r["observed_date"]:
             err("lab_test_offerings", i, oid, "observed_date empty")
         # Own-source offer: the page sits on the host's own domain. No site, no offer.
+        if why := request_problem(r.get("request_url"), orgs.get(host)):
+            err("lab_test_offerings", i, oid, f"request_url {why}")
         if not url_problem(r["source_ref"]) and host in orgs and not own_page(r["source_ref"], orgs[host]):
             err("lab_test_offerings", i, oid, "source_ref is not on the host's own domain")
         k = (r["method_id"], host, site, prog, eq, norm(r["material"]), norm(r["restrictions"]))
@@ -197,6 +214,13 @@ def check(tables, orgs, sites, programs, equipment, today=None):
         for c in ("accreditor", "certificate_number", "standard", "scope_date", "observed_date"):
             if not r[c]:
                 err("lab_accreditations", i, aid, f"{c} empty")
+        code, source, observed = (r.get(k) for k in ("commercial_code", "commercial_source", "commercial_observed_date"))
+        if code or source or observed:
+            if (r["accreditor"] != "A2LA" or code not in ("C1", "C2", "C3")
+                    or not re.fullmatch(r"https://customer[.]a2la[.]org/index[.]cfm[?]event=directory[.]detail&labPID="
+                                        r"[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}", source or "")
+                    or not _date(observed or "") or _date(observed) > today):
+                err("lab_accreditations", i, aid, "commercial code needs an A2LA directory source and observation date")
         if SPREADSHEET_DAMAGE.fullmatch(r["certificate_number"]):
             err("lab_accreditations", i, aid, "certificate_number looks spreadsheet-damaged (lost zeros or exponent)")
         s, v, o = _date(r["scope_date"]), _date(r["valid_to"]), _date(r["observed_date"])

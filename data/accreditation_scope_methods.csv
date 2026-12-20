@@ -17,3 +17,545 @@ LSM-000015,LAC-000002,TST-000023,,,1,claude-code lab-finder-2026-12-14
 LSM-000016,LAC-000002,TST-000024,,,1,claude-code lab-finder-2026-12-14
 LSM-000017,LAC-000002,TST-000025,,,1,claude-code lab-finder-2026-12-14
 LSM-000018,LAC-000002,TST-000026,Rubber and rubber products,Sections 19 and 35 only,1,claude-code lab-finder-2026-12-14
+LSM-000019,LAC-000003,TST-000002,Vulcanized rubber and thermoplastic elastomers,Method A only. Excludes Sections 12.2 and 12.3.,1,codex lab-finder-2026-12-19
+LSM-000020,LAC-000003,TST-000027,Plastics,,1,codex lab-finder-2026-12-19
+LSM-000021,LAC-000003,TST-000028,Rubber,Part B excluded.,1,codex lab-finder-2026-12-19
+LSM-000022,LAC-000003,TST-000017,Polymers and rubber,Shore A and Shore D.,1,codex lab-finder-2026-12-19
+LSM-000023,LAC-000003,TST-000029,Vulcanized rubber,Preparation procedure only.,1,codex lab-finder-2026-12-19
+LSM-000024,LAC-000003,TST-000030,Polymers and rubber,Procedure D excluded.,1,codex lab-finder-2026-12-19
+LSM-000025,LAC-000003,TST-000031,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000026,LAC-000003,TST-000032,Polymers and rubber,,1,codex lab-finder-2026-12-19
+LSM-000027,LAC-000003,TST-000025,Polymers and rubber,,1,codex lab-finder-2026-12-19
+LSM-000028,LAC-000003,TST-000021,Polymers and rubber,Section 7.9 only.,1,codex lab-finder-2026-12-19
+LSM-000029,LAC-000001,TST-000036,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000030,LAC-000001,TST-000034,Insulating materials,,2,codex lab-finder-2026-12-19
+LSM-000031,LAC-000001,TST-000039,Rubber,,2,codex lab-finder-2026-12-19
+LSM-000032,LAC-000001,TST-000043,Plastics and elastomers,,2,codex lab-finder-2026-12-19
+LSM-000033,LAC-000001,TST-000041,Flexible polymers and coated fabrics,,2,codex lab-finder-2026-12-19
+LSM-000034,LAC-000001,TST-000044,Adhesive bonds,,4,codex lab-finder-2026-12-19
+LSM-000035,LAC-000001,TST-000040,Rubber,,4,codex lab-finder-2026-12-19
+LSM-000036,LAC-000001,TST-000045,Plastics,,4,codex lab-finder-2026-12-19
+LSM-000037,LAC-000001,TST-000046,Transparent plastics,Method B.,5,codex lab-finder-2026-12-19
+LSM-000038,LAC-000001,TST-000038,,,5,codex lab-finder-2026-12-19
+LSM-000039,LAC-000001,TST-000037,Rubber,,5,codex lab-finder-2026-12-19
+LSM-000040,LAC-000001,TST-000047,Rigid plastics,,5,codex lab-finder-2026-12-19
+LSM-000041,LAC-000001,TST-000048,"Reinforced and unreinforced plastics, electrical insulating materials",,5,codex lab-finder-2026-12-19
+LSM-000042,LAC-000001,TST-000049,Rubber,,6,codex lab-finder-2026-12-19
+LSM-000043,LAC-000001,TST-000050,Ethylene plastics,,6,codex lab-finder-2026-12-19
+LSM-000044,LAC-000001,TST-000027,Plastics,,6,codex lab-finder-2026-12-19
+LSM-000045,LAC-000001,TST-000051,Plastics,Horizontal position.,7,codex lab-finder-2026-12-19
+LSM-000046,LAC-000001,TST-000052,Plastic film and sheeting,,7,codex lab-finder-2026-12-19
+LSM-000047,LAC-000001,TST-000053,Plastics and electrical insulating materials,Scale R.,8,codex lab-finder-2026-12-19
+LSM-000048,LAC-000001,TST-000054,Plastics,Method A. Edgewise under flexural load.,8,codex lab-finder-2026-12-19
+LSM-000049,LAC-000001,TST-000055,Plastics,Rate B.,8,codex lab-finder-2026-12-19
+LSM-000050,LAC-000001,TST-000056,Plastics,Method A.,9,codex lab-finder-2026-12-19
+LSM-000051,LAC-000001,TST-000057,Plastics,,9,codex lab-finder-2026-12-19
+LSM-000052,LAC-000001,TST-000058,Thermoplastics,Procedures A and B only.,9,codex lab-finder-2026-12-19
+LSM-000053,LAC-000001,TST-000059,Rubber,Controlled environment.,9,codex lab-finder-2026-12-19
+LSM-000054,LAC-000001,TST-000035,Rubber,,9,codex lab-finder-2026-12-19
+LSM-000055,LAC-000001,TST-000060,Plastic film and sheeting,,11,codex lab-finder-2026-12-19
+LSM-000056,LAC-000001,TST-000061,Plastics,,12,codex lab-finder-2026-12-19
+LSM-000057,LAC-000002,TST-000062,,Method B.,1,codex lab-finder-2026-12-19
+LSM-000058,LAC-000002,TST-000063,Rubber from natural sources,Volatile matter and ash only.,1,codex lab-finder-2026-12-19
+LSM-000059,LAC-000002,TST-000064,,,1,codex lab-finder-2026-12-19
+LSM-000060,LAC-000002,TST-000065,,"Total solids, Section 8 only.",1,codex lab-finder-2026-12-19
+LSM-000061,LAC-000002,TST-000066,,,1,codex lab-finder-2026-12-19
+LSM-000062,LAC-000005,TST-000067,Silicone rubber,,2,codex lab-finder-2026-12-19
+LSM-000063,LAC-000005,TST-000028,Rubber,Mooney viscosity.,2,codex lab-finder-2026-12-19
+LSM-000064,LAC-000005,TST-000030,Rubber / plastic,,3,codex lab-finder-2026-12-19
+LSM-000065,LAC-000005,TST-000031,Rubber,Moving die rheometer.,3,codex lab-finder-2026-12-19
+LSM-000066,LAC-000005,TST-000032,Rubber / plastic,Thermogravimetric analysis.,3,codex lab-finder-2026-12-19
+LSM-000067,LAC-000005,TST-000068,Rubber / plastic,,3,codex lab-finder-2026-12-19
+LSM-000068,LAC-000005,TST-000069,Rubber / plastic,,3,codex lab-finder-2026-12-19
+LSM-000069,LAC-000005,TST-000036,Rubber / plastics,,3,codex lab-finder-2026-12-19
+LSM-000070,LAC-000005,TST-000037,Rubber,,4,codex lab-finder-2026-12-19
+LSM-000071,LAC-000005,TST-000052,Plastic,,4,codex lab-finder-2026-12-19
+LSM-000072,LAC-000005,TST-000019,Rubber,,4,codex lab-finder-2026-12-19
+LSM-000073,LAC-000005,TST-000044,Adhesives,,4,codex lab-finder-2026-12-19
+LSM-000074,LAC-000005,TST-000027,Plastic,,4,codex lab-finder-2026-12-19
+LSM-000075,LAC-000005,TST-000070,Rubber / plastic,Dynamic mechanical analysis.,10,codex lab-finder-2026-12-19
+LSM-000076,LAC-000005,TST-000071,Rubber / plastic,,10,codex lab-finder-2026-12-19
+LSM-000077,LAC-000005,TST-000001,Plastic,,10,codex lab-finder-2026-12-19
+LSM-000078,LAC-000005,TST-000061,Plastic,,10,codex lab-finder-2026-12-19
+LSM-000079,LAC-000005,TST-000048,Plastic / rubber,,10,codex lab-finder-2026-12-19
+LSM-000080,LAC-000005,TST-000072,Plastic / rubber,,10,codex lab-finder-2026-12-19
+LSM-000081,LAC-000005,TST-000047,Rigid plastic,,10,codex lab-finder-2026-12-19
+LSM-000082,LAC-000004,TST-000046,Transparent plastics,,14,codex lab-finder-2026-12-19
+LSM-000083,LAC-000004,TST-000073,,Hemispherical geometry.,14,codex lab-finder-2026-12-19
+LSM-000084,LAC-000004,TST-000074,Protective clothing materials,Continuous contact with liquids or gases.,9,codex lab-finder-2026-12-19
+LSM-000085,LAC-000004,TST-000075,Protective clothing materials,Liquid penetration.,9,codex lab-finder-2026-12-19
+LSM-000086,LAC-000004,TST-000076,Protective clothing materials,Intermittent contact with liquids or gases.,9,codex lab-finder-2026-12-19
+LSM-000087,LAC-000004,TST-000077,Protective clothing materials,Liquids and gases.,10,codex lab-finder-2026-12-19
+LSM-000088,LAC-000004,TST-000078,,Specification for hockey players.,1,codex lab-finder-2026-12-19
+LSM-000089,LAC-000004,TST-000079,,Specification for selected sports.,1,codex lab-finder-2026-12-19
+LSM-000090,LAC-000004,TST-000080,,Specification for paintball sports.,1,codex lab-finder-2026-12-19
+LSM-000091,LAC-000004,TST-000081,,Specification for field hockey.,1,codex lab-finder-2026-12-19
+LSM-000092,LAC-000004,TST-000082,,Specification for airsoft sports.,1,codex lab-finder-2026-12-19
+LSM-000093,LAC-000004,TST-000083,,Specification for youth baseball.,10,codex lab-finder-2026-12-19
+LSM-000094,LAC-000004,TST-000084,,Specification for ice hockey.,10,codex lab-finder-2026-12-19
+LSM-000095,LAC-000004,TST-000085,,Specification for horse sports and horseback riding.,11,codex lab-finder-2026-12-19
+LSM-000096,LAC-000004,TST-000086,,Specification for recreational bicycling or roller skating.,11,codex lab-finder-2026-12-19
+LSM-000097,LAC-000004,TST-000087,,Specification for skateboarding and trick roller skating.,11,codex lab-finder-2026-12-19
+LSM-000098,LAC-000004,TST-000088,,Specification for downhill mountain bicycle racing.,11,codex lab-finder-2026-12-19
+LSM-000099,LAC-000004,TST-000089,,Specification for short track speed ice skating.,11,codex lab-finder-2026-12-19
+LSM-000100,LAC-000004,TST-000090,,Specification for bmx cycling.,11,codex lab-finder-2026-12-19
+LSM-000101,LAC-000004,TST-000091,,Specification for recreational snow sports.,11,codex lab-finder-2026-12-19
+LSM-000102,LAC-000005,TST-000065,Latex,"Concentrated, ammonia stabilized, creamed and centrifuged natural latex. Specification only.",11,codex lab-finder-2026-12-19
+LSM-000103,LAC-000005,TST-000059,Rubber / plastics,,3,codex lab-finder-2026-12-19
+LSM-000104,LAC-000005,TST-000017,Rubber / plastic,"Types A, D and OO.",2,codex lab-finder-2026-12-19
+LSM-000105,LAC-000005,TST-000035,Rubber,,9,codex lab-finder-2026-12-19
+LSM-000106,LAC-000005,TST-000026,Rubber / plastic,"Hydrostatic density, Section 16.3 only.",2,codex lab-finder-2026-12-19
+LSM-000107,LAC-000005,TST-000029,Rubber,Preparation procedure only.,2,codex lab-finder-2026-12-19
+LSM-000108,LAC-000005,TST-000038,Rubber / plastic,Method B. Percent deflection.,2,codex lab-finder-2026-12-19
+LSM-000109,LAC-000005,TST-000002,Rubber / plastic,Tensile stress and strain. Procedure unspecified.,2,codex lab-finder-2026-12-19
+LSM-000110,LAC-000005,TST-000018,Rubber,,4,codex lab-finder-2026-12-19
+LSM-000111,LAC-000005,TST-000040,Rubber / plastic,"Volume change, tensile properties and durometer.",2,codex lab-finder-2026-12-19
+LSM-000112,LAC-000005,TST-000039,Rubber / plastic,"Durometer, tensile and weight loss.",2,codex lab-finder-2026-12-19
+LSM-000113,LAC-000005,TST-000016,Rubber / plastic,"Die B, Die C and Die T (trouser tear).",2,codex lab-finder-2026-12-19
+LSM-000114,LAC-000005,TST-000051,Plastic,Horizontal position.,4,codex lab-finder-2026-12-19
+LSM-000115,LAC-000005,TST-000049,Rubber,,5,codex lab-finder-2026-12-19
+LSM-000116,LAC-000005,TST-000021,All materials,FTIR. Qualitative analysis.,12,codex lab-finder-2026-12-19
+LSM-000117,LAC-000001,TST-000068,Rubber,,2,codex lab-finder-2026-12-19
+LSM-000118,LAC-000001,TST-000030,Rubber,,6,codex lab-finder-2026-12-19
+LSM-000119,LAC-000001,TST-000073,,Hemispherical geometry.,5,codex lab-finder-2026-12-19
+LSM-000120,LAC-000001,TST-000097,Dense and cellular elastomeric gaskets and accessories,,7,codex lab-finder-2026-12-19
+LSM-000121,LAC-000005,TST-000097,Rubber,Flame test chamber.,4,codex lab-finder-2026-12-19
+LSM-000122,LAC-000001,TST-000042,"Rubber, flexible polymers and coated fabrics",Torsional stiffness.,10,codex lab-finder-2026-12-19
+LSM-000123,LAC-000005,TST-000042,Rubber,Torsional stiffness fixture.,5,codex lab-finder-2026-12-19
+LSM-000124,LAC-000001,TST-000098,Sponge,"Sections 16–68. Compression, immersion, oven aging, water absorption, low-temperature flex and density (suffix W).",10,codex lab-finder-2026-12-19
+LSM-000125,LAC-000005,TST-000098,Sponge rubber and expanded rubber,Specification listing.,9,codex lab-finder-2026-12-19
+LSM-000126,LAC-000001,TST-000099,Rubber,"Triangular specimens, outdoors or chamber.",9,codex lab-finder-2026-12-19
+LSM-000127,LAC-000005,TST-000099,Rubber,Triangular specimens outdoors.,4,codex lab-finder-2026-12-19
+LSM-000128,LAC-000001,TST-000100,Nonrigid thermoplastic sheeting or film,Elevated temperatures.,6,codex lab-finder-2026-12-19
+LSM-000129,LAC-000005,TST-000100,Nonrigid thermoplastic sheeting or film,"Elevated temperature, oven.",7,codex lab-finder-2026-12-19
+LSM-000130,LAC-000001,TST-000101,,,5,codex lab-finder-2026-12-19
+LSM-000131,LAC-000005,TST-000101,Rubber / plastic,Compression set fixtures and freezer.,9,codex lab-finder-2026-12-19
+LSM-000132,LAC-000001,TST-000102,O-rings,"Sections 7, 8 and 10–16. Dimensions, tension, compression set, low-temperature retraction, relative density, immersion, heat aging and hardness.",12,codex lab-finder-2026-12-19
+LSM-000133,LAC-000005,TST-000102,Rubber O-rings,,3,codex lab-finder-2026-12-19
+LSM-000134,LAC-000001,TST-000103,Rubber,,8,codex lab-finder-2026-12-19
+LSM-000135,LAC-000005,TST-000103,Rubber,IRHD-m.,4,codex lab-finder-2026-12-19
+LSM-000136,LAC-000001,TST-000104,Coated fabrics,Rotary platform abrader.,1,codex lab-finder-2026-12-19
+LSM-000137,LAC-000005,TST-000104,Rubber,Rotary platform abrader.,5,codex lab-finder-2026-12-19
+LSM-000138,LAC-000001,TST-000105,Rubber,,6,codex lab-finder-2026-12-19
+LSM-000139,LAC-000005,TST-000105,Rubber,Flex / fatigue tester.,5,codex lab-finder-2026-12-19
+LSM-000140,LAC-000001,TST-000106,Rubber,,6,codex lab-finder-2026-12-19
+LSM-000141,LAC-000005,TST-000106,Rubber / plastic,Flex fatigue tester.,12,codex lab-finder-2026-12-19
+LSM-000142,LAC-000001,TST-000107,"Flat, rigid plastic specimens",Striker impacted by a falling hammer.,9,codex lab-finder-2026-12-19
+LSM-000143,LAC-000005,TST-000107,"Flat, rigid plastic specimens",Gardner impact tester.,11,codex lab-finder-2026-12-19
+LSM-000144,LAC-000001,TST-000108,Rubber,Schob type rebound pendulum.,9,codex lab-finder-2026-12-19
+LSM-000145,LAC-000005,TST-000108,Rubber,Schob type rebound pendulum.,3,codex lab-finder-2026-12-19
+LSM-000146,LAC-000001,TST-000109,Rubber,Conditioning for testing.,1,codex lab-finder-2026-12-19
+LSM-000147,LAC-000005,TST-000109,Rubber / plastic,"Conditioning for testing, freezer.",9,codex lab-finder-2026-12-19
+LSM-000148,LAC-000001,TST-000110,Rubber,Test tube enclosure.,2,codex lab-finder-2026-12-19
+LSM-000149,LAC-000005,TST-000110,Rubber,Oven or hot air oven.,4,codex lab-finder-2026-12-19
+LSM-000150,LAC-000001,TST-000111,Rubber,Contact and migration.,10,codex lab-finder-2026-12-19
+LSM-000151,LAC-000005,TST-000111,Rubber,"Contact, migration and diffusion.",4,codex lab-finder-2026-12-19
+LSM-000152,LAC-000001,TST-000112,Electrically conductive and antistatic products,,2,codex lab-finder-2026-12-19
+LSM-000153,LAC-000005,TST-000113,Coatings and roofing material,Xenon-arc exposure.,8,codex lab-finder-2026-12-19
+LSM-000154,LAC-000005,TST-000114,Coatings and roofing material,QUV apparatus.,6,codex lab-finder-2026-12-19
+LSM-000155,LAC-000005,TST-000115,Coatings and roofing material,,8,codex lab-finder-2026-12-19
+LSM-000156,LAC-000006,TST-000163,Commercial and automotive rubber products,Ozone (0 to 100) pphm. This laboratory performs field testing activities for these tests.,1,codex lab-finder-2026-12-19
+LSM-000157,LAC-000006,TST-000059,Commercial and automotive rubber products,Ozone (0 to 100) pphm. This laboratory performs field testing activities for these tests.,1,codex lab-finder-2026-12-19
+LSM-000158,LAC-000006,TST-000099,Commercial and automotive rubber products,Ozone (0 to 100) pphm. This laboratory performs field testing activities for these tests.,1,codex lab-finder-2026-12-19
+LSM-000159,LAC-000006,TST-000104,Commercial and automotive rubber products,This laboratory performs field testing activities for these tests.,1,codex lab-finder-2026-12-19
+LSM-000160,LAC-000006,TST-000164,Commercial and automotive rubber products,This laboratory performs field testing activities for these tests.,1,codex lab-finder-2026-12-19
+LSM-000161,LAC-000007,TST-000183,Nonmetallic materials,Northern outdoor exposures only. See footnote 3 on page 13 of the Q-Lab Florida scope.,6,codex lab-finder-2026-12-19
+LSM-000162,LAC-000007,TST-000184,Exterior materials,Northern outdoor exposures only. See footnote 3 on page 13 of the Q-Lab Florida scope.,6,codex lab-finder-2026-12-19
+LSM-000163,LAC-000007,TST-000185,Paints on wood,Northern outdoor exposures only. See footnote 3 on page 13 of the Q-Lab Florida scope.,8,codex lab-finder-2026-12-19
+LSM-000164,LAC-000007,TST-000186,Plastics,Northern outdoor exposures only. See footnote 3 on page 13 of the Q-Lab Florida scope.,8,codex lab-finder-2026-12-19
+LSM-000165,LAC-000007,TST-000187,Paint films,Northern outdoor exposures only. See footnote 3 on page 13 of the Q-Lab Florida scope.,8,codex lab-finder-2026-12-19
+LSM-000166,LAC-000007,TST-000188,Photodegradable plastics,Northern outdoor exposures only. See footnote 3 on page 13 of the Q-Lab Florida scope.,8,codex lab-finder-2026-12-19
+LSM-000167,LAC-000005,TST-000182,Rubber,,3,codex lab-finder-2026-12-19
+LSM-000168,LAC-000005,TST-000189,Rubber,,3,codex lab-finder-2026-12-19
+LSM-000169,LAC-000005,TST-000190,Rubber,Methods A and B.,3,codex lab-finder-2026-12-19
+LSM-000170,LAC-000005,TST-000191,Coatings,,4,codex lab-finder-2026-12-19
+LSM-000171,LAC-000005,TST-000192,Rubber,,4,codex lab-finder-2026-12-19
+LSM-000172,LAC-000005,TST-000193,Crumb rubber,,4,codex lab-finder-2026-12-19
+LSM-000173,LAC-000005,TST-000194,Coatings,,5,codex lab-finder-2026-12-19
+LSM-000174,LAC-000005,TST-000195,Coatings,,5,codex lab-finder-2026-12-19
+LSM-000175,LAC-000005,TST-000196,Coatings,,5,codex lab-finder-2026-12-19
+LSM-000176,LAC-000005,TST-000033,Raw rubber or unvulcanized compounds,Includes stress relaxation.,5,codex lab-finder-2026-12-19
+LSM-000177,LAC-000005,TST-000197,Rubber,,5,codex lab-finder-2026-12-19
+LSM-000178,LAC-000005,TST-000198,Coatings and roofing products,,5,codex lab-finder-2026-12-19
+LSM-000179,LAC-000005,TST-000199,Coatings and roofing materials,,6,codex lab-finder-2026-12-19
+LSM-000180,LAC-000005,TST-000200,Elastomeric joint sealants,,6,codex lab-finder-2026-12-19
+LSM-000181,LAC-000005,TST-000201,Clear or pigmented coatings,,6,codex lab-finder-2026-12-19
+LSM-000182,LAC-000005,TST-000202,Coatings and roofing materials,,6,codex lab-finder-2026-12-19
+LSM-000183,LAC-000005,TST-000203,Organic coatings,,7,codex lab-finder-2026-12-19
+LSM-000184,LAC-000005,TST-000204,Roofing and waterproofing materials,,7,codex lab-finder-2026-12-19
+LSM-000185,LAC-000005,TST-000205,Coatings and roofing materials,,8,codex lab-finder-2026-12-19
+LSM-000186,LAC-000005,TST-000206,Rubber and plastic,,9,codex lab-finder-2026-12-19
+LSM-000187,LAC-000005,TST-000207,Plastics,,11,codex lab-finder-2026-12-19
+LSM-000188,LAC-000005,TST-000208,Adhesively bonded metal specimens,,12,codex lab-finder-2026-12-19
+LSM-000189,LAC-000005,TST-000209,Paint and paint materials,,14,codex lab-finder-2026-12-19
+LSM-000190,LAC-000005,TST-000210,Various compounds,,14,codex lab-finder-2026-12-19
+LSM-000191,LAC-000001,TST-000211,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000192,LAC-000001,TST-000212,Organic coatings,,1,codex lab-finder-2026-12-19
+LSM-000193,LAC-000001,TST-000213,Solid electrical insulation,,2,codex lab-finder-2026-12-19
+LSM-000194,LAC-000001,TST-000214,Rubber,,2,codex lab-finder-2026-12-19
+LSM-000195,LAC-000001,TST-000215,Rubber,,2,codex lab-finder-2026-12-19
+LSM-000196,LAC-000001,TST-000216,Steel tire cords and rubber,Sections 10.5 to 12 only.,4,codex lab-finder-2026-12-19
+LSM-000197,LAC-000001,TST-000217,Rubber,,4,codex lab-finder-2026-12-19
+LSM-000198,LAC-000001,TST-000218,Gasket material,,4,codex lab-finder-2026-12-19
+LSM-000199,LAC-000001,TST-000219,,,5,codex lab-finder-2026-12-19
+LSM-000200,LAC-000001,TST-000220,,,5,codex lab-finder-2026-12-19
+LSM-000201,LAC-000001,TST-000221,,Method A only.,5,codex lab-finder-2026-12-19
+LSM-000202,LAC-000001,TST-000222,Protective clothing materials,Procedure A only.,5,codex lab-finder-2026-12-19
+LSM-000203,LAC-000001,TST-000223,Rigid cellular plastics,,6,codex lab-finder-2026-12-19
+LSM-000204,LAC-000001,TST-000224,Rubber,,6,codex lab-finder-2026-12-19
+LSM-000205,LAC-000001,TST-000225,Solid plastics,,7,codex lab-finder-2026-12-19
+LSM-000206,LAC-000001,TST-000226,Polymeric materials in motor vehicle occupant compartments,,7,codex lab-finder-2026-12-19
+LSM-000207,LAC-000001,TST-000227,,"20°, 60° and 85°.",7,codex lab-finder-2026-12-19
+LSM-000208,LAC-000001,TST-000228,Rubber hoses,Excludes sections 14–17.,8,codex lab-finder-2026-12-19
+LSM-000209,LAC-000001,TST-000229,Coated fabrics,,11,codex lab-finder-2026-12-19
+LSM-000210,LAC-000001,TST-000230,Rubber,,11,codex lab-finder-2026-12-19
+LSM-000211,LAC-000001,TST-000231,Plastics,,11,codex lab-finder-2026-12-19
+LSM-000212,LAC-000001,TST-000232,Rubber,,11,codex lab-finder-2026-12-19
+LSM-000213,LAC-000001,TST-000164,Textile fabrics,"Rotary platform, double-head method.",1,codex lab-finder-2026-12-19
+LSM-000214,LAC-000001,TST-000233,Plastics,,1,codex lab-finder-2026-12-19
+LSM-000215,LAC-000001,TST-000234,Rubber,Mechanical oscillograph.,5,codex lab-finder-2026-12-19
+LSM-000216,LAC-000001,TST-000235,Elastomeric bridge bearings,Shear modulus and related testing.,6,codex lab-finder-2026-12-19
+LSM-000217,LAC-000001,TST-000236,Medical gloves,,8,codex lab-finder-2026-12-19
+LSM-000218,LAC-000001,TST-000237,Medical gloves,,8,codex lab-finder-2026-12-19
+LSM-000219,LAC-000001,TST-000238,,Object color evaluation.,5,codex lab-finder-2026-12-19
+LSM-000220,LAC-000005,TST-000239,Coatings and roofing materials,Near room temperature.,6,codex lab-finder-2026-12-19
+LSM-000221,LAC-000005,TST-000240,Asphalt,,7,codex lab-finder-2026-12-19
+LSM-000222,LAC-000005,TST-000241,Asphalt,,7,codex lab-finder-2026-12-19
+LSM-000223,LAC-000005,TST-000242,Asphalt,,7,codex lab-finder-2026-12-19
+LSM-000224,LAC-000005,TST-000243,Rubber and plastic,,2,codex lab-finder-2026-12-19
+LSM-000225,LAC-000005,TST-000244,Coatings,,6,codex lab-finder-2026-12-19
+LSM-000226,LAC-000005,TST-000245,Rubber and plastic,Dumbbells and tear samples.,2,codex lab-finder-2026-12-19
+LSM-000227,LAC-000005,TST-000246,Modified bituminous sheet material,,5,codex lab-finder-2026-12-19
+LSM-000228,LAC-000005,TST-000247,Asphalt,,7,codex lab-finder-2026-12-19
+LSM-000229,LAC-000005,TST-000248,Rubber,Cure measurement with a rheometer.,3,codex lab-finder-2026-12-19
+LSM-000230,LAC-000005,TST-000438,Rubber and plastic,C-Therm TCi modified transient plane source instrument.,10,codex lab-finder-2026-12-19
+LSM-000231,LAC-000005,TST-000249,Rubber,Rubber process analyzer.,11,codex lab-finder-2026-12-19
+LSM-000232,LAC-000005,TST-000250,Petroleum products,Distillation.,6,codex lab-finder-2026-12-19
+LSM-000233,LAC-000005,TST-000251,Coatings and roofing products,Gravimetric determination.,5,codex lab-finder-2026-12-19
+LSM-000234,LAC-000005,TST-000252,Coatings and roofing materials,Calculation.,7,codex lab-finder-2026-12-19
+LSM-000235,LAC-000005,TST-000253,Rubber,Gas chromatography. Transportation applications.,14,codex lab-finder-2026-12-19
+LSM-000236,LAC-000004,TST-000254,Protective clothing materials,,9,codex lab-finder-2026-12-19
+LSM-000237,LAC-000004,TST-000255,Medical face masks,Horizontal projection of a fixed volume at a known velocity.,3,codex lab-finder-2026-12-19
+LSM-000238,LAC-000004,TST-000256,Baseballs and softballs,,13,codex lab-finder-2026-12-19
+LSM-000239,LAC-000004,TST-000257,Baseballs and softballs,,13,codex lab-finder-2026-12-19
+LSM-000240,LAC-000004,TST-000258,Negative pressure half-facepiece particulate respirators,,3,codex lab-finder-2026-12-19
+LSM-000241,LAC-000004,TST-000259,Protective headgear,,11,codex lab-finder-2026-12-19
+LSM-000242,LAC-000008,TST-000002,,"Tensile, elongation and modulus.",1,codex lab-finder-2026-12-19
+LSM-000243,LAC-000008,TST-000001,,"Tensile, elongation and modulus.",1,codex lab-finder-2026-12-19
+LSM-000244,LAC-000008,TST-000006,,"Tensile, elongation and modulus.",1,codex lab-finder-2026-12-19
+LSM-000245,LAC-000008,TST-000016,,Tear resistance.,1,codex lab-finder-2026-12-19
+LSM-000246,LAC-000008,TST-000038,,Compression set.,1,codex lab-finder-2026-12-19
+LSM-000247,LAC-000008,TST-000037,Rubber,Compression.,1,codex lab-finder-2026-12-19
+LSM-000248,LAC-000008,TST-000017,,"Shore A, D and M.",1,codex lab-finder-2026-12-19
+LSM-000249,LAC-000008,TST-000103,,IRHD.,1,codex lab-finder-2026-12-19
+LSM-000250,LAC-000008,TST-000105,,Method B. Dynamic fatigue.,1,codex lab-finder-2026-12-19
+LSM-000251,LAC-000008,TST-000049,,Crack growth.,1,codex lab-finder-2026-12-19
+LSM-000252,LAC-000008,TST-000224,,Cut growth.,1,codex lab-finder-2026-12-19
+LSM-000253,LAC-000008,TST-000106,,Monsanto flex extension cycling fatigue.,1,codex lab-finder-2026-12-19
+LSM-000254,LAC-000008,TST-000018,,Machine method.,2,codex lab-finder-2026-12-19
+LSM-000255,LAC-000008,TST-000019,,Methods A and B.,2,codex lab-finder-2026-12-19
+LSM-000256,LAC-000008,TST-000216,Steel tire cords and rubber,Adhesion.,2,codex lab-finder-2026-12-19
+LSM-000257,LAC-000008,TST-000043,,Low temperature brittleness.,2,codex lab-finder-2026-12-19
+LSM-000258,LAC-000008,TST-000041,Flexible polymers,Brittleness point.,2,codex lab-finder-2026-12-19
+LSM-000259,LAC-000008,TST-000068,,Low temperature retraction.,2,codex lab-finder-2026-12-19
+LSM-000260,LAC-000008,TST-000229,Coated fabrics,Low temperature bend test.,2,codex lab-finder-2026-12-19
+LSM-000261,LAC-000008,TST-000042,,Method A.,2,codex lab-finder-2026-12-19
+LSM-000262,LAC-000008,TST-000039,,High temperature simulation.,2,codex lab-finder-2026-12-19
+LSM-000263,LAC-000008,TST-000110,,High temperature simulation.,2,codex lab-finder-2026-12-19
+LSM-000264,LAC-000008,TST-000059,,Excludes Method A Procedure A2 and Method B Procedure B3.,2,codex lab-finder-2026-12-19
+LSM-000265,LAC-000008,TST-000099,,Ozone resistance.,2,codex lab-finder-2026-12-19
+LSM-000266,LAC-000008,TST-000260,,Ozone resistance.,2,codex lab-finder-2026-12-19
+LSM-000267,LAC-000008,TST-000214,,Air oxygen bomb.,2,codex lab-finder-2026-12-19
+LSM-000268,LAC-000008,TST-000215,,Air oxygen bomb.,2,codex lab-finder-2026-12-19
+LSM-000269,LAC-000008,TST-000040,,Fluid aging.,2,codex lab-finder-2026-12-19
+LSM-000270,LAC-000008,TST-000261,,Fluid aging.,2,codex lab-finder-2026-12-19
+LSM-000271,LAC-000008,TST-000116,,Salt spray.,2,codex lab-finder-2026-12-19
+LSM-000272,LAC-000008,TST-000262,,Water resistance.,2,codex lab-finder-2026-12-19
+LSM-000273,LAC-000008,TST-000048,,Flexural properties.,2,codex lab-finder-2026-12-19
+LSM-000274,LAC-000008,TST-000027,,Specific gravity and density.,2,codex lab-finder-2026-12-19
+LSM-000275,LAC-000008,TST-000236,Medical gloves,Hole detection.,3,codex lab-finder-2026-12-19
+LSM-000276,LAC-000008,TST-000102,O-rings,"Tensile, Section 8.",3,codex lab-finder-2026-12-19
+LSM-000277,LAC-000008,TST-000061,Plastics,Water absorption.,3,codex lab-finder-2026-12-19
+LSM-000278,LAC-000008,TST-000221,,Method A. Flexometer.,3,codex lab-finder-2026-12-19
+LSM-000279,LAC-000008,TST-000036,,Rotary drum.,3,codex lab-finder-2026-12-19
+LSM-000280,LAC-000008,TST-000031,Rubber,Rubber process analyzer.,3,codex lab-finder-2026-12-19
+LSM-000281,LAC-000008,TST-000190,Rubber,Rubber process analyzer.,3,codex lab-finder-2026-12-19
+LSM-000282,LAC-000008,TST-000197,Rubber,Rubber process analyzer.,3,codex lab-finder-2026-12-19
+LSM-000283,LAC-000008,TST-000033,Unvulcanized rubber,Tensile green strength.,3,codex lab-finder-2026-12-19
+LSM-000284,LAC-000008,TST-000028,Rubber,Mooney viscosity only.,3,codex lab-finder-2026-12-19
+LSM-000285,LAC-000008,TST-000111,,Staining of surfaces.,3,codex lab-finder-2026-12-19
+LSM-000286,LAC-000008,TST-000056,,Izod pendulum.,3,codex lab-finder-2026-12-19
+LSM-000287,LAC-000008,TST-000112,,Volume resistivity.,3,codex lab-finder-2026-12-19
+LSM-000288,LAC-000008,TST-000052,,Static and kinetic coefficients of friction.,3,codex lab-finder-2026-12-19
+LSM-000289,LAC-000008,TST-000034,Insulating materials,Surface DC resistance or conductance.,3,codex lab-finder-2026-12-19
+LSM-000290,LAC-000008,TST-000263,Light-colored surfaces,,3,codex lab-finder-2026-12-19
+LSM-000291,LAC-000008,TST-000169,Plastics,QUV exposure.,3,codex lab-finder-2026-12-19
+LSM-000292,LAC-000008,TST-000114,,Fluorescent light apparatus for UV exposure.,3,codex lab-finder-2026-12-19
+LSM-000293,LAC-000008,TST-000115,Nonmetallic materials,Xenon arc light exposure.,3,codex lab-finder-2026-12-19
+LSM-000294,LAC-000008,TST-000058,Thermoplastics,Method A.,3,codex lab-finder-2026-12-19
+LSM-000295,LAC-000008,TST-000104,Coated fabrics,Taber abrasion.,3,codex lab-finder-2026-12-19
+LSM-000296,LAC-000008,TST-000047,Rigid plastics,Compression.,3,codex lab-finder-2026-12-19
+LSM-000297,LAC-000008,TST-000264,,AC dielectric strength.,3,codex lab-finder-2026-12-19
+LSM-000298,LAC-000008,TST-000206,,Compression stress relaxation.,4,codex lab-finder-2026-12-19
+LSM-000299,LAC-000008,TST-000097,,Flammability.,4,codex lab-finder-2026-12-19
+LSM-000300,LAC-000008,TST-000265,,Flammability.,4,codex lab-finder-2026-12-19
+LSM-000301,LAC-000008,TST-000266,,Flammability.,4,codex lab-finder-2026-12-19
+LSM-000302,LAC-000008,TST-000267,Adhesives,Floating roller.,4,codex lab-finder-2026-12-19
+LSM-000303,LAC-000008,TST-000003,Thin plastic films,Tensile.,4,codex lab-finder-2026-12-19
+LSM-000304,LAC-000008,TST-000268,Plastic film and thin sheeting,,4,codex lab-finder-2026-12-19
+LSM-000305,LAC-000008,TST-000045,Plastics,Method A.,4,codex lab-finder-2026-12-19
+LSM-000306,LAC-000008,TST-000233,Plastics,Conditioning.,4,codex lab-finder-2026-12-19
+LSM-000307,LAC-000008,TST-000243,Rubber,Standard temperatures for testing.,4,codex lab-finder-2026-12-19
+LSM-000308,LAC-000009,TST-000056,Plastics,Notched Izod.,1,codex lab-finder-2026-12-19
+LSM-000309,LAC-000009,TST-000269,Plastics,Notched Izod.,1,codex lab-finder-2026-12-19
+LSM-000310,LAC-000009,TST-000270,Plastics,1eA.,1,codex lab-finder-2026-12-19
+LSM-000311,LAC-000009,TST-000227,Plastics,Gloss.,1,codex lab-finder-2026-12-19
+LSM-000312,LAC-000009,TST-000233,Plastics,Method A.,1,codex lab-finder-2026-12-19
+LSM-000313,LAC-000009,TST-000027,Plastics,Method A. Specific gravity.,1,codex lab-finder-2026-12-19
+LSM-000314,LAC-000009,TST-000058,Plastics,Method B.,1,codex lab-finder-2026-12-19
+LSM-000315,LAC-000009,TST-000271,Plastics,,1,codex lab-finder-2026-12-19
+LSM-000316,LAC-000009,TST-000272,Plastics,,1,codex lab-finder-2026-12-19
+LSM-000317,LAC-000009,TST-000266,Plastics,Flammability.,1,codex lab-finder-2026-12-19
+LSM-000318,LAC-000009,TST-000073,Plastics,Spectrophotometric color difference.,1,codex lab-finder-2026-12-19
+LSM-000319,LAC-000009,TST-000273,Plastics,Spectrophotometric color difference.,1,codex lab-finder-2026-12-19
+LSM-000320,LAC-000009,TST-000274,Plastics,Visual inspection of automotive trim.,1,codex lab-finder-2026-12-19
+LSM-000321,LAC-000010,TST-000275,,Chip resistance.,1,codex lab-finder-2026-12-19
+LSM-000322,LAC-000010,TST-000276,Coatings,Blisters.,1,codex lab-finder-2026-12-19
+LSM-000323,LAC-000010,TST-000277,Coatings,Corrosion.,1,codex lab-finder-2026-12-19
+LSM-000324,LAC-000010,TST-000278,Coatings,Corrosion creep back.,1,codex lab-finder-2026-12-19
+LSM-000325,LAC-000010,TST-000116,,"Salt spray, ambient to 90 °C. See footnote 1 on page 5.",3,codex lab-finder-2026-12-19
+LSM-000326,LAC-000010,TST-000279,,Tape adhesion.,4,codex lab-finder-2026-12-19
+LSM-000327,LAC-000010,TST-000169,,"UV exposure at 0.33 to 1.35 W/m². Black panel up to 83 °C. UVA-340, UVB-313 or UVA-351 bulbs.",4,codex lab-finder-2026-12-19
+LSM-000328,LAC-000010,TST-000191,,"UV exposure at 0.33 to 1.35 W/m². Black panel up to 83 °C. UVA-340, UVB-313 or UVA-351 bulbs.",4,codex lab-finder-2026-12-19
+LSM-000329,LAC-000010,TST-000168,,"UV exposure at 0.33 to 1.35 W/m². Black panel up to 83 °C. UVA-340, UVB-313 or UVA-351 bulbs.",4,codex lab-finder-2026-12-19
+LSM-000330,LAC-000010,TST-000114,,"UV exposure at 0.33 to 1.35 W/m². Black panel up to 83 °C. UVA-340, UVB-313 or UVA-351 bulbs.",4,codex lab-finder-2026-12-19
+LSM-000331,LAC-000010,TST-000171,,"UV exposure at 0.33 to 1.35 W/m². Black panel up to 83 °C. UVA-340, UVB-313 or UVA-351 bulbs.",4,codex lab-finder-2026-12-19
+LSM-000332,LAC-000010,TST-000280,,Water immersion.,4,codex lab-finder-2026-12-19
+LSM-000333,LAC-000011,TST-000056,Fiber-reinforced thermoset composites,Method A.,1,codex lab-finder-2026-12-19
+LSM-000334,LAC-000011,TST-000227,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000335,LAC-000011,TST-000061,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000336,LAC-000011,TST-000001,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000337,LAC-000011,TST-000047,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000338,LAC-000011,TST-000048,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000339,LAC-000011,TST-000027,Fiber-reinforced thermoset composites,Method A.,1,codex lab-finder-2026-12-19
+LSM-000340,LAC-000011,TST-000219,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000341,LAC-000011,TST-000281,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000342,LAC-000011,TST-000282,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000343,LAC-000011,TST-000279,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000344,LAC-000011,TST-000283,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000345,LAC-000011,TST-000284,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000346,LAC-000011,TST-000285,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000347,LAC-000011,TST-000057,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000348,LAC-000011,TST-000286,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000349,LAC-000011,TST-000287,Fiber-reinforced thermoset composites,,1,codex lab-finder-2026-12-19
+LSM-000350,LAC-000011,TST-000025,Fiber-reinforced thermoset composites,,2,codex lab-finder-2026-12-19
+LSM-000351,LAC-000011,TST-000288,Fiber-reinforced thermoset composites,,2,codex lab-finder-2026-12-19
+LSM-000352,LAC-000011,TST-000289,Fiber-reinforced thermoset composites,,2,codex lab-finder-2026-12-19
+LSM-000353,LAC-000011,TST-000290,Fiber-reinforced thermoset composites,,2,codex lab-finder-2026-12-19
+LSM-000354,LAC-000011,TST-000291,Fiber-reinforced thermoset composites,,2,codex lab-finder-2026-12-19
+LSM-000355,LAC-000011,TST-000292,Fiber-reinforced thermoset composites,Method B.,2,codex lab-finder-2026-12-19
+LSM-000356,LAC-000011,TST-000293,Fiber-reinforced thermoset composites,Method A.,2,codex lab-finder-2026-12-19
+LSM-000357,LAC-000011,TST-000294,Fiber-reinforced thermoset composites,"Liquid resins, emulsions or dispersions.",2,codex lab-finder-2026-12-19
+LSM-000358,LAC-000011,TST-000295,Fiber-reinforced thermoset composites,,2,codex lab-finder-2026-12-19
+LSM-000359,LAC-000012,TST-000026,Rubber,"Specific gravity only, section 16.3.",1,codex lab-finder-2026-12-19
+LSM-000360,LAC-000012,TST-000038,Rubber,Part B.,1,codex lab-finder-2026-12-19
+LSM-000361,LAC-000012,TST-000002,Rubber,"Strength, modulus and elongation.",1,codex lab-finder-2026-12-19
+LSM-000362,LAC-000012,TST-000040,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000363,LAC-000012,TST-000039,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000364,LAC-000012,TST-000037,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000365,LAC-000012,TST-000016,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000366,LAC-000012,TST-000110,Rubber,Test tube enclosure.,1,codex lab-finder-2026-12-19
+LSM-000367,LAC-000012,TST-000059,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000368,LAC-000012,TST-000101,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000369,LAC-000012,TST-000041,Rubber,Methods A and C.,1,codex lab-finder-2026-12-19
+LSM-000370,LAC-000012,TST-000017,Rubber,Shore A and D.,1,codex lab-finder-2026-12-19
+LSM-000371,LAC-000012,TST-000035,Rubber,,1,codex lab-finder-2026-12-19
+LSM-000372,LAC-000013,TST-000296,Pressure-sensitive adhesive tapes,"Building 6. Peel adhesion, sections 46–53.",2,codex lab-finder-2026-12-19
+LSM-000373,LAC-000013,TST-000044,Pressure-sensitive adhesive tapes,Building 6. Peel adhesion.,2,codex lab-finder-2026-12-19
+LSM-000374,LAC-000013,TST-000154,Pressure-sensitive adhesive tapes,Building 6. Peel adhesion only.,2,codex lab-finder-2026-12-19
+LSM-000375,LAC-000013,TST-000297,Pressure-sensitive adhesive tapes,Building 6. Peel adhesion.,2,codex lab-finder-2026-12-19
+LSM-000376,LAC-000013,TST-000298,Pressure-sensitive adhesive tapes,Building 6. Peel adhesion.,2,codex lab-finder-2026-12-19
+LSM-000377,LAC-000013,TST-000299,Pressure-sensitive adhesive tapes,Building 6. Peel adhesion.,2,codex lab-finder-2026-12-19
+LSM-000378,LAC-000013,TST-000158,Pressure-sensitive adhesive tapes,Building 6. Static shear adhesion.,2,codex lab-finder-2026-12-19
+LSM-000379,LAC-000013,TST-000300,Pressure-sensitive adhesive tapes,Building 6. Static shear adhesion.,2,codex lab-finder-2026-12-19
+LSM-000380,LAC-000013,TST-000208,Pressure-sensitive adhesive tapes,Building 6. Dynamic shear strength.,2,codex lab-finder-2026-12-19
+LSM-000381,LAC-000013,TST-000301,Pressure-sensitive adhesive tapes,Building 6. Tensile strength and elongation at break.,2,codex lab-finder-2026-12-19
+LSM-000382,LAC-000013,TST-000266,Pressure-sensitive adhesive tapes,Building 6. Flame chamber.,2,codex lab-finder-2026-12-19
+LSM-000383,LAC-000013,TST-000302,Pressure-sensitive adhesive tapes,Building 6. Environmental simulation from −40 to 200 °C and 50 to 97% RH.,3,codex lab-finder-2026-12-19
+LSM-000384,LAC-000013,TST-000303,Pressure-sensitive adhesive tapes,Building 6. Freezer and 1-inch mandrel.,3,codex lab-finder-2026-12-19
+LSM-000385,LAC-000013,TST-000304,Pressure-sensitive adhesive tapes,Building 6. Automotive fogging.,3,codex lab-finder-2026-12-19
+LSM-000386,LAC-000013,TST-000305,Pressure-sensitive adhesive tapes,Building 6. Micrometer.,3,codex lab-finder-2026-12-19
+LSM-000387,LAC-000013,TST-000306,Pressure-sensitive adhesive tapes,Building 6. Micrometer.,3,codex lab-finder-2026-12-19
+LSM-000388,LAC-000013,TST-000115,Pressure-sensitive adhesive tapes,"Building 6. Accelerated UV aging, peel appearance only.",3,codex lab-finder-2026-12-19
+LSM-000389,LAC-000014,TST-000307,Plastic film for children’s toys,"Plastic film thickness only, section 8.22. Micrometer.",2,codex lab-finder-2026-12-19
+LSM-000390,LAC-000015,TST-000308,Natural rubber latex and nitrile gloves,Colorimetric or spectrophotometric procedure.,1,codex lab-finder-2026-12-19
+LSM-000391,LAC-000015,TST-000064,Plastics,,2,codex lab-finder-2026-12-19
+LSM-000392,LAC-000015,TST-000309,Plastics,"Procedure B, light optical microscopy.",2,codex lab-finder-2026-12-19
+LSM-000393,LAC-000015,TST-000024,Polymers,Transition temperatures and enthalpies of fusion and crystallization by DSC.,3,codex lab-finder-2026-12-19
+LSM-000394,LAC-000015,TST-000310,Polymers,Polyolefins.,3,codex lab-finder-2026-12-19
+LSM-000395,LAC-000015,TST-000311,Polymers,Fluoropolymers.,3,codex lab-finder-2026-12-19
+LSM-000396,LAC-000015,TST-000152,Polymers,Polymer or elastomeric compound.,3,codex lab-finder-2026-12-19
+LSM-000397,LAC-000015,TST-000312,Polymers,,3,codex lab-finder-2026-12-19
+LSM-000398,LAC-000015,TST-000071,Polymers,,3,codex lab-finder-2026-12-19
+LSM-000399,LAC-000015,TST-000288,Polymers,,3,codex lab-finder-2026-12-19
+LSM-000400,LAC-000015,TST-000313,Polymers,Thermally reactive materials.,3,codex lab-finder-2026-12-19
+LSM-000401,LAC-000015,TST-000314,Plastics,Ultra-high molecular weight polyethylene.,4,codex lab-finder-2026-12-19
+LSM-000402,LAC-000015,TST-000315,Plastics,,4,codex lab-finder-2026-12-19
+LSM-000403,LAC-000015,TST-000316,Plastics,,4,codex lab-finder-2026-12-19
+LSM-000404,LAC-000015,TST-000317,Plastics,,4,codex lab-finder-2026-12-19
+LSM-000405,LAC-000015,TST-000318,Plastics,"Tensile vibration, non-resonance method.",4,codex lab-finder-2026-12-19
+LSM-000406,LAC-000015,TST-000319,Plastics,General principles.,4,codex lab-finder-2026-12-19
+LSM-000407,LAC-000015,TST-000320,Plastics,,4,codex lab-finder-2026-12-19
+LSM-000408,LAC-000015,TST-000321,Rubber,Vibratory methods.,4,codex lab-finder-2026-12-19
+LSM-000409,LAC-000015,TST-000032,Rubber,,4,codex lab-finder-2026-12-19
+LSM-000410,LAC-000015,TST-000322,Carbon black,Method A.,5,codex lab-finder-2026-12-19
+LSM-000411,LAC-000015,TST-000323,Carbon black,,5,codex lab-finder-2026-12-19
+LSM-000412,LAC-000015,TST-000324,Carbon black,Method A.,5,codex lab-finder-2026-12-19
+LSM-000413,LAC-000015,TST-000325,Carbon black,,5,codex lab-finder-2026-12-19
+LSM-000414,LAC-000015,TST-000326,Carbon black,Method A.,5,codex lab-finder-2026-12-19
+LSM-000415,LAC-000015,TST-000327,Carbon black,,5,codex lab-finder-2026-12-19
+LSM-000416,LAC-000015,TST-000328,Carbon black,Method A.,5,codex lab-finder-2026-12-19
+LSM-000417,LAC-000015,TST-000329,Carbon black,,5,codex lab-finder-2026-12-19
+LSM-000418,LAC-000015,TST-000330,Carbon black,Pelleted.,5,codex lab-finder-2026-12-19
+LSM-000419,LAC-000015,TST-000331,Carbon black,Method A.,5,codex lab-finder-2026-12-19
+LSM-000420,LAC-000010,TST-000117,,"Acetic acid salt spray. Ambient to 65 °C, 10–95% RH or 100% RH (wet-bulb/dry-bulb).",1,codex lab-finder-2026-12-19
+LSM-000421,LAC-000010,TST-000332,,Ambient to 65 °C.,1,codex lab-finder-2026-12-19
+LSM-000422,LAC-000010,TST-000333,,Ambient to 50 °C.,4,codex lab-finder-2026-12-19
+LSM-000423,LAC-000010,TST-000334,,"20–40 °C, 10–95% RH or 100% RH (wet-bulb/dry-bulb). H2S, SO2 and NO2 each 0–2,000 ppb. Cl2 0–50 ppb.",2,codex lab-finder-2026-12-19
+LSM-000424,LAC-000010,TST-000335,,"Procedures A–C. −70 to 175 °C, 10–95% RH.",2,codex lab-finder-2026-12-19
+LSM-000425,LAC-000010,TST-000336,,"Temperature and humidity. −70 to 180 °C, 10–95% RH.",2,codex lab-finder-2026-12-19
+LSM-000426,LAC-000010,TST-000262,,"Temperature and humidity. −70 to 180 °C, 10–95% RH.",2,codex lab-finder-2026-12-19
+LSM-000427,LAC-000010,TST-000337,,"Cyclic corrosion. −20 to 90 °C, 10–95% RH or 100% RH (wet-bulb/dry-bulb).",2,codex lab-finder-2026-12-19
+LSM-000428,LAC-000005,TST-000338,Rubber / plastic,Method D. Vulcanized or thermoplastic rubber.,12,codex lab-finder-2026-12-19
+LSM-000429,LAC-000005,TST-000260,Rubber / plastic,Vulcanized or thermoplastic rubber. Static and dynamic strain testing.,13,codex lab-finder-2026-12-19
+LSM-000430,LAC-000010,TST-000339,,"Cyclic corrosion. −20 to 90 °C, 10–95% RH or 100% RH (wet-bulb/dry-bulb).",2,codex lab-finder-2026-12-19
+LSM-000431,LAC-000001,TST-000340,,,4,codex lab-finder-2026-12-19
+LSM-000432,LAC-000001,TST-000341,Trim materials,,7,codex lab-finder-2026-12-19
+LSM-000433,LAC-000001,TST-000342,Interior materials,,9,codex lab-finder-2026-12-19
+LSM-000434,LAC-000009,TST-000343,Plastics,,1,codex lab-finder-2026-12-19
+LSM-000435,LAC-000009,TST-000344,Plastics,Erichsen.,1,codex lab-finder-2026-12-19
+LSM-000436,LAC-000009,TST-000342,Plastics,Interior materials only.,1,codex lab-finder-2026-12-19
+LSM-000437,LAC-000015,TST-000345,Silicone rubber,Listed as DLA.,1,codex lab-finder-2026-12-19
+LSM-000438,LAC-000013,TST-000346,Pressure-sensitive adhesive tapes,"−40 to 200 °C, 50–97% RH.",3,codex lab-finder-2026-12-19
+LSM-000439,LAC-000013,TST-000347,Pressure-sensitive adhesive tapes,Cold shock impact evaluation is qualitative. Edge adhesion is listed separately on the same page.,3,codex lab-finder-2026-12-19
+LSM-000440,LAC-000010,TST-000348,,Ambient to 65 °C.,1,codex lab-finder-2026-12-19
+LSM-000441,LAC-000010,TST-000349,,"Cyclic corrosion only. −20 to 90 °C, 10–95% RH or 100% RH (wet-bulb/dry-bulb).",2,codex lab-finder-2026-12-19
+LSM-000442,LAC-000010,TST-000350,,"Option A. −70 to 180 °C, 10–95% RH.",3,codex lab-finder-2026-12-19
+LSM-000443,LAC-000010,TST-000351,,"Temperature and humidity at −70 to 180 °C and 10–95% RH. Salt spray limited to section 3.4, ambient to 90 °C.",3,codex lab-finder-2026-12-19
+LSM-000444,LAC-000010,TST-000352,,"Temperature and humidity for label compatibility at −70 to 180 °C and 10–95% RH. Salt spray limited to section 3.4, ambient to 90 °C.",3,codex lab-finder-2026-12-19
+LSM-000445,LAC-000010,TST-000353,,Ambient to 90 °C.,3,codex lab-finder-2026-12-19
+LSM-000446,LAC-000010,TST-000354,,−68 to 175 °C.,4,codex lab-finder-2026-12-19
+LSM-000447,LAC-000010,TST-000355,,,4,codex lab-finder-2026-12-19
+LSM-000448,LAC-000010,TST-000356,,"Page 1 lists acetic acid salt spray and CASS, ambient to 65 °C. PDF page 4 lists salt fog, ambient to 90 °C.",1,codex lab-finder-2026-12-19
+LSM-000449,LAC-000010,TST-000357,,"−70 to 180 °C, 10–95% RH.",3,codex lab-finder-2026-12-19
+LSM-000450,LAC-000010,TST-000358,,Ambient to 50 °C.,4,codex lab-finder-2026-12-19
+LSM-000451,LAC-000010,TST-000359,,Ambient to 50 °C.,4,codex lab-finder-2026-12-19
+LSM-000452,LAC-000010,TST-000360,,,5,codex lab-finder-2026-12-19
+LSM-000453,LAC-000010,TST-000361,,Ambient to 50 °C.,4,codex lab-finder-2026-12-19
+LSM-000454,LAC-000010,TST-000362,,"−70 to 180 °C, 10–95% RH.",2,codex lab-finder-2026-12-19
+LSM-000455,LAC-000010,TST-000363,,"20–40 °C, 10–95% RH or 100% RH (wet-bulb/dry-bulb). H2S, SO2 and NO2 each 0–2,000 ppb. Cl2 0–50 ppb.",2,codex lab-finder-2026-12-19
+LSM-000456,LAC-000001,TST-000364,Elastomers,,2,codex lab-finder-2026-12-19
+LSM-000457,LAC-000001,TST-000273,"Exterior finishes, textiles and colored trim",,5,codex lab-finder-2026-12-19
+LSM-000458,LAC-000001,TST-000365,Insulation materials,,6,codex lab-finder-2026-12-19
+LSM-000459,LAC-000001,TST-000366,Polymeric interior materials,Horizontal test method.,7,codex lab-finder-2026-12-19
+LSM-000460,LAC-000001,TST-000304,Automotive interior materials,,7,codex lab-finder-2026-12-19
+LSM-000461,LAC-000001,TST-000367,Tubing,Excludes section 4.3.,8,codex lab-finder-2026-12-19
+LSM-000462,LAC-000001,TST-000368,Insulation materials,,9,codex lab-finder-2026-12-19
+LSM-000463,LAC-000001,TST-000369,Vulcanized or thermoplastic rubber,,2,codex lab-finder-2026-12-19
+LSM-000464,LAC-000001,TST-000370,,,3,codex lab-finder-2026-12-19
+LSM-000465,LAC-000001,TST-000371,,,3,codex lab-finder-2026-12-19
+LSM-000466,LAC-000001,TST-000372,,,3,codex lab-finder-2026-12-19
+LSM-000467,LAC-000001,TST-000373,Vulcanized or thermoplastic rubber,,4,codex lab-finder-2026-12-19
+LSM-000468,LAC-000001,TST-000374,Vulcanized or thermoplastic rubber,"Ambient, elevated or low temperatures.",6,codex lab-finder-2026-12-19
+LSM-000469,LAC-000001,TST-000375,Vulcanized or thermoplastic rubber,M and CM only. 10 to 100 IRHD.,8,codex lab-finder-2026-12-19
+LSM-000470,LAC-000001,TST-000376,Vulcanized or thermoplastic rubber,"Trouser, angle and crescent specimens.",11,codex lab-finder-2026-12-19
+LSM-000471,LAC-000001,TST-000377,Vulcanized or thermoplastic rubber,Small Delft specimens.,11,codex lab-finder-2026-12-19
+LSM-000472,LAC-000001,TST-000378,,,1,codex lab-finder-2026-12-19
+LSM-000473,LAC-000001,TST-000338,Vulcanized or thermoplastic rubber,,2,codex lab-finder-2026-12-19
+LSM-000474,LAC-000001,TST-000379,Vulcanized or thermoplastic rubber,,2,codex lab-finder-2026-12-19
+LSM-000475,LAC-000001,TST-000261,Vulcanized or thermoplastic rubber,,4,codex lab-finder-2026-12-19
+LSM-000476,LAC-000001,TST-000380,,,5,codex lab-finder-2026-12-19
+LSM-000477,LAC-000001,TST-000381,,,5,codex lab-finder-2026-12-19
+LSM-000478,LAC-000001,TST-000382,Low-density materials,,5,codex lab-finder-2026-12-19
+LSM-000479,LAC-000001,TST-000293,Non-cellular plastics,Method A.,6,codex lab-finder-2026-12-19
+LSM-000480,LAC-000001,TST-000383,Interior materials,,7,codex lab-finder-2026-12-19
+LSM-000481,LAC-000001,TST-000384,,"20°, 60° and 85°.",7,codex lab-finder-2026-12-19
+LSM-000482,LAC-000001,TST-000385,Plastics and ebonite,Types A and D.,8,codex lab-finder-2026-12-19
+LSM-000483,LAC-000001,TST-000386,,General test method.,8,codex lab-finder-2026-12-19
+LSM-000484,LAC-000001,TST-000387,Plastics and ebonite,,8,codex lab-finder-2026-12-19
+LSM-000485,LAC-000001,TST-000388,High-strength thermosetting laminates and long-fibre-reinforced plastics,,8,codex lab-finder-2026-12-19
+LSM-000486,LAC-000001,TST-000389,,Method A120.,8,codex lab-finder-2026-12-19
+LSM-000487,LAC-000001,TST-000390,,,9,codex lab-finder-2026-12-19
+LSM-000488,LAC-000001,TST-000391,Thermoplastics,,9,codex lab-finder-2026-12-19
+LSM-000489,LAC-000001,TST-000260,Vulcanized or thermoplastic rubber,Static and dynamic strain testing.,9,codex lab-finder-2026-12-19
+LSM-000490,LAC-000001,TST-000392,,Schob pendulum.,10,codex lab-finder-2026-12-19
+LSM-000491,LAC-000001,TST-000393,Vulcanized or thermoplastic rubber,Contact with organic materials.,10,codex lab-finder-2026-12-19
+LSM-000492,LAC-000001,TST-000394,Vulcanized or thermoplastic rubber,"Trouser, angle and crescent specimens.",11,codex lab-finder-2026-12-19
+LSM-000493,LAC-000001,TST-000395,Vulcanized or thermoplastic rubber,Small Delft specimens.,11,codex lab-finder-2026-12-19
+LSM-000494,LAC-000005,TST-000006,Rubber / plastic,,8,codex lab-finder-2026-12-19
+LSM-000495,LAC-000005,TST-000396,Rubber / plastic,,8,codex lab-finder-2026-12-19
+LSM-000496,LAC-000005,TST-000383,"Rubber, plastic, fabrics and composites",,9,codex lab-finder-2026-12-19
+LSM-000497,LAC-000005,TST-000397,Rubber,Section 5.2.,11,codex lab-finder-2026-12-19
+LSM-000498,LAC-000005,TST-000398,Rubber / plastic,10 to 100 IRHD. IRHD-m gauge.,12,codex lab-finder-2026-12-19
+LSM-000499,LAC-000005,TST-000399,Rubber / plastic,Durometer method.,12,codex lab-finder-2026-12-19
+LSM-000500,LAC-000005,TST-000400,Rubber / plastic,Ambient or elevated temperature.,13,codex lab-finder-2026-12-19
+LSM-000501,LAC-000005,TST-000261,Rubber / plastic,"Methods B, C and D.",13,codex lab-finder-2026-12-19
+LSM-000502,LAC-000005,TST-000378,Rubber / plastics,,13,codex lab-finder-2026-12-19
+LSM-000503,LAC-000008,TST-000401,,"Tensile, elongation and modulus.",1,codex lab-finder-2026-12-19
+LSM-000504,LAC-000008,TST-000394,,,1,codex lab-finder-2026-12-19
+LSM-000505,LAC-000008,TST-000380,,,1,codex lab-finder-2026-12-19
+LSM-000506,LAC-000008,TST-000402,,,1,codex lab-finder-2026-12-19
+LSM-000507,LAC-000008,TST-000379,,,2,codex lab-finder-2026-12-19
+LSM-000508,LAC-000008,TST-000403,,,2,codex lab-finder-2026-12-19
+LSM-000509,LAC-000008,TST-000404,,Gehman.,2,codex lab-finder-2026-12-19
+LSM-000510,LAC-000008,TST-000338,,High-temperature environmental simulation.,2,codex lab-finder-2026-12-19
+LSM-000511,LAC-000008,TST-000405,,Ozone resistance only. Section 5.19.,2,codex lab-finder-2026-12-19
+LSM-000512,LAC-000008,TST-000406,,Ozone resistance only. Section 5.8.,2,codex lab-finder-2026-12-19
+LSM-000513,LAC-000008,TST-000407,,Ozone resistance only. Sections 5.4.14 and 6.4.12.,2,codex lab-finder-2026-12-19
+LSM-000514,LAC-000008,TST-000408,,Ozone resistance only. Section 6.8.,2,codex lab-finder-2026-12-19
+LSM-000515,LAC-000008,TST-000409,,Ozone resistance.,2,codex lab-finder-2026-12-19
+LSM-000516,LAC-000008,TST-000410,,,2,codex lab-finder-2026-12-19
+LSM-000517,LAC-000008,TST-000411,,,2,codex lab-finder-2026-12-19
+LSM-000518,LAC-000008,TST-000412,,,4,codex lab-finder-2026-12-19
+LSM-000519,LAC-000015,TST-000077,Protective clothing materials,Permeation by liquids and gases.,3,codex lab-finder-2026-12-19
+LSM-000520,LAC-000015,TST-000413,Vulcanizates and uncured compounds,,4,codex lab-finder-2026-12-19
+LSM-000521,LAC-000015,TST-000414,Acrylonitrile-butadiene and halobutyl rubbers,,4,codex lab-finder-2026-12-19
+LSM-000522,LAC-000015,TST-000415,Vulcanizates and uncured compounds,,4,codex lab-finder-2026-12-19
+LSM-000523,LAC-000015,TST-000416,Plastics,,5,codex lab-finder-2026-12-19
+LSM-000524,LAC-000001,TST-000417,,50 W.,7,codex lab-finder-2026-12-19
+LSM-000525,LAC-000001,TST-000289,Plastics,,12,codex lab-finder-2026-12-19
+LSM-000526,LAC-000001,TST-000418,Sponge and expanded cellular rubber,Annex E only.,12,codex lab-finder-2026-12-19
+LSM-000527,LAC-000015,TST-000419,Footwear materials,Quantitative determination.,1,codex lab-finder-2026-12-19
+LSM-000528,LAC-000015,TST-000420,Gloves,Listed together with BS EN ISO 21420 clause 4.3.2.,5,codex lab-finder-2026-12-19
+LSM-000529,LAC-000005,TST-000412,Rubber / plastic,Section 5.2.2 only. Discontinuous procedure at constant temperature. Printed description says Part 1.,13,codex lab-finder-2026-12-19
+LSM-000530,LAC-000004,TST-000421,Sunglasses and related eyewear,,2,codex lab-finder-2026-12-19
+LSM-000531,LAC-000004,TST-000422,Eye and face protection,,3,codex lab-finder-2026-12-19
+LSM-000532,LAC-000004,TST-000423,Eye and face protection,,3,codex lab-finder-2026-12-19
+LSM-000533,LAC-000004,TST-000424,Eye and face protection,,3,codex lab-finder-2026-12-19
+LSM-000534,LAC-000004,TST-000425,Uncut finished spectacle lenses,,2,codex lab-finder-2026-12-19
+LSM-000535,LAC-000010,TST-000426,,Section 7.2 acetic acid and section 7.3 CASS at ambient to 65 °C. PDF page 4 lists section 7.1 salt fog at ambient to 90 °C.,1,codex lab-finder-2026-12-19
+LSM-000536,LAC-000010,TST-000427,,Section 7.2.2 acetic acid and section 7.2.3 CASS at ambient to 65 °C. PDF page 4 lists salt fog at ambient to 90 °C.,1,codex lab-finder-2026-12-19
+LSM-000537,LAC-000010,TST-000428,,Acetic acid and CASS at ambient to 65 °C. PDF page 3 lists salt fog at ambient to 90 °C.,1,codex lab-finder-2026-12-19
+LSM-000538,LAC-000010,TST-000429,,Ambient to 90 °C.,4,codex lab-finder-2026-12-19
+LSM-000539,LAC-000010,TST-000430,,Ambient to 90 °C.,3,codex lab-finder-2026-12-19
+LSM-000540,LAC-000011,TST-000005,Fiber-reinforced thermoset composites,Listed with Part 4.,2,codex lab-finder-2026-12-19
+LSM-000541,LAC-000016,TST-000115,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
+LSM-000542,LAC-000016,TST-000172,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
+LSM-000543,LAC-000016,TST-000431,Adhesives and pressure sensitive films and labels,Methods 3 and 4 only.,2,codex lab-finder-2026-12-19
+LSM-000544,LAC-000016,TST-000432,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
+LSM-000545,LAC-000016,TST-000175,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
+LSM-000546,LAC-000016,TST-000433,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
+LSM-000547,LAC-000016,TST-000177,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
+LSM-000548,LAC-000016,TST-000176,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
+LSM-000549,LAC-000016,TST-000169,Adhesives and pressure sensitive films and labels,QUV weathering.,2,codex lab-finder-2026-12-19
+LSM-000550,LAC-000016,TST-000191,Adhesives and pressure sensitive films and labels,QUV weathering.,2,codex lab-finder-2026-12-19
+LSM-000551,LAC-000016,TST-000114,Adhesives and pressure sensitive films and labels,QUV weathering.,2,codex lab-finder-2026-12-19
+LSM-000552,LAC-000016,TST-000434,Adhesives and pressure sensitive films and labels,QUV weathering.,2,codex lab-finder-2026-12-19
+LSM-000553,LAC-000016,TST-000171,Adhesives and pressure sensitive films and labels,QUV weathering.,2,codex lab-finder-2026-12-19
+LSM-000554,LAC-000016,TST-000116,Adhesives and pressure sensitive films and labels,Salt spray.,2,codex lab-finder-2026-12-19
+LSM-000555,LAC-000016,TST-000280,Adhesives and pressure sensitive films and labels,Water immersion.,2,codex lab-finder-2026-12-19
+LSM-000556,LAC-000016,TST-000435,Adhesives and pressure sensitive films and labels,,2,codex lab-finder-2026-12-19
+LSM-000557,LAC-000016,TST-000436,Adhesives and pressure sensitive films and labels,Heat or oven ageing.,1,codex lab-finder-2026-12-19
+LSM-000558,LAC-000016,TST-000437,Adhesives and pressure sensitive films and labels,Heat or oven and humidity ageing.,1,codex lab-finder-2026-12-19
+LSM-000559,LAC-000016,TST-000207,Adhesives and pressure sensitive films and labels,Heat or oven ageing.,1,codex lab-finder-2026-12-19
+LSM-000560,LAC-000016,TST-000338,Adhesives and pressure sensitive films and labels,Heat or oven ageing.,1,codex lab-finder-2026-12-19

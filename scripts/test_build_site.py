@@ -4,6 +4,7 @@
     python3 -m unittest scripts/test_build_site.py
 """
 import base64
+from contextlib import closing
 import copy
 import csv
 import hashlib
@@ -2501,9 +2502,10 @@ class PhoneFixesTest(unittest.TestCase):
 LAB_COLS = {
     "test_methods": ["method_id", "standard_code", "name", "family", "aliases", "source_ref", "observed_date", "created_by"],
     "lab_test_offerings": ["offering_id", "method_id", "host_org_id", "site_id", "program_id", "equipment_id", "material", "restrictions",
-                           "access_mode", "source_ref", "observed_date", "withdrawn_date", "created_by"],
+                           "access_mode", "source_ref", "observed_date", "withdrawn_date", "created_by", "request_url"],
     "lab_accreditations": ["accreditation_id", "site_id", "accreditor", "certificate_number", "standard", "scope_date", "valid_to",
-                           "source_ref", "observed_date", "withdrawn_date", "created_by"],
+                           "source_ref", "observed_date", "withdrawn_date", "created_by",
+                           "commercial_code", "commercial_source", "commercial_observed_date"],
     "accreditation_scope_methods": ["scope_method_id", "accreditation_id", "method_id", "material", "restrictions", "page", "created_by"],
 }
 EQUIP_COLS = ["equipment_id", "host_org_id", "site_id", "program_id", "name", "equipment_class", "access_mode", "source_ref",
@@ -2522,9 +2524,9 @@ def add_labs(path, tables=tuple(LAB_COLS)):
     for t in tables:
         con.execute(f'CREATE TABLE "{t}" ({", ".join(chr(34) + c + chr(34) + " TEXT" for c in LAB_COLS[t])})')
 
-    def m(i, code, name, aliases=""):
+    def m(i, code, name, aliases="", family=""):
         ins("test_methods", LAB_COLS["test_methods"], method_id=f"TST-{i:06d}", standard_code=code, name=name, aliases=aliases,
-            source_ref="https://example.edu/m", created_by=HIDDEN)
+            family=family, source_ref="https://example.edu/m", created_by=HIDDEN)
 
     def off(i, mid, host, **kw):
         ins("lab_test_offerings", LAB_COLS["lab_test_offerings"], offering_id=f"LTO-{i:06d}", method_id=f"TST-{mid:06d}", host_org_id=host,
@@ -2534,12 +2536,12 @@ def add_labs(path, tables=tuple(LAB_COLS)):
         ins("accreditation_scope_methods", LAB_COLS["accreditation_scope_methods"], scope_method_id=f"LSM-{i:06d}",
             accreditation_id=f"LAC-{acc:06d}", method_id=f"TST-{mid:06d}", created_by=HIDDEN, **kw)
     if "test_methods" in tables:
-        m(1, "ASTM D638", "Tensile properties of plastics", "tensile;ASTM D-638")
+        m(1, "ASTM D638", "Tensile properties of plastics", "tensile;ASTM D-638", family="Mechanical")
         m(2, "ASTM D6380", "Fictional neighbour code")
         m(3, "ISO 527-1", "Plastics tensile, general principles")
         m(4, "ISO 527-2", "Plastics tensile, moulding and extrusion plastics")
         m(5, "", "Differential scanning calorimetry", "DSC")
-        m(6, "ASTM D412", "Rubber tension")
+        m(6, "ASTM D412", "Rubber tension", family="Mechanical")
     if "lab_test_offerings" in tables:
         off(1, 1, "ORG-000501", program_id="PROG-000001", access_mode="fee_for_service", material="plastics")
         off(2, 5, "ORG-000501", access_mode="collaboration")
@@ -2579,12 +2581,19 @@ const out = [];
 const gc = {textContent: '', getAttribute() { return '3'; }};   // one certificate group holding items 3 to 5
 const grp = {hidden: false, open: false, querySelectorAll() { return [3, 4, 5].map(function (i) { return items[i]; }).filter(function (i) { return !i.hidden; }); }, querySelector() { return gc; }};
 cfg.queries.forEach(function (c) {
-  const q = new El(), acc = new El(), kind = new El(); q.value = ''; acc.value = ''; kind.value = ''; acc.options = [{value: ''}, {value: 'fee_for_service'}, {value: 'not_stated'}]; kind.options = [{value: ''}, {value: 's'}, {value: 'o'}];
+  const q = new El(), acc = new El(), kind = new El(); q.value = ''; acc.value = ''; kind.value = ''; acc.options = [{value: ''}, {value: 'quote'}, {value: 'fee_for_service'}, {value: 'not_stated'}]; kind.options = [{value: ''}, {value: 's'}, {value: 'o'}];
   const byId = {labform: {elements: {q: q, access: acc, kind: kind}, addEventListener() {}}, labstatus: new El(), labnone: new El(), labvariants: new El(),
     labhost: new El(), labsites: {textContent: '{}'}, labmapbtn: new El(), labmap: new El(), labmapnote: new El(), labtiles: new El()};
   const doc = {addEventListener() {}, getElementById: function (id) { return byId[id]; }, createTextNode: function (t) { return {textContent: t}; },
     createElement: function () { return new El(); }, querySelectorAll: function (s) { return s === '.lab' ? items : s === '[data-sec]' ? secs : s === '.lab-acc' ? [grp] : []; }};
-  const search = '?q=' + encodeURIComponent(c.q) + (c.access ? '&access=' + c.access : '') + (c.kind ? '&kind=' + c.kind : '') + (c.host ? '&host=' + c.host : '');
+  for (const name of ['material','near','miles']) {
+    const field = new El();
+    field.name = name;
+    byId.labform.elements[name] = field;
+  }
+  acc.options.push(...['C1','C2','C3','unknown'].map(value => ({value})));
+  byId.labsites.textContent = JSON.stringify({A:[41,-81], B:[41.5,-81]});
+  const search = '?' + new URLSearchParams(c);
   const ctx = {document: doc, location: {search: search, pathname: '/labs.html', hash: ''}, history: {replaceState() {}}, setTimeout: setTimeout, clearTimeout: clearTimeout, addEventListener() {},
     URLSearchParams: URLSearchParams, encodeURIComponent: encodeURIComponent};
   items.forEach(function (i) { i.hidden = false; }); grp.hidden = false; grp.open = false; secs.forEach(function (x) { x.hidden = false; });
@@ -2658,6 +2667,14 @@ class LabFinderTest(unittest.TestCase):
         for shown in ("Dated accredited scope entries", "not proof of current status", "valid through 2028-01-31",
                       "Scope document dated 2025-01-31", "Method A only", "A2LA", "0255.01", "does not confirm any test or standard"):
             self.assertIn(shown, html_)
+
+    def test_lab_material_and_access_filters_use_only_their_own_fields(self):
+        self.assertEqual(build_site.lab_materials(dict(material="Rubber / plastics")), ["plastic", "rubber"])
+        self.assertEqual(build_site.lab_materials(dict(material="plasticizer", name="Rubber")), [])
+        for attr, _ in self.items():
+            self.assertEqual('data-commercial="unknown"' in attr, 'data-k="s"' in attr)
+        for field in ("near", "miles", "material"):
+            self.assertIn(f'id="lab{field}" name="{field}"', self.read("labs.html"))
 
     def test_equipment_is_listed_without_a_test_or_a_place_and_scope_has_no_access_terms(self):
         for attrs, body in self.items():
@@ -2735,6 +2752,21 @@ class LabFinderTest(unittest.TestCase):
             con.close()
         self.assertEqual(self.build("history", prep)(require_labs=True)["labs"], {"offers": 3, "scope": 1, "equipment": 2})
 
+    def test_request_link_only_on_the_verified_offer(self):
+        def setup(db):
+            add_labs(db)
+            with closing(sqlite3.connect(db)) as con, con:
+                con.execute("UPDATE ecosystem SET website='https://www.uakron.edu' WHERE org_id='ORG-000501'")
+                con.execute("UPDATE lab_test_offerings SET request_url='https://www.uakron.edu/npic/request' "
+                            "WHERE offering_id IN ('LTO-000001','LTO-000003')")
+        self.build("requests", setup)(require_labs=True)
+        html_ = (self.dir / "requests/labs.html").read_text(encoding="utf-8")
+        self.assertEqual(html_.count('>Request a quote</a>'), 1)
+        self.assertIn('<option value="quote">Has quote link</option>', html_)
+        self.assertEqual(html_.count('data-quote="1"'), 1)
+        self.assertRegex(html_, r'<li [^>]*data-record="LTO-000001"[^>]*data-quote="1"')
+        self.assertIn('href="https://www.uakron.edu/npic/request" rel="noreferrer nofollow"', html_)
+
     def test_every_service_equipment_and_scope_source_is_visible_with_its_date(self):
         for attrs, body in self.items():
             kind = re.search(r'data-k="(\w)"', attrs).group(1)
@@ -2789,6 +2821,46 @@ class LabFinderTest(unittest.TestCase):
                 con.close()
             with self.subTest(msg=msg), self.assertRaisesRegex(SystemExit, msg):
                 self.build("bad", prep)()
+
+    def test_lab_initials_require_a_domain_match(self):
+        name = "Corporate Consulting & Service Instruments, Inc."
+        self.assertEqual(build_site.lab_initials(name, "https://www.ccsi-inc.example/"), "CCSI")
+        for url in (None, "https://ccsinfo.example/", "https://other.example/ccsi-inc"):
+            self.assertEqual(build_site.lab_initials(name, url), "")
+
+    def test_lab_search_indexes_method_family_for_both_kinds(self):
+        entries = re.findall(r'<li class="lab" [^>]*>', self.read("labs.html"))
+        matches = [row for row in entries if "Mechanical" in re.search(r'data-s="([^"]*)"', row)[1]]
+        self.assertCountEqual([re.search(r'data-k="(.)"', row)[1] for row in matches], ["o", "s"])
+        self.assertCountEqual([re.search(r'data-m="([^"]*)"', row)[1] for row in matches], ["ASTM D638", "ASTM D412"])
+
+    def test_lab_rows_keep_their_source_ids_for_shortlists(self):
+        ids = re.findall(r'data-record="([^"]+)"', self.read("labs.html"))
+        self.assertCountEqual(ids, ["LTO-000001", "LTO-000002", "LTO-000004",
+                                    "LSM-000001", "LSM-000002", "EQP-000001", "EQP-000002"])
+
+    def test_scope_exclusions_display_without_becoming_search_hits(self):
+        con = sqlite3.connect(self.db)
+        self.addCleanup(con.close)
+        atlas = build_site.Atlas(con)
+        for limit in ("Part B excluded.", "Procedure D excluded.", "Excludes Sections 12.2 and 12.3."):
+            row = dict(host="ORG-000001", name="Example", restrictions="Method A only. " + limit)
+            html = build_site.lab_item(atlas, row, "s")
+            self.assertIn("Method A only. " + limit, html.split(">", 1)[1])
+            search = re.search(r'data-s="([^"]+)"', html)[1]
+            self.assertIn("Method A only.", search)
+            self.assertNotIn(limit, search)
+
+    def test_field_testing_keeps_certificate_reference_only(self):
+        con = sqlite3.connect(self.db)
+        self.addCleanup(con.close)
+        atlas = build_site.Atlas(con)
+        row = dict(host="ORG-000001", name="Ozone", site={"site_id": "SITE-000001"},
+                   restrictions="This laboratory performs field testing activities for these tests.")
+        html = build_site.lab_item(atlas, row, "s")
+        self.assertIn('data-site="SITE-000001" data-field="1"', html)
+        self.assertIn("Confirm location", html)
+        self.assertNotIn("#SITE-000001", html)
 
     def test_the_search_script_keeps_codes_exact(self):
         node = shutil.which("node")
@@ -2870,6 +2942,49 @@ class LabFinderTest(unittest.TestCase):
             r = subprocess.run([node, "-e", LABS_NODE], input=json.dumps({"items": its, "queries": qs, "js": js}), capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr)
             return json.loads(r.stdout)
+        # Two rows in one scope, plus a same-method decoy with a different commercial code.
+        sample = [dict(item) for item in items]
+        for index, material, access, site in ((3, "rubber", "C1", "A"), (4, "plastic", "C1", "A")):
+            sample[index].update({"data-commercial": access, "data-site": site, "data-material": material})
+        sample.append({**sample[3], "data-commercial": "C3", "data-site": "B"})
+        cases = [{"q": "D412", **f} for f in (
+            dict(access="C1"), dict(access="C1", material="rubber"), dict(access="C3"),
+            dict(material="rubber", near="A", miles="25"), dict(near="A", miles="50"),
+            dict(access="quote"), dict(access="C1", kind="o"), dict(near="A", material="metal"))]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, sample, cases)],
+                         [[3, 4], [3], [len(items)], [3], [3, 4, len(items)], [], [], []])
+        items[0]["data-quote"] = "1"
+        quotes = run(build_site.LABS_JS, items, [
+            {"access": "quote", "q": q} for q in ("", "D638", "D638-14", "D6380", "D297")])
+        self.assertEqual([r["shown"] for r in quotes], [[0], [0], [], [], []])
+        self.assertEqual(quotes[1]["links"], [])
+        self.assertEqual(quotes[2]["links"], ["labs.html?q=D638&access=quote"])
+        fire = [dict(items[3], **{"data-m": code, "data-s": "Flammability"})
+                for code in ("FMVSS 302", "UL 94", "ISO 302", "ISO 94")]
+        terms = ("FMVSS 302", "FMVSS302", "FMVSS 3020", "UL 94", "UL94", "UL test method 94",
+                 "ISO 302", "ISO 94", "UL 302", "FMVSS 94", "ASTM 302")
+        hits = run(build_site.LABS_JS, items + fire, [{"q": q} for q in terms])
+        self.assertEqual([r["shown"] for r in hits], [[13], [13], [], [14], [14], [14], [15], [16], [], [], []])
+        corrosion = dict(items[0], **{"data-m": "GMW14872", "data-s": "Cyclic corrosion"})
+        queries = ["GMW14872", "GMW 14872", "GMW-14872", "ISO 14872", "ASTM 14872", "GMW 148720"]
+        answers = run(build_site.LABS_JS, items + [corrosion], [{"q": q} for q in queries])
+        self.assertEqual([r["shown"] for r in answers], [[13], [13], [13], [], [], []])
+        codes = ["PSTC-101", "pstc 101", "PSTC101", "ASTM 101", "PSTC 1010"]
+        peel = dict(items[0], **{"data-m": "PSTC-101", "data-s": "Peel adhesion"})
+        results = run(build_site.LABS_JS, items + [peel], [{"q": q} for q in codes])
+        self.assertEqual([r["shown"] for r in results], [[13], [13], [13], [], []])
+        tapes = [dict(items[3], **{"data-m": "ASTM " + code, "data-s": "Tape"})
+                 for code in ("D3330", "D3330M", "D3330M-15", "D3652M")]
+        queries = ["ASTM D3330", "ASTMD3330M", "D3330M-15", "ASTM D3330/D3330M",
+                   "d 3330 / d 3330m", "D3330 D3330M", "D3330/D3652M", "ISO D3330M",
+                   "ISO D3330/D3330M", "D3330/D3330M-15", "D3330/D3330M ISO 17025"]
+        answers = run(build_site.LABS_JS, items + tapes, [{"q": q} for q in queries])
+        self.assertEqual([r["shown"] for r in answers],
+                         [[13], [14], [15], [13, 14], [13, 14], [], [], [], [], [], [13, 14]])
+        sample[3]["data-field"] = "1"
+        field = run(build_site.LABS_JS, sample, [{"q": "D412", "access": "C1"},
+                                                 {"q": "D412", "access": "C1", "near": "A"}])
+        self.assertEqual([r["shown"] for r in field], [[3, 4], [4]])
         all_q = [{"q": q} for q in want] + extra
         got = run(build_site.LABS_JS, items, all_q)
         self.assertEqual([r["shown"] for r in got], list(want.values()) + extra_shown)   # every answer, the extras included

@@ -1415,3 +1415,21 @@ only, for one exact site, with its qualifier and page. No status is confirmed fr
 separate rows.
 
 The [pilot packet](tasks/lab-finder-2026-12-14/README.md) holds the sources, the replay and the reversal.
+
+## 2026-12-19 · A request link belongs to the individual lab offer
+
+The owner approved an optional public request URL for each verified service in the local Atlas and preview.
+[§4.25](docs/SCHEMA.md) keeps it separate from the citation so a buyer can check the method and then ask the
+provider for a quote. The cited service page must invite the request and link to that destination. Keep the
+link off instruments, certificates and other services unless separately verified. The December 19
+[replay](tasks/lab-finder-2026-12-19/JOURNAL.md) checks the saved invitations.
+
+## 2026-12-19 · Chemsultants lab request form
+
+The owner allows two-page verification for LTO-000049 through LTO-000051 only. The [testing page](https://www.chemsultants.com/adhesive-testing)
+links to the [quote form](https://www.chemsultants.com/contact), which lists Lab Services. Retain unknown access
+and location. This exception supplies a request link only. All other services keep the existing invitation rule.
+
+## 2026-12-20 · Commercial availability in Lab Finder
+
+An engineer needs to know whether a listed facility normally takes outside work. Preserve A2LA’s commercial code at the named site and certificate with its own dated directory source. A listing does not promise a particular method, an open intake or a price. Never infer access for another certificate, location or service. Keep the Westlake entries blank because the directory location for the shared scope is in Florida.
