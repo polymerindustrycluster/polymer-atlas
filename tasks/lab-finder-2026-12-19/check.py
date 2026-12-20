@@ -21,13 +21,13 @@ import lab_finder
 from check_evidence_binding import capture_text
 
 BASE = '12cb960fcf2e558916fac868b7baa451e493516a'
-PACKET = '86e0fb1b998b9a536a05c4017e8259f848ab74854a5479ecadfb74427812ea79'
+PACKET = '35a5420736a4675a13ae059c5f61e2f8fd1ce844aa12f8425c5f5df946e5dddd'
 # Reviewed whole-table snapshots, including names and restrictions.
 TABLES = {
-    'test_methods': (411, 'da7d800f66f1348de6d3996f1cf1a188b6ebcb2e093f45b316f74f3daaf518e5'),
+    'test_methods': (412, 'f245c50b80c385f34a163f0542bb2848fb32e10008ecd6cf8a0940fc4408cfc1'),
     'lab_test_offerings': (121, '159919a0fe54304f52c8995c5c2f33c9d4d941608df36272f161a6eaaa207999'),
     'lab_accreditations': (14, '182b8643acaec94b0ab86e518541ec5b9e69dc42a98962701470b8da06f42e71'),
-    'accreditation_scope_methods': (542, '6e65bd80876929993580ef279d57bb14e5c9d6b22ff7e2b09695ea1fdeb604ff'),
+    'accreditation_scope_methods': (542, 'be430ec7d31bcb3bb6bc46e3f33cdab02faa2e606a67f2ce4cd65c77b96f5b4a'),
 }
 
 
@@ -318,8 +318,21 @@ def compare(con):
     return rows, added
 
 
+def scope_limits(con):
+    for cert, count, material in (
+            ('LAC-000009', 16, 'Plastics'),
+            ('LAC-000011', 27, 'Fiber-reinforced thermoset composites')):
+        values = con.execute('SELECT material FROM accreditation_scope_methods '
+                             'WHERE accreditation_id=?', (cert,)).fetchall()
+        require(values == [(material,)] * count, cert + ' material')
+    prop = con.execute('SELECT standard_code, name FROM accreditation_scope_methods '
+                       'JOIN test_methods USING(method_id) WHERE scope_method_id=?', ('LSM-000230',)).fetchall()
+    require(prop == [('ASTM D7984', 'Thermal effusivity')], 'ACE scope property')
+
+
 def verify(packet, con):
     records = packet['records']
+    scope_limits(con)
     rows, added = compare(con)
     require(records.keys() == {k for k in added if k.startswith(('LTO-', 'LSM-'))}, 'claim inventory')
     sites = {r[0]: list(r[1:]) for r in con.execute(
@@ -474,6 +487,16 @@ def main():
         scratch = sqlite3.connect(':memory:')
         db.backup(scratch)
     for change, reason in (
+        ("UPDATE accreditation_scope_methods SET method_id='TST-000151' WHERE scope_method_id='LSM-000230'",
+         'ACE scope property'),
+        ("UPDATE accreditation_scope_methods SET material='Plastics' WHERE scope_method_id='LSM-000540'",
+         'LAC-000011 material'),
+        ("UPDATE accreditation_scope_methods SET material='' WHERE scope_method_id='LSM-000434'",
+         'LAC-000009 material'),
+        ("UPDATE accreditation_scope_methods SET material='' WHERE scope_method_id='LSM-000435'",
+         'LAC-000009 material'),
+        ("UPDATE accreditation_scope_methods SET material='Interior materials' WHERE scope_method_id='LSM-000436'",
+         'LAC-000009 material'),
         ("UPDATE lab_accreditations SET site_id='SITE-000254' WHERE accreditation_id='LAC-000016'",
          'lab_accreditations SQLite'),
         ("UPDATE accreditation_scope_methods SET page=4 WHERE scope_method_id='LSM-000524'",

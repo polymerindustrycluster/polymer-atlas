@@ -585,7 +585,8 @@
         "AVIENT CORPORATION 80 North West Street Norwalk, OH 44857",
         "MECHANICAL",
         "Valid To: September 30, 2027 Certificate Number: 0962.01",
-        "(A2LA Cert. No. 0962.01) 09/03/2025"
+        "(A2LA Cert. No. 0962.01) 09/03/2025",
+        "following tests on plastics:"
       ]
     },
     "auto2": {
@@ -624,7 +625,8 @@
         "1280.01",
         "MOLDED FIBER GLASS RESEARCH COMPANY 1315 West 47th Street Ashtabula, OH 44005",
         "Valid To: May 31, 2027 Certificate Number: 1280.01",
-        "(A2LA Cert. No. 1280.01) 04/25/2025"
+        "(A2LA Cert. No. 1280.01) 04/25/2025",
+        "following tests on fiber-reinforced thermoset composite materials:"
       ]
     },
     "burton": {
@@ -3924,7 +3926,7 @@
     "LSM-000230": {
       "source": "ace",
       "org": "ORG-001480",
-      "method": "TST-000151",
+      "method": "TST-000438",
       "page": 10,
       "anchors": [
         " Test Method for Measurement of Thermal Effusivity of Fabrics Using a ASTM D7984 Rubber / Plastic C-Therm TCi Modified Transient Plane Source (MTPS) Instrument Standard Tes"

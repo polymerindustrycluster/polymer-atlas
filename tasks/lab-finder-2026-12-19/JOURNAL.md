@@ -204,6 +204,12 @@ The store check passed twice, including optimized Python, against 68 originals. 
 
 ## December 20 · Database release
 
-The release uses the public Lab Finder pilot at 12cb960f as its baseline. The five input tables match the initial research baseline byte for byte. The release adds 411 method definitions, 121 service listings, 14 certificates, 542 scope entries and 28 equipment rows. It preserves all prior IDs. The new fields store 61 service request links and 12 dated commercial codes on certificates. The site build uses these records directly. The separate design comparison, conference pilot and click tracking stay outside this release.
+The release uses the public Lab Finder pilot at 12cb960f as its baseline. The five input tables match the initial research baseline byte for byte. The release adds 412 method definitions, 121 service listings, 14 certificates, 542 scope entries and 28 equipment rows. It preserves all prior IDs. The new fields store 61 service request links and 12 dated commercial codes on certificates. The site build uses these records directly. The separate design comparison, conference pilot and click tracking stay outside this release.
 
 To repeat the source check, run `python3 -B scripts/build_sqlite.py` and then `python3 -IB tasks/lab-finder-2026-12-19/check.py --store "$ATLAS_STORE"` with access to the pinned originals. Use `python3 -B scripts/build_pages.py` for the production rendering.
+
+### December 20 · Certificate limits after production review
+
+The first release candidate reproduced seven incorrect searches in both Chrome and WebKit on phone and desktop layouts. The ACE offer calls ASTM D7984 thermal conductivity. Certificate AT-2601 page 10 calls it thermal effusivity and specifies the C-Therm TCi instrument. LTO-000090 keeps the provider’s wording. LSM-000230 uses a separate method definition, TST-000438. The two sources disagree on the property. Confirm it with ACE before ordering.
+
+Page 1 of certificate 1280.01 limits all 27 entries to fiber-reinforced thermoset composites, including ISO 527-1 on page 2. Page 1 of 0962.01 limits all 16 entries to plastics. LSM-000434 through LSM-000436 now carry that limit. The Erichsen and interior material restrictions remain. The check reads both headings and rejects the five prior assignments independently of the CSV hashes. The new definition brings the total to 438. There are still 394 distinct nonblank codes.

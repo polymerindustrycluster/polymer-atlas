@@ -228,7 +228,7 @@ LSM-000226,LAC-000005,TST-000245,Rubber and plastic,Dumbbells and tear samples.,
 LSM-000227,LAC-000005,TST-000246,Modified bituminous sheet material,,5,codex lab-finder-2026-12-19
 LSM-000228,LAC-000005,TST-000247,Asphalt,,7,codex lab-finder-2026-12-19
 LSM-000229,LAC-000005,TST-000248,Rubber,Cure measurement with a rheometer.,3,codex lab-finder-2026-12-19
-LSM-000230,LAC-000005,TST-000151,Rubber and plastic,Modified transient plane source instrument.,10,codex lab-finder-2026-12-19
+LSM-000230,LAC-000005,TST-000438,Rubber and plastic,C-Therm TCi modified transient plane source instrument.,10,codex lab-finder-2026-12-19
 LSM-000231,LAC-000005,TST-000249,Rubber,Rubber process analyzer.,11,codex lab-finder-2026-12-19
 LSM-000232,LAC-000005,TST-000250,Petroleum products,Distillation.,6,codex lab-finder-2026-12-19
 LSM-000233,LAC-000005,TST-000251,Coatings and roofing products,Gravimetric determination.,5,codex lab-finder-2026-12-19
@@ -432,9 +432,9 @@ LSM-000430,LAC-000010,TST-000339,,"Cyclic corrosion. −20 to 90 °C, 10–95% R
 LSM-000431,LAC-000001,TST-000340,,,4,codex lab-finder-2026-12-19
 LSM-000432,LAC-000001,TST-000341,Trim materials,,7,codex lab-finder-2026-12-19
 LSM-000433,LAC-000001,TST-000342,Interior materials,,9,codex lab-finder-2026-12-19
-LSM-000434,LAC-000009,TST-000343,,,1,codex lab-finder-2026-12-19
-LSM-000435,LAC-000009,TST-000344,,Erichsen.,1,codex lab-finder-2026-12-19
-LSM-000436,LAC-000009,TST-000342,Interior materials,,1,codex lab-finder-2026-12-19
+LSM-000434,LAC-000009,TST-000343,Plastics,,1,codex lab-finder-2026-12-19
+LSM-000435,LAC-000009,TST-000344,Plastics,Erichsen.,1,codex lab-finder-2026-12-19
+LSM-000436,LAC-000009,TST-000342,Plastics,Interior materials only.,1,codex lab-finder-2026-12-19
 LSM-000437,LAC-000015,TST-000345,Silicone rubber,Listed as DLA.,1,codex lab-finder-2026-12-19
 LSM-000438,LAC-000013,TST-000346,Pressure-sensitive adhesive tapes,"−40 to 200 °C, 50–97% RH.",3,codex lab-finder-2026-12-19
 LSM-000439,LAC-000013,TST-000347,Pressure-sensitive adhesive tapes,Cold shock impact evaluation is qualitative. Edge adhesion is listed separately on the same page.,3,codex lab-finder-2026-12-19
@@ -538,7 +538,7 @@ LSM-000536,LAC-000010,TST-000427,,Section 7.2.2 acetic acid and section 7.2.3 CA
 LSM-000537,LAC-000010,TST-000428,,Acetic acid and CASS at ambient to 65 °C. PDF page 3 lists salt fog at ambient to 90 °C.,1,codex lab-finder-2026-12-19
 LSM-000538,LAC-000010,TST-000429,,Ambient to 90 °C.,4,codex lab-finder-2026-12-19
 LSM-000539,LAC-000010,TST-000430,,Ambient to 90 °C.,3,codex lab-finder-2026-12-19
-LSM-000540,LAC-000011,TST-000005,Plastics,Listed with Part 4.,2,codex lab-finder-2026-12-19
+LSM-000540,LAC-000011,TST-000005,Fiber-reinforced thermoset composites,Listed with Part 4.,2,codex lab-finder-2026-12-19
 LSM-000541,LAC-000016,TST-000115,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
 LSM-000542,LAC-000016,TST-000172,Adhesives and pressure sensitive films and labels,Xenon weathering.,2,codex lab-finder-2026-12-19
 LSM-000543,LAC-000016,TST-000431,Adhesives and pressure sensitive films and labels,Methods 3 and 4 only.,2,codex lab-finder-2026-12-19
