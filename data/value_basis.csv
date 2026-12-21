@@ -4336,6 +4336,7 @@ sites,SITE-000039,processes,injection_molding,not_yet_checked,EVD-014472,
 sites,SITE-000039,processes,mold_tool_making,not_yet_checked,EVD-014473,
 sites,SITE-000039,processes,printing_decorating_plastics,stated,EVD-014474,2026-11-24
 sites,SITE-000039,processes,thermoforming_unspecified,not_yet_checked,EVD-014475,
+sites,SITE-000040,processes,injection_molding,not_yet_checked,EVD-484614,
 sites,SITE-000041,processes,recycling_mechanical,not_yet_checked,,
 sites,SITE-000042,processes,color_masterbatch,not_yet_checked,,
 sites,SITE-000042,processes,custom_compounding,not_yet_checked,,
@@ -5265,6 +5266,7 @@ sites,SITE-000638,processes,distribution,not_yet_checked,,
 sites,SITE-000640,processes,additive_manufacturing_polymer,stated,EVD-015806,2026-11-24
 sites,SITE-000640,processes,injection_molding,stated,EVD-015807,2026-11-24
 sites,SITE-000642,processes,machinery_equipment,not_yet_checked,,
+sites,SITE-000643,processes,coating_formulation,not_yet_checked,EVD-484618,
 sites,SITE-000644,processes,distribution,not_yet_checked,,
 sites,SITE-000648,markets_served,food_processing_foodservice,not_yet_checked,EVD-015809,
 sites,SITE-000648,markets_served,medical_device,not_yet_checked,EVD-015810,
