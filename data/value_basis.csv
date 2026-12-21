@@ -2308,6 +2308,8 @@ organizations,ORG-001682,markets_served,consumer_goods_housewares,stated,EVD-483
 organizations,ORG-001683,processes,coating_formulation,not_yet_checked,EVD-128185,
 organizations,ORG-001691,markets_served,plastics_rubber_processors,not_yet_checked,EVD-397319,
 organizations,ORG-001694,markets_served,medical_healthcare_general,not_yet_checked,EVD-389151,
+organizations,ORG-001698,processes,injection_molding,not_yet_checked,,
+organizations,ORG-001698,processes,mold_tool_making,not_yet_checked,,
 organizations,ORG-001699,markets_served,aerospace_defense,not_yet_checked,EVD-389229,
 organizations,ORG-001699,markets_served,medical_healthcare_general,not_yet_checked,EVD-389230,
 organizations,ORG-001700,processes,adhesive_sealant_formulation,not_found_pending_refetch,EVD-014363,2026-11-24
@@ -4721,6 +4723,7 @@ sites,SITE-000249,processes,assembly_secondary_ops,not_yet_checked,EVD-015025,
 sites,SITE-000249,processes,injection_molding,not_yet_checked,EVD-015026,
 sites,SITE-000249,processes,insert_overmolding,not_yet_checked,EVD-015027,
 sites,SITE-000249,processes,ultrasonic_solvent_bonding,not_yet_checked,EVD-015028,
+sites,SITE-000255,processes,foam_fabrication,not_yet_checked,EVD-484504,
 sites,SITE-000256,processes,plastics_fabrication_welding,stated,EVD-015031,2026-11-24
 sites,SITE-000256,processes,plastics_machining_cnc,stated,EVD-015032,2026-11-24
 sites,SITE-000256,processes,thermoforming_vacuum,stated,EVD-015033,2026-11-24
@@ -6401,6 +6404,8 @@ sites,SITE-001766,markets_served,electronics_electrical,not_yet_checked,EVD-0187
 sites,SITE-001769,markets_served,construction_building_products,not_yet_checked,EVD-018786,
 sites,SITE-001770,markets_served,medical_healthcare_general,not_yet_checked,EVD-018789,
 sites,SITE-001770,processes,injection_molding,stated,EVD-018792,2026-11-24
+sites,SITE-001774,processes,injection_molding,not_yet_checked,EVD-484506,
+sites,SITE-001774,processes,mold_tool_making,not_yet_checked,EVD-484507,
 sites,SITE-001775,markets_served,aerospace_defense,not_yet_checked,EVD-016123,
 sites,SITE-001775,markets_served,medical_healthcare_general,not_yet_checked,EVD-016124,
 sites,SITE-001783,markets_served,general_industrial,not_yet_checked,EVD-016127,
