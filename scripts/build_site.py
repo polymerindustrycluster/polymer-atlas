@@ -5195,10 +5195,10 @@ LABS_JS = r"""(function () {
   var params = new URLSearchParams(location.search), host = params.get('host') || '';
   // "D 638", "D-638", "D638" and "ASTMD638" are one code. A standard is read only from an entry's own typed attributes: data-m is its
   // method code and data-c its certificate standard. No name, alias, restriction or certificate number can supply one.
-  var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /\b(D\d+)\/\1M\b(?![-:]\d)|[A-Z0-9]+(?:\.\d+)?(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME|PSTC|FMVSS|GMW|UL)(?=[\s-]?[A-Z]{0,2}[\s-]?\d)/g, timer = null, FILLER = Object.create(null);
+  var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /\b(D\d+)\/\1M\b(?![-:]\d)|[A-Z0-9]+(?:\.\d+)?(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME|PSTC|FTM|FMVSS|GMW|UL)(?=[\s-]?[A-Z]{0,2}[\s-]?\d)/g, timer = null, FILLER = Object.create(null);
   var NOJOIN = Object.create(null);   // question words are never method prefixes: Do any labs do 37 testing? keeps 37 apart
   'DO IN AT IS TO OF AN AS BY IF IT NO ON OR SO UP US WE BE UL'.split(' ').forEach(function (w) { NOJOIN[w] = 1; });
-  var CODE = /^(?:(D\d+)\/\1M|[A-Z]{0,2}\d+M?(?:-\d+[A-Z]?)*(?::\d{4})?)$/, AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1, PSTC: 1, FMVSS: 1, GMW: 1, UL: 1};
+  var CODE = /^(?:(D\d+)\/\1M|[A-Z]{0,2}\d+M?(?:-\d+[A-Z]?)*(?::\d{4})?)$/, AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1, PSTC: 1, FTM: 1, FMVSS: 1, GMW: 1, UL: 1};
   var QUAL = {TYPE: 1, TYPES: 1, PART: 1, PARTS: 1, SECTION: 1, SECTIONS: 1, CLASS: 1, GRADE: 1, PROCEDURE: 1, NUMBER: 1, NO: 1};
   // Question words and connectors are dropped when a real term remains. Method letters and qualifiers are never filler.
   'WHO WHAT WHERE WHICH DOES CAN GET FIND NEED FOR OF THE AND IN AT TO IS ARE WITH ANY TEST TESTS TESTING TESTED LAB LABS LABORATORY LABORATORIES'.split(' ').forEach(function (w) { FILLER[w] = 1; });

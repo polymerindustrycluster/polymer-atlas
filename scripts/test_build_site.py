@@ -2942,6 +2942,11 @@ class LabFinderTest(unittest.TestCase):
             r = subprocess.run([node, "-e", LABS_NODE], input=json.dumps({"items": its, "queries": qs, "js": js}), capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr)
             return json.loads(r.stdout)
+        finat = [{**items[0], "data-m": code, "data-s": "FINAT peel"}
+                 for code in ("FTM 1", "FTM 11", "ISO 1")] + items[3:6]
+        queries = [{"q": q} for q in ("FTM 1", "FTM11", "ISO 1", "ASTM 1")]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, finat, queries)],
+                         [[0], [1], [2], []])
         # Two rows in one scope, plus a same-method decoy with a different commercial code.
         sample = [dict(item) for item in items]
         for index, material, access, site in ((3, "rubber", "C1", "A"), (4, "plastic", "C1", "A")):
