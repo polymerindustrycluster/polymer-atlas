@@ -437,3 +437,56 @@ TST-000435,GMW14573,Thermal cycling,Thermal,,https://customer.a2la.org/index.cfm
 TST-000436,ASTM D794,Heat ageing,Weathering,,https://customer.a2la.org/index.cfm?event=directory.getDocument&accreditationPID=77F3CB66-4DAB-4FA4-A00B-8A85E8C43F4F&documentPID=02DD7B0F-902C-41AD-BC38-2FE6C83CD0B2,2026-12-20,codex lab-finder-2026-12-19
 TST-000437,ASTM D1183,Cyclic ageing,Weathering,,https://customer.a2la.org/index.cfm?event=directory.getDocument&accreditationPID=77F3CB66-4DAB-4FA4-A00B-8A85E8C43F4F&documentPID=02DD7B0F-902C-41AD-BC38-2FE6C83CD0B2,2026-12-20,codex lab-finder-2026-12-19
 TST-000438,ASTM D7984,Thermal effusivity,Thermal,,https://ace-laboratories.com/wp-content/uploads/2026/07/ACELaboratoriesCertScopeV016.pdf,2026-12-20,codex lab-finder-2026-12-19
+TST-000439,PSTC-4,Release,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000440,PSTC-5,Quick stick,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000441,PSTC-6,Rolling ball tack,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000442,PSTC-107,Shear adhesion of pressure-sensitive adhesive,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000443,PSTC-8,Unwind force,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000444,PSTC-9,Accelerated aging,Weathering,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000445,PSTC-11,Low-temperature adhesion to linerboard,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000446,PSTC-13,High-speed unwind,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000447,PSTC-14,Adhesion to fiberboard at 90 degrees under constant stress,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000448,PSTC-15,Adhesion of release-coated substrates by wet spread,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000449,PSTC-16,Loop tack,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000450,PSTC-133,Caliper and total thickness,Physical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000451,PSTC-34,Water vapor transmission rate,Permeation,WVTR,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000452,PSTC-35,Water penetration rate of pressure-sensitive tapes,Permeation,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000453,PSTC-38,Tear resistance of pressure-sensitive tapes,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000454,PSTC-39,Tear resistance of plastic films,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000455,FTM 1,Peel adhesion,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000456,FTM 2,Peel adhesion,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000457,FTM 3,Low-speed release,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000458,FTM 4,High-speed release,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000459,FTM 5,Accelerated aging and extended storage,Weathering,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000460,FTM 8,Shear resistance on a standard surface,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000461,FTM 9,Loop tack,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000462,FTM 11,Quality of silicone-coated substrates for self-adhesive laminates,Physical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000463,FTM 12,Adhesive coat weight,Physical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000464,FTM 13,Low-temperature adhesion,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000465,FTM 18,Dynamic shear,Mechanical,FINAT,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000466,ASTM D3611,Accelerated aging of pressure-sensitive tapes,Weathering,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000467,ASTM F1140,Burst testing,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000468,ASTM F2217,Coat weight by solvent wash,Physical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000469,ASTM D3164,Dynamic shear,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000470,ASTM D6252,Peel adhesion,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000471,ASTM D5375,High-speed liner removal from pressure-sensitive label stock,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000472,ASTM D2578,Surface energy by dyne test,Physical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000473,ASTM D5264,Sutherland rub,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000474,ASTM D1489,Total solids,Chemical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000475,ASTM D3811,Unwind force of pressure-sensitive tape,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000476,ASTM D3236,Hot melt viscosity,Flow,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000477,ASTM D2556,Room temperature viscosity,Flow,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000478,ASTM D3833,Water vapor transmission rate,Permeation,WVTR,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000479,ASTM D3816,Water penetration rate,Permeation,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000480,ISO 4587:2003,Tensile lap-shear strength of rigid-to-rigid bonded assemblies,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000481,ISO 8510-2:2006,180 degree peel of flexible-to-rigid bonded specimens,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000482,ISO 11339:2010,T-peel of flexible-to-flexible bonded assemblies,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000483,ISO 29862:2018,Peel adhesion of self-adhesive tapes,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000484,ISO 29863:2018,Static shear adhesion of self-adhesive tapes,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000485,ISO 29864:2018,Breaking strength and elongation at break of self-adhesive tapes,Mechanical,,https://www.chemsultants.com/adhesive-testing,2026-12-21,codex lab-services-2026-12-21
+TST-000486,,Chromatography,Chromatography,,https://ace-laboratories.com/laboratory-testing-services/analytical-testing/,2026-12-21,codex lab-services-2026-12-21
+TST-000487,,Crosslink density and state of cure by solvent swell,Chemical,Flory Rehner,https://ace-laboratories.com/laboratory-testing-services/analytical-testing/,2026-12-21,codex lab-services-2026-12-21
+TST-000488,,Extractables testing,Chemical,,https://ace-laboratories.com/laboratory-testing-services/analytical-testing/,2026-12-21,codex lab-services-2026-12-21
+TST-000489,,Inductively coupled plasma optical emission spectroscopy,Spectroscopy,ICP-OES,https://ace-laboratories.com/laboratory-testing-services/analytical-testing/,2026-12-21,codex lab-services-2026-12-21
+TST-000490,ASTM D6869,Titration,Chemical,,https://ace-laboratories.com/laboratory-testing-services/analytical-testing/,2026-12-21,codex lab-services-2026-12-21
+TST-000491,,X-ray fluorescence,Spectroscopy,XRF,https://ace-laboratories.com/laboratory-testing-services/analytical-testing/,2026-12-21,codex lab-services-2026-12-21
