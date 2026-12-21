@@ -82,6 +82,7 @@ organizations,ORG-000018,markets_served,infrastructure_civil,not_yet_checked,EVD
 organizations,ORG-000018,markets_served,rail_transportation,not_yet_checked,EVD-389053,
 organizations,ORG-000019,processes,mold_tool_making,not_yet_checked,,
 organizations,ORG-000020,processes,tooling_repair_maintenance,not_yet_checked,,
+organizations,ORG-000026,processes,rubber_molding_unspecified,stated,EVD-483537,2026-12-21
 organizations,ORG-000027,markets_served,dental,not_yet_checked,EVD-013362,
 organizations,ORG-000027,markets_served,food_processing_foodservice,not_yet_checked,EVD-013363,
 organizations,ORG-000027,markets_served,medical_healthcare_general,not_yet_checked,EVD-013364,

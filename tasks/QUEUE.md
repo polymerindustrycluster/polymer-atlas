@@ -902,3 +902,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-lab-records-1219 2026-12-20` **ATLAS-33 / ATLAS-40 · Lab Finder release.** Verify the five lab tables against 68 originals, keep services and dated site scopes separate, and check the production site and release. John at PIC and regional buyers, use check Dec 21. Replay `python3 -IB tasks/lab-finder-2026-12-19/check.py --store "$ATLAS_STORE"`. Branch `agent/codex/atlas-lab-release-1220`.
 
 - [ ] `claimed:atlas-lab-services-1221 2026-12-21` **ATLAS-33 / ATLAS-40 · Chemsultants and ACE services.** Replay both provider pages, preserve test codes and restrictions, exclude inferred locations, access and accreditation, and verify the database and Lab Finder outputs. [Task](lab-services-2026-12-21/README.md)
+
+- [ ] `claimed:atlas-company-services-1221 2026-12-21` **ATLAS-33 · Enterprise Rubber and Aetna Plastics Fabrication.** Verify two company fields from live and archived pages. Keep all site records unchanged. [Replay](pic18-company-services-2026-12-21/README.md)
