@@ -1448,7 +1448,7 @@ recommendations”) and, for the library cards, chose “try both”.
    type, like ‘blow mold tech’; this covers 19 plants”.** This extends the permit rule of 2026-11-22 (G1 in the
    [rulings record](tasks/owner-rulings-2026-11-22/README.md)) to filings and job titles. A general name (mixer, blender,
    paint booth) still fills nothing. The 19 counted every filing with a word for a type of process, including work areas and
-   EPA air rules, which the answer does not cover. The merge check passes an OSHA row at 5 of the 19 today.
+   EPA air rules, which the answer does not cover. The merge check passes an OSHA row at 7 of the 19 today.
 3. **May a parent's website speak for the company? “Only if it names the company or plant”.**
 4. **Library cards: both.** “Have a reader settle the 22 held Data Axle size matches” and “Sign in to NewsBank with me and
    test 20 articles”. The NewsBank test is done. For the size matches only a comparison by script is done: no reader has
@@ -1456,3 +1456,6 @@ recommendations”) and, for the library cards, chose “try both”.
 
 No batch has used items 2 or 3 yet, and SCHEMA §4.13 does not state them yet. The per-row proof, the second-family reading and
 the round 20 plant rule still apply to every value.
+
+Later the same evening the owner approved the next batch: “Yes, about 7 plants”, five from OSHA rows and two from Ohio EPA
+permits. It starts after #690 merges and its audit passes, and it uses only rules already approved.
