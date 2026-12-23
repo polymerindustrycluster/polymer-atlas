@@ -1447,10 +1447,12 @@ recommendations”) and, for the library cards, chose “try both”.
 2. **May a job title or machine name in an OSHA or EPA filing at the plant's address prove a process? “Yes, if it names the
    type, like ‘blow mold tech’; this covers 19 plants”.** This extends the permit rule of 2026-11-22 (G1 in the
    [rulings record](tasks/owner-rulings-2026-11-22/README.md)) to filings and job titles. A general name (mixer, blender,
-   paint booth) still fills nothing. The merge check can judge 7 of the 19 plants today and has no route for the other 12.
+   paint booth) still fills nothing. The 19 counted every filing with a word for a type of process, including work areas and
+   EPA air rules, which the answer does not cover. The merge check passes an OSHA row at 5 of the 19 today.
 3. **May a parent's website speak for the company? “Only if it names the company or plant”.**
 4. **Library cards: both.** “Have a reader settle the 22 held Data Axle size matches” and “Sign in to NewsBank with me and
-   test 20 articles”. Both are done; section 3 of [ACQUISITION](docs/ACQUISITION.md) has the results.
+   test 20 articles”. The NewsBank test is done. For the size matches only a comparison by script is done: no reader has
+   settled one, and all 21 still held stay held. Section 3 of [ACQUISITION](docs/ACQUISITION.md) has the results.
 
 No batch has used items 2 or 3 yet, and SCHEMA §4.13 does not state them yet. The per-row proof, the second-family reading and
 the round 20 plant rule still apply to every value.
