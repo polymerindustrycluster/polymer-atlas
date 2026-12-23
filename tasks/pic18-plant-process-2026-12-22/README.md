@@ -26,26 +26,39 @@ Spectrum keeps `compounding_unspecified`; the two typed values sit beside it.
 ## Why 4 plants and not 26
 
 On December 22 the owner chose "One small pull request first: the 26 plants with no process where the quote is tied to the
-plant and names the type". That count was too high. It treated a company with one plant in the Atlas as a company with one
-plant. The ruling of 2026-11-23 (round 20) asks for more: the page names the plant's city, or the company has one site.
+plant and names the type". That count was too high. A script made it the same evening, from a trial on the 335 active PIC-18
+plants (tiers A to C) with no process. It counted a plant when both model families read a typed process on the company's website,
+the Atlas held one site for the company, and the pages printed that site's street or town. One site in the Atlas does not mean
+one plant. The ruling of 2026-11-23 (round 20) asks for more: the page names the plant's city, or the company has one site.
 
 I read each company's own contact and location pages against that rule. Of the 26 plants, 4 pass and 22 are in
-[HELD.csv](HELD.csv) with a reason each. The company values follow the same ruling, which fills the company record when the
-plant is not proved.
+[HELD.csv](HELD.csv) with a reason each. HELD.csv also has four plants that were not among the 26: Additive Engineering
+Solutions, Grafix, American Colors and Spectrum Dispersions. Every held value is in CLAIMS_CHECKED.csv too, with verdict `held`.
+The company values follow the same ruling, which fills the company record when the plant is not proved.
 
 ## How a value got in
 
 [SPEC.md](SPEC.md) holds the rules, written before anyone read an item.
 
 1. The sentence is word for word in an archived copy of the company's page less than two years old, and on the live page on
-   December 22, in ordinary text and not a heading.
+   December 22, in ordinary text inside one paragraph or list item, and not a heading.
 2. Two readers, Codex GPT-6.2 Sol (OpenAI) and Gemini Helium (Google), each judged 39 items without seeing the other's answers:
    29 values and 10 known wrong ones, unmarked. A value needed both to accept. Of 29, 18 passed.
 3. Each reader accepted 1 of the 10 wrong items, the same one: Advanced Drainage Systems, recycling. The rule was to stop at 2.
 4. No earlier hold or withdrawal names the record and the value.
 
+Mercury's first sentence (Q23) ran from a list item into the next paragraph. The whole sentence replaced it (Q40). The same two
+readers judged it beside three of the ten wrong items (Q41 to Q43); both accepted it and refused the three.
+
 [READS.csv](READS.csv) has every verdict and reason. [CANDIDATES.csv](CANDIDATES.csv) has each sentence, its archived copy and,
 for a plant, the page that prints its address.
+
+What the reader of these values should know:
+
+- **One plant only** is a reading. The check counts Atlas sites and looks for the printed address. It cannot see a second plant
+  that a page names.
+- Kent Displays' page never names a polymer. It says flexible substrates, optical films and adhesive materials.
+- Advanced Cryogenic's page shows granulation for reuse or recycling. It does not show pellets, which the same term also covers.
 
 ## Limits this batch found in the merge check
 
@@ -61,6 +74,8 @@ of the 18 rows, 10 support tier A, 6 tier B and 2 tier C.
 
 ## Replay
 
+Python 3.11 or newer.
+
 ```sh
 python3 -IB tasks/pic18-plant-process-2026-12-22/check.py --store "$ATLAS_STORE"
 python3 -IB tasks/pic18-plant-process-2026-12-22/check.py --public
@@ -68,5 +83,5 @@ python3 -B scripts/validate.py
 python3 -B scripts/check_row_loss.py --base ed54b606991e3e7de4cdb546bb26f7b114a4f4e2
 ```
 
-The first command checks all saved input files. The second fetches each archived and live page once. Both rebuild the six data
-tables from the base, compare every byte, and refuse the planted errors.
+The first command checks every saved input file against its receipt. The second fetches each archived and live page once. Both
+rebuild the six data tables from the base, compare every byte, and refuse the planted errors.
