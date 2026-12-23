@@ -1,0 +1,44 @@
+table,record_id,field,value,why_held
+organizations,ORG-000211,processes,additive_manufacturing_polymer,"The site puts its text inside a block labelled ""page-has-no-sidebar"", so the merge check reads an empty page."
+organizations,ORG-000211,processes,mold_tool_making,"The site puts its text inside a block labelled ""page-has-no-sidebar"", so the merge check reads an empty page."
+organizations,ORG-000246,processes,coating_applying,One reader refused: the page does not say the company applies the coating itself.
+organizations,ORG-000246,processes,printing_decorating_plastics,"Both readers refused: it prints on coated webbing, not on plastic film or parts."
+organizations,ORG-000666,processes,pigment_colorant_dispersion,"Both readers refused: the sentence is history, not a present statement."
+organizations,ORG-001396,processes,coating_applying,"The site puts its text inside a block labelled ""header-wrapper"", so the merge check reads only ""Skip to content""."
+organizations,ORG-001396,processes,pressure_sensitive_tape_manufacture,"The site puts its text inside a block labelled ""header-wrapper"", so the merge check reads only ""Skip to content""."
+organizations,ORG-001528,processes,additive_manufacturing_polymer_production,Both readers refused: the page does not say the printed material is a polymer.
+organizations,ORG-001570,processes,injection_molding,No archived copy of the page inside two years.
+organizations,ORG-001576,processes,printing_decorating_plastics,"The only archived copy inside two years is stored as zstd, which the merge check cannot open."
+organizations,ORG-001636,processes,coating_applying,No archived copy of the page inside two years.
+organizations,ORG-002007,processes,plastics_fabrication_welding,"Both readers refused: the welding is shown on a non-woven polyester duct, not a plastic part."
+sites,SITE-000011,processes,polymerization,"The company's contact page prints a different address, 370 Falls Commerce Parkway, Cuyahoga Falls."
+sites,SITE-000224,processes,additive_manufacturing_polymer,"The site puts its text inside a block labelled ""page-has-no-sidebar"", so the merge check reads an empty page."
+sites,SITE-000224,processes,mold_tool_making,"The site puts its text inside a block labelled ""page-has-no-sidebar"", so the merge check reads an empty page."
+sites,SITE-000262,processes,coating_applying,The company has more than one plant and the page does not say which one does this.
+sites,SITE-000262,processes,printing_decorating_plastics,The company has more than one plant and the page does not say which one does this.
+sites,SITE-000285,processes,fluoropolymer_lining,"This record is the headquarters; the company lists its Production Center at 8950 Dutton Drive, Twinsburg."
+sites,SITE-000285,processes,plastics_fabrication_welding,"This record is the headquarters; the company lists its Production Center at 8950 Dutton Drive, Twinsburg."
+sites,SITE-000312,processes,laminating,The words do not say the company laminates.
+sites,SITE-000338,processes,rubber_mixing_compounding,The words do not say the company mixes rubber.
+sites,SITE-000367,processes,adhesive_sealant_formulation,The page is a group site and does not name this plant.
+sites,SITE-000383,processes,die_cutting_converting,Both readers refused: the address is a global headquarters.
+sites,SITE-000383,processes,laminating,Both readers refused: the address is a global headquarters.
+sites,SITE-000426,processes,rubber_molding_compression,"The company lists two plants, West Salem and Greenwich."
+sites,SITE-000436,processes,potting_encapsulation_casting,Open question for the owner: does casting filled resin count as this term?
+sites,SITE-000443,processes,printing_decorating_plastics,The page places the work at plants elsewhere.
+sites,SITE-000462,processes,plastics_fabrication_welding,The company has more than one plant and the page does not say which one does this.
+sites,SITE-000490,processes,injection_molding,"Withdrawn on 2026-11-16: the company also has a plant in Matamoros, Mexico."
+sites,SITE-000717,processes,pigment_colorant_dispersion,Both readers refused: the company lists several plants and the sentence is history.
+sites,SITE-000764,processes,tire_retreading,"The words are a heading, not a statement."
+sites,SITE-000936,processes,latex_dipping_foaming,Rejected by readers on 2026-11-24.
+sites,SITE-001437,processes,die_cutting_converting,The company's pages print no plant address.
+sites,SITE-001511,processes,coating_formulation,One reader refused: one contact address does not show the company has one plant.
+sites,SITE-001511,processes,pigment_colorant_dispersion,One reader refused: one contact address does not show the company has one plant.
+sites,SITE-001593,processes,additive_manufacturing_polymer_production,Both readers refused: the page does not say the printed material is a polymer.
+sites,SITE-001647,processes,printing_decorating_plastics,"The only archived copy inside two years is stored as zstd, which the merge check cannot open."
+sites,SITE-001649,processes,printing_decorating_plastics,The page offers printed laminate signs; it does not say this plant prints them.
+sites,SITE-001695,processes,regrind_pelletizing,The company has more than one plant and the page does not say which one does this.
+sites,SITE-001731,processes,recycling_mechanical,Open pull request #686 changes this record to a warehouse.
+sites,SITE-001852,processes,die_cutting_converting,The company lists five locations; the company record already holds the term.
+sites,SITE-001986,processes,potting_encapsulation_casting,Open question for the owner: does casting filled resin count as this term?
+sites,SITE-002001,processes,compression_molding,The company lists four facilities.

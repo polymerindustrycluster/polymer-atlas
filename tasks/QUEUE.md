@@ -906,3 +906,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-docs-enrich-1222 2026-12-22` **ATLAS-33 · Docs only: the December 22 owner answers and the enrichment trial.** One DECISIONS entry with the four answers, six ACQUISITION rows, and a registry and SOURCES row for NewsBank. No `data/` change. Check: `python3 tasks/acquisition-record-2026-11-24/check.py`. First user: John at PIC, choosing the next acquisition step. Check use on December 29.
 
 - [ ] `claimed:atlas-company-services-1221 2026-12-21` **ATLAS-33 · Enterprise Rubber and Aetna Plastics Fabrication.** Verify two company fields from live and archived pages. Keep all site records unchanged. [Replay](pic18-company-services-2026-12-21/README.md)
+
+- [ ] `claimed:atlas-plant-process-1222 2026-12-22` **ATLAS-33 · Process values from company websites, first batch.** Add 18 values from archived company pages: 6 on 4 plants, 12 on 9 companies. Two blind readers had to accept each one. 43 other values are held with a reason. [Replay](pic18-plant-process-2026-12-22/README.md)
