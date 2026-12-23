@@ -41,8 +41,8 @@ SAM.gov route is an owner ruling. The certificate and its 13 tests wait for the 
   the new base: both change `data/sites_OH.csv` and the end of `tasks/QUEUE.md`.
 - The 18 standards without a method need a sourced name first.
 - No second model family has read this batch.
-- Six pages were saved from a browser and two over plain HTTPS. They sit in this Mac's copy of the store path below; copy them to
-  the shared store before a review.
+- Six pages were saved from a browser and two over plain HTTPS. All eight are in the shared
+  store at `raw/lab-finder/2026-12-23-smithers/`, with checksums. The browser pages hold one browser-extension message.
 
 ## Check
 
