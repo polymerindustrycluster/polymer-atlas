@@ -31,7 +31,9 @@ OSHA = dict(establishment_id="1226736", company_name="little tikes", street_addr
 OSHA_URL = "https://www.osha.gov/sites/default/files/ITA_Case_Detail_Data_2024_through_12-31-2025.zip"
 UNIT = "EPDM Rubber Roofing Line: calendering/extrusion line (2 calenders and 2 extruders)"
 HOLDER = "permittee: Johns Manville-Milan Plant; address: 49 Lockwood Rd, Milan, OH 44846"
+TITLE = "the job title does not name blow molding"
 PERMIT = "Ohio EPA Air Services eDocument 4073758, facility 0322002004, permit P0139406, issued 2026-04-07"
+AS_OF = date(2026, 12, 23)
 
 
 def require(ok, why):
@@ -41,6 +43,14 @@ def require(ok, why):
 
 def git(*args):
     return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True).stdout
+
+
+def fields(line):
+    return next(csv.reader([line.decode()]))
+
+
+def records(blob):
+    return list(csv.DictReader(io.StringIO(blob.decode())))
 
 
 def tree(ref):
@@ -71,18 +81,22 @@ def value(ev):
     return ev["claim_detail"].split()[1]
 
 
+def reworded(ev, old, new):
+    return ev | dict(claim_detail=ev["claim_detail"].replace(old, new))
+
+
 def expected(evs):
     """Edit only the cells this batch names; every other byte comes from the base."""
     files = {p: git("show", f"{BASE}:{p}") for p in (SITES, ORGS, BASIS, SITE_EV, ORG_EV)}
 
     def cell(path, rid, column, old, new):
         lines = files[path].splitlines(keepends=True)
-        header = next(csv.reader([lines[0].decode()]))
+        col = fields(lines[0]).index(column)
         at = [i for i, x in enumerate(lines) if x.startswith(rid.encode() + b",")]
         require(len(at) == 1, f"{rid} is not one line")
-        cells = next(csv.reader([lines[at[0]].decode()]))
-        require(cells[header.index(column)] == old, f"{rid} {column} is not what the batch expects")
-        cells[header.index(column)] = new
+        cells = fields(lines[at[0]])
+        require(cells[col] == old, f"{rid} {column} is not what the batch expects")
+        cells[col] = new
         out = io.StringIO()
         csv.writer(out, lineterminator="\n").writerow(cells)
         lines[at[0]] = out.getvalue().encode()
@@ -90,7 +104,7 @@ def expected(evs):
 
     def append(path, rows):
         out = io.StringIO()
-        csv.DictWriter(out, next(csv.reader([files[path].splitlines()[0].decode()])), lineterminator="\n").writerows(rows)
+        csv.DictWriter(out, fields(files[path].splitlines()[0]), lineterminator="\n").writerows(rows)
         files[path] += out.getvalue().encode()
 
     sites = [e for e in evs if e["record_table"] == "sites"]
@@ -100,7 +114,7 @@ def expected(evs):
     cell(ORGS, "ORG-000911", "trade_names", held, f"{held}; {ALIAS}")
     append(SITE_EV, sites)
     append(ORG_EV, [e for e in evs if e["record_table"] == "organizations"])
-    basis = list(csv.DictReader(io.StringIO(files[BASIS].decode())))
+    basis = records(files[BASIS])
     basis += [dict(zip(value_basis.COLS, ("sites", e["record_id"], "processes", value(e), "filing", e["evidence_id"], e["observed_date"]))) for e in sites]
     files[BASIS] = value_basis.render(sorted(basis, key=value_basis.KEY)).encode()
     return files
@@ -110,13 +124,13 @@ def data_problems(want, base, head, blobs):
     return [p for p in sorted(set(base) | set(head)) if p not in want and base.get(p) != head.get(p)] + [p for p in want if blobs[p] != want[p]]
 
 
-def osha_problem(rows, evs):
+def osha_problem(rows, evs, cited=OSHA):
     """The stored row is the cited one, and it says what the evidence row says."""
-    if len(rows) != 1 or any(rows[0].get(k) != v for k, v in OSHA.items()):
+    if len(rows) != 1 or any(rows[0].get(k) != v for k, v in cited.items()):
         return "the stored OSHA row is not the cited row"
     ev, r = evs[0], rows[0]
     if value(ev) != "blow_molding" or not re.match(r"Blow ?mold", r["job_description"]):
-        return "the job title does not name blow molding"
+        return TITLE
     if any(f in r for f in ("ein", "date_of_incident")) or any(k.startswith("NEW_NAR") for k in r):
         return "the stored row carries fields the batch does not need"
     return ""
@@ -130,7 +144,7 @@ def permit_problem(pages, evs):
     if "to: Johns Manville-Milan Plant 49 Lockwood Rd Milan, OH 44846" not in flat[4]:
         return "page 5 does not name the holder and address"
     end = re.search(r"Expiration Date: (\d\d)/(\d\d)/(\d{4})", flat[4])
-    if "Permit Number: P0139406" not in flat[4] or not end or f"{end[3]}-{end[1]}-{end[2]}" <= "2026-12-23":
+    if "Permit Number: P0139406" not in flat[4] or not end or f"{end[3]}-{end[1]}-{end[2]}" <= AS_OF.isoformat():
         return "the permit is not the cited one or has expired"
     words = {"rubber_calendering": ("Rubber", "calenders"), "rubber_extrusion": ("Rubber", "extruders")}
     if any(not all(w in e["claim_detail"] for w in words.get(value(e), ("?",))) for e in evs[1:3]):
@@ -158,7 +172,7 @@ def gate_verdicts(evs):
     idx, base = gate.Index.load(), gate.Index.load(BASE)
     for e in evs:
         e["_at"] = SITE_EV if e["record_table"] == "sites" else ORG_EV
-    out = {v["evidence_id"]: v for v in gate.judge_all(evs, idx, strict_as_of=date(2026, 12, 23))}
+    out = {v["evidence_id"]: v for v in gate.judge_all(evs, idx, strict_as_of=AS_OF)}
     extra = gate.check_address_routes(list(out.values()), {e["evidence_id"]: e for e in evs}, idx, base, [], None, evs)
     return [out[e["evidence_id"]]["verdict"] for e in evs], extra
 
@@ -178,8 +192,8 @@ def main():
     require(set(listed) == {PERMIT_PDF, OSHA_ROW, RECEIPT}, "INPUTS.sha256 does not list exactly the three inputs")
     raw = {f: (a.store / f).read_bytes() for f in listed}
     require(all(hashlib.sha256(raw[f]).hexdigest() == h for f, h in listed.items()), "a stored input changed")
-    osha = list(csv.DictReader(io.StringIO(raw[OSHA_ROW].decode())))
-    receipt, = csv.DictReader(io.StringIO(raw[RECEIPT].decode()))
+    osha = records(raw[OSHA_ROW])
+    receipt, = records(raw[RECEIPT])
     require(receipt["url"] == OSHA_URL, "the receipt names another file")
     pages = subprocess.run(["pdftotext", "-layout", "-", "-"], input=raw[PERMIT_PDF], check=True, capture_output=True).stdout.decode().split("\f")
     reads = list(csv.DictReader(open(HERE / "READS.csv", newline="", encoding="utf-8")))
@@ -196,22 +210,21 @@ def main():
         whole = "replayed"
 
     # Planted errors: each one must be refused.
-    old = {f: git("show", f"{BASE}:{f}") for f in want}
-    tests = {f"{f} unchanged": data_problems(want, base, head, {**blobs, f: old[f]}) for f in want}
+    tests = {f"{f} unchanged": data_problems(want, base, head, {**blobs, f: git("show", f"{BASE}:{f}")}) for f in want}
     tests["a neighbour row lost"] = data_problems(want, base, head, {**blobs, SITES: b"".join(blobs[SITES].splitlines(keepends=True)[:-1])})
     tests["another data file changed"] = data_problems(want, base, {**head, "data/people.csv": "0" * 40}, blobs)
-    tests["a general job title"] = osha_problem([osha[0] | dict(job_description="Assembler")], evs)
+    tests["a general job title"] = osha_problem([osha[0] | (general := dict(job_description="Assembler"))], evs, OSHA | general) == TITLE
     tests["another plant's row"] = osha_problem([osha[0] | dict(establishment_id="910101")], evs)
-    swapped = [evs[0] | dict(claim_detail=evs[0]["claim_detail"].replace("blow_molding", "rotational_molding")), *evs[1:]]
-    tests["another value on the OSHA row"] = osha_problem(osha, swapped)
+    swapped = [reworded(evs[0], "blow_molding", "rotational_molding"), *evs[1:]]
+    tests["another value on the OSHA row"] = osha_problem(osha, swapped) == TITLE
     tests["the unit on another page"] = permit_problem([*pages[:19], "", *pages[19:]], evs)
     tests["an expired permit"] = permit_problem([x.replace("02/02/2031", "02/02/2026") for x in pages], evs)
-    tests["another value on the permit"] = permit_problem(pages, [evs[0], evs[1] | dict(claim_detail=evs[1]["claim_detail"].replace("rubber_calendering", "tire_manufacturing")), *evs[2:]])
+    tests["another value on the permit"] = permit_problem(pages, [evs[0], reworded(evs[1], "rubber_calendering", "tire_manufacturing"), *evs[2:]])
     tests["one reader refused"] = reading_problem([r | dict(openai="REJECT") if r["claim"].startswith("blow_molding") else r for r in reads], evs)
     tests["a careless reader"] = reading_problem([r | dict(google="ACCEPT") if r["kind"] == "known wrong" else r for r in reads], evs)
-    moved = [dict(e, claim_detail=e["claim_detail"].replace("2180 Barlow Rd", "2100 Barlow Rd").replace("49 Lockwood", "33 Lockwood")) for e in evs]
+    moved = [reworded(reworded(e, "2180 Barlow Rd", "2100 Barlow Rd"), "49 Lockwood", "33 Lockwood") for e in evs]
     tests["other streets"] = "PASS" not in gate_verdicts(moved)[0]
-    renamed = [dict(evs[0], claim_detail=evs[0]["claim_detail"].replace("little tikes", "MGA Entertainment"))]
+    renamed = [reworded(evs[0], "little tikes", "MGA Entertainment")]
     tests["the parent's name"] = gate_verdicts(renamed)[0] != ["PASS"]
     missed = [n for n, r in tests.items() if not r]
     require(not missed, f"planted errors passed: {missed}")
