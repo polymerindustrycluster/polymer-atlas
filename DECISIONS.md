@@ -1433,3 +1433,24 @@ and location. This exception supplies a request link only. All other services ke
 ## 2026-12-20 · Commercial availability in Lab Finder
 
 An engineer needs to know whether a listed facility normally takes outside work. Preserve A2LA’s commercial code at the named site and certificate with its own dated directory source. A listing does not promise a particular method, an open intake or a price. Never infer access for another certificate, location or service. Keep the Westlake entries blank because the directory location for the shared scope is in Florida.
+
+## 2026-12-22 · Owner answers 20:01: process for plants, filings, parent websites, library cards
+
+A one-hour trial read the websites, federal filings and library sources behind the 335 active tier A to C PIC-18
+manufacturing plants with no process. The owner then took the recommended options on items 1 to 3 (“I'd say go with your
+recommendations”) and, for the library cards, chose “try both”.
+
+1. **First batch: “One small pull request first: the 26 plants with no process where the quote is tied to the plant and names
+   the type”.** The count offered was wrong. Under the round 20 rule of 2026-11-23, 4 of the 26 plants pass and 22 are held.
+   #690 carries 6 values on those 4 plants and 12 values on 9 companies. The company values go past the option's words; they
+   rest on round 20, which lets a company's own page fill its company record.
+2. **May a job title or machine name in an OSHA or EPA filing at the plant's address prove a process? “Yes, if it names the
+   type, like ‘blow mold tech’; this covers 19 plants”.** This extends the permit rule of 2026-11-22 (G1 in the
+   [rulings record](tasks/owner-rulings-2026-11-22/README.md)) to filings and job titles. A general name (mixer, blender,
+   paint booth) still fills nothing. The merge check can judge 7 of the 19 plants today and has no route for the other 12.
+3. **May a parent's website speak for the company? “Only if it names the company or plant”.**
+4. **Library cards: both.** “Have a reader settle the 22 held Data Axle size matches” and “Sign in to NewsBank with me and
+   test 20 articles”. Both are done; section 3 of [ACQUISITION](docs/ACQUISITION.md) has the results.
+
+No batch has used items 2 or 3 yet, and SCHEMA §4.13 does not state them yet. The per-row proof, the second-family reading and
+the round 20 plant rule still apply to every value.
