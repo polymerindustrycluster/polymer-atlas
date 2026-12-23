@@ -10,7 +10,8 @@ ValenSil's [expansion page](https://valensil.com/2023-expansion.html) describes 
 Avon Lake, in production since September 2023, with the Avon plant still running. Both readers and the builder missed that page.
 
 **What changes.** The plant's process goes back to blank. The evidence row EVD-484640, its archive link and its value-basis row go
-too; [REMOVALS.csv](REMOVALS.csv) declares them and [withdrawn.csv](withdrawn.csv) keeps the row and the reason. The plant's rows are
+too. [REMOVALS.csv](REMOVALS.csv) declares the first two, `check.py` covers all three, and [withdrawn.csv](withdrawn.csv) keeps
+the evidence row and the reason. The plant's rows are
 again as they were before #690. EVD-484640 stays unused.
 
 **What stays.** ValenSil's company record, ORG-001506, already held `coating_formulation` on the same sentence (EVD-170030). The other
