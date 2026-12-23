@@ -63,18 +63,25 @@ def bodies(cands, store):
     return out
 
 
-def readings(cands, reads):
+def key(r):
+    return r["table"], r["record_id"], r["value"]
+
+
+def reading_problem(cands, reads):
     """Both readers accepted every value that goes in, and neither accepted two or more of the ten known wrong items."""
     by = {r["item"]: r for r in reads}
     wrong = [r for r in reads if r["kind"] == "known wrong"]
-    require(len(by) == len(reads) == 39 and len(wrong) == 10, "reading count")
+    if (len(by), len(reads), len(wrong)) != (39, 39, 10):
+        return "reading count"
     for reader in ("openai", "google"):
-        require(sum(r[reader] != "REFUSE" for r in wrong) < 2, f"{reader} accepted too many wrong items")
+        if sum(r[reader] != "REFUSE" for r in wrong) >= 2:
+            return f"{reader} accepted too many wrong items"
     for c in cands:
-        r = by[c["item"]]
-        require((r["kind"], r["level"], r["value"], r["quote"], r["openai"], r["google"]) ==
-                ("value", {"sites": "plant", "organizations": "company"}[c["table"]], c["value"], c["quote"], "ACCEPT", "ACCEPT"),
-                f"{c['item']} was not accepted by both readers")
+        r, level = by[c["item"]], {"sites": "plant", "organizations": "company"}[c["table"]]
+        if ((r["kind"], r["level"], r["value"], r["quote"], r["openai"], r["google"])
+                != ("value", level, c["value"], c["quote"], "ACCEPT", "ACCEPT")):
+            return f"{c['item']} was not accepted by both readers"
+    return ""
 
 
 def page_problem(c, pages):
@@ -91,8 +98,9 @@ def page_problem(c, pages):
     return ""
 
 
-def plant_problem(c, site, sites, pages):
-    if [r["site_id"] for r in sites if r["org_id"] == site["org_id"]] != [site["site_id"]]:
+def plant_problem(c, sites, pages):
+    site = sites[c["record_id"]]
+    if sum(s["org_id"] == site["org_id"] for s in sites.values()) != 1:
         return "the Atlas holds another plant for this company"
     words, page = c["plant_words"], whole_page(pages[c["plant_capture"]])
     if not words or words not in page or not re.search(rf"\b{re.escape(site['city'])}\b", page):
@@ -100,21 +108,21 @@ def plant_problem(c, site, sites, pages):
     return ""
 
 
-def expected(cands, pages):
+def expected(cands, pages, sites):
     base = {t: parse(base_blob(BASE, path)) for t, (path, _, _) in TABLES.items()}
-    sites = [r for p in prior.shards(BASE, r"data/sites_[A-Z]+\.csv") for r in parse(base_blob(BASE, p))[1]]
     basis = parse(base_blob(BASE, BASIS))[1]
-    evidence, proofs, links, claims = {t: [] for t in TABLES}, [], [], []
-    require([(c["table"], c["record_id"], c["value"]) for c in cands] ==
-            sorted({(c["table"], c["record_id"], c["value"]) for c in cands}), "repeated or unsorted value")
+    evidence, proofs, links, claims = [], [], [], []
+    keys = [key(c) for c in cands]
+    require(keys == sorted(set(keys)), "repeated or unsorted value")
     for n, c in enumerate(cands):
-        table, rid, value = c["table"], c["record_id"], c["value"]
-        row, = [r for r in base[table][1] if r[TABLES[table][1]] == rid]
+        table, rid, value = key(c)
+        id_col = TABLES[table][1]
+        row, = [r for r in base[table][1] if r[id_col] == rid]
         held = [v for v in row["processes"].split(";") if v]
         require(value in prior.vocabulary("processes") and value not in held, f"{rid} {value}: unknown or already held")
         prior.prior_withdrawal(BASE, rid, value)
         require(not prior.field_only_holds(BASE, rid, "processes", value), f"{rid}: unsettled hold")
-        problem = page_problem(c, pages) or (table == "sites" and plant_problem(c, row, sites, pages))
+        problem = page_problem(c, pages) or (table == "sites" and plant_problem(c, sites, pages))
         require(not problem, f"{rid} {value}: {problem}")
         row["processes"] = ";".join(sorted(held + [value]))
         eid, stamp = f"EVD-{FIRST_ID + n}", gate.ARCHIVE_RE.fullmatch(c["capture"])[1]
@@ -122,7 +130,7 @@ def expected(cands, pages):
         ev = dict(evidence_id=eid, record_table=table, record_id=rid, claim_type="scope",
                   claim_detail=f"Processes: {value} (Wayback capture); quote: {c['quote']}", source_class="own_site", source_ref=c["url"],
                   observed_date=DAY, tier_effect="supports_" + row["verification_tier"], created_by=LABEL, notes="", address_role="")
-        evidence[table].append(ev)
+        evidence.append(ev)
         links.append(dict(evidence_id=eid, archive_ref=c["capture"].replace("id_/", "/", 1), captured_at=captured, created_by=LABEL))
         proofs.append(dict(evidence_id=eid, record_id=rid, claim_sha256=gate.claim_sha256(ev), capture=c["capture"],
                            capture_date=captured, capture_sha256=c["capture_sha256"], quote_offset=c["quote_offset"],
@@ -135,16 +143,9 @@ def expected(cands, pages):
              f"tasks/{HERE.name}/CLAIMS_CHECKED.csv": encode(claims, prior.CLAIM_COLS)}
     for table, (path, _, ev_path) in TABLES.items():
         cols, rows, ending = base[table]
-        files |= {path: encode(rows, cols, ending), ev_path: append_csv(BASE, ev_path, evidence[table])}
-    return files, evidence["organizations"] + evidence["sites"], proofs, links, sites
-
-
-def refused(call):
-    try:
-        call()
-    except SystemExit:
-        return True
-    return False
+        files[path] = encode(rows, cols, ending)
+        files[ev_path] = append_csv(BASE, ev_path, [ev for ev in evidence if ev["record_table"] == table])
+    return files, evidence, proofs, links
 
 
 def main():
@@ -153,46 +154,51 @@ def main():
     routes.add_argument("--store", type=Path)
     routes.add_argument("--public", action="store_true")
     cands, reads = prior.read_csv(HERE / "CANDIDATES.csv", COLS), prior.read_csv(HERE / "READS.csv", READ_COLS)
-    readings(cands, reads)
+    held = prior.read_csv(HERE / "HELD.csv", ["table", "record_id", "field", "value", "why_held"])
+    require(not {key(c) for c in cands} & {key(h) for h in held}, "a held value went in")
+    problem = reading_problem(cands, reads)
+    require(not problem, problem)
     pages = bodies(cands, p.parse_args().store)
-    files, evidence, proofs, links, sites = expected(cands, pages)
+    old = gate.Index.load(BASE)
+    files, evidence, proofs, links = expected(cands, pages, old.sites)
     for path, data in files.items():
         require((ROOT / path).read_bytes() == data, f"{path} differs from the rebuild")
     changed = set(prior.git("diff", "--name-only", BASE, "--", "data/").decode().splitlines())
     require(changed == {f for f in files if f.startswith("data/")}, "unexpected data change")
 
-    idx, old = gate.Index.load(), gate.Index.load(BASE)
+    idx = gate.Index.load()
     builder = gate.builder_family((HERE / "README.md").read_bytes())
     require(builder == "anthropic", "builder")
     planted = 0
     for ev, proof, link in zip(evidence, proofs, links, strict=True):
         require(gate.judge(ev, idx)[:2] == ("READ_REQUIRED", "mechanics_clear"), "mechanics")
 
-        def problem(pr):
+        def proof_problem(pr):
             return gate.proof_problem(pr, ev, idx, old, link, date.fromisoformat(DAY), builder, pages.__getitem__)
-        require(not problem(proof), f"{ev['evidence_id']}: {problem(proof)}")
+        problem = proof_problem(proof)
+        require(not problem, f"{ev['evidence_id']}: {problem}")
         for bad in (dict(quote_offset=str(int(proof["quote_offset"]) + 1)), dict(reader_family="anthropic"), dict(record_id="ORG-000001"),
                     dict(capture_sha256="0" * 64), dict(verdict="REJECT")):
-            require(problem(proof | bad), "accepted altered proof")
+            require(proof_problem(proof | bad), "accepted altered proof")
             planted += 1
 
     # Planted errors: each one must stop the build.
-    held = prior.read_csv(HERE / "HELD.csv", ["table", "record_id", "field", "value", "why_held"])
-    require(not {(c["table"], c["record_id"], c["value"]) for c in cands} & {(h["table"], h["record_id"], h["value"]) for h in held},
-            "a held value went in")
     plant = next(c for c in cands if c["table"] == "sites")
-    site = next(r for r in sites if r["site_id"] == plant["record_id"])
-    twin = [*sites, dict(site, site_id="SITE-999999")]
-    require(all((page_problem(plant | dict(value="blow_molding"), pages),
-                 page_problem(plant | dict(quote=plant["quote"].replace("custom", "medical")), pages),
-                 plant_problem(plant, site, twin, pages),
-                 plant_problem(plant | dict(plant_words="1 Other Street"), site, sites, pages))), "accepted a wrong value, sentence or plant")
+    twin = old.sites | {"SITE-999999": old.sites[plant["record_id"]]}
     flip = [r | dict(google="REFUSE") if r["item"] == plant["item"] else r for r in reads]
     lax = [r | dict(openai="ACCEPT") if r["kind"] == "known wrong" else r for r in reads]
-    require(refused(lambda: readings(cands, flip)) and refused(lambda: readings(cands, lax)), "accepted a refused value or a careless reader")
-    print(f"PASS {len(cands)} process values: {sum(c['table'] == 'sites' for c in cands)} on "
-          f"{len({c['record_id'] for c in cands if c['table'] == 'sites'})} plants and {sum(c['table'] != 'sites' for c in cands)} on "
-          f"{len({c['record_id'] for c in cands if c['table'] != 'sites'})} companies; six exact data files; {planted + 6} planted errors refused")
+    require(page_problem(plant | dict(value="blow_molding"), pages), "accepted a wrong value")
+    require(page_problem(plant | dict(quote=plant["quote"].replace("plastic", "metal", 1)), pages) == "the sentence is not once on both pages",
+            "accepted a wrong sentence")
+    require(plant_problem(plant, twin, pages), "accepted a company with two plants")
+    require(plant_problem(plant | dict(plant_words="1 Other Street"), old.sites, pages), "accepted a wrong address")
+    require(reading_problem(cands, flip), "accepted a refused value")
+    require(reading_problem(cands, lax), "accepted a careless reader")
+
+    plants = [c["record_id"] for c in cands if c["table"] == "sites"]
+    companies = [c["record_id"] for c in cands if c["table"] == "organizations"]
+    print(f"PASS {len(cands)} process values: {len(plants)} on {len(set(plants))} plants and {len(companies)} on "
+          f"{len(set(companies))} companies; six exact data files; {planted + 6} planted errors refused")
 
 
 if __name__ == "__main__":
