@@ -114,6 +114,7 @@ def offers(found, first, columns):
 
 
 def corrected(rows, key, record, **changes):
+    """Edit one record in place. Each change is (expected start, replacement), or ("", text to append)."""
     target, = (r for r in rows if r[key] == record)
     for column, (old, new) in changes.items():
         require(target[column].startswith(old) if old else target[column], f"{record} {column} changed on the base")
@@ -159,19 +160,20 @@ def held_csv(held):
 
 def plants(pages, after, added):
     """Altered pages must change or stop the rebuild."""
-    listing, name = "Hardness Properties", "Hardness"
     cases = (
-        ("a service removed from its page", {"5": pages["5"].replace(listing, "Other Properties")}),
-        ("the sale notice removed", {"stl-home": pages["stl-home"].replace("Indoor Tire", "Outdoor Tire")}),
-        ("the retained business removed", {"tyrepress": pages["tyrepress"].replace("Fabricated Machine Division", "nothing")}),
-        ("a standard removed from the list", {"7": pages["7"].replace("ASTM D1415", "ASTM D9999")}),
+        ("a service removed from its page", "5", "Hardness Properties", "Other Properties"),
+        ("the sale notice removed", "stl-home", "Indoor Tire", "Outdoor Tire"),
+        ("the retained business removed", "tyrepress", "Fabricated Machine Division", "nothing"),
+        ("a standard removed from the list", "7", "ASTM D1415", "ASTM D9999"),
     )
-    for label, change in cases:
-        require(all(change[k] != pages[k] for k in change), "plant did not take: " + label)
+    for label, page, old, new in cases:
+        altered = pages[page].replace(old, new)
+        require(altered != pages[page], "plant did not take: " + label)
         try:
-            require(expected(pages | change)[0] != after, label + " passed")
-        except ValueError as stop:
-            require("passed" not in str(stop), str(stop))
+            rebuilt = expected(pages | {page: altered})[0]
+        except ValueError:
+            continue
+        require(rebuilt != after, label + " passed")
     require(not any(r["site_id"] or r["request_url"] for r in added), "a site or request link the pages do not state")
     return len(cases)
 
