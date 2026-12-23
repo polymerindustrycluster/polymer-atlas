@@ -1459,3 +1459,10 @@ the round 20 plant rule still apply to every value.
 
 Later the same evening the owner approved the next batch: “Yes, about 7 plants”, five from OSHA rows and two from Ohio EPA
 permits. It starts after #690 merges and its audit passes, and it uses only rules already approved.
+
+## 2026-12-23 · Owner answer: add the 2 plants, then stop
+
+The batch of “about 7 plants” came down to 3 values on 2 plants (Little Tikes, Hudson; Johns Manville, Milan). The owner chose
+“Add the 2 plants, then stop”: one pull request with the usual two reviews, the other 5 plants held with reasons, and no more
+OSHA job-title batches, since 1 of the 5 plants from that source passed. The readings and holds are in the
+[task record](tasks/pic18-filing-process-2026-12-22/README.md).
