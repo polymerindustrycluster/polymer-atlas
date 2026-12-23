@@ -35,7 +35,10 @@ SAM.gov route is an owner ruling. The certificate and its 13 tests wait for the 
 
 ## Open
 
-- Whether Standards Testing keeps `testing_lab`. Its About page still claims a testing facility. A reviewer should decide.
+- **Standards Testing's scope.** The record says it sold its indoor testing business, yet it keeps `testing_lab`, ring 3, NAICS 541380
+  and `hq_only`. Its About page still claims a testing facility. The owner should settle all four together.
+- **Merge order.** The street batch (`tasks/rest-ohio-street-fill-2026-12-23`) goes first. Then rebase this one, and rerun `--apply` on
+  the new base: both change `data/sites_OH.csv` and the end of `tasks/QUEUE.md`.
 - The 18 standards without a method need a sourced name first.
 - No second model family has read this batch.
 - Six pages were saved from a browser and two over plain HTTPS. They sit in this Mac's copy of the store path below; copy them to
@@ -44,7 +47,7 @@ SAM.gov route is an owner ruling. The certificate and its 13 tests wait for the 
 ## Check
 
 ```sh
-python3 -B tasks/smithers-offers-2026-12-23/check.py --store "$ATLAS_STORE"
+python3 -B tasks/smithers-offers-2026-12-23/check.py --base <commit before this change> --store "$ATLAS_STORE"
 python3 -B scripts/validate.py
 python3 -B scripts/check_row_loss.py --base origin/main
 (cd scripts && python3 -B -m unittest test_lab_finder test_build_site)

@@ -11,7 +11,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-BASE = "9522b7f51f"
 RAW = "raw/lab-finder/2026-12-23-smithers/"
 READ, BY = "2026-12-23", "claude-code " + HERE.name
 SMITHERS = "https://www.smithers.com/"
@@ -63,8 +62,8 @@ def code_key(code):
     return re.sub(r"\W", "", code).upper()
 
 
-def base(path):
-    return subprocess.check_output(["git", "show", f"{BASE}:{path}"], cwd=ROOT).decode()
+def show(ref, path):
+    return subprocess.check_output(["git", "show", f"{ref}:{path}"], cwd=ROOT).decode()
 
 
 def table(text):
@@ -121,16 +120,16 @@ def corrected(rows, key, record, **changes):
         target[column] = new if old else target[column] + new
 
 
-def expected(pages):
+def expected(pages, base):
     """The three data files after the change."""
     home, press = words(pages["stl-home"]), words(pages["tyrepress"])
     require(SALE in home and ADDRESS in home, "Standards Testing home page")
     require(KEPT in press and "4th October 2023" in press, "Tyrepress report")
     require(all(place in words(pages["9"]) for place in ("Akron", "Shawbury")), "Smithers rubber labs")
-    text = {p: base(p) for p in (OFFERS, ORGS, SITES)}
+    text = {p: show(base, p) for p in (OFFERS, ORGS, SITES)}
     rows = {p: table(t) for p, t in text.items()}
     require(all(render(text[p], rows[p]) == text[p] for p in text), "a base table does not round-trip")
-    found, held = services(pages, table(base("data/test_methods.csv")))
+    found, held = services(pages, table(show(base, "data/test_methods.csv")))
     first = max(int(r["offering_id"][4:]) for r in rows[OFFERS]) + 1
     added = offers(found, first, list(rows[OFFERS][0]))
     corrected(rows[ORGS], "org_id", "ORG-001749",
@@ -158,7 +157,7 @@ def held_csv(held):
     return out.getvalue()
 
 
-def plants(pages, after, added):
+def plants(pages, base, after, added):
     """Altered pages must change or stop the rebuild."""
     cases = (
         ("a service removed from its page", "5", "Hardness Properties", "Other Properties"),
@@ -170,7 +169,7 @@ def plants(pages, after, added):
         altered = pages[page].replace(old, new)
         require(altered != pages[page], "plant did not take: " + label)
         try:
-            rebuilt = expected(pages | {page: altered})[0]
+            rebuilt = expected(pages | {page: altered}, base)[0]
         except ValueError:
             continue
         require(rebuilt != after, label + " passed")
@@ -180,16 +179,17 @@ def plants(pages, after, added):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--base", required=True, help="commit before this change")
     ap.add_argument("--store", required=True, type=Path)
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
     pages, manifest = read_pages(a.store)
-    after, added, held = expected(pages)
-    caught = plants(pages, after, added)
+    after, added, held = expected(pages, a.base)
+    caught = plants(pages, a.base, after, added)
     files = {ROOT / p: t for p, t in after.items()} | {HERE / "INPUTS.sha256": manifest, HERE / "HELD.csv": held_csv(held)}
     if a.apply:
         for path in after:
-            require((ROOT / path).read_bytes() == base(path).encode(), path + " is not at the base")
+            require((ROOT / path).read_bytes() == show(a.base, path).encode(), path + " is not at the base")
         for path, text in files.items():
             path.write_bytes(text.encode())
     for path, text in files.items():
