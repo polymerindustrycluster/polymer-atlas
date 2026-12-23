@@ -1,0 +1,7 @@
+record_id,value,why_held
+SITE-000462,injection_molding,"Dropped before the read: the company's own site says three manufacturing plants in Middlefield, and the filing covers more than one of them"
+SITE-001439,coating_applying,"Dropped before the read: the company's own site says two manufacturing and sales facilities, the second is not located, and the filing's B2 may name it"
+SITE-000450,injection_molding,"One reader refused: Injection packer and numbered injection locations do not name the process outright"
+SITE-000789,printing_decorating_plastics,"One reader refused: the filing does not say what the press prints on"
+SITE-000336,printing_decorating_plastics,"One reader refused: the filing does not say what Print Line 11 prints on"
+SITE-001837,foam_production_unspecified,"One reader refused because the item's gloss said the type is not stated while the permit says continuous and batch foaming; the gloss was the builder's wording, not the schema's"
