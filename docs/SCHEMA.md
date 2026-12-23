@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.2 — 2026-12-20 (§4.25 adds the source directory’s commercial code).
+**Version:** v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
+
+Previous: v1.24.2 — 2026-12-20 (§4.25 adds the source directory’s commercial code).
 
 Previous: v1.23.1 — 2026-12-11 (§4.24 holds 14 specific site tags for review).
 
@@ -2378,6 +2380,20 @@ St), a different direction (N and S), a reordered street, a different street num
 different suite or city FAILs, as above. The value check does not use `street_key`, because that key drops a suite, an ordinal's
 suffix and a comma part, and these are words. The sealed 2026-12-05 dry run is re-run after this revision under its stop line.
 
+**SAM.gov public extract rows [v1.24.3]** (owner rulings 2026-11-22, "SAM extract evidence", and
+[2026-12-23](../DECISIONS.md#2026-12-23--samgov-as-an-address-source)). A row is `record_table=sites`, `claim_type` `address` or
+`existence`, `source_class=government_filing`, `observed_date` the registration's last update, and `source_ref`
+`SAM.gov public extract <yyyy-mm-dd>, UEI <12 characters>, last updated <yyyy-mm-dd> (raw/sam/<snapshot>/<file>@<row>)`. `<row>` counts
+the file's data rows from 1, after its header line. `claim_detail` ends
+`quote: legal_name: <name>; dba_name: <name>; physical_address: <street>, <city>, <state> <zip5>; sam_extract_code: <code>; evs_source: <source>`,
+as the extract states them, with `dba_name` left out when the extract has none and a blank `evs_source` written `—`. The binding gate
+passes a row only if the citation has every part, the quote holds exactly those fields, `sam_extract_code` is `A` (active),
+`evs_source` is `E&Y`, the last update is on or after 2022-04-04, and the name, street, city and ZIP pass the filing checks below. A
+`D&B` source or an earlier update FAILs (the R-SAM filter); a blank or unknown source is HELD, because the extract then does not say
+who supplied the address. The mailing address is never quoted. The gate cannot tell a person's home from a plant: a batch holds back
+a registrant that may be a person. SAM.gov API responses stay under R-SAM. A registration states where an entity is, not what it does
+there: it never supports a scope, activity or size claim.
+
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
 `source_ref`, (b) a quoted city that matches the record and a stated ZIP5 that matches any ZIP5 the record holds, (c) a quoted
@@ -4003,3 +4019,6 @@ unchanged.
   Previous databases still render without request links. No vocabulary changes.
 
 - **v1.24.2 — 2026-12-20.** §4.25 adds optional, dated A2LA commercial availability on certificates.
+
+- **v1.24.3 — 2026-12-23 (owner ruling 2026-12-23).** §4.13 adds the SAM.gov public extract route: a site's address and existence,
+  from an active registration that is not D&B-sourced. No vocabulary or data change.
