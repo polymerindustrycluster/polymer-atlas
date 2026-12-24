@@ -1,0 +1,66 @@
+# Plants that closed, moved, or were held twice
+
+Built by: Claude (Anthropic)
+
+Claim `atlas-plant-status-1224`. First user: PIC staff who look up a plant and should not be sent to one that is gone, or count one plant twice. Check use on 2027-01-24.
+
+A reading of 2,139 plants against the web flagged 188 that looked closed, moved, sold, renamed or held twice.
+
+| Result | Plants |
+|---|---|
+| Closed: active to closed | 2 |
+| Moved away: old address set to closed | 3 |
+| Gone, but no closing date: active to unknown | 2 |
+| Held twice: extra row retired, plant kept once | 20 |
+| Left as they were, with a reason | 161 |
+
+No row was deleted and no evidence row was added. Six company records changed:
+
+- Four were one company recorded twice. Each now points to the record that is kept, as in earlier merges, and each adds one generated row to `relationships.csv`.
+- Reichhold (ORG-002236) goes from active to unknown. Its only plant closed in 2005, and its description said the plant still ran.
+- Continental Carbon (ORG-003539) no longer lists its closed Alabama plant in its description. With plants in two states, it also loses the derived `national_footprint` flag.
+
+## Files
+
+- [packet.csv](packet.csv): the 27 plants, each with its pages, word-for-word quotes, date and reason. `strength` marks the weak ones.
+- [companies.csv](companies.csv): the company changes, with page, quote and reason.
+- [corrections.csv](corrections.csv): every changed cell, old and new. Written by `build.py`.
+- [holds.csv](holds.csv): the 161 left alone, and why. The last two columns count the pages cited and the pages opened again.
+- [ready_for_second_reader.csv](ready_for_second_reader.csv): 129 new owners, operators, names, addresses and company merges, one line per page. SCHEMA asks for an evidence row for a new owner or operator, and the
+  gate wants a second model family to read it. None had been. `caution` marks two weak ones.
+- [leads.csv](leads.csv): Atlas facts that look wrong, and values held only on a retired duplicate. Not applied, and not all checked twice.
+- [sources.csv](sources.csv): each page's address and the SHA-256 of the copy that was read. The copies are not in the repository.
+
+## Choices to know about
+
+- **No company is left active with no open plant.** Seven more duplicates are real but wait until the company and the plant can change together. Five second
+  companies were bought or renamed, one row to keep is too thin, and one (SITE-002559) needs a line taken out of the validator's debt baseline, which this batch does not touch.
+- **A move is applied only if the company still has an open plant in the Atlas.** Kuraray and Meridian moved an office and keep several plants. Robin's new head office is already held. Spadone,
+  Hultec and TemperPack moved a plant that the Atlas does not hold yet. Add the new plant, then close the old one.
+- **A moved plant is marked `closed`, not `relocated_in_scope`.** The schema offers both. No site uses the second, the earlier case (SITE-004416) used `closed`, and the tools that count
+  open plants leave out only `closed`. The note on each row says the business moved.
+- **The better row is kept.** Three pairs were turned round for a higher tier or a fuller record: SITE-000781, SITE-004351 and SITE-002681 are kept. Where a retired row still holds something the
+  kept row lacks, `leads.csv` lists it.
+- **A retired duplicate keeps its size and other values,** as in earlier merges. Its date is the day it was retired, not a closing date.
+- Where a source gives only a year or a month, the date is the last day of it, and the note says so.
+
+## Limits
+
+- One separate Claude reviewer read an earlier version. No reviewer from another model family has read this batch.
+- Weakest rows: SITE-002337, SITE-003382, SITE-002858 and SITE-002769 (duplicates that no single page states outright), SITE-002204 (closed 2005, year only) and SITE-003972 (the
+  company first called it a suspension).
+- Five held plants had no page opened again. SITE-002459 and SITE-002003 came with no page. The pages for SITE-001987, SITE-002173 and
+  SITE-004340 sit behind a browser check. Ten more held plants had only some of their pages opened again.
+- SITE-002178 (Berwick Offray) closed in 2025 but reopened in November 2025 under Berwick Industries, so it is held, not closed.
+- **401 plants stay unsettled after two tries.** 485 plants with no answer the first time were searched again. 68 look open, 16 look changed and are in this batch, and 401 still have
+  no clear answer. They are not listed here and nothing was changed on them.
+- Layoff notices were treated as announcements. Several held plants may have closed since.
+
+## Check
+
+```sh
+python3 -B tasks/plant-status-2026-12-24/check.py --base 1e02651d
+```
+
+It rebuilds the change from the base commit, compares `data/` byte for byte, and refuses 17 planted errors. One is an active company whose only plant is a retired duplicate. With
+`--pages <folder>` it also looks for each quote on its saved page.
