@@ -1507,3 +1507,14 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
 12 failed it or point at a sister building, a shared street or a headquarters. One Northeast Ohio street from the owner's second answer that day,
 “Build it, keep it on this Mac”, rides along: five passed the November rule and one passes today's. See the
 [task record](tasks/rest-ohio-street-fill-2026-12-23/README.md).
+
+## 2026-12-23 · Owner answer: the rest of Ohio next, one source at a time
+
+- **Question:** the owner asked whether to fan the search out to the rest of Ohio, then wrote "go with your recommendations".
+- **Decision:** run one scripted source across the state, check it in full, then start the next. No county-by-county agents.
+- **First:** 14 streets from the SAM.gov extract ([task record](tasks/sam-street-fill-2026-12-23/README.md)).
+- **Then:** a read-only pilot of 40 owners outside PIC-18 on their own websites, for process, materials and markets. It passes only if at least
+  10 of the 40 keep a process value after a second model family and the repository's checks. At `90e280b8`, 235 of 453 owners of active
+  tier A to C sites there in rings 1, 2 and 4 have no process on the owner or the site.
+- **Reviews:** the usual two model families. "Merge now" covered the five earlier batches only.
+- **Decided by:** the repo owner, in session, 2026-12-23.
