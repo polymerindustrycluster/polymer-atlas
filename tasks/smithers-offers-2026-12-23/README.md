@@ -16,7 +16,7 @@ up who runs a test. Check use on 2027-01-20.
 ## Result
 
 - **46 offers**, LTO-000194 to LTO-000239, hosted by Smithers (ORG-000047): 39 standards from its ASTM list and 7 named techniques.
-- **44 listings held** in `HELD.csv`: 25 medical-device or management-system standards, 18 codes the Atlas has no method for, and one
+- **44 listings held** in `HELD.csv`: 24 medical-device or management-system standards, 19 codes the Atlas has no method for, and one
   listing that pairs ISO 48, a hardness standard, with a tensile method.
 - **Standards Testing Laboratories** (ORG-001749, SITE-001825). Its [home page](https://www.stllabs.com/) says: "October 2, 2023
   Smithers acquires (STL) Indoor Tire and Wheel Testing business." [Tyrepress](https://www.tyrepress.com/2023/10/smithers-acquires-stl-indoor-testing-capabilities/)
@@ -45,7 +45,7 @@ the certificate and its 13 tests wait for that route to merge.
 - The Massillon site's `processes` cell stays blank. A value there needs its own evidence row.
 - **Merge order.** The street batch (`tasks/rest-ohio-street-fill-2026-12-23`) goes first. Then rebase this one, and rerun `--apply` on
   the new base: both change `data/sites_OH.csv` and the end of `tasks/QUEUE.md`.
-- The 18 standards without a method need a sourced name first.
+- The 19 standards without a method need a sourced name first.
 - No second model family has read this batch.
 - Six pages were saved from a browser and two over plain HTTPS. All eight are in the shared
   store at `raw/lab-finder/2026-12-23-smithers/`, with checksums. The browser pages hold one browser-extension message.

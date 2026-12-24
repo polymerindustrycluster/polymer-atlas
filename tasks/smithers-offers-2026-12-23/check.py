@@ -97,7 +97,8 @@ def services(pages, methods):
         for listing, name in wanted.items():
             require(listing in links(pages[page]), "missing service: " + listing)
             found.append((page, listing, by_name[name], NAMED_NOTE))
-    held += [(x, x, "Medical device or management system standard, not a polymer test")
+    held += [(x, x, "No held method. It needs a sourced name first" if x == "ISO 21396"  # tire and road wear particles in soil
+              else "Medical device or management system standard, not a polymer test")
              for x in sorted(links(pages["8"])) if re.match(r"ISO \d", x)]
     return found, held
 
