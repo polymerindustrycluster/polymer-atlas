@@ -134,7 +134,7 @@ class ValidatorMutationTests(unittest.TestCase):
                 csv.DictWriter(f, fieldnames=fields, lineterminator="\n").writerow(row)
 
     EQP_OK = {"equipment_id": "EQP-000001", "host_org_id": "ORG-000501", "site_id": "", "program_id": "",
-              "name": "Capillary rheometer", "equipment_class": "rheometer_capillary", "access_mode": "not_stated",
+              "name": "Fixture rheometer, not a real listing", "equipment_class": "rheometer_capillary", "access_mode": "not_stated",
               "source_ref": "https://www.uakron.edu/example-equipment", "observed_date": "2026-11-03",
               "withdrawn_date": "", "created_by": "test", "notes": ""}
 
@@ -146,8 +146,8 @@ class ValidatorMutationTests(unittest.TestCase):
                   f"runpy.run_path({str(VALIDATE)!r}, run_name='__main__')")
         tables = [("evidence_ecosystem.csv", "V-22"), ("site_capabilities.csv", "V-30"), ("equipment.csv", "V-52"),
                   ("people_engagement.csv", "V-53"), ("code_assignments.csv", "V-41")]
-        self.append_row("people_engagement.csv", {  # the table holds no rows yet
-            "engagement_id": "ENG-000001", "person_id": "PERSON-000001", "mode": "consulting", "source_ref": "https://example.edu/people",
+        self.append_row("people_engagement.csv", {
+            "engagement_id": "ENG-999999", "person_id": "PERSON-000001", "mode": "consulting", "source_ref": "https://example.edu/people",
             "observed_date": "2026-11-03", "withdrawn_date": "", "created_by": "test", "notes": ""})
         for day, year, code in (("2027-01-02", "2027", 0), ("2027-01-03", "2028", 1)):
             for fname, _ in tables:

@@ -924,3 +924,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-census-counties-1224 2026-12-24` **Blank counties, ZIPs and coordinates from the Census geocoder.** 204 counties, 18 ZIPs and 7 coordinates on 229 plants. [Replay](census-counties-2026-12-24/README.md)
 
 - [ ] `claimed:atlas-national-sizes-1224 2026-12-24` **Plant sizes from OSHA filings, outside PIC-18.** 480 sizes on active plants in 45 states. 3,320 stay blank with a reason. [Replay](national-size-bands-2026-12-24/README.md)
+
+- [ ] `claimed:atlas-equipment-wave-3-1224 2026-12-24` **Ohio testing and pilot equipment, wave 3.** 599 instruments and lines at 30 Ohio hosts, 24 access corrections, and 6 industry statements for Ohio faculty. [Replay](equipment-wave-3-2026-12-24/README.md)
