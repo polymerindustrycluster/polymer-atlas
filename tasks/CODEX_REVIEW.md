@@ -22,21 +22,20 @@ Kept by: whichever agent opens or merges a change without a second-family review
   - Read all 330 new rows (EVP-001632 to EVP-001961) against their quotes. Look for the wrong company, role or year, and for duplicates.
   - Open 40 cited pages at random.
   - Read the 72 changed rows in `data/events.csv`, and the change of EVP-000479 from Hexion to Momentive.
-- [ ] **[#707](https://github.com/polymerindustrycluster/polymer-atlas/pull/707) Lab equipment outside Ohio.** Branch `agent/claude-code/atlas-equipment-us-1224`. SCHEMA sections 3.7 and 4.19.
-  - **Do not start at `1dbb96fa`.** A Claude reviewer refused that commit, and fixes are being made. Start once a later commit is pushed.
+- [ ] **[#707](https://github.com/polymerindustrycluster/polymer-atlas/pull/707) Lab equipment outside Ohio.** Branch `agent/claude-code/atlas-equipment-us-1224`, `835938ec` when this was written. SCHEMA sections 3.7 and 4.19.
   - Replay: `python3 -B tasks/equipment-national-2026-12-24/check.py --base 1e02651d`
-  - Look hardest at "fee for service". At least 60 rows had it without support: 40 at Oak Ridge (access is mostly by proposal) and 20 at North Dakota State. Look for the same mistake elsewhere.
+  - Look hardest at "fee for service", which now needs a stated charge on the cited page. Claude found and fixed 60 rows without support, then about 30 more. Nobody but the builder has read the last commit.
+    The weakest are 23 New Jersey Institute of Technology rows.
   - Open 80 rows at random, with at least 60 of the 77 hosts among them. Check the instrument, its class and its access words.
   - Read the State filter in `scripts/build_site.py`.
-
-## Coming: not yet a pull request
-
-- [ ] **Plant status.** 34 plants: 2 closed, 5 moved away, 27 held twice. Folder `tasks/plant-status-2026-12-24/`.
-  - Read all 34. The README names the weak ones: SITE-002337, 003382, 002858, 002769, 002204 and 003972.
-  - `ready_for_second_reader.csv` holds new owners, operators, names and addresses. Each needs a second family's reading and an archived copy of the page before it can become an evidence row.
-- [ ] **What companies do, from their own websites.** Processes, materials, markets and certifications, for up to 2,316 companies.
-  - Each value needs a second family's reading of the quoted page, recorded in `BINDING_PROOF.csv`, and an archived copy (SCHEMA section 4.13).
+- [ ] **[#709](https://github.com/polymerindustrycluster/polymer-atlas/pull/709) Plant status.** Branch `agent/claude-code/atlas-plant-status-1224`, `fc88e638` when this was written. 28 plants: 2 closed, 3 moved away, 3 set to unknown, 20 held twice.
+  - Replay: `python3 -B tasks/plant-status-2026-12-24/check.py --base 1e02651d`
+  - Read all 28, and the four company merges. The README names the weak ones.
+  - `ready_for_second_reader.csv` holds 129 new owners, operators, names, addresses and company merges. Each needs a second family's reading before it can become an evidence row.
+- [ ] **[#710](https://github.com/polymerindustrycluster/polymer-atlas/pull/710) What companies do, from their own websites.** Branch `agent/claude-code/company-websites-1224`. A packet only: `data/` does not change. SCHEMA section 4.13.
+  - In `tasks/company-websites-2026-12-24/claims.csv`, filter to `in_atlas` = `no` and `replay` = `ready`: 2,993 facts on 781 companies. Start with the 979 processes.
   - Look first for the wrong company behind a similar name, then for a product name taken as proof of a process.
+  - Record each verdict in a `BINDING_PROOF.csv`. A live page works if it returns the same bytes at merge. Otherwise the row needs a web archive copy.
 
 ## Already merged on 2026-12-24, reviewed by Claude only
 
