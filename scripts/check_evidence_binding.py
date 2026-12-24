@@ -118,6 +118,7 @@ FAMILIES = [
     ("USAspending bulk", "labelled", ("recipient_name",), "recipient_address", "entity"),
     ("SBIR/STTR bulk", "labelled", ("firm_name",), "address", "entity"),
     ("SBA PPP ", "labelled", ("borrower_name",), "address", "entity"),  # size_band only: judge_ppp
+    ("SAM.gov public extract ", "labelled", ("legal_name",), "physical_address", "entity"),  # sites only: judge_sam
 ] + [(p, "labelled") + PERMIT for p in (
     "TCEQ Central Registry", "PA DEP ", "NC DEQ ArcGIS", "Ohio EPA ", "CA DTSC ", "CA SWRCB ", "IN IGMAP ", "NJDEP ",
     "GA EPD ")]
@@ -644,6 +645,50 @@ def judge_ppp(ev, idx, quote):
     return judge(dict(ev, record_table="sites", record_id=site["site_id"]), idx)
 
 
+# SAM.gov public extract rows (SCHEMA §4.13). The D&B-sourced and pre-2022-04-04 bars are the R-SAM filter (owner ruling 2026-11-22).
+SAM_PREFIX = "SAM.gov public extract "
+SAM_REF = re.compile(r"SAM\.gov public extract (?P<extract>[0-9]{4}-[0-9]{2}-[0-9]{2}), UEI [A-Z0-9]{12}, last updated "
+                     r"(?P<updated>[0-9]{4}-[0-9]{2}-[0-9]{2}) \(raw/sam/(?:[A-Za-z0-9_-]+/)+[A-Za-z0-9_-]+\.[A-Za-z0-9]+@[1-9][0-9]*\)")
+SAM_FIRST_UPDATE = date(2022, 4, 4)
+SAM_HEAD = "SAM.gov physical address; "
+# The whole quote in one form: plain characters, no ";" or ":" inside a value, so nothing can sit unread beside a field that is checked.
+SAM_QUOTE = re.compile(r"legal_name: [A-Za-z0-9][A-Za-z0-9 .,&'()/#+-]*; physical_address: (?P<street>[A-Za-z0-9][A-Za-z0-9 .&'()/#+-]*), "
+                       r"[A-Za-z][A-Za-z .'-]*, [A-Z]{2} [0-9]{5}; sam_extract_code: (?P<code>[A-Z0-9]); evs_source: (?P<evs>[^;:]+)")
+SAM_ANYWHERE = re.compile(r"sam\.gov|raw/sam/", re.I)
+
+
+def judge_sam(ev, rec, quote):
+    """SAM.gov public extract rows, `SAM.gov physical address; quote: legal_name: X; physical_address: STREET, CITY, ST ZIP; sam_extract_code: A;
+    evs_source: E&Y` (SCHEMA §4.13). A site's address or existence only. Returns a verdict, or None for the structured name, street
+    and locality legs to judge."""
+    if ev["record_table"] != "sites" or ev["claim_type"] not in ("address", "existence"):
+        return "UNINSPECTABLE", "sam_claim_not_site_address_or_existence", {}
+    if ev["source_class"] != "government_filing":
+        return "UNINSPECTABLE", "sam_source_class", {}
+    if ev.get("address_role", "") != ("physical" if ev["claim_type"] == "address" else ""):
+        return "UNINSPECTABLE", "sam_address_role", {}
+    ref = SAM_REF.fullmatch(ev["source_ref"])
+    updated, extract = (_iso_date(ref["updated"]), _iso_date(ref["extract"])) if ref else (None, None)
+    if not updated or not extract or not updated <= extract <= date.today() or ev.get("observed_date") != ref["updated"]:
+        return "UNINSPECTABLE", "sam_source_ref", {}
+    if ev["claim_detail"] != f"{SAM_HEAD}quote: {quote}" or ev.get("notes"):  # free text could contradict the quote unread
+        return "UNINSPECTABLE", "sam_free_text", {}
+    form = SAM_QUOTE.fullmatch(quote)
+    if not form:
+        return "UNINSPECTABLE", "sam_quote_fields", {}
+    if form["evs"] == "D&B":
+        return "FAIL", "sam_dnb_sourced", {}
+    if updated < SAM_FIRST_UPDATE:
+        return "FAIL", "sam_updated_before_2022_04_04", {}
+    if form["evs"] != "E&Y":  # a blank marker does not say who supplied the address
+        return "HELD", "held_for_reading:sam_evs_source_not_stated", {}
+    if form["code"] != "A":
+        return "HELD", "held_for_reading:sam_registration_not_active", {}
+    if rec.get("street_address") and street_spelling(form["street"]) != street_spelling(rec["street_address"]):
+        return "FAIL", "street_differs", {}  # the whole street, unit included: the street leg reads suite 500/A and 500/B alike
+    return None
+
+
 # Library directory size_band rows (SCHEMA §1 R13 source 5 and §4.13, v1.22.0). The raw export stays in the private store, so the
 # gate checks the row's form and that every quoted value equals one the record holds; the band replay is the fill pass's.
 DIRECTORY_PREFIX = "Data Axle U.S. Businesses "
@@ -880,11 +925,15 @@ def judge(ev, idx, _alone=False, final=False):
     fam = DIRECTORY_FAMILY if directory else family_of(src)
     if fam is None:
         return "UNINSPECTABLE", "unknown_source_family", {}
+    if SAM_ANYWHERE.search(src) and not src.startswith(SAM_PREFIX):  # another agency's name would carry it past judge_sam
+        return "UNINSPECTABLE", "sam_mixed_citation", {}
     quote = detail[i + 6:].strip()
     if src.startswith(PPP_PREFIX):
         early = judge_ppp(ev, idx, quote)
         if early:
             return early  # a site row falls through to the name, street and locality legs below
+    if src.startswith(SAM_PREFIX) and (early := judge_sam(ev, rec, quote)):
+        return early
     route = route_registry(ev, idx, rec, fam, quote)
     if route is not None:
         if route[0] == "PASS" and table == "sites" and not _alone:
@@ -1044,6 +1093,7 @@ STRICT_FAMILIES = {
         r"\bPY(\d{4})\b|ACK_ID[ ]*(\d{8})"),
     "sec": ({"government_filing"}, r"/(\d{18})/|(\d{10}-\d{2}-\d{6})|CIK(\d{10})",
         r"FY(\d{4})|-(\d{2})-\d{6}"),
+    "sam_extract": ({"government_filing"}, r"UEI ([A-Z0-9]{12})", r"extract (\d{4}-\d{2}-\d{2})"),
     "gleif": ({"registry"}, r"lei-records/([0-9A-Z]{20})", None),
     "state_permit": ({"government_filing"}, r"(?:\d{2}-\d{5}|\bP\d{7}\b|permit|registry)[ #:]*([A-Z0-9-]{5,})", None),
     "agency_url": (STRICT_FILING_CLASSES, None, None),
@@ -1055,6 +1105,8 @@ STRICT_RAW_LOCATOR = re.compile(r"raw/\S+@\d+")
 
 
 def strict_family(s):
+    if s.startswith(SAM_PREFIX):
+        return "sam_extract"
     if s.startswith("SBA PPP") or "data.sba.gov" in s:
         return "sba_ppp"
     if re.search(r"\bITA\b|ITA_300A", s):
@@ -1130,6 +1182,8 @@ def dated_osha_or_ppp(ev):
 
 def strict_filing_date(ev, fk):
     """The filing date and its basis, or the observation date for undated live registries."""
+    if fk == "sam_extract":
+        return SAM_REF.fullmatch(ev["source_ref"])["updated"], "filing_date"
     t = ev["claim_detail"] + " " + ev["source_ref"]
     d = dated_osha_or_ppp(ev) if fk in ("osha_ita", "osha_insp", "sba_ppp") else ""
     if d:
