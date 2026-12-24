@@ -1,0 +1,22 @@
+site_id,field,old,new
+SITE-005804,operating_status,active,closed
+SITE-005804,employee_band_site,50-99,
+SITE-005804,last_verified,2026-10-30,2026-12-24
+SITE-005804,sources,(append),https://www.conestogatile.com/wp-content/uploads/2026/04/Discontinued.pdf
+SITE-005804,sources,(append),https://www.thcauction.com/questech-sealed-bid
+SITE-005804,notes,(append),"Status corrected 2026-12-24 from active to closed. status_date=2025-08-31 (the source gives only the month, August 2025); status_source=https://www.conestogatile.com/wp-content/uploads/2026/04/Discontinued.pdf (a tile distributor's discontinued list): ""Due to the Questech factory closure"". The production lines and company IP at 92 Park Street went to sealed-bid auction closing 2026-03-03 (https://www.thcauction.com/questech-sealed-bid). Size withdrawn: the 50-99 came from the 2023 OSHA filing."
+SITE-006335,operating_status,active,closed
+SITE-006335,employee_band_site,10-49,
+SITE-006335,last_verified,2026-11-04,2026-12-24
+SITE-006335,sources,(append),https://www.backes-auction.com/auction-details?id=977
+SITE-006335,sources,(append),https://www.waverlyia.com/webres/File/economic-development/Building%20Brochures/701%20Technology%20Pl%20Waverly%20Flyer.pdf
+SITE-006335,notes,(append),"Status corrected 2026-12-24 from active to closed. status_date=2023-11-28 (the day of the equipment auction; no source states a closing date); status_source=https://www.backes-auction.com/auction-details?id=977: ""Major Rubber Manufacture & Machine Shop Auction - Rubber Development Inc."", ""Owner Retiring"". The whole building was later offered for lease (https://www.waverlyia.com/webres/File/economic-development/Building%20Brochures/701%20Technology%20Pl%20Waverly%20Flyer.pdf). Size withdrawn: the 10-49 came from a 2022 OSHA inspection."
+SITE-002687,operating_status,active,unknown
+SITE-002687,employee_band_site,10-49,
+SITE-002687,last_verified,2026-10-29,2026-12-24
+SITE-002687,sources,(append),https://data.epa.gov/efservice/tri_facility/tri_facility_id/15301RSSML259SC/JSON
+SITE-002687,sources,(append),https://www.observer-reporter.com/news/local-news/2025/aug/06/lighthouse-electric-opens-new-plant-at-former-brockway-glass-site-in-canton-township/
+SITE-002687,notes,(append),"Status corrected 2026-12-24 from active to unknown. status_date=2025-08-06 (the article); status_source=https://www.observer-reporter.com/news/local-news/2025/aug/06/lighthouse-electric-opens-new-plant-at-former-brockway-glass-site-in-canton-township/, which calls the property ""the former Ross Mould site"". EPA's toxics facility record for 259 S College St carries the closed flag, without a date (https://data.epa.gov/efservice/tri_facility/tri_facility_id/15301RSSML259SC/JSON). No source gives a closing date, and the last dated activity held is from August 2023, so it is not marked closed. Size withdrawn: the 10-49 came from the 2019 OSHA filing."
+SITE-003797,employee_band_site,100-249,
+SITE-003797,notes,(append),"Size withdrawn 2026-12-24: the 100-249 came from the 2023 OSHA filing for 2929 Vail Ave, and the company's site (https://www.sbravo.com/, read 2026-12-24) now gives only 1625 S Greenwood Ave, Montebello, CA 90640 and a plant in Lexington, TN. No source states the move or its date, so the address here is not changed; it needs checking."
+SITE-012007,notes,(append),"SIZE DOUBT 2026-12-24: the 50-99 rests on one 2020 OSHA inspection count. The 2017 OSHA filing gave 35 people, and the retirement plan has had 29 to 36 participants a year since 2017. Kept because no later headcount settles it."
