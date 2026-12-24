@@ -73,7 +73,7 @@ def evidence():
     unit = [row(n, "sites", "SITE-000981", "scope", f'processes {v} named in site permit; process excerpt: "{UNIT}"; quote: {HOLDER}',
                 f"{PERMIT}, process PDF p. 20, premises PDF p. 5", "2026-04-07")
             for n, v in ((484642, "rubber_calendering"), (484643, "rubber_extrusion"))]
-    name = row(484644, "organizations", "ORG-000911", "existence", f"trade_names + {ALIAS}; quote: {HOLDER}", f"{PERMIT}, premises PDF p. 5", "2026-04-07")
+    name = row(484644, "organizations", "ORG-000911", "existence", f"trade_names + {ALIAS}; quote: {HOLDER}", f"{PERMIT.replace('permit ', 'facility 0322002004, permit ')}, premises PDF p. 5", "2026-04-07")
     return [osha, *unit, name]
 
 

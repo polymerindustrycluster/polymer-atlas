@@ -12,6 +12,9 @@ This adds 3 process values on 2 PIC-18 plants, and one name that lets a permit m
 | Johns Manville, Milan: plant SITE-000981 | rubber calendering, rubber extrusion | Ohio EPA permit P0139406, page 20: "EPDM Rubber Roofing Line: calendering/extrusion line (2 calenders and 2 extruders)" |
 | Johns Manville: company ORG-000911 | the name "Johns Manville-Milan Plant (EPA filing name)" | the same permit, page 5 |
 
+`scripts/build_site.py` lists the two permit rows, so the Milan page labels them as a process and links the permit. Without that the page
+showed a dash for their source.
+
 Nothing else changes: no address, tier, status, date or material. A permit shows what the plant may run. It does not show output.
 
 ## Why 2 plants and not 7
