@@ -53,8 +53,9 @@ def verify(packet, sites, sources):
                     sid + ": nothing explains the year")
 
 
-def no_company_stranded(packet, companies, sites, orgs):
-    """No company may stay active when this change closes its last open plant, and a merged one must point to the company that keeps the plant."""
+def no_company_stranded(packet, companies, sites, orgs, leads):
+    """No company may stay active when this change leaves it only closed rows, and a merged one must point to the company that keeps the plant.
+    Returns the companies that stay active with no plant known to run (the rest are unknown or idled); each must be listed in leads.csv."""
     after = {s: r["operating_status"] for s, r in sites.items()} | {p["site_id"]: "unknown" if p["action"] == "unknown" else "closed" for p in packet}
     status = {o: r["status"] for o, r in orgs.items()}
     points = {}
@@ -67,6 +68,7 @@ def no_company_stranded(packet, companies, sites, orgs):
         elif c["action"] == "unknown":
             status[c["org_id"]] = "unknown"
     open_plants = {r["org_id"] for s, r in sites.items() if after[s] != "closed"}
+    running = {r["org_id"] for s, r in sites.items() if after[s].startswith("active")}
     for p in packet:
         org = sites[p["site_id"]]["org_id"]
         if after[p["site_id"]] == "closed":
@@ -75,6 +77,10 @@ def no_company_stranded(packet, companies, sites, orgs):
             require(p["action"] == "duplicate" and sites[p["kept_site"]]["org_id"] == points[org], org + ": merged into a company that does not hold the kept plant")
     for org in points:
         require(org not in open_plants, org + ": merged away while it still holds an open plant")
+    doubtful = sorted({sites[p["site_id"]]["org_id"] for p in packet if status[sites[p["site_id"]]["org_id"]] == "active"} - running)
+    for org in doubtful:
+        require(any(x["record"] == org for x in leads), org + ": active with no plant known to run, and not in leads.csv")
+    return doubtful
 
 
 def lists_agree(packet, holds, ready, sources):
@@ -87,7 +93,7 @@ def lists_agree(packet, holds, ready, sources):
         require(r["quote"] and r["new_value"] and sources.get(r["url"]) == r["page_sha256"], r["record"] + ": a ready row lacks its page or quote")
 
 
-def plants(packet, companies, sites, orgs, sources):
+def plants(packet, companies, sites, orgs, sources, leads):
     shut, dup = next(p for p in packet if p["action"] == "closed"), next(p for p in packet if p["action"] == "duplicate")
     plant = lambda p, **new: ([p | new], sites, sources)
     gone = lambda sid: sites | {sid: sites[sid] | {"operating_status": "closed"}}
@@ -113,6 +119,7 @@ def plants(packet, companies, sites, orgs, sources):
         else:
             raise SystemExit("FAIL a planted error passed: " + label)
     merges = [c for c in companies if c["action"] == "merge"]
+    doubtful = no_company_stranded(packet, companies, sites, orgs, leads)
     one = merges[0]
     other = next(o for o, r in orgs.items() if r["status"] == "active" and o not in (one["org_id"], one["successor"]))
     stranded = [
@@ -122,9 +129,10 @@ def plants(packet, companies, sites, orgs, sources):
         ("missing or not active", [c | {"successor": "ORG-999999"} if c is one else c for c in companies]),
         ("no page or quote", [c | {"quote": ""} if c is one else c for c in companies]),
     ]
-    for label, planted in stranded:
+    stranded = [(label, planted, leads) for label, planted in stranded] + [("no plant known to run", companies, [x for x in leads if x["record"] != doubtful[0]])]
+    for label, planted, kept_leads in stranded:
         try:
-            no_company_stranded(packet, planted, sites, orgs)
+            no_company_stranded(packet, planted, sites, orgs, kept_leads)
         except SystemExit as stop:
             require(label in str(stop), f"planted error refused for another reason: {stop}, not {label}")
         else:
@@ -163,11 +171,12 @@ def main():
     base = B.shards(a.base)
     sites, orgs = B.held_rows(base, "site_id"), B.held_rows(base, "org_id")
     verify(packet, sites, sources)
-    no_company_stranded(packet, companies, sites, orgs)
+    leads = read("leads.csv")
+    doubtful = no_company_stranded(packet, companies, sites, orgs, leads)
     for x in companies:
         require(sources.get(x["url"]) == x["page_sha256"], x["org_id"] + ": the page is not in sources.csv")
     lists_agree(packet, holds, ready, sources)
-    planted = plants(packet, companies, sites, orgs, sources)
+    planted = plants(packet, companies, sites, orgs, sources, leads)
     cells, files = B.everything(a.base)
     require(B.csv_bytes(cells, B.CELLS) == (B.HERE / "corrections.csv").read_bytes(), "corrections.csv differs from a rebuild")
     touched = set(B.git("diff", "--name-only", a.base, "--", "data/").decode().split()) | set(B.git("ls-files", "--others", "--", "data/").decode().split())
@@ -178,6 +187,7 @@ def main():
     if a.pages:
         rows = [(p["site_id"], u, q) for p in packet for u, q in B.cited(p)] + [(r["org_id"], r["url"], r["quote"]) for r in companies] + [(r["record"], r["url"], r["quote"]) for r in ready]
         seen = f", {pages(a.pages, rows, sources)} quotes found on their saved pages"
+    print("Active companies with no plant known to run: " + ", ".join(f"{o} ({orgs[o]['legal_name']})" for o in doubtful))
     print(f"PASS {len(packet)} sites, {len(companies)} company changes, {len(cells)} cells, {len(files)} data files, {planted} planted errors refused{seen}")
 
 
