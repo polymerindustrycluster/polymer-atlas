@@ -733,7 +733,7 @@ def judge_ita_company(ev, idx):
     words = plant.split()
     heads = (" ".join(words[:n]) for n in range(len(words), 0, -1))  # the longest known name at the start decides: "Kestrel Akron" is Kestrel's
     head = next((k for k in heads if idx.key_holders(k) or k in idx.parent_keys("sites", rid)), None)
-    if plant not in own and (head and head not in own or STAND_IN.search(form["establishment"].lower())
+    if plant not in own and (head and head not in own or STAND_IN.search(text + " " + form["establishment"].lower())
                              or any(name_key(text[:m.start()]) not in own for m in CORPORATE_FORM.finditer(text))):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     return None

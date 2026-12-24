@@ -2387,7 +2387,7 @@ class ItaCompanyRoute(unittest.TestCase):
         for plant in ("Kestrel", "Kestrel Molding LLC", "Sundry Staffing Inc.", "Sundry Company", "Sundry Support Services LLC Job #34325", "Sundry LLC - Harbor", "Sundry L.L.C.",
                       "Sundry Mills L.P.", "Sundry Inc - Akron", "Sundry GmbH", "Sundry PLC", "Sundry Limited Akron", "Sundry Corp Akron", "Sundry at Harbor Rubber", "Sundry Staffing",
                       "Pinecrest Group", "Pinecrest Group Akron", "Harbor Freight Tools Inc", "Harbor Rubber Productsmith Inc", "Kestrel Akron", "Kestrel - Harbor Rubber",
-                      "Harbor Rubber Products Inc / Sundry Molding LLC", "Harbor Rubber Products Inc Evans Company",
+                      "Harbor Rubber Products Inc / Sundry Molding LLC", "Sundry On-Site Harbor", "Sundry_Job_1", "Harbor Rubber Products Inc Evans Company",
                       *(f"Sundry {form} Akron" for form in ("Inc", "Incorporated", "LLC", "L L C", "PLLC", "Corp", "Corporation", "Co", "Company", "Ltd", "Limited", "LP", "LLP", "PLC", "GmbH", "S.A.",
                                                             "AG", "B.V.", "AB", "KG")),
                       *(f"Sundry {sign} Harbor" for sign in ("%", "@", "c/o", "at", "for", "job", "project", "staffing", "personnel", "labor", "temp", "temps", "temporary", "contract", "contractor",

@@ -2402,7 +2402,8 @@ there: it never supports a scope, activity or size claim.
 A Form 300A filing names the plant twice: `establishment_name`, often only a label such as "Clearwater", and `company_name`, the company
 that files. A `size_band` row may bind on the company field. A row is
 `record_table=sites`, `source_class=government_filing`, `observed_date` December 31 of the filing year, `source_ref`
-`OSHA ITA Form 300A CY<year>; ITA record id <n>; filing year <year>; raw/osha/<path naming the year>@<row>`, and `claim_detail` exactly
+`OSHA ITA Form 300A CY<year>; ITA record id <n>; filing year <year>; raw/osha/<path naming the year>@<row>`
+(the path ends in `.csv!`, or in `.zip!<name>.csv` for a file inside a zip), and `claim_detail` exactly
 `employee_band_site=<band>; OSHA ITA Form 300A, filing year <year>; quote: company_name: <name>; establishment_name: <name>; address: <street>, <city>, <state> <zip5>`.
 The binding gate passes a row only if the company name is the operator's own legal, trade or former name (a site label, a parent's name
 or a name with extra words never passes), the street, city and ZIP equal the site's by the rule for SBA PPP rows, and the strict checks below pass.
