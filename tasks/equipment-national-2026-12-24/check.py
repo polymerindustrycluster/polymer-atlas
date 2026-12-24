@@ -15,6 +15,7 @@ ROOT = HERE.parents[1]
 BY, SEEN = "claude-code equipment-national-2026-12-24", "2026-12-24"
 PLAIN = {0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"', 0x2010: "-", 0x2011: "-", 0x2013: "-", 0x2014: "-", 0x2212: "-", 0x2032: "'", 0x2033: '"',
          0x200B: None, 0x200C: None, 0x200D: None, 0xFEFF: None, 0xAD: None}
+OUTSIDE = re.compile(r"extern|industr|corporat|commercial|compan|outside|non-\s?(?:au|penn|purdue|university|uc|ucsb|profit)|client|customer|profit|off-?campus|public|not affiliated|third-party|interested parties|people from|contract|partner", re.I)
 CONTACT = re.compile(r"[\w.+-]+@\w|\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b")
 
 
@@ -42,6 +43,9 @@ def replay(held, new, sources, barred):
         require(r["quote"] and r["source_ref"] in sources, i + ": no quote or source")
         require(r["access_mode"] == "not_stated" or (r["access_quote"] and r["access_url"] in sources), i + ": access stated without its words")
         require((r["access_mode"] == "not_stated") == (not r["access_url"]), i + ": access page and access mode disagree")
+        if r["access_mode"] == "fee_for_service":
+            require(OUTSIDE.search(" ".join((r["access_quote"], r["access_url"], r["notes"]))), i + ": fee without outside users")
+            require("proposal" not in r["access_quote"].lower(), i + ": access by proposal marked as a fee")
         require(not {urlsplit(r["source_ref"]).netloc, urlsplit(r["access_url"]).netloc} & barred, i + ": barred site")
         require(r["equipment_class"] != "other_specified_in_notes" or r["notes"], i + ": class other without a note")
         require(not CONTACT.search(r["name"] + " " + r["notes"]), i + ": contact detail")
@@ -69,6 +73,7 @@ def main():
     if a.write:
         path.write_bytes(out.getvalue().encode())
     require(path.read_bytes() == out.getvalue().encode(), "data/equipment.csv differs from the replay")
+    fee = next(i for i, r in enumerate(new) if r["access_mode"] == "fee_for_service")
     paid = next(i for i, r in enumerate(new) if r["access_mode"] != "not_stated")
     change = lambda i, **k: [*new[:i], new[i] | k, *new[i + 1:]]
     other = next(i for i, r in enumerate(new) if r["equipment_class"] == "other_specified_in_notes")
@@ -78,6 +83,8 @@ def main():
                          ("no quote or source", change(0, quote="")),
                          ("without its words", change(paid, access_quote="")),
                          ("disagree", change(paid, access_mode="not_stated")),
+                         ("fee without outside", change(fee, access_quote="Available on a fee basis", access_url=min(sources), notes="Rheometer.")),
+                         ("by proposal", change(fee, access_quote="External users apply by proposal")),
                          ("barred site", change(0, source_ref=f"https://{min(barred)}/x")),
                          ("without a note", change(other, notes="")),
                          ("contact detail", change(0, notes="Call 330-555-0100"))):
@@ -97,7 +104,7 @@ def main():
                         text[url] = fold((a.pages / (hashlib.sha256(url.encode()).hexdigest()[:16] + ".txt")).read_text(encoding="utf-8"))
                     require(fold(quote) in text[url], f"{r['equipment_id']}: words not on the page")
                     read += 1
-    print(f"PASS {len(new)} instruments added, {len(sources)} source pages, 9 planted errors refused" + (f", {read} quotes found on saved pages" if read else ""))
+    print(f"PASS {len(new)} instruments added, {len(sources)} source pages, 11 planted errors refused" + (f", {read} quotes found on saved pages" if read else ""))
 
 
 if __name__ == "__main__":

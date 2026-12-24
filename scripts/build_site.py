@@ -5053,7 +5053,7 @@ def lab_item(a, e, kind, acc="", std=""):
     text = " ".join(str(x) for x in [e.get("name"), e.get("family"), e.get("aliases"), e.get("material"), limits, e.get("program"),
                                        e.get("equipment"), e.get("class"), a.name_of(host), vocab(a.orgs.get(host, {}).get("trade_names")),
                                        lab_initials(a.name_of(host), a.orgs.get(host, {}).get("website")),
-                                       initials(e.get("program")), site and site.get("city"), acc] if x)
+                                       initials(e.get("program")), site.get("city") if site else home[0], acc] if x)
     hn = a.name_of(host)
     data = f'data-k="{kind}" data-h="{esc(host)}" data-hn="{esc(hn)}" data-s="{esc(text)}"'
     if e.get("id"):
@@ -5340,7 +5340,9 @@ LABS_JS = r"""(function () {
       n.e + (n.e === 1 ? ' equipment listing' : ' equipment listings') + ' from ' + Object.keys(hosts).length + (Object.keys(hosts).length === 1 ? ' provider.' : ' providers.') +
       (byScope() ? ' Certificate availability only. Confirm the test with the lab.' : acc ? ' This access filter hides scope entries.' : '') +
       (near && near.value ? ' Mapped sites only. Straight-line distance.' : '') +
-      (state && state.value ? ' State is the listed site, or the provider where no site is stated.' : '');
+      (state && state.value ? ' State is the listed site, or the provider where no site is stated.' +
+        (items.some(function (it) { return it.getAttribute('data-k') !== 'e' && it.getAttribute('data-state') === state.value; }) ? '' :
+          ' The Atlas holds no testing services or dated scopes for this state yet.') : '');
     none.hidden = n.o + n.s + n.e > 0;
     var v = variants(terms); vbox.hidden = !v.length; vbox.textContent = '';
     if (v.length) {

@@ -62,7 +62,6 @@ https://biopacificmip.org/platform/instrumentation/wyatt-sec-mals,8d68d205687fa4
 https://biopacificmip.org/users/industry,919c96ee3584cd3994a8a88d0833feef4f595fe144e66df5c1759d21475f867d,33021,text/html; charset=UTF-8,2026-12-24
 https://biotech.rpi.edu/core-facilities,864742da6002285c4e8d1b40318c13962757b85557c24a8e82ca851ed26e430e,38801,text/html; charset=utf-8,2026-12-24
 https://biotech.rpi.edu/core-facilities/analytical-biochemistry,d247a0a84b8ceb2919a4d02a46c2c0350106a09d66267689ed7e025dab7e88c0,46185,text/html; charset=utf-8,2026-12-24
-https://biotech.rpi.edu/core-facilities/nuclear-magnetic-resonance,d4bc1f37cf1f57c76be3463982c23c5b271203ee018ba05e73f806e62f0f20b9,37165,text/html; charset=utf-8,2026-12-24
 https://biotech.rpi.edu/equipment,9147d4ee367c70332004b8fef23e9a1c6abcbeb1b29988fc32ac22d946b9481c,102288,text/html; charset=utf-8,2026-12-24
 https://bioworkshop.umd.edu/instruments-and-services-page,0e93380285e68012c16d34da13048822b59c391c1f3c8f3570739d7d0bc5d0af,106102,text/html; charset=utf-8,2026-12-24
 https://bioworkshop.umd.edu/rates,18f675e39b5225e649a1280ee3ea7d91b6549d896d2e020caed8f1f87d970a78,22021,text/html; charset=utf-8,2026-12-24
@@ -164,7 +163,6 @@ https://em-lab.berkeley.edu/EML/index.php,7bb3094e2e76f005e5a4735beb9dd97abd8ac7
 https://emsal.nanofab.utah.edu/equipment-list/,4ecdf0d6994f63ceff3bac6143c9589f5bea6ee5009627edfb081b38580fe5f8,60999,text/html; charset=UTF-8,2026-12-24
 https://emsal.nanofab.utah.edu/industry-rate/,5411b83c5e0c70081bd6e367b29bd0ecf181cd517a62a6aca4ea52b870bcd05c,47940,text/html; charset=UTF-8,2026-12-24
 https://emsal.nanofab.utah.edu/micromechanical-testing/,f69d44e659a85087705b700670ad917e48b6d81717b04c80171e68e502076adc,50916,text/html; charset=UTF-8,2026-12-24
-https://emsal.nanofab.utah.edu/private-companies/,3fd3de285d0adddc5bf3604808753bbf09d4083f48224ae74b954876f3ad06a1,41178,text/html; charset=UTF-8,2026-12-24
 https://eng.auburn.edu/cpac/facilities/labs,e12932d0088325cdc22680cf5d0264aee7d560b5d815358ad684b8bfd447468f,20408,text/html,2026-12-24
 https://eng.auburn.edu/research/centers/profiles/center-for-polymers-and-advanced-composites,61ac71ea3281f73ad7ed121214d2e6fc72aec9b70cf297c3fcc472c196207bf4,35904,text/html,2026-12-24
 https://engineering.cmu.edu/mcf/about/access.html,03847dc7ff6ec8ff626ceebc1ddb208c3533aa84750683df47055077462e3e7e,49788,text/html; charset=UTF-8,2026-12-24
@@ -227,7 +225,6 @@ https://mcf.tamu.edu/instruments/,3e48c9768d8d00eeb44f0a27d3b8b9f43bce31230e6a1b
 https://mcl.ictas.vt.edu/Instruments.html,7dba9f9795c40ce0ef28f3c11185dc4b1906ba125733d5261f7eee004553a6c1,104945,text/html;charset=utf-8,2026-12-24
 https://mcl.ictas.vt.edu/Instruments/vtct.html,fab9996081229a869e62726989e6686e3d6d0796f7681d6960d33874d80b7141,59613,text/html;charset=utf-8,2026-12-24
 https://mcl.ictas.vt.edu/procedures.html,a3f475896575ef79a0ac8713c9fc4164ebdac4c7e991dcfb06b076185541877c,64903,text/html;charset=utf-8,2026-12-24
-https://mcl.mse.utah.edu/,22dc6174c796ff02573bb77d283aebf02f52775549f205eb9e9c10a8a9395492,97867,text/html; charset=UTF-8,2026-12-24
 https://mcl.mse.utah.edu/equipment/,3d13921313bb385361051596f3a968a3a5f995bb300c27c08cd48eaff469e35d,105559,text/html; charset=UTF-8,2026-12-24
 https://mcl.mse.utah.edu/lab-rates/,19be0a792d0ed624c0c16e10394c9fb2bfd89c82f003af0715f0d888a1afeee7,91464,text/html; charset=UTF-8,2026-12-24
 https://mdc2.tamu.edu/Instrumentation.html,2d4e8ddac4e1f68aac04d49bc4dd949f97b45dbd43faf2586c96a64376ab1a63,14893,text/html; charset=utf-8,2026-12-24
@@ -290,6 +287,7 @@ https://neutrons-user-facilities.ornl.gov/instruments/liqref/,68e740966d94207094
 https://neutrons-user-facilities.ornl.gov/instruments/nse/,648506d6392917131c2054e6482b4d9b91945862cc2f117713f6fab93e68e959,456616,text/html; charset=UTF-8,2026-12-24
 https://neutrons-user-facilities.ornl.gov/instruments/usans/,802800bb12ab824d99a9066fa9a23c45bc665f5ad643be8c14415c83343f839d,444894,text/html; charset=UTF-8,2026-12-24
 https://neutrons-user-facilities.ornl.gov/instruments/vision/,b239e5feb31f0f559534181909141a8ae4b052574b29d4b70559614c076920b7,468731,text/html; charset=UTF-8,2026-12-24
+https://neutrons-user-facilities.ornl.gov/users-overview/,33502b67caaf89f75f4973c99f799fbcb96a049520804a69d10f7b7d3c81b200,432871,text/html; charset=UTF-8,2026-12-24
 https://newmaterials.uga.edu/analytical-services-and-training,4b11dd43f7dfc1365ed2c5abedb14476df8c309b4949a858f8440e4d3e4224cd,129885,text/html; charset=UTF-8,2026-12-24
 https://newmaterials.uga.edu/research-facilities-and-equipment,35205945ad2f8d644a9d8ffbb9dcfa2edda0f7a1e726a6f861baf827fc98c565,134389,text/html; charset=UTF-8,2026-12-24
 https://newmaterials.uga.edu/the-bioseniatic-laboratory-list-of-analytical-services/,39cc4aed79340f7907689a3576adde72f2a20d68a554171231695f14f7bd211f,139504,text/html; charset=UTF-8,2026-12-24
@@ -548,7 +546,6 @@ https://web.uri.edu/riinbre/core-facility/instrument-recommendations/spectrometr
 https://ws.engr.illinois.edu/sitemanager/getfile.asp?id=9609,eeada601f915e671b1d344185b91e4bbde91b615fa2841ff27fc5661bb4dfaa3,379073,application/pdf,2026-12-24
 https://www-ims.media.uconn.edu/wp-content/uploads/sites/3020/2023/05/CAMMARates_20230908.pdf,34c3fe364bd00c7ed353d8f4f077d6eb5eaf11a8107201a4b51f71d4138f6b9d,183831,application/pdf,2026-12-24
 https://www-ims.media.uconn.edu/wp-content/uploads/sites/3020/2023/09/XRayRates_20230901-1.pdf,8a61517d5805f04100b1f00b292719506120f6c14d8cf77d8bcd47d52c47cd6f,133321,application/pdf,2026-12-24
-https://www.biocenturyresearchfarm.iastate.edu/project/bio-polymer-processing-facility,04f27d9fbe72b9daa4904ddd97d79b217aaecaf1e87887edd050f66b79ac9c14,34006,text/html; charset=utf-8,2026-12-24
 https://www.ccmr.cornell.edu/facilities/ccmr-instruments-overview/electron-and-optical-microscopy-and-imaging,99318d2c969111da56022c57e8cea988a3474897c21c4980739aac0251597d50,52703,text/html; charset=utf-8,2026-12-24
 https://www.ccmr.cornell.edu/facilities/ccmr-instruments-overview/material-properties,2a14c383c11396a2dab87e1a8f9558015ae5b0bec83494c908064a073015ce34,39370,text/html; charset=utf-8,2026-12-24
 https://www.ccmr.cornell.edu/facilities/instruments/mass-spectrometry-and-nuclear-magnetic-resonance,e46eb78148fb5fb1956fed49f8c3bd0922bb5756406c2b62abb71291c20fa8f6,23234,text/html; charset=utf-8,2026-12-24

@@ -2599,7 +2599,7 @@ cfg.queries.forEach(function (c) {
   items.forEach(function (i) { i.hidden = false; }); grp.hidden = false; grp.open = false; secs.forEach(function (x) { x.hidden = false; });
   vm.runInNewContext(cfg.js, ctx);
   out.push({shown: items.map(function (i, n) { return i.hidden ? -1 : n; }).filter(function (n) { return n >= 0; }),
-            group: gc.textContent, groupHidden: grp.hidden, groupOpen: grp.open, secsHidden: secs.map(function (x) { return x.hidden; }),
+            status: byId.labstatus.textContent, group: gc.textContent, groupHidden: grp.hidden, groupOpen: grp.open, secsHidden: secs.map(function (x) { return x.hidden; }),
             links: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.href; }).filter(Boolean),
             variants: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.textContent; }).filter(function (t) { return /\(\d+\)$/.test(t); })});
 });
@@ -2683,6 +2683,8 @@ class LabFinderTest(unittest.TestCase):
                 self.assertNotIn('<span class="badge">', body)   # no standard code on an equipment listing
                 self.assertIn("site not stated", body)
                 self.assertEqual("data-state=" in attrs, "provider based in" in body)   # the state shown is the provider's
+                for city in re.findall(r"provider based in ([^,<]+),", body):
+                    self.assertIn(city, re.search(r'data-s="([^"]*)"', attrs).group(1))   # a city shown is a city found by search
             if 'data-k="s"' in attrs:
                 self.assertNotIn("data-a=", attrs)
 
@@ -2963,6 +2965,10 @@ class LabFinderTest(unittest.TestCase):
         placed = [dict(item, **{"data-state": "IN" if n % 2 else "OH"}) for n, item in enumerate(items[:6])] + items[6:7]
         self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, placed, [{"state": "OH"}, {"state": "IN"}, {}])],
                          [[0, 2, 4], [1, 3, 5], [0, 1, 2, 3, 4, 5, 6]])   # a row with no state never passes a state filter
+        only_equipment = [{**items[0], "data-k": "o", "data-state": "OH"}, {**items[1], "data-k": "e", "data-state": "IN"}]
+        empty = "holds no testing services or dated scopes for this state yet"
+        self.assertEqual([empty in r["status"] for r in run(build_site.LABS_JS, only_equipment + items[2:6], [{"state": "OH"}, {"state": "IN"}, {}])],
+                         [False, True, False])
         items[0]["data-quote"] = "1"
         quotes = run(build_site.LABS_JS, items, [
             {"access": "quote", "q": q} for q in ("", "D638", "D638-14", "D6380", "D297")])
