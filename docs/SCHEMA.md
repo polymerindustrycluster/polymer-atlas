@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
+**Version:** v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
+
+Previous: v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
 
 Previous: v1.24.2 — 2026-12-20 (§4.25 adds the source directory’s commercial code).
 
@@ -2396,6 +2398,22 @@ who supplied the address. The mailing address is never quoted. The gate cannot t
 a registrant that may be a person. SAM.gov API responses stay under R-SAM. A registration states where an entity is, not what it does
 there: it never supports a scope, activity or size claim.
 
+**OSHA Form 300A company rows [v1.24.4]** ([owner ruling 2026-12-24](../DECISIONS.md#2026-12-24--owner-ruling-osha-size-rows-may-bind-on-the-company-field)).
+A Form 300A filing names the plant twice: `establishment_name`, often only a label such as "Clearwater", and `company_name`, the company
+that files. A `size_band` row may bind on the company field. A row is
+`record_table=sites`, `source_class=government_filing`, `observed_date` December 31 of the filing year, `source_ref`
+`OSHA ITA Form 300A CY<year>; ITA record id <n>; filing year <year>; raw/osha/<path naming the year>@<row>`, and `claim_detail` exactly
+`employee_band_site=<band>; OSHA ITA Form 300A, filing year <year>; quote: company_name: <name>; establishment_name: <name>; address: <street>, <city>, <state> <zip5>`.
+The binding gate passes a row only if the company name is the operator's own legal, trade or former name (a site label, a parent's name
+or a name with extra words never passes), the street, city and ZIP equal the site's by the rule for SBA PPP rows, and the strict checks below pass.
+A contractor sometimes files its client's name as the company, so the gate HOLDS a row whose establishment field may name another firm: a name
+that another Atlas organization or a recorded parent holds; a corporate form (Inc, LLC, Corp and the like, anywhere in the field) after words that are
+not the operator's own name; or a word such as "at", "job" or "staffing". It HOLDS a field it cannot read as a name, and one at the length where
+OSHA's file cuts it (CY2021 company, establishment and street; CY2024 company). A contractor whose field shows none of these signs would pass.
+The gate also cannot see the other filings at the street, whether the site is open, or the headcount. The fill pass must hold a street with several
+establishments, a newer filing or inspection by someone else or in another band, and a headcount that does not fit the hours. No other claim, and
+no name, may rest on this route.
+
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
 `source_ref`, (b) a quoted city that matches the record and a stated ZIP5 that matches any ZIP5 the record holds, (c) a quoted
@@ -4024,3 +4042,6 @@ unchanged.
 
 - **v1.24.3 — 2026-12-23 (owner ruling 2026-12-23).** §4.13 adds the SAM.gov public extract route: a site's address and existence,
   from an active registration that is not D&B-sourced. No vocabulary or data change.
+
+- **v1.24.4 — 2026-12-24 (owner ruling 2026-12-24).** §4.13 lets an OSHA Form 300A `size_band` row bind on the filing's company field when
+  the plant field is only a label. No vocabulary or data change.
