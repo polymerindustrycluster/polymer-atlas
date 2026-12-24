@@ -29,6 +29,8 @@ Two plants is under the SPEC's line of three, so I asked. The owner chose "Add t
 
 ## Limits
 
+- The November 22 permit pass held both rubber processes at Milan "only on the holder name". This batch settles that name with both
+  readers, so SPEC rule 6 does not bar them.
 - LT Molding Solutions, a division of Little Tikes, shares the Hudson address and has its own Atlas record (SITE-000454). The OSHA
   log gives "little tikes" as the company, and the merge check does not tie it to LT Molding.
 - The website search read 150 of Johns Manville's pages and left most of its site unread. The permit names the Milan street itself.

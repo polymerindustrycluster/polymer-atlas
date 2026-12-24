@@ -159,10 +159,15 @@ def reading_problem(reads, evs):
         return "reading count"
     if any(sum(r[who] != "REJECT" for r in wrong) >= 2 for who in ("openai", "google")):
         return "a reader accepted too many wrong items"
-    plant = {"SITE-000450": "Little Tikes — Hudson", "SITE-000981": "Johns Manville International, Inc. — Milan", "ORG-000911": "Johns Manville International, Inc. — Milan"}
+    hudson = ("Little Tikes — Hudson, 2180 Barlow Road, Hudson", "OSHA Case Detail 2024, establishment 1226736")
+    milan = ("Johns Manville International, Inc. — Milan, 49 Lockwood Road, Milan",
+             "Ohio EPA final permit P0139406, issued 2026-04-07, expires 2031-02-02")
+    shown = {"SITE-000450": (*hudson, 'Job titles on four rows: "Blow mold tech Sr"; "Blow mold tech Jr"; "Blowmold finisher" (location "Blowmold 3")'),
+             "SITE-000981": (*milan, f'Unit P002: "{UNIT}"'), "ORG-000911": (*milan, "")}
     for e in evs:
         start = f"{value(e)}:" if e["record_table"] == "sites" else '"Johns Manville-Milan Plant" is a name'
-        hit = [r for r in reads if r["kind"] != "known wrong" and r["claim"].startswith(start) and r["atlas_plant"].startswith(plant[e["record_id"]])]
+        hit = [r for r in reads if r["kind"] != "known wrong" and r["claim"].startswith(start)
+               and (r["atlas_plant"], r["filing"], r["filing_words"]) == shown[e["record_id"]]]
         if len(hit) != 1 or (hit[0]["openai"], hit[0]["google"]) != ("ACCEPT", "ACCEPT"):
             return f"{e['evidence_id']} was not accepted by both readers"
     return ""
@@ -222,6 +227,8 @@ def main():
     tests["another value on the permit"] = permit_problem(pages, [evs[0], reworded(evs[1], "rubber_calendering", "tire_manufacturing"), *evs[2:]])
     tests["one reader refused"] = reading_problem([r | dict(openai="REJECT") if r["claim"].startswith("blow_molding") else r for r in reads], evs)
     tests["a careless reader"] = reading_problem([r | dict(google="ACCEPT") if r["kind"] == "known wrong" else r for r in reads], evs)
+    tests["readers saw another street"] = reading_problem([r | dict(atlas_plant=r["atlas_plant"].replace("2180", "2100")) for r in reads], evs)
+    tests["readers saw no filing"] = reading_problem([r | dict(filing="", filing_words="") for r in reads], evs)
     moved = [reworded(reworded(e, "2180 Barlow Rd", "2100 Barlow Rd"), "49 Lockwood", "33 Lockwood") for e in evs]
     tests["other streets"] = "PASS" not in gate_verdicts(moved)[0]
     renamed = [reworded(evs[0], "little tikes", "MGA Entertainment")]
