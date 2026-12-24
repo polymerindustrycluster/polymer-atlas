@@ -929,4 +929,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-ita-company-name-1224 2026-12-24` **Let an OSHA size row bind on the filing's company field.** The check changes first; the sizes follow in their own pull request. SCHEMA §4.13, v1.24.4.
 
+- [ ] `claimed:atlas-company-name-sizes-1224 2026-12-24` **Plant sizes from OSHA filings that name the company, not the plant.** 153 sizes in 36 states, 4 in PIC-18. [Replay](company-name-sizes-2026-12-24/README.md)
+
 - [ ] `claimed:atlas-equipment-wave-3-1224 2026-12-24` **Ohio testing and pilot equipment, wave 3.** 599 instruments and lines at 30 Ohio hosts, 24 access corrections, and 6 industry statements for Ohio faculty. [Replay](equipment-wave-3-2026-12-24/README.md)
