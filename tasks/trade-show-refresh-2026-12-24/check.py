@@ -65,12 +65,13 @@ def series(held, updates, sources):
     by_id = {r["event_id"]: r for r in held}
     for u in updates:
         r, i = by_id.get(u["event_id"]), u["event_id"]
-        require(r and u["quote"] and u["source_url"] in sources, i + ": no quote or source")
+        read = [(u["source_url"], u["quote"])] + [(u["second_url"], u["second_quote"])] * bool(u["second_url"])
+        require(r and all(quote and url in sources for url, quote in read), i + ": no quote or source")
         if u["geography_note_new"]:
             require(r["geography_note"] == u["geography_note_old"], i + ": geography note is not the one that was read")
             r["geography_note"] = u["geography_note_new"]
         r["notes"] += " " * bool(u["note_added"] and r["notes"]) + u["note_added"]
-        r["sources"] += f"; {u['source_url']} (read {SEEN})"
+        r["sources"] += "".join(f"; {url} (read {SEEN})" for url, _ in read)
         r["last_verified"] = SEEN
     return held
 
@@ -124,7 +125,8 @@ def main():
     read = 0
     if a.pages:
         text = {}
-        for r in new + fixes + updates + rows("next_editions.csv"):
+        second = [dict(event_id=u["event_id"], url=u["second_url"], quote=u["second_quote"]) for u in updates if u["second_url"]]
+        for r in new + fixes + updates + second + rows("next_editions.csv"):
             url = r.get("evidence_source_url") or r.get("source_url") or r["url"]
             if url not in text:
                 text[url] = fold((a.pages / (hashlib.sha256(url.encode()).hexdigest()[:16] + ".txt")).read_text(encoding="utf-8"))

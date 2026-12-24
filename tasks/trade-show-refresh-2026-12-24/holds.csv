@@ -174,6 +174,7 @@ participation,trade_name,EVT-000043,ORG-004019,SUSONITY,2026,exhibitor,https://s
 participation,trade_name,EVT-000043,ORG-004021,Vivify,2026,exhibitor,https://specad.org/cad_retec_2026_home/,"The listed name matches only a stored trade name, and earlier passes hold trade-name matches for review."
 participation,trade_name,EVT-000043,ORG-004019,Susonity,2026,sponsor,https://specad.org/wp-content/uploads/2026/09/2026-RETEC-Program-4-1.pdf,"The listed name matches only a stored trade name, and earlier passes hold trade-name matches for review."
 participation,trade_name,EVT-000043,ORG-004021,Vivify,2026,sponsor,https://specad.org/wp-content/uploads/2026/09/2026-RETEC-Program-4-1.pdf,"The listed name matches only a stored trade name, and earlier passes hold trade-name matches for review."
+participation,not_a_talk,EVT-000043,ORG-003024,Teknor Apex,2026,speaker,https://specad.org/cad_retec_2026_home/,"The program names the company only beside opening and closing remarks, not a talk."
 participation,record_unclear,EVT-000043,ORG-002795,PLASTICS,2026,speaker,https://specad.org/cad_retec_2026_home/,"The Atlas record behind this name is not settled. ""PLASTICS"" is also a stored trade name of another record, so the bare name does not pick one."
 participation,bare_group_name,EVT-000043,ORG-001489,Sun Chemical,2026,speaker,https://specad.org/cad_retec_2026_home/,Bare group name. The Atlas record is the group's US company and the list does not say which company it means (rule (i)).
 participation,trade_name,EVT-000043,ORG-004018,Sudarshan,2026,speaker,https://specad.org/cad_retec_2026_home/,"The listed name matches only a stored trade name, and earlier passes hold trade-name matches for review."
@@ -295,11 +296,11 @@ series,page_not_read,EVT-000020,,,,,https://www.foam-expo.com/,403 with a JavaSc
 series,page_not_read,EVT-000021,,,,,https://www.adhesivesandbondingexpo.com/,403 with a JavaScript challenge. Stopped on that site. Checker: not re-requested (stop rule); the block was confirmed in the saved response. Says nothing about whether the series runs.
 series,page_not_read,EVT-000022,,,,,https://www.mappinc.com/,403 with a JavaScript challenge. Stopped on that site. Checker: not re-requested (stop rule); the block was confirmed in the saved response. Says nothing about whether the series runs.
 series,page_not_read,EVT-000024,,,,,https://www.plasticsindustry.org/,Organizer site returned 403 with a challenge page; stopped. No series fact claimed.
-series,not_supported,EVT-000025,,,,,https://chemicalmarketanalytics.com/events/global-plastics-summit/,The terms linked from the page bar robots.
+series,terms_bar,EVT-000025,,,,,https://chemicalmarketanalytics.com/events/global-plastics-summit/,The terms linked from the page bar robots.
 series,page_not_read,EVT-000033,,,,,https://speautomotive.com/,"robots.txt request returned a ""One moment, please"" verification wall; no series fact claimed."
-series,robots_barred,EVT-000037,,,,,https://american-coatings-show.com/,robots.txt bars our crawler
+series,robots_barred,EVT-000037,,,,,https://american-coatings-show.com/,robots.txt bars our crawler. The home page was read before that was noticed; nothing from it is used.
 series,page_not_read,EVT-000040,,,,,https://www.wplgroup.com/robots.txt,"wplgroup.com answered 403 with a bot challenge on robots.txt; stopped on the site. Not evidence about the series. Checker did not retry, under the stop rule."
-series,page_not_read,EVT-000044,,,,,https://www.executive-conference.com/robots.txt,robots.txt bars this agent; no pages fetched. Existing LSR rows cite this site.
+series,robots_barred,EVT-000044,,,,,https://www.executive-conference.com/robots.txt,"robots.txt bars our crawler, so no page was read. Existing LSR rows cite this site."
 series,page_not_read,EVT-000050,,,,,https://www.rubber.org/rubber-groups/,"Rubber Division directory still lists the group, but the group page (account.rubber.org/detroitrubbergroup) returned no text without JavaScript, so its own schedule was not read. The Rubber Division event calendar pages opened (January 13 to July 28, 2027) list other local groups' meetings and none for Detroit; that is not evidence the series ended."
 series,not_supported,EVT-000053,,,,,https://fametu.com/polychar2026/,Two different 2026 meetings use the POLYCHAR name; which one is this series is not settled.
 series,owner_question,EVT-000056,,,,,https://events.amiplastics.com/global-filmtech-forum,Owner question: the series merges into Global FilmTech Forum.
@@ -310,8 +311,8 @@ series,page_not_read,EVT-000067,,,,,https://tirerecyclingfoundation.org/tire-rec
 series,owner_question,EVT-000070,,,,,https://www.amiplastics.com/events/listing?type=Conference,Owner question: the series merges into Global FilmTech Forum.
 series,page_not_read,EVT-000078,,,,,https://france.compositesmeetings.com/index.php/en/,Saved page confirms the bot-verification wall. Checker did not request the site again (wall rule). No facts taken; existing data not re-checked.
 series,page_not_read,EVT-000079,,,,,https://easterncoatingsshow.com/,Saved page confirms the bot-verification wall. Checker did not request the site again (wall rule). No facts taken; existing 2027 data not re-checked.
-series,robots_barred,EVT-000080,,,,,https://www.european-coatings-show.com/,robots.txt bars our crawler
+series,robots_barred,EVT-000080,,,,,https://www.european-coatings-show.com/,robots.txt bars our crawler. The home page was read before that was noticed; nothing from it is used.
 series,page_not_read,EVT-000092,,,,,https://radtech.org/,radtech.org served a verification wall ('Please wait while your request is being verified'); stopped on that site. The 2027 exhibitor map on homebase.map-dynamics.com was readable but states no dates or place. Checker did not re-request it (stop rule for walls and 429); the saved response shows the block. Says nothing about the series itself.
-series,robots_barred,EVT-000095,,,,,https://www.thetire-cologne.com/,robots.txt bars our crawler
+series,robots_barred,EVT-000095,,,,,https://www.thetire-cologne.com/,robots.txt bars our crawler. The home page was read before that was noticed; nothing from it is used.
 series,page_not_read,EVT-000096,,,,,https://www.tyrexpoasia.com/,Home page answered 429 (rate limited); stopped on that site. Checker did not re-request it (stop rule for walls and 429); the saved response shows the block. Says nothing about the series itself.
 series,page_not_read,EVT-000097,,,,,https://www.utecheurope.eu/,Served a verification wall ('Please wait while your request is being verified'); stopped on that site. Checker did not re-request it (stop rule for walls and 429); the saved response shows the block. Says nothing about the series itself.
