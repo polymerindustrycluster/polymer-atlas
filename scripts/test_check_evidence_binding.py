@@ -2234,6 +2234,121 @@ class SbaPppRoute(unittest.TestCase):
         self.check(row, "UNINSPECTABLE", "no_quote")
 
 
+class SamExtractRoute(unittest.TestCase):
+    """SAM.gov public extract rows (SCHEMA §4.13): a site's address or existence. Synthetic only. Judged as CI judges an added row, with
+    the strict filing checks on. Planted defects must not PASS; a correct row must."""
+    SRC = "SAM.gov public extract 2026-11-01, UEI ABCDEF123456, last updated 2025-12-24 (raw/sam/2026-11-22-archive-snapshot/raw/f.dat@7)"
+    OK = "legal_name: HARBOR RUBBER PRODUCTS INC.; physical_address: 1070 EVANS AVE, AKRON, OH 44305; sam_extract_code: A; evs_source: E&Y"
+
+    @classmethod
+    def setUpClass(cls):
+        def site(sid, oid, street, name="Plant"):
+            return dict(site_id=sid, org_id=oid, site_name=name, city="Akron", state="OH", zip="44305", street_address=street,
+                        operating_status="active", country="US")
+        cls.idx = b.Index([site("S-ONE", "O-ONE", "1070 Evans Ave"), site("S-LABEL", "O-ONE", "1400 Evans Ave", "Kestrel Molding"),
+                           site("S-SUB", "O-SUB", "1500 Evans Ave"),
+                           site("S-A", "O-TWIN", "1600 Evans Ave"), site("S-B", "O-TWIN", "1600 Evans Ave")],
+                          [dict(org_id="O-ONE", legal_name="Harbor Rubber Products", trade_names="Harbor MSE"),
+                           dict(org_id="O-TWIN", legal_name="Twin Tire", trade_names=""),
+                           dict(org_id="O-SUB", legal_name="Tamarack Tire", trade_names="", ultimate_parent_name="Kestrel Holdings")])
+
+    def verdict(self, quote=None, rid="S-ONE", src=None, claim="address", table="sites", cls="government_filing", **cells):
+        src = src or self.SRC
+        row = dict(ev(rid, src, "", claim=claim, table=table, cls=cls), notes="", address_role="physical" if claim == "address" else "",
+                   claim_detail=f"SAM.gov physical address; quote: {quote or self.OK}",
+                   observed_date=src.partition("last updated ")[2][:10]) | cells
+        out, = b.judge_all([row], self.idx, strict_as_of=b.date(2026, 12, 23))
+        return out["verdict"], out["reason"]
+
+    def test_correct_rows_pass(self):
+        for claim in ("address", "existence"):
+            self.assertEqual(self.verdict(claim=claim), ("PASS", ""))
+        self.assertEqual(self.verdict(self.OK.replace("RUBBER PRODUCTS INC.", "MSE INC.")), ("PASS", ""))  # a held trade name
+        self.assertEqual(self.verdict(src=self.SRC.replace("2025-12-24", "2022-04-04")), ("PASS", ""))
+
+    def test_r_sam_filter(self):  # owner rulings 2026-11-16 and 2026-11-22
+        self.assertEqual(self.verdict(self.OK.replace("E&Y", "D&B")), ("FAIL", "sam_dnb_sourced"))
+        self.assertEqual(self.verdict(src=self.SRC.replace("2025-12-24", "2022-04-03")), ("FAIL", "sam_updated_before_2022_04_04"))
+        for blank in ("—", "0000", "none"):
+            self.assertEqual(self.verdict(self.OK.replace("E&Y", blank)), ("HELD", "held_for_reading:sam_evs_source_not_stated"))
+
+    def test_quote_must_state_every_field_once(self):
+        for quote in (self.OK.replace("; evs_source: E&Y", ""), self.OK.replace("sam_extract_code: A; ", ""),
+                      self.OK.replace("physical_address", "mailing_address"), self.OK + "; phone: 330", self.OK + "; evs_source: E&Y",
+                      # Codex, 2026-12-23: each of these passed. Text hidden in a trade name, no legal name, another company's legal name
+                      # beside a held trade name, a word the name comparison drops, and a ZIP that is not five digits.
+                      self.OK.replace("INC.;", "INC.; dba_name: HARBOR MSE; registration expired; evs_source:D&B;"),
+                      self.OK.replace("HARBOR RUBBER PRODUCTS INC.", "; dba_name: HARBOR MSE"),
+                      self.OK.replace("HARBOR RUBBER PRODUCTS INC.", "TWIN TIRE; dba_name: HARBOR MSE"),
+                      self.OK.replace("INC.", "東京 INC."), self.OK.replace("44305", "44E305"), self.OK.replace(" 44305", "")):
+            self.assertEqual(self.verdict(quote), ("UNINSPECTABLE", "sam_quote_fields"), quote)
+        self.assertEqual(self.verdict(self.OK.replace("code: A", "code: E")), ("HELD", "held_for_reading:sam_registration_not_active"))
+
+    def test_citation_must_have_every_part(self):
+        for src in ("SAM.gov public extract garbage", self.SRC.replace(", UEI ABCDEF123456", ""), self.SRC.replace("123456", "12345"),
+                    self.SRC.replace("2025-12-24", "2025-13-24"), self.SRC.replace("2025-12-24", "2026-11-02"),  # after the extract
+                    self.SRC.replace("@7", ""), self.SRC.replace("raw/sam/", "raw/osha/"), self.SRC + " extra",
+                    self.SRC.replace("raw/sam/", "raw/sam/../osha/"), self.SRC.replace("2026-11-01", "2999-11-01"),
+                    self.SRC.split("raw/sam/")[0] + "raw/sam/.@7)", self.SRC.replace("f.dat", "")):
+            self.assertEqual(self.verdict(src=src), ("UNINSPECTABLE", "sam_source_ref"), src)
+        self.assertEqual(self.verdict(observed_date="2025-12-25"), ("UNINSPECTABLE", "sam_source_ref"))
+
+    def test_no_free_text_beside_the_quote(self):  # it could say D&B or expired while the quote says neither
+        for cells in (dict(notes="evs_source: D&B"), dict(notes="registration expired"),
+                      dict(claim_detail=f"SAM.gov physical address; evs_source: D&B; quote: {self.OK}"), dict(claim_detail=f"quote: {self.OK}")):
+            self.assertEqual(self.verdict(**cells), ("UNINSPECTABLE", "sam_free_text"), cells)
+
+    def test_other_sam_sources_do_not_pass(self):  # the API stays under R-SAM; the second models EVD-005659
+        for src in ("SAM.gov Entity Management API, UEI ABCDEF123456", "SAM entity registration via GovTribe (Harbor Rubber Products Inc)"):
+            self.assertEqual(self.verdict(src=src), ("UNINSPECTABLE", "unknown_source_family"))
+
+    def test_another_agency_does_not_carry_a_sam_citation(self):  # passed on main before this route, for any claim
+        for prefix in ("FMCSA Company Census; ", "USAspending bulk; ", "Ohio EPA "):
+            for claim in ("address", "scope"):
+                self.assertEqual(self.verdict(self.OK.replace("E&Y", "D&B"), src=prefix + self.SRC, claim=claim),
+                                 ("UNINSPECTABLE", "sam_mixed_citation"))
+
+    def test_physical_role_only(self):
+        for claim, role in (("address", "mailing"), ("address", ""), ("address", "agent"), ("existence", "mailing")):
+            self.assertEqual(self.verdict(claim=claim, address_role=role), ("UNINSPECTABLE", "sam_address_role"))
+
+    def test_the_whole_unit_is_compared(self):
+        for held, quoted, want in (("500/A", "500/A", "PASS"), ("500/A", "500/B", "FAIL"), ("500-A", "500-B", "FAIL"),
+                                   ("500 A", "500 B", "FAIL"), ("500", "500 B", "FAIL"), ("5", "", "FAIL"), ("", "5", "FAIL")):
+            suite = lambda x: f" Suite {x}" if x else ""
+            idx = b.Index([dict(self.idx.sites["S-ONE"], street_address="1070 Evans Ave" + suite(held))], list(self.idx.orgs.values()))
+            with patch.object(type(self), "idx", idx):
+                self.assertEqual(self.verdict(self.OK.replace(" AVE,", " AVE" + suite(quoted).upper() + ","))[0], want, (held, quoted))
+
+    def test_site_address_and_existence_only(self):
+        why = "sam_claim_not_site_address_or_existence"
+        for claim in ("scope", "activity", "liveness", "size_band", "code"):
+            self.assertEqual(self.verdict(claim=claim), ("UNINSPECTABLE", why))
+        self.assertEqual(self.verdict(rid="O-ONE", table="organizations"), ("UNINSPECTABLE", why))
+        self.assertEqual(self.verdict(cls="registry"), ("UNINSPECTABLE", "sam_source_class"))
+
+    def test_name_street_and_place_still_bind(self):
+        for old, new, reason in (("HARBOR RUBBER PRODUCTS INC.", "KESTREL MOLDING LLC", "name_not_held"),
+                                 ("1070 EVANS", "1090 EVANS", "street_differs"),
+                                 ("AKRON, OH 44305", "CANTON, OH 44305", "strict:b:city_differs"),
+                                 ("AKRON, OH 44305", "AKRON, OH 44702", "strict:b:zip_differs")):
+            self.assertEqual(self.verdict(self.OK.replace(old, new)), ("FAIL", reason), new)
+        label = self.OK.replace("HARBOR RUBBER PRODUCTS INC.", "KESTREL MOLDING").replace("1070", "1400")
+        self.assertEqual(self.verdict(label, rid="S-LABEL"), ("FAIL", "strict:c:name_not_an_operator_name"))
+        parent = self.OK.replace("HARBOR RUBBER PRODUCTS INC.", "KESTREL HOLDINGS").replace("1070", "1500")
+        self.assertEqual(self.verdict(parent, rid="S-SUB"), ("FAIL", "parent_name_lead"))
+        twin = self.OK.replace("HARBOR RUBBER PRODUCTS INC.", "TWIN TIRE").replace("1070", "1600")
+        self.assertEqual(self.verdict(twin, rid="S-A"), ("HELD", "held_for_reading:passes_on_two_records"))
+
+    def test_judge_sam_is_what_stops_its_defects(self):
+        bad = [dict(quote=self.OK.replace("E&Y", "D&B")), dict(quote=self.OK.replace("E&Y", "—")),
+               dict(src=self.SRC.replace("2025-12-24", "2022-04-03")), dict(quote=self.OK.replace("code: A", "code: E")),
+               dict(claim="scope")]
+        self.assertTrue(all(self.verdict(**k)[0] != "PASS" for k in bad))
+        with patch.object(b, "judge_sam", lambda ev, rec, quote: None):
+            self.assertEqual([self.verdict(**k) for k in bad], [("PASS", "")] * len(bad))
+
+
 class LibraryDirectoryRoute(unittest.TestCase):
     """Library directory size_band rows (SCHEMA §1 R13 source 5, §4.13, v1.22.0): `company_name; address`, judged on the base revision.
     Invented names and addresses only. gate() is what the PR gate does: judge_all on the head, then the base pass. Each test plants

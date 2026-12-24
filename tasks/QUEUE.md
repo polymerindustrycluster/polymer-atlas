@@ -32,6 +32,8 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [x] `done 2026-12-01 (PR #588, merged)` **PIC-18 own-site materials.** Apply approved materials where the quote replays on Wayback and record the pilot and scale.
 
+- [ ] `claimed:atlas-validator-year-1223 2026-12-23` **Let the validator accept 2027 dates.** Five tables refuse any `observed_date` after 2026-12-31, and `year_founded` stops at 2026. Both limits now follow today's date. No data change. Must merge before January 1. First user: every agent that adds evidence.
+
 ## Phase 0 — Foundations
 - [x] `done 2026-10-28` GEON parent ruling (OPEN_ISSUES item 1): John ruled GEON is its own company (ORG-000010, HQ Westlake, ultimate parent SK Capital Partners); docs/SCHEMA.md §5.2 updated, item resolved
 - [x] `done 2026-11-03` PIC-12 vs 19-county canonical geography (OPEN_ISSUES item 2) — OWNER ONLY (John); county stored on every record meanwhile, region applied at report time (AGENTS.md §8) — RESOLVED 2026-11-03 by the PIC-18 ruling (AGENTS.md §8): PIC-18 is the canonical reporting geography, and OPEN_ISSUES item 2 is marked RESOLVED in-file
@@ -910,5 +912,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-plant-process-1222 2026-12-22` **ATLAS-33 · Process values from company websites, first batch.** Add 18 values from archived company pages: 6 on 4 plants, 12 on 9 companies. Two blind readers had to accept each one. 43 other values are held with a reason. [Replay](pic18-plant-process-2026-12-22/README.md)
 
 - [ ] `claimed:atlas-valensil-repair-1222 2026-12-22` **ATLAS-33 · Take one wrong process off the ValenSil Avon plant.** The audit of #690 found a second ValenSil plant in Avon Lake. The company record keeps the value. [Replay](pic18-plant-process-repair-2026-12-22/README.md)
+
+- [ ] `claimed:atlas-gate-sam-extract-1223 2026-12-23` **ATLAS-26 · Let the merge check read SAM.gov addresses.** A gate route for the public extract, with planted errors. No data change. [Route](gate-sam-extract-2026-12-23/README.md)
 
 - [ ] `claimed:atlas-smithers-offers-1223 2026-12-23` **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
