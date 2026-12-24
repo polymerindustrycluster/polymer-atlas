@@ -1,0 +1,1529 @@
+SITE-000037,"2215 E Waterloo Rd Ste 303, Akron, OH, 44312",Match,Exact,"2215 E WATERLOO RD, AKRON, OH, 44312","-81.450477781537,41.032321692337",61355273,L,39,153,531002,3007
+SITE-000058,"One Vision Ln, Cuyahoga Falls, OH, 44223",No_Match
+SITE-000064,"504 Tacoma Ave, Unit C, Tallmadge, OH, ",Match,Non_Exact,"504 TACOMA AVE, TALLMADGE, OH, 44278","-81.461259424947,41.09751628007",61352058,R,39,153,530901,1011
+SITE-000093,"388 S. Main St., Ste. 205, Akron, OH, 44311",Match,Exact,"388 S MAIN ST, AKRON, OH, 44311","-81.522781050297,41.075702771261",61341579,R,39,153,506800,1016
+SITE-000117,"15242 Foltz Industrial Pkwy, Strongsville, OH, 44149",No_Match
+SITE-000168,"19218 Redwood Rd, Cleveland, OH, 44110",No_Match
+SITE-000209,"32861 Pin Oak Parkway, Suite C, Avon Lake, OH, 44012",Match,Non_Exact,"32861 PIN OAK PKWY, AVON LAKE, OH, 44012","-82.023029715574,41.482252261073",638926700,R,39,093,010400,3017
+SITE-000217,"2990 Gilchrist Rd, Akron, OH, 44305",No_Match
+SITE-000264,"5020 Enterprise Parkway, Seville, OH, 44273",No_Match
+SITE-000279,"140 Sheldon Rd, Berea, OH, 44017",No_Match
+SITE-000286,"635 OBERLIN ELYRIA RD, Elyria, OH, 44035",No_Match
+SITE-000298,"1041 Mogadore Road, Kent, OH, 44240",No_Match
+SITE-000303,"4750 KISTER CT, Ashtabula, OH, 44004-8974",No_Match
+SITE-000368,"299 Cloud Street, Wellington, OH, 44090",No_Match
+SITE-000376,"350 Bridge St., Minerva, OH, 44657",No_Match
+SITE-000405,"3524 Southwestern Blvd, Fairlawn, OH, 44333",No_Match
+SITE-000429,"4881 NEO Parkway, Cleveland, OH, ",No_Match
+SITE-000448,"310 rayann parkway, Ravenna, OH, 44266",No_Match
+SITE-000453,"322 lake ave, Hartville, OH, ",Match,Non_Exact,"322 LAKE AVE NE, HARTVILLE, OH, 44632","-81.331201497594,40.968569488762",656927510,R,39,151,711002,1029
+SITE-000486,"15567 Main Market Rd., Parkman, OH, 44080",No_Match
+SITE-000496,"11110 Berea Road, Cleveland, OH, 44102",No_Match
+SITE-000514,"191 American Blvd, Suite 100, Westlake, OH, 44145",No_Match
+SITE-000524,"330 Gilchrist Rd, Mogadore, OH, ",No_Match
+SITE-000535,"4737 KISTER CT, Ashtabula, OH, 44004",No_Match
+SITE-000589,"4321 GLENRIDGE RD, South Euclid, OH, 44121",No_Match
+SITE-000592,"33490 Pin Oak Parkway, Avon Lake, OH, 44012",No_Match
+SITE-000603,"7180 Rte 43, Kent, OH, 44240",Match,Exact,"7180 STATE RTE 43, KENT, OH, 44240","-81.347266111392,41.186034866918",137515148,R,39,133,601600,1025
+SITE-000715,"12993 State Route 110, Napoleon, OH, ",No_Match
+SITE-000755,"2040 Cellar Drive, Ashland, OH, 44805",No_Match
+SITE-000813,"5539 Gundy Drive, Midvale, OH, 44653",No_Match
+SITE-000825,"750 ROSEDALE DRIVE, Dayton, OH, ",Match,Exact,"750 ROSEDALE DR, DAYTON, OH, 45402","-84.226418321977,39.76177500249",143567325,R,39,113,000700,1024
+SITE-000848,"2901 East 4th Avenue, Columbus, OH, ",Match,Exact,"2901 E 4TH AVE, COLUMBUS, OH, 43219","-82.923794624073,39.983923543047",642843532,R,39,049,002600,3037
+SITE-000852,"1250 S. Union Street, Troy, OH, 45373",No_Match
+SITE-000857,"28305 state route 7, Marietta, OH, 45750",Match,Exact,"28305 STATE RTE 7, MARIETTA, OH, 45750","-81.388847541925,39.360200359688",656606139,L,39,167,021100,2023
+SITE-000866,"100 W. Main St, Haviland, OH, 45851",No_Match
+SITE-000909,"5479 Gundy Drive, Midvale, OH, 44653",No_Match
+SITE-000921,"200 E North Street, Spencerville, OH, ",Match,Exact,"200 E NORTH ST, SPENCERVILLE, OH, 45887","-84.347290623875,40.714165930477",640629322,R,39,003,010600,3012
+SITE-000935,"5755 St Rt 571 E, Greenville, OH, 45331",Match,Non_Exact,"5755 STATE RTE 571, GREENVILLE, OH, 45331","-84.592280269844,40.092932619833",54549795,L,39,037,555102,5013
+SITE-000947,"1301 W SANDUSKY AVE, Bellefontaine, OH, 43311",No_Match
+SITE-000962,"1900 Fort Amanda Road, Lima, OH, 45804",No_Match
+SITE-000986,"1001 E. Jackson St., West Unity, OH, 43570",No_Match
+SITE-001001,"180 North High Street, Hebron, OH, ",Match,Exact,"180 N HIGH ST, HEBRON, OH, 43025","-82.489426063756,39.96913552954",61557704,R,39,089,759101,1054
+SITE-001008,"2100 Commerce Dr., Fremont, OH, ",Match,Exact,"2100 COMMERCE DR, FREMONT, OH, 43420","-83.139513752416,41.366990151716",38668227,R,39,143,961600,1017
+SITE-001051,"2949 Valley St, Riverside, OH, ",Match,Non_Exact,"2949 VALLEY PIKE, RIVERSIDE, OH, 45404","-84.131336444603,39.796975375088",143590429,L,39,113,090302,5000
+SITE-001061,"1300 Mote Drive, Covington, OH, 45318",No_Match
+SITE-001082,"1920 Leonard Ave, Columbus, OH, ",Match,Exact,"1920 LEONARD AVE, COLUMBUS, OH, 43219","-82.951888219538,39.986950217449",135578853,L,39,049,002510,1009
+SITE-001092,"1501 EXPERIMENT FARM RD, Troy, OH, ",Match,Exact,"1501 EXPERIMENT FARM RD, TROY, OH, 45373","-84.240673781301,40.066338442019",207643365,L,39,109,365002,5017
+SITE-001108,"1125 UTICA WAY, Cambridge, OH, 43725",No_Match
+SITE-001109,"963 Commercial Ave. S.E, New Philadelphia, OH, 44663",Match,Exact,"963 COMMERCIAL AVE SE, NEW PHILADELPHIA, OH, 44663","-81.441872455704,40.472319991572",653638969,R,39,157,021501,2041
+SITE-001129,"2040 Industrial Drive, Findlay, OH, ",Match,Exact,"2040 INDUSTRIAL DR, FINDLAY, OH, 45840","-83.60839448654,41.069072728656",36473646,L,39,063,000600,5006
+SITE-001132,"700 BF Goodrich Road, Marietta, OH, 45750",No_Match
+SITE-001170,"603 Oak Avenue, Sidney, OH, ",Match,Exact,"603 OAK AVE, SIDNEY, OH, 45365","-84.16180458886,40.290090965938",52220057,L,39,149,971800,3010
+SITE-001184,"1125 Gahanna Parkway, Gahanna, OH, ",Match,Exact,"1125 GAHANNA PKWY, GAHANNA, OH, 43230","-82.843223718495,39.990352629699",218682246,R,39,049,007427,2041
+SITE-001200,"3691 ST RTE 4, Bucyrus, OH, 44820",No_Match
+SITE-001203,"111 Winchester Ave, Greenville, OH, ",Match,Exact,"111 WINCHESTER AVE, GREENVILLE, OH, 45331","-84.640701534993,40.102055716219",54558715,R,39,037,555101,1003
+SITE-001228,"226 CIRCLE FREEWAY, West Chester, OH, 45246",Match,Non_Exact,"226 CIRCLE FREEWAY DR, WEST CHESTER, OH, 45246","-84.479076708604,39.306806643158",617121695,L,39,017,011123,1043
+SITE-001258,"515 E GYPSY LANE RD, Bowling Green, OH, ",Match,Non_Exact,"515 W GYPSY LANE RD, BOWLING GREEN, OH, 43402","-83.658938597229,41.356775930303",38720025,L,39,173,021901,2007
+SITE-001270,"9823 STATE HIGHWAY 53 N, Upper Sandusky, OH, 43351",Match,Non_Exact,"9823 STATE RTE 53, UPPER SANDUSKY, OH, 43351","-83.294237937924,40.817970956775",13047216,R,39,175,938400,2045
+SITE-001284,"500 Staeger Rd, Celina, OH, 45822",No_Match
+SITE-001288,"7856 Hill Ave., Holland, OH, ",Match,Exact,"7856 HILL AVE, HOLLAND, OH, 43528","-83.72728369656,41.63922797075",33960598,R,39,095,009101,1000
+SITE-001428,"2455 West Main St, Alliance, OH, 44601",No_Match
+SITE-001433,"2191 West 110th Street, Cleveland, OH, ",Match,Exact,"2191 W 110TH ST, CLEVELAND, OH, 44102","-81.76269533162,41.472675429556",656535098,L,39,035,101400,1002
+SITE-001434,"4600 East 71st Street, Cuyahoga Heights, OH, 44125",No_Match
+SITE-001444,"8511 Trade Center Drive, West Chester, OH, 45011",No_Match
+SITE-001456,"1780 South CR 1, Tiffin, OH, 44883",Match,Exact,"1780 S CO RD 1, TIFFIN, OH, 44883","-83.21539276928,41.095711309633",12966771,L,39,147,963200,4011
+SITE-001477,"3250 Southwest Boulevard, Grove City, OH, ",Match,Exact,"3250 SOUTHWEST BLVD, GROVE CITY, OH, 43123","-83.088870549604,39.892219754391",218674827,L,39,049,009600,1014
+SITE-001485,"45 Karago Ave., Boardman, OH, ",Match,Exact,"45 KARAGO AVE, BOARDMAN, OH, 44512","-80.660494989383,41.005083250591",64599259,R,39,099,812001,1014
+SITE-001487,"33490 Pin Oak Parkway, Avon Lake, OH, 44012",No_Match
+SITE-001505,"2 Equity Way Suite 210, Westlake, OH, 44145",No_Match
+SITE-001510,"1420 Wolf Creek Trail, Sharon Center, OH, 44274",No_Match
+SITE-001552,"201 Exploration Dr, Monroe, OH, ",No_Match
+SITE-001557,"3251 McCall Street, Dayton, OH, ",Match,Exact,"3251 MCCALL ST, DAYTON, OH, 45417","-84.244143563172,39.746698290981",636572379,R,39,113,004600,2012
+SITE-001570,"34910 Commerce Way, Avon, OH, 44011",No_Match
+SITE-001573,"1 American Road, Ste 1250, Brooklyn, OH, 44144",No_Match
+SITE-001641,"1725 Brannum Ln., Yellow Springs, OH, ",Match,Exact,"1725 BRANNUM LN, YELLOW SPRINGS, OH, 45387","-83.900939618806,39.788964639115",143386009,R,39,057,255000,1021
+SITE-001642,"4201 Little York Rd, Dayton, OH, ",Match,Exact,"4201 LITTLE YORK RD, DAYTON, OH, 45414","-84.183752550444,39.855140001633",143630672,L,39,113,110202,1003
+SITE-001643,"1675 Navarre Rd SE, Massillon, OH, 44646",No_Match
+SITE-001664,"83 Alpha Park, Highland Heights, OH, 44143",Match,Non_Exact,"83 ALPHA DR, HIGHLAND HEIGHTS, OH, 44143","-81.452477377236,41.548612198495",61134638,L,39,035,155101,1002
+SITE-001673,"8803 W Snowville Rd #7-140, Brecksville, OH, ",Match,Non_Exact,"8803 SNOWVILLE RD, BRECKSVILLE, OH, 44141","-81.619430387421,41.283131146718",651570661,L,39,035,135106,1018
+SITE-001703,"3291 SAWMILL ROAD, Copley, OH, 44321",No_Match
+SITE-001706,"3600 Hebron Rd, Hebron, OH, ",No_Match
+SITE-001719,"2900 Industrial Park Drive, Austinburg, OH, 44010",No_Match
+SITE-001721,"10008 State Route 43, Streetsboro, OH, ",No_Match
+SITE-001738,"1225 C State Route 62, Wilmot, OH, ",Match,Non_Exact,"1225 US RTE 62, WILMOT, OH, 44689","-81.66673727014,40.649842339256",58646282,R,39,075,976302,1008
+SITE-001747,"300 Morning Star Drive, Rittman, OH, 44270",No_Match
+SITE-001767,"7244 Harman Road, Wadsworth, OH, ",Match,Non_Exact,"7244 HARTMAN RD, WADSWORTH, OH, 44281","-81.714168408607,41.077468361245",635773226,L,39,103,406000,1024
+SITE-001796,"3001 Superior Ave., Cleveland, OH, ",Match,Non_Exact,"3001 E SUPERIOR AVE, CLEVELAND, OH, 44114","-81.670597586374,41.510552757471",61110862,L,39,035,108201,2024
+SITE-001802,"7955 Chardon Rd, Kirtland, OH, 44094",No_Match
+SITE-001833,"9470 Pinecone Dr, Mentor, OH, 44060",No_Match
+SITE-001846,"2915 Industrial Pk Dr, Austinburg, OH, 44010",No_Match
+SITE-001882,"10008 State Route 43, Streetsboro, OH, 44241",No_Match
+SITE-001888,"10410 Berea Road, Cleveland, OH, 44102",No_Match
+SITE-001900,"1570 Lowell St, Elyria, OH, 44035",No_Match
+SITE-001922,"18615 Industrial Circle, Burton, OH, 44021",No_Match
+SITE-002036,"4243 SOUTH AVENUE, Toledo, OH, 43615",Match,Exact,"4243 SOUTH AVE, TOLEDO, OH, 43615","-83.641563090078,41.630839929069",33935067,L,39,095,007302,4001
+SITE-002101,"4401 Dayton-Xenia Rd, Dayton, OH, ",Match,Non_Exact,"4401 N DAYTON XENIA RD, DAYTON, OH, 45432","-84.100911490231,39.739295015098",636586892,L,39,057,210300,2004
+SITE-002103,"1 Southern Gateway Dr, Gnadenhutten, OH, ",No_Match
+SITE-002108,"7419 TR 668, Millersburg, OH, 44654",Tie
+SITE-002111,"3204 Marshall Drive, Amelia, OH, 45102",No_Match
+SITE-002117,"892 Neville Penn Schoolhouse Rd, Felicity, OH, ",Match,Non_Exact,"892 NEVILLE PENN SCHOOLHOU RD, FELICITY, OH, 45120","-84.145189226518,38.844710256482",635571115,R,39,025,042002,1122
+SITE-002122,"503 Joe E Brown Ave, Holgate, OH, ",No_Match
+SITE-002124,"600 Enterprise Drive, Newcomerstown, OH, ",No_Match
+SITE-002131,"9602 S Apple Creek Rd, Fredericksburg, OH, ",Match,Non_Exact,"9602 APPLE CREEK RD, FREDERICKSBURG, OH, 44627","-81.842152244399,40.68092751672",647847388,R,39,169,001700,1042
+SITE-002155,"101 Power Blvd., Archbald, PA, 18403",No_Match
+SITE-002157,"17th And Market St., Ashland, PA, 17921",No_Match
+SITE-002158,"Rockdale 720 Mount Road, Aston, PA, 19014",No_Match
+SITE-002160,"205 W Bridgewater Rd., Aston, PA, 19014",No_Match
+SITE-002176,"3161 State Rd., Bensalem, PA, 19020",No_Match
+SITE-002182,"BIDA Complex Building 350, 3rd and Oak St., Berwick, PA, 18603",Match,Non_Exact,"W THIRD ST & OAK ST, BERWICK, PA, 18603","-76.239690021135,41.053397983957",,,42,037,050600,5041
+SITE-002183,"1995 Highland Ave., Bethlehem, PA, 18020",No_Match
+SITE-002188,"2800 Concord Rd., York, PA, 17402",No_Match
+SITE-002190,"100 Route 413, Bristol, PA, 19007",No_Match
+SITE-002194,"201 Zeta Dr., Pittsburgh, PA, 15238",No_Match
+SITE-002196,"6685 Low St., Bloomsburg, PA, 17815",No_Match
+SITE-002207,"100 Pa Rt. 413, Bristol, PA, 19007",No_Match
+SITE-002209,"145 Wharton Rd., Bristol, PA, 19007",No_Match
+SITE-002211,"1081 Route 28, Brookville, PA, 15825",Match,Non_Exact,"1081 STATE RTE 28 N, BROOKVILLE, PA, 15825","-79.046257034733,41.16725085239",627008599,L,42,065,950600,1029
+SITE-002215,"116 Railroad St., Cambridge Springs, PA, 16403",No_Match
+SITE-002223,"1002 Arentzen Blvd., Charleroi, PA, 15022",No_Match
+SITE-002224,"Ivy Industrial Park, Clarks Summit, PA, 18411",No_Match
+SITE-002233,"210 N Brinton Lake Rd., Concordville, PA, 19331",No_Match
+SITE-002241,"110 Phyllis Dr., Croydon, PA, 19021",No_Match
+SITE-002242,"21 Schultz Lane, Delano, PA, 18220",No_Match
+SITE-002248,"255 S Bailey Rd., Downingtown, PA, 19335",No_Match
+SITE-002253,"102 Pig Service Lane, Duncansville, PA, 16635",No_Match
+SITE-002259,"4800 Kresslersville Rd., Easton, PA, 18042",No_Match
+SITE-002264,"2906 William Penn Hwy. Suite 505, Easton, PA, 18045",No_Match
+SITE-002268,"3924 Miller Road, Edgemont, PA, 19028",No_Match
+SITE-002269,"112 Industrial Parkway, Elkland, PA, 16920",No_Match
+SITE-002275,"217 Titusville Rd., Union City, PA, 16438",No_Match
+SITE-002287,"Engineering, Erie, PA, 16506",No_Match
+SITE-002303,"4000 Columbia Ave., Linwood, PA, 19061",No_Match
+SITE-002307,"6001 Enterprise Dr., Export, PA, 15632",No_Match
+SITE-002325,"901 Park Rd, Fleetwood, PA, 19522",No_Match
+SITE-002326,"57 A Olin Way, Fogelsville, PA, 18051",No_Match
+SITE-002329,"706 Eljer Way, Ford City, PA, 16226",No_Match
+SITE-002337,"1239 Oak Rd., Gibsonia, PA, 15044",No_Match
+SITE-002342,"1 La France Way, Glen Mills, PA, 19342",No_Match
+SITE-002345,"760 W Market St., Gratz, PA, 17030",No_Match
+SITE-002363,"165 Wambold Rd., Harleysville, PA, 19438",No_Match
+SITE-002369,"271 W Broad St., Hatfield, PA, 19440",No_Match
+SITE-002376,"400 Jaycee Dr., Hazleton, PA, 18201",No_Match
+SITE-002406,"261 OLD YORK RD Suite 612, Jenkintown, PA, 19046",No_Match
+SITE-002417,"1830 Tomlinson Road, Kulpsville, PA, 19443",No_Match
+SITE-002418,"2075 Detwiler Rd., Kulpsville, PA, 19443",No_Match
+SITE-002421,"102 Deka Rd., Lyons, PA, 19536",No_Match
+SITE-002423,"1067 Dillerville Roadp.O. Box 3001, Lancaster, PA, 17604",No_Match
+SITE-002443,"400 Unity Streetsuite 100, Latrobe, PA, 15650",No_Match
+SITE-002445,"4427 Route 982 South, Latrobe, PA, 15650",Match,Non_Exact,"4427 STATE RTE 982, LATROBE, PA, 15650","-79.367401307835,40.282889364853",52949088,R,42,129,807300,3016
+SITE-002451,"313 Keystone Dr., Lebanon, PA, 17042",No_Match
+SITE-002454,"112 Ross Way, Leetsdale, PA, 15056",No_Match
+SITE-002455,"Building 3 Ave. A, Leetsdale, PA, 15056",Match,Non_Exact,"3 AVE A, LEETSDALE, PA, 15056","-80.208385769989,40.562847885238",51604085,L,42,003,448000,1012
+SITE-002457,"Lenni Rd., Lenni, PA, 19052",No_Match
+SITE-002458,"91 Hickory St., Mayfield, PA, 18433",No_Match
+SITE-002459,"West Lenni Rd., Lenni, PA, 19052",No_Match
+SITE-002464,"Bristolpipe Corp, Leola, PA, 17540",No_Match
+SITE-002472,"662 Jake Landis Rd., Lititz, PA, 17543",No_Match
+SITE-002475,"Route 982 N Po Box 355, Loyalhanna, PA, 15661",No_Match
+SITE-002485,"3234 Route 549, Mansfield, PA, 16933",No_Match
+SITE-002488,"750 W 10th St., Marcus Hook, PA, 19061",No_Match
+SITE-002490,"Mars-Valencia Rd., Mars, PA, 16046",No_Match
+SITE-002509,"606 Old Curtin Rd., Milesburg, PA, 16853",No_Match
+SITE-002521,"801 Corey St., Moosic, PA, 18507",No_Match
+SITE-002526,"1024 Locust Gap Hwy., Mount Carmel, PA, 17851",No_Match
+SITE-002528,"181 Westec Dr., Mount Pleasant, PA, 15666",No_Match
+SITE-002531,"14489 Croghan Pike, Mount Union, PA, 17066",No_Match
+SITE-002536,"Muncy Indust Park, Muncy, PA, 17756",No_Match
+SITE-002543,"Route 248, Nazareth, PA, 18064",No_Match
+SITE-002545,"732 Blockhouse Run Rd N/A, New Brighton, PA, 15066",No_Match
+SITE-002559,"416 School Lane, Norristown, PA, 19404",No_Match
+SITE-002564,"209 Brower Ave., Oaks, PA, 19456",No_Match
+SITE-002565,"640 Hollow Rd., Oaks, PA, 19456",No_Match
+SITE-002569,"35 Anderson Rd., Parker Ford, PA, 19457",No_Match
+SITE-002579,"2801 S Columbus Blvd., Philadelphia, PA, 19148",No_Match
+SITE-002587,"115 Kuebler Rd., Philadelphia, PA, 19134",No_Match
+SITE-002604,"37 Appletree Ln., Plumsteadville, PA, 18949",No_Match
+SITE-002609,"102 Demi Rd., Portland, PA, 18351",No_Match
+SITE-002622,"450 Gateway Dr, Reading, PA, 19601",No_Match
+SITE-002630,"20 Setar Way, Reedsville, PA, 17084",No_Match
+SITE-002638,"2 Tension Way, Saint Clair, PA, 17970",No_Match
+SITE-002639,"500 Leech Ave., Saltsburg, PA, 15681",No_Match
+SITE-002640,"N Thomas Ave., Sayre, PA, 18840",No_Match
+SITE-002642,"P.O. Box 1803 Earl St., Schuylkill Haven, PA, 17972",No_Match
+SITE-002645,"801 Corey St., Scranton, PA, 18505",No_Match
+SITE-002646,"Rte. 522, Selinsgrove, PA, 17870",No_Match
+SITE-002652,"2036 Lucon Rd., Skippack, PA, 19474",No_Match
+SITE-002654,"2000 Summit View Dr., Smithfield, PA, 15478",No_Match
+SITE-002663,"PO Box 536, Terre Hill, PA, 17581",No_Match
+SITE-002664,"168 Holiday Pkwy, Tipton, PA, 16684",No_Match
+SITE-002674,"201-217 Titusville Rd., Union City, PA, 16438",No_Match
+SITE-002675,"141 Development Dr., Uniontown, PA, 15401",No_Match
+SITE-002676,"50 West St. Rd., Warminster, PA, 18974",No_Match
+SITE-002681,"6 Harmar St., Warren, PA, 16365",Tie
+SITE-002690,"2200 State Hwy. 837, West Elizabeth, PA, 15088",No_Match
+SITE-002694,"415 Moyer Blvd., West Point, PA, 19486",No_Match
+SITE-002695,"615 Jones Ave. & Chestnut Street, West Point, PA, 19486",Match,Non_Exact,"JONES AVE & CHESTNUT ST, BRADDOCK, PA, 15104","-79.861574001343,40.404643497362",,,42,003,513000,1017
+SITE-002696,"526-32 Main St., Wilkes-Barre, PA, 18703",Tie
+SITE-002717,"Building 102 Ave A, Youngwood, PA, 15697",Match,Non_Exact,"102 AVE A, YOUNGWOOD, PA, 15697","-79.572179237991,40.245643014045",636645870,R,42,129,804600,1000
+SITE-002727,"120 Concord Rd., Aston, PA, 19014",No_Match
+SITE-002730,"2513 Highland Ave., Bethlehem, PA, 18020",No_Match
+SITE-002739,"1396 Jefferson Ave., Dunmore, PA, 18509",No_Match
+SITE-002741,"Route 136, Eighty Four, PA, 15330",No_Match
+SITE-002745,"2455 Robinso Rd. W, Erie, PA, 16509",No_Match
+SITE-002752,"12 Maplewood Dr., Hazleton, PA, 18202",No_Match
+SITE-002755,"512 Forest Rd., Hazleton, PA, 18202",No_Match
+SITE-002760,"6450 Bristol Pike, Levittown, PA, 19057",No_Match
+SITE-002769,"Hutchins Rd., Mount Jewett, PA, 16740",No_Match
+SITE-002770,"253 Borden Dr., Mount Jewett, PA, 16740",No_Match
+SITE-002778,"1 Ppg Place, Pittsburgh, PA, 15272",No_Match
+SITE-002783,"601 S St., Saegertown, PA, 16433",No_Match
+SITE-002784,"Laurel Line Dr., Scranton, PA, 18504",No_Match
+SITE-002785,"900 N S Rd., Scranton, PA, 18504",No_Match
+SITE-002786,"22793 Route 66, Shippenville, PA, 16254",Tie
+SITE-002791,"450 Racetrack Rd., Washington, PA, 15301",No_Match
+SITE-002793,"Valmont Industrial Park, West Hazleton, PA, 18201",No_Match
+SITE-002832,"354 East Broad Street, Trumbauersville, PA, 18970",No_Match
+SITE-002837,"1330 Loop Rd, Lancaster, PA, 17601",No_Match
+SITE-002849,"530 Herman O. West Drive, Exton, PA, 19341",No_Match
+SITE-002860,"Gateway Circle, Kettering, OH, ",No_Match
+SITE-002865,"2000 NW US Hwy 24, Topeka, KS, 66618",No_Match
+SITE-002868,"2000 Goodyear Dr, Houston, TX, 77017",No_Match
+SITE-002870,"11241 Interstate Hwy 10, Beaumont, TX, 77705",No_Match
+SITE-002871,"2205 Martin Luther King Dr, Clarksdale, MS, 38614",No_Match
+SITE-002872,"1804 S Green St, Tupelo, MS, 38804",No_Match
+SITE-002914,"8257 Blakeland Dr, Littleton, CO, 80125",Match,Exact,"8257 BLAKELAND DR, LITTLETON, CO, 80125","-105.041816850565,39.559370911813",657708542,L,08,035,014131,2006
+SITE-002916,"1719 Hwy 72 E, Huntsville, AL, 35811",Match,Non_Exact,"1719 US HWY 72, HUNTSVILLE, AL, 35811","-86.53283034619,34.773496061549",58211579,L,01,089,000203,1011
+SITE-002923,"2831 E Industrial Park Dr, Brazil, IN, 47834",No_Match
+SITE-002929,"13213 Hwy 79, Hannibal, MO, 63401",No_Match
+SITE-002930,"109 Ppg Rd, Greensboro, NC, 27409",No_Match
+SITE-002938,"2803 Spur 469, Ennis, TX, 75119",No_Match
+SITE-002939,"3333 N Interstate 35, Gainesville, TX, 76240",No_Match
+SITE-002943,"734 Dixon Dr, Ellaville, GA, 31806",No_Match
+SITE-002951,"10301 Xylon Avenue N - Suite 190, Brooklyn Park, MN, 55445",No_Match
+SITE-002969,"2733 East Highway 31, Corsicana, TX, 75109",No_Match
+SITE-002970,"900 Fm 205, Stephenville, TX, 76401",No_Match
+SITE-002974,"7850 Ohio River Rd, Lesage, WV, 25537",No_Match
+SITE-002983,"Hwy 69 S, Jacksonville, TX, 75766",No_Match
+SITE-002988,"1604 Building, Midland, MI, 48667",No_Match
+SITE-002991,"1102 Leiter Dr, Warsaw, IN, 46580",No_Match
+SITE-002995,"1872 Hwy 9 Bypass W, Lancaster, SC, 29720",Match,Non_Exact,"1872 HWY HWY 9 BYP W, LANCASTER, SC, 29720","-80.825737986279,34.727616012415",605442597,R,45,057,011100,1052
+SITE-003009,"8401 Jefferson Hwy, Maple Grove, MN, 55369",No_Match
+SITE-003013,"863 S Main St, Simpsonville, SC, 29681",Tie
+SITE-003023,"8480 Dupont Rd Building 1, Washington, WV, 26181",No_Match
+SITE-003025,"5525 Highway 3115, Carville, LA, 70721",No_Match
+SITE-003027,"3927 Farm Road 1006, Orange, TX, 77630",No_Match
+SITE-003030,"1 Technology Drive, Rogers (Killingly), CT, 06263",No_Match
+SITE-003036,"1214 W Highway 84, Casa Grande, AZ, 85122",No_Match
+SITE-003038,"172 Industrial Park Road, St Clair, PA, 17970",No_Match
+SITE-003046,"400 Steel St, Aliquippa, PA, 15001",No_Match
+SITE-003050,"250 Ny-303, Congers, NY, 10920",No_Match
+SITE-003055,"2501 Margaret St, Philadelphia, PA, 19137",No_Match
+SITE-003058,"125 Gns Ct, Roberta, GA, 31078",No_Match
+SITE-003060,"544 Ute Valley Trail, Colorado Springs, CO, 80919",Tie
+SITE-003062,"129 Concord Road, Billerica, MA, 01821",No_Match
+SITE-003071,"176 Viking Dr, Jane Lew, WV, 26378",No_Match
+SITE-003073,"695 E Goodhope Rd, Seminole, OK, 74868",No_Match
+SITE-003074,"40119 County Rd 54 E, Zephyrhills, FL, 33540",Match,Non_Exact,"40119 CO RD 54, ZEPHYRHILLS, FL, 33540","-82.152167779376,28.25197162195",656587982,L,12,101,033101,1029
+SITE-003077,"555 Huntsman Rd, Mc Intosh, AL, 36553",No_Match
+SITE-003083,"307 County Rd 624, Freeport, TX, 77541",No_Match
+SITE-003092,"101 Armor Dr, Sikeston, MO, 63801",No_Match
+SITE-003100,"513 Highway 74 S, Peachtree City, GA, 30269",No_Match
+SITE-003113,"14438 E N St Rd, Cortland, IL, 60112",No_Match
+SITE-003115,"100 Blackjack Rd, Mount Vernon, OH, 43050",No_Match
+SITE-003118,"5520 Planters Rd, Fort Smith, AR, 72916",No_Match
+SITE-003119,"3700 N Interstate Hwy 35E, Waxahachie, TX, 75165",No_Match
+SITE-003120,"2762 S Main St, Nephi, UT, 84648",No_Match
+SITE-003126,"2270 Hwy 79 S, Magnolia, AR, 71753",Match,Non_Exact,"2270 US HWY 79, MAGNOLIA, AR, 71753","-93.21223352324,33.185969657509",10679068,L,05,027,950302,1072
+SITE-003127,"1550 Hwy 371 S, Magnolia, AR, 71753",Match,Non_Exact,"1550 US HWY 371, MAGNOLIA, AR, 71753","-93.304970168491,33.263661548932",606514433,L,05,027,950302,2058
+SITE-003135,"1511 E State Rd 434, Suite 2001, Winter Springs, FL, ",Match,Non_Exact,"1511 STATE HWY 434, WINTER SPRINGS, FL, 32708","-81.231157932737,28.689976601538",635937979,R,12,117,021313,1020
+SITE-003145,"272 Cabot Ln Hwy 317, Centerville, LA, 70522",No_Match
+SITE-003146,"2066 Cabot Rd, Ville Platte, LA, 70586",No_Match
+SITE-003149,"11561 US Highway 60, Pampa, TX, 79065",No_Match
+SITE-003150,"8430 County Road 3, Pampa, TX, 79065",No_Match
+SITE-003152,"9440 Fm 1559, Borger, TX, 79007",No_Match
+SITE-003154,"1700 City Plaza Drive, Suite 300, Spring, TX, 77389",No_Match
+SITE-003155,"604 Chemstrand Rd, Cantonment, FL, 32533",No_Match
+SITE-003160,"4600 Hwy 421 North, Wilmington, NC, 28401",Match,Non_Exact,"4600 US HWY 421, WILMINGTON, NC, 28401","-77.98150602537,34.306675969474",656898095,R,37,129,011503,2002
+SITE-003162,"5738 County Rd 4, Bishop, TX, 78343",No_Match
+SITE-003164,"9502 Bayport Blvd, Pasadena, TX, 77507",No_Match
+SITE-003166,"5203 DuPont Site Road, Richmond, VA, 23234",No_Match
+SITE-003167,"8480 DuPont Rd, Washington, WV, 26181",No_Match
+SITE-003174,"9500 I-10 East, Baytown, TX, 77521",No_Match
+SITE-003175,"Spur 119 East, Borger, TX, 79008",No_Match
+SITE-003176,"1400 Drisco Drive, Camp Bowie Industrial Park, Brownwood, TX, 76801",No_Match
+SITE-003178,"1400 Jefferson Road, Pasadena, TX, 77506",No_Match
+SITE-003180,"21441 Freedom Lane, Sweeny, TX, 77480",No_Match
+SITE-003182,"4770 US Hwy 42, Carrollton, KY, 41008",No_Match
+SITE-003184,"355 LA Hwy 3142 (Gate 1), Hahnville, LA, 70057",No_Match
+SITE-003185,"21255 LA Hwy 1 S, Plaquemine, LA, 70764",No_Match
+SITE-003187,"1790 Building, Midland, MI, 48667",No_Match
+SITE-003189,"550 Independence Pkwy S, La Porte, TX, 77571",No_Match
+SITE-003190,"5470 N Twin City Hwy, Nederland, TX, 77627",No_Match
+SITE-003191,"Farm Rd 1006, Orange, TX, 77630",No_Match
+SITE-003192,"7501 N Hwy 185, Seadrift, TX, 77983",No_Match
+SITE-003195,"WV State Rt 25, Institute, WV, 25112",No_Match
+SITE-003196,"437 MacCorkle Ave SW, South Charleston, WV, 25303",No_Match
+SITE-003197,"1100 Science Park Dr, South Charleston, WV, 25303",No_Match
+SITE-003199,"4575 Hwy 90 E, Pace, FL, 32571",Match,Non_Exact,"4575 HWY 90, PACE, FL, 32571","-87.133389074653,30.603508522849",74604025,L,12,113,010705,1005
+SITE-003206,"Fm 2917, Alvin, TX, 77511",No_Match
+SITE-003207,"300 Kodak Blvd, Longview, TX, 75602",No_Match
+SITE-003208,"201 Bay Street South, Texas City, TX, 77592",Match,Non_Exact,"201 BAY ST S, TEXAS CITY, TX, 77590","-94.89337023933,29.382610142774",96730390,L,48,167,726200,1005
+SITE-003216,"4999 Scenic Hwy, Baton Rouge, LA, 70805",No_Match
+SITE-003217,"13330 Hatcherville Rd, Baytown, TX, 77521",No_Match
+SITE-003218,"5000 Bayway Dr, Baytown, TX, 77520",No_Match
+SITE-003219,"11440 Hwy 90, Beaumont, TX, 77713",No_Match
+SITE-003221,"4589 Fm 2986, Gregory, TX, 78359",No_Match
+SITE-003223,"700 East US Highway 36, Tuscola, IL, 61953",No_Match
+SITE-003230,"1401 E 98th St, Chicago, IL, 60628",No_Match
+SITE-003237,"110 Stewart Huston Dr, Bldg 600, Ste 103, Sadsbury Township, PA, ",No_Match
+SITE-003246,"5428 N National Dr, Knoxville, TN, 37914",Match,Exact,"5428 N NATIONAL DR, KNOXVILLE, TN, 37914","-83.824995347633,35.95805082781",42675455,L,47,093,005401,3014
+SITE-003250,"9455 Farm to Market 1559, Borger, TX, 79007",No_Match
+SITE-003251,"1211 North Midway Road, Big Spring, TX, ",No_Match
+SITE-003269,"43 Carey Cir, Hampden, ME, ",Match,Non_Exact,"43 CAREY DR, HAMPDEN, ME, 04444","-68.806020444832,44.776068097545",650016633,R,23,019,002000,2005
+SITE-003270,"3111 Park Dr, Traverse City, MI, 49686",No_Match
+SITE-003274,"1569 Morris Street, Wabash, IN, 46992",No_Match
+SITE-003284,"2170 Buckthorne Place, Spring, TX, 77380",Match,Exact,"2170 BUCKTHORNE PL, SPRING, TX, 77380","-95.471032865026,30.141247048959",79283401,L,48,339,691500,3008
+SITE-003290,"300 Moretto Drive, Jackson Center, PA, ",No_Match
+SITE-003293,"100 Magnolia Street, Suites 2208-2213, Pinehurst, NC, 28374",Tie
+SITE-003297,"W.J. Grande Industrial Park, Saratoga Springs, NY, ",No_Match
+SITE-003300,"14118 Route 8, Wattsburg, PA, 16442",No_Match
+SITE-003303,"4647 FM 1006, Orange, TX, 77630",No_Match
+SITE-003315,"73 Southwoods Parkway, Suite 150, Atlanta, GA, 30354",Match,Exact,"73 SOUTHWOODS PKWY, ATLANTA, GA, 30354","-84.387519834795,33.643942900885",638154495,R,13,063,040308,1000
+SITE-003319,"1122 Hwy 246 S, Greenwood, SC, 29649",Match,Non_Exact,"1122 STATE HWY 246, GREENWOOD, SC, 29649","-82.122615454544,34.272134536565",50803455,R,45,047,970201,1023
+SITE-003325,"900 E Van Riper Road, Fowlerville, MI, 48836",No_Match
+SITE-003331,"3201 Kimberly Ct, Ste 300-B-1, Johnson City, TN, ",Match,Non_Exact,"3201 KIMBERLY CT, JOHNSON CITY, TN, 37604","-82.402519907352,36.360229992172",127920706,R,47,179,061301,1022
+SITE-003338,"547 Kings Ridge Dr, Fort Mill, SC, ",Match,Non_Exact,"547 KINGS CT, FORT MILL, SC, 29715","-80.912633767341,35.006275505391",19794168,R,45,091,061104,2003
+SITE-003339,"11700 Shannon Dr, Fredericksburg, VA, 22408",Match,Exact,"11700 SHANNON DR, FREDERICKSBURG, VA, 22408","-77.465473536566,38.277089626745",85035206,L,51,177,020202,2000
+SITE-003343,"1 Plastics Avenue, Ravenswood, WV, 26164",No_Match
+SITE-003345,"1 Lafayette Road, Building 4, Hampton, NH, 03842",No_Match
+SITE-003357,"100 K-Flex Way, Youngsville, NC, 27596",No_Match
+SITE-003366,"1288 Route 73, Suite 401, Mount Laurel, NJ, 08054",No_Match
+SITE-003383,"100 Pirelli Drive, Rome, GA, 30161",No_Match
+SITE-003384,"1794 MacMillan Park Dr, Fort Mill, SC, 29707",No_Match
+SITE-003389,"1 Yokohama Boulevard, West Point, MS, 39773",No_Match
+SITE-003391,"3630 US Hwy 411 NE, White, GA, 30184",Match,Non_Exact,"3630 US HWY 411, WHITE, GA, 30184","-84.736274584788,34.292345018261",634724003,R,13,015,960104,1015
+SITE-003392,"501 Union Street, Nashville, TN, ",No_Match
+SITE-003393,"520 Nokian Tyres Dr, Dayton, TN, ",No_Match
+SITE-003396,"422 Thornton Rd, Lithia Springs, GA, 30122",Match,Exact,"422 THORNTON RD, LITHIA SPRINGS, GA, 30122","-84.629747530234,33.792129905679",16662720,R,13,097,080106,3029
+SITE-003397,"777 Post Oak Blvd, Suite 550, Houston, TX, 77056",Match,Exact,"777 POST OAK BLVD, HOUSTON, TX, 77056","-95.457459479333,29.753741628345",96032857,L,48,201,431804,2001
+SITE-003420,"314 Commerce Parkway, Early Branch, SC, ",No_Match
+SITE-003442,"120 South Riverside Plaza Suite 1620, Chicago, IL, 60606",No_Match
+SITE-003445,"1300 McCabe Road, La Porte, TX, ",No_Match
+SITE-003451,"730 Independence Parkway S, La Porte, TX, 77571",No_Match
+SITE-003455,"2825 Repi Court, Dallas, NC, 28034",No_Match
+SITE-003463,"1209 Maple Ave, Conneaut, OH, 44030",No_Match
+SITE-003469,"550 Moore Rd, Avon Lake, OH, 44012",No_Match
+SITE-003470,"7086 Harmon Rd, Conneaut, OH, 44030",No_Match
+SITE-003473,"8770 Guion Rd, Suite A, Indianapolis, IN, 46268",Match,Non_Exact,"8770 GUION RD, INDIANAPOLIS, IN, 46268","-86.230836391823,39.913173509378",108019639,R,18,097,310104,3024
+SITE-003479,"333 Gore Rd, Conneaut, OH, 44030",No_Match
+SITE-003482,"26 Century Blvd Ste 205, Nashville, TN, 37214",Match,Exact,"26 CENTURY BLVD, NASHVILLE, TN, 37214","-86.685861257449,36.147755114092",97205549,R,47,037,015100,2012
+SITE-003485,"100 APC Dr, Churchville, NY, 14428",No_Match
+SITE-003486,"2800 Overlook Pkwy, Atlanta, GA, ",Tie
+SITE-003487,"1000 Printpack Drive, Villa Rica, GA, 30180",No_Match
+SITE-003492,"5608 Uwharrie Rd, Archdale, NC, 27263",No_Match
+SITE-003498,"4245 Meridian Parkway, Suite 151, Aurora, IL, 60504",Match,Exact,"4245 MERIDIAN PKWY, AURORA, IL, 60504","-88.21858786279,41.773020494547",112590193,R,17,043,846507,2008
+SITE-003503,"One Pinnacle Ave, Garyville, LA, 70051",No_Match
+SITE-003510,"500 Toray Drive, Front Royal, VA, 22630",Match,Exact,"500 TORAY DR, FRONT ROYAL, VA, 22630","-78.177862472109,38.986554617043",159083481,L,51,187,020200,1027
+SITE-003516,"2829 Lakeland Dr, Flowood, MS, 39232",No_Match
+SITE-003522,"1813 State St, New Castle, PA, ",Match,Non_Exact,"1813 W STATE ST, NEW CASTLE, PA, 16101","-80.376131949426,41.006334639082",65175569,L,42,073,010700,1015
+SITE-003523,"3300 N State Rd 7, North Vernon, IN, 47265",Match,Non_Exact,"3300 STATE RD 7, NORTH VERNON, IN, 47265","-85.660585809364,39.032542923517",30123643,R,18,079,960302,4033
+SITE-003533,"288 N Rd, Milton, VT, 05468",No_Match
+SITE-003547,"13205 Globe Dr, Ste 213, Mount Pleasant, WI, ",No_Match
+SITE-003568,"2011 Highway 49 S, Concord, NC, 28027",No_Match
+SITE-003582,"560 Highway 44, LaPlace, LA, 70068",Match,Non_Exact,"560 HWY 44, LA PLACE, LA, 70068","-90.52739936107,30.050962848052",93703169,L,22,095,070800,1002
+SITE-003593,"1712 Moellers Drive, Decorah, IA, 52101",No_Match
+SITE-003598,"55 Vilcom Center Drive, Suite 200, Chapel Hill, NC, 27514",No_Match
+SITE-003611,"1002 Hunt Street, Picayune, MS, 39466",No_Match
+SITE-003617,"1 Science Road, Norwalk, CT, 06852",No_Match
+SITE-003620,"20 Olympic Drive, Orangeburg, NY, 10962",No_Match
+SITE-003629,"3101 McKelvey Road, St. Louis, MO, ",No_Match
+SITE-003633,"2333 Peachtree Industrial Blvd., Buford, GA, 30518",Match,Exact,"2333 PEACHTREE INDUSTRIAL BLVD, BUFORD, GA, 30518","-84.005324465856,34.133004761857",88909922,R,13,135,050111,2003
+SITE-003636,"8425 Woodfield Crossing Blvd., Indianapolis, IN, 46240",Match,Exact,"8425 WOODFIELD CROSSING BLVD, INDIANAPOLIS, IN, 46240","-86.120125208478,39.909820502915",108024858,L,18,097,320202,2000
+SITE-003638,"1901 Powis Ct, West Chicago, IL, ",Match,Non_Exact,"1901 POWIS RD, WEST CHICAGO, IL, 60185","-88.237956800433,41.914651130491",656924613,R,17,043,841312,2029
+SITE-003639,"823 S. By-Pass, McPherson, KS, 67460",No_Match
+SITE-003642,"4040 Finn Way, Suite 240, Lexington, KY, 40517",No_Match
+SITE-003644,"5150 Treasure Valley Way, Nampa, ID, 83687",No_Match
+SITE-003645,"1181 Railex Rd, Burbank, WA, ",No_Match
+SITE-003648,"852 W Dr Martin L King Jr Blvd, Roseboro, NC, 28382",Match,Non_Exact,"852 E DR MARTIN L KING JR BLVD, ROSEBORO, NC, 28382","-78.500822038325,34.951861700584",14240540,L,37,163,970402,2006
+SITE-003654,"920 Memorial City Way, Suite 300, Houston, TX, 77024",No_Match
+SITE-003657,"487 Vanhorn Dr, Glenville, WV, 26351",No_Match
+SITE-003659,"4385 S. 1450 W., Francesville, IN, 47946",No_Match
+SITE-003664,"2850 Gainesville Hwy, Alto, GA, ",No_Match
+SITE-003665,"104 W Highway 20, Fairfield, ID, 83327",No_Match
+SITE-003670,"4123 East 37th Street North, Wichita, KS, ",Match,Non_Exact,"4123 W 37TH ST N, WICHITA, KS, 67205","-97.39129641968,37.752334114211",115672477,R,20,173,010302,4086
+SITE-003682,"14799 Jackal Street NW, Suite 100, Ramsey, MN, 55303",No_Match
+SITE-003684,"1031 Goodnight Trail, Houston, TX, ",No_Match
+SITE-003691,"1301 Solana Blvd, Bldg 1, Suite 1440, Westlake, TX, 76262",No_Match
+SITE-003703,"300 S. Acuff Road, Lake Wales, FL, 33859",No_Match
+SITE-003704,"5644 US-22, Morrow, OH, 45152",No_Match
+SITE-003709,"17398 Iron Horse Blvd, Shawnee, OK, 74801",No_Match
+SITE-003710,"6040 Imeson Road, Jacksonville, FL, 32219",No_Match
+SITE-003720,"5705 County Rd E, Omro, WI, ",No_Match
+SITE-003725,"122 Innovation Drive, Fairfax, SC, 29827",No_Match
+SITE-003726,"210 Inverness Center Drive, Birmingham, AL, 35242",Match,Exact,"210 INVERNESS CENTER DR, BIRMINGHAM, AL, 35242","-86.702391555887,33.420052394632",647496979,R,01,117,030347,3020
+SITE-003729,"950 Highway 57 East, Collierville, TN, ",Match,Non_Exact,"950 STATE RTE 57, COLLIERVILLE, TN, 38017","-89.627394720112,35.046401603935",658089696,R,47,047,060702,1048
+SITE-003738,"7400 Thompson Road, Baytown, TX, 77521",No_Match
+SITE-003752,"1234 Johnson Rd, Allen, TX, ",No_Match
+SITE-003756,"1900 Ray Davis Blvd, Seminole, OK, 74868",No_Match
+SITE-003765,"2971 Shop Rd, Columbia, SC, ",No_Match
+SITE-003772,"5274 Cedarwood Blvd, Mays Landing, NJ, ",No_Match
+SITE-003773,"2443 Pine Island Road, Cape Coral, FL, ",Match,Non_Exact,"2443 SW PINE ISLAND RD, CAPE CORAL, FL, 33991","-82.027265220975,26.637507547604",653589928,R,12,071,010108,1110
+SITE-003775,"4401 15th Avenue NW, Fargo, ND, ",Tie
+SITE-003780,"3206 #6 Road, Ahmeek, MI, 49901",No_Match
+SITE-003785,"133 Weyerhaeuser Dr N, Roseburg, OR, 97470",No_Match
+SITE-003789,"4709 Highway 36 South, #12, Rosenberg, TX, 77471",Match,Non_Exact,"4709 STATE HWY 36, ROSENBERG, TX, 77471","-95.807758631981,29.514041218461",78336576,R,48,157,675501,1008
+SITE-003796,"19409 Kenswick Dr, Houston, TX, ",No_Match
+SITE-003814,"19077 S US Hwy 377, Cresson, TX, 76035",Match,Non_Exact,"19077 US HWY 377, CRESSON, TX, 76035","-97.605249795771,32.568606239961",635823410,R,48,367,140713,2062
+SITE-003819,"12501 Globe Drive, Mount Pleasant, WI, 53177",No_Match
+SITE-003838,"4197 123rd Street, Chippewa Falls, WI, 54729",No_Match
+SITE-003846,"330 N. Ross Street, Beaverton, MI, 48612",No_Match
+SITE-003859,"200 Creekside Drive, Amherst, NY, 14228",No_Match
+SITE-003862,"271 St. Clairs Crossing, Bluefield, VA, 24605",No_Match
+SITE-003863,"1720 Prosperity Ct, Chippewa Falls, WI, 54729",No_Match
+SITE-003865,"2829 Lakeland Drive, Flowood, MS, ",No_Match
+SITE-003872,"27725 Stansbury Blvd, Suite 190, Farmington Hills, MI, ",Match,Non_Exact,"27725 STANSBURY ST, FARMINGTON HILLS, MI, 48334","-83.352177180975,42.498970300172",69808463,R,26,125,166600,3001
+SITE-003876,"32 Papile Ln, Ste 4, Quincy, MA, 02169",No_Match
+SITE-003878,"120 Newport Center Dr, Suite 270, Newport Beach, CA, 92660",No_Match
+SITE-003890,"2810 Weeks Ave SE, Minneapolis, MN, 55414",No_Match
+SITE-003893,"5700 Bickett St, Huntington Park, CA, ",No_Match
+SITE-003899,"100 Founders Court, Delaware, OH, 43015",No_Match
+SITE-003905,"1 Penn Plaza STE 4440, New York, NY, 10119",No_Match
+SITE-003921,"401 McEntarfer Dr, Ashley, IN, ",No_Match
+SITE-003925,"2400 Arbor Tech Dr, Hebron, KY, 41048",No_Match
+SITE-003931,"219 Andrews Parkway, Senoia, GA, 30276",No_Match
+SITE-003937,"340 Parkway Drive, Columbia, IL, 62236",No_Match
+SITE-003955,"191 NJ-31, Washington, NJ, 07882",No_Match
+SITE-003956,"Finley Island Road, Decatur, AL, 35601",No_Match
+SITE-003957,"100 APC Way, Columbus, WI, 53925",No_Match
+SITE-003959,"5401 U.S. Route 1, North Chesterfield, VA, 23234",No_Match
+SITE-003978,"801 Koppers Road, Follansbee, WV, 26037",No_Match
+SITE-003979,"187 Cane Creek Blvd, Danville, VA, 24540",Match,Exact,"187 CANE CREEK BLVD, DANVILLE, VA, 24540","-79.311574678616,36.574935177572",56665809,L,51,590,001301,1031
+SITE-003980,"1 Longfellow St, Ludington, MI, 49431",No_Match
+SITE-003985,"4111 East 37th St North, Wichita, KS, 67220",No_Match
+SITE-003986,"3055A FM 1006, Orange, TX, ",Match,Non_Exact,"3055A FM 1006, ORANGE, TX, 77630","-93.757745954074,30.057033543483",74009489,R,48,361,020300,1053
+SITE-004003,"12515 Citypark Dr, Missouri City, TX, 77489",No_Match
+SITE-004012,"2 Park Plaza Suite 1250, Irvine, CA, 92614",Tie
+SITE-004017,"3345 Butler Ave, South Chicago Heights, IL, ",Match,Non_Exact,"3345 BUTLER ST, SOUTH CHICAGO HEIGHTS, IL, 60411","-87.628730154305,41.478349837338",111714433,L,17,031,829500,3002
+SITE-004019,"1150 Brookstone Centre Pkwy, Columbus, GA, 31904",No_Match
+SITE-004026,"5001 Birney Highway, Aston, PA, 19014",No_Match
+SITE-004042,"11745 Sappington Barracks Rd, Sunset Hills, MO, ",No_Match
+SITE-004056,"1249 Mid Valley Dr, Jessup, PA, 18434",Tie
+SITE-004059,"6100 Blue Circle Dr, Minnetonka, MN, 55343",No_Match
+SITE-004072,"4201 38th Street SW, Suite A-C, Fargo, ND, 58104",Match,Non_Exact,"4201 38TH ST SW, FARGO, ND, 58104","-96.840318289428,46.814911638982",151466829,L,38,017,040504,4010
+SITE-004073,"9 Gemini Industrial Drive, Suite 200, Roxana, IL, 62084",No_Match
+SITE-004077,"4010 Hospers Drive South, Hospers, IA, 51238",No_Match
+SITE-004078,"2227 Foundry Rd, Gainesville, TX, 76240",No_Match
+SITE-004090,"878 E US Hwy 60, Monett, MO, 65708",Match,Non_Exact,"878 US HWY 60, MONETT, MO, 65708","-93.947800988337,36.915833185185",49380951,R,29,009,960302,1002
+SITE-004091,"1000 Buffalo Road, Lewisburg, PA, 17837-9795",No_Match
+SITE-004092,"721 FM2468, Center, TX, ",No_Match
+SITE-004104,"100 S CP Ave, Lake Mills, WI, 53551",No_Match
+SITE-004112,"1735 Weinig St, Statesville, NC, ",Match,Non_Exact,"1735 WINIG ST, STATESVILLE, NC, 28677","-80.917923590093,35.789484569441",46038177,L,37,097,060400,2001
+SITE-004117,"4101 US 321-A Alt, Sawmills, NC, 28630",No_Match
+SITE-004126,"1000 Energy Dr, Bridgeville, PA, 15017",No_Match
+SITE-004135,"Edson Street, Amsterdam, NY, ",No_Match
+SITE-004137,"501 Innovative Way, Zebulon, NC, 27597",No_Match
+SITE-004139,"Business Park Drive, Winston-Salem, NC, ",No_Match
+SITE-004143,"351 Country Club Dr, Bensenville, IL, 60106",Match,Exact,"351 COUNTRY CLUB DR, BENSENVILLE, IL, 60106","-87.953308807016,41.970783842444",112554874,R,17,043,840000,2034
+SITE-004146,"345 Route 17 South, Upper Saddle River, NJ, 07458",Match,Non_Exact,"345 STATE RTE 17, UPPER SADDLE RIVER, NJ, 07458","-74.11876155577,41.051220077103",657052506,L,34,003,053201,3027
+SITE-004147,"5101 Decatur Blvd Ste L, Indianapolis, IN, ",Match,Non_Exact,"5101 DECATUR BLVD, INDIANAPOLIS, IN, 46241","-86.288395000137,39.687756861936",636516198,R,18,097,390802,4019
+SITE-004152,"PO Box 1, Le Roy, NY, 14482",No_Match
+SITE-004168,"N8779 County Road X, Watertown, WI, 53094",Match,Exact,"N8779 CO RD X, WATERTOWN, WI, 53094","-88.714329354459,43.161131959472",53241409,R,55,055,100100,5027
+SITE-004183,"1135 JVL Ct, Marietta, GA, 30066",No_Match
+SITE-004188,"151B Belle Forest Cir, Nashville, TN, ",Match,Non_Exact,"151B BELLE FOREST CIR, NASHVILLE, TN, 37221","-86.923487324316,36.076315694024",636663261,L,47,037,018411,1003
+SITE-004196,"1402 W 7th St, Monroe, MI, 48161",Tie
+SITE-004206,"75 Executive Drive, Suite 129, Aurora, IL, 60504",Match,Exact,"75 EXECUTIVE DR, AURORA, IL, 60504","-88.216821414549,41.755815967101",112565733,L,17,043,846509,1004
+SITE-004209,"200 National Ave, Spartanburg, SC, 29303",No_Match
+SITE-004210,"219 North 530 West, Ogden, UT, 84404",No_Match
+SITE-004213,"1 Broadway, 14th Floor, Cambridge, MA, 02142",Tie
+SITE-004215,"21255 LA-1, Plaquemine, LA, 70764",No_Match
+SITE-004218,"1009 Market Center Dr NW, Kennesaw, GA, 30144",No_Match
+SITE-004231,"3025 Port & Harbor Drive, Bay Saint Louis, MS, 39520",No_Match
+SITE-004232,"3045 Port & Harbor Drive, Bay Saint Louis, MS, 39520",No_Match
+SITE-004245,"97 E 2nd St Unit C, Bayonne, NJ, ",Match,Non_Exact,"97 E 2ND ST, BAYONNE, NJ, 07002","-74.123920847979,40.647193537531",59616643,L,34,017,011400,3000
+SITE-004249,"1784 Poplar Drive Ext, Greer, SC, 29651",Match,Non_Exact,"1784 POPLAR DR, GREER, SC, 29651","-82.224335694844,34.895138349504",38362024,L,45,045,002503,2018
+SITE-004254,"632 Eagleton Downs Dr Suite D, Pineville, NC, ",Match,Non_Exact,"632 EAGLETON DOWNS DR, PINEVILLE, NC, 28134","-80.904429532301,35.102197412737",70558531,R,37,119,005824,2016
+SITE-004257,"2800 Repi Court, Dallas, NC, 28034",No_Match
+SITE-004264,"8801 Frazier Pike, Little Rock, AR, 72206",No_Match
+SITE-004295,"18 E. Dundee Rd, Barrington, IL, 60010",Match,Exact,"18 E DUNDEE RD, BARRINGTON, IL, 60010","-88.123633232923,42.129160795091",605608866,L,17,031,804202,2023
+SITE-004298,"50479 Birch Dr, Shelby Township, MI, ",No_Match
+SITE-004299,"480 Johnson Road, Washington, PA, ",No_Match
+SITE-004312,"1888 E 14th St, Little Rock, AR, ",Match,Non_Exact,"1888 14TH ST E, LITTLE ROCK, AR, 72202","-92.248187177437,34.734153394215",83564755,L,05,119,980400,1065
+SITE-004314,"615 W 900 N, North Salt Lake, UT, ",Match,Non_Exact,"615 N 900 E, NORTH SALT LAKE, UT, 84010","-111.863177800028,40.896603909199",155319776,L,49,011,126500,3013
+SITE-004324,"440 Wrangler Drive, Suite 100, Coppell, TX, 75019",Match,Exact,"440 WRANGLER DR, COPPELL, TX, 75019","-97.001280426868,32.939983868805",102997757,R,48,113,014126,3028
+SITE-004331,"4901 Industrial Dr, Mesick, MI, 49668",No_Match
+SITE-004334,"12554 Port Road, Pasadena, TX, 77586",No_Match
+SITE-004355,"9120 Centerlinks Commerce Dr, Unit 4, Fort Myers, FL, 33912",No_Match
+SITE-004359,"1031 Crews Commerce Drive, Suite 120, Orlando, FL, 32837",No_Match
+SITE-004360,"1950 E. Queen Creek Road, Suite 300, Chandler, AZ, 85286",No_Match
+SITE-004387,"14802 Grant St., Thornton, CO, 80023",No_Match
+SITE-004390,"1 North Second Street, Hartsville, SC, 29550",No_Match
+SITE-004401,"1977 Weaver Court, Conyers, GA, 30013",No_Match
+SITE-004403,"One Centro Way, North Liberty, IA, ",No_Match
+SITE-004404,"145 Industrial St SE, Cascade, IA, 52033",Match,Exact,"145 INDUSTRIAL ST SE, CASCADE, IA, 52033","-90.99051141811,42.30642902856",653230884,L,19,061,010300,1000
+SITE-004406,"2199 Pyrite Rd, Casper, WY, 82604",No_Match
+SITE-004417,"5912 W Silver Hills Pkwy, Cedar City, UT, 84721",No_Match
+SITE-004446,"1 Bridgestone Pkwy, Graniteville, SC, 29829",No_Match
+SITE-004447,"7777 Giant Tire Parkway, Trenton, SC, 29847",No_Match
+SITE-004454,"150 Grace Way, Seneca, SC, 29678",Match,Non_Exact,"150 GRACE WAY RD, SENECA, SC, 29678","-83.010489356958,34.678844024161",645785880,R,45,073,030802,3002
+SITE-004455,"1215 Greenville Hwy, Central, SC, 29630",No_Match
+SITE-004456,"643 US Hwy #1 S, Lugoff, SC, 29078",No_Match
+SITE-004458,"1455 J A Cochran By-Pass, Chester, SC, 29706",Match,Non_Exact,"1455 J A COCHRAN BYP BYP, CHESTER, SC, 29706","-81.195175027536,34.694303780766",636578784,L,45,023,020100,1032
+SITE-004462,"403 Carline Rd, Warrenville, SC, 29851",No_Match
+SITE-004463,"131 Revco Rd, North Augusta, SC, 29842",Match,Non_Exact,"131 REVCO RD, BEECH ISLAND, SC, 29842","-81.923360330517,33.481619608155",637257025,L,45,003,020904,2010
+SITE-004470,"725 Cannon Bridge Road, Orangeburg, SC, 29115",No_Match
+SITE-004475,"2930 Greenville Hwy, Easley, SC, 29640",No_Match
+SITE-004476,"140 E Beulah Rd, Lake City, SC, 29560",Match,Non_Exact,"140 BEULAH RD, LAKE CITY, SC, 29560","-79.735963102418,33.808622336214",29224190,R,45,089,970100,3018
+SITE-004485,"164 New Milliken Rd, Blacksburg, SC, 29702",No_Match
+SITE-004486,"165 Sweetbay Rd, Saint Matthews, SC, 29135",Match,Non_Exact,"165 SWEET BAY RD, SAINT MATTHEWS, SC, 29135","-80.919587165183,33.708444409419",636576735,R,45,017,950100,1024
+SITE-004492,"1313 Hwy 76 W, Marion, SC, 29571",No_Match
+SITE-004495,"1715 Highway 29 South, Anderson, SC, 29626",Match,Non_Exact,"1715 US HWY 29, ANDERSON, SC, 29626","-82.676020500883,34.469674525538",25486728,L,45,007,011901,2002
+SITE-004502,"888 Woodstock St, Georgetown, SC, 29440",No_Match
+SITE-004508,"286 Mantua Grove Rd Building # 1, West Deptford, NJ, 08066",Match,Non_Exact,"286 MANTUA GROVE RD, WEST DEPTFORD, NJ, 08066","-75.211084645752,39.823318947849",651224547,L,34,015,500204,3001
+SITE-004518,"180 Dawson Street, Sandusky, MI, 48471",Match,Non_Exact,"180 N DAWSON ST, SANDUSKY, MI, 48471","-82.840395680913,43.424289173553",111073102,R,26,151,970900,2014
+SITE-004523,"469 Old Trenton Road, East Windsor, NJ, 08512",No_Match
+SITE-004526,"4301 34th St N Ste B, Saint Petersburg, FL, 33714",Match,Non_Exact,"4301 34TH ST N, SAINT PETERSBURG, FL, 33714","-82.679440206387,27.810862935088",124702129,R,12,103,024604,3025
+SITE-004534,"HWY 59 at County Rd 212, Hungerford, TX, 77448",No_Match
+SITE-004539,"1005 North Commons Drive, Aurora, IL, 60504",Match,Exact,"1005 N COMMONS DR, AURORA, IL, 60504","-88.22418782012,41.774656897311",112590211,L,17,043,846507,2002
+SITE-004547,"410 W Grand Pkwy S, Ste 200, Room 101, Katy, TX, 77494",No_Match
+SITE-004551,"5933 Peachtree Industrial Blvd, Ste D, Peachtree Corners, GA, ",Match,Non_Exact,"5933 PEACHTREE INDUSTRIAL BLVD, PEACHTREE CORNERS, GA, 30092","-84.227155157269,33.951954080634",88915768,R,13,135,050336,1022
+SITE-004552,"486 S Pierce Ave, Ste A, Louisville, CO, 80027",Match,Non_Exact,"486 S PIERCE AVE, LOUISVILLE, CO, 80027","-105.122075414265,39.963535773427",654974806,R,08,013,060700,2032
+SITE-004554,"1701 N Topeka Blvd, Topeka, KS, 66608",Match,Non_Exact,"1701 TOPEKA BLVD, TOPEKA, KS, 66608","-95.667374274241,39.080436629402",17888505,L,20,177,000700,1011
+SITE-004556,"209 Marshall Street, Benwood, WV, 26031",Match,Non_Exact,"209 MARSHALL ST N, BENWOOD, WV, 26031","-80.728590660003,40.028937473528",38066303,R,54,051,020500,1008
+SITE-004557,"360 Phillips 311 Road, Helena, AR, 72342",Match,Non_Exact,"360 PHILLIPS 311, HELENA, AR, 72342","-90.649616563118,34.515136461989",606676232,L,05,107,480500,3036
+SITE-004561,"110 EMD Blvd, Savannah, GA, 31407",No_Match
+SITE-004566,"14020 Highway 57 North, Evansville, IN, 47725",Match,Non_Exact,"14020 STATE RD 57, EVANSVILLE, IN, 47725","-87.482033791441,38.105583983887",39794205,R,18,163,010701,1011
+SITE-004572,"1500 Jefferson Davis Hwy S, Richmond, VA, 23224",No_Match
+SITE-004578,"401 W.E. Baab Industrial Rd, Taylorsville, NC, ",No_Match
+SITE-004579,"50 Lighthouse Dr, Dover, NH, 03820",No_Match
+SITE-004583,"1900 CRYSTAL INDUSTRIAL COURT, VINITA PARK, MO, 63114",Match,Non_Exact,"1900 CRYSTAL INDUSTRIAL CT, VINITA TER, MO, 63114","-90.343669606504,38.688566989658",100132713,R,29,189,214300,1022
+SITE-004584,"4200 KNIGHTHR US T RD, ENNIS, TX, 75119",No_Match
+SITE-004588,"2012 HICKORY BLVD, LENOIR, NC, 28645",Match,Non_Exact,"2012 HICKORY BLVD SW, LENOIR, NC, 28645","-81.512907800117,35.880134325257",45867414,L,37,027,030400,1009
+SITE-004602,"11701 56th Court North, Clearwater, FL, 33756",Match,Non_Exact,"11701 56TH CT N, CLEARWATER, FL, 33760","-82.709068731566,27.877881787974",124748787,R,12,103,024512,2078
+SITE-004603,"318 Pappy Dunn Blvd, Anniston, AL, 36205",No_Match
+SITE-004610,"3599 Highway 44, Garyville, LA, 70051",No_Match
+SITE-004611,"7557 N St Louis Ave, Skokie, IL, 60076",Match,Non_Exact,"7557 ST LOUIS AVE, SKOKIE, IL, 60076","-87.716228284904,42.018271622611",111742073,R,17,031,807600,3024
+SITE-004613,"134 Chubb Way, Branchburg, NJ, 08876",No_Match
+SITE-004621,"4127 Highway 361, Gregory, TX, 78359",No_Match
+SITE-004624,"3001 FIRESTONE PKWY, WILSON, NC, 27893",No_Match
+SITE-004626,"725 BRIDGESTONE DRIVE, MORRISON, TN, 37357",No_Match
+SITE-004628,"801 GREENBELT PKWY, GRIFFIN, GA, 30223",No_Match
+SITE-004631,"2700 E MAIN ST, RUSSELLVILLE, AR, 72801",Match,Non_Exact,"2700 E MAIN ST, RUSSELLVILLE, AR, 72802","-93.102700104171,35.278039673471",81887947,L,05,115,951301,1039
+SITE-004636,"103 INDUSTRY DRIVE, VERSAILLES, KY, 40383",No_Match
+SITE-004647,"2809 DORIC CIR, DALLAS, TX, 75220",No_Match
+SITE-004661,"400 S ST, MC COOK, NE, 69001",No_Match
+SITE-004664,"3400 ANAMOSA RD HWY 30 W, CLINTON, IA, 52732",Match,Non_Exact,"3400 ANAMOSA RD, CLINTON, IA, 52732","-90.296134930528,41.813731915002",16817158,R,19,045,000800,3004
+SITE-004666,"1035 FLEX DR, JACKSON, TN, 38301",No_Match
+SITE-004667,"17042 STATE HWY 60 S, BAY CITY, TX, 77414",No_Match
+SITE-004668,"2699 OLD BLOOMINGTON RD N, VICTORIA, TX, 77905",No_Match
+SITE-004671,"1501 MCKINZIE RD, CORPUS CHRISTI, TX, 78410",No_Match
+SITE-004676,"99 E COTTAGE AVE, CARPENTERSVILLE, IL, 60110",Match,Non_Exact,"99 COTTAGE AVE, CARPENTERSVILLE, IL, 60110","-88.283518209608,42.119214105518",640816740,L,17,089,850301,3023
+SITE-004681,"920 TIGHTSQUEEZE IND US TRIAL RD, CHATHAM, VA, 24531",Match,Non_Exact,"920 TIGHT SQUEEZE INDUSTRIAL RD, CHATHAM, VA, 24531","-79.410081439363,36.778522442974",617114157,L,51,143,010500,3087
+SITE-004687,"4501 HWY 377 S, BROWNWOOD, TX, 76801",Match,Non_Exact,"4501 US HWY 377, BROWNWOOD, TX, 76801","-99.000566270466,31.66451119049",608427970,L,48,049,951300,1034
+SITE-004689,"1425 STOKKE PKWY, MENOMONIE, WI, 54751",Match,Non_Exact,"1425 STOKKEY PARKWAY RD, MENOMONIE, WI, 54751","-91.880041347553,44.899252627537",647196975,L,55,033,970500,2000
+SITE-004693,"905/915 ADAMS ST SE, HUTCHINSON, MN, 55350",Match,Non_Exact,"915 ADAMS ST, HUTCHINSON, MN, 55350","-94.361002068509,44.878921953449",36826234,R,27,085,950301,2030
+SITE-004694,"600 E MEIGS, VALLEY, NE, 68064",Match,Non_Exact,"600 E MEIGS ST, VALLEY, NE, 68064","-96.340169360359,41.306295763685",656774793,L,31,055,007504,2003
+SITE-004698,"22614 RT 84 N, CORDOVA, IL, 61242",No_Match
+SITE-004700,"32 LOST MOUND DRIVE, CHATTANOOGA, TN, 37406",No_Match
+SITE-004707,"106 S MAIN, MALCOM, IA, 50157",Match,Non_Exact,"106 MAIN ST, MALCOM, IA, 50157","-92.556058841985,41.705341554887",89575361,R,19,157,370500,2048
+SITE-004709,"4403 LAPORTE HWY 225, PASADENA, TX, 77503",No_Match
+SITE-004711,"NE OF INTERSECTION OF HWY 73 & HWY 366, PORT ARTHUR, TX, 77642",No_Match
+SITE-004712,"2211 S WAYNE ST, AUBURN, IN, 46706",Match,Non_Exact,"2211 WAYNE ST, AUBURN, IN, 46706","-85.062330631718,41.346877262356",6520055,L,18,033,020602,1001
+SITE-004714,"976 HWY 45, BALDWYN, MS, 38824",Match,Non_Exact,"976 OLD HWY 45, BALDWYN, MS, 38824","-88.639572222449,34.494847474251",90650881,R,28,081,950102,3016
+SITE-004717,"485 INDUSTRIAL DR, COLDWATER, MS, 38618",No_Match
+SITE-004720,"2222 SURRET T DR, HIGH POINT, NC, 27263",No_Match
+SITE-004724,"501 IND US TRIAL BLVD, TERRELL, TX, 75160",Match,Non_Exact,"501 INDUSTRIAL BLVD, TERRELL, TX, 75160","-96.274472804688,32.718982112001",642967278,L,48,257,050500,2001
+SITE-004725,"154 LIPFORD RD, VERONA, MS, 38879",No_Match
+SITE-004726,"1750 W DOWNS DR, WEST CHICAGO, IL, 60185",Match,Non_Exact,"1750 DOWNS DR, WEST CHICAGO, IL, 60185","-88.238947071643,41.886119881688",112705297,R,17,043,841501,2054
+SITE-004728,"500 CORRELL ST, EAST SPENCER, NC, 28039",Match,Non_Exact,"500 CORRELL ST, EAST SPENCER, NC, 28144","-80.435681297439,35.676070683822",25269789,L,37,159,050800,2010
+SITE-004730,"26100 HWY 405 S, PLAQUEMINE, LA, 70764",Match,Non_Exact,"26100 STATE RTE 405, PLAQUEMINE, LA, 70764","-91.185098755476,30.272916895187",85549480,R,22,047,953102,1070
+SITE-004731,"20043 HWY 51, HAZLEHURST, MS, 39083",Tie
+SITE-004732,"210 IND US TRIAL DR N, MADISON, MS, 39110",Match,Non_Exact,"210 INDUSTRIAL DR N, MADISON, MS, 39110","-90.093849758801,32.520097128219",152500850,R,28,089,030401,2063
+SITE-004733,"10068 SUMMIT DR, PRAIRIE, MS, 39756",No_Match
+SITE-004736,"5900 HIGHWAY 225 - GATE 7B, DEER PARK, TX, 77536",No_Match
+SITE-004738,"3525 CITIES SERVICE HWY, SULPHUR, LA, 70665",No_Match
+SITE-004740,"230 JOHNSON RILEY RD, CALVERT CITY, KY, 42029",Match,Non_Exact,"230 JOHNSON & RILEY RD, CALVERT CITY, KY, 42029","-88.351731147722,37.041248356252",657658546,R,21,157,950102,3037
+SITE-004741,"1600 VCM PLANT RD, WESTLAKE, LA, 70669",No_Match
+SITE-004742,"1300 PPG DR, WESTLAKE, LA, 70669",No_Match
+SITE-004743,"2468 IND US TRIAL PKWY, CALVERT CITY, KY, 42029",Match,Non_Exact,"2468 INDUSTRIAL PKWY, CALVERT CITY, KY, 42029","-88.325666583407,37.046394969607",649910281,R,21,157,950102,3001
+SITE-004745,"3701 N FRUITRIDGE AVE, TERRE HAUTE, IN, 47804",No_Match
+SITE-004751,"1500 PARKER RD, CONYERS, GA, 30094",Match,Non_Exact,"1500 PARKER RD SE, CONYERS, GA, 30094","-84.020473583203,33.648776340594",23746864,L,13,247,060311,2046
+SITE-004752,"4700 N INDUSTRIAL ROW, OSCODA, MI, 48750",Match,Non_Exact,"4700 INDUSTRIAL DR, OSCODA, MI, 48750","-83.348088508814,44.417400524724",611700797,R,26,069,000202,2062
+SITE-004764,"1546 COUNTY RD 1450N, HENRY, IL, 61537",Match,Non_Exact,"1546 CO RD 1450 N, HENRY, IL, 61537","-89.347815577304,41.133532000809",8443700,L,17,123,961200,1011
+SITE-004767,"ONE PREMDOR DR, DICKSON, TN, 37055",No_Match
+SITE-004768,"5111 S PINE AVE - SUITE F, OCALA, FL, 34480",Match,Non_Exact,"5111 S PINE AVE, OCALA, FL, 34480","-82.108150040364,29.136107782086",646869269,L,12,083,002302,3046
+SITE-004773,"4600 HWY 421 N, WILMINGTON, NC, 28401",Match,Non_Exact,"4600 US HWY 421, WILMINGTON, NC, 28401","-77.98150602537,34.306675969474",656898095,R,37,129,011503,2002
+SITE-004774,"1 POLYMER WAY, COLUMBUS, GA, 31907",No_Match
+SITE-004775,"150 HESTER LN, TAZEWELL, TN, 37879",No_Match
+SITE-004777,"300 KODAK BLVD, LONGVIEW, TX, 75602",No_Match
+SITE-004780,"854 NORTH MAIN STREET, CALVERT CITY, KY, 42029",Match,Non_Exact,"854 S MAIN ST, CALVERT CITY, KY, 42029","-88.353075727193,37.020717224632",99511671,L,21,157,950101,2124
+SITE-004783,"1100 INDUSTRIAL PARK RD HALIFAX INDUSTRIAL PARK, SOUTH BOSTON, VA, 24592",Match,Non_Exact,"1100 INDUSTRIAL PARK RD, SOUTH BOSTON, VA, 24592","-78.929850230047,36.669217210233",90332067,L,51,083,930302,1015
+SITE-004786,"201 N MEADOW VALLEY RD, MOAPA, NV, 89025",No_Match
+SITE-004787,"801 NORTHERN PACIFIC RD, YELM, WA, 98597",Match,Non_Exact,"801 NORTHERN PACIFIC RD SE, YELM, WA, 98597","-122.600609377837,46.946172403865",624796658,L,53,067,012422,3007
+SITE-004788,"1215 WAYNE CABANISS DR, DENISON, TX, 75020",No_Match
+SITE-004790,"2291 MILITARY ST S, HAMILTON, AL, 35570",Match,Non_Exact,"2291 MILITARY ST, HAMILTON, AL, 35570","-87.989180222238,34.109215083503",130629880,R,01,093,964401,2066
+SITE-004793,"1625 JAMES P. RODGERS RD, VALDOSTA, GA, 31601",Tie
+SITE-004796,"2908 N CT, OTTUMWA, IA, 52501",Match,Non_Exact,"2908 N COURT ST, OTTUMWA, IA, 52501","-92.408038718292,41.049374334325",655455516,R,19,179,960300,2004
+SITE-004799,"600 3RD AVE, HOUSTON, MS, 38851",Match,Non_Exact,"600 3RD ST, HOUSTON, MS, 38851","-89.008180961026,33.911579120112",607204487,R,28,017,950300,2012
+SITE-004802,"122 BASKET FACTORY DR, AMERICUS, GA, 31709",Match,Non_Exact,"122 BASKET FACTORY RD, AMERICUS, GA, 31709","-84.199366003688,32.110835769449",639010914,R,13,261,950200,2016
+SITE-004803,"1115 FARRINGTON STREET, CONOVER, NC, 28613",Match,Non_Exact,"1115 FARRINGTON ST SW, CONOVER, NC, 28613","-81.245013559368,35.718755496772",45944916,R,37,035,010204,3047
+SITE-004805,"212 CDF BLVD, SHANNON, MS, 38801",No_Match
+SITE-004806,"4921 STATE LINE RD, FORT SMITH, AR, 72901",Match,Non_Exact,"4921 STATE LINE RD, FORT SMITH, AR, 72916","-94.433260699833,35.335776657324",651550087,L,05,131,001202,1026
+SITE-004807,"4542 E DUNHAM ST, LOS ANGELES, CA, 90040",Match,Non_Exact,"4542 DUNHAM ST, LOS ANGELES, CA, 90040","-118.175781828173,34.012791617573",141626320,R,06,037,532302,1026
+SITE-004810,"4614 NASH RD, CAPE GIRARDEAU, MO, 63701",No_Match
+SITE-004815,"1170 CHUCK TAYLOR LANE, SALISBURY, NC, 28147",No_Match
+SITE-004816,"3990 AYERS RD, FORT SMITH, AR, 72916",Match,Non_Exact,"3990 AYERS RD, FORT SMITH, AR, 72908","-94.389226628273,35.309729726292",654199894,R,05,131,001306,2013
+SITE-004818,"455 N MAIN ST, CALVERT CITY, KY, 42029",Match,Non_Exact,"455 S MAIN ST, CALVERT CITY, KY, 42029","-88.351323244081,37.027882191246",99500952,R,21,157,950102,3050
+SITE-004822,"1655 HWY 41 SW, CALHOUN, GA, 30701",Match,Non_Exact,"1655 US HWY 41, CALHOUN, GA, 30701","-84.934472791924,34.462429858617",57344046,L,13,129,970602,2043
+SITE-004823,"200 BIG SANDY RIVER RD, KENOVA, WV, 25530",No_Match
+SITE-004825,"5005 E. HWY 332, FREEPORT, TX, 77541",No_Match
+SITE-004827,"860 BLANKENSHIP ST, NEWBERN, TN, 38059",Match,Non_Exact,"860 BLANKENSHIP RD, NEWBERN, TN, 38059","-89.229778587276,36.133576312294",40650586,R,47,045,964001,1063
+SITE-004828,"1830 S COLLEGE SPUR, MOUNTAIN HOME, AR, 72653",No_Match
+SITE-004829,"2801 STATE RD 60 W, BARTOW, FL, 33830",Match,Non_Exact,"2801 STATE HWY 60, BARTOW, FL, 33830","-81.807404718129,27.904931191362",651841504,R,12,105,015301,2017
+SITE-004832,"1901 N REDMOND RD, JACKSONVILLE, AR, 72076",Match,Non_Exact,"1901 REDMOND RD, JACKSONVILLE, AR, 72076","-92.138823948381,34.883789123487",83518627,R,05,119,003604,2012
+SITE-004833,"1230 INDEPENDENCE PARKWAY, SOUTH, LA PORTE, TX, 77571",No_Match
+SITE-004836,"15000 US HWY 41 N, EVANSVILLE, IN, 47725",Match,Non_Exact,"15000 HWY 41 N, EVANSVILLE, IN, 47725","-87.55394782016,38.114346190915",39807829,L,18,163,010702,1056
+SITE-004837,"400-A MAPLE AVE, CARPENTERSVILLE, IL, 60110",Match,Non_Exact,"400 MAPLE AVE, CARPENTERSVILLE, IL, 60110","-88.281783684336,42.112276956516",119500192,L,17,089,850302,2004
+SITE-004842,"4059 FM 1006, ORANGE, TX, 77630",No_Match
+SITE-004843,"600 Spur 119 N, BORGER, TX, 79007",No_Match
+SITE-004845,"3260 GOODYEAR BLVD, UNION CITY, TN, 38261",No_Match
+SITE-004853,"9901 HWY 18, SAINT JAMES, LA, 70086",No_Match
+SITE-004860,"344 TANNEHILL RD, DODSON, LA, 71422",No_Match
+SITE-004865,"3188 E BLUE LICK RD, LOUISVILLE, KY, 40229",No_Match
+SITE-004871,"1710 N INDUSTRIAL DR, BLOOMER, WI, 54724",Match,Non_Exact,"1710 INDUSTRIAL BLVD, BLOOMER, WI, 54724","-91.482233355989,45.09325705893",78918602,R,55,017,011200,5052
+SITE-004884,"1900 TIDAL RD, DEER PARK, TX, 77536",No_Match
+SITE-004885,"3100 N 35TH ST, TERRE HAUTE, IN, 47804",Match,Non_Exact,"3100 35TH ST, TERRE HAUTE, IN, 47804","-87.3639170485,39.505200736825",27116498,L,18,167,001300,1038
+SITE-004887,"107 JACKSON ST, DYERSBURG, TN, 38024",No_Match
+SITE-004888,"5306 HWY 146, SEABROOK, TX, 77586",Match,Non_Exact,"5306 OLD HWY 146, SEABROOK, TX, 77586","-95.025059880491,29.594562490591",657340515,L,48,201,341600,2042
+SITE-004891,"QUILICHINI AVE # 9, SABANA GRANDE, PR, 00637",No_Match
+SITE-004903,"2251/2450/2451 BADGER AVE, OSHKOSH, WI, 54904",Match,Non_Exact,"2451 BADGER AVE, OSHKOSH, WI, 54904","-88.588192930531,43.991823805397",74510099,R,55,139,001801,1063
+SITE-004904,"2665 HWY 99 N, EUGENE, OR, 97402",No_Match
+SITE-004905,"124 PAPER MILL ROAD, Crossett, AR, 71635",No_Match
+SITE-004906,"13218 HWY 28 WEST, Taylorsville, MS, 39168",No_Match
+SITE-004907,"4113 FOUR MILE RD, Grayling, MI, 49738",Match,Non_Exact,"4113 W FOUR MILE RD, GRAYLING, MI, 49738","-84.692733186995,44.598462887957",657699742,L,26,039,960500,3034
+SITE-004916,"730 MAIN ST, Wilmington, MA, 01887",No_Match
+SITE-004917,"3110 W ST RD 28, Frankfort, IN, 46041",No_Match
+SITE-004918,"437 MACCORKLE AVE, South Charleston, WV, 25303",No_Match
+SITE-004919,"8500 W BAY RD, Baytown, TX, 77523",No_Match
+SITE-004920,"4201 EVONIK RD, Theodore, AL, 36582",No_Match
+SITE-004924,"858 JOHNS MANVILLE DR, Hillsboro, TX, 76645",No_Match
+SITE-004925,"550 INDEPENDENCE PKWY S, La Porte, TX, 77571",No_Match
+SITE-004932,"3333 N I-35 BLDG 5, Gainesville, TX, 76240",No_Match
+SITE-004935,"90 CARSON RD, Birmingham, AL, 35215",Match,Non_Exact,"90 CARSON AVE, BIRMINGHAM, AL, 35215","-86.733075363535,33.660362128016",81613423,L,01,073,011706,2018
+SITE-004936,"395 BOGGS LN - S, Richmond, KY, 40475",Match,Non_Exact,"395 BOGGS LN, RICHMOND, KY, 40475","-84.286101268849,37.721865811488",231865459,R,21,151,010902,2006
+SITE-004938,"630 E 13TH, Andover, KS, 67002",Match,Non_Exact,"630 E 13TH ST, ANDOVER, KS, 67002","-97.128963430143,37.708622698468",647339976,L,20,015,020208,2023
+SITE-004939,"701 SHILOH RD, Garland, TX, 75042",Tie
+SITE-004946,"41 TIDAL RD, Deer Park, TX, 77536",No_Match
+SITE-004947,"9900 RAILROAD, El Paso, TX, 79924",Match,Non_Exact,"9900 RAILROAD DR, EL PASO, TX, 79924","-106.395416492654,31.8950522535",189428877,R,48,141,000204,2000
+SITE-004950,"15573 OAKWOOD DR, ROMULUS, MI, 48174",No_Match
+SITE-004955,"22654 NC HWY 87 WEST, FAYETTEVILLE, NC, 28306",No_Match
+SITE-004960,"CHEESEQUAKE RD, PARLIN, NJ, 08859",No_Match
+SITE-004961,"190 URAN ST, HILLSDALE, MI, 49242",No_Match
+SITE-004964,"1533 KNOX, NORTH KANSAS CITY, MO, 64116",Match,Non_Exact,"1533 KNOX ST, NORTH KANSAS CITY, MO, 64116","-94.569166163873,39.13649969259",89757088,R,29,047,022100,6028
+SITE-004965,"601 TIGHTSQUEEZE INDUSTRIAL RD, CHATHAM, VA, 24531",Match,Non_Exact,"601 TIGHT SQUEEZE INDUSTRIAL RD, CHATHAM, VA, 24531","-79.41229327466,36.783724049252",655937483,R,51,143,010500,3088
+SITE-004966,"13755 HIGHWAY 43 N, AXIS, AL, 36505",Match,Non_Exact,"13755 US HWY 43, AXIS, AL, 36505","-88.0271550426,30.97813287206",61992149,L,01,097,005800,1149
+SITE-004968,"355 HIGHWAY 3142, HAHNVILLE, LA, 70057",No_Match
+SITE-004969,"9502 B BAYPORT BLVD, PASADENA, TX, 77507",No_Match
+SITE-004970,"2810 GULF STATE RD, BEAUMONT, TX, 77704",No_Match
+SITE-004972,"100 W BORDEN ST, DIBOLL, TX, 75941",Match,Non_Exact,"100 W BORDEN DR, DIBOLL, TX, 75941","-94.78171891126,31.195375122162",23844715,R,48,005,001001,1003
+SITE-004980,"18906 US 24 E, WOODBURN, IN, 46797",No_Match
+SITE-004984,"1101 MICHELIN RD, ARDMORE, OK, 73401",No_Match
+SITE-004985,"3792 MANCE NEWTON RD, MIDLAND CITY, AL, 36350",No_Match
+SITE-004990,"105 E MAPLE ST, MARMADUKE, AR, 72443",Match,Non_Exact,"105 E MAPLE, MARMADUKE, AR, 72443","-90.383087563508,36.183140913197",47049548,L,05,055,480100,2020
+SITE-004991,"155 NORCOM WAY, SPARTA, TN, 38583",No_Match
+SITE-004993,"450 S BENTON ST, SEARCY, AR, 72143",Match,Non_Exact,"450 BENTON AVE, SEARCY, AR, 72143","-91.714076589992,35.243999595309",639768424,R,05,145,070802,1019
+SITE-004995,"4693 HIGHWAY 11 N, GRIFTON, NC, 28530",No_Match
+SITE-004996,"405 N INDUSTRIAL DR, BREMEN, IN, 46506",Match,Non_Exact,"405 INDUSTRIAL DR, BREMEN, IN, 46506","-86.170640351122,41.449486002497",7640753,L,18,099,020101,1023
+SITE-004998,"1601 LA FOX ST, SOUTH ELGIN, IL, 60177",Match,Non_Exact,"1601 N LA FOX ST, SOUTH ELGIN, IL, 60177","-88.291443479027,42.008472876138",649349962,R,17,089,854900,1001
+SITE-004999,"8480 DUPONT RD, WASHINGTON, WV, 26181",No_Match
+SITE-005001,"4155 COURTNEY RD, FRANKSVILLE, WI, 53126",Match,Non_Exact,"4155 COURTNEY ST, FRANKSVILLE, WI, 53126","-87.957136761838,42.768871164555",77916263,R,55,101,001900,3020
+SITE-005010,"5675 KRAFT AVE, KENTWOOD, MI, 49512",Match,Non_Exact,"5675 KRAFT AVE SE, KENTWOOD, MI, 49512","-85.527977309989,42.860333541947",12496854,R,26,081,012203,3067
+SITE-005012,"1650 N HWY 67, MIDLOTHIAN, TX, 76065",No_Match
+SITE-005017,"189 RTI DR, RAINSVILLE, AL, 35986",No_Match
+SITE-005021,"307 PELLA WAY, MURRAY, KY, 42071",No_Match
+SITE-005025,"215 HECKNER DRIVE, LIGONIER, IN, 46767",Match,Non_Exact,"215 HECKNER, LIGONIER, IN, 46767","-85.591072488065,41.47544097192",645647874,L,18,113,972200,2000
+SITE-005027,"2006 S GREAT SW PKWY, GRAND PRAIRIE, TX, 75051",No_Match
+SITE-005031,"58 ELLIOT POWER DR, LEXINGTON, TN, 38351",Match,Non_Exact,"58 ELLIOTT POWER DR, LEXINGTON, TN, 38351","-88.382378468309,35.72045581336",21235314,R,47,077,975301,1012
+SITE-005032,"20405 69TH AVE NE, ARLINGTON, WA, 98223",No_Match
+SITE-005034,"5650 HWY 332 E, FREEPORT, TX, 77541",Match,Non_Exact,"5650 E HWY 332, FREEPORT, TX, 77541","-95.358764867305,28.992419131659",116645804,R,48,039,664200,1007
+SITE-005035,"60662 NORTHSIDE FRONTAGE RD, WALLACE, ID, 83873",No_Match
+SITE-005036,"145 STANDRIDGE DR, SOCIAL CIRCLE, GA, 30025",No_Match
+SITE-005038,"601 RE JONES RD, BUTLER, IN, 46721",No_Match
+SITE-005039,"100 DONALD HICKS DEW DR, WAMPSVILLE, NY, 13163",No_Match
+SITE-005040,"1990 RUTGERS UNIVERSITY BLVD, LAKEWOOD, NJ, 08701",No_Match
+SITE-005041,"521 INDUSTRIAL STREET, GODDARD, KS, 67052",Match,Non_Exact,"521 E INDUSTRIAL ST, GODDARD, KS, 67052","-97.569137673995,37.654112029885",115625250,R,20,173,009508,1033
+SITE-005044,"7980 W BUCKEYE RD, PHOENIX, AZ, 85043",Match,Non_Exact,"7980 BUCKEYE RD, PHOENIX, AZ, 85043","-112.231890136293,33.437239925889",128366347,R,04,013,112510,1018
+SITE-005045,"1315 OUTLET CENTER DRIVE, SMITHFIELD, NC, 27577",No_Match
+SITE-005048,"811 MARINE DRIVE, CALHOUN, GA, 30701",Match,Non_Exact,"811 MARINE DR SE, CALHOUN, GA, 30701","-84.923346493248,34.451493011573",653463916,R,13,129,970602,2045
+SITE-005050,"1004 KEISLER RD, CONOVER, NC, 28613",Match,Non_Exact,"1004 KEISLER RD SE, CONOVER, NC, 28613","-81.209351123403,35.691714917808",45952970,R,37,035,011300,1026
+SITE-005058,"1 NOK DR, CLEVELAND, GA, 30528",No_Match
+SITE-005060,"1 ROCHESTER MEDICAL DR NW, STEWARTVILLE, MN, 55976",No_Match
+SITE-005063,"11715 BOUDREAUX RD, TOMBALL, TX, 77375",Match,Non_Exact,"11715 BOUDREAUX RD, TOMBALL, TX, 77377","-95.592565233246,30.054524202049",647630624,R,48,201,554806,1017
+SITE-005067,"5529 STATE ROUTE 2830, OWENSBORO, KY, 42303",No_Match
+SITE-005068,"4631 OLD HWY 146 SUITE A, SEABROOK, TX, 77586",No_Match
+SITE-005075,"1 SEALANTS PARK, GRANVILLE, NY, 12832",Tie
+SITE-005076,"9750 LOUISIANA HWY 1 S, ADDIS, LA, 70710",No_Match
+SITE-005077,"26270 HWY 405, PLAQUEMINE, LA, 70764",Tie
+SITE-005081,"2401 W MISHAWAKA RD, ELKHART, IN, 46517",No_Match
+SITE-005086,"701 E WASHINGTON ST, JACKSON, MI, 49203",No_Match
+SITE-005087,"5250 N ST, CANANDAIGUA, NY, 14424",No_Match
+SITE-005088,"4501 E HWY 31, CORSICANA, TX, 75110",Tie
+SITE-005091,"1520 E 8TH ST, WINONA, MN, 55987",No_Match
+SITE-005093,"ONE PLASTICS DR, BURKVILLE, AL, 36752",No_Match
+SITE-005094,"3531 PORT & HARBOR DR, BAY SAINT LOUIS, MS, 39520",No_Match
+SITE-005096,"2450 S GULFWAY DR, PORT ARTHUR, TX, 77641",Match,Non_Exact,"2450 GULFWAY DR, PORT ARTHUR, TX, 77640","-93.932095060585,29.895207472685",73867133,R,48,245,006300,2000
+SITE-005102,"950 NOVA CHEMICALS BLVD HWY 20 W, DECATUR, AL, 35601",Match,Non_Exact,"950 NOVA CHEMICAL BLVD, DECATUR, AL, 35601","-87.016372650234,34.622746388988",97144854,L,01,103,005101,2035
+SITE-005103,"25846 SW FRONTAGE RD, CHANNAHON, IL, 60410",Match,Non_Exact,"25846 S FRONTAGE RD W, CHANNAHON, IL, 60410","-88.1941905902,41.413736448957",641282187,R,17,197,883306,2085
+SITE-005105,"200 GUARDIAN AVE, MOREHEAD, KY, 40351",No_Match
+SITE-005110,"324 SOUTHFIELD CUTOFF, EL DORADO, AR, 71730",No_Match
+SITE-005112,"509 S MCKENNA ST, POTEAU, OK, 74953",Match,Non_Exact,"509 N MCKENNA ST, POTEAU, OK, 74953","-94.619434375098,35.055836110415",79899615,L,40,079,040402,4063
+SITE-005113,"19940 HANSEN AVE, NUEVO, CA, 92567",No_Match
+SITE-005115,"2300 HWY 11 N, SWEETWATER, TN, 37874",Match,Non_Exact,"2300 US HWY 11, SWEETWATER, TN, 37874","-84.433563892094,35.638676792115",85296978,R,47,123,925102,3022
+SITE-005117,"515 W S ST, TIPTON, IA, 52772",No_Match
+SITE-005119,"2015 NE BROADWAY ST, MINNEAPOLIS, MN, 55413",Match,Non_Exact,"2015 BROADWAY ST NE, MINNEAPOLIS, MN, 55413","-93.231818852498,44.998760114616",43637848,L,27,053,104002,1000
+SITE-005120,"5019 HUNT ST, PRYOR, OK, 74361",No_Match
+SITE-005129,"420 SO 6TH AVE, CITY OF INDUSTRY, CA, 91746",Match,Non_Exact,"420 6TH AVE, CITY OF INDUSTRY, CA, 91746","-117.982838204228,34.032600084038",640107855,L,06,037,980035,1034
+SITE-005130,"751 DUPREE ST, BROWNSVILLE, TN, 38012",Match,Non_Exact,"751 DUPREE RD, BROWNSVILLE, TN, 38012","-89.350769025219,35.667525341295",639464877,L,47,075,930200,1060
+SITE-005131,"4545 N JACKSON, JACKSONVILLE, TX, 75766",No_Match
+SITE-005132,"3058 & 3070 OHIO DR, HENDERSON, KY, 42420",Match,Non_Exact,"3070 OHIO DR, HENDERSON, KY, 42420","-87.636669804041,37.807474447828",658222694,L,21,101,020902,3013
+SITE-005138,"111 DUNCAN RD, GOLDEN, MS, 38847",No_Match
+SITE-005139,"26 INDUSTRIAL DRIVE ACCESS ROAD, BURNSVILLE, MS, 38833",No_Match
+SITE-005144,"1 SILVER LINE DR US HWY 1N, NORTH BRUNSWICK, NJ, 08902",No_Match
+SITE-005146,"303 W MAJOR, KEARNEY, MO, 64060",Match,Non_Exact,"303 W MAJOR ST, KEARNEY, MO, 64060","-94.365061169108,39.374939703838",656442469,L,29,047,021806,3009
+SITE-005147,"91 VARIFORM DR, MARTINSBURG, WV, 25405",No_Match
+SITE-005149,"665 MCHENRY ST, BURLINGTON, WI, 53105",No_Match
+SITE-005153,"720 FAIRFIELD RD, HIGH POINT, NC, 27263",Tie
+SITE-005157,"2800 FM 519 EAST, TEXAS CITY, TX, 77590",No_Match
+SITE-005159,"3044 ADRIATIC CT, NORCROSS, GA, 30071",Match,Non_Exact,"3044 ADRIATIC CT NW, NORCROSS, GA, 30071","-84.239412566479,33.939289906823",88883533,L,13,135,050306,2008
+SITE-005164,"5 NUTMEG DR, ELLINGTON, CT, 06029",No_Match
+SITE-005169,"28391 ESSENTIAL RD, MERTON, WI, 53056",No_Match
+SITE-005171,"33 LEWITTIES ROAD, TAYLORSVILLE, NC, 28681",Match,Non_Exact,"33 LEWITTES RD, TAYLORSVILLE, NC, 28681","-81.144149765055,35.91677628942",45785562,L,37,003,040400,1042
+SITE-005172,"108 1ST ST N, GROVE CITY, MN, 56243",Match,Non_Exact,"108 1ST ST, GROVE CITY, MN, 56243","-94.680065233902,45.152978876745",36980153,L,27,093,560600,1020
+SITE-005186,"2230 US HIGHWAY 87 E, Stockdale, TX, 78160",Match,Non_Exact,"2230 US HWY 87, STOCKDALE, TX, 78160","-97.996240483824,29.243252771596",655884647,R,48,493,000500,3017
+SITE-005188,"501 W 3RD, Winona, MN, 55987",Match,Non_Exact,"501 W 3RD ST, WINONA, MN, 55987","-91.648532522392,44.055636267886",31662397,L,27,169,670400,1016
+SITE-005190,"160 IKO WAY, Hagerstown, MD, 21740",No_Match
+SITE-005191,"500 MAPLE ST, Belding, MI, 48809",Match,Non_Exact,"500 W MAPLE ST, BELDING, MI, 48809","-85.235347239478,43.093731832828",646804674,R,26,067,030200,2019
+SITE-005193,"3516 E 13TH AVE, Hibbing, MN, 55746",Match,Non_Exact,"3516 13TH AVE E, HIBBING, MN, 55746","-92.923326874761,47.408558461194",163222093,R,27,137,012400,5017
+SITE-005195,"230 COUNTY ROAD 1601, Cullman, AL, 35058",Match,Non_Exact,"230 CO RD 1601, CULLMAN, AL, 35055","-86.781695474025,34.185491344517",657698723,R,01,043,964201,3060
+SITE-005197,"313 S HANCOCK, Lake City, IA, 51449",Match,Non_Exact,"313 S HANCOCK ST, LAKE CITY, IA, 51449","-94.726607908025,42.265569374254",77322328,L,19,025,950400,3035
+SITE-005198,"6017 E MISSION, Spokane Valley, WA, 99212",Match,Non_Exact,"6017 E MISSION AVE, SPOKANE VALLEY, WA, 99212","-117.323453535651,47.671627579345",639913473,L,53,063,012200,1039
+SITE-005200,"RIVERSIDE INDUSTRIAL PARK, Little Falls, NY, 13365",No_Match
+SITE-005203,"2424 HOME ST, Mishawaka, IN, 46545",Match,Non_Exact,"2424 N HOME ST, MISHAWAKA, IN, 46545","-86.148147878203,41.682437086838",8061030,R,18,141,011503,2012
+SITE-005204,"1220 S STATE ST, Caney, KS, 67333",Match,Non_Exact,"1220 N STATE ST, CANEY, KS, 67333","-95.937294006907,37.023209671842",13787086,R,20,125,951300,1018
+SITE-005211,"1 CYANAMID RD, Mobile, AL, 36610",No_Match
+SITE-005215,"13830 HATCHERVILLE ROAD, Mont Belvieu, TX, 77580",No_Match
+SITE-005217,"211 IND US TRIAL ST, Henning, MN, 56551",No_Match
+SITE-005218,"228 W INDUSTRIAL PARK RD, Harrison, AR, 72601",Match,Non_Exact,"228 INDUSTRIAL PARK RD, HARRISON, AR, 72601","-93.134891203426,36.248936492403",635748319,R,05,009,790501,1002
+SITE-005219,"1010 FIRST AVE, Jasper, IN, 47546",Match,Non_Exact,"1010 W 1ST AVE, JASPER, IN, 47546","-86.945652074862,38.386128641058",7880275,L,18,037,953400,1025
+SITE-005222,"2720 S WILLOW AVE BLDG A, Bloomington, CA, 92316",Match,Non_Exact,"2720 S WILLOW AVE, BLOOMINGTON, CA, 92316","-117.37468673882,34.05261221693",145220490,R,06,071,004003,2001
+SITE-005227,"8600 PARK PL BLVD, Houston, TX, 77017",Match,Non_Exact,"8600 PARK TER, HOUSTON, TX, 77017","-95.270442526825,29.7010385934",96086045,R,48,201,320201,2012
+SITE-005230,"420 HWY 25 N, Rochester, IN, 46975",Match,Non_Exact,"420 N STATE RD 25, ROCHESTER, IN, 46975","-86.192488704019,41.062719878755",635508449,L,18,049,953100,1000
+SITE-005235,"93 NETTIE FENWICK RD, Fenwick, WV, 26202",No_Match
+SITE-005236,"3687-B GRAPEVINE STREET, Mira Loma, CA, 91752",Match,Non_Exact,"3687 GRAPEVINE ST, MIRA LOMA, CA, 91752","-117.514999668409,34.021337203085",646288364,R,06,065,040503,2015
+SITE-005237,"901 W INTERSTATE 20, Weatherford, TX, 76087",Match,Non_Exact,"901 I- 20, WEATHERFORD, TX, 76087","-97.814857085831,32.727759464455",637535742,L,48,367,140603,3002
+SITE-005238,"26 12TH ST SE, Menahga, MN, 56464",Match,Non_Exact,"26 12TH AVE SE, MENAHGA, MN, 56464","-95.098454397165,46.733981631679",607204822,R,27,159,480100,3056
+SITE-005240,"103 LOWRY DR, Byhalia, MS, 38611",No_Match
+SITE-005246,"603 W 7TH ST, Cadillac, MI, 49601",Match,Non_Exact,"603 7TH ST, CADILLAC, MI, 49601","-85.416695305423,44.260673820558",146094896,L,26,165,380700,1006
+SITE-005248,"5500 ALLEN ROAD, Ocean Springs, MS, 39565",No_Match
+SITE-005253,"8041 HAYWOOD TAYLOR BLVD, Sebring, FL, 33870",No_Match
+SITE-005261,"5561 NORMANDY RD, Batchelor, LA, 70715",No_Match
+SITE-005262,"100 INDUSTRIAL ST, Valley Center, KS, 67147",Match,Non_Exact,"100 INDUSTRIAL, VALLEY CENTER, KS, 67147","-97.372069863865,37.82571807793",115715280,R,20,173,010201,1040
+SITE-005263,"3250 HIGHWAY 70 BUSINESS WEST, Smithfield, NC, 27577",Match,Non_Exact,"3250 US HWY 70 BUS, SMITHFIELD, NC, 27577","-78.294121387147,35.496412184862",26530390,L,37,101,040600,2020
+SITE-005265,"10E EASY ST, Bound Brook, NJ, 08805",Match,Non_Exact,"10E EASY ST, BOUND BROOK, NJ, 08805","-74.561280034557,40.572137379083",59960763,R,34,035,051000,4021
+SITE-005267,"1002 MAIN ST, Richmond, MO, 64085",Tie
+SITE-005268,"120 ROECHLING DR, Dallas, NC, 28034",Match,Non_Exact,"120 ROECHLING ST, DALLAS, NC, 28034","-81.186915591321,35.301843929822",70455670,L,37,071,030901,3016
+SITE-005272,"3625 S FM 1258, Amarillo, TX, 79118",Match,Non_Exact,"3625 FM 1258, AMARILLO, TX, 79118","-101.70690430035,35.175808830935",655862110,R,48,381,021702,1004
+SITE-005280,"1139 NEWTOWN LOOP NE, Calhoun, GA, 30701",Match,Non_Exact,"1139 NEWTOWN CREEK LOOP NE, CALHOUN, GA, 30701","-84.889526249964,34.524347301981",57341557,L,13,129,970400,4011
+SITE-005281,"55 ROBERTS AVE, Buffalo, NY, 14206",No_Match
+SITE-005288,"100 SUN POLYMERS DR, Mooresville, IN, 46158",Match,Non_Exact,"100 SUN POLYMER DR, MOORESVILLE, IN, 46158","-86.367556895477,39.570428402139",43578071,L,18,109,510202,5025
+SITE-005294,"CORNER OF PARK & BRUNSWICK AVENUES, Linden, NJ, 07036",Match,Non_Exact,"PARK AVE S & BRUNSWICK AVE, LINDEN, NJ, 07036","-74.216600008497,40.639745996724",,,34,039,035200,2026
+SITE-005295,"2200 BAYOU D'INDE, Westlake, LA, 70669",Match,Non_Exact,"2200 BAYOU D'INDE PASS, WESTLAKE, LA, 70669","-93.308509025949,30.216915418989",600634094,L,22,019,003200,1038
+SITE-005297,"5205 HWY 3115, Geismar, LA, 70734",No_Match
+SITE-005298,"2201 OLD SPANISH TRAIL, Westlake, LA, 70669",No_Match
+SITE-005303,"95 SOUTH RIVERBEND WAY, North Salt Lake, UT, 84054",Match,Non_Exact,"95 RIVER BEND WAY, NORTH SALT LAKE, UT, 84054","-111.944632190794,40.840039491293",647704138,L,49,011,127002,4042
+SITE-005304,"28546 HOLIDAY DR, Elkhart, IN, 46517",Match,Non_Exact,"28546 HOLIDAY PL, ELKHART, IN, 46517","-86.015716926522,41.654793118512",7762894,R,18,039,001401,3011
+SITE-005312,"2400 RICHMOND HWY, Richmond, VA, 23234",No_Match
+SITE-005313,"184 LIPFORD RD, Verona, MS, 38879",No_Match
+SITE-005318,"200 Forrest Park Dr, Russellville, KY, 42276",No_Match
+SITE-005322,"5501 E Slauson Ave, City of Commerce, CA, 90040",Match,Non_Exact,"5501 E SLAUSON AVE, COMMERCE, CA, 90040","-118.163828975406,33.986153882239",241248234,L,06,037,532304,2042
+SITE-005324,"1801 E LA Hwy 108, Sulphur, LA, 70665",Match,Non_Exact,"1801 STATE RTE 108, SULPHUR, LA, 70665","-93.403598548856,30.139618070386",88430893,L,22,019,003400,2033
+SITE-005325,"388 Se Enterprise Ct, Lake City, FL, 32025",No_Match
+SITE-005330,"I-75 at Industrial Blvd, Ringgold, GA, 30736",No_Match
+SITE-005331,"Union Ave Extension, Johnstown, NY, 12095",No_Match
+SITE-005332,"109 Bamberg Dr, Pell City, AL, 35125",Match,Non_Exact,"109 BAMBERO, PELL CITY, AL, 35125","-86.242515502543,33.591903814545",654222894,L,01,115,040211,2020
+SITE-005335,"201 Industrial Drive, Walkerton, IN, 46574",Match,Non_Exact,"201 INDUSTRIAL PARK DR, WALKERTON, IN, 46574","-86.493939694421,41.466730782025",8079936,R,18,141,012200,2010
+SITE-005339,"Chemical Plant Rd, Riceboro, GA, 31323",No_Match
+SITE-005340,"26790 Hwy 405, Plaquemine, LA, 70764",Tie
+SITE-005341,"Country Club Rd, Grafton, WV, 26354",No_Match
+SITE-005342,"705 S Lyons St, Tyler, TX, 75701",No_Match
+SITE-005344,"3503 Pasadena Fwy, Pasadena, TX, 77503",Match,Non_Exact,"3503 PASADENA BLVD, PASADENA, TX, 77503","-95.161051101482,29.681513939125",657406176,L,48,201,323100,1007
+SITE-005346,"2004 Patterson, Decatur, IN, 46733",Match,Non_Exact,"2004 PATTERSON ST, DECATUR, IN, 46733","-84.943021202448,40.824832103323",6484729,R,18,001,030200,4009
+SITE-005348,"1080 Richard Petty Way, Lebanon, TN, 37090",No_Match
+SITE-005352,"1900 N Highway 201, Mountain Home, AR, 72653",Match,Non_Exact,"1900 STATE HWY 201, MOUNTAIN HOME, AR, 72653","-92.386000618599,36.359656186892",2950791,L,05,005,950300,2006
+SITE-005358,"6125 W Campus Cir Dr, Irving, TX, 75063",Match,Non_Exact,"6125 CAMPUS CIRCLE DR W, IRVING, TX, 75063","-96.98921059125,32.892245237336",102885375,R,48,113,014159,2038
+SITE-005363,"2601 Sea Ray Blvd, Knoxville, TN, 37914",Match,Non_Exact,"2601 SEA RAY DR, KNOXVILLE, TN, 37914","-83.841760843925,35.948069199421",657916494,R,47,093,005401,3033
+SITE-005365,"3567 IH 35 S., New Braunfels, TX, 78132",No_Match
+SITE-005372,"10851 ENERGY HWY, Friendly, WV, 26146",No_Match
+SITE-005380,"44 GRIEF WAY, Westfield, MA, 01085",Match,Non_Exact,"44 GREIF WAY, WESTFIELD, MA, 01085","-72.745567324723,42.150421283142",4082413,R,25,013,812800,3034
+SITE-005381,"135 BEAR CREEK RD, Marion, VA, 24354",No_Match
+SITE-005383,"4502 WILLAMETTE BLVD, Pineville, LA, 71360",Match,Non_Exact,"4502 WILLIAMETTE BLVD, PINEVILLE, LA, 71360","-92.427632675069,31.383331283994",11777823,R,22,079,011300,1014
+SITE-005385,"7594 HIGHWAY 75, Geismar, LA, 70734",No_Match
+SITE-005386,"5900 HWY 225 EAST, Deer Park, TX, 77536",No_Match
+SITE-005390,"1300 S COUNTY FARM DR, Ithaca, MI, 48847",Match,Non_Exact,"1300 S COUNTY FARM RD, ITHACA, MI, 48847","-84.608075501217,43.275148188832",80174749,R,26,057,001000,2020
+SITE-005395,"15916 FM 2004, Alvin, TX, 77511",No_Match
+SITE-005396,"2250 S10TH ST, San Jose, CA, 95112",Match,Non_Exact,"2250 S 10TH ST, SAN JOSE, CA, 95112","-121.853857479273,37.307765727003",122914166,L,06,085,503122,1027
+SITE-005406,"9502 BAYPORT BLVD #C, Pasadena, TX, 77507",No_Match
+SITE-005408,"TEXAS HWY 185, Port Lavaca, TX, 77979",Match,Non_Exact,"185 TEXAS AVE, PORT LAVACA, TX, 77979","-96.716640480745,28.67193947174",79224964,R,48,057,000402,1013
+SITE-005409,"2 MILES S OF INTERSECTION FM2004 & FM2917, Alvin, TX, 77511",No_Match
+SITE-005411,"16 INDUSTRIAL PARKWAY, Gloversville, NY, 12078",No_Match
+SITE-005413,"1500 RICHARD PREWITT DR, Osceola, AR, 72370",Match,Non_Exact,"1500 RICHARD E PREWITT DR, OSCEOLA, AR, 72370","-89.994296610835,35.686557198414",627640546,R,05,093,011100,2034
+SITE-005417,"1497 GERBER ST, Ligonier, IN, 46767",Match,Non_Exact,"1497 N GERBER ST, LIGONIER, IN, 46767","-85.603275531449,41.48099142719",6595973,L,18,113,972200,2010
+SITE-005418,"623 W MONROE ST, Montpelier, IN, 47359",No_Match
+SITE-005421,"4751 HEATHERWOOD DR, Saint Cloud, MN, 56301",Match,Non_Exact,"4751 HEATHERWOOD RD, SAINT CLOUD, MN, 56301","-94.138990998766,45.48743745125",655202272,L,27,145,011400,2002
+SITE-005428,"149 GRAND CAVERNS DR, Grottoes, VA, 24441",No_Match
+SITE-005432,"8005 N TABLER RD, Morris, IL, 60450",Match,Non_Exact,"8005 TABLER RD, MORRIS, IL, 60450","-88.318896362209,41.410461755803",655102415,R,17,063,000103,4032
+SITE-005433,"5080 W HWY 56, Cedar City, UT, 84721",Match,Non_Exact,"5080 STATE RTE 56, CEDAR CITY, UT, 84720","-113.156370351084,37.685086298125",657575388,L,49,021,110300,2008
+SITE-005434,"1301 CORPORATE DR, Gainesville, TX, 76240",No_Match
+SITE-005436,"4001 MASTER BUILDER WAY, Peru, IL, 61354",No_Match
+SITE-005437,"151 MCCELLAN BLVD, Arkadelphia, AR, 71923",Match,Non_Exact,"151 MCCLELLAN BLVD, ARKADELPHIA, AR, 71923","-93.095801970283,34.049851718585",637584055,R,05,019,953901,2022
+SITE-005438,"520 JD YARNELL PKWY, Clinton, TN, 37716",Match,Non_Exact,"520 JD YARNELL INDUSTRIAL PKWY, CLINTON, TN, 37716","-84.110750200607,36.092375247299",643565955,R,47,001,021202,1004
+SITE-005439,"2500 DR FE WRIGHT DR, Jackson, TN, 38305",Match,Non_Exact,"2500 DR F E WRIGHT DR, JACKSON, TN, 38305","-88.78190438506,35.66125978176",608812275,L,47,113,000100,3020
+SITE-005441,"13100 BAY AREA BLVD, Pasadena, TX, 77507",No_Match
+SITE-005443,"8480 DUPONT RD, Washington, WV, 26181",No_Match
+SITE-005445,"1 NORYL AVE, Selkirk, NY, 12158",No_Match
+SITE-005450,"4520 N STATE RD 37, Orleans, IN, 47452",Match,Non_Exact,"4520 STATE RD 37, ORLEANS, IN, 47452","-86.458382870544,38.622551870481",32141869,R,18,117,951400,1000
+SITE-005454,"3100 INDUSTRIAL DR, Commerce, TX, 75428",No_Match
+SITE-005455,"7782 MAGNOLIA INDUSTRIAL DR, Tifton, GA, 31794",Match,Non_Exact,"7782 MAGNOLIA INDUSTRIAL BLVD, TIFTON, GA, 31794","-83.493492149201,31.410887282727",87783768,L,13,277,960900,1026
+SITE-005458,"296 S INDUSTRIAL BLVD, Calhoun, GA, 30701",Match,Non_Exact,"296 S INDUSTRIAL BEND, CALHOUN, GA, 30701","-84.942113048766,34.474244766673",612446135,L,13,129,970602,2014
+SITE-005460,"400 N GOODYEAR RD, Mount Pleasant, IA, 52641",Match,Non_Exact,"400 GOODYEAR RD, MOUNT PLEASANT, IA, 52641","-91.583007967525,40.972052206477",657518157,R,19,087,970300,2012
+SITE-005467,"9822 LA PORTE FWY, Houston, TX, 77017",Match,Non_Exact,"9822 LA PORTE FREEWAY SVC RD, HOUSTON, TX, 77017","-95.251935094469,29.706477802893",96611174,R,48,201,320500,1017
+SITE-005468,"55 ASSOCIATED WAY, Huntingdon, TN, 38344",No_Match
+SITE-005469,"101 STOFFEL DR, Tallapoosa, GA, 30176",Match,Non_Exact,"101 STOFFEL RD, TALLAPOOSA, GA, 30176","-85.275313563258,33.736601384737",610515037,L,13,143,010401,2006
+SITE-005472,"2500 THOMPSON ST, Long Beach, CA, 90805",Match,Non_Exact,"2500 E THOMPSON ST, LONG BEACH, CA, 90805","-118.163631495949,33.88095109906",141698430,R,06,037,570203,2004
+SITE-005473,"999 WELLS ST, Lake Geneva, WI, 53147",Match,Non_Exact,"999 S WELLS ST, LAKE GENEVA, WI, 53147","-88.419952681369,42.577243195661",658027978,R,55,127,001605,3022
+SITE-005474,"121 CRAWFORD RD, Williams, CA, 95987",No_Match
+SITE-005477,"1000 TECHNOLOGY DR, Boone, IA, 50036",No_Match
+SITE-005478,"801 N JEFFERSON ST, Springdale, AR, 72764",Match,Non_Exact,"801 JEFFERSON ST, SPRINGDALE, AR, 72764","-94.123634114636,36.192694803132",651724504,R,05,143,010202,1010
+SITE-005479,"901 HIGHWAY AVE E, Hector, MN, 55342",No_Match
+SITE-005480,"11444 LACKLAND RD, Saint Louis, MO, 63146",No_Match
+SITE-005482,"1701 N US HWY 385, Andrews, TX, 79714",No_Match
+SITE-005487,"6534 W 150 S, Salt Lake City, UT, 84104",No_Match
+SITE-005488,"1245 CHAPMAN DR, Waukesha, WI, 53186",No_Match
+SITE-005489,"612 N STEVENSON ST, De Forest, WI, 53532",Match,Non_Exact,"612 STEVENSON ST, DEFOREST, WI, 53532","-89.336643054208,43.258750839834",658145063,L,55,025,013301,1016
+SITE-005490,"4201 E HIGHWAY 31, Corsicana, TX, 75109",Match,Non_Exact,"4201 STATE HWY 31, CORSICANA, TX, 75109","-96.399062248802,32.103213963297",183926203,R,48,349,970701,3023
+SITE-005491,"1406 HWY 371 N, Prescott, AR, 71857",Match,Non_Exact,"1406 US HWY 371, PRESCOTT, AR, 71857","-93.407137385589,33.810388163339",10279104,R,05,099,090200,2020
+SITE-005492,"FM-3033, Stanton, TX, 79782",No_Match
+SITE-005493,"2681 W HIGHWAY 290, Giddings, TX, 78942",Match,Non_Exact,"2681 US HWY 290, GIDDINGS, TX, 78942","-96.982049640403,30.185695034036",658046766,L,48,287,000300,1000
+SITE-005498,"12055 CUTTEN ROAD, Houston, TX, 77066",No_Match
+SITE-005501,"1318 WILSON ST, Aurora, NE, 68818",No_Match
+SITE-005502,"4495 S GUNPOWDER CIR, Hastings, NE, 68901",No_Match
+SITE-005506,"7839 COSTABELLA RD, Remus, MI, 49340",No_Match
+SITE-005507,"COUNTY LINE RD 337, Caruthersville, MO, 63830",No_Match
+SITE-005508,"700 TERRACE LN, Paducah, KY, 42003",No_Match
+SITE-005514,"ONE GENERAL ST, Ada, OK, 74820",Match,Non_Exact,"1 NE GENERAL ST, ADA, OK, 74820","-96.645419949165,34.787379095936",58489289,R,40,123,088802,1042
+SITE-005517,"11811 PROCTOR ROAD, Houston, TX, 77038",Match,Non_Exact,"11811 PROCTOR ST, HOUSTON, TX, 77038","-95.466530734822,29.904180237046",644892210,L,48,201,533804,1019
+SITE-005518,"720 NEW HIGHWAY 68, Sweetwater, TN, 37874",No_Match
+SITE-005519,"507 N LEE ST, Garrett, IN, 46738",Match,Non_Exact,"507 S LEE ST, GARRETT, IN, 46738","-85.133059023607,41.346297064049",6514225,R,18,033,020602,4035
+SITE-005520,"2625 NW INDUSTRIAL AVE, Portland, OR, 97210",Match,Non_Exact,"2625 NW INDUSTRIAL ST, PORTLAND, OR, 97210","-122.706855152652,45.541192191893",657042608,R,41,051,004300,1110
+SITE-005523,"4225 ODC RD 1020, Pomona, MO, 65789",No_Match
+SITE-005524,"100 LEXAMAR DR, Boyne City, MI, 49712",Match,Non_Exact,"100 LEXA MAR DR, BOYNE CITY, MI, 49712","-84.987208760184,45.205468091053",637541675,L,26,029,001300,1004
+SITE-005525,"199 EDISON DRIVE, Washington, GA, 30673",Match,Non_Exact,"199 EDISON RD, WASHINGTON, GA, 30673","-82.753925401195,33.705994937613",34177129,R,13,317,010302,3020
+SITE-005526,"1135 MONTGOMERY DR, Albemarle, NC, 28001",Match,Non_Exact,"1135 MONTGOMERY AVE, ALBEMARLE, NC, 28001","-80.18048790576,35.355434551352",14079982,R,37,167,931204,1009
+SITE-005527,"1910 ST LUKES CHURCH RD, Salisbury, NC, 28146",Match,Non_Exact,"1910 SAINT LUKE CHURCH RD, SALISBURY, NC, 28146","-80.400586641875,35.598885589986",25263998,R,37,159,050903,3001
+SITE-005529,"338 RAMSEY ST, Sullivan, MO, 63080",Match,Non_Exact,"338 RAMSEY DR, SULLIVAN, MO, 63080","-91.168750004273,38.206601712271",99754156,R,29,071,801101,4050
+SITE-005530,"1111 S SIRRINE ST, Mesa, AZ, 85210",Match,Non_Exact,"1111 S SIRRINE, MESA, AZ, 85210","-111.827549642594,33.394755188908",128235453,L,04,013,422002,2015
+SITE-005533,"1602 ORCHARD HILL RD, La Grange, GA, 30240",Match,Non_Exact,"1602 ORCHARD HILL RD, LAGRANGE, GA, 30240","-85.057395054609,33.008703163369",1761634,L,13,285,960904,1033
+SITE-005537,"175 S DANEBO, Eugene, OR, 97402",Match,Non_Exact,"175 S DANEBO AVE, EUGENE, OR, 97402","-123.178103208932,44.057251739327",605379682,L,41,039,002504,1021
+SITE-005543,"1800 E NEWLANDS DR, Fernley, NV, 89408",No_Match
+SITE-005545,"1201 5TH AVE, Kenbridge, VA, 23944",Match,Non_Exact,"1201 E 5TH ST, KENBRIDGE, VA, 23944","-78.099999414748,36.951232984773",54271598,R,51,111,930100,4023
+SITE-005546,"106 BLAIR BEND DR, Loudon, TN, 37774",Match,Non_Exact,"106 BLAIR BEND RD, LOUDON, TN, 37774","-84.324695321963,35.742244368989",99972093,R,47,105,060201,2039
+SITE-005547,"101 LOVETT DRIVE, Elkton, MD, 21921",No_Match
+SITE-005548,"501 MITCHELL RD, Chillicothe, MO, 64601",Match,Non_Exact,"501 S MITCHELL AVE, CHILLICOTHE, MO, 64601","-93.539532981875,39.781668150258",18120505,R,29,117,480100,2250
+SITE-005549,"1349 W INDUSTRIAL DR, Coolidge, AZ, 85228",Match,Non_Exact,"1349 W INDUSTRIAL DR, COOLIDGE, AZ, 85128","-111.544862162297,32.96707650413",645391635,L,04,021,001100,4071
+SITE-005555,"1413 W EDWARDS ST, Sylacauga, AL, 35150",Match,Non_Exact,"1413 EDWARDS ST, SYLACAUGA, AL, 35150","-86.271923578091,33.170721790403",66924955,L,01,121,011900,1038
+SITE-005565,"180 BURLINGTON RD, Rome, GA, 30161",Match,Non_Exact,"180 BURLINGTON RD NE, ROME, GA, 30161","-85.075331423225,34.341013417491",30698046,R,13,115,000100,4029
+SITE-005569,"10010 CYPRESS CREEK PKWY, Houston, TX, 77070",No_Match
+SITE-005577,"225 MARC US BLVD, Hauppauge, NY, 11788",Match,Non_Exact,"225 MARCUS BLVD, HAUPPAUGE, NY, 11788","-73.247330030853,40.816500649266",113983722,L,36,103,135209,1027
+SITE-005578,"8780 ELY RD, Pensacola, FL, 32514",Match,Non_Exact,"8780 ELY ST, PENSACOLA, FL, 32514","-87.201411948382,30.521284158751",93244703,L,12,033,003511,1009
+SITE-005579,"S SPENCER RD, Spencer, MA, 01562",No_Match
+SITE-005580,"2021 E 23RD ST, Columbus, NE, 68601",Match,Non_Exact,"2021 23RD ST, COLUMBUS, NE, 68601","-97.352479630072,41.438474584637",654928142,L,31,141,965600,1001
+SITE-005581,"6061 GOODRICH BLVD, Jacksonville, FL, 32226",No_Match
+SITE-005583,"171 RT 85, Newfields, NH, 03856",No_Match
+SITE-005585,"309 PRESS RD, Church Hill, TN, 37642",No_Match
+SITE-005589,"9091 COUNTY RD 50, Rockford, MN, 55373",No_Match
+SITE-005590,"176 COCHRAN RD, Huntsville, AL, 35824",Match,Non_Exact,"176 COCHRAN RD SW, HUNTSVILLE, AL, 35824","-86.7488973036,34.667891473995",58215761,R,01,089,011202,3011
+SITE-005591,"4601 HWY 377 S, Brownwood, TX, 76801",Match,Non_Exact,"4601 US HWY 377, BROWNWOOD, TX, 76801","-99.009128252037,31.654191140046",617713227,L,48,049,951300,1034
+SITE-005592,"1495 N ETHINGTON RD, Casa Grande, AZ, 85193",No_Match
+SITE-005597,"1610 HWY 52 S, Chatfield, MN, 55923",Match,Non_Exact,"1610 US HWY 52, CHATFIELD, MN, 55923","-92.178751656817,43.838522470205",647659327,R,27,045,960200,2076
+SITE-005598,"400 COMMONWEALTH AVE, Bristol, VA, 24201",No_Match
+SITE-005600,"10501 NW HK DODGEN LOOP, Temple, TX, 76504",Match,Non_Exact,"10501 NW H K DODGEN LOOP LP, TEMPLE, TX, 76504","-97.354977317506,31.139952321846",642245927,R,48,027,020401,1036
+SITE-005601,"80 LA WHITE DR, Fletcher, NC, 28732",Match,Non_Exact,"80 L A WHITE DR, FLETCHER, NC, 28732","-82.479467661356,35.436809694463",658734388,R,37,089,930502,3027
+SITE-005603,"590 BENJAMIN'S WAY, Lewisville, TX, 75067",Match,Non_Exact,"590 BENJAMIN'S WAY, LEWISVILLE, TX, 75057","-96.992760224719,33.059663474544",103371191,L,48,121,021502,3013
+SITE-005604,"4387 N RIDER TRAIL, Earth City, MO, 63045",Match,Non_Exact,"4387 RIDER TRL N, EARTH CITY, MO, 63045","-90.472675435782,38.769196781594",604463812,L,29,189,213102,1016
+SITE-005611,"28967 OLD  US 33 W, Elkhart, IN, 46516",No_Match
+SITE-005614,"57500 COUNTY ROAD 3 SOUTH, Elkhart, IN, 46517",Match,Non_Exact,"57500 CO RD 3, ELKHART, IN, 46517","-86.022434309865,41.660488409808",617163743,L,18,039,001402,2043
+SITE-005615,"8720 US 70 W, Clayton, NC, 27520",Match,Non_Exact,"8720 US HWY 70, CLAYTON, NC, 27520","-78.424686723635,35.624006214252",656466275,R,37,101,041001,4006
+SITE-005616,"19555 E ARENTH AVE, City of Industry, CA, 91748",Match,Non_Exact,"19555 ARENTH AVE, CITY OF INDUSTRY, CA, 91748","-117.878404286534,33.999974588058",241251666,L,06,037,408212,2003
+SITE-005618,"460 CALLE SAN PABLO UNIT B, Camarillo, CA, 93012",Match,Non_Exact,"460 CLL SAN PABLO, CAMARILLO, CA, 93012","-119.038816283819,34.207747171853",109961232,R,06,111,005602,3050
+SITE-005623,"7112 A BURNS ST, Richland Hills, TX, 76118",Match,Non_Exact,"7112 BURNS ST, RICHLAND HILLS, TX, 76118","-97.227746968948,32.796479344285",101864314,R,48,439,101201,1004
+SITE-005624,"1144 B US CHONG RD, Houston, TX, 77039",Match,Non_Exact,"1144 BUSCHONG ST, HOUSTON, TX, 77039","-95.370194789027,29.929439543352",96044747,R,48,201,222800,1011
+SITE-005630,"3900 DAYTON ST, McHenry, IL, 60050",Match,Non_Exact,"3900 W DAYTON ST, MCHENRY, IL, 60050","-88.274024850426,42.310388794585",119841750,L,17,111,870809,4017
+SITE-005632,"7015 W PUEBLO, Wichita, KS, 67209",Match,Non_Exact,"7015 W PUEBLO DR, WICHITA, KS, 67209","-97.423264045667,37.668845090349",115642402,L,20,173,009200,2050
+SITE-005636,"909 GATES ST NW, Red Bay, AL, 35582",Match,Non_Exact,"909 GATES ST, RED BAY, AL, 35582","-88.152969020076,34.457434737504",41269324,R,01,059,973400,3014
+SITE-005638,"1650 ROWE PKWY, Poplar Bluff, MO, 63901",No_Match
+SITE-005641,"1801 N LINCOLN, Siloam Springs, AR, 72761",Match,Non_Exact,"1801 N LINCOLN ST, SILOAM SPRINGS, AR, 72761","-94.522788908867,36.199394542714",47855256,R,05,007,021101,3010
+SITE-005644,"4403 PASADENA FWY, Pasadena, TX, 77503",No_Match
+SITE-005645,"RT 130 & PORCUPINE RD, Pedricktown, NJ, 08067",No_Match
+SITE-005646,"5900 HWY 225 GATE 8A, Deer Park, TX, 77536",No_Match
+SITE-005648,"4133 HWY 361, Gregory, TX, 78359",No_Match
+SITE-005649,"7377 HWY 3214, Convent, LA, 70723",No_Match
+SITE-005652,"744 BELLEVILLE AVE, New Bedford, MA, 02745",No_Match
+SITE-005656,"3393 M-40 - BUILDING 10, Hamilton, MI, 49419",Match,Non_Exact,"3393 40TH ST, HAMILTON, MI, 49419","-85.937295443578,42.665880827935",11438730,R,26,005,030702,2043
+SITE-005662,"601 FIRESTONE DR, Magnolia, AR, 71753",No_Match
+SITE-005673,"207 HERITAGE COURT, Sulphur Springs, TX, 75482",No_Match
+SITE-005683,"520 E 2ND ST, Arthur, IL, 61911",No_Match
+SITE-005685,"320 S UNION, Sparta, MI, 49345",Match,Non_Exact,"320 S UNION ST, SPARTA, MI, 49345","-85.707042714923,43.155803217688",12445724,R,26,081,010402,3004
+SITE-005687,"500 E CRYSTAL ST, Lamar, CO, 81052",Match,Non_Exact,"500 CRYSTAL ST, LAMAR, CO, 81052","-102.61116018167,38.100649939168",657635319,R,08,099,000200,1028
+SITE-005690,"1851 TOUCHSTONE RD, Colonial Heights, VA, 23834",Match,Non_Exact,"1851 TOUCHSTONE DR, COLONIAL HEIGHTS, VA, 23834","-77.384077060494,37.302583685683",201574826,L,51,041,100509,2013
+SITE-005695,"4380 Belgium Blvd, Riverside, MO, 64150",No_Match
+SITE-005700,"6750 ZERO RD, Casper, WY, 82604",Match,Non_Exact,"6750 W ZERO RD, CASPER, WY, 82604","-106.424718187002,42.863177299532",655637938,R,56,025,001700,1036
+SITE-005704,"300 BETHEL CHURCH RD, Mocksville, NC, 27028",No_Match
+SITE-005709,"7400 W INDUSTRIAL DR, Forest Park, IL, 60130",Match,Non_Exact,"7400 INDUSTRIAL DR, FOREST PARK, IL, 60130","-87.809862735901,41.85491272659",111792120,L,17,031,816100,4027
+SITE-005716,"200 COUNTY ROAD 565, Ripley, MS, 38663",Match,Non_Exact,"565 CO RD 200, RIPLEY, MS, 38663","-88.835324101862,34.794388885668",655547066,L,28,139,950201,3028
+SITE-005721,"621 W ST JOHN, Girard, KS, 66743",Match,Non_Exact,"621 W SAINT JOHN ST, GIRARD, KS, 66743","-94.853895182108,37.513716671667",656418890,L,20,037,956800,1029
+SITE-005724,"29877 U.S. 33 W, Elkhart, IN, 46516",No_Match
+SITE-005729,"8899 368TH AVE, Twin Lakes, WI, 53105",Match,Non_Exact,"8899 368TH ST, TWIN LAKES, WI, 53181","-88.256226040349,42.545638851777",622446992,R,55,059,003002,3003
+SITE-005730,"8899 368TH AVE, Twin Lakes, WI, 53105",Match,Non_Exact,"8899 368TH ST, TWIN LAKES, WI, 53181","-88.256226040349,42.545638851777",622446992,R,55,059,003002,3003
+SITE-005731,"15 S 2ND ST, Dolgeville, NY, 13329",Match,Non_Exact,"15 2ND ST, DOLGEVILLE, NY, 13329","-74.765771543123,43.097549499832",153635136,L,36,035,970500,5024
+SITE-005736,"6100 S INTERNATIONAL PKWY STE 500, McAllen, TX, 78503",No_Match
+SITE-005737,"2788 REMICO SW, Wyoming, MI, 49519",Match,Non_Exact,"2788 REMICO ST SW, WYOMING, MI, 49519","-85.734012307929,42.909105815742",642597236,R,26,081,013801,1006
+SITE-005747,"100 SONATA DRIVE, Enterprise, AL, 36330",No_Match
+SITE-005748,"1005 PALISADE DR, Ellabell, GA, 31308",No_Match
+SITE-005750,"1711 WESTAIR, Gainesville, TX, 76240",Match,Non_Exact,"1711 WESTAIR DR, GAINESVILLE, TX, 76240","-97.197086249378,33.641422256751",604740764,L,48,097,000400,1034
+SITE-005751,"S81 W18901 APOLLO DRIVE, Muskego, WI, 53150",No_Match
+SITE-005754,"15314 HARRISON RD, Mishawaka, IN, 46544",No_Match
+SITE-005760,"4100 W 124TH PL, Alsip, IL, 60803",No_Match
+SITE-005763,"7150 I-35 N, New Braunfels, TX, 78130",No_Match
+SITE-005766,"502 W MAIN ST, Waldo, AR, 71770",Match,Non_Exact,"502 W MAIN, WALDO, AR, 71770","-93.300945395204,33.353097287898",10687444,R,05,027,950200,3047
+SITE-005772,"470 C AVE WESTPORT ADDITION, Great Bend, KS, 67530",Match,Non_Exact,"470 C ST, GREAT BEND, KS, 67530","-98.852000751818,38.343293422978",132573740,R,20,009,971801,4040
+SITE-005775,"1156 HWY 19 E, Ninnekah, OK, 73067",No_Match
+SITE-005776,"3525 RANGELINE RD, Deckerville, MI, 48427",Match,Non_Exact,"3525 RANGE LINE RD, DECKERVILLE, MI, 48427","-82.754574745103,43.526579489684",644932983,L,26,151,970200,1061
+SITE-005777,"1155 E 8TH ST, Winona, MN, 55987",Match,Non_Exact,"1155 8TH ST, WINONA, MN, 55987","-91.609853644237,44.039289190944",31664673,L,27,169,670700,2007
+SITE-005780,"11 TWIN RIVERS DR, Wiscasset, ME, 04578",No_Match
+SITE-005787,"1050 E ARCHER ST, Tulsa, OK, 74106",Match,Non_Exact,"1050 E ARCHER ST, TULSA, OK, 74120","-95.979041561076,36.162331907857",166437911,R,40,143,001200,1071
+SITE-005792,"3740 E EVERGREEN, Springfield, MO, 65803",Match,Non_Exact,"3740 E EVERGREEN ST, SPRINGFIELD, MO, 65803","-93.21689957499,37.24872356819",605864140,R,29,077,003702,1047
+SITE-005796,"103 INDUSTRIAL PARK DR, Walkerton, IN, 46574",No_Match
+SITE-005798,"5525 HWY 2830, Owensboro, KY, 42303",No_Match
+SITE-005801,"5657 FRONTIER RD, Oconomowoc, WI, 53066",No_Match
+SITE-005805,"74000 VAN DYKE AVE, Romeo, MI, 48065",Match,Non_Exact,"74000 VAN DYKE RD, ROMEO, MI, 48065","-83.020454478577,42.838483714914",110723385,L,26,099,214000,1023
+SITE-005807,"2669 S HWY 181, Karnes City, TX, 78118",No_Match
+SITE-005809,"6500 W CALUMET RD, Milwaukee, WI, 53223",No_Match
+SITE-005810,"2100-B ORCHARD LANE BUILDING 24, Waco, TX, 76704",Match,Non_Exact,"2100 ORCHARD LN, WACO, TX, 76705","-97.099815430988,31.570273955289",146787509,L,48,309,001700,4029
+SITE-005814,"2041 W EPLER, Indianapolis, IN, 46217",No_Match
+SITE-005817,"885 DENMARK DR, McCarran, NV, 89434",No_Match
+SITE-005823,"1740 JP HENNESSY DR, La Vergne, TN, 37086",Match,Non_Exact,"1740 J P HENNESSY DR, LA VERGNE, TN, 37086","-86.599047756923,36.01924284772",97229454,L,47,037,015630,3005
+SITE-005825,"450 E ILLINOIS AVE, Benton, IL, 62812",Match,Non_Exact,"450 E ILLINOIS ST, BENTON, IL, 62812","-88.912984328962,38.016423774362",654154353,R,17,055,040500,2070
+SITE-005828,"9526 S STATE ROAD 15, Silver Lake, IN, 46982",Match,Non_Exact,"9526 STATE RD 15, SILVER LAKE, IN, 46982","-85.892444393591,41.078230821038",647877997,R,18,085,962700,3012
+SITE-005831,"9050 PORTER WAY SE, Aumsville, OR, 97325",No_Match
+SITE-005832,"1161 W SEPULVEDA BLVD, Torrance, CA, 90502",Match,Non_Exact,"1161 SEPULVEDA BLVD, TORRANCE, CA, 90502","-118.295291980385,33.81206584168",657128312,R,06,037,543605,1014
+SITE-005834,"6131 SUNDANCE RD, Blackshear, GA, 31516",No_Match
+SITE-005837,"945 S LINDSAY ST, Kokomo, IN, 46901",Match,Non_Exact,"945 N LINDSAY ST, KOKOMO, IN, 46901","-86.144282324247,40.493926827184",27267003,L,18,067,000500,2042
+SITE-005844,"1500 W HIVELY AVE - SUITE B, Elkhart, IN, 46517",Match,Non_Exact,"1500 W HIVELY AVE, ELKHART, IN, 46517","-85.990208082676,41.659744159645",650008077,R,18,039,002300,3042
+SITE-005850,"203 N EDGERTON, Fairland, IN, 46126",Match,Non_Exact,"203 N EGERTON ST, FAIRLAND, IN, 46126","-85.867142970568,39.588074188721",657760025,L,18,145,710300,4021
+SITE-005853,"1491 GERBER ST, Ligonier, IN, 46767",Match,Non_Exact,"1491 N GERBER ST, LIGONIER, IN, 46767","-85.603253953549,41.47981809826",655285400,L,18,113,972200,2010
+SITE-005854,"199 THREET INDUSTRIAL BOULEVARD, Smyrna, TN, 37167",Match,Non_Exact,"199 THREET INDUSTRIAL RD, SMYRNA, TN, 37167","-86.534268660833,36.007554223588",636474904,R,47,149,042200,3021
+SITE-005860,"27610 HUNTINGTON RD, Apple Grove, WV, 25502",No_Match
+SITE-005864,"1 MAPLE GROVE RD, Georgetown, IL, 61846",No_Match
+SITE-005866,"2210 S HWY 69, Wagoner, OK, 74467",Tie
+SITE-005872,"100 FABPRO WAY, Kingman, KS, 67068",No_Match
+SITE-005873,"PR3 KM 151.8 AGUIRRE, Salinas, PR, 00751",No_Match
+SITE-005877,"1107 N RAGUET, Lufkin, TX, 75903",Match,Non_Exact,"1107 N RAGUET ST, LUFKIN, TX, 75904","-94.739738839385,31.348213794597",23840109,L,48,005,000400,1026
+SITE-005878,"450 F ROY REYNOLDS, Killeen, TX, 76543",Match,Non_Exact,"450 N ROY REYNOLDS DR, KILLEEN, TX, 76543","-97.669821395541,31.104041585368",648899506,R,48,027,022002,1019
+SITE-005879,"86 PROVIDENCE RD, Millbury, MA, 01527",Match,Non_Exact,"86 PROVIDENCE ST, MILLBURY, MA, 01527","-71.746193349423,42.186810762566",40100605,R,25,027,737100,1009
+SITE-005880,"2800 MOREHEAD RD, Charlotte, NC, 28262",No_Match
+SITE-005881,"702 W CARSON, Bryan, TX, 77801",Match,Non_Exact,"702 W CARSON ST, BRYAN, TX, 77801","-96.373904819749,30.644134124604",21827859,R,48,041,000900,2030
+SITE-005883,"701 SUNSET RD, Port Washington, WI, 53074",No_Match
+SITE-005884,"5401A ROUTE 1, Richmond, VA, 23234",No_Match
+SITE-005886,"6604 OLD HWY 80W, Meridian, MS, 39307",Match,Non_Exact,"6604 OLD HWY 80 W, MERIDIAN, MS, 39307","-88.745584975745,32.357463944854",636532437,L,28,075,000700,3003
+SITE-005890,"75 COUNTY HOME RD, Paris, TN, 38242",No_Match
+SITE-005892,"624 SCHUYLER AVE, Lyndhurst, NJ, 07071",No_Match
+SITE-005894,"730B WORCESTER ST, Springfield, MA, 01151",Match,Non_Exact,"730B WORCESTER ST, SPRINGFIELD, MA, 01151","-72.52707568709,42.153218973077",657814409,L,25,013,800202,1000
+SITE-005896,"1401 E HILL AVE, Valdosta, GA, 31601",Match,Non_Exact,"1401 W HILL AVE, VALDOSTA, GA, 31601","-83.300650646303,30.823167781296",87718568,R,13,185,010900,1049
+SITE-005897,"11743 N US HWY 75, Willis, TX, 77378",Match,Non_Exact,"11743 STATE HWY 75, WILLIS, TX, 77378","-95.472879178823,30.403321912398",653708431,L,48,339,694105,1021
+SITE-005898,"405 PARK TOWER DR, Manchester, TN, 37355",Match,Non_Exact,"405 PARKTOWER RD, MANCHESTER, TN, 37355","-86.023624723286,35.43786246777",605349067,L,47,031,970600,2053
+SITE-005900,"11455 INTERSTATE HWY 10, Beaumont, TX, 77705",No_Match
+SITE-005903,"207 BROOKHOLLOW RD, Dalton, GA, 30721",Match,Non_Exact,"207 BROOKHOLLOW RD SE, DALTON, GA, 30721","-84.96083600151,34.709868758325",57370588,L,13,313,001200,3017
+SITE-005906,"211 FRANKLIN STREET, Olean, NY, 14760",Match,Non_Exact,"211 W FRANKLIN ST, OLEAN, NY, 14760","-78.439976662226,42.095583921139",122063616,R,36,009,961500,2022
+SITE-005907,"3440 DENTON RD, Thomasville, NC, 27360",No_Match
+SITE-005910,"10551 SE 110TH ST RD, Candler, FL, 32111",No_Match
+SITE-005914,"4631 OLD HWY 146 SUITE B, Seabrook, TX, 77586",No_Match
+SITE-005921,"1669 LAKE AVE, Rochester, NY, 14652",Match,Non_Exact,"1669 LAKE AVE, ROCHESTER, NY, 14615","-77.62841867854,43.196456339196",14568747,L,36,055,001900,1016
+SITE-005922,"4970 KANE RD, Eau Claire, WI, 54703",No_Match
+SITE-005923,"17595 ENERGY RD, Proctor, WV, 26055",No_Match
+SITE-005932,"8545 SE JAYHAWK DR, Galena, KS, 66739",No_Match
+SITE-005935,"17 SHEPARD ST LAWRENCE INDUSTRIAL PARK, Lawrence, MA, 01843",Match,Non_Exact,"17 SHEPARD ST, LAWRENCE, MA, 01843","-71.179020272178,42.688096590904",86706708,L,25,009,251500,5011
+SITE-005936,"2145 E PARK DR, Conyers, GA, 30013",Match,Non_Exact,"2145 E PARK DR NE, CONYERS, GA, 30013","-83.974114773722,33.663084837257",23748010,R,13,247,060305,4003
+SITE-005939,"1008 WHITEHEAD RD EXTENSION, Ewing Township, NJ, 08638",Match,Non_Exact,"1008 WHITEHEAD RD EXD, EWING, NJ, 08638","-74.751342527979,40.258202575294",60177386,R,34,021,003500,1004
+SITE-005943,"62 INDUSTRIAL PARK RD, Friendly, WV, 26146",No_Match
+SITE-005956,"1 N TRANSIT RD, Lockport, NY, 14094",Match,Non_Exact,"1 TRANSIT RD, LOCKPORT, NY, 14094","-78.696893781661,43.183710834001",48691008,L,36,063,023500,2003
+SITE-005957,"6213 HWY 332 E, Freeport, TX, 77541",Match,Non_Exact,"6213 E HWY 332, FREEPORT, TX, 77541","-95.362918903645,28.993602154133",116645798,R,48,039,664200,1267
+SITE-005958,"19500 JANACEK CT, Brookfield, WI, 53045",Match,Non_Exact,"19500 JANACECK CT, BROOKFIELD, WI, 53045","-88.155760294638,43.033284683981",53815481,L,55,133,201204,1000
+SITE-005959,"2201 OLD SPANISH TRL, Westlake, LA, 70669",No_Match
+SITE-005963,"2001 Union Carbide Drive, South Charleston, WV, 25303",No_Match
+SITE-005964,"860 Hwy 57 E, Collierville, TN, 38017",Match,Non_Exact,"860 STATE RTE 57, COLLIERVILLE, TN, 38017","-89.628915999679,35.046082842621",658089696,R,47,047,060702,1048
+SITE-005965,"500 Industrial Ct, Baraboo, WI, 53913",No_Match
+SITE-005968,"4660 W Highway 56, Cedar City, UT, 84720",Match,Non_Exact,"4660 STATE RTE 56, CEDAR CITY, UT, 84720","-113.146990236052,37.685106088517",653940031,L,49,021,110300,2008
+SITE-005970,"1600 W B Ave, Tooele, UT, 84074",Match,Non_Exact,"1600 B AVE, TOOELE, UT, 84074","-112.341790646732,40.517997800039",647298550,R,49,045,130708,2070
+SITE-005972,"398 E 1700 S, Freeport Center Bldg G-8, Clearfield, UT, 84016",Match,Non_Exact,"398 E 1700 S, CLEARFIELD, UT, 84015","-112.017922626103,41.089091175011",635818450,R,49,011,125415,2000
+SITE-005973,"90 S 1200 W, Tooele, UT, 84074",Match,Non_Exact,"90 1200 W, TOOELE, UT, 84074","-112.330743135189,40.524257627801",645532898,R,49,045,131101,2002
+SITE-005976,"Freeport Center Bldg Z-13, Clearfield, UT, 84016",No_Match
+SITE-005981,"571 Merrimac Ave, Middletown, DE, 19709",No_Match
+SITE-005982,"1389 School House Rd, Delaware City, DE, 19706",No_Match
+SITE-005984,"2152 S Lincoln Ave, Jerome, ID, 83338",No_Match
+SITE-005991,"2 Riverside Business Park, Northfield, NH, 03276",No_Match
+SITE-006005,"1100 Mark Cir, Gardnerville, NV, 89410",No_Match
+SITE-006008,"13695 Mt Anderson St, Reno, NV, 89506",No_Match
+SITE-006011,"23 W Airpark Vista Blvd, Dayton, NV, 89403",Match,Non_Exact,"23 AIRPARK VISTA BLVD, DAYTON, NV, 89403","-119.558176803529,39.234134839024",605189230,R,32,019,960303,2014
+SITE-006021,"300 Industrial Park Rd, St Albans, VT, 05478",No_Match
+SITE-006022,"25 Performance Dr, Bennington, VT, 05201",No_Match
+SITE-006030,"1302 39th St NW, Fargo, ND, 58102",Match,Non_Exact,"1302 39TH ST N, FARGO, ND, 58102","-96.844578022244,46.892834665962",151473317,L,38,017,010107,5006
+SITE-006036,"2800 Airport Rd, Suite B, Santa Teresa, NM, 88008",Match,Non_Exact,"2800 AIRPORT RD, SANTA TERESA, NM, 88008","-106.706242932914,31.876205566775",612743435,L,35,013,001701,4070
+SITE-006039,"3200 9th Ave SE, Watertown, SD, 57201",Match,Non_Exact,"3200 9TH AVE SW, WATERTOWN, SD, 57201","-97.162125281737,44.890239032468",639753324,L,46,029,954501,1007
+SITE-006050,"5150 NW 40th St, Lincoln, NE, 68524",No_Match
+SITE-006051,"5117 NW 40th St, Lincoln, NE, 68524",No_Match
+SITE-006056,"4334 S 67th St, Omaha, NE, 68132",Match,Non_Exact,"4334 S 67TH ST, OMAHA, NE, 68117","-96.015634596545,41.218764286957",117015698,R,31,055,007003,1042
+SITE-006060,"820 Highway 7 N, Holly Springs, MS, 38635",No_Match
+SITE-006061,"190 Norfolk Southern Way, Byhalia, MS, 38611",No_Match
+SITE-006062,"10136 Magnolia Dr, Olive Branch, MS, 38654",No_Match
+SITE-006063,"2612 President Extended, Tupelo, MS, 38801",Match,Non_Exact,"2612 S PRESIDENT AVE, TUPELO, MS, 38801","-88.723810129218,34.222375834936",647757129,L,28,081,950902,1002
+SITE-006065,"62 County Road 520, Shannon, MS, 38868",No_Match
+SITE-006067,"13136 Hwy 28 W, Taylorsville, MS, 39168",No_Match
+SITE-006068,"4575 Dix Dr, Liberty, MS, 39645",No_Match
+SITE-006071,"2133 S Veterans Blvd, Tupelo, MS, 38804",Match,Non_Exact,"2133 S VETERANS BLVD, TUPELO, MS, 38801","-88.6859148598,34.226838546929",90667600,R,28,081,950700,2040
+SITE-006073,"278 CDF Blvd, Bldg 2, Verona, MS, 38879",No_Match
+SITE-006074,"5115 Winchester Ave, Martinsburg, WV, 25405",No_Match
+SITE-006075,"100 Commercial Street, Mineral Wells, WV, 26150",No_Match
+SITE-006076,"58 Industrial Park, Keyser, WV, 26726",No_Match
+SITE-006082,"3 Bryan Drive, Wheeling, WV, 26003",Match,Non_Exact,"3 BRYAN ST, WHEELING, WV, 26003","-80.657109783389,40.04086599466",38091306,L,54,069,001800,4036
+SITE-006083,"252 Heilman Ave, Belmont, WV, 26134",No_Match
+SITE-006085,"880 S Washington St, Ravenswood, WV, 26164",Match,Non_Exact,"880 WASHINGTON ST, RAVENSWOOD, WV, 26164","-81.770189517114,38.958717998277",130462587,L,54,035,963300,1025
+SITE-006086,"396 Development Dr., Inwood, WV, 25428",No_Match
+SITE-006087,"1200 North State Rt 2, New Martinsville, WV, 26155",Match,Non_Exact,"1200 STATE RTE 2, NEW MARTINSVILLE, WV, 26155","-80.856044885368,39.687873528546",647441405,L,54,103,004900,1004
+SITE-006090,"1801 W. Sheridan, Oklahoma City, OK, 73106",Match,Non_Exact,"1801 W SHERIDAN AVE, OKLAHOMA CITY, OK, 73106","-97.545609395772,35.466902041366",100398954,R,40,109,109800,1044
+SITE-006092,"Airport Industrial Park, Frederick, OK, 73542",No_Match
+SITE-006093,"2300 Holloway Dr, El Reno, OK, 73036",Match,Non_Exact,"2300 HOLLOWAY AVE, EL RENO, OK, 73036","-97.949643990685,35.51258236562",92543584,L,40,017,300600,1040
+SITE-006095,"5201 SW 11th St, Lawton, OK, 73501",No_Match
+SITE-006096,"2500 Frisco Ave, Chickasha, OK, 73018",No_Match
+SITE-006101,"3137 Hwy 69a, Pryor, OK, 74361",No_Match
+SITE-006103,"4045 E Bonanza Dr, Kingman, AZ, 86401",No_Match
+SITE-006106,"2201 E Ganley, Tucson, AZ, 85706",Match,Non_Exact,"2201 E GANLEY RD, TUCSON, AZ, 85706","-110.939165455922,32.139583852856",647276301,L,04,019,004122,2002
+SITE-006108,"6800 E. 2nd St, Prescott Valley, AZ, 86314",No_Match
+SITE-006115,"8400 W. Jefferson St., Tolleson, AZ, 85353",No_Match
+SITE-006125,"1300 Revolution Street, Havre De Grace, MD, 21078",No_Match
+SITE-006126,"11301 Superfos Dr SE Allegany Co Ind Park, Cumberland, MD, 21502",Match,Non_Exact,"11301 SUPERFOS DR SE, CUMBERLAND, MD, 21502","-78.751838419875,39.596236256585",123346728,L,24,001,000200,3019
+SITE-006128,"7100 Baltimore Street, East, Baltimore, MD, 21224",Match,Non_Exact,"7100 E BALTIMORE ST, BALTIMORE, MD, 21224","-76.527684592307,39.294010906373",191487274,L,24,005,420500,1011
+SITE-006131,"10319 Grumbacker Lane, Williamsport, MD, 21795",No_Match
+SITE-006133,"2700 Emory Road, Finksburg, MD, 21048",No_Match
+SITE-006134,"249 High Street, West, Elkton, MD, 21921",Match,Non_Exact,"249 W HIGH ST, ELKTON, MD, 21921","-75.837793840802,39.607582940776",207856162,R,24,015,030400,4017
+SITE-006139,"1000 Industrial Park Drive, Federalsburg, MD, 21632",Match,Non_Exact,"1000 INDUSTRIAL PARK RD, FEDERALSBURG, MD, 21632","-75.762325092538,38.686959127344",68314170,L,24,011,955600,3008
+SITE-006145,"765 2nd St, Berthoud, CO, 80513",Match,Non_Exact,"765 N 2ND ST, BERTHOUD, CO, 80513","-105.076177781846,40.308245161655",653323752,R,08,069,002700,2017
+SITE-006148,"1100 Garden Of The Gods Rd, Colorado Springs, CO, 80907",Match,Non_Exact,"1100 W GARDEN OF THE GODS RD, COLORADO SPRINGS, CO, 80907","-104.846993264408,38.896692892456",639701911,R,08,041,003710,1018
+SITE-006155,"2000 Howard Smith Ave W, Windsor, CO, 80550",No_Match
+SITE-006163,"5850 E 56th Ave, Commerce City, CO, 80020",Match,Non_Exact,"5850 E 56TH AVE, COMMERCE CITY, CO, 80022","-104.919855383858,39.798287251793",177310001,R,08,001,008709,3009
+SITE-006165,"2221 East State Highway 198, Osceola, AR, 72370",No_Match
+SITE-006166,"1900 E Central, Bentonville, AR, 72712",Match,Non_Exact,"1900 E CENTRAL AVE, BENTONVILLE, AR, 72712","-94.188559951884,36.370988675941",47832931,R,05,007,020501,2002
+SITE-006167,"1700 S Lincoln, Siloam Springs, AR, 72761",Match,Non_Exact,"1700 S LINCOLN ST, SILOAM SPRINGS, AR, 72761","-94.528199963898,36.170034995848",640550354,L,05,007,021102,2033
+SITE-006171,"4708 Krueger Drive, Jonesboro, AR, 72401",No_Match
+SITE-006179,"1607 Highway 72 SE, Gravette, AR, 72736",No_Match
+SITE-006182,"9000 Frazier Pike, Little Rock, AR, 72206",No_Match
+SITE-006186,"1093 U S Hwy 278 E, Monticello, AR, 71655",Match,Non_Exact,"1093 HWY 278 E, MONTICELLO, AR, 71655","-91.817342666772,33.632224823457",2436640,L,05,043,490300,2028
+SITE-006188,"3104 South Main, Stuttgart, AR, 72160",Match,Non_Exact,"3104 S MAIN ST, STUTTGART, AR, 72160","-91.550346744058,34.471999325717",610610273,L,05,001,480500,3018
+SITE-006200,"1560 Down River Dr, Woodland, WA, 98674",No_Match
+SITE-006206,"11323 Commando Rd W, Everett, WA, 98204",Match,Non_Exact,"11323 COMMANDO RD, EVERETT, WA, 98204","-122.274413926396,47.894465332441",645596201,L,53,061,041901,1032
+SITE-006207,"3925 S Grant St, Washougal, WA, 98671",Match,Non_Exact,"3925 GRANT ST, WASHOUGAL, WA, 98671","-122.326822301745,45.562544641186",158345336,L,53,011,040507,1014
+SITE-006214,"2410 104th St Ct S, Suite D, Lakewood, WA, 98499",Match,Non_Exact,"2410 104TH STREET CT S, LAKEWOOD, WA, 98499","-122.46851814721,47.162622093269",640611492,L,53,053,071704,3000
+SITE-006215,"2801 78th Ave E, Fife, WA, 98371",Match,Non_Exact,"2801 78TH AVE E, FIFE, WA, 98424","-122.325484801645,47.233469899138",649055628,L,53,053,940009,1017
+SITE-006219,"1265 N Main St, White Salmon, WA, 98672",Match,Non_Exact,"1265 N MAIN AVE, WHITE SALMON, WA, 98672","-121.486174366368,45.738756864967",640276191,R,53,039,950301,2015
+SITE-006224,"9051 SE 55th Ave, Portland, OR, 97222",Match,Non_Exact,"9051 SE 55TH AVE, PORTLAND, OR, 97206","-122.607449231512,45.457740846495",658008063,R,41,005,021000,2005
+SITE-006225,"2631 W 5th, Eugene, OR, 97402",Match,Non_Exact,"2631 W 5TH AVE, EUGENE, OR, 97402","-123.138010648972,44.054590816164",618378008,R,41,039,004300,1031
+SITE-006229,"100 Entek Way, Lebanon, OR, 97355",No_Match
+SITE-006231,"29600 SW Seely Ave Ste. A, Wilsonville, OR, 97070",Match,Non_Exact,"29600 SW SEELY AVE, WILSONVILLE, OR, 97070","-122.776368655089,45.305541418433",633196651,L,41,005,022707,2004
+SITE-006242,"2220 Nugget Avenue, Eugene, OR, 97403",No_Match
+SITE-006245,"6427 NE 59th Place, Portland, OR, 97218",No_Match
+SITE-006247,"11465 SE Highway 212, Clackamas, OR, 97015",Match,Non_Exact,"11465 STATE HWY 212, CLACKAMAS, OR, 97015","-122.547195132653,45.407978825537",651024065,L,41,005,022105,3019
+SITE-006251,"42 Canal St, Shelton, CT, 06484",Match,Non_Exact,"42 CANAL ST E, SHELTON, CT, 06484","-73.088877840553,41.314225443718",3265033,L,09,001,110100,1012
+SITE-006252,"969 North Main Street, Killingly (dayville), CT, 06241",Match,Non_Exact,"969 N MAIN ST, KILLINGLY, CT, 06241","-71.876945976758,41.831000856528",56446498,L,09,015,904400,3015
+SITE-006253,"91 Park Rd, Watertown, CT, 06795",Tie
+SITE-006256,"100 Indian Hill Ave, Portland, CT, 06480",No_Match
+SITE-006258,"318 Industrial La, Torrington, CT, 06790",Match,Non_Exact,"318 INDUSTRIAL LN, TORRINGTON, CT, 06790","-73.070290647115,41.875005324603",3103404,R,09,005,310601,2005
+SITE-006262,"400 Christian La, Berlin, CT, 06037",Match,Non_Exact,"400 CHRISTIAN LN, BERLIN, CT, 06037","-72.750140931382,41.641201891463",3512045,R,09,003,400101,2034
+SITE-006264,"171 Mattatuck Heights, Waterbury, CT, 06705",Match,Non_Exact,"171 MATTATUCK HEIGHTS RD, WATERBURY, CT, 06705","-72.984355548846,41.539545213424",604748027,L,09,009,352800,3002
+SITE-006267,"20 Louisa Viens Dr, Killingly (dayville), CT, 06241",Match,Non_Exact,"20 LOUISA VIENS DR, KILLINGLY, CT, 06241","-71.905673995111,41.867300791268",658270332,R,09,015,904400,1003
+SITE-006279,"14 Farwell Street, West Haven, CT, 06516",No_Match
+SITE-006281,"3600 N. Hydraulic, Wichita, KS, 67219",Match,Non_Exact,"3600 N HYDRAULIC AVE, WICHITA, KS, 67219","-97.317326757459,37.748415383511",115679877,R,20,173,010113,2051
+SITE-006282,"2130 Industrial Dr, Mcpherson, KS, 67460",Match,Non_Exact,"2130 INDUSTRIAL RD, MCPHERSON, KS, 67460","-97.628886600692,38.389453105427",142886423,L,20,113,788400,1002
+SITE-006285,"Twin Rivers Industrial Park, Neodesha, KS, 66757",No_Match
+SITE-006286,"801 E. Hwy 56, Olathe, KS, 66061",Match,Non_Exact,"801 W 56 HWY, OLATHE, KS, 66061","-94.830439838778,38.867638729511",656740791,L,20,091,053603,2002
+SITE-006289,"1400 Atkinson Ave., Pittsburg, KS, 66762",Match,Non_Exact,"1400 E ATKINSON AVE, PITTSBURG, KS, 66762","-94.680602105738,37.440184505789",655687973,L,20,037,957000,2002
+SITE-006296,"841 Overlander, Emporia, KS, 66801",Match,Non_Exact,"841 OVERLANDER ST, EMPORIA, KS, 66801","-96.235613192559,38.407556315924",656642466,L,20,111,000300,4004
+SITE-006297,"811 W 1st, Mcpherson, KS, 67460",Match,Non_Exact,"811 W 1ST ST, MCPHERSON, KS, 67460","-97.676250126999,38.376611326012",142857713,L,20,113,788600,3017
+SITE-006300,"301 E Kansas, Lansing, KS, 66043",Match,Non_Exact,"301 E KANSAS ST, LANSING, KS, 66043","-94.892714196184,39.249445639632",91403322,L,20,103,071102,2020
+SITE-006301,"330 Cain, Haysville, KS, 67060",Match,Non_Exact,"330 CAIN DR, HAYSVILLE, KS, 67060","-97.331158066675,37.567216220096",115670995,L,20,173,005501,1003
+SITE-006302,"126 S Griffith, El Dorado, KS, 67042",Match,Non_Exact,"126 S GRIFFITH ST, EL DORADO, KS, 67042","-96.846984246628,37.817144687102",32266563,L,20,015,020400,1030
+SITE-006304,"7727 First Avenue Strother Field Industrial Park, Winfield, KS, 67156",No_Match
+SITE-006305,"2626 W May, Wichita, KS, 67213",Match,Non_Exact,"2626 MAY ST, WICHITA, KS, 67213","-97.372916732595,37.658711783067",656606011,R,20,173,009100,1032
+SITE-006310,"1711 SE Oralabor Road, Ankeny, IA, 50021",Match,Non_Exact,"1711 SW ORALABOR RD, ANKENY, IA, 50021","-93.623687905741,41.703034896514",65860200,L,19,153,010214,2003
+SITE-006314,"301 1st St NW, Preston, IA, 52069",Match,Non_Exact,"301 1ST ST, PRESTON, IA, 52069","-90.403720684374,42.055763231443",16974818,L,19,097,950300,4001
+SITE-006315,"202 1st Street South, Kalona, IA, 52247",No_Match
+SITE-006319,"2505 Camanche Industrial Park Dr, Camanche, IA, 52730",Match,Non_Exact,"2505 CAMANCHE INDUSTRIAL PARK RD, CAMANCHE, IA, 52730","-90.245207830082,41.804277349281",16808650,L,19,045,000800,5003
+SITE-006321,"4100 Dixon St, Des Moines, IA, 50313",No_Match
+SITE-006332,"100 Formad Industries Drive, Fort Madison, IA, 52627",No_Match
+SITE-006334,"118 Alexander, Ames, IA, 50010",Match,Non_Exact,"118 ALEXANDER AVE, AMES, IA, 50010","-93.577351646175,42.022551143171",65953231,R,19,169,000101,2097
+SITE-006336,"2021 Slopertown Road, Davenport, IA, 52806",No_Match
+SITE-006338,"1401 Lake Street, Dewitt, IA, 52742",Match,Non_Exact,"1401 LAKE ST, DE WITT, IA, 52742","-90.549937435256,41.814819926036",648491701,R,19,045,000900,5031
+SITE-006341,"5710 49th Street S., Muscatine, IA, 52761",No_Match
+SITE-006342,"1511 S Garfield P, Mason City, IA, 50401",Match,Non_Exact,"1511 S GARFIELD PL, MASON CITY, IA, 50401","-93.226220857156,43.137366287157",7291167,R,19,033,950201,1030
+SITE-006346,"14120 Locust St, Wapello, IA, 52653",No_Match
+SITE-006348,"1400 State Docks Road, Decatur, AL, 35601",Match,Non_Exact,"1400 STATE DOCKS RD NW, DECATUR, AL, 35601","-87.050609889769,34.641643504199",97137232,R,01,103,005101,2023
+SITE-006349,"217 Thweatt Industrial Blvd, Dadeville, AL, 36853",No_Match
+SITE-006352,"3300 Pinson Valley Pkwy, Pinson, AL, 35217",Match,Non_Exact,"3300 PINSON VALLEY PKWY, BIRMINGHAM, AL, 35217","-86.73299475637,33.62553509501",81757167,R,01,073,011901,1057
+SITE-006356,"150 Buster Road, Falkville, AL, 35622",No_Match
+SITE-006360,"451 W Roy Parker Road, Ozark, AL, 36360",Match,Non_Exact,"451 E ROY PARKER RD, OZARK, AL, 36360","-85.63559041944,31.468825446484",99607465,R,01,045,020400,1032
+SITE-006366,"393 Denton Cir, Tuscumbia, AL, 35674",Match,Non_Exact,"393 DENTON RD, TUSCUMBIA, AL, 35674","-87.65275120186,34.696521794946",40763061,L,01,033,020706,3022
+SITE-006367,"4310 Parkway Drive, Florence, AL, 35630",No_Match
+SITE-006368,"101 Development Drive, Enterprise, AL, 36330",No_Match
+SITE-006370,"5549 Endeavor Way, Tanner, AL, 35671",Match,Non_Exact,"5549 ENDEAVOR WAY NW, TANNER, AL, 35671","-86.899517018183,34.636654528311",650199804,R,01,083,021203,2040
+SITE-006371,"117 Lequire St, Scottsboro, AL, 35769",Match,Non_Exact,"117 LEQUIRE DR, SCOTTSBORO, AL, 35769","-86.059408124483,34.630623689",58033813,R,01,071,950700,4007
+SITE-006372,"7150 Jefferson Metropolitan Parkway, Mccalla, AL, 35111",No_Match
+SITE-006373,"600 Al-186 Building 100, Tuskegee, AL, 36083",No_Match
+SITE-006379,"651 24th St SW, Cullman, AL, 35055",No_Match
+SITE-006381,"3425 Stanwood Blvd, Huntsville, AL, 35811",Match,Non_Exact,"3425 STANWOOD BLVD NE, HUNTSVILLE, AL, 35811","-86.52848971598,34.781840175815",58212577,R,01,089,000203,1002
+SITE-006383,"3333 Richard Arrington Jr Boulevard North, Birmingham, AL, 35203",Match,Non_Exact,"3333 RICHARD ARRINGTON JR BLVD N, BIRMINGHAM, AL, 35234","-86.793606162154,33.53316882649",81575998,R,01,073,002402,2057
+SITE-006387,"10526 Alabama Hwy 40, Henagar, AL, 35978",Match,Non_Exact,"10526 STATE RTE 40, HENAGAR, AL, 35978","-85.628264829286,34.582986981113",99168360,R,01,049,961400,2124
+SITE-006395,"4401 Northpark Drive, Opelika, AL, 36801",No_Match
+SITE-006396,"112 Brewer St. Po Box 310, Double Springs, AL, 35553",No_Match
+SITE-006397,"193 First Road, Childersburg, AL, 35044",No_Match
+SITE-006398,"118 Celtic Circle, Madison, AL, 35750",Match,Non_Exact,"118 CELTIC CIR, MADISON, AL, 35758","-86.744471312046,34.689125073773",647666670,R,01,089,011028,3019
+SITE-006401,"11481 W. 925 S., Poseyville, IN, 47633",No_Match
+SITE-006404,"100 Earthwise Way, Gas City, IN, 46933",No_Match
+SITE-006405,"4744 E Oaknoll Rd, Rolling Prairie, IN, 46371",Match,Non_Exact,"4744 E OAK KNOLL RD, ROLLING PRAIRIE, IN, 46371","-86.607138735245,41.667814936871",604789184,R,18,091,041800,2031
+SITE-006407,"6505 N State Road 9, Howe, IN, 46746",Match,Non_Exact,"6505 STATE RD 9, HOWE, IN, 46746","-85.426192688,41.736031731641",655369020,R,18,087,970100,4000
+SITE-006414,"810 S. Broadway, Butler, IN, 46721",Match,Non_Exact,"810 S BROADWAY ST, BUTLER, IN, 46721","-84.871182780145,41.421804134168",6521154,L,18,033,020300,3036
+SITE-006416,"501 High Road, Bremen, IN, 46506",Match,Non_Exact,"501 HIGH ST, BREMEN, IN, 46506","-86.150530945688,41.455311971038",7650764,R,18,099,020101,4014
+SITE-006426,"2200 SR 240 E, Greencastle, IN, 46135",Match,Non_Exact,"2200 E STATE RD 240, GREENCASTLE, IN, 46135","-86.810325014981,39.646035887309",657443306,L,18,133,956301,4000
+SITE-006429,"1000 Polywood Way, Syracuse, IN, 46567",No_Match
+SITE-006435,"500 INDUSTRIAL PARK DRIVE, PORTLAND, IN, 47371",Match,Non_Exact,"500 INDUSTRIAL DR, PORTLAND, IN, 47371","-84.985001114541,40.448705292824",45045402,R,18,075,963100,2000
+SITE-006437,"169 E Smith St, Bloomingdale, IN, 47832",Match,Non_Exact,"169 SMITH ST, BLOOMINGDALE, IN, 47832","-87.247494700877,39.833329752986",66394934,L,18,121,030100,3030
+SITE-008153,"800 Industrial Park Road, Carbondale, IL, 62901",Match,Non_Exact,"800 W INDUSTRIAL PARK RD, CARBONDALE, IL, 62901","-89.225764838889,37.747406251023",656416691,R,17,077,010800,1071
+SITE-008157,"5213 Prime Parkway, McHenry, IL, 60050",Match,Exact,"5213 PRIME PKWY, MCHENRY, IL, 60050","-88.29511015678,42.307562724905",119836253,L,17,111,870813,2012
+SITE-008158,"15160 New Avenue, Lockport, IL, 60441",No_Match
+SITE-008159,"1100 N Harvester Rd, West Chicago, IL, 60185",Match,Non_Exact,"1100 HARVESTER RD, WEST CHICAGO, IL, 60185","-88.233499602012,41.902440653468",112572520,R,17,043,841312,2059
+SITE-008160,"2100 Enterprise Drive, Sterling, IL, 61081",Match,Exact,"2100 ENTERPRISE DR, STERLING, IL, 61081","-89.725143614533,41.794889849527",48983173,L,17,195,001000,4000
+SITE-008161,"909 Grace St, Elgin, IL, 60120",Match,Exact,"909 GRACE ST, ELGIN, IL, 60120","-88.271049920165,42.016647574232",119504214,L,17,089,851500,1034
+SITE-008168,"815 Payne Rd, Vandalia, IL, 62471",Match,Non_Exact,"815 PAYNE DR, VANDALIA, IL, 62471","-89.102642253601,38.988499306785",94870387,L,17,051,950800,2003
+SITE-008169,"601 Dayton Road, Ottawa, IL, 61350",Match,Non_Exact,"601 E DAYTON RD, OTTAWA, IL, 61350","-88.829909608705,41.382991496743",647576620,R,17,099,962200,2116
+SITE-008171,"11413 Burlington Road, Richmond, IL, 60071",Match,Non_Exact,"11413 N BURLINGTON RD, RICHMOND, IL, 60071","-88.304143579933,42.492679655091",656853080,L,17,111,870104,1008
+SITE-008172,"7315 N HAMLIN AVE, Skokie, IL, 60076",Match,Non_Exact,"7315 HAMLIN AVE, SKOKIE, IL, 60076","-87.723584423714,42.014331147556",657074578,R,17,031,807600,3039
+SITE-008180,"14420 N. Van Dyke Rd., Plainfield, IL, 60544",Match,Non_Exact,"14420 S VAN DYKE RD, PLAINFIELD, IL, 60544","-88.212202239005,41.62106946237",653216798,R,17,197,880423,1013
+SITE-008182,"1919 S. Butterfield Road, Mundelein, IL, 60060",Match,Non_Exact,"1919 BUTTERFIELD RD, MUNDELEIN, IL, 60060","-87.976857126649,42.235282323644",119692592,R,17,097,864510,1021
+SITE-008190,"2-4 Cedar Creek Avenue, Georgetown, DE, ",Match,Non_Exact,"4 CEDAR CREEK AVE, GEORGETOWN, DE, 19947","-75.350668058872,38.695578748711",106124844,R,10,005,050506,1007
+SITE-008191,"Church & Snider Streets, Greenwood, DE, ",Match,Non_Exact,"S CHURCH ST & SNIDER ST, GREENWOOD, DE, 19950","-75.594377027413,38.804776984071",,,10,005,050303,2026
+SITE-008192,"55 Harbor View Drive, New Castle, DE, 19720",Match,Exact,"55 HARBOR VIEW DR, NEW CASTLE, DE, 19720","-75.54033829415,39.706045913505",187283162,L,10,003,015502,1019
+SITE-008193,"1600 Johnson Way, New Castle, DE, 19720",Match,Exact,"1600 JOHNSON WAY, NEW CASTLE, DE, 19720","-75.587743874198,39.662142930709",640725669,L,10,003,016200,3008
+SITE-008194,"220 Lake Drive, Newark, DE, 19702",Match,Exact,"220 LAKE DR, NEWARK, DE, 19702","-75.753168929575,39.615774734858",187265358,L,10,003,014814,2011
+SITE-008195,"1389 School House Road, New Castle, DE, ",No_Match
+SITE-008196,"100 Lake Dr, Newark, DE, 19702",Match,Exact,"100 LAKE DR, NEWARK, DE, 19702","-75.752642069863,39.619425257109",187265344,L,10,003,014814,2001
+SITE-008197,"700 Washington Street, New Castle, DE, 19720",Match,Exact,"700 WASHINGTON ST, NEW CASTLE, DE, 19720","-75.574957806904,39.658520389261",187269061,L,10,003,016200,3011
+SITE-008198,"280 Rose St, Jerome, ID, 83338",Match,Exact,"280 ROSE ST, JEROME, ID, 83338","-114.515410021106,42.7051669395",105466839,L,16,053,970502,2021
+SITE-008199,"2390 Rostron Circle, Twin Falls, ID, 83301",Match,Exact,"2390 ROSTRON CIR, TWIN FALLS, ID, 83301","-114.435202628043,42.538695012564",118795024,L,16,083,001002,1050
+SITE-008200,"1815 Madison Ave, Nampa, ID, 83687",Match,Exact,"1815 MADISON AVE, NAMPA, ID, 83687","-116.563142488892,43.600480948721",122798710,L,16,027,020404,3012
+SITE-008201,"750 Eastland Dr S, Twin Falls, ID, 83301",Match,Exact,"750 EASTLAND DR S, TWIN FALLS, ID, 83301","-114.440761313727,42.536196500479",657591878,L,16,083,001002,1038
+SITE-008202,"3474 W Industrial Loop, Coeur D'Alene, ID, ",Match,Non_Exact,"3474 W INDUSTRIAL LOOP, COEUR D ALENE, ID, 83815","-116.839521619124,47.728161461769",192956684,L,16,055,000800,1003
+SITE-008203,"215 S Moyie St  Ste 102, Post Falls, ID, 83854",Match,Exact,"215 S MOYIE ST, POST FALLS, ID, 83854","-117.008196654616,47.704584540397",636513752,L,16,055,000401,3050
+SITE-008204,"3834 Professional Way, Idaho Falls, ID, 83402",Match,Exact,"3834 PROFESSIONAL WAY, IDAHO FALLS, ID, 83402","-112.057522985638,43.464083582448",621771842,L,16,019,971401,2009
+SITE-008205,"1250 East Railroad Ave, Burley, ID, ",No_Match
+SITE-008206,"16166 North 20Th Street, Nampa, ID, 83687",Match,Exact,"16166 N 20TH ST, NAMPA, ID, 83687","-116.547136836121,43.606580110905",122840022,R,16,027,021103,2014
+SITE-008207,"3375 East Seltice Way, Post Falls, ID, 83854",Match,Exact,"3375 E SELTICE WAY, POST FALLS, ID, 83854","-116.898734113287,47.710445186402",653860723,R,16,055,000602,4001
+SITE-008208,"108 West 37Th Street, Boise, ID, 83714",Match,Exact,"108 W 37TH ST, BOISE, ID, 83714","-116.243347497647,43.624562970529",117858682,R,16,001,001100,3018
+SITE-008209,"22 Jericho Rd, Berlin, NH, 03570",Match,Exact,"22 JERICHO RD, BERLIN, NH, 03570","-71.201888097825,44.483445427914",167917966,R,33,007,950800,2029
+SITE-008210,"98 Plains Rd, Claremont, NH, 03743",Match,Exact,"98 PLAINS RD, CLAREMONT, NH, 03743","-72.374090452612,43.374856162379",124329199,L,33,019,975800,1026
+SITE-008211,"370 Monument Rd, Hinsdale, NH, 03451",Match,Exact,"370 MONUMENT RD, HINSDALE, NH, 03451","-72.536674033492,42.821016038729",124086864,R,33,005,971600,1002
+SITE-008212,"11 Park Ave, Hudson, NH, 03051",Match,Exact,"11 PARK AVE, HUDSON, NH, 03051","-71.380983867529,42.780328882931",113538246,R,33,011,012301,3008
+SITE-008213,"12 Executive Dr, Hudson, NH, 03051",Match,Exact,"12 EXECUTIVE DR, HUDSON, NH, 03051","-71.426921145751,42.740164648507",113555440,L,33,011,012302,2013
+SITE-008214,"16 Flagstone Dr., Hudson, NH, 03051",Match,Exact,"16 FLAGSTONE DR, HUDSON, NH, 03051","-71.430060103514,42.731192117718",113539709,L,33,011,012302,2011
+SITE-008215,"11 Prescott Rd, Jaffrey, NH, 03452",Match,Exact,"11 PRESCOTT RD, JAFFREY, NH, 03452","-71.984852808836,42.797064188396",657602192,R,33,005,970500,1022
+SITE-008216,"150 Congress St, Keene, NH, 03431",Match,Exact,"150 CONGRESS ST, KEENE, NH, 03431","-72.267241155421,42.921180539512",124078961,L,33,005,971403,1046
+SITE-008217,"Paige Hill Road, Lancaster, NH, ",No_Match
+SITE-008218,"59 Daniel Webster Hwy, Merrimack, NH, 03054",Match,Exact,"59 DANIEL WEBSTER HWY, MERRIMACK, NH, 03054","-71.476955890681,42.803122361523",113577758,R,33,011,014102,2023
+SITE-008219,"33 Elm Stunit A7, Merrimack, NH, ",Match,Non_Exact,"33 ELM ST, MERRIMACK, NH, 03054","-71.478201786463,42.879178996962",113535345,R,33,011,014101,2010
+SITE-008220,"1 Chestnut Strear, Nashua, NH, ",Match,Non_Exact,"1 CHESTNUT ST, NASHUA, NH, 03060","-71.46926064129,42.76036140295",113585556,R,33,011,010802,1003
+SITE-008221,"Browns Ridge Road, Ossipee, NH, ",No_Match
+SITE-008222,"6 George Ave, Londonderry, NH, 03053",Match,Exact,"6 GEORGE AVE, LONDONDERRY, NH, 03053","-71.426024745066,42.932556493825",647368677,R,33,015,980011,1001
+SITE-008223,"253 Abby Rd, Manchester, NH, 03103",Match,Exact,"253 ABBY RD, MANCHESTER, NH, 03103","-71.419931918,42.935499156792",113578999,R,33,011,002600,1013
+SITE-008224,"2 Wentworth Dri, Hudson, NH, ",Match,Non_Exact,"2 WENTWORTH DR, HUDSON, NH, 03051","-71.432676200674,42.736663138702",113555442,R,33,011,012302,2013
+SITE-008225,"22 Friars Drive, Hudson, NH, 03051",Match,Exact,"22 FRIARS DR, HUDSON, NH, 03051","-71.434215222129,42.74050689345",113574839,L,33,011,012302,2009
+SITE-008226,"12 Howe Drive, Amherst, NH, 03031",Match,Exact,"12 HOWE DR, AMHERST, NH, 03031","-71.572930034838,42.80341517679",113556790,R,33,011,015200,4032
+SITE-008227,"7 Industrial Way Unit 1, Salem, NH, 03079",Match,Exact,"7 INDUSTRIAL WAY, SALEM, NH, 03079","-71.25448678058,42.77807596321",113712096,R,33,015,100301,3006
+SITE-008228,"34 Executive Drive, Hudson, NH, 03051",Match,Exact,"34 EXECUTIVE DR, HUDSON, NH, 03051","-71.428390369456,42.739264074658",113555440,L,33,011,012302,2013
+SITE-008229,"25 Dunklee Road, Bow, NH, 03304",Match,Exact,"25 DUNKLEE RD, BOW, NH, 03304","-71.486600096924,43.13502696873",117718794,R,33,013,031001,1026
+SITE-008230,"315 Bouchard St, Manchester, NH, 03103",Match,Exact,"315 BOUCHARD ST, MANCHESTER, NH, 03103","-71.430557993441,42.934144091737",113533834,R,33,011,980101,1005
+SITE-008231,"9 Innovation Way, Dover, NH, ",No_Match
+SITE-008232,"38 Henniker St., Concord, NH, 03301",Match,Exact,"38 HENNIKER ST, CONCORD, NH, 03301","-71.487398563427,43.204842137157",638520914,R,33,013,044100,3008
+SITE-008233,"116 New Hampshire 101A, Amherst, NH, 03031",Match,Exact,"116 STATE RTE 101A, AMHERST, NH, 03031","-71.576676202596,42.810921420367",113577650,R,33,011,015200,4010
+SITE-008234,"123 Abby Road, Manchester, NH, 03103",Match,Exact,"123 ABBY RD, MANCHESTER, NH, 03103","-71.42274635898,42.935208982234",113578999,R,33,011,002600,1013
+SITE-008235,"219 Old Concord Turnpike, Barrington, NH, ",No_Match
+SITE-008236,"155 North Main Street, Franklin, NH, 03235",Match,Exact,"155 N MAIN ST, FRANKLIN, NH, 03235","-71.660270896832,43.443665470292",117707773,R,33,013,043001,1001
+SITE-008237,"1650 Foothill Drive, Boulder City, NV, 89005",Match,Exact,"1650 FOOTHILL DR, BOULDER CITY, NV, 89005","-114.857848100845,35.971253369564",646654496,L,32,003,005501,1023
+SITE-008238,"2675 Antler Dr, Carson City, NV, 89701",Match,Exact,"2675 ANTLER DR, CARSON CITY, NV, 89701","-119.697268541575,39.185050505359",199519625,R,32,510,001002,1019
+SITE-008239,"1220 Trade Dr, North Las Vegas, NV, 89030",Match,Exact,"1220 TRADE DR, NORTH LAS VEGAS, NV, 89030","-115.157264478672,36.216005913296",640229163,R,32,003,003617,1001
+SITE-008240,"1225 W Main St, Elko, NV, 89801",Match,Exact,"1225 W MAIN ST, ELKO, NV, 89801","-115.781661650397,40.823384011131",636543987,R,32,007,951000,2047
+SITE-008241,"2675 E Lone Mountain Rd, Las Vegas, NV, ",Match,Non_Exact,"2675 E LONE MOUNTAIN RD, N LAS VEGAS, NV, 89081","-115.113670152408,36.246950452261",201913927,R,32,003,003626,1037
+SITE-008242,"752 Turtleback Road, Mesquite, NV, ",No_Match
+SITE-008243,"4336 Losee Rd, North Las Vegas, NV, 89030",Match,Exact,"4336 LOSEE RD, NORTH LAS VEGAS, NV, 89030","-115.116699986359,36.238816262024",638798730,R,32,003,003626,1035
+SITE-008244,"5655 E North Belt Road, Las Vegas, NV, ",No_Match
+SITE-008245,"300 E Parr Blvd, Reno, NV, 89512",Match,Exact,"300 E PARR BLVD, RENO, NV, 89512","-119.813477851905,39.570678126047",107110690,R,32,031,002622,1005
+SITE-008246,"9175 Moya Boulevard, Reno, NV, 89506",Match,Exact,"9175 MOYA BLVD, RENO, NV, 89506","-119.907989341992,39.634701829436",107102815,L,32,031,002603,1038
+SITE-008247,"2635 North Lamb Boulevard, Las Vegas, NV, 89115",Match,Exact,"2635 N LAMB BLVD, LAS VEGAS, NV, 89115","-115.080234392143,36.207987634678",658462312,L,32,003,004717,2000
+SITE-008248,"5626 Rafael Rivera Way, Las Vegas, NV, ",No_Match
+SITE-008249,"3000 Arrowhead Drive, Carson City, NV, 89706",Match,Exact,"3000 ARROWHEAD DR, CARSON CITY, NV, 89706","-119.735770824984,39.20165357114",199524497,L,32,510,000400,1002
+SITE-008250,"1601 Fairview Drive, Carson City, NV, 89701",Match,Exact,"1601 FAIRVIEW DR, CARSON CITY, NV, 89701","-119.750833311578,39.15007769429",657253844,L,32,510,000701,2003
+SITE-008251,"2000 E. Newlands Drive, Fernley, NV, ",Match,Non_Exact,"2000 NEWLANDS DR E, FERNLEY, NV, 89408","-119.207665219513,39.609599975677",647534456,L,32,019,960103,1010
+SITE-008252,"7854 White Fir Street, Reno, NV, 89523",Match,Exact,"7854 WHITE FIR ST, RENO, NV, 89523","-119.89643130024,39.507504668094",107043778,L,32,031,002302,1045
+SITE-008253,"2393 Heybourne Road, Minden, NV, 89423",Match,Exact,"2393 HEYBOURNE RD, MINDEN, NV, 89423","-119.760986624488,39.013463182249",173758402,R,32,005,002200,3012
+SITE-008254,"16 Bruce Way, Mound House, NV, 89706",Match,Exact,"16 BRUCE WAY, MOUND HOUSE, NV, 89706","-119.654600442268,39.232324089029",140347709,R,32,019,960301,1013
+SITE-008255,"4625 Aircenter Circle, Reno, NV, 89502",Match,Exact,"4625 AIRCENTER CIR, RENO, NV, 89502","-119.75952289868,39.490729037884",107053277,L,32,031,980000,1024
+SITE-008256,"4750 Turbo Circle, Reno, NV, 89502",Match,Exact,"4750 TURBO CIR, RENO, NV, 89502","-119.763536632521,39.486162434765",107053290,R,32,031,980000,1027
+SITE-008257,"8900 Double Diamond Pkwy, Reno, NV, 89521",Match,Exact,"8900 DOUBLE DIAMOND PKWY, RENO, NV, 89521","-119.751442022282,39.450856101322",107093262,L,32,031,002214,1006
+SITE-008258,"990 Deming Way, Sparks, NV, 89431",Match,Exact,"990 DEMING WAY, SPARKS, NV, 89431","-119.722061737975,39.523583670335",107069602,L,32,031,003111,2054
+SITE-008259,"1685 Palms Street, Las Vegas, NV, 89104",Match,Exact,"1685 PALM ST, LAS VEGAS, NV, 89104","-115.101053261533,36.152879289469",640234390,R,32,003,001501,2000
+SITE-008260,"15 Airpark Vista Blvd, Dayton, NV, 89403",Match,Exact,"15 AIRPARK VISTA BLVD, DAYTON, NV, 89403","-119.558210760378,39.234330022333",605189230,R,32,019,960303,2014
+SITE-008261,"900 Warm Springs Road Suite 109, Henderson, NV, ",Tie
+SITE-008262,"3823 Renate Drive, Las Vegas, NV, 89103",Match,Exact,"3823 RENATE DR, LAS VEGAS, NV, 89103","-115.190578570411,36.125764746177",201869408,L,32,003,002995,1001
+SITE-008263,"988 United Circle, Sparks, NV, 89431",Match,Exact,"988 UNITED CIR, SPARKS, NV, 89431","-119.728061899592,39.517146064974",107054415,L,32,031,003111,2069
+SITE-008264,"5234 U.S. 50 E, Carson City, NV, ",Match,Non_Exact,"5234 US HWY 50, CARSON CITY, NV, 89701","-119.708506291755,39.186835412052",199520061,R,32,510,000900,2013
+SITE-008265,"1236 Glendale Avenue, Sparks, NV, 89431",Match,Exact,"1236 GLENDALE AVE, SPARKS, NV, 89431","-119.75822920414,39.527975708975",107049156,R,32,031,003111,2028
+SITE-008266,"3620 West Reno Avenue Suite J, Las Vegas, NV, ",Match,Non_Exact,"3620 W RENO AVE, LAS VEGAS, NV, 89118","-115.187965340436,36.097321630955",201899889,R,32,003,002962,1007
+SITE-008267,"1335 Alexandria Ct, Mccarran, NV, ",No_Match
+SITE-008268,"4080 West Desert Inn Road Suite W110, Las Vegas, NV, 89102",Match,Exact,"4080 W DESERT INN RD, LAS VEGAS, NV, 89102","-115.194414629464,36.130182488251",650508564,R,32,003,002206,1000
+SITE-008269,"7260 Dean Martin Drive, Las Vegas, NV, 89118",Match,Exact,"7260 DEAN MARTIN DR, LAS VEGAS, NV, 89118","-115.183463289987,36.057480519397",201870434,L,32,003,002979,1006
+SITE-008270,"1015 East Sharp Circle, North Las Vegas, NV, ",Match,Non_Exact,"1015 SHARP, NORTH LAS VEGAS, NV, 89030","-115.128003287796,36.219826439156",201866025,R,32,003,003626,1047
+SITE-008271,"101 West Stagecoach Road, Pahrump, NV, 89060",Match,Exact,"101 W STAGECOACH RD, PAHRUMP, NV, 89060","-116.016190210455,36.238776172582",140525036,L,32,023,960413,2056
+SITE-008272,"6807 West Gary Avenue, Las Vegas, NV, 89139",Match,Exact,"6807 W GARY AVE, LAS VEGAS, NV, 89139","-115.241395870878,36.015009468865",201881495,L,32,003,005831,1029
+SITE-008273,"52 Ballou Blvd, Bristol, RI, 02809",Match,Exact,"52 BALLOU BLVD, BRISTOL, RI, 02809","-71.268606185863,41.700993559597",640276460,L,44,001,030902,1015
+SITE-008274,"21 Starline Way, Cranston, RI, 02921",Match,Exact,"21 STARLINE WAY, CRANSTON, RI, 02921","-71.526629255978,41.78954445145",47514173,R,44,007,014600,2005
+SITE-008275,"105 Canonchet Road, Hope Valley, RI, 02832",Match,Exact,"105 CANONCHET RD, HOPE VALLEY, RI, 02832","-71.752752601186,41.496952702246",58907483,L,44,009,050701,2007
+SITE-008276,"55 Industrial Circle, Lincoln, RI, 02865",Match,Exact,"55 INDUSTRIAL CIR, LINCOLN, RI, 02865","-71.410050955969,41.890294767961",47487152,L,44,007,011702,1011
+SITE-008277,"8 Robin St, Providence, RI, ",Tie
+SITE-008278,"15 Thurber Boulevard, Smithfield, RI, 02917",Match,Exact,"15 THURBER BLVD, SMITHFIELD, RI, 02917","-71.51747695891,41.911960460571",47496459,L,44,007,012601,2000
+SITE-008279,"41 Century Drive, Woonsocket, RI, 02895",Match,Exact,"41 CENTURY DR, WOONSOCKET, RI, 02895","-71.473936487192,41.997861917164",47486463,R,44,007,018500,2001
+SITE-008280,"1 Carding Lane, Johnston, RI, 02919",Match,Exact,"1 CARDING LN, JOHNSTON, RI, 02919","-71.497289904705,41.818547790156",47487864,L,44,007,012200,1002
+SITE-008281,"292 Charles St, Providence, RI, 02904",Match,Exact,"292 CHARLES ST, PROVIDENCE, RI, 02904","-71.414972345384,41.838352398058",47503558,L,44,007,002900,4033
+SITE-008282,"84 Fairmount Street, Woonsocket, RI, 02895",Match,Exact,"84 FAIRMOUNT ST, WOONSOCKET, RI, 02895","-71.522268053549,42.003489744423",47477414,R,44,007,017400,2003
+SITE-008283,"1 Front Street, Cumberland, RI, 02864",Match,Exact,"1 FRONT ST, CUMBERLAND, RI, 02864","-71.432569468916,41.938295627215",47523682,L,44,007,011301,2001
+SITE-008284,"231 Ferris Ave., Rumford, RI, 02916",Match,Exact,"231 FERRIS AVE, RUMFORD, RI, 02916","-71.34844382899,41.848874333297",645440862,R,44,007,010102,2004
+SITE-008285,"100 Warwick Industrial Drive, Warwick, RI, 02886",Match,Exact,"100 WARWICK INDUSTRIAL DR, WARWICK, RI, 02886","-71.427367760227,41.71741581788",159157022,L,44,003,021902,1000
+SITE-008286,"91 Broadcommon Road, Bristol, RI, 02809",Match,Exact,"91 BROADCOMMON RD, BRISTOL, RI, 02809","-71.271545557371,41.701803657402",646627739,L,44,001,030902,1009
+SITE-008287,"780 Wellington Avenue, Cranston, RI, 02910",Match,Exact,"780 WELLINGTON AVE, CRANSTON, RI, 02910","-71.428979689899,41.767935967664",646769907,L,44,007,013800,1009
+SITE-008288,"297 Dexter Street, Providence, RI, 02907",Match,Exact,"297 DEXTER ST, PROVIDENCE, RI, 02907","-71.428258865705,41.80860622128",47461372,R,44,007,001400,1005
+SITE-008289,"245 Child Street, Warren, RI, 02885",Match,Exact,"245 CHILD ST, WARREN, RI, 02885","-71.274377202848,41.729572719536",647281330,R,44,001,030500,2009
+SITE-008290,"303 Kilvert Street, Warwick, RI, 02886",Match,Exact,"303 KILVERT ST, WARWICK, RI, 02886","-71.448156472118,41.729645501307",646784749,R,44,003,021100,4046
+SITE-008291,"255 West 1100 North, Nephi, UT, ",No_Match
+SITE-008292,"213 South Temkin Way, Payson, UT, ",Match,Non_Exact,"213 TEMKIN WAY, PAYSON, UT, 84651","-111.754179330265,40.040966996112",227055423,L,49,049,010504,1033
+SITE-008293,"600 South Nick Lane, Price, UT, 84501",Match,Exact,"600 S NICK LN, PRICE, UT, 84501","-110.796352188008,39.591899795834",132830242,L,49,007,000300,2039
+SITE-008294,"4455 South Atherton Drive, Salt Lake City, UT, ",No_Match
+SITE-008295,"1880 S 1045 W, Salt Lake City, UT, 84104",Match,Exact,"1880 S 1045 W, SALT LAKE CITY, UT, 84104","-111.921128509325,40.729060813406",176077489,R,49,035,102802,1020
+SITE-008296,"1235 South Pioneer Rd., Salt Lake City, UT, ",Match,Non_Exact,"1235 PIONEER RD, SALT LAKE CITY, UT, 84104","-111.957987104493,40.742171822753",176070854,L,49,035,114500,3041
+SITE-008297,"6507 S 400 W, Salt Lake City, UT, 84107",Match,Exact,"6507 S 400 W, SALT LAKE CITY, UT, 84107","-111.901093988293,40.631220672858",176120593,L,49,035,112202,3018
+SITE-008298,"564 West 9320 South, Sandy, UT, 84070",Match,Exact,"564 W 9320 S, SANDY, UT, 84070","-111.906823611646,40.58209582602",176124162,R,49,035,112621,1001
+SITE-008299,"2220 South / 3600 West, West Valley City, UT, 84119",Match,Exact,"2220 S 3600 W, WEST VALLEY CITY, UT, 84119","-111.97724831634,40.723046511167",637522037,L,49,035,114500,3129
+SITE-008300,"727 S. 950 W., Woods Cross, UT, 84087",Match,Exact,"727 S 950 W, WOODS CROSS, UT, 84087","-111.906180234589,40.882182781851",630139917,L,49,011,127006,1009
+SITE-008301,"2041 South 5070 West, Salt Lake City, UT, 84104",Match,Exact,"2041 S 5070 W, SALT LAKE CITY, UT, 84104","-112.012189360725,40.727375956765",176138831,R,49,035,114500,3113
+SITE-008302,"1170 N Industrial Park Rd, Orem, UT, ",Match,Non_Exact,"1170 INDUSTRIAL PARK DR, OREM, UT, 84057","-111.728411328656,40.317872918232",134294256,R,49,049,002209,1001
+SITE-008303,"7590 W. 700 N., Salt Lake City, UT, ",No_Match
+SITE-008304,"1927 S. 4650 W., Salt Lake City, UT, 84104",Match,Exact,"1927 S 4650 W, SALT LAKE CITY, UT, 84104","-112.002209359945,40.728721503342",176138908,L,49,035,114500,3115
+SITE-008305,"290 West Harris Street, Ogden, UT, 84401",Match,Exact,"290 W HARRIS ST, OGDEN, UT, 84401","-111.984846917484,41.19890823488",155696091,R,49,057,201800,1013
+SITE-008306,"756 East Quality Drive, American Fork, UT, ",Match,Non_Exact,"756 QUALITY DR, AMERICAN FORK, UT, 84003","-111.779551157552,40.362150418265",134239602,R,49,049,000400,2026
+SITE-008307,"1720 North Airport Road, Brigham City, UT, 84302",Match,Exact,"1720 N AIRPORT RD, BRIGHAM CITY, UT, 84302","-112.066473058616,41.542356750989",617843302,R,49,003,960200,4068
+SITE-008308,"6892 West Sr-201 North Frontage Road, West Valley City, UT, ",No_Match
+SITE-008309,"222W 33Rd St, Ogden, UT, ",Match,Non_Exact,"222 W 33RD ST, OGDEN, UT, 84401","-111.982985402933,41.203506193952",655462224,R,49,057,201800,1003
+SITE-008310,"2370 3600 W, West Valley City, UT, ",Match,Non_Exact,"2370 S 3600 W, WEST VALLEY CITY, UT, 84119","-111.977238418684,40.71928799144",639869662,L,49,035,114500,3188
+SITE-008311,"845 N 400 W, North Salt Lake, UT, ",Match,Non_Exact,"845 N 400 W, SALT LAKE CITY, UT, 84103","-111.902621155297,40.787715812382",176066570,L,49,035,100100,1005
+SITE-008312,"6165 West Dannon Way, West Jordan, UT, ",Match,Non_Exact,"6165 DANNON WAY, WEST JORDAN, UT, 84081","-112.037554944392,40.582828492936",634159001,L,49,035,115211,3018
+SITE-008313,"715 N 530 W, Ogden, UT, ",Match,Non_Exact,"715 N 530 W ST, OGDEN, UT, 84404","-111.99131193776,41.271732941781",605758614,L,49,057,200302,1012
+SITE-008314,"3055 W 2100 S, West Valley City, UT, ",No_Match
+SITE-008315,"181 S. 1070 W. Building 15A Bays 1-4, Ogden, UT, ",No_Match
+SITE-008316,"9541 Bagley Park Road, West Jordan, UT, 84081",Match,Exact,"9541 BAGLEY PARK RD, WEST JORDAN, UT, 84081","-112.015860141714,40.578513393406",630304533,L,49,035,115211,2013
+SITE-008317,"425 N 400 W, Building 4, North Salt Lake, UT, ",Match,Non_Exact,"425 N 400 W, SALT LAKE CITY, UT, 84103","-111.902613652075,40.778599897793",636230425,L,49,035,100100,2002
+SITE-008318,"2269 South 3270 West Valley City, Salt Lake City, UT, ",Match,Non_Exact,"2269 S 3270 W, SALT LAKE CITY, UT, 84119","-111.96915550338,40.721973515034",176070965,L,49,035,113307,4009
+SITE-008319,"1033 N Production Rd, Cedar City, UT, 84721",Match,Exact,"1033 N PRODUCTION RD, CEDAR CITY, UT, 84721","-113.095140766478,37.694895769097",658634060,L,49,021,110704,3052
+SITE-008320,"508 West Stockman Way, Ogden, UT, ",No_Match
+SITE-008321,"4324 Commercial Way, Ste A, Salt Lake City, UT, ",Match,Non_Exact,"4324 COMMERCIAL WAY, SALT LAKE CITY, UT, 84104","-111.995255578086,40.745643612387",637522168,L,49,035,114500,3137
+SITE-008322,"2330 California Avenue, Salt Lake City, UT, 84104",Match,Exact,"2330 CALIFORNIA AVE, SALT LAKE CITY, UT, 84104","-111.954228639094,40.740522581311",176139157,L,49,035,114500,3042
+SITE-008323,"1211 North 5300 West, Cedar City, UT, 84721",Match,Exact,"1211 N 5300 W, CEDAR CITY, UT, 84721","-113.161298586444,37.705625770675",165406653,L,49,021,110300,2011
+SITE-008324,"844 S 430 W, Heber City, UT, 84032",Match,Exact,"844 S 430 W, HEBER CITY, UT, 84032","-111.420912290829,40.49672587293",177193340,L,49,051,960100,2029
+SITE-008325,"9312 South Prosperity Road, West Jordan, UT, ",Match,Non_Exact,"9312 PROSPERITY RD, WEST JORDAN, UT, 84081","-112.038404374592,40.581575707429",634159010,R,49,035,115211,3019
+SITE-008326,"255 N Apollo Rd Ste 500, Salt Lake City, UT, ",Match,Non_Exact,"255 APOLLO RD, SALT LAKE CITY, UT, 84116","-112.027507145929,40.773362266596",645879165,R,49,035,113906,1018
+SITE-008327,"240 N 400 W, North Salt Lake, UT, ",Match,Non_Exact,"240 N 400 W, SALT LAKE CITY, UT, 84103","-111.902460318309,40.774539337426",176066928,R,49,035,100100,2010
+SITE-008328,"600 Industrial Loop Rd, Tooele, UT, 84074",Match,Exact,"600 INDUSTRIAL LOOP RD, TOOELE, UT, 84074","-112.347757460586,40.541559260225",607253354,R,49,045,130708,2070
+SITE-008329,"2083 Thunderbird Drive, Woods Cross, UT, ",No_Match
+SITE-008330,"2491 E 6700 S, Unit E, Uintah, UT, ",No_Match
+SITE-008331,"495 North 1000 West, Logan, UT, 84321",Match,Exact,"495 N 1000 W, LOGAN, UT, 84321","-111.859398490541,41.741125850324",611297247,R,49,005,000302,3032
+SITE-008332,"547 W 9320 S, Sandy, UT, 84070",Match,Exact,"547 W 9320 S, SANDY, UT, 84070","-111.906475589867,40.581980213748",176124162,L,49,035,112621,1002
+SITE-008333,"4517 West 1730 South, Salt Lake City, UT, 84104",Match,Exact,"4517 W 1730 S, SALT LAKE CITY, UT, 84104","-111.998838257425,40.732472033912",636231622,L,49,035,114500,3115
+SITE-008334,"2292 S 1250 W Ste C, Woods Cross, UT, ",Match,Non_Exact,"2292 S 1250 W, WOODS CROSS, UT, 84087","-111.916149151775,40.866012240639",640992871,L,49,011,127005,2000
+SITE-008335,"3135 W Directors Row, Salt Lake City, UT, ",Match,Non_Exact,"3135 DIRECTORS ROW, SALT LAKE CITY, UT, 84104","-111.966416944234,40.745710917607",640989152,L,49,035,114500,3040
+SITE-008336,"2940 W Directors Row, Salt Lake City, UT, ",Match,Non_Exact,"2940 DIRECTORS ROW, SALT LAKE CITY, UT, 84104","-111.963641155897,40.745831568083",637522081,R,49,035,114500,3026
+SITE-008337,"4075 West 2200 South, West Valley City, UT, ",Match,Non_Exact,"4075 S 2200 W, WEST VALLEY CITY, UT, 84119","-111.948368488756,40.682580099088",176151358,L,49,035,113313,1004
+SITE-008338,"2910 Directors Row, Salt Lake City, UT, 84104",Match,Exact,"2910 DIRECTORS ROW, SALT LAKE CITY, UT, 84104","-111.963267021228,40.745832467307",637522081,R,49,035,114500,3026
+SITE-008339,"9328 S Hawley Park Rd., West Jordan, UT, ",Match,Non_Exact,"9328 HAWLEY PARK RD, WEST JORDAN, UT, 84081","-112.024157225529,40.581050765639",176121797,L,49,035,115211,3016
+SITE-008340,"1105 N 1600 W, Layton, UT, ",Match,Non_Exact,"1105 W 1600 N, LAYTON, UT, 84041","-111.986602261492,41.083266174115",229351128,R,49,011,125801,4001
+SITE-010010,"3051 W. Curtis Rd., Coleman, MI, 48618",Match,Exact,"3051 W CURTIS RD, COLEMAN, MI, 48618","-84.488296380282,43.79944924116",648867392,L,26,111,291700,3007
+SITE-010011,"4378 South M-18, Beaverton, MI, 48612",Match,Non_Exact,"4378 M 18, BEAVERTON, MI, 48612","-84.485476586397,43.866093284355",110424337,L,26,051,000800,2077
+SITE-010012,"1201 Blue Star Hwy, South Haven, MI, 49090",Match,Non_Exact,"1201 BLUE STAR MEMORIAL HWY, SOUTH HAVEN, MI, 49090","-86.228030230103,42.50589299432",11424926,R,26,005,030902,1026
+SITE-010015,"201 Condensery, Sheridan, MI, 48884",Match,Non_Exact,"201 CONDENSERY RD, SHERIDAN, MI, 48884","-85.0674201961,43.206310057976",110563753,L,26,117,970800,4018
+SITE-010020,"3133 HIGHLAND BLVD, HUDSONVILLE, MI, 49426",Match,Non_Exact,"3133 HIGHLAND DR, HUDSONVILLE, MI, 49426","-85.859105297113,42.852554525817",71099940,L,26,139,021801,1004
+SITE-010023,"4385 Garfield Street, Ubly, MI, 48475",No_Match
+SITE-010024,"50300 Patricia, Chesterfield, MI, 48051",Match,Non_Exact,"50300 PATRICIA ST, CHESTERFIELD, MI, 48051","-82.841091596429,42.668805694875",110706988,L,26,099,221100,6016
+SITE-010030,"300 Buckner Drive, Battle Creek, MI, 49037",Match,Non_Exact,"300 BUCKNER RD, BATTLE CREEK, MI, 49037","-85.273875146079,42.298930728206",11728575,R,26,025,002600,1063
+SITE-010033,"1347 East M-89, Otsego, MI, 49078",Match,Non_Exact,"1347 M 89, OTSEGO, MI, 49078","-85.680593730892,42.451044345322",657182397,R,26,005,031900,1029
+SITE-010037,"6400 M-32 Highway, East Jordan, MI, 49727",No_Match
+SITE-010048,"6333 Cogswell Road, Romulus, MI, 48174",Match,Non_Exact,"6333 COGSWELL ST, ROMULUS, MI, 48174","-83.416139580881,42.259401830879",95710708,L,26,163,585800,1001
+SITE-010049,"26500 CAPITOL ST, REDFORD, MI, 48239",Match,Non_Exact,"26500 CAPITOL, REDFORD, MI, 48239","-83.302422578252,42.375390174863",95427476,R,26,163,555100,3000
+SITE-010051,"1976 Avastar Parkway NW, Grand Rapids, MI, 49544",No_Match
+SITE-010053,"14 Consumers Energy Parkway, Clare, MI, 48617",No_Match
+SITE-010059,"300 WRIGHT INDUSTRIAL PKWY, POTTERVILLE, MI, 48876",No_Match
+SITE-010064,"4872 Lapeer Rd, Orion Twp, MI, 48359",Match,Non_Exact,"4872 S LAPEER RD, ORION, MI, 48359","-83.242801388884,42.711057066435",639062733,R,26,125,128400,1018
+SITE-010067,"3236 Wilson drive suite B, Grand Rapids, MI, 49534",Match,Non_Exact,"3236 WILSON DR NW, GRAND RAPIDS, MI, 49534","-85.785572113688,43.023102250386",12523957,R,26,081,011601,3000
+SITE-010068,"691 S. River Rd, Bay City, MI, 48708",Match,Non_Exact,"691 RIVER RD, BAY CITY, MI, 48708","-83.890313340858,43.546964313986",657643964,L,26,017,285300,3004
+SITE-010071,"501 TH Drive, Mendon, MI, 49072",No_Match
+SITE-010074,"5700 W Shaffer, Coleman, MI, 48618",Match,Non_Exact,"5700 W SHAFFER RD, COLEMAN, MI, 48618","-84.574182191803,43.757000371267",658197834,R,26,111,291700,2022
+SITE-010076,"122 South Aspen Street, Sparta, MI, 49345",Match,Non_Exact,"122 S ASPEN ST NW, SPARTA, MI, 49345","-85.703320738173,43.158405716597",12523936,R,26,081,010402,2012
+SITE-010081,"5375 International Parkway, Grand Rapids, MI, 49512",Match,Non_Exact,"5375 INTERNATIONAL PKWY SE, GRAND RAPIDS, MI, 49512","-85.530201926619,42.866039816139",12486947,R,26,081,012203,3067
+SITE-010083,"2190 Executive Hills Blvd, Auburn Hills, MI, 48326",Match,Non_Exact,"2190 EXECUTIVE HILLS DR, AUBURN HILLS, MI, 48326","-83.245964522654,42.644492273831",630342929,L,26,125,981500,1060
+SITE-010155,"10500 North Commerce Street, Mequon, WI, 53092",Match,Non_Exact,"10500 COMMERCE ST, MEQUON, WI, 53092","-87.998475630259,43.207168241017",633611137,R,55,089,660202,1018
+SITE-010158,"1165 S Airport Rd, Phillips, WI, 54555",No_Match
+SITE-010161,"6301 W Executive Dr, Mequon, WI, 53092",Match,Non_Exact,"6301 EXECUTIVE DR, MEQUON, WI, 53092","-87.987484582522,43.209488694436",612754116,L,55,089,660202,1017
+SITE-010167,"1200 W 2nd St, Oconomowoc, WI, 53066",Match,Exact,"1200 W 2ND ST, OCONOMOWOC, WI, 53066","-88.519950407906,43.112345096015",53871565,R,55,133,204202,1017
+SITE-010169,"660 VANDEBERG STREET, Baldwin, WI, 54002",No_Match
+SITE-010175,"680 Vandeberg Street, Baldwin, WI, 54002",No_Match
+SITE-010180,"670 N Perkins Street, Appleton, WI, 54913",Match,Non_Exact,"670 N PERKINS ST, APPLETON, WI, 54914","-88.441152141819,44.269111817474",636677424,R,55,087,011104,2046
+SITE-010303,"6910 E. Orem Dr., Houston, TX, 77075",No_Match
+SITE-010304,"9930 FM2920, Tomball, TX, 77375",Match,Non_Exact,"9930 FM 2920, TOMBALL, TX, 77375","-95.576654506441,30.09304113384",96670445,R,48,201,554803,2008
+SITE-010306,"1480 Justin Rd, Rockwall, TX, 75087",Match,Exact,"1480 JUSTIN RD, ROCKWALL, TX, 75087","-96.443521335461,32.921646021299",617953134,L,48,397,040305,2040
+SITE-010308,"18210 Beaumont Hwy, Houston, TX, 77049",Match,Exact,"18210 BEAUMONT HWY, HOUSTON, TX, 77049","-95.114591866459,29.873685350147",657303204,R,48,201,252602,2003
+SITE-010310,"2820 FM 1516, Converse, TX, 78109",Match,Exact,"2820 FM 1516, CONVERSE, TX, 78109","-98.317909871005,29.456453646735",640618917,R,48,029,131802,2038
+SITE-010316,"800 West Stephens, Arlington, TX, 76017",Match,Non_Exact,"800 W STEPHENS ST, ARLINGTON, TX, 76017","-97.116636611977,32.673931117365",101909623,L,48,439,111516,1004
+SITE-010319,"425-B Pan American Dr., El Paso, TX, 79907",Match,Non_Exact,"425 PAN AMERICAN DR, EL PASO, TX, 79907","-106.321241271472,31.678770929655",189403143,L,48,141,004005,3021
+SITE-010320,"2802 W. Miller Road, Garland, TX, 75041",No_Match
+SITE-010321,"109 West Felix, Fort Worth, TX, 76115",Match,Non_Exact,"109 W FELIX ST, FORT WORTH, TX, 76115","-97.327135916308,32.678016571911",657516492,L,48,439,104702,2003
+SITE-010326,"505 East Cotton St, Carthage, TX, 75639",Match,Non_Exact,"505 E COTTON ST, CARTHAGE, TX, 75633","-94.332559184716,32.154011993793",67826516,L,48,365,950401,2011
+SITE-010328,"202 South John StockBauer Drive, Victoria, TX, 77901",Match,Non_Exact,"202 JOHN STOCKBAUER DR, VICTORIA, TX, 77904","-96.936487830617,28.805931177887",656237018,L,48,469,000700,3020
+SITE-010329,"6814 Kirbyville, Houston, TX, 77033",Match,Non_Exact,"6814 KIRBYVILLE ST, HOUSTON, TX, 77033","-95.325466328964,29.679231212032",96605670,R,48,201,332200,2008
+SITE-010330,"2933 AW Grimes BLVD, Pflugerville, TX, 78660",Match,Non_Exact,"2933 A W GRIMES BLVD, PFLUGERVILLE, TX, 78660","-97.642841173081,30.476797773273",653228665,L,48,453,046200,1013
+SITE-010332,"4395 Pasadena Fwy, Pasadena, TX, 77503",No_Match
+SITE-010463,"1510 W Housatonic St, Pittsfield, MA, 01202",Match,Non_Exact,"1510 W HOUSATONIC ST, PITTSFIELD, MA, 01201","-73.319830901165,42.431422964006",3919164,R,25,003,900700,3009
+SITE-010468,"9 Millennium Drive, NORTH GRAFTON, MA, 01536",No_Match
+SITE-010483,"1227 Union Street, West Springfield, MA, 01089",Match,Non_Exact,"1227 UNION ST EXD, WEST SPRINGFIELD, MA, 01089","-72.604818807572,42.093558771852",4047631,L,25,013,812300,1014
+SITE-010601,"2020 E Orangethorpe Ave, Fullerton, CA, 92831",No_Match
+SITE-010606,"25 WREX CT, 317 Meyers Street, Chico, CA, 95928",Match,Non_Exact,"317 MEYERS ST, CHICO, CA, 95928","-121.819500453709,39.712721928943",68466769,R,06,007,001200,3006
+SITE-010609,"23340 S. NORMANDIE AVE, Torrance, CA, 90502",Match,Non_Exact,"23340 NORMANDIE AVE, TORRANCE, CA, 90502","-118.2980906464,33.813760510454",241243673,L,06,037,543605,1009
+SITE-010610,"3700 Lakeville Hwy. ste. 200, Petaluma, CA, 94954",No_Match
+SITE-010613,"2939 E. WASHINGTONG BLVD., Los Angeles, CA, 90023",Match,Non_Exact,"2939 E WASHINGTON BLVD, LOS ANGELES, CA, 90023","-118.216452345726,34.017305188859",142855801,L,06,037,205120,2021
+SITE-010615,"111 S. BERRY ST., Brea, CA, 92821",No_Match
+SITE-010617,"12306 E. WASHINGTON BLVD, WHITTIER, CA, 90606",Match,Non_Exact,"12306 WASHINGTON BLVD, WHITTIER, CA, 90606","-118.050340522809,33.967167257527",142807067,R,06,037,502004,2000
+SITE-010620,"145 Malbert St, Perris, CA, 92570",Match,Non_Exact,"145 MALBERT RD, PERRIS, CA, 92570","-117.223855369852,33.766598858068",194800530,L,06,065,042907,2002
+SITE-010622,"450 West Los Angeles Avenue, Simi Valley, CA, 93065",Match,Non_Exact,"450 E LOS ANGELES AVE, SIMI VALLEY, CA, 93065","-118.788678699435,34.271659251123",110027828,R,06,111,007700,3000
+SITE-010626,"1337 Braden Court, Orange, CA, 92868",Match,Non_Exact,"1337 W BRADEN CT, ORANGE, CA, 92868","-117.866848263335,33.796925280738",144124345,R,06,059,076105,1000
+SITE-010629,"25215 Avenue Stanford, Valencia, CA, 91355",Match,Non_Exact,"25215 W AVE STANFORD, VALENCIA, CA, 91355","-118.577308152554,34.435326952784",241249443,L,06,037,920121,2030
+SITE-010632,"8055 South Ash Street, French Camp, CA, 95231",Match,Non_Exact,"8055 ASH ST, FRENCH CAMP, CA, 95231","-121.27341792064,37.882842811555",133855079,R,06,077,003803,1031
+SITE-010633,"12925 Marlay Ave, Fontana, CA, 92337",No_Match
+SITE-010642,"18410 Butterfield Blvd, Morgan Hill, CA, 95037",No_Match
+SITE-010644,"6757-A Las Positas Road, Livermore, CA, 94551",Match,Non_Exact,"6757 LAS POSITAS RD, LIVERMORE, CA, 94551","-121.711672909855,37.706279037157",124991543,R,06,001,451104,3051
+SITE-010646,"2875 S. Elm Ave Ste 101, Fresno, CA, 93706",No_Match
+SITE-010651,"8201 W Elowin Ct, Visalia, CA, 93291",Match,Non_Exact,"8201 ELOWIN CT, VISALIA, CA, 93291","-119.382361355855,36.343911925787",202763722,R,06,107,001008,2042
+SITE-010752,"256 Benjamin H. Hill Drive, SE, Fitzgerald, GA, 31750",No_Match
+SITE-010753,"3051 KUMHO PKWY, Macon, GA, 31216",No_Match
+SITE-010754,"122 CRISP DRIVE, Americus, GA, 31709",Match,Non_Exact,"122 CRISP DR, AMERICUS, GA, 31719","-84.219007838092,32.097300666583",30761822,R,13,261,950200,2054
+SITE-010755,"650 Highway 74 S, Peachtree City, GA, 30269",No_Match
+SITE-010757,"1000 Skc Dr, Covington, GA, 30014",No_Match
+SITE-010759,"112 Selit Drive, Commerce, GA, 30529",No_Match
+SITE-010760,"35 Industrial Park Dr., Woodbury, GA, 30293",Match,Non_Exact,"35 INDUSTRIAL DR, WOODBURY, GA, 30293","-84.574919871162,32.994191215248",9441501,L,13,199,970801,2024
+SITE-010762,"265 John B. Brooks Road, Pendergrass, GA, 30567",Match,Exact,"265 JOHN B BROOKS RD, PENDERGRASS, GA, 30567","-83.665633065127,34.149547597954",619761999,R,13,157,010104,1059
+SITE-010764,"2017 Hwy. 411 N., Chatsworth, GA, 30705",Match,Non_Exact,"2017 US HWY 411, CHATSWORTH, GA, 30705","-84.762534974504,34.739243826752",57118863,L,13,213,010600,1010
+SITE-010765,"420 South Erwin Street, Cartersville, GA, 30120",Match,Exact,"420 S ERWIN ST, CARTERSVILLE, GA, 30120","-84.793601513199,34.156638180648",30445698,R,13,015,960601,3022
+SITE-010767,"1618 Lukken Industrial Drive W, LaGrange, GA, 30240",No_Match
+SITE-010907,"4701 E 7th Avenue, Tampa, FL, 33605",No_Match
+SITE-010913,"37235 State Road 19, Umatilla, FL, 32784",No_Match
+SITE-011022,"200 Chelsea Rd, Monticello, MN, 55362",Match,Non_Exact,"200 CHELSEA RD W, MONTICELLO, MN, 55362","-93.791686662996,45.293885042124",43987564,L,27,171,100206,2002
+SITE-011026,"20015 176th Street, Big Lake, MN, 55309",Match,Non_Exact,"20015 176TH ST NW, BIG LAKE, MN, 55309","-93.718137953729,45.333980930711",97774753,L,27,141,030409,1017
+SITE-011029,"830 County Road 75, Clearwater, MN, 55320",No_Match
+SITE-011034,"10746 Innovation Rd, Cottage Grove, MN, 55016",No_Match
+SITE-011040,"275 Bridgepoint Way, South St. Paul, MN, 55075",Match,Non_Exact,"275 BRIDGEPOINT DR, SOUTH ST PAUL, MN, 55075","-93.029810529825,44.890169952253",628836206,L,27,037,060301,2005
+SITE-011153,"36-60 Industrial Place, Middletown, NY, 10940",Match,Non_Exact,"60 INDUSTRIAL PL, MIDDLETOWN, NY, 10940","-74.406361551475,41.46641213578",644940312,L,36,071,001200,1007
+SITE-011161,"20 Lent Ave., LeRoy, NY, 14482",Match,Non_Exact,"20 LENT AVE, LE ROY, NY, 14482","-77.997596656291,42.978438671202",642862351,R,36,037,951200,4011
+SITE-011162,"358 Timothy Lane, Ontario, NY, 14519",No_Match
+SITE-011165,"104 S. WARNER STREET, ONEIDA, NY, 13421",Match,Non_Exact,"104 N WARNER ST, ONEIDA, NY, 13421","-75.658518624962,43.094189766155",46505769,R,36,053,030102,2001
+SITE-011305,"1969 Rutgers University Boulevard, Lakewood, NJ, 08701",No_Match
+SITE-011307,"40 Turner Place, Piscataway, NJ, 08854",Match,Exact,"40 TURNER PL, PISCATAWAY, NJ, 08854","-74.448386889688,40.559828579496",60339910,L,34,023,000603,2003
+SITE-011308,"50 Flexcraft Drive, Neptune City, NJ, 07753",No_Match
+SITE-011311,"360 W. Oakland Ave, Oakland, NJ, 07436",Match,Exact,"360 W OAKLAND AVE, OAKLAND, NJ, 07436","-74.265668847687,41.018054718503",64403735,L,34,003,039100,3037
+SITE-011312,"117 Moonachie Avenue, Carlstadt, NJ, 07072",No_Match
+SITE-011315,"2904 E. State Street Ext, Hamilton, NJ, 08619",Match,Non_Exact,"2904 E STATE ST EXD, HAMILTON, NJ, 08619","-74.707468341268,40.246484147132",636219566,L,34,021,002903,1004
+SITE-011319,"879 Main Street, Sayreville, NJ, 08861",Match,Non_Exact,"879 MAIN ST, SAYREVILLE, NJ, 08872","-74.31916396151,40.475378893695",639716209,L,34,023,009200,1018
+SITE-011455,"10056 US Hwy 52 North, Ansonville, NC, 28007",No_Match
+SITE-011457,"4833 W Gate City Blvd, Greensboro, NC, 27407",No_Match
+SITE-011463,"198A Bosch Blvd, New Bern, NC, 28562",Match,Non_Exact,"198A BOSCH BLVD, NEW BERN, NC, 28562","-77.111672165488,35.134834512607",34110754,R,37,049,960501,2021
+SITE-011467,"3055 Sweetencreek Rd., Asheville, NC, 28803",No_Match
+SITE-011471,"2075 Valway Road, Lenoir, NC, 28645",No_Match
+SITE-011474,"7246 Wright Road, Thomasville, NC, 27360",Match,Exact,"7246 WRIGHT RD, THOMASVILLE, NC, 27360","-80.04712858151,35.835979636671",20441393,L,37,151,031501,4021
+SITE-011601,"232 Industrial Park Road, Sweetwater, TN, 37874",Tie
+SITE-011606,"200 Commerce Way, Pulaski, TN, 38478",No_Match
+SITE-011607,"398 Innovation Drive, Johnson City, TN, 37604",No_Match
+SITE-011613,"600 Vista Drive, Sparta, TN, 38583",No_Match
+SITE-011614,"1209 New Tullahoma Hwy, Shelbyville, TN, 37160",No_Match
+SITE-011622,"65 Industrial Park, Oakland, TN, 38060",Match,Non_Exact,"65 INDUSTRIAL PARK RD, OAKLAND, TN, 38060","-89.519114705395,35.222053341592",617568664,L,47,047,060403,2001
+SITE-011754,"40 Wburg Plastics Road, Williamsburg, KY, 40769",No_Match
+SITE-011756,"70 INDUSTRIAL DRIVE NORTH, Morgantown, KY, 42261",No_Match
+SITE-011758,"3 Carbon Way, Richwood, KY, 41094",Match,Non_Exact,"3 CARBON WAY, WALTON, KY, 41094","-84.610724133948,38.922782958741",81965059,R,21,015,070606,3002
+SITE-011907,"1 Polymer Place, Blackstone, VA, 23824",No_Match
+SITE-011911,"270 Pickett's Line, Newport News, VA, 23603",Match,Non_Exact,"270 PICKETTS LN, NEWPORT NEWS, VA, 23603","-76.574404871008,37.174246564037",103821140,R,51,700,032400,1013
+SITE-011913,"3600 Discovery Drive, Chester, VA, 23836",No_Match
+SITE-011914,"3585 Klockner Road, Gordonsville, VA, 22942",Match,Non_Exact,"3585 KLOECKNER RD, GORDONSVILLE, VA, 22942","-78.207262170224,38.116776749436",225541344,R,51,109,950302,2019
+SITE-012001,"325 PAUL AVE, ST LOUIS, MO, 63135",Match,Exact,"325 PAUL AVE, SAINT LOUIS, MO, 63135","-90.296950004773,38.739127725722",100146291,L,29,189,212400,2007
+SITE-012003,"2200 PLATTIN ROAD, PERRYVILLE, MO, 63775",No_Match
+SITE-012004,"1311 Iron St., North Kansas City, MO, 64116",Match,Exact,"1311 IRON ST, NORTH KANSAS CITY, MO, 64116","-94.571531469922,39.132511843485",89757103,R,29,047,022100,6121
+SITE-012006,"2000 East James Boulevard, St. James, MO, 65559",No_Match
+SITE-012007,"701 INDUSTRIAL DR., PERRYVILLE, MO, 63775",Match,Exact,"701 INDUSTRIAL DR, PERRYVILLE, MO, 63775","-89.868296297516,37.743839486143",637592705,L,29,157,470300,2006
+SITE-012009,"8 Research Park Drive, St. Charles, MO, 63304",Match,Exact,"8 RESEARCH PARK DR, SAINT CHARLES, MO, 63304","-90.691531544204,38.710417368402",606669627,L,29,183,980000,1018
+SITE-012010,"831 S. 21st Street, St. Louis, MO, 63103",Match,Exact,"831 S 21ST ST, SAINT LOUIS, MO, 63103","-90.212905355333,38.623041850734",107605169,R,29,510,127400,3004
+SITE-012012,"6500 N. Brown Station Rd, Columbia, MO, 65202",Match,Exact,"6500 N BROWN STATION RD, COLUMBIA, MO, 65202","-92.266382773256,39.028414115781",23489801,R,29,019,001506,2005
+SITE-012013,"1400 OLD HIGHWAY 141, FENTON, MO, 63026",Match,Non_Exact,"1400 S OLD HIGHWAY 141, FENTON, MO, 63026","-90.442969239594,38.484571437462",607828746,L,29,099,700213,2008
+SITE-012016,"834 HAYNE STREET, SPARTANBURG, SC, 29305",Match,Non_Exact,"834 HAYNE ST, SPARTANBURG, SC, 29301","-81.958043563715,34.960573496177",19491871,R,45,083,021700,2001
+SITE-012017,"2060 CORPORATE WAY, SUMTER, SC, 29154",Match,Exact,"2060 CORPORATE WAY, SUMTER, SC, 29154","-80.381362645364,33.861323877227",202675447,L,45,085,001903,2024
+SITE-012019,"1886 Merritt Rd, Fort Mill, SC, 29715",Match,Exact,"1886 MERRITT RD, FORT MILL, SC, 29715","-80.910353101849,35.029970508512",19789826,R,45,091,061008,3015
+SITE-012022,"485 Lakeshore Parkway, Rock Hill, SC, 29730",Match,Exact,"485 LAKESHORE PKWY, ROCK HILL, SC, 29730","-81.001380238594,34.929750709655",19825039,R,45,091,060200,2003
+SITE-012026,"126 Glassmaster Road, Lexington, SC, 29072",Match,Exact,"126 GLASSMASTER RD, LEXINGTON, SC, 29072","-81.229639476326,33.962548391014",647022800,R,45,063,021030,1051
+SITE-012029,"1610 Engineers Road, Belle Chasse, LA, 70037",Match,Exact,"1610 ENGINEERS RD, BELLE CHASSE, LA, 70037","-90.025530326375,29.851766856316",191952716,L,22,075,050202,1048
+SITE-012031,"503 Main Street, Belle Chasse, LA, 70037",Match,Exact,"503 MAIN ST, BELLE CHASSE, LA, 70037","-89.978762856073,29.873788772701",191950670,R,22,075,050201,2023
+SITE-012034,"1330 W. Willow Street, Lafayette, LA, 70506",Match,Exact,"1330 W WILLOW ST, LAFAYETTE, LA, 70506","-92.038007837566,30.24453769788",85639626,L,22,055,000700,2003
+SITE-012035,"6829 South Choctaw Drive, Baton Rouge, LA, 70806",Match,Exact,"6829 S CHOCTAW DR, BATON ROUGE, LA, 70806","-91.120418866499,30.470038464722",606176041,L,22,033,001102,1002
+SITE-016000,"500 N Ellis Rd, Suite A, Jacksonville, FL, 32254",Match,Non_Exact,"500 ELLIS RD N, JACKSONVILLE, FL, 32254","-81.74359658015,30.332365127976",83888506,L,12,031,011800,3011
+SITE-016001,"2150 W Sandlake Rd, Orlando, FL, 32809",Match,Non_Exact,"2150 SAND LAKE RD, ORLANDO, FL, 32809","-81.405731808121,28.45014691238",638654274,L,12,095,016902,1046
+SITE-016002,"355 Center Court, Venice, FL, 34285",Match,Exact,"355 CENTER CT, VENICE, FL, 34285","-82.429028829082,27.082283644973",16379916,L,12,115,002729,2023
+SITE-016003,"4211 Amberjack Blvd., Plant City, FL, 33566",Match,Exact,"4211 AMBERJACK BLVD, PLANT CITY, FL, 33566","-82.059792794575,28.020737242673",104584109,L,12,057,013001,1059
+SITE-016004,"4405 Northeast 82nd Ave., Wildwood, FL, 34785",Match,Exact,"4405 NE 82ND AVE, WILDWOOD, FL, 34785","-82.031374980439,28.877459593355",642215266,R,12,119,911402,2003
+SITE-016006,"11000 NW 32nd Avenue, Miami, FL, 33167",Match,Exact,"11000 NW 32ND AVE, MIAMI, FL, 33167","-80.251081636312,25.873969466374",640556411,L,12,086,000508,1022
+SITE-016007,"4330 20th St., Zephyrhills, FL, 33540",Match,Non_Exact,"4330 20TH ST, ZEPHYRHILLS, FL, 33542","-82.171458127581,28.221296524425",86402520,R,12,101,033102,1003
+SITE-016008,"1070 County Line Rd, Lakeland, FL, 33815",Match,Exact,"1070 COUNTY LINE RD, LAKELAND, FL, 33815","-82.055783566379,28.03113138367",638651594,R,12,105,012004,2013
+SITE-016009,"5135 Drane Field Road, Lakeland, FL, 33811",Match,Exact,"5135 DRANE FIELD RD, LAKELAND, FL, 33811","-82.050342918616,27.996595329381",104838065,R,12,105,012004,2036
+SITE-016010,"5555 W Beaver Street, Jacksonville, FL, 32254",Match,Exact,"5555 W BEAVER ST, JACKSONVILLE, FL, 32254","-81.742561106876,30.325619640573",83889142,R,12,031,011800,3069
+SITE-016011,"6769 White Drive, West Palm Beach, FL, 33407",Match,Exact,"6769 WHITE DR, WEST PALM BEACH, FL, 33407","-80.105376992537,26.775954551758",644219465,L,12,099,001002,3009
+SITE-016012,"3000 MELLONVILLE AVE, BLDG 422, SANFORD, FL, 32773",Match,Non_Exact,"3000 S MELLONVILLE AVE, SANFORD, FL, 32773","-81.256183395317,28.774467112982",93750864,L,12,117,021000,1030
+SITE-016013,"6831 Stuart Ave, Jacksonville, FL, 32254",Match,Exact,"6831 STUART AVE, JACKSONVILLE, FL, 32254","-81.759641957621,30.317580700689",83888417,L,12,031,012100,1097
+SITE-016015,"11825 NW 100th Road Suite 4, Medley, FL, 33178",Match,Exact,"11825 NW 100TH RD, MEDLEY, FL, 33178","-80.363890541474,25.876810856329",642075384,L,12,086,981100,1069
+SITE-016016,"4724 Transport Drive, Tampa, FL, 33605",Match,Exact,"4724 TRANSPORT DR, TAMPA, FL, 33605","-82.404823362746,27.957911675207",104636812,L,12,057,003700,1052
+SITE-016017,"202 Progress Rd., Auburndale, FL, 33823",Match,Exact,"202 PROGRESS RD, AUBURNDALE, FL, 33823","-81.781683831165,28.07097870517",104893279,L,12,105,013002,4005
+SITE-016018,"333 W. Michigan St, Orlando, FL, 32806",Match,Exact,"333 W MICHIGAN ST, ORLANDO, FL, 32806","-81.382148137676,28.512922539268",94283628,R,12,095,018500,3049
+SITE-016100,"8170 Alcovy Road NE, Covington, GA, 30014",Match,Exact,"8170 ALCOVY RD NE, COVINGTON, GA, 30014","-83.845876602905,33.614461723125",638128047,R,13,217,100301,2027
+SITE-016101,"4640 Lewis Rd, Stone Mountain, GA, 30083",Match,Exact,"4640 LEWIS RD, STONE MOUNTAIN, GA, 30083","-84.199820446691,33.8290779673",23405852,L,13,089,021910,4015
+SITE-016102,"1501 Rockdale Industrial Blvd, Conyers, GA, 30012",Match,Exact,"1501 ROCKDALE INDUSTRIAL BLVD, CONYERS, GA, 30012","-84.053420355422,33.676736282557",23752135,L,13,247,060310,3010
+SITE-016103,"100 Business Center Drive, Stockbridge, GA, 30281",Match,Exact,"100 BUS CENTER DR, STOCKBRIDGE, GA, 30281","-84.208913578859,33.518092938587",23208520,L,13,151,070114,1024
+SITE-016104,"725 Raco Drive, Lawrenceville, GA, 30045",Match,Non_Exact,"725 RACO DR, LAWRENCEVILLE, GA, 30046","-84.026496335691,33.958291611653",88945469,L,13,135,050536,2008
+SITE-016105,"2100 Steeda Way, Valdosta, GA, 31601",No_Match
+SITE-016106,"540 Hackett Mill Road, Ringgold, GA, 30736",Match,Exact,"540 HACKETT MILL RD, RINGGOLD, GA, 30736","-85.114277538501,34.901421213671",66700770,L,13,047,030305,1009
+SITE-016107,"6140 Duquesne Drive, Atlanta, GA, 30336",Match,Non_Exact,"6140 DUQUESNE DR SW, ATLANTA, GA, 30336","-84.59567839895,33.715767895956",17433495,R,13,121,010313,3029
+SITE-016108,"2308 Dalton Industrial Court, Dalton, GA, 30721",No_Match
+SITE-016109,"201 Enterprise Drive, Calhoun, GA, 30701",No_Match
+SITE-016110,"805 Satellite Blvd NW, Suwanee, GA, 30024",Match,Non_Exact,"805 SATELLITE BLVD, SUWANEE, GA, 30024","-84.066258957016,34.027267080056",88953449,L,13,135,050224,1019
+SITE-016111,"13129 Harland Drive, Covington, GA, 30014",Match,Non_Exact,"13129 HARLAND DR NE, COVINGTON, GA, 30014","-83.83640168454,33.618895776758",23617114,R,13,217,100301,2003
+SITE-016112,"300 Fisk Drive, Atlanta, GA, 30336",Match,Non_Exact,"300 FISK DR SW, ATLANTA, GA, 30336","-84.585903378419,33.724471347057",17332112,L,13,121,010313,3008
+SITE-016113,"1005 Valley Drive, Perry, GA, 31069",Match,Exact,"1005 VALLEY DR, PERRY, GA, 31069","-83.772698760873,32.465923717005",639586591,L,13,153,021300,1051
+SITE-016114,"1775 Macleod Dr., Lawrenceville, GA, 30043",Match,Exact,"1775 MACLEOD DR, LAWRENCEVILLE, GA, 30043","-84.061652405756,33.964567216036",637976973,L,13,135,050562,2009
+SITE-016115,"6795 Jonesboro Rd, Morrow, GA, 30260",Match,Exact,"6795 JONESBORO RD, MORROW, GA, 30260","-84.343699761024,33.567357629366",23319794,R,13,063,040417,3013
+SITE-016116,"6220 Duquesne Dr SW, Atlanta, GA, 30336",Match,Exact,"6220 DUQUESNE DR SW, ATLANTA, GA, 30336","-84.597708174616,33.718157356736",17433495,R,13,121,010313,3029
+SITE-016117,"6195 Purdue Drive, Atlanta, GA, 30336",Match,Non_Exact,"6195 PURDUE DR SW, ATLANTA, GA, 30336","-84.596501011609,33.72078183707",17332075,R,13,121,010313,3029
+SITE-016119,"600 Poplar Drive, Thomaston, GA, 30286",Match,Non_Exact,"600 POPLAR GROVE DR, THOMASTON, GA, 30286","-84.27890006445,32.916526517773",83692093,L,13,293,010500,4000
+SITE-016120,"197 Royal Drive SE, Calhoun, GA, 30701",Match,Non_Exact,"197 ROYAL DR, CALHOUN, GA, 30701","-84.923443296611,34.449139078019",636442535,L,13,129,970602,2045
+SITE-016200,"2150 Elmwood Avenue, Buffalo, NY, 14207",Match,Exact,"2150 ELMWOOD AVE, BUFFALO, NY, 14207","-78.878406915574,42.955409294972",48288564,L,36,029,005600,2007
+SITE-016201,"900 Bradley Hill Road, Blauvelt, NY, 10913",Match,Exact,"900 BRADLEY HILL RD, BLAUVELT, NY, 10913","-73.943198008467,41.07573401499",620638029,L,36,087,013003,2006
+SITE-016202,"1400 Clinton St, Buffalo, NY, 14206",Match,Exact,"1400 CLINTON ST, BUFFALO, NY, 14206","-78.824186299907,42.873739783654",48301112,L,36,029,016300,2005
+SITE-016203,"300 Lower Warren Street, Queensbury, NY, 12804",Match,Exact,"300 LOWER WARREN ST, QUEENSBURY, NY, 12804","-73.611860073229,43.310390411667",173924717,R,36,113,070603,1019
+SITE-016204,"120 Barlow St, Canastota, NY, 13032",Match,Exact,"120 BARLOW ST, CANASTOTA, NY, 13032","-75.757913335911,43.077464516283",46505090,R,36,053,030300,2021
+SITE-016205,"18 Champeney Terrace, Rochester, NY, 14605",Match,Exact,"18 CHAMPENEY TER, ROCHESTER, NY, 14605","-77.590921317304,43.163297980006",14539204,L,36,055,009301,2000
+SITE-016206,"3967 Buffalo St., Marion, NY, 14505",Match,Exact,"3967 BUFFALO ST, MARION, NY, 14505","-77.190896760676,43.143920675894",14910528,R,36,117,020500,2001
+SITE-016300,"100 KENPAK LANE, MARSHALL, NC, 28753",No_Match
+SITE-016301,"621 Virginia St SW, Lenoir, NC, 28645",Match,Exact,"621 VIRGINIA ST SW, LENOIR, NC, 28645","-81.553176506927,35.895980175748",45853914,R,37,027,030300,2000
+SITE-016303,"3240 N. Ohenry Blvd., Greensboro, NC, 27405",Match,Exact,"3240 N OHENRY BLVD, GREENSBORO, NC, 27405","-79.751501779432,36.119973892021",131114773,R,37,081,015402,3002
+SITE-016304,"482 East Plaza Drive, Mooresville, NC, 28115",Match,Exact,"482 E PLAZA DR, MOORESVILLE, NC, 28115","-80.814285596644,35.597110224676",46005632,R,37,097,061601,2001
+SITE-016305,"1625 Sheep Farm Rd, Mt Airy, NC, 27030",Match,Exact,"1625 SHEEP FARM RD, MOUNT AIRY, NC, 27030","-80.603085476669,36.448987196533",154199723,L,37,171,930202,1041
+SITE-016306,"2020 W Front St, Statesville, NC, 28677",Match,Exact,"2020 W FRONT ST, STATESVILLE, NC, 28677","-80.922803081884,35.788782172431",45984998,R,37,097,060400,2007
+SITE-016307,"318 Blount St, Fayetteville, NC, 28301",Match,Exact,"318 BLOUNT ST, FAYETTEVILLE, NC, 28301","-78.884801796031,35.0473776767",64201818,R,37,051,003800,2052
+SITE-016308,"188 Side Track Drive, Statesville, NC, 28625",Match,Exact,"188 SIDE TRACK DR, STATESVILLE, NC, 28625","-80.841693010976,35.763715248189",46032445,R,37,097,060603,2040
+SITE-016309,"10701 S. Commerce Blvd, Charlotte, NC, 28273",Match,Exact,"10701 S COMMERCE BLVD, CHARLOTTE, NC, 28273","-80.93236654947,35.124845632968",70571347,L,37,119,980200,1021
+SITE-016310,"1250 Sand Hill Road, Candler, NC, 28715",No_Match
+SITE-016311,"289 Rolling Hill Road, Mooresville, NC, 28117",Match,Exact,"289 ROLLING HILL RD, MOORESVILLE, NC, 28117","-80.860150126594,35.584807125525",656567991,L,37,097,061403,1013
+SITE-016312,"10300 Claude Freeman Drive, Charlotte, NC, 28262",Match,Exact,"10300 CLAUDE FREEMAN DR, CHARLOTTE, NC, 28262","-80.758347487998,35.334375865633",70521905,L,37,119,005533,1004
+SITE-016313,"171 Fairground Rd, Spindale, NC, 28160",Match,Exact,"171 FAIRGROUND RD, SPINDALE, NC, 28160","-81.906630535706,35.3510498528",639994906,R,37,161,960800,1006
+SITE-016314,"125 Industrial Park Rd, Hendersonville, NC, 28792",Match,Non_Exact,"125 INDUSTRIAL DR, HENDERSONVILLE, NC, 28739","-82.582283210471,35.325971603383",152313234,L,37,089,930703,2024
+SITE-016400,"300 Mill Street, Sheboygan Falls, WI, 53085",Match,Exact,"300 MILL ST, SHEBOYGAN FALLS, WI, 53085","-87.821363935654,43.725314108025",657115151,R,55,117,010601,1041
+SITE-016401,"1615 Matthews St, Neenah, WI, 54956",Match,Exact,"1615 MATTHEWS ST, NEENAH, WI, 54956","-88.469702978824,44.17252647046",74493031,R,55,139,003300,1010
+SITE-016402,"8200 North Faulkner Road, Milwaukee, WI, 53224",Match,Exact,"8200 N FAULKNER RD, MILWAUKEE, WI, 53224","-88.02178890821,43.166838414084",77763542,L,55,079,000102,2002
+SITE-016403,"210 S Arch St, Janesville, WI, 53548",Match,Exact,"210 S ARCH ST, JANESVILLE, WI, 53548","-89.045033283746,42.677215430251",653399404,R,55,105,000400,4008
+SITE-016404,"751 N Vickerman Road, Milton, WI, 53563",No_Match
+SITE-016405,"1474 Putman Parkway, Milton, WI, 53563",Match,Exact,"1474 PUTMAN PKWY, MILTON, WI, 53563","-88.917981256843,42.765555450206",646412538,L,55,105,003102,3054
+SITE-016406,"2800 18th street, Two Rivers, WI, 54241",Match,Exact,"2800 18TH ST, TWO RIVERS, WI, 54241","-87.586879708863,44.149910536009",642077060,R,55,071,005400,2000
+SITE-016407,"426 Hitchcock Street, Baraboo, WI, 53913",Match,Exact,"426 HITCHCOCK ST, BARABOO, WI, 53913","-89.752000472153,43.462182630526",86533452,L,55,111,000303,1073
+SITE-016409,"8430 Murphy Dr, Middleton, WI, 53562",Match,Exact,"8430 MURPHY DR, MIDDLETON, WI, 53562","-89.529138701688,43.098505146901",49502862,L,55,025,010908,1052
+SITE-016410,"2151 American Blvd, De Pere, WI, 54115",Match,Exact,"2151 AMERICAN BLVD, DE PERE, WI, 54115","-88.106852543623,44.419532609447",640690994,L,55,009,010202,2022
+SITE-016500,"3511 Engle Rd, Fort Wayne, IN, 46809",Match,Exact,"3511 ENGLE RD, FORT WAYNE, IN, 46809","-85.185291767518,41.04556527373",6380929,L,18,003,003700,1005
+SITE-016501,"2121 N ANGELINA LANE, BLOOMINGTON, IN, 47404",No_Match
+SITE-016502,"889 W Gach Rd, Princeton, IN, 47670",Match,Non_Exact,"889 GACH RD, PRINCETON, IN, 47670","-87.580745901268,38.329522913308",641208021,R,18,051,050402,1040
+SITE-016503,"701 Eisenhower Drive N, Goshen, IN, 46526",Match,Exact,"701 EISENHOWER DR N, GOSHEN, IN, 46526","-85.823552273838,41.556034744789",604700950,R,18,039,000302,5018
+SITE-016504,"5504 Foundation Dr, Evansville, IN, 47725",Match,Exact,"5504 FOUNDATION DR, EVANSVILLE, IN, 47725","-87.483638977646,38.11620708417",39799634,R,18,163,010701,1006
+SITE-016506,"4100 Profile Parkway, Bloomington, IN, 47404",Match,Exact,"4100 PROFILE PKWY, BLOOMINGTON, IN, 47404","-86.584074271662,39.174646640919",42332717,L,18,105,001301,3014
+SITE-016507,"10485 E 1250 N, Odon, IN, 47562",No_Match
+SITE-016508,"111 S. Progress Dr. East, Kendallville, IN, 46755",Match,Non_Exact,"111 PROGRESS DR E, KENDALLVILLE, IN, 46755","-85.221400667491,41.444548050599",635820612,R,18,113,971700,4003
+SITE-016510,"300 Industrial Pkwy, Richmond, IN, 47374",Match,Exact,"300 INDUSTRIAL PKWY, RICHMOND, IN, 47374","-84.823558865257,39.825450865169",31342899,R,18,177,001102,2013
+SITE-016511,"1401 East Memorial Drive, Muncie, IN, 47302",Match,Exact,"1401 E MEMORIAL DR, MUNCIE, IN, 47302","-85.371249531183,40.178252126308",30838468,R,18,035,001500,1007
+SITE-016512,"14636 Foundation Ave, Evansville, IN, 47725",Match,Exact,"14636 FOUNDATION AVE, EVANSVILLE, IN, 47725","-87.485364001093,38.111276009553",39807225,R,18,163,010701,1006
+SITE-016513,"4620 West 84th Street, Building II, Suite 200, Indianapolis, IN, 46268",Match,Non_Exact,"4620 W 84TH ST, INDIANAPOLIS, IN, 46268","-86.236824437556,39.907096574488",108025228,R,18,097,310105,1002
+SITE-016514,"6101 Lower Harmony Road, Mt. Vernon, IN, 47620",Match,Non_Exact,"6101 LOWER NEW HARMONY RD, MOUNT VERNON, IN, 47620","-87.916036391676,37.958228200068",39744542,L,18,129,040500,2031
+SITE-016515,"4002 Montdale Park Drive, Valparaiso, IN, 46383",Match,Exact,"4002 MONTDALE PARK DR, VALPARAISO, IN, 46383","-87.01352081838,41.444968694244",119921792,R,18,127,051009,3036
+SITE-016516,"630 Commerce Road, Richmond, IN, 47374",Match,Exact,"630 COMMERCE RD, RICHMOND, IN, 47374","-84.825085686178,39.838359435384",31336756,L,18,177,001102,1046
+SITE-016517,"Five Bottle Drive, SR 352, Oxford, IN, 47971",No_Match
+SITE-016518,"6579 W County Road 350 N, Greenfield, IN, 46140",Match,Non_Exact,"6579 W 350 N, GREENFIELD, IN, 46140","-85.926562240648,39.834256478756",31085944,R,18,059,410901,2012
+SITE-016519,"300 Dewey St, Argos, IN, 46501",Match,Exact,"300 DEWEY ST, ARGOS, IN, 46501","-86.249615562217,41.23202925548",643186047,L,18,099,020800,2074
+SITE-016520,"2600 Troy Ave, New Castle, IN, 47362",Match,Exact,"2600 TROY AVE, NEW CASTLE, IN, 47362","-85.347551737298,39.910010261004",29985604,R,18,065,976600,2021
+SITE-016521,"902 Buffaloville Rd, Dale, IN, 47523",Match,Exact,"902 BUFFALOVILLE RD, DALE, IN, 47523","-86.991046838163,38.158409788858",7986217,L,18,147,952702,3027
+SITE-016522,"3615 Voorde Drive, South Bend, IN, 46628",Match,Exact,"3615 VOORDE DR, SOUTH BEND, IN, 46628","-86.299777661462,41.69860074444",8051924,R,18,141,011001,2060
+SITE-019100,"3601 North I-35, Gainesville, TX, 76240",No_Match
