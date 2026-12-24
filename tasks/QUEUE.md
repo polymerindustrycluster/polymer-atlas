@@ -914,3 +914,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-valensil-repair-1222 2026-12-22` **ATLAS-33 · Take one wrong process off the ValenSil Avon plant.** The audit of #690 found a second ValenSil plant in Avon Lake. The company record keeps the value. [Replay](pic18-plant-process-repair-2026-12-22/README.md)
 
 - [ ] `claimed:atlas-gate-sam-extract-1223 2026-12-23` **ATLAS-26 · Let the merge check read SAM.gov addresses.** A gate route for the public extract, with planted errors. No data change. [Route](gate-sam-extract-2026-12-23/README.md)
+
+- [ ] `claimed:atlas-smithers-offers-1223 2026-12-23` **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
