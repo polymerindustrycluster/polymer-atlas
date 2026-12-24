@@ -1494,3 +1494,16 @@ OSHA job-title batches, since 1 of the 5 plants from that source passed. The rea
 - **Effect:** one Codex review each, its findings fixed, and no second round or Gemini review of the finished batch. This departs from
   AGENTS.md section 2a rule 4 for these five only. The required GitHub checks stayed on, and a thread that built none of it merges.
 - **Decided by:** the repo owner, in session, 2026-12-23.
+
+## 2026-12-23 · Owner answer: streets for the rest of Ohio
+
+The question said that dated government filings could fill 114 missing plant streets outside Northeast Ohio, that they would also
+give 46 size ranges, and that a test on known addresses was right at 96 of 98. The owner chose **“Yes, all 114”**.
+
+This lifts the national evidence freeze for streets in Ohio only, by the rule of `tasks/pic18-street-fill-2026-11-22`. As in that
+pass, a dated filing is enough for a tier A or B site; the 2026-11-06 pass had asked for the company's own page.
+
+The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked more of filings since 2026-12-01, and the other
+12 failed it or point at a sister building, a shared street or a headquarters. One Northeast Ohio street from the owner's second answer that day,
+“Build it, keep it on this Mac”, rides along: five passed the November rule and one passes today's. See the
+[task record](tasks/rest-ohio-street-fill-2026-12-23/README.md).
