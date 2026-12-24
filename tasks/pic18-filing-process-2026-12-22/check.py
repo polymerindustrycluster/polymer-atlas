@@ -32,7 +32,7 @@ OSHA_URL = "https://www.osha.gov/sites/default/files/ITA_Case_Detail_Data_2024_t
 UNIT = "EPDM Rubber Roofing Line: calendering/extrusion line (2 calenders and 2 extruders)"
 HOLDER = "permittee: Johns Manville-Milan Plant; address: 49 Lockwood Rd, Milan, OH 44846"
 TITLE = "the job title does not name blow molding"
-PERMIT = "Ohio EPA Air Services eDocument 4073758, facility 0322002004, permit P0139406, issued 2026-04-07"
+PERMIT = "Ohio EPA Air Services eDocument 4073758, permit P0139406, issued 2026-04-07"
 AS_OF = date(2026, 12, 23)
 
 
