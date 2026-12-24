@@ -1,0 +1,59 @@
+person_id,field,value,quote,url
+PERSON-000071,role,professor,Dr. Holly Martin Professor,https://ysu.edu/people/holly-martin
+PERSON-000075,role,professor,Distinguished Professor Emeritus,https://www.uakron.edu/polymer/about-us/our-people/emeritus
+PERSON-000080,role,associate_professor,"Associate Professor, Department of Macromolecular Science and Engineering",https://case.edu/engineering/about/faculty-and-staff-directory/svetlana-morozova
+PERSON-000723,role,professor,Associate Vice President for Research and Innovation and Professor,https://miamioh.edu/profiles/cas/rick-page.html
+PERSON-000002,lab_url,https://www.bgsu.edu/sivagroup/,Jayaraman Sivaguru (Siva) is the Distinguished University Professor,https://www.bgsu.edu/sivagroup/
+PERSON-000015,lab_url,https://case.edu/engineering/groups/leizhu/,Lei Zhu Group,https://case.edu/engineering/groups/leizhu/
+PERSON-000028,lab_url,https://www.ohio.edu/cas/research/facilities-labs/held-lab,The Held Lab,https://www.ohio.edu/cas/research/facilities-labs/held-lab
+PERSON-000043,lab_url,https://blogs.uakron.edu/dhinojwala/,Prof. Ali Dhinojwala Research Group,https://blogs.uakron.edu/dhinojwala/
+PERSON-000046,lab_url,https://blogs.uakron.edu/khabaz/,Fardin Khabaz (Principal Investigator),https://blogs.uakron.edu/khabaz/
+PERSON-000047,lab_url,https://blogs.uakron.edu/astleylab/,Welcome to the lab of Henry Astley at the University of Akron,https://blogs.uakron.edu/astleylab/
+PERSON-000050,lab_url,https://blogs.uakron.edu/jialab/,The Jia Research Group,https://blogs.uakron.edu/jialab/
+PERSON-000052,lab_url,https://blogs.uakron.edu/mtsige/,The Mesfin Tsige Lab,https://blogs.uakron.edu/mtsige/
+PERSON-000055,lab_url,https://www.uakron.edu/rheology/,Shi-Qing Wang,https://www.uakron.edu/rheology/
+PERSON-000057,lab_url,https://schuang.uakron.edu,Steven S.C. Chuang,https://schuang.uakron.edu
+PERSON-000058,lab_url,https://tianboliu.uakron.edu/,Tianbo Liu's Lab at The University of Akron,https://tianboliu.uakron.edu/
+PERSON-000060,lab_url,https://ohme.uakron.edu/,Prof. Xiong Gong,https://ohme.uakron.edu/
+PERSON-000061,lab_url,https://nano.uakron.edu/,Xiang Li and Yu Zhu,https://nano.uakron.edu/
+PERSON-000066,lab_url,https://sites.google.com/udayton.edu/NEMLab,"Dr. Erick S. Vasquez, Associate Professor in the Department of Chemical and Materials Engineering at the University of Dayton, leads the group.",https://sites.google.com/udayton.edu/NEMLab
+PERSON-000076,lab_url,https://aaml.uakron.edu/,directed by Dr. Jae-Won Choi,https://aaml.uakron.edu/
+PERSON-000079,lab_url,http://blogs.uakron.edu/cmp/,Dr Zhou's Group,http://blogs.uakron.edu/cmp/
+PERSON-000081,lab_url,https://caslabs.case.edu/sauve/,Sauvé’s Research Group,https://caslabs.case.edu/sauve/
+PERSON-000083,lab_url,https://sites.google.com/case.edu/duval-lab/home,Prof. Duval,https://sites.google.com/case.edu/duval-lab/home
+PERSON-000095,lab_url,https://research.cbc.osu.edu/sevov.1/,Christo S. Sevov,https://research.cbc.osu.edu/sevov.1/
+PERSON-000099,lab_url,https://u.osu.edu/li.11017/,Dr. Jinghua Li,https://u.osu.edu/li.11017/
+PERSON-000102,lab_url,https://research.cbc.osu.edu/mcgrier.1/,"Psaras McGrier, Ph.D.",https://research.cbc.osu.edu/mcgrier.1/
+PERSON-000103,lab_url,https://research.cbc.osu.edu/bong.6/,Dennis Bong,https://research.cbc.osu.edu/bong.6/
+PERSON-000723,lab_url,https://sites.google.com/a/miamioh.edu/pagelab,Page Laboratory,https://sites.google.com/a/miamioh.edu/pagelab
+PERSON-000830,lab_url,https://sites.miamioh.edu/zanjani-research-group/,Zanjani Research Group,https://sites.miamioh.edu/zanjani-research-group/
+PERSON-001178,lab_url,https://sites.google.com/kenyon.edu/getzlerlab/home,Prof. Getzler,https://sites.google.com/kenyon.edu/getzlerlab/home
+PERSON-001322,lab_url,https://academic.csuohio.edu/uz-lab/,"Metin Uz, PhD",https://academic.csuohio.edu/uz-lab/
+PERSON-001329,lab_url,https://research.cbc.osu.edu/olesik.1/,Olesik Research Group,https://research.cbc.osu.edu/olesik.1/
+PERSON-001330,lab_url,https://modarelli.uakron.edu/,Meet Dave Modarelli,https://modarelli.uakron.edu/
+PERSON-001332,lab_url,https://sites.google.com/a/udayton.edu/bifflab,Biffinger Research Group,https://sites.google.com/a/udayton.edu/bifflab
+PERSON-002009,lab_url,http://ceas.uc.edu/research/centers-labs/bioresponsive-materials-lab,Director & Principal Investigator John Robert Martin,http://ceas.uc.edu/research/centers-labs/bioresponsive-materials-lab
+PERSON-002105,lab_url,https://caslabs.case.edu/samia/,Welcome to the Samia Research Group website!,https://caslabs.case.edu/samia/
+PERSON-002116,lab_url,https://u.osu.edu/smsl/,Professor Marcelo Dapino,https://u.osu.edu/smsl/
+PERSON-002431,lab_url,https://caslabs.case.edu/protasiewicz/,Protasiewicz Research Group,https://caslabs.case.edu/protasiewicz/
+PERSON-000006,public_profile_url,https://case.edu/engineering/about/faculty-and-staff-directory/alex-jamieson,Alex Jamieson,https://case.edu/engineering/about/faculty-and-staff-directory/alex-jamieson
+PERSON-000012,public_profile_url,https://case.edu/engineering/about/faculty-and-staff-directory/ica-manas-zloczower,Ica Manas-Zloczower,https://case.edu/engineering/about/faculty-and-staff-directory/ica-manas-zloczower
+PERSON-000014,public_profile_url,https://engineering.case.edu/about/school-directory/john-blackwell,John Blackwell,https://engineering.case.edu/about/school-directory/john-blackwell
+PERSON-000018,public_profile_url,https://case.edu/engineering/about/faculty-and-staff-directory/valentin-rodionov,Valentin Rodionov,https://case.edu/engineering/about/faculty-and-staff-directory/valentin-rodionov
+PERSON-000021,public_profile_url,https://www.kent.edu/materials-science/profile/hiroshi-yokoyama,Hiroshi Yokoyama,https://www.kent.edu/materials-science/profile/hiroshi-yokoyama
+PERSON-000023,public_profile_url,https://www.kent.edu/amlci/oleg-d-lavrentovich,Oleg D. Lavrentovich,https://www.kent.edu/amlci/oleg-d-lavrentovich
+PERSON-000024,public_profile_url,https://www.kent.edu/amlci/peter-palffy-muhoray,Peter Palffy-Muhoray,https://www.kent.edu/amlci/peter-palffy-muhoray
+PERSON-000025,public_profile_url,https://www.kent.edu/materials-science/robin-selinger,Robin Selinger,https://www.kent.edu/materials-science/robin-selinger
+PERSON-000027,public_profile_url,https://www.ohio.edu/directory/katherine-cimatu,Katherine Cimatu,https://www.ohio.edu/directory/katherine-cimatu
+PERSON-000028,public_profile_url,https://www.ohio.edu/directory/michael-held,Michael Held,https://www.ohio.edu/directory/michael-held
+PERSON-000029,public_profile_url,https://www.ohio.edu/directory/sumit-sharma,Sumit Sharma,https://www.ohio.edu/directory/sumit-sharma
+PERSON-000069,public_profile_url,https://ysu.edu/people/bharat-yelamanchi,Dr. Bharat Yelamanchi,https://ysu.edu/people/bharat-yelamanchi
+PERSON-000070,public_profile_url,https://ysu.edu/people/clovis-linkous,Dr. Clovis Linkous,https://ysu.edu/people/clovis-linkous
+PERSON-000071,public_profile_url,https://ysu.edu/people/holly-martin,Dr. Holly Martin,https://ysu.edu/people/holly-martin
+PERSON-000080,public_profile_url,https://case.edu/engineering/about/faculty-and-staff-directory/svetlana-morozova,Svetlana Morozova,https://case.edu/engineering/about/faculty-and-staff-directory/svetlana-morozova
+PERSON-000084,public_profile_url,https://case.edu/engineering/about/faculty-and-staff-directory/laura-bruckman,Laura Bruckman,https://case.edu/engineering/about/faculty-and-staff-directory/laura-bruckman
+PERSON-000087,public_profile_url,https://www.kent.edu/physics/samuel-sprunt,Samuel Sprunt,https://www.kent.edu/physics/samuel-sprunt
+PERSON-000095,public_profile_url,https://chemistry.osu.edu/people/sevov.1,Christo Sevov,https://chemistry.osu.edu/people/sevov.1
+PERSON-000096,public_profile_url,https://biomerg.osu.edu/people/peter-polyak-phd,"Peter Polyak, Ph.D.",https://biomerg.osu.edu/people/peter-polyak-phd
+PERSON-000723,public_profile_url,https://miamioh.edu/profiles/cas/rick-page.html,"Rick Page, Ph.D.",https://miamioh.edu/profiles/cas/rick-page.html
+PERSON-002103,public_profile_url,https://dentistry.osu.edu/faculty/scott-r-schricker-phd,"Scott R. Schricker, PhD",https://dentistry.osu.edu/faculty/scott-r-schricker-phd

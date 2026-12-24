@@ -1,0 +1,25 @@
+equipment_id,access_mode,notes,access_quote,access_url
+EQP-000012,fee_for_service,Hitachi S-2600N.,Basic SEM,https://www.kent.edu/amlci/rates
+EQP-000013,fee_for_service,"Published instrument line; page reports five TT-AFMs, not five separately named rows.",Basic TT-AFM,https://www.kent.edu/amlci/rates
+EQP-000014,fee_for_service,FEI Quanta450 environmental SEM with EBL.,EBL/HR-SEM,https://www.kent.edu/amlci/rates
+EQP-000015,fee_for_service,Bruker FTIR.,FTIR Microscope,https://www.kent.edu/amlci/rates
+EQP-000016,fee_for_service,HAAKE MARS II.,HAAKE MARS II Rheometer,https://www.kent.edu/amlci/rates
+EQP-000017,fee_for_service,Olympus LEXT OLS 3100.,Confocal Laser Scanning Microscope,https://www.kent.edu/amlci/rates
+EQP-000100,fee_for_service,Environmental Effects and Coatings; one row per published instrument or analysis line. The team offers testing to outside organizations on a reimbursement basis.,Testing support for external organizations can be accomplished on a cost-effective and timely reimbursement basis,https://www.nasa.gov/glenn/research/environmental-effects-coatings/
+EQP-000101,fee_for_service,Environmental Effects and Coatings; one row per published instrument or analysis line. The team offers testing to outside organizations on a reimbursement basis.,Testing support for external organizations can be accomplished on a cost-effective and timely reimbursement basis,https://www.nasa.gov/glenn/research/environmental-effects-coatings/
+EQP-000102,fee_for_service,Environmental Effects and Coatings; one row per published instrument or analysis line. The team offers testing to outside organizations on a reimbursement basis.,Testing support for external organizations can be accomplished on a cost-effective and timely reimbursement basis,https://www.nasa.gov/glenn/research/environmental-effects-coatings/
+EQP-000103,fee_for_service,Environmental Effects and Coatings; one row per published instrument or analysis line. The team offers testing to outside organizations on a reimbursement basis.,Testing support for external organizations can be accomplished on a cost-effective and timely reimbursement basis,https://www.nasa.gov/glenn/research/environmental-effects-coatings/
+EQP-000104,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000105,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000106,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000107,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000108,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000109,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000110,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000112,fee_for_service,"Center for Materials and Sensor Characterization. Single published instrument line, not an inferred instrument count.",We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000113,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000114,fee_for_service,Center for Materials and Sensor Characterization. Single multifunction instrument; XRD class selected; SAXS capability retained in published name.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000115,fee_for_service,Center for Materials and Sensor Characterization.,We offer competitive rates for the industry users.,https://www.utoledo.edu/engineering/cmsc/workwithus.html
+EQP-000163,fee_for_service,,PolyInsight is a contract analytical testing and services laboratory,https://polyinsight.com/wp/
+EQP-000164,fee_for_service,,PolyInsight is a contract analytical testing and services laboratory,https://polyinsight.com/wp/
+EQP-000165,fee_for_service,,PolyInsight is a contract analytical testing and services laboratory,https://polyinsight.com/wp/
