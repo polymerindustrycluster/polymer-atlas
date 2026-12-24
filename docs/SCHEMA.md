@@ -2384,7 +2384,7 @@ suffix and a comma part, and these are words. The sealed 2026-12-05 dry run is r
 [2026-12-23](../DECISIONS.md#2026-12-23--samgov-as-an-address-source)). A row is `record_table=sites`, `claim_type` `address` or
 `existence`, `source_class=government_filing`, `observed_date` the registration's last update, and `source_ref`
 `SAM.gov public extract <yyyy-mm-dd>, UEI <12 characters>, last updated <yyyy-mm-dd> (raw/sam/<snapshot>/<file>@<row>)`. `<row>` counts
-the file's data rows from 1, after its header line. `claim_detail` ends
+the file's data rows from 1, after its header line. `notes` is empty, and `claim_detail` is exactly `SAM.gov physical address; ` then
 `quote: legal_name: <name>; dba_name: <name>; physical_address: <street>, <city>, <state> <zip5>; sam_extract_code: <code>; evs_source: <source>`,
 as the extract states them, with `dba_name` left out when the extract has none and a blank `evs_source` written `—`. The binding gate
 passes a row only if the citation has every part, the quote holds exactly those fields, `sam_extract_code` is `A` (active),

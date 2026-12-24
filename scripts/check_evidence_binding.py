@@ -648,13 +648,14 @@ def judge_ppp(ev, idx, quote):
 # SAM.gov public extract rows (SCHEMA §4.13). The D&B-sourced and pre-2022-04-04 bars are the R-SAM filter (owner ruling 2026-11-22).
 SAM_PREFIX = "SAM.gov public extract "
 SAM_REF = re.compile(r"SAM\.gov public extract (?P<extract>[0-9]{4}-[0-9]{2}-[0-9]{2}), UEI [A-Z0-9]{12}, last updated "
-                     r"(?P<updated>[0-9]{4}-[0-9]{2}-[0-9]{2}) \(raw/sam/[A-Za-z0-9_./-]+@[1-9][0-9]*\)")
+                     r"(?P<updated>[0-9]{4}-[0-9]{2}-[0-9]{2}) \(raw/sam/(?!\S*\.\.)[A-Za-z0-9_./-]+@[1-9][0-9]*\)")
 SAM_FIRST_UPDATE = date(2022, 4, 4)
+SAM_HEAD = "SAM.gov physical address; "
 SAM_FIELDS = {"legal_name", "physical_address", "sam_extract_code", "evs_source"}
 
 
 def judge_sam(ev, quote):
-    """SAM.gov public extract rows, `quote: legal_name: X; [dba_name: Y;] physical_address: STREET, CITY, ST ZIP; sam_extract_code: A;
+    """SAM.gov public extract rows, `SAM.gov physical address; quote: legal_name: X; [dba_name: Y;] physical_address: STREET, CITY, ST ZIP; sam_extract_code: A;
     evs_source: E&Y` (SCHEMA §4.13). A site's address or existence only. Returns a verdict, or None for the structured name, street
     and locality legs to judge."""
     if ev["record_table"] != "sites" or ev["claim_type"] not in ("address", "existence"):
@@ -663,8 +664,10 @@ def judge_sam(ev, quote):
         return "UNINSPECTABLE", "sam_source_class", {}
     ref = SAM_REF.fullmatch(ev["source_ref"])
     updated, extract = (_iso_date(ref["updated"]), _iso_date(ref["extract"])) if ref else (None, None)
-    if not updated or not extract or updated > extract:
+    if not updated or not extract or not updated <= extract <= date.today() or ev.get("observed_date") != ref["updated"]:
         return "UNINSPECTABLE", "sam_source_ref", {}
+    if ev["claim_detail"] != f"{SAM_HEAD}quote: {quote}" or ev.get("notes"):  # free text could contradict the quote unread
+        return "UNINSPECTABLE", "sam_free_text", {}
     fields = labelled_fields(quote)
     if not fields or set(fields) - {"dba_name"} != SAM_FIELDS or len(LABEL_RE.findall(quote)) != len(fields):
         return "UNINSPECTABLE", "sam_quote_fields", {}

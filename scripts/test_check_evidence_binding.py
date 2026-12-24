@@ -2252,8 +2252,11 @@ class SamExtractRoute(unittest.TestCase):
                            dict(org_id="O-TWIN", legal_name="Twin Tire", trade_names=""),
                            dict(org_id="O-SUB", legal_name="Tamarack Tire", trade_names="", ultimate_parent_name="Kestrel Holdings")])
 
-    def verdict(self, quote=None, rid="S-ONE", src=None, claim="address", table="sites", cls="government_filing"):
-        row = dict(ev(rid, src or self.SRC, quote or self.OK, claim=claim, table=table, cls=cls), observed_date="2025-12-24")
+    def verdict(self, quote=None, rid="S-ONE", src=None, claim="address", table="sites", cls="government_filing", **cells):
+        src = src or self.SRC
+        row = dict(ev(rid, src, "", claim=claim, table=table, cls=cls), notes="",
+                   claim_detail=f"SAM.gov physical address; quote: {quote or self.OK}",
+                   observed_date=src.partition("last updated ")[2][:10]) | cells
         out, = b.judge_all([row], self.idx, strict_as_of=b.date(2026, 12, 23))
         return out["verdict"], out["reason"]
 
@@ -2279,8 +2282,15 @@ class SamExtractRoute(unittest.TestCase):
     def test_citation_must_have_every_part(self):
         for src in ("SAM.gov public extract garbage", self.SRC.replace(", UEI ABCDEF123456", ""), self.SRC.replace("123456", "12345"),
                     self.SRC.replace("2025-12-24", "2025-13-24"), self.SRC.replace("2025-12-24", "2026-11-02"),  # after the extract
-                    self.SRC.replace("@7", ""), self.SRC.replace("raw/sam/", "raw/osha/"), self.SRC + " extra"):
+                    self.SRC.replace("@7", ""), self.SRC.replace("raw/sam/", "raw/osha/"), self.SRC + " extra",
+                    self.SRC.replace("raw/sam/", "raw/sam/../osha/"), self.SRC.replace("2026-11-01", "2999-11-01")):
             self.assertEqual(self.verdict(src=src), ("UNINSPECTABLE", "sam_source_ref"), src)
+        self.assertEqual(self.verdict(observed_date="2025-12-25"), ("UNINSPECTABLE", "sam_source_ref"))
+
+    def test_no_free_text_beside_the_quote(self):  # it could say D&B or expired while the quote says neither
+        for cells in (dict(notes="evs_source: D&B"), dict(notes="registration expired"),
+                      dict(claim_detail=f"SAM.gov physical address; evs_source: D&B; quote: {self.OK}"), dict(claim_detail=f"quote: {self.OK}")):
+            self.assertEqual(self.verdict(**cells), ("UNINSPECTABLE", "sam_free_text"), cells)
 
     def test_other_sam_sources_do_not_pass(self):  # the API stays under R-SAM; the second models EVD-005659
         for src in ("SAM.gov Entity Management API, UEI ABCDEF123456", "SAM entity registration via GovTribe (Harbor Rubber Products Inc)"):

@@ -10,7 +10,7 @@ the route. No evidence row or data row changes.
 | File | Change |
 |---|---|
 | `scripts/check_evidence_binding.py` | One source family and `judge_sam`; the filing checks learn its record number and date |
-| `scripts/test_check_evidence_binding.py` | `SamExtractRoute`, 8 tests |
+| `scripts/test_check_evidence_binding.py` | `SamExtractRoute`, 9 tests |
 | `docs/SCHEMA.md` | v1.24.3, §4.13: the row format and rules |
 | `DECISIONS.md` | The owner's answer |
 
@@ -20,6 +20,12 @@ Each of these is a planted test: a D&B-sourced record, a blank source marker, an
 missing or altered citation, a missing or extra field, a mailing address, the SAM.gov API, a claim other than address or existence, an
 organization row, and a wrong name, street, city or ZIP. A site label, a parent's name and an address that fits two records also fail.
 One test switches `judge_sam` off and shows that the defects it owns then pass.
+
+Reviewers refuted the company-code route in PR #675 with mixed citations and free text that contradicted the quote. The same attacks were
+run here. Mixed citations never passed. Free text did, so the row's form is now fixed: empty notes and one set phrase before the quote.
+A path outside the SAM folder, an extract dated in the future and an observed date that differs from the update are refused too.
+
+Not checked here: whether the cited line really holds the quoted record. The data batch must replay every row against the stored file.
 
 The extract has two D&B markers. The first, "D&B Open Data Flag", never reads Y in the November 1 file, so the November test on it could
 never fire. The gate reads the second, "Entity EVS Source": 466 records say D&B and about 81,000 are blank.
