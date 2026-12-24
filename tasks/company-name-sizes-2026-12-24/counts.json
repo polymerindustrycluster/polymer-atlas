@@ -1,0 +1,56 @@
+{
+ "sites_with_a_street": 2828,
+ "with_a_matching_company_field": 961,
+ "filled": 153,
+ "in_pic18": 4,
+ "organizations": 125,
+ "states": 36,
+ "held": 808,
+ "by_band": {
+  "1-9": 1,
+  "10-49": 45,
+  "100-249": 51,
+  "250-499": 13,
+  "50-99": 39,
+  "500-999": 4
+ },
+ "by_tier": {
+  "A": 6,
+  "B": 51,
+  "C": 96
+ },
+ "by_year": {
+  "2025": 153
+ },
+ "holds": {
+  "another_atlas_plant_at_street": 1,
+  "another_company_files_there": 21,
+  "binding_held_for_reading:address_with_parenthetical": 1,
+  "binding_held_for_reading:designator_not_on_both_sides": 5,
+  "binding_held_for_reading:ita_establishment_names_another_company": 57,
+  "binding_held_for_reading:ita_establishment_not_read": 3,
+  "binding_held_for_reading:locality_not_read": 1,
+  "binding_held_for_reading:name_equals_parent_key": 2,
+  "binding_ita_company_city_differs": 4,
+  "binding_ita_company_zip_differs": 3,
+  "binding_name_not_held": 22,
+  "binding_name_not_held+ita_company_zip_differs": 2,
+  "binding_street_differs": 1,
+  "headcount_above_size_class": 10,
+  "held_before_for_another_reason": 254,
+  "hours_do_not_fit_headcount": 11,
+  "label_is_not_the_plant": 10,
+  "label_reads_as_a_company_total": 1,
+  "newer_inspection_of_another_company_or_band": 5,
+  "newest_filing_before_2025": 307,
+  "newest_filing_has_no_headcount": 1,
+  "private_looking_filer": 8,
+  "recent_inspection_in_another_band": 15,
+  "record_mentions_a_closure_or_move": 11,
+  "refused_by_a_reader": 7,
+  "same_count_at_another_plant": 13,
+  "several_filings_at_street_in_newest_year": 22,
+  "several_filings_in_the_building": 2,
+  "year_before_far_apart": 8
+ }
+}
