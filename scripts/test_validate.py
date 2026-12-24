@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -137,6 +138,18 @@ class ValidatorMutationTests(unittest.TestCase):
               "name": "Capillary rheometer", "equipment_class": "rheometer_capillary", "access_mode": "not_stated",
               "source_ref": "https://www.uakron.edu/example-equipment", "observed_date": "2026-11-03",
               "withdrawn_date": "", "created_by": "test", "notes": ""}
+
+    def test_date_limit_is_today_not_a_fixed_year(self):  # a fixed 2026-12-31 would refuse every 2027 observation
+        tables = [("evidence_ecosystem.csv", "V-22"), ("site_capabilities.csv", "V-30"), ("equipment.csv", "V-52"),
+                  ("people_engagement.csv", "V-53"), ("code_assignments.csv", "V-41")]
+        errors = [f"observed_date invalid or in the future ({rule})" for _, rule in tables]
+        self.append_row("people_engagement.csv", {"observed_date": ""})  # the table holds no rows yet
+        for days, refused in ((0, False), (1, True)):
+            day = (date.today() + timedelta(days=days)).isoformat()
+            for fname, _ in tables:
+                self.edit_rows(fname, lambda r: True, lambda r: r.update(observed_date=day))
+            out = run_validator(self.data)[1]
+            self.assertEqual([e in out for e in errors], [refused] * len(errors), day)
 
     def test_v56_crlf_data_file(self):
         p = self.data / "relationships.csv"

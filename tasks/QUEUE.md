@@ -32,6 +32,8 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [x] `done 2026-12-01 (PR #588, merged)` **PIC-18 own-site materials.** Apply approved materials where the quote replays on Wayback and record the pilot and scale.
 
+- [ ] `claimed:atlas-validator-year-1223 2026-12-23` **Let the validator accept 2027 dates.** Five tables refuse any `observed_date` after 2026-12-31, and `year_founded` stops at 2026. Both limits now follow today's date. No data change. Must merge before January 1. First user: every agent that adds evidence.
+
 ## Phase 0 — Foundations
 - [x] `done 2026-10-28` GEON parent ruling (OPEN_ISSUES item 1): John ruled GEON is its own company (ORG-000010, HQ Westlake, ultimate parent SK Capital Partners); docs/SCHEMA.md §5.2 updated, item resolved
 - [x] `done 2026-11-03` PIC-12 vs 19-county canonical geography (OPEN_ISSUES item 2) — OWNER ONLY (John); county stored on every record meanwhile, region applied at report time (AGENTS.md §8) — RESOLVED 2026-11-03 by the PIC-18 ruling (AGENTS.md §8): PIC-18 is the canonical reporting geography, and OPEN_ISSUES item 2 is marked RESOLVED in-file
