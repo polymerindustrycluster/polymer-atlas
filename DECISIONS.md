@@ -1479,3 +1479,18 @@ permits. It starts after #690 merges and its audit passes, and it uses only rule
 - **Why:** it sold its indoor tire and wheel testing to Smithers in October 2023. It still builds test machines in Massillon and tests
   tires in San Angelo, Texas.
 - **Decided by:** the repo owner, in session, 2026-12-23. Detail: `tasks/smithers-offers-2026-12-23/README.md`.
+
+## 2026-12-23 · Owner answer: add the 2 plants, then stop
+
+The batch of “about 7 plants” came down to 3 values on 2 plants (Little Tikes, Hudson; Johns Manville, Milan). The owner chose
+“Add the 2 plants, then stop”: one pull request with the usual two reviews, the other 5 plants held with reasons, and no more
+OSHA job-title batches, since 1 of the 5 plants from that source passed. The readings and holds are in the
+[task record](tasks/pic18-filing-process-2026-12-22/README.md).
+
+## 2026-12-23 · Owner answer: merge the December 23 batches now
+
+- **Decision:** the owner wrote "just merge our shit now, no?". The controller read it as all five finished branches: the 2027 date fix
+  (#693), the SAM.gov route (#694), the two-plant process batch, the Smithers batch and the Ohio streets batch.
+- **Effect:** one Codex review each, its findings fixed, and no second round or Gemini review of the finished batch. This departs from
+  AGENTS.md section 2a rule 4 for these five only. The required GitHub checks stayed on, and a thread that built none of it merges.
+- **Decided by:** the repo owner, in session, 2026-12-23.

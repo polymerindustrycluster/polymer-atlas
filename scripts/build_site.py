@@ -4078,6 +4078,8 @@ AIR_FILINGS = {
         "EVD-483399": ("coatings", "5 and 15"), "EVD-483400": ("epoxy", "15")}),
     "SITE-001792": ("ORG-001716", "3915322", "P0138488", "2025-11-25", 5, "B", {
         "EVD-483452": ("elastomers_rubber", "16")}),
+    "SITE-000981": ("ORG-000911", "4073758", "P0139406", "2026-04-07", 5, "C", {
+        "EVD-484642": ("rubber_calendering", "20"), "EVD-484643": ("rubber_extrusion", "20")}),
 }
 
 
@@ -4094,8 +4096,9 @@ def air_filing(site, row):
     if eid not in witnesses:
         return None
     token, pages = witnesses[eid]
-    material = eid >= "EVD-483398"  # Only the exact witnesses above reach this branch.
-    field, kind, claim = ("materials", "material", "scope") if material else ("processes", "process", "activity")
+    material = "EVD-483398" <= eid <= "EVD-483452"  # Only the exact witnesses above reach this branch.
+    field, kind = ("materials", "material") if material else ("processes", "process")
+    claim = "scope" if eid >= "EVD-483398" else "activity"
     if (site.get("org_id") != owner or site.get("state") != "OH" or token not in vals(site.get(field))
             or row.get("record_table") != "sites" or row.get("record_id") != site["site_id"]
             or row.get("claim_type") != claim or row.get("source_class") != "government_filing"
@@ -4195,7 +4198,7 @@ def evidence_table(rows, caption, site=None, atlas=None):
         if office and r.get("evidence_id") == OFFICE_WITNESS:
             return "Office address · " + OFFICE_LIMIT
         if r.get("evidence_id") in filings:
-            if kind == "activity":
+            if kind == "activity" or r["claim_detail"].startswith("processes "):
                 return "Process in filing"
             return "Material in filing" + (" · Pilot unit only" if r["evidence_id"] == "EVD-483452" else "")
         if kind == "address" and address:
