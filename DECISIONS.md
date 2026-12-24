@@ -1471,6 +1471,15 @@ permits. It starts after #690 merges and its audit passes, and it uses only rule
 - **Effect:** measured in `tasks/gate-sam-extract-2026-12-23/README.md`. No data changes here.
 - **Decided by:** the repo owner, in session, 2026-12-23.
 
+## 2026-12-23 · Standards Testing Laboratories after the Smithers sale
+
+- **Decision:** "Split it", by multiple choice. The company (ORG-001749) stays both a machine builder and a tester. Its Massillon site
+  (SITE-001825) becomes a machine builder. Smithers' lab at the same address gets its own site once a Smithers page or a filing
+  confirms it, as an exception to one address, one site.
+- **Why:** it sold its indoor tire and wheel testing to Smithers in October 2023. It still builds test machines in Massillon and tests
+  tires in San Angelo, Texas.
+- **Decided by:** the repo owner, in session, 2026-12-23. Detail: `tasks/smithers-offers-2026-12-23/README.md`.
+
 ## 2026-12-23 · Owner answer: add the 2 plants, then stop
 
 The batch of “about 7 plants” came down to 3 values on 2 plants (Little Tikes, Hudson; Johns Manville, Milan). The owner chose
