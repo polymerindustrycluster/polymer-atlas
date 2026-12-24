@@ -1459,3 +1459,12 @@ the round 20 plant rule still apply to every value.
 
 Later the same evening the owner approved the next batch: “Yes, about 7 plants”, five from OSHA rows and two from Ohio EPA
 permits. It starts after #690 merges and its audit passes, and it uses only rules already approved.
+
+## 2026-12-23 · Standards Testing Laboratories after the Smithers sale
+
+- **Decision:** "Split it", by multiple choice. The company (ORG-001749) stays both a machine builder and a tester. Its Massillon site
+  (SITE-001825) becomes a machine builder. Smithers' lab at the same address gets its own site once a Smithers page or a filing
+  confirms it, as an exception to one address, one site.
+- **Why:** it sold its indoor tire and wheel testing to Smithers in October 2023. It still builds test machines in Massillon and tests
+  tires in San Angelo, Texas.
+- **Decided by:** the repo owner, in session, 2026-12-23. Detail: `tasks/smithers-offers-2026-12-23/README.md`.

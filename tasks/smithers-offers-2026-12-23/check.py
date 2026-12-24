@@ -41,7 +41,7 @@ PRESS = "https://www.tyrepress.com/2023/10/smithers-acquires-stl-indoor-testing-
 ORG_NOTE = (f". Checked {READ}: the company's home page says it sold its indoor tire and wheel testing business to Smithers (ORG-000047) on "
             "2023-10-02. Tyrepress (2023-10-04) says it kept its machine division and Texas operations. The company stays active.")
 SITE_NOTE = (f" Checked {READ}: the company's home page lists Smithers (ORG-000047) tire and wheel testing at this address beside its own "
-             "machinery business.")
+             "machinery business. Owner ruling the same day: this site is the machine builder, not a testing lab.")
 OFFERS, ORGS, SITES = "data/lab_test_offerings.csv", "data/organizations_OH.csv", "data/sites_OH.csv"
 
 
@@ -136,7 +136,8 @@ def expected(pages, base):
               description_1line=("Own website (opened): founded 1971", "Builds tire and wheel test machines in Massillon, Ohio. "
                                  "Sold its indoor tire and wheel testing business to Smithers in 2023"),
               sources=("", "; " + PRESS), notes=("", ORG_NOTE))
-    corrected(rows[SITES], "site_id", "SITE-001825", notes=("", SITE_NOTE))
+    corrected(rows[SITES], "site_id", "SITE-001825", notes=("", SITE_NOTE),
+              site_type=("hq_only", "hq_and_plant"), naics_primary=("541380", "334519"))
     after = {OFFERS: text[OFFERS] + render(text[OFFERS], added, header=False),
              ORGS: render(text[ORGS], rows[ORGS]), SITES: render(text[SITES], rows[SITES])}
     return after, added, held
