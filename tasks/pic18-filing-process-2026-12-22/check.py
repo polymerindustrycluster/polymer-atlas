@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_evidence_binding as gate  # noqa: E402
 import value_basis  # noqa: E402
 
-BASE = "9522b7f51f6249967a0fe8ebace528798f4cced8"
+BASE = "77bbb8bc8e75fea14925ef8fc33ec04df117e475"
 LABEL = f"claude-code {HERE.name}"
 SITES, ORGS, BASIS = "data/sites_OH.csv", "data/organizations_CO.csv", "data/value_basis.csv"
 SITE_EV, ORG_EV = "data/evidence_sites_OH.csv", "data/evidence_organizations_CO.csv"
