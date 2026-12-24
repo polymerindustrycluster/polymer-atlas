@@ -1,0 +1,5 @@
+site_id,field,old,new
+SITE-006165,operating_status,active,closed
+SITE-006165,last_verified,2026-11-04,2026-12-24
+SITE-006165,sources,(append),https://www.viskase.com/wp-content/uploads/2026/11/10-Q-09-30-2026.html
+SITE-006165,notes,(append),"Status corrected 2026-12-24 from active to closed. status_date=2025-05-31; status_source=https://www.viskase.com/wp-content/uploads/2026/11/10-Q-09-30-2026.html (Viskase Holdings, Inc. Form 10-Q for the quarter ended 2026-09-30, accession 0001104659-26-121529, filed 2026-11-03): ""On March 26, 2025, the Company announced that it would cease production at its Osceola, Arkansas facility effective as of May 31, 2025"". The company's 8-K/A of 2026-05-01 gives April 30, 2025 in one place. The CY2025 OSHA filing covers the months before the closure."

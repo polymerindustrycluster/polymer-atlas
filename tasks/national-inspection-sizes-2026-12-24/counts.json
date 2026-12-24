@@ -1,0 +1,54 @@
+{
+ "sites_with_a_street": 2698,
+ "with_a_matching_inspection": 466,
+ "filled": 146,
+ "organizations": 133,
+ "states": 38,
+ "held": 320,
+ "by_band": {
+  "10-49": 43,
+  "100-249": 53,
+  "250-499": 14,
+  "50-99": 32,
+  "500-999": 4
+ },
+ "by_tier": {
+  "A": 1,
+  "B": 38,
+  "C": 107
+ },
+ "by_year": {
+  "2019": 9,
+  "2020": 7,
+  "2021": 5,
+  "2022": 17,
+  "2023": 16,
+  "2024": 28,
+  "2025": 31,
+  "2026": 33
+ },
+ "filing_agrees": 98,
+ "holds": {
+  "another_company_filed_later": 6,
+  "another_company_inspected_later": 1,
+  "binding_held_for_reading:designator_not_on_both_sides": 6,
+  "binding_held_for_reading:name_with_parenthetical": 1,
+  "binding_name_not_held": 59,
+  "binding_parent_name_lead": 2,
+  "binding_strict:b:city_differs": 16,
+  "binding_strict:b:zip_differs": 14,
+  "binding_strict:b:zip_differs;c:name_not_an_operator_name": 3,
+  "binding_strict:c:name_not_an_operator_name": 33,
+  "company_filed_later_in_another_band": 9,
+  "count_under_10_or_over_999": 18,
+  "filing_a_year_older_far_apart": 14,
+  "filing_as_new_in_another_band": 74,
+  "filing_that_contradicts_itself_disagrees": 12,
+  "inspections_disagree": 16,
+  "record_mentions_a_closure_or_move": 14,
+  "refused_by_a_reader": 2,
+  "same_count_at_another_plant": 5,
+  "several_establishments_at_street": 12,
+  "tax_number_changed_since": 3
+ }
+}
