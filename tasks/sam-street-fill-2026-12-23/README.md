@@ -38,6 +38,12 @@ writes once a site has a street. No tier, size band or name changes. The note fo
 - SITE-000969 and SITE-001745 are registered at a suite that may be a real workshop. A company page would settle each.
 - The 12 with one sign need a company page or an OSHA or EPA record that prints the street. ISO Technologies (SITE-000976) has a page, but it
   says "Milliken Drive SE" and the registration says "Milliken Dr".
+- SITE-001547 (Power to Hydrogen): the quote cites the LLC's registration. Row 731769 of the same extract names the recorded Inc. at the
+  same street and is the better row to cite.
+- SITE-001239 (Techniform): the record says Inc., SAM.gov says LLC, and the company's page calls it a division of Sandusky Technologies LLC.
+- SITE-000856 (Diamant): the notes of SITE-001832 claim the same street. Check whether the two companies share it.
+- SITE-001810 (Eagle Composites): the company's page prints ZIP 45069; SAM.gov, the record and the Census say 45014.
+- SITE-001967 (PESCO): SAM.gov gives Suite 1, the company's page omits it, and the county lists the parcel as offices. Recheck the site type.
 - The Smithers lab in Ravenna is not here. SAM.gov proves where it is, not what it tests, and a new record needs both.
 
 ## Check
@@ -46,5 +52,6 @@ writes once a site has a street. No tier, size band or name changes. The note fo
 python3 -B tasks/sam-street-fill-2026-12-23/check.py --base origin/main --cache <OSHA and EPA discovery cache>
 ```
 
-It rebuilds the packet, reads each cited row back from the stored files, hashes them, and compares the data byte for byte. It refuses nine
-planted errors, among them the next registration's row number, a changed street, a suite on a plant and a swapped second sign.
+It rebuilds the packet, reads each cited row back from the stored files, hashes them, and compares the data byte for byte. The second sign must
+name the company, its street and its place, read from the stored row. It refuses 11 planted errors, among them the next registration's row
+number, a changed street, a suite on a plant, a swapped second sign and another business at the same street.

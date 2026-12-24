@@ -24,7 +24,7 @@ T = module("rest_ohio", HERE.parent / "rest-ohio-street-fill-2026-12-23" / "buil
 T.HERE = HERE  # its loader labels and writes the packet by folder
 HOLDS = {"SITE-001739"}  # Delaware Paint: the record says Franklin County and the Census geocoder puts the street in Union
 JUDGED = {"street_fill", "street_in_another_county", "unit_on_a_plant_record", "business_premises_not_shown"}
-UNIT = re.compile(r"\b(?:ste|suite|unit|rm|room|fl|floor)\b|#", re.I)
+UNIT = re.compile(r"\b(?:ste|suite|unit|rm|room|fl|floor)(?:\b|\d)|#", re.I)
 
 
 def load():
