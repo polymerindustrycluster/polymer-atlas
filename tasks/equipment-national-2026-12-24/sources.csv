@@ -43,7 +43,7 @@ https://ampb.larc.nasa.gov/wabash-vs401t-18-cx-8-ton-vacuum-hot-press/,0721a53fc
 https://ampb.larc.nasa.gov/xpsesca/,03b8d9fb4a7ef423d02abdc1609a2a520a6c148733e016595ad143b0ed3f3bf2,59952,text/html; charset=UTF-8,2026-12-24
 https://amsec.wwu.edu/instrumentation,8298c0af064a3d894e8d98b6e08fff5c24e27f524a9f21d1154b4fa7e5ce08e6,29505,text/html; charset=utf-8,2026-12-24
 https://arl.devcom.army.mil/wp-content/uploads/sites/3/2022/07/DEVCOM-ARL-Facilities-Book.pdf,c621db9a9638052a42649994796b3f3e0ed40801ad7115d7ca178d6b837693b7,8580817,application/pdf,2026-12-24
-https://bemc.sites.northeastern.edu/,8cc0c8f313984e9c8b1ffeaebee861e9bdb537324d6cede601934788444e8101,60624,text/html; charset=UTF-8,2026-12-24
+https://bemc.sites.northeastern.edu/rates/,3cacb12b918edf01c6def285da6a56fa1b8d8edf22848c742036df77f7ab2013,68452,text/html; charset=UTF-8,2026-12-24
 https://bemc.sites.northeastern.edu/sem/,fbe5e2937006726df479848e1791209bb60894dc0ef27eab4f837f01dd51b288,76954,text/html; charset=UTF-8,2026-12-24
 https://bemc.sites.northeastern.edu/tems/,448fc81ce2aeec6d0c10e5db9fcc90a5fd2c778ae9a17fe3aad9d690ccf0b5c3,75614,text/html; charset=UTF-8,2026-12-24
 https://biodesign.asu.edu/sustainable-macromolecular-materials-and-manufacturing/equipment/,a6fbd092a81ea202ae7beaaa2f56f3298c4c455e2a3875a6ddacdc9728de3266,111001,text/html; charset=UTF-8,2026-12-24
@@ -200,8 +200,8 @@ https://isn.mit.edu/equipment-access,f0860c403c94c69b0c329fbdacfc27ae37686e6c7da
 https://isn.mit.edu/microscopy-equipment,dd83542692bbc19a3c11bc4e07cf9d18f72d924a271450f9c669b46035b82510,56644,text/html; charset=UTF-8,2026-12-24
 https://isn.mit.edu/sample-preparation-equipment,e9a6366cfd500419b453f856bad16a53daccf63ab5efe8d6b9283472db93072e,74288,text/html; charset=UTF-8,2026-12-24
 https://johnshopkins.ilab.agilent.com/service_center/show_external/3809,ea8f2b02453e51e48c0ed27cc7dad5d0d99ed8aa0e3088054c1077be8af606d8,98958,text/html; charset=utf-8,2026-12-24
-https://kancf1.sites.northeastern.edu/about/,c54e8fc6d2a985424e5b34abda9310e967aaee1f30a218ec9cbf4d962f504d23,50767,text/html; charset=UTF-8,2026-12-24
 https://kancf1.sites.northeastern.edu/services/,c80f2b59a60dcc270aa0abc5efb88bbdd5b4297bfb4fc1af1b1910a1e11e71b5,60157,text/html; charset=UTF-8,2026-12-24
+https://kancf1.sites.northeastern.edu/support/,52d5d3c958917a56fb34ba35c6409e2646926347c592bc560eeef6559c84dbcf,47229,text/html; charset=UTF-8,2026-12-24
 https://lsu.edu/science/chemistry/research/macro/about_slmbr.php,05370d635c45a47ab250dee03bdd020a7c92863dfb3f9415dde35f2570947cb1,44159,text/html; charset=UTF-8,2026-12-24
 https://lsu.edu/science/chemistry/research/macro/fees.php,f3a5fcfc50bee4ab8ae78ad31ab701d2927371bcbab73354569cb267935a2fb6,122559,text/html; charset=UTF-8,2026-12-24
 https://lsu.edu/science/chemistry/research/macro/instruments.php,92365b4d622019fe5a493d8b1f49fd9346918350999122469e0347f5ecebbaff,61810,text/html; charset=UTF-8,2026-12-24
@@ -216,7 +216,6 @@ https://mate.calpoly.edu/mate-department-equipment,c46d1f83b9b56d3af46ca42ee07b3
 https://materials-science.institute.uconn.edu/camma-lab/,3bdc1a095a121521113fe5badf8ed6d30f0b1e4c7fa1d9ef2b8efc85366db3c1,103242,text/html; charset=UTF-8,2026-12-24
 https://materials-science.institute.uconn.edu/iap/,b8d3c3791ac4a484067160f07f7c53eaca924add546bc924bdd8d125d55ff5a6,102889,text/html; charset=UTF-8,2026-12-24
 https://materials-science.institute.uconn.edu/instrumentation-and-capabilities/,ff01504af441c49a283d8cfa87ced4c658437795c9a22744c28ef910fcee382a,142264,text/html; charset=UTF-8,2026-12-24
-https://materialsresearch.wsu.edu/nano-ct3dx-raymicroscopy/,70dea5898a0de2810093486d9a53c39b238618c84d092bc6f2b3b45ff43fbe17,86220,text/html; charset=UTF-8,2026-12-24
 https://matter-systems.research.gatech.edu/mcf/getting-started/rates,cf2ae5278b56ca9037e3d2f30fe5c2390ad5c63a7d7347cc9ec75c7b0894ab15,38470,text/html; charset=utf-8,2026-12-24
 https://matter-systems.research.gatech.edu/mcf/getting-started/shared-user-facilities,b4a86c32ad3a14568c384efc3313a2f7062441e6af221b712d2b94c6752af24a,32568,text/html; charset=utf-8,2026-12-24
 https://matter-systems.research.gatech.edu/mcf/tools/tool-listing,08d7f14c77aa3cf39beba46a16bcf5487782417e1d69d959b6095d4d7d400d27,41790,text/html; charset=utf-8,2026-12-24
@@ -344,7 +343,6 @@ https://research.njit.edu/york/agilent-cary-620-ftir-imaging-microscope-cary-670
 https://research.njit.edu/york/atomic-force-microscope-afm,61a79209b1a160ccc0c57d05f7b2414dd3d3b8d36e6f19059671764fc04c1b88,38007,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/bet-surface-area-pore-size-analyzer,13153cfe25c1c12a9bcc1ab6ac53f9514ca5dc30269fe17ad177950e652f84e7,37130,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/contact-angle-goniometer,40243dd889bc45511e377bdbd2d4fde93b3d3121963371aa8c9ef1edf52dbf7e,37273,text/html; charset=UTF-8,2026-12-24
-https://research.njit.edu/york/core-facilities,2fb5e6c244aa0e37f121b7fcdce38db01ceb32a0a6187b013dfab7773604ebf5,43155,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/differential-scanning-calorimeter-dsc,5ed9ef2e78fd6c8b9784b3033f2ba6d4bea64ca2a42b0f82dc74cd2450546bd5,36336,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/gc-fids-and-gc-tcds,cdb1b61eaee68c0d23e6afd8818691e21bc17ac85c7fce877d0d163acbbe9072,37200,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/gcms,b8e64d6beb83998046f0e522c480144cd212b958327bbe53f479bfae692216d4,38527,text/html; charset=UTF-8,2026-12-24
@@ -358,6 +356,7 @@ https://research.njit.edu/york/micro-ct-scanner-skyscan-1275-bruker,e5bc1df8b93e
 https://research.njit.edu/york/py-gc-ms,7f4001d45bfac53e2756b752c7d2fd56adbc621e3f150bdc2707c182a19ee2b7,37160,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/raman-microscope,95c35d51156726569e5d37e879d434af55928ca154f24f421f8d732ccc5d309e,36892,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/scanning-electron-microscope,c22fdb70fb2d362b8a89d3a2e82e561a6ddab98fecd5e20c4ddffb72ef68f254,40044,text/html; charset=UTF-8,2026-12-24
+https://research.njit.edu/york/sites/research.york/files/7_Application%20Form%20for%20Sample%20Analysis_external%20company_Ver2025%20Fillable_0.pdf,ef75c493b3d31780aa200554f6121847966de8d3cd60c9bfd7ca898e4790b0cd,76680,application/pdf,2026-12-24
 https://research.njit.edu/york/thermogravimetric-analyzer,643b7e50719ab1e755535388e12f53c1de651a40988795d6866b758c5d7c50a3,38419,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/uv-visible-spectrophotometer,eaad846cc9ef74e578cb8e11b8838e068f2f671c2484f9d73778e149ac38a14f,45250,text/html; charset=UTF-8,2026-12-24
 https://research.njit.edu/york/x-ray-diffractometer-xrd,562e7bc51054f43326805d24c8554fd8be082224ec440359e329b823092c0c2b,37521,text/html; charset=UTF-8,2026-12-24
@@ -428,7 +427,6 @@ https://sac.umd.edu/afm/,0faceb226804c5bc61b4d8d6c9ff39b516ac0ec4ae134fe6e28f819
 https://sac.umd.edu/raman/,f4bc258cfdc8b3207b8fbee06a740f568568362919503ab231838bcdfbd29952,76353,text/html; charset=UTF-8,2026-12-24
 https://sac.umd.edu/sac-hourly-rates/,7a5d008e44a70483f7dbcdee1c32644d500a8050f94dff968a0fddc3336677e5,72708,text/html; charset=UTF-8,2026-12-24
 https://sc.edu/study/colleges_schools/chemistry_and_biochemistry/research/core_facilites/mass_spec_center/,e333d60ce8da64d14206d358c739e7e889d59089d4d492ddc4c101bb60fa23fc,57910,text/html; charset=UTF-8,2026-12-24
-https://sc.edu/study/colleges_schools/chemistry_and_biochemistry/research/core_facilites/nmr_facility/,2b56754810c095ec93b32597f4a04501dbff18e1a711c59ce4020812e47bf2af,59617,text/html; charset=UTF-8,2026-12-24
 https://sc.edu/study/colleges_schools/chemistry_and_biochemistry/research/core_facilites/nmr_facility/instruments/index.php,92332311143eeea497c74a4eb9bd8930a8dfbc2487d0c1734dd6e8eb41d49ec0,59239,text/html; charset=UTF-8,2026-12-24
 https://sc.edu/study/colleges_schools/chemistry_and_biochemistry/research/core_facilites/powder_xray_diffraction_facility/,c9049c42c2bddd5ae86f78c622e69b868e7ea38782193daa22ec4c6bbb0bdff7,58734,text/html; charset=UTF-8,2026-12-24
 https://sc.edu/study/colleges_schools/chemistry_and_biochemistry/research/core_facilites/sc_saxs/reservations/,6dbec771b2a86fd1acf8eb4ce84c579b786d7bcacecb349e4567742c6f1a92d4,66276,text/html; charset=UTF-8,2026-12-24
@@ -437,8 +435,8 @@ https://sif.mines.edu/project/ftir/,1139a7769a000eddcb618230c3b25cc6cb995be27325
 https://sif.mines.edu/project/mtsimpact/,0cab2582d520554ec59b6b9834ed216d0322d4c07e83c42af776dd4f775261f6,432860,text/html; charset=UTF-8,2026-12-24
 https://sif.mines.edu/project/uvis/,0f697007a542635fe20b7266ad48850610fbca565b268c67dc1e1cd6ac3c4761,432916,text/html; charset=UTF-8,2026-12-24
 https://sif.mines.edu/user-fees/,4ec58192c75b8104513e71e2abab909549b0ef1d9e2df56b8c4f5f22175dee7f,441186,text/html; charset=UTF-8,2026-12-24
-https://sites.duke.edu/nmrcenter/applications/,6f9d61c835f004f43e9c1c9082d6ad37996d18851232bd6cee26df823e393d94,45317,text/html; charset=UTF-8,2026-12-24
 https://sites.duke.edu/nmrcenter/intruments/,671dde48d2b1b63cbb6b7c90e4b3f7f499938d6bdccc5159606def47e7f5d852,38212,text/html; charset=UTF-8,2026-12-24
+https://sites.duke.edu/nmrcenter/policy/,f3ebe9a28c20427c1970bbefbaff678f9b2c7e0cad0b3a1edb23de9b53c47e23,49691,text/html; charset=UTF-8,2026-12-24
 https://sites.google.com/lehigh.edu/epi/facilities,8ed1cdd3ab4a8ce5bbab0286d21f2264572137dbf6cf6f5337696d9e71a31313,140656,text/html; charset=utf-8,2026-12-24
 https://sites.google.com/uri.edu/analytical-core-updates/analytical-core-updates,73fca53bc27280ecffabc53bdbb6023b565469f35b669fdae192d365c3d1ebb3,134206,text/html; charset=utf-8,2026-12-24
 https://sites.google.com/uri.edu/analytical-core-updates/dsc,6fe9ae12df4a89020ec9f9d6ebf37b125cbd44cb56d63a9edd9c90d1a7bca796,127493,text/html; charset=utf-8,2026-12-24
@@ -718,13 +716,12 @@ https://www.sandia.gov/working-with-sandia/technology-deployment-centers/mechani
 https://www.sc.edu/about/offices_and_divisions/research/support_for_researchers/usc_research_cores/centralized_research_cores/electron_microscopy_core.php,b97c4f69778715e09f381df43af1de919d6f99327970d37d5f1fa08ba892b4a2,54678,text/html; charset=UTF-8,2026-12-24
 https://www.sc.edu/about/offices_and_divisions/research/support_for_researchers/usc_research_cores/centralized_research_cores/xps_core.php,7f539494dedd8ea658182e673dcf37d8370edf8cfcebda120d7e3ec9e8a398d0,55638,text/html; charset=UTF-8,2026-12-24
 https://www.sc.edu/about/offices_and_divisions/research/support_for_researchers/usc_research_cores/core_equipment/index.php,9f022b9db2aee9eb091053075ffdde5a47e40e0743815a016c4950f4ffcc61e9,222149,text/html; charset=UTF-8,2026-12-24
+https://www.sc.edu/about/offices_and_divisions/research/support_for_researchers/usc_research_cores/index.php,688d14c84ec5ce6c80655db161ca51fb940dbd9fc7c771ce492c85c9633ffa81,55559,text/html; charset=UTF-8,2026-12-24
 https://www.sharedfacilities.pitt.edu/pinse/pricing,106ed9969a83847e67db55738dda617c0935ea7d5e499e9fc3f3676e29ab6177,44890,text/html; charset=UTF-8,2026-12-24
 https://www.sharedfacilities.pitt.edu/pinse/resources,f0f0436ddf51118a05e95809c64e7a091af69086dad658077e63a28f3083b98b,64236,text/html; charset=UTF-8,2026-12-24
 https://www.tdpolymers.com/services,b560236cf67e024ad3a76747cb4b968fde052e04c82ad0f931d6e0c50c2a943d,153289,text/html;charset=utf-8,2026-12-24
 https://www.tdpolymers.com/services-1-1,6c1f83f97ffa28d4422e5b0e8d66c56553b365448747d3d975d1f1ee79f820da,287100,text/html (first readers saved copy),2026-12-24
-https://www.thepolymerinstitute.com/services,b2461ee3e5a8d17aa2a906e37b47ef40f20660361902cc5fecf07b92672c55e3,481294,text/html; charset=UTF-8,2026-12-24
 https://www.troypolymers.com/_files/ugd/1f5690_4bea141b47034072a525010ff46718ed.pdf,62f2ad92045f7296d6b84fe3c5e749690b7931ca5c3c8e12d4a9efdc7ccfeccf,252423,application/pdf,2026-12-24
-https://www.troypolymers.com/about-us,bfcb754fd4ecd4e8c3ddd031069ba236a43fa2bded8d26ee80c0844046d19c16,335751,text/html; charset=UTF-8,2026-12-24
 https://www.umass.edu/cumirp/instrumentation-analysis/electron-microscopy,bb2a3be28e7dda7f89d75ba8759948b29ed31d0191f28811ef3e2d4cca4841eb,23688,text/html; charset=utf-8,2026-12-24
 https://www.umass.edu/cumirp/instrumentation-analysis/nuclear-magnetic-resonance-facility,299d3f84a1498131ab436007c9167e2e3ebdffec152770539391d311200e362a,23888,text/html; charset=utf-8,2026-12-24
 https://www.umass.edu/ials/core-facilities/advanced-digital-design-and-fabrication-addfab,c1d16d31598ba5546895fae3326c132a703d9c953bea59aac456c562db47e90d,79481,text/html; charset=utf-8,2026-12-24

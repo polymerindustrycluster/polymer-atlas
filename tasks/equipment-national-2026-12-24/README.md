@@ -19,8 +19,8 @@ Army lab and two companies. No held row changed.
 
 | Access, as the host states it | Rows |
 |---|---:|
-| Fee for service | 1,519 |
-| Not stated | 780 |
+| Fee for service | 1,492 |
+| Not stated | 807 |
 | Collaboration | 218 |
 | Members | 32 |
 | Internal only | 23 |
@@ -29,11 +29,15 @@ Army lab and two companies. No held row changed.
 
 - The host's own page names the instrument. [inputs.csv](inputs.csv) keeps the page and its words for every row, and the words that state the access. Six rows are
   weaker: the model names at Northeastern's lab in Portland, Maine were read from a picture on its page, and the kept words name only the methods.
-- "Fee for service" means the host offers the work, or prints rates, to outside clients. It does not always mean a price is printed. A page that only says a
-  lab is open to industry, or whose fees are not marked for outsiders, is "not stated".
+- "Fee for service" means the host's pages state both outside use and a charge: a fee, a rate, a quote, cost recovery, payment, or contract testing or research. A page
+  that names outside users but no charge is "not stated", and so is one whose fees are not marked for outsiders. That holds even for Troy Polymers, a commercial lab.
+- "Fee for service" often does not mean a printed price. On 514 of the 1,492 rows, the page cited for access names a charge but shows no price for outside users. The
+  largest groups are Penn State (38), Minnesota (36), Northwestern (36) and Pittsburg State (34). Some of these hosts may print a price on a page not cited here.
 - User facilities that take proposals and charge nothing for published work are "collaboration". That covers all 40 Oak Ridge rows and the Sandia nanotechnology rows.
-- Where a facility prints a rate table by instrument and the table has no line for the instrument, by name, by type or by a catch-all such as "other equipment", the row is
-  "not stated" and the note says the facility charges outside users. That covers 11 rows.
+- Where a facility prints a rate table by instrument, the table must have a line for the instrument: its name, its general type ("Nanoindenter" covers a picoindenter), or
+  a catch-all such as "other equipment". A line that names another model does not count. Without a line the row is "not stated". That covers 11 rows.
+- Washington State's composites center prices kinds of work, such as structural testing, and not machines. Its 30 rows are "fee for service" because the
+  work each machine does has an industry rate, and the note names that line.
 - The access words cover the instrument or its facility. Often they are for the facility.
 - One row per instrument or line as the page lists it. Some pages list a group as one line. No page proves a machine is running today.
 - Classes follow the held table: ToF-SIMS is mass spectrometry, tip-based infrared is AFM, nanoindenters are hardness testers, servo-hydraulic frames are
@@ -48,7 +52,7 @@ Army lab and two companies. No held row changed.
 ## Who checked it
 
 Twenty-eight Claude readers each took up to three hosts. A second set opened every page again, dropped 69 rows and added 330. The integrator then read every page
-once more and matched all 4,364 quotes by script. Three pages needed another copy: one is drawn by JavaScript, one reset the connection and one answered 429.
+once more and matched all 4,337 quotes by script. Three pages needed another copy: one is drawn by JavaScript, one reset the connection and one answered 429.
 
 Last, 60 rows drawn at random (seed 20261224) were opened live and read. 59 held. One did not: a UCLA printer was marked "fee for service" but the lab's rate table
 leaves it out. The same lab had three more like it, and all four are now "not stated". That check also asked the page that had answered 429 once
@@ -56,7 +60,10 @@ more, which our own rule forbids; it answered normally.
 
 A fresh Claude reviewer then found errors the sample had missed. 40 Oak Ridge rows and 20 North Dakota State rows were wrongly marked "fee for service". Every other
 fee row was then checked for the same two faults. None had them, but the kept words for many rows did not name outside users, so better words from the host's pages replaced them. The review also
-moved 11 rows missing from rate tables to "not stated", held five entries that name no instrument, and fixed classes and names. No reviewer from another model family has read this batch.
+moved rows missing from rate tables to "not stated", held five entries that name no instrument, and fixed classes and names.
+
+The same reviewer then checked the fixes and opened 40 more fee rows. It read 39, and one did not state a fee. The rule was tightened to require a charge on the page, and 27 rows that name outside
+users but no charge moved to "not stated". No reviewer from another model family has read this batch.
 
 ## The weakest evidence
 
@@ -65,7 +72,9 @@ moved 11 rows missing from rate tables to "not stated", held five entries that n
 - 17 Penn College rows: six machines are named only in a 2025 news article, and others are a capability list.
 - 27 University of Southern Mississippi rows from the polymer school rest partly on a 2020 list the school still links.
 - 16 Kansas State rows rest their access on a rate sheet last updated in October 2014, and 7 Cal Poly rows on an order form dated November 2016.
-- 7 "fee for service" rows (4 at South Carolina, 2 at Maryland, 1 at Washington State) offer the work to outside users but print no fee.
+- 23 New Jersey Institute of Technology rows are "fee for service" only because the form for outside companies asks for payment information.
+- 49 rows (Pittsburg State, TD Polymers, Kansas State extrusion) are "fee for service" because the page sells contract testing or research. No fee is named.
+- 3 Duke NMR rows rest on charges dated 2021-2022.
 - 4 Army Research Laboratory rows come from a facilities book, not an equipment page.
 
 ## Holds
@@ -94,4 +103,6 @@ Search also finds the provider's city. Testing services and dated scopes are hel
 ## Replay
 
 `python3 tasks/equipment-national-2026-12-24/check.py --base <commit before this batch>`. Add `--write` to rebuild `data/equipment.csv`, or `--pages DIR` to re-read every quote in saved
-pages. It refuses eleven planted errors. [sources.csv](sources.csv) has the hash of each of the 768 pages.
+pages. It refuses twelve planted errors. [sources.csv](sources.csv) has the hash of each of the 765 pages.
+Its test for "fee for service" is a loose word match: some word for an outside user and some word for a charge must appear in the kept words or our note (or, for outside users, the page address). It
+catches a row with neither. It does not prove the page means what the row says.
