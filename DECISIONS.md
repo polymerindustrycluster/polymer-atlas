@@ -1516,3 +1516,13 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
   relax a check.
 - **First use:** plant sizes from OSHA filings, `tasks/national-size-bands-2026-12-24/README.md`.
 - **Decided by:** the repo owner, in session, 2026-12-24.
+
+## 2026-12-24 · Owner ruling: OSHA size rows may bind on the company field
+
+- **Question put to the owner:** should the evidence check read OSHA's company field as well as the plant field? About 777 blank plants have a filing
+  whose plant field is only a label ("Clearwater") while its company field is a name the Atlas holds ("T.O. Plastics, Inc.").
+  That count was an estimate made before the other holds were applied; the first fill keeps fewer than 200.
+- **Decision:** the owner chose "Merge and change rule".
+- **Scope:** a site's size from an OSHA Form 300A filing, and nothing else. Until now the company field counted only for cut CY2021 names. The street, city,
+  ZIP, date and parent-name rules are unchanged, and a filing whose plant field may name another firm is held, by the signs listed in SCHEMA §4.13, v1.24.4.
+- **Decided by:** the repo owner, in session, 2026-12-24.

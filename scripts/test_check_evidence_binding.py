@@ -2349,6 +2349,105 @@ class SamExtractRoute(unittest.TestCase):
             self.assertEqual([self.verdict(**k) for k in bad], [("PASS", "")] * len(bad))
 
 
+class ItaCompanyRoute(unittest.TestCase):
+    """OSHA Form 300A size rows that bind on company_name (SCHEMA §4.13, v1.24.4). Invented names. Each test plants one defect."""
+    REF = "OSHA ITA Form 300A CY2025; ITA record id 3128984; filing year 2025; raw/osha/snap/raw/ita/ITA_2025.csv!@333696"
+    ADDR = "88 Quillfeather Ave, Akron, OH 44305"
+    ORGS = [dict(org_id="O-ONE", legal_name="Harbor Rubber Products, Inc.", trade_names="Lakeside Rubber Works", ultimate_parent_name="Pinecrest Group Inc"),
+            dict(org_id="O-TWO", legal_name="Kestrel Molding LLC", trade_names="Kestrel")]
+
+    @staticmethod
+    def site(sid="S-ONE", oid="O-ONE", name="Harbor Rubber - Evans Works", **cells):
+        return dict(dict(site_id=sid, org_id=oid, site_name=name, city="Akron", state="OH", zip="44305",
+                         street_address="88 Quillfeather Avenue", operating_status="active", country="US"), **cells)
+
+    def verdict(self, company="Harbor Rubber Products Inc", plant="Clearwater", addr=None, ref=None, detail=None, sites=None, year="2025", table="sites",
+                rid="S-ONE", claim="size_band", cls="government_filing", observed=None, as_of=(2026, 12, 24)):
+        row = ev(rid, (ref or self.REF).replace("2025", year), "q", claim=claim, table=table, cls=cls)
+        row.update(observed_date=observed or f"{year}-12-31", claim_detail=detail or f"employee_band_site=50-99; OSHA ITA Form 300A, filing year {year}; "
+                   f"quote: company_name: {company}; establishment_name: {plant}; address: {addr or self.ADDR}")
+        out, = b.judge_all([row], b.Index(sites or [self.site()], self.ORGS), strict_as_of=b.date(*as_of))
+        return out["verdict"], out["reason"]
+
+    def test_company_field_binds_a_plant_label(self):
+        for company in ("Harbor Rubber Products Inc", "HARBOR RUBBER PRODUCTS, INC.", "Lakeside Rubber Works"):
+            self.assertEqual(self.verdict(company), ("PASS", ""), company)
+        for path in ("raw/osha/snap/ITA_Data_CY2025.zip!ITA Data CY 2025.csv@92065", "raw/osha/snap/raw/ita/ITA_2025.csv!@7"):  # as OSHA names them
+            self.assertEqual(self.verdict(ref=self.REF.partition("raw/")[0] + path), ("PASS", ""), path)
+        for plant in ("Harbor Rubber Products Inc", "Harbor Rubber Products Co., Inc. - Evans", "Lakeside Rubber Works 2", "Akron Plant 2", "Evans Atlanta"):
+            self.assertEqual(self.verdict(plant=plant), ("PASS", ""), plant)
+
+    def test_company_must_be_the_operators_own_name(self):
+        self.assertEqual(self.verdict("Kestrel Molding LLC", "Harbor Rubber Products Inc"), ("FAIL", "name_not_held"))  # a held name in the plant field only
+        self.assertEqual(self.verdict("Pinecrest Group Inc"), ("FAIL", "parent_name_lead"))
+        self.assertEqual(self.verdict("Harbor Rubber Products Holdings Inc"), ("FAIL", "name_not_held"))
+        self.assertEqual(self.verdict("Evans Works"), ("FAIL", "name_not_held"))  # a site label is not the operator
+
+    def test_plant_field_naming_another_company_is_held(self):
+        for plant in ("Kestrel", "Kestrel Molding LLC", "Sundry Staffing Inc.", "Sundry Company", "Sundry Support Services LLC Job #34325", "Sundry LLC - Harbor", "Sundry L.L.C.",
+                      "Sundry Mills L.P.", "Sundry Inc - Akron", "Sundry GmbH", "Sundry PLC", "Sundry Limited Akron", "Sundry Corp Akron", "Sundry at Harbor Rubber", "Sundry Staffing",
+                      "Pinecrest Group", "Pinecrest Group Akron", "Harbor Freight Tools Inc", "Harbor Rubber Productsmith Inc", "Kestrel Akron", "Kestrel - Harbor Rubber",
+                      "Harbor Rubber Products Inc / Sundry Molding LLC", "Sundry On-Site Harbor", "Sundry_Job_1", "Harbor Rubber Products Inc Evans Company",
+                      *(f"Sundry {form} Akron" for form in ("Inc", "Incorporated", "LLC", "L L C", "PLLC", "Corp", "Corporation", "Co", "Company", "Ltd", "Limited", "LP", "LLP", "PLC", "GmbH", "S.A.",
+                                                            "AG", "B.V.", "AB", "KG")),
+                      *(f"Sundry {sign} Harbor" for sign in ("%", "@", "c/o", "at", "for", "job", "project", "staffing", "personnel", "labor", "temp", "temps", "temporary", "contract", "contractor",
+                                                             "subcontractor", "on site", "onsite", "logistics", "security", "scaffolding"))):
+            self.assertEqual(self.verdict(plant=plant), ("HELD", "held_for_reading:ita_establishment_names_another_company"), plant)
+        with mock.patch.object(self, "ORGS", [dict(self.ORGS[0], legal_name="Harbor Contract Molding Inc")]):  # a sign inside the operator's own name
+            self.assertEqual(self.verdict("Harbor Contract Molding Inc", "Harbor Contract Molding"), ("PASS", ""))
+        with mock.patch.object(self, "ORGS", [self.ORGS[0], dict(self.ORGS[1], trade_names="Lakeside Rubber Works Mills")]):  # the longer name decides
+            self.assertEqual(self.verdict(plant="Lakeside Rubber Works Mills 2")[0], "HELD")
+            self.assertEqual(self.verdict(plant="Lakeside Rubber Works 2")[0], "PASS")
+        for plant in ("-", "#1", "\u5de5\u5834", "12", "\u5de5\u5834 A", "K\u0435strel", "Clearwater\nclosed"):
+            self.assertEqual(self.verdict(plant=plant), ("HELD", "held_for_reading:ita_establishment_not_read"), plant)
+
+    def test_place_must_match(self):
+        for addr, why in (("90 Quillfeather Ave, Akron, OH 44305", "street_differs"), ("88 Quillfeather Ave, Akron, OH 44306", "ita_company_zip_differs"),
+                          ("88 Quillfeather Ave, Barberton, OH 44305", "ita_company_city_differs"), ("88 Quillfeather Ave, Akron, PA 44305", "state_differs")):
+            verdict, reason = self.verdict(addr=addr)
+            self.assertEqual((verdict, why in reason), ("FAIL", True), f"{addr}: {reason}")
+        for addr in ("88 Quillfeather Ave, Akron, OH", "88 Quillfeather Ave, Akron, OH 44305-1234", "88 Quillfeather Ave, Akron, OH, 44305"):
+            self.assertEqual(self.verdict(addr=addr), ("UNINSPECTABLE", "ita_company_form"), addr)
+        self.assertEqual(self.verdict(addr="88 Quillfeather Ave Suite 5, Akron, OH 44305"), ("HELD", "held_for_reading:designator_not_on_both_sides"))
+        self.assertEqual(self.verdict(sites=[self.site(), self.site("S-TWO")]), ("HELD", "held_for_reading:passes_on_two_records"))
+
+    def test_only_a_site_size_in_the_one_form(self):
+        for kw in (dict(claim="address"), dict(claim="existence"), dict(cls="registry"), dict(table="organizations", rid="O-ONE")):
+            self.assertEqual(self.verdict(**kw), ("UNINSPECTABLE", "ita_company_claim_not_site_size_band"), kw)
+        good = "employee_band_site=50-99; OSHA ITA Form 300A, filing year 2025; quote: company_name: Harbor Rubber Products Inc; "
+        for detail in (good + f"address: {self.ADDR}", good + f"establishment_name: A; address: {self.ADDR}; county: Summit",
+                       good + f"establishment_name: A; establishment_name: B; address: {self.ADDR}", good.replace("2025", "2024") + f"establishment_name: A; address: {self.ADDR}",
+                       good.replace("; quote", "; moved in May; quote") + f"establishment_name: A; address: {self.ADDR}",
+                       good.replace("employee_band_site", "employee_band_global") + f"establishment_name: A; address: {self.ADDR}",
+                       good.replace("Harbor Rubber", "Harbor: Rubber") + f"establishment_name: A; address: {self.ADDR}", good + f"establishment_name: A: closed; address: {self.ADDR}", good + "establishment_name: A; address: 88 Quillfeather Ave: rear, Akron, OH 44305",
+                       *(good.replace("50-99", band) + f"establishment_name: A; address: {self.ADDR}" for band in ("banana", "unknown", "5000+ people", "50-99 but closed in May"))):
+            self.assertEqual(self.verdict(detail=detail), ("UNINSPECTABLE", "ita_company_form"), detail)
+        for ref in (self.REF.replace("filing year 2025", "filing year 2024"), self.REF.partition("; raw/")[0], self.REF.replace("ITA record id 3128984; ", ""),
+                    self.REF.replace("ITA_2025", "ITA_2019"), self.REF.replace("raw/osha", "raw/epa"), self.REF.replace("ITA_2025.csv!", "2025 this row is about another firm"),
+                    self.REF.replace("!@", "! the plant closed in May @"), self.REF.replace(".csv!@", ".zip!the plant closed in May@"), self.REF.replace("@333696", "@0"), self.REF.replace("3128984", "1")):
+            self.assertEqual(self.verdict(ref=ref), ("UNINSPECTABLE", "ita_company_form"), ref)
+        self.assertEqual(self.verdict(observed="2026-12-24"), ("UNINSPECTABLE", "ita_company_form"))
+
+    def test_cut_fields_and_old_filings(self):
+        long = "Harbor Rubber Products of Ohio and the Lakes Region and the Rivers and Hills of Summit"
+        for year, width in (("2021", 42), ("2024", 74)):
+            with mock.patch.object(self, "ORGS", [dict(self.ORGS[0], legal_name=long[:width], trade_names=long[:width - 1]), self.ORGS[1]]):
+                self.assertEqual(self.verdict(long[:width], year=year), ("HELD", "held_for_reading:ita_field_may_be_cut"))
+                self.assertEqual(self.verdict(long[:width - 1], year=year), ("PASS", ""))
+                self.assertEqual(self.verdict(long[:width], year="2022"), ("PASS", ""))
+        self.assertEqual(self.verdict(plant="Clearwater " * 4 + "A", year="2021"), ("HELD", "held_for_reading:ita_field_may_be_cut"))
+        street = [self.site(street_address="8800 Old Quillfeather Avenue")]
+        self.assertEqual(self.verdict(addr="8800 Old Quillfeather Avenue, Akron, OH 44305", sites=street, year="2021"), ("HELD", "held_for_reading:ita_field_may_be_cut"))
+        self.assertEqual(self.verdict(year="2021"), ("PASS", ""))
+        self.assertEqual(self.verdict(year="2016"), ("PASS", ""))
+        self.assertEqual(self.verdict(year="2016", as_of=(2027, 1, 1)), ("FAIL", "strict:e:older_than_10y"))
+
+    def test_other_form_300a_rows_read_as_before(self):
+        plain = f"employee_band_site=50-99; OSHA ITA Form 300A, filing year 2025; quote: Harbor Rubber Products Inc, {self.ADDR}"
+        self.assertEqual(self.verdict(detail=plain), ("PASS", ""))
+        self.assertEqual(self.verdict(detail=plain.replace("Harbor Rubber Products Inc", "Clearwater")), ("FAIL", "name_not_held"))
+
+
 class LibraryDirectoryRoute(unittest.TestCase):
     """Library directory size_band rows (SCHEMA §1 R13 source 5, §4.13, v1.22.0): `company_name; address`, judged on the base revision.
     Invented names and addresses only. gate() is what the PR gate does: judge_all on the head, then the base pass. Each test plants
