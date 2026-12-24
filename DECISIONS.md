@@ -1460,9 +1460,28 @@ the round 20 plant rule still apply to every value.
 Later the same evening the owner approved the next batch: “Yes, about 7 plants”, five from OSHA rows and two from Ohio EPA
 permits. It starts after #690 merges and its audit passes, and it uses only rules already approved.
 
+## 2026-12-23 · SAM.gov as an address source
+
+- **Decision:** the binding gate accepts the public SAM.gov entity extract for a site's address and existence. The question was "Accept
+  SAM.gov as an address source?" and the recommended option "Yes, with planted-error tests and a review first". The owner answered
+  "just go with your recommendations".
+- **Why:** the ruling of 2026-11-22 let the extract be quoted, but the gate had no route for it, so no such row could pass.
+- **Bounds:** the R-SAM filter stays (nothing marked D&B, nothing last updated before 2022-04-04). The gate also holds a record whose
+  source marker is blank, which R-SAM does not ask for: 2,187 of the 23,094 active Ohio registrations. SCHEMA §4.13 has the row format.
+- **Effect:** measured in `tasks/gate-sam-extract-2026-12-23/README.md`. No data changes here.
+- **Decided by:** the repo owner, in session, 2026-12-23.
+
 ## 2026-12-23 · Owner answer: add the 2 plants, then stop
 
 The batch of “about 7 plants” came down to 3 values on 2 plants (Little Tikes, Hudson; Johns Manville, Milan). The owner chose
 “Add the 2 plants, then stop”: one pull request with the usual two reviews, the other 5 plants held with reasons, and no more
 OSHA job-title batches, since 1 of the 5 plants from that source passed. The readings and holds are in the
 [task record](tasks/pic18-filing-process-2026-12-22/README.md).
+
+## 2026-12-23 · Owner answer: merge the December 23 batches now
+
+- **Decision:** the owner wrote "just merge our shit now, no?". The controller read it as all five finished branches: the 2027 date fix
+  (#693), the SAM.gov route (#694), the two-plant process batch, the Smithers batch and the Ohio streets batch.
+- **Effect:** one Codex review each, its findings fixed, and no second round or Gemini review of the finished batch. This departs from
+  AGENTS.md section 2a rule 4 for these five only. The required GitHub checks stayed on, and a thread that built none of it merges.
+- **Decided by:** the repo owner, in session, 2026-12-23.

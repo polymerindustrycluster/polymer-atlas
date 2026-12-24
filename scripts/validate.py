@@ -61,9 +61,11 @@ Checks (v1 gate + schema additions through v1.19, per AGENTS.md / docs/SCHEMA.md
   last_activity_date / last_activity_source discipline (V-5)
 """
 import csv, json, os, re, sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlparse
+
+TODAY = date.today().isoformat()
 
 if __package__:
     from . import atlas, lab_finder
@@ -323,8 +325,8 @@ for i, r in enumerate(orgs, 2):
     if succ and succ not in org_ids and succ == oid:
         errors.append(f"organizations.csv:{i} {oid} is its own successor")
     yf = (r.get("year_founded") or "").strip()
-    if yf and not (re.fullmatch(r"\d{4}", yf) and 1600 <= int(yf) <= 2026):
-        errors.append(f"organizations.csv:{i} {oid} year_founded is not a 4-digit year in 1600-2026")
+    if yf and not (re.fullmatch(r"\d{4}", yf) and 1600 <= int(yf) <= int(TODAY[:4])):
+        errors.append(f"organizations.csv:{i} {oid} year_founded is not a 4-digit year from 1600 to this year")
     ot = (r.get("ownership_type") or "").strip()
     if ot and ot not in OWNERSHIP:
         errors.append(f"organizations.csv:{i} {oid} ownership_type {ot!r} not in SCHEMA §4.4 enum")
@@ -1398,7 +1400,7 @@ for i, r in enumerate(evidence, 2):
         errors.append(f"evidence.csv:{i} {eid} registry/directory address alone caps at supports_C (V-22)")
     if not (r["source_ref"] or "").strip() or not (r["claim_detail"] or "").strip():
         errors.append(f"evidence.csv:{i} {eid} source_ref and claim_detail must be non-empty (V-22)")
-    if not _is_date(r["observed_date"]) or r["observed_date"] > "2026-12-31":
+    if not _is_date(r["observed_date"]) or r["observed_date"] > TODAY:
         errors.append(f"evidence.csv:{i} {eid} observed_date invalid or in the future (V-22)")
     if not (r["created_by"] or "").strip():
         errors.append(f"evidence.csv:{i} {eid} created_by empty (V-22)")
@@ -1578,7 +1580,7 @@ for i, r in enumerate(capabilities, 2):
         errors.append(f"site_capabilities.csv:{i} {cid} provenance outside the two-value enum \u2014 the PMIR rule is structural here (V-30)")
     if not (r["source_ref"] or "").strip():
         errors.append(f"site_capabilities.csv:{i} {cid} source_ref empty (V-30)")
-    if not _is_date(r["observed_date"]) or r["observed_date"] > "2026-12-31":
+    if not _is_date(r["observed_date"]) or r["observed_date"] > TODAY:
         errors.append(f"site_capabilities.csv:{i} {cid} observed_date invalid or in the future (V-30)")
     if r["withdrawn_date"] and not _is_date(r["withdrawn_date"]):
         errors.append(f"site_capabilities.csv:{i} {cid} withdrawn_date not a date (V-30)")
@@ -1618,7 +1620,7 @@ for i, r in enumerate(equipment, 2):
         errors.append(f"equipment.csv:{i} {eid} access_mode {r['access_mode']!r} not in the \u00a74.19 enum (V-52)")
     if not re.match(r"https?://", (r["source_ref"] or "").strip()):
         errors.append(f"equipment.csv:{i} {eid} source_ref must be the host's own page URL (V-52)")
-    if not _is_date(r["observed_date"]) or r["observed_date"] > "2026-12-31":
+    if not _is_date(r["observed_date"]) or r["observed_date"] > TODAY:
         errors.append(f"equipment.csv:{i} {eid} observed_date invalid or in the future (V-52)")
     if r["withdrawn_date"] and not _is_date(r["withdrawn_date"]):
         errors.append(f"equipment.csv:{i} {eid} withdrawn_date not a date (V-52)")
@@ -1649,7 +1651,7 @@ for i, r in enumerate(engagement, 2):
     src = (r["source_ref"] or "").strip()
     if not re.match(r"https?://", src) or "@" in src:
         errors.append(f"people_engagement.csv:{i} {gid} source_ref must be a public page URL with no email (V-53)")
-    if not _is_date(r["observed_date"]) or r["observed_date"] > "2026-12-31":
+    if not _is_date(r["observed_date"]) or r["observed_date"] > TODAY:
         errors.append(f"people_engagement.csv:{i} {gid} observed_date invalid or in the future (V-53)")
     if r["withdrawn_date"] and not _is_date(r["withdrawn_date"]):
         errors.append(f"people_engagement.csv:{i} {gid} withdrawn_date not a date (V-53)")
@@ -1983,7 +1985,7 @@ for i, r in enumerate(code_assignments, 2):
     for _fld in ("source_name", "source_ref", "created_by"):
         if not (r.get(_fld) or "").strip():
             errors.append(f"code_assignments.csv:{i} {aid} {_fld} empty (V-41)")
-    if not _is_date(r["observed_date"]) or r["observed_date"] > "2026-12-31":
+    if not _is_date(r["observed_date"]) or r["observed_date"] > TODAY:
         errors.append(f"code_assignments.csv:{i} {aid} observed_date invalid or in the future (V-41)")
     # V-42 stated-not-inferred guard (provenance)
     if r["source_type"] not in CODE_SOURCE_TYPES:
