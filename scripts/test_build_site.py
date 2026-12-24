@@ -2586,7 +2586,7 @@ cfg.queries.forEach(function (c) {
     labhost: new El(), labsites: {textContent: '{}'}, labmapbtn: new El(), labmap: new El(), labmapnote: new El(), labtiles: new El()};
   const doc = {addEventListener() {}, getElementById: function (id) { return byId[id]; }, createTextNode: function (t) { return {textContent: t}; },
     createElement: function () { return new El(); }, querySelectorAll: function (s) { return s === '.lab' ? items : s === '[data-sec]' ? secs : s === '.lab-acc' ? [grp] : []; }};
-  for (const name of ['material','near','miles']) {
+  for (const name of ['material','near','miles','state']) {
     const field = new El();
     field.name = name;
     byId.labform.elements[name] = field;
@@ -2673,7 +2673,7 @@ class LabFinderTest(unittest.TestCase):
         self.assertEqual(build_site.lab_materials(dict(material="plasticizer", name="Rubber")), [])
         for attr, _ in self.items():
             self.assertEqual('data-commercial="unknown"' in attr, 'data-k="s"' in attr)
-        for field in ("near", "miles", "material"):
+        for field in ("near", "miles", "material", "state"):
             self.assertIn(f'id="lab{field}" name="{field}"', self.read("labs.html"))
 
     def test_equipment_is_listed_without_a_test_or_a_place_and_scope_has_no_access_terms(self):
@@ -2681,6 +2681,8 @@ class LabFinderTest(unittest.TestCase):
             if 'data-k="e"' in attrs:
                 self.assertNotIn("data-site", attrs)
                 self.assertNotIn('<span class="badge">', body)   # no standard code on an equipment listing
+                self.assertIn("site not stated", body)
+                self.assertEqual("data-state=" in attrs, "provider based in" in body)   # the state shown is the provider's
             if 'data-k="s"' in attrs:
                 self.assertNotIn("data-a=", attrs)
 
@@ -2958,6 +2960,9 @@ class LabFinderTest(unittest.TestCase):
             dict(access="quote"), dict(access="C1", kind="o"), dict(near="A", material="metal"))]
         self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, sample, cases)],
                          [[3, 4], [3], [len(items)], [3], [3, 4, len(items)], [], [], []])
+        placed = [dict(item, **{"data-state": "IN" if n % 2 else "OH"}) for n, item in enumerate(items[:6])] + items[6:7]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, placed, [{"state": "OH"}, {"state": "IN"}, {}])],
+                         [[0, 2, 4], [1, 3, 5], [0, 1, 2, 3, 4, 5, 6]])   # a row with no state never passes a state filter
         items[0]["data-quote"] = "1"
         quotes = run(build_site.LABS_JS, items, [
             {"access": "quote", "q": q} for q in ("", "D638", "D638-14", "D6380", "D297")])

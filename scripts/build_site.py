@@ -4985,6 +4985,12 @@ def lab_place(site):
             f' ({esc(site_address(site))})')
 
 
+def lab_home(a, oid):
+    """The provider's own city and state. It is never the instrument's location."""
+    rec = a.orgs.get(oid) or a.eco.get(oid) or {}
+    return rec.get("hq_city") or rec.get("city") or "", rec.get("hq_state") or rec.get("state") or ""
+
+
 def lab_label(text):
     return esc(str(text or "").replace("_", " "))
 
@@ -5018,6 +5024,8 @@ def lab_item(a, e, kind, acc="", std=""):
     host = e["host"]
     site = e.get("site")
     field = kind == "s" and lab_field_testing(e)
+    home = lab_home(a, host)
+    state = home[1] if field else (site or {}).get("state") or home[1]   # field work is not at the certificate address
     place = ""
     if field:
         place = " · Field testing · Confirm location with the lab"
@@ -5026,7 +5034,8 @@ def lab_item(a, e, kind, acc="", std=""):
     elif kind == "o":
         place = " · service site not pinned"
     elif kind == "e":
-        place = " · site not stated"
+        based = ", ".join(x for x in home if nonempty(x))
+        place = (f" · provider based in {esc(based)}" if based else "") + " · site not stated"
     code = f'<span class="badge">{esc(e["code"])}</span> ' if e.get("code") else ""
     line = " · ".join(x for x in [
         f'Material: {esc(e["material"])}' if nonempty(e.get("material")) else "",
@@ -5063,6 +5072,8 @@ def lab_item(a, e, kind, acc="", std=""):
         data += f' data-site="{esc(site["site_id"])}"'
     if field:
         data += ' data-field="1"'
+    if nonempty(state):
+        data += f' data-state="{esc(state)}"'
     if kind == "s":
         src = ""
         if nonempty(e.get("page")):
@@ -5119,6 +5130,8 @@ def build_labs_page(ctx):
     entries = e["offers"] + [r for g in e["scope"] for r in g["rows"]]
     materials = sorted({m for r in entries for m in lab_materials(r)})
     material_opts = "".join(f'<option value="{m}">{m.title()}</option>' for m in materials)
+    states = sorted(set(re.findall(r'data-state="([^"]+)"', offers + equip + groups)))
+    state_opts = "".join(f'<option value="{v}">{v}</option>' for v in states)
     pins, origins = {}, {}
     # Keep certificate coordinates for the address join, but omit field-only
     # sites from Near lab. Another offer at the same site can still qualify.
@@ -5142,6 +5155,7 @@ def build_labs_page(ctx):
 <option value="s">Dated scope entries</option><option value="e">Equipment listings</option></select></div>
 <div><label for="labaccess">Access</label><select id="labaccess" name="access">{access_opts}</select></div>
 <div><label for="labmaterial">Material</label><select id="labmaterial" name="material"><option value="">Any material</option>{material_opts}</select></div>
+<div><label for="labstate">State</label><select id="labstate" name="state"><option value="">Any state</option>{state_opts}</select></div>
 <div><label for="labnear">Near lab</label><select id="labnear" name="near"><option value="">Any location</option>{origin_opts}</select></div>
 <div><label for="labmiles">Within</label><select id="labmiles" name="miles" disabled><option value="">All mapped sites</option><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select></div>
 <button type="submit">Search</button></div>
@@ -5157,7 +5171,7 @@ def build_labs_page(ctx):
 <p id="labtiles" class="small muted" role="status"></p>
 {lab_section("o", "Testing services", "Tests a provider says it offers on its own pages. Ask the provider about samples, price and turnaround.", f'<ul class="lablist">{offers}</ul>', len(e["offers"]))}
 {lab_section("s", "Dated accredited scope entries", "Entries copied from an accreditor's scope document, as it read on its date. They are not proof of current status or of work outside the listed scope. Check the certificate with the issuer.", groups or '<p class="muted">None held.</p>', scope_rows)}
-{lab_section("e", "Other equipment listings", "Instruments hosts list on their own pages. A listing does not confirm any test or standard, and none has a location here.", f'<ul class="lablist">{equip}</ul>', len(e["equipment"]))}
+{lab_section("e", "Other equipment listings", "Instruments hosts list on their own pages. A listing does not confirm any test or standard. The city and state are the provider's, not the instrument's location. Ask before you travel or ship.", f'<ul class="lablist">{equip}</ul>', len(e["equipment"]))}
 <script type="application/json" id="labsites">{pin_json}</script>
 <p class="small muted">Pins are approximate reference data from street addresses. Map tiles &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors load only when you open the map.</p>
 """
@@ -5246,8 +5260,8 @@ LABS_JS = r"""(function () {
     if (!CODE.test(t)) return it._set[t] === 1;   // a certificate number or an accreditor such as A2LA
     return holds(it, t, m.a) || (m.q && !m.a.length && /^\d+$/.test(t) && it._set[t] === 1);   // a plain number after Section or Part is a qualifier. A code is never read from text
   }
-  var near = form.elements.near, miles = form.elements.miles, material = form.elements.material;
-  var extra = [near, miles, material].filter(Boolean);
+  var near = form.elements.near, miles = form.elements.miles, material = form.elements.material, state = form.elements.state;
+  var extra = [near, miles, material, state].filter(Boolean);
   function addFilters(p) {
     extra.forEach(function (s) { if (s.value) p.set(s.name, s.value); });
   }
@@ -5266,6 +5280,7 @@ LABS_JS = r"""(function () {
     if ((host && it.getAttribute('data-h') !== host) || (kindSel.value && k !== kindSel.value)) return false;
     if (near && near.value && !within(mappedSite(it))) return false;
     if (material && material.value && !(it.getAttribute('data-material') || '').split(' ').includes(material.value)) return false;
+    if (state && state.value && it.getAttribute('data-state') !== state.value) return false;
     if (byScope()) return k === 's' && it.getAttribute('data-commercial') === accSel.value;
     if (accSel.value === 'quote') return k === 'o' && it.getAttribute('data-quote') === '1';
     return !accSel.value || (k !== 's' && it.getAttribute('data-a') === accSel.value);
@@ -5324,7 +5339,8 @@ LABS_JS = r"""(function () {
     status.textContent = n.o + (n.o === 1 ? ' testing service, ' : ' testing services, ') + n.s + (n.s === 1 ? ' dated scope entry and ' : ' dated scope entries and ') +
       n.e + (n.e === 1 ? ' equipment listing' : ' equipment listings') + ' from ' + Object.keys(hosts).length + (Object.keys(hosts).length === 1 ? ' provider.' : ' providers.') +
       (byScope() ? ' Certificate availability only. Confirm the test with the lab.' : acc ? ' This access filter hides scope entries.' : '') +
-      (near && near.value ? ' Mapped sites only. Straight-line distance.' : '');
+      (near && near.value ? ' Mapped sites only. Straight-line distance.' : '') +
+      (state && state.value ? ' State is the listed site, or the provider where no site is stated.' : '');
     none.hidden = n.o + n.s + n.e > 0;
     var v = variants(terms); vbox.hidden = !v.length; vbox.textContent = '';
     if (v.length) {
