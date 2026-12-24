@@ -18,7 +18,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,17 +138,27 @@ class ValidatorMutationTests(unittest.TestCase):
               "source_ref": "https://www.uakron.edu/example-equipment", "observed_date": "2026-11-03",
               "withdrawn_date": "", "created_by": "test", "notes": ""}
 
-    def test_date_limit_is_today_not_a_fixed_year(self):  # a fixed 2026-12-31 would refuse every 2027 observation
+    def test_date_limits_follow_the_clock(self):  # fixed 2026 limits would refuse every 2027 observation
+        # Same validator, clock set to January 2, 2027, so the test means the same thing on any day it runs.
+        script = ("import datetime, runpy, sys\n"
+                  "class Clock(datetime.date):\n    today = classmethod(lambda cls: cls(2027, 1, 2))\n"
+                  f"datetime.date = Clock; sys.path.insert(0, {str(VALIDATE.parent)!r}); sys.argv = ['validate.py']\n"
+                  f"runpy.run_path({str(VALIDATE)!r}, run_name='__main__')")
         tables = [("evidence_ecosystem.csv", "V-22"), ("site_capabilities.csv", "V-30"), ("equipment.csv", "V-52"),
                   ("people_engagement.csv", "V-53"), ("code_assignments.csv", "V-41")]
-        errors = [f"observed_date invalid or in the future ({rule})" for _, rule in tables]
-        self.append_row("people_engagement.csv", {"observed_date": ""})  # the table holds no rows yet
-        for days, refused in ((0, False), (1, True)):
-            day = (date.today() + timedelta(days=days)).isoformat()
+        self.append_row("people_engagement.csv", {  # the table holds no rows yet
+            "engagement_id": "ENG-000001", "person_id": "PERSON-000001", "mode": "consulting", "source_ref": "https://example.edu/people",
+            "observed_date": "2026-11-03", "withdrawn_date": "", "created_by": "test", "notes": ""})
+        for day, year, code in (("2027-01-02", "2027", 0), ("2027-01-03", "2028", 1)):
             for fname, _ in tables:
                 self.edit_rows(fname, lambda r: True, lambda r: r.update(observed_date=day))
-            out = run_validator(self.data)[1]
-            self.assertEqual([e in out for e in errors], [refused] * len(errors), day)
+            self.edit_rows("organizations_OH.csv", lambda r: r["year_founded"], lambda r: r.update(year_founded=year))
+            p = subprocess.run([sys.executable, "-c", script], env=dict(os.environ, ATLAS_DATA_DIR=str(self.data)),
+                               capture_output=True, text=True)
+            out = p.stdout + p.stderr
+            self.assertEqual(p.returncode, code, out[-2000:])  # exit 0 also proves the validator read every table
+            for rule in [f"observed_date invalid or in the future ({r})" for _, r in tables] + ["year_founded is not a 4-digit year"]:
+                self.assertEqual(rule in out, bool(code), rule)
 
     def test_v56_crlf_data_file(self):
         p = self.data / "relationships.csv"
