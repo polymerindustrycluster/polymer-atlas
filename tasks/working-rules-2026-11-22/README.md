@@ -17,7 +17,7 @@ reads a comment. What remains is below.
 | 4. Tiered review | Practice. Not checked. Enforcement would need separate accounts and GitHub-required reviews (owner's choice, not now). |
 | 5. Size cap | Checked: `check_pr_rules.py`. |
 | 5. Audit before the next batch | Checked: `check_pr_rules.py`, with a deployment condition (below). |
-| 5. Freeze on national backfill | Owner policy. Not checked. |
+| 5. Freeze on national backfill | Lifted by the owner on 2026-12-24 (DECISIONS.md). |
 | 6. Raw inputs by checksum | Checked, format only: `check_pr_rules.py`. |
 | 7. Where things live | Practice. Not checked. |
 

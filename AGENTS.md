@@ -239,16 +239,10 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    (branch up to date with `main`) policy; until then two data PRs can both
    pass against the same `main`.
 
-   **Standing freeze (owner policy 2026-11-22; no mechanical check).**
-   National evidence backfill outside PIC-18 is frozen until the PIC-18
-   unknown shares move. Exempt: repairs, re-admission of reverted rows that
-   answer a PIC-18 question, and the whole-Atlas audit. The PIC-18 size sprint
-   applied 50 OSHA site bands across 47 organizations (PR #468), and later
-   dated filing passes added bands (PRs #509 and #573).
-   The 25-organization live-site trial found a process for 1 organization
-   and markets for 7 on the process-unknown frame. The process route
-   missed its stop line, and the follow-up market-unknown trial verified
-   market leads for 3 of 25 organizations (DECISIONS.md, 2026-12-01).
+   **National backfill is open (owner ruling 2026-12-24).** The freeze of
+   2026-11-22 outside PIC-18 is lifted for every table and state. Evidence,
+   binding, review and size-cap rules still apply (DECISIONS.md, 2026-12-24).
+   What earlier PIC-18 passes yielded is in DECISIONS.md, 2026-12-01.
 6. **Raw inputs live in the shared store by checksum.** *Checked, format
    only,* by `scripts/check_pr_rules.py`: a PR adding evidence rows or
    registry links adds `tasks/<folder>/INPUTS.sha256` (lines of
