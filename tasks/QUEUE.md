@@ -918,3 +918,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-smithers-offers-1223 2026-12-23` **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
 
 - [ ] `claimed:atlas-filing-process-1222 2026-12-23` **ATLAS-33 · Three process values on two plants, from one OSHA log and one Ohio EPA permit.** Little Tikes, Hudson: blow molding. Johns Manville, Milan: rubber calendering and extrusion. Five of the seven approved plants are held. [Replay](pic18-filing-process-2026-12-22/README.md)
+
+- [ ] `claimed:atlas-rest-ohio-streets-1223 2026-12-23` **ATLAS-26 · Streets from dated filings, all of Ohio.** 103 streets, 39 size bands and 85 activity dates by the November rule and the strict filing gate. [Replay](rest-ohio-street-fill-2026-12-23/README.md)
