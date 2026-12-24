@@ -2385,10 +2385,12 @@ suffix and a comma part, and these are words. The sealed 2026-12-05 dry run is r
 `existence`, `source_class=government_filing`, `observed_date` the registration's last update, and `source_ref`
 `SAM.gov public extract <yyyy-mm-dd>, UEI <12 characters>, last updated <yyyy-mm-dd> (raw/sam/<snapshot>/<file>@<row>)`. `<row>` counts
 the file's data rows from 1, after its header line. `notes` is empty, and `claim_detail` is exactly `SAM.gov physical address; ` then
-`quote: legal_name: <name>; dba_name: <name>; physical_address: <street>, <city>, <state> <zip5>; sam_extract_code: <code>; evs_source: <source>`,
-as the extract states them, with `dba_name` left out when the extract has none and a blank `evs_source` written `—`. The binding gate
+`quote: legal_name: <name>; physical_address: <street>, <city>, <state> <zip5>; sam_extract_code: <code>; evs_source: <source>`,
+as the extract states them, with a blank `evs_source` written `—`. The trade name is not quoted. `address_role` is `physical` on an
+`address` row and empty on an `existence` row. The binding gate
 passes a row only if the citation has every part, the quote holds exactly those fields, `sam_extract_code` is `A` (active),
-`evs_source` is `E&Y`, the last update is on or after 2022-04-04, and the name, street, city and ZIP pass the filing checks below. A
+`evs_source` is `E&Y`, the last update is on or after 2022-04-04, the legal name, city and ZIP pass the filing checks below, and the whole street
+equals the site's, unit included. A citation that names SAM.gov or `raw/sam/` behind another agency's name is UNINSPECTABLE for any claim. A
 `D&B` source or an earlier update FAILs (the R-SAM filter); a blank or unknown source is HELD, because the extract then does not say
 who supplied the address. The mailing address is never quoted. The gate cannot tell a person's home from a plant: a batch holds back
 a registrant that may be a person. SAM.gov API responses stay under R-SAM. A registration states where an entity is, not what it does
