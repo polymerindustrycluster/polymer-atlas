@@ -2374,7 +2374,7 @@ class ItaCompanyRoute(unittest.TestCase):
             self.assertEqual(self.verdict(company), ("PASS", ""), company)
         for path in ("raw/osha/snap/ITA_Data_CY2025.zip!ITA Data CY 2025.csv@92065", "raw/osha/snap/raw/ita/ITA_2025.csv!@7"):  # as OSHA names them
             self.assertEqual(self.verdict(ref=self.REF.partition("raw/")[0] + path), ("PASS", ""), path)
-        for plant in ("Harbor Rubber Products Inc", "Harbor Rubber Products Inc Evans Company", "Akron Plant 2"):
+        for plant in ("Harbor Rubber Products Inc", "Harbor Rubber Products Co., Inc. - Evans", "Lakeside Rubber Works 2", "Akron Plant 2", "Evans Atlanta"):
             self.assertEqual(self.verdict(plant=plant), ("PASS", ""), plant)
 
     def test_company_must_be_the_operators_own_name(self):
@@ -2386,9 +2386,19 @@ class ItaCompanyRoute(unittest.TestCase):
     def test_plant_field_naming_another_company_is_held(self):
         for plant in ("Kestrel", "Kestrel Molding LLC", "Sundry Staffing Inc.", "Sundry Company", "Sundry Support Services LLC Job #34325", "Sundry LLC - Harbor", "Sundry L.L.C.",
                       "Sundry Mills L.P.", "Sundry Inc - Akron", "Sundry GmbH", "Sundry PLC", "Sundry Limited Akron", "Sundry Corp Akron", "Sundry at Harbor Rubber", "Sundry Staffing",
-                      "Pinecrest Group", "Harbor Freight Tools Inc", "Harbor Rubber Productsmith Inc"):
+                      "Pinecrest Group", "Pinecrest Group Akron", "Harbor Freight Tools Inc", "Harbor Rubber Productsmith Inc", "Kestrel Akron", "Kestrel - Harbor Rubber",
+                      "Harbor Rubber Products Inc / Sundry Molding LLC", "Harbor Rubber Products Inc Evans Company",
+                      *(f"Sundry {form} Akron" for form in ("Inc", "Incorporated", "LLC", "L L C", "PLLC", "Corp", "Corporation", "Co", "Company", "Ltd", "Limited", "LP", "LLP", "PLC", "GmbH", "S.A.",
+                                                            "AG", "B.V.", "AB", "KG")),
+                      *(f"Sundry {sign} Harbor" for sign in ("%", "@", "c/o", "at", "for", "job", "project", "staffing", "personnel", "labor", "temp", "temps", "temporary", "contract", "contractor",
+                                                             "subcontractor", "on site", "onsite", "logistics", "security", "scaffolding"))):
             self.assertEqual(self.verdict(plant=plant), ("HELD", "held_for_reading:ita_establishment_names_another_company"), plant)
-        for plant in ("-", "#1", "\u5de5\u5834", "12"):
+        with mock.patch.object(self, "ORGS", [dict(self.ORGS[0], legal_name="Harbor Contract Molding Inc")]):  # a sign inside the operator's own name
+            self.assertEqual(self.verdict("Harbor Contract Molding Inc", "Harbor Contract Molding"), ("PASS", ""))
+        with mock.patch.object(self, "ORGS", [self.ORGS[0], dict(self.ORGS[1], trade_names="Lakeside Rubber Works Mills")]):  # the longer name decides
+            self.assertEqual(self.verdict(plant="Lakeside Rubber Works Mills 2")[0], "HELD")
+            self.assertEqual(self.verdict(plant="Lakeside Rubber Works 2")[0], "PASS")
+        for plant in ("-", "#1", "\u5de5\u5834", "12", "\u5de5\u5834 A", "K\u0435strel", "Clearwater\nclosed"):
             self.assertEqual(self.verdict(plant=plant), ("HELD", "held_for_reading:ita_establishment_not_read"), plant)
 
     def test_place_must_match(self):
@@ -2409,11 +2419,12 @@ class ItaCompanyRoute(unittest.TestCase):
                        good + f"establishment_name: A; establishment_name: B; address: {self.ADDR}", good.replace("2025", "2024") + f"establishment_name: A; address: {self.ADDR}",
                        good.replace("; quote", "; moved in May; quote") + f"establishment_name: A; address: {self.ADDR}",
                        good.replace("employee_band_site", "employee_band_global") + f"establishment_name: A; address: {self.ADDR}",
-                       good + f"establishment_name: A: closed; address: {self.ADDR}", good + "establishment_name: A; address: 88 Quillfeather Ave: rear, Akron, OH 44305",
+                       good.replace("Harbor Rubber", "Harbor: Rubber") + f"establishment_name: A; address: {self.ADDR}", good + f"establishment_name: A: closed; address: {self.ADDR}", good + "establishment_name: A; address: 88 Quillfeather Ave: rear, Akron, OH 44305",
                        *(good.replace("50-99", band) + f"establishment_name: A; address: {self.ADDR}" for band in ("banana", "unknown", "5000+ people", "50-99 but closed in May"))):
             self.assertEqual(self.verdict(detail=detail), ("UNINSPECTABLE", "ita_company_form"), detail)
         for ref in (self.REF.replace("filing year 2025", "filing year 2024"), self.REF.partition("; raw/")[0], self.REF.replace("ITA record id 3128984; ", ""),
-                    self.REF.replace("ITA_2025", "ITA_2019"), self.REF.replace("raw/osha", "raw/epa")):
+                    self.REF.replace("ITA_2025", "ITA_2019"), self.REF.replace("raw/osha", "raw/epa"), self.REF.replace("ITA_2025.csv!", "2025 this row is about another firm"),
+                    self.REF.replace("!@", "! the plant closed in May @"), self.REF.replace(".csv!@", ".zip!the plant closed in May@"), self.REF.replace("@333696", "@0"), self.REF.replace("3128984", "1")):
             self.assertEqual(self.verdict(ref=ref), ("UNINSPECTABLE", "ita_company_form"), ref)
         self.assertEqual(self.verdict(observed="2026-12-24"), ("UNINSPECTABLE", "ita_company_form"))
 

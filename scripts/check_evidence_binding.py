@@ -45,7 +45,7 @@ quote `company_name; address`. judge_directory checks the row's form; every row 
 legs on the BASE and the head revision. Each quoted value must equal a value the record holds; a PR that adds or changes the site's
 operator names, street, city, state, ZIP5 or tier, or fills a non-blank band, is HELD (never FAIL); one locator fills one site.
 OSHA Form 300A company rows (SCHEMA §4.13, v1.24.4): `size_band` on `employee_band_site` only, quote `company_name; establishment_name; address`.
-judge_ita_company checks the form and holds a row whose establishment field names another company; the operator binds on `company_name`.
+judge_ita_company checks the form and holds a row whose establishment field may name another firm; the operator binds on `company_name`.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -704,14 +704,14 @@ def judge_sam(ev, rec, quote):
 ITA_COMPANY_PREFIX = "OSHA ITA Form 300A CY"
 ITA_COMPANY_FAMILY = (ITA_COMPANY_PREFIX, "labelled", ("company_name",), "address", "facility")  # only judge_ita_company reaches it
 ITA_COMPANY_REF = re.compile(r"OSHA ITA Form 300A CY(?P<year>20[0-9]{2}); ITA record id [0-9]{2,9}; filing year (?P=year); "
-                             r"raw/osha/[^;\n]*(?P=year)[^;\n]*@[1-9][0-9]*")  # OSHA file names hold spaces, and the year
+                             r"raw/osha/(?=[^@]*(?P=year))(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:csv!|zip![A-Za-z0-9._ -]+\.csv)@[1-9][0-9]*")
 ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" or ":" inside a value, so nothing can sit unread beside a checked field
     r"employee_band_site=(?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+); OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); "
     r"quote: company_name: (?P<company>[^;:]+); establishment_name: (?P<establishment>[^;:]+); address: (?P<street>[^;:]+), [^;:,]+, [A-Z]{2} [0-9]{5}")
 # Where OSHA's files cut a field, less one for a cut that ended on a space: (year, field) -> length.
 ITA_CUT = {("2021", "company"): ITA_COMPANY_WIDTH - 1, ("2021", "establishment"): 45, ("2021", "street"): 28, ("2024", "company"): 74}
-CORPORATE_FORM = re.compile(r"\b(?:inc|incorporated|l ?l ?c|corp|corporation|co|company|ltd|limited|l ?l? ?p|plc|gmbh|s ?a|a ?g)\b")
-STAND_IN = re.compile(r"\b(?:at|for|job|project|staffing|temps?|temporar\w+|contract\w*|subcontract\w*|on ?site)\b")  # another firm's crew at a client's plant
+CORPORATE_FORM = re.compile(r"\b(?:inc|incorporated|p? ?l ?l ?c|corp|corporation|co|company|ltd|limited|l ?l? ?p|plc|gmbh|s ?a|a ?g|b ?v|a ?b|k ?g)\b")
+STAND_IN = re.compile(r"[%@]|\bc/o\b|\b(?:at|for|job|project|staffing|personnel|labor|temps?|temporar\w+|(?:sub)?contract\w*|on ?site|logistics|security|scaffold\w*)\b")  # another firm's crew at a client's plant
 
 
 def judge_ita_company(ev, idx):
@@ -728,11 +728,13 @@ def judge_ita_company(ev, idx):
     rid, text = ev["record_id"], squash(form["establishment"])
     oid = idx.sites[rid].get("org_id")
     own, plant = idx.org_keys(oid), name_key(form["establishment"])
-    if not plant or not re.search(r"[a-z]", text):
+    if not re.search(r"[a-z]", text) or not ev["claim_detail"].isascii() or not ev["claim_detail"].isprintable():
         return "HELD", "held_for_reading:ita_establishment_not_read", {}
-    corporate = CORPORATE_FORM.search(text)
-    if plant not in own and (idx.key_holders(plant) - {oid} or plant in idx.parent_keys("sites", rid) or STAND_IN.search(text)
-                             or corporate and name_key(text[:corporate.start()]) not in own):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
+    words = plant.split()
+    heads = (" ".join(words[:n]) for n in range(len(words), 0, -1))  # the longest known name at the start decides: "Kestrel Akron" is Kestrel's
+    head = next((k for k in heads if idx.key_holders(k) or k in idx.parent_keys("sites", rid)), None)
+    if plant not in own and (head and head not in own or STAND_IN.search(form["establishment"].lower())
+                             or any(name_key(text[:m.start()]) not in own for m in CORPORATE_FORM.finditer(text))):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     return None
 

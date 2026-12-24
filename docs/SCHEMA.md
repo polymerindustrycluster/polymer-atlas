@@ -2407,12 +2407,13 @@ that files. A `size_band` row may bind on the company field. A row is
 The binding gate passes a row only if the company name is the operator's own legal, trade or former name (a site label, a parent's name
 or a name with extra words never passes), the street, city and ZIP equal the site's by the rule for SBA PPP rows, and the strict checks below pass.
 A contractor sometimes files its client's name as the company, so the gate HOLDS a row whose establishment field may name another firm: a name
-that another Atlas organization or a recorded parent holds; a corporate form (Inc, LLC, Corp and the like, anywhere in the field) after words that are
-not the operator's own name; or a word such as "at", "job" or "staffing". It HOLDS a field it cannot read as a name, and one at the length where
-OSHA's file cuts it (CY2021 company, establishment and street; CY2024 company). A contractor whose field shows none of these signs would pass.
-The gate also cannot see the other filings at the street, whether the site is open, or the headcount. The fill pass must hold a street with several
-establishments, a newer filing or inspection by someone else or in another band, and a headcount that does not fit the hours. No other claim, and
-no name, may rest on this route.
+that another Atlas organization or a recorded parent holds, alone or at the start of the field; a corporate form (Inc, LLC, Corp and the like, anywhere in
+the field) after words that are not the operator's own name; or a sign such as "at", "%", "job" or "staffing". It HOLDS a field it cannot read as a name,
+a quote with anything but plain ASCII text, and a field at the length where OSHA's file cuts it (CY2021 company, establishment and street; CY2024 company).
+A contractor whose field shows none of these signs would pass. On 2026-12-24 a reviewer found 24 real contractor filings that an earlier version passed;
+this version holds 19 of them and passes 5 ("Dow Chemical TXO", for example). The gate also cannot see the other filings at the street, whether the plant is still open, or whether the headcount is
+right. The fill pass must hold a street with several establishments, a newer filing or inspection by someone else or in another band, and a headcount
+that does not fit the hours. No other claim, and no name, may rest on this route.
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
@@ -4043,5 +4044,5 @@ unchanged.
 - **v1.24.3 — 2026-12-23 (owner ruling 2026-12-23).** §4.13 adds the SAM.gov public extract route: a site's address and existence,
   from an active registration that is not D&B-sourced. No vocabulary or data change.
 
-- **v1.24.4 — 2026-12-24 (owner ruling 2026-12-24).** §4.13 lets an OSHA Form 300A `size_band` row bind on the filing's company field when
-  the plant field is only a label. No vocabulary or data change.
+- **v1.24.4 — 2026-12-24 (owner ruling 2026-12-24).** §4.13 lets an OSHA Form 300A `size_band` row bind on the filing's company field,
+  so a plant field that is only a label no longer stops it. No vocabulary or data change.
