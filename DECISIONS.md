@@ -1559,3 +1559,20 @@ owner's answer allows.
 
 This file is append-only, and #704 deleted one sentence from "Owner ruling: OSHA size rows may bind on the company field". It stood after the sentence about 777 blank plants: "That count was an estimate
 made before the other holds were applied; the first fill keeps fewer than 200." It is restored here. The first fill, #704, kept 153.
+
+## 2026-12-25 · Owner rulings, about 04:08 UTC: merge checks, websites, restricted sources, archive lists
+
+Asked as multiple choice. The text after each quoted answer is Claude's summary of the question. Later rulings from the same session are added as the next numbers.
+
+1. **Merge checks: "Yes, block merges (Recommended)".** GitHub blocks a pull request that lacks any of these until it is fixed: its source list, its task queue entry, row counts that match, and a
+   review by a second AI company's model. Several December 24 and 25 batches skipped some of them. The checks are being built on branch `agent/claude-code/merge-paperwork-checks`.
+2. **Websites: "Yes, every state (Recommended)".** The Atlas may record a company website in any state. The proof stays the same: a page on the company's own site must show a name the record holds
+   and a place where the record has a headquarters or site. This replaces the Ohio-only condition in "Write it + check it", [Owner rulings 12:12](#2026-11-24--owner-rulings-1212), and so
+   the words "Ohio locality" in AGENTS.md section 4 and SCHEMA §4.4 and §4.13. The rest of that ruling stands. Until branch `agent/claude-code/websites-every-state` merges, the merge check
+   still asks for Ohio.
+3. **Sources whose terms limit copying: "Leads only (Recommended)".** They may be used to find a plant, but another source must confirm it before it goes in. This covers the federal bargaining
+   notices (FMCS), North Carolina Commerce releases, and five sites marked All Rights Reserved: the Wisconsin highway lists, the Environmental Integrity Project workbook, and the
+   Tennessee, Alabama and Virginia development newsrooms. Four plants found through the North Carolina releases wait for another source.
+4. **Archive lists: "Researchers", "Company fixes" and "New-source plants".** After the seven lists already set, the script on the owner's laptop also archives the pages on these three.
+
+**Decided by:** the repo owner, in session, 2026-12-25 UTC (late evening of December 24, Eastern).
