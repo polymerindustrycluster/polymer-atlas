@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
+**Version:** v1.24.7 — 2026-12-25 (§3.7 adds five equipment classes: XPS, contact angle, particle size, UV-visible, and surface area and porosity).
+
+Previous: v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
 
 Previous: v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
 
@@ -968,11 +970,22 @@ with the instrument named in `notes`, and flag it for a vocabulary revision.
 |---|---|
 | Rheology and flow | `rheometer_rotational` · `rheometer_capillary` · `melt_flow_indexer` · `moving_die_rheometer` · `mooney_viscometer` |
 | Thermal analysis | `dsc` · `tga` · `dma` · `tma` |
-| Spectroscopy and molecular weight | `ftir` · `raman` · `nmr` · `gpc_sec` · `mass_spectrometry` |
+| Spectroscopy and molecular weight | `ftir` · `raman` · `nmr` · `gpc_sec` · `mass_spectrometry` · `uv_vis` **[v1.24.7]** |
+| Surfaces and particles **[v1.24.7]** | `xps` · `contact_angle` · `particle_size_analyzer` · `surface_area_porosity` |
 | Structure and imaging | `xrd` · `saxs_waxs` · `sem` · `tem` · `afm` · `optical_microscopy` |
 | Mechanical and physical testing | `universal_tester` · `impact_tester` · `hardness_tester` · `fatigue_tester` · `dielectric_tester` · `permeation_tester` · `flammability_tester` · `weathering_aging` |
 | Processing (pilot scale) | `rubber_mixer` · `two_roll_mill` · `twin_screw_compounder` · `single_screw_extruder` · `film_line` · `injection_molder` · `blow_molder` · `compression_press` · `thermoformer` · `additive_manufacturing_polymer` |
 | Escape | `other_specified_in_notes` (requires a note) |
+
+**What the five v1.24.7 classes take** (owner ruling 2026-12-25). The host's page, or the instrument's own name, must show the use.
+
+| Class | Takes | Does not take |
+|---|---|---|
+| `xps` | X-ray photoelectron spectroscopy (also called ESCA), alone or combined with UPS or Auger | Auger alone, ion scattering, X-ray fluorescence |
+| `contact_angle` | Contact angle goniometers and drop shape analyzers, and tensiometers used for contact angle or the surface energy of a solid | Tensiometers listed only for the surface tension of a liquid; a "goniometer" with no stated use |
+| `particle_size_analyzer` | Dynamic light scattering (with or without zeta potential), laser diffraction, particle tracking, acoustic and aerodynamic sizing, particle image analysis | Static or multi-angle light scattering alone, which gives molecular weight; zeta potential of solid surfaces |
+| `uv_vis` | Ultraviolet-visible and UV-Vis-NIR spectrophotometers, for absorbance, transmittance or reflectance | Fluorometers, ellipsometers, color meters, near-infrared alone, and UV detectors on a chromatograph |
+| `surface_area_porosity` | Gas sorption (BET) surface area and pore size, mercury porosimetry, capillary flow porometry | Gas pycnometers, which give density or open-cell content |
 
 ## 4. Record Schema Organizations and sites are stored as per-state shard files under the placement function in Appendix C; all field rules in this section apply to the union of a table’s shards.
 
@@ -4047,3 +4060,6 @@ unchanged.
 
 - **v1.24.4 — 2026-12-24 (owner ruling 2026-12-24).** §4.13 lets an OSHA Form 300A `size_band` row bind on the filing's company field,
   so a plant field that is only a label no longer stops it. No vocabulary or data change.
+
+- **v1.24.7 — 2026-12-25 (owner ruling 2026-12-25).** §3.7 adds five equipment classes, `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and
+  `surface_area_porosity`, and says what each takes. A separate data change moves the instruments that now sit in `other_specified_in_notes`. No row changes here.

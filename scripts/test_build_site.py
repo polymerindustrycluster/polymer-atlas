@@ -2969,6 +2969,10 @@ class LabFinderTest(unittest.TestCase):
         empty = "holds no testing services or dated scopes for this state yet"
         self.assertEqual([empty in r["status"] for r in run(build_site.LABS_JS, only_equipment + items[2:6], [{"state": "OH"}, {"state": "IN"}, {}])],
                          [False, True, False])
+        typed = [{**items[0], "data-k": "e", "data-s": f"PHI VersaProbe {c}"}   # the type is found by words its name lacks
+                 for c in ("xps", "contact_angle", "particle_size_analyzer", "uv_vis", "surface_area_porosity")]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, typed + items[1:6], [{"q": q, "kind": "e"} for q in (
+            "XPS", "contact angle", "particle size", "UV-Vis", "surface area", "porosity")])], [[0], [1], [2], [3], [4], [4]])
         items[0]["data-quote"] = "1"
         quotes = run(build_site.LABS_JS, items, [
             {"access": "quote", "q": q} for q in ("", "D638", "D638-14", "D6380", "D297")])

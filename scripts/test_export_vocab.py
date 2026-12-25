@@ -35,6 +35,13 @@ class VocabParity(unittest.TestCase):
         vocab = json.loads((ROOT / "docs" / "schema" / "vocab.json").read_text())
         self.assertEqual(in_schema, set(vocab["vocabularies"]["SITE_TYPES"]["values"]))
 
+    def test_equipment_classes_match_schema_table(self):
+        # SCHEMA §3.7's group table is the authority; the validator copy must match it.
+        schema = (ROOT / "docs" / "SCHEMA.md").read_text(encoding="utf-8")
+        table = schema.split("#### 3.7 Equipment classes", 1)[1].split("| Group | Terms |", 1)[1].split("\n\n", 1)[0]
+        vocab = json.loads((ROOT / "docs" / "schema" / "vocab.json").read_text())
+        self.assertEqual(set(re.findall(r"`([a-z_]+)`", table)), set(vocab["vocabularies"]["EQUIPMENT_CLASSES"]["values"]))
+
 
 if __name__ == "__main__":
     unittest.main()
