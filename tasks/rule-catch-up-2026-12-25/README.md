@@ -9,7 +9,7 @@ An audit of PRs #690 to #715 found rules that Claude had not followed. This chan
 - `DECISIONS.md`: the owner's answers of December 24 and 25 that existed only in chat, two of Claude's calls that await the owner, and a sentence that #704 deleted.
 - `tasks/QUEUE.md`: 19 claims closed because their pull requests have merged, and claims for the ones that had none.
 - `docs/ACQUISITION.md`: experiment rows for #697 and #701. `docs/IDEAS_AND_RESOURCES.md`: the status of idea A-01.
-- The notes of #706, #707 and #709: the counts that their merge titles get wrong. #709 also gains the retirement plan check.
+- The notes of #706, #707 and #709: the counts that their merge titles get wrong. #709 also gains the retirement plan check; [form5500.csv](form5500.csv) lists the 96 filings.
 
 Wrong values found by the same audit are fixed in [late-review-fixes-2026-12-25](https://github.com/polymerindustrycluster/polymer-atlas/tree/agent/claude-code/late-review-fixes-1225/tasks/late-review-fixes-2026-12-25).
 
@@ -40,3 +40,7 @@ About 430 rows fall in none of the groups searched. A few rows look like they be
 - (c) Leave the list as it is.
 
 Nothing changes until the owner chooses. A choice needs a dated SCHEMA revision, then a data change that reads each row again.
+
+## Review
+
+OpenAI GPT-6.2 Sol read this change twice, the limit for a change without data. It raised six blocking points in the notes and all six are fixed; it has not read the last fixes.

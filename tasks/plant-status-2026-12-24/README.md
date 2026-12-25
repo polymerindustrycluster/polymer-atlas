@@ -49,18 +49,19 @@ No row was deleted and no evidence row was added. Readers from two model familie
 
 ## Retirement plan filings, checked after the merge
 
-On December 25, 2026 Claude looked up 12 plants whose status this batch, #702 or #705 changed, in the Labor Department's Form 5500 files for plan years 2023 to 2025. A plan is filed by a company at its own
+On December 25, 2026 Claude looked up 12 plants whose status changed (8 here, 3 in #705 and 1 in #702) in the Labor Department's Form 5500 files for plan years 2023 to 2025. A plan is filed by a company at its own
 address, so a filing can support a change but cannot prove that a plant runs or has closed. None speaks against a change.
+[form5500.csv](../rule-catch-up-2026-12-25/form5500.csv) lists the filings by their acknowledgement number.
 
 | Plant | What the filings show |
 |---|---|
 | SITE-001836 Robin Industries | Last filed from 6500 Rockside Rd for plan year 2023. It moved in 2024. |
-| SITE-003358 Kuraray America | Files from 3700 Bay Area Blvd, Suite 680, not the closed 2625. |
+| SITE-003358 Kuraray America | Files from 3700 Bay Area Blvd, Suite 680, or its Pasadena plant. None gives the closed 2625. |
 | SITE-004380 Meridian Adhesives | Files from 15720 Brixham Hill Ave, Charlotte NC, for all three years. |
 | SITE-005804 Questech (#705) | At 92 Park St, active participants fell from 42 to 0 during 2025. The plan's last return ends on May 29, 2026. |
 | SITE-002687 Ross Mould (#705) | Still files for plan years 2023 to 2025, with 3 or 4 active participants. For 2025, three of its four filings give 230 S Main St and one gives the Atlas address, 259 S College St. So the company exists and the plant stays `unknown`. |
 | SITE-006165 Viskase (#702), SITE-003972 Continental Carbon, SITE-002746 Intertape | File from their head offices in Lombard IL, Houston TX and Sarasota FL. Nothing on the plant. |
-| SITE-006335, SITE-002204, SITE-002594, SITE-002697 | No filing found under the company's name. |
+| SITE-006335 Rubber Development (#705), SITE-002204, SITE-002594, SITE-002697 | No filing found under the company's name. |
 
 The 13 retired duplicates were not looked up: none rests on a claim that a plant closed.
 
