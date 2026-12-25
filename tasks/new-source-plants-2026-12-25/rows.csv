@@ -583,10 +583,10 @@ s06-062,ohio-dot-approved-lists,Timewell Drainage Products,plant,STILL_UNCERTAIN
 s06-063,ohio-dot-approved-lists,Advanced Drainage Systems,held,DUPLICATE_OF SITE-000698,
 s06-064,ohio-dot-approved-lists,JM Eagle,not_a_plant,REJECT,"the page says: JM Eagle Global Headquarters 5200 West Century Blvd Los Angeles, CA 90045"
 s07-001,txdot-material-producer-lists,Advanced Drainage Systems,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s07-002,wisdot-approved-products,Advanced Drainage Systems,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s07-003,wisdot-approved-products,Advanced Drainage Systems,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s07-004,wisdot-approved-products,Advanced Drainage Systems,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s07-005,wisdot-approved-products,Advanced Drainage Systems,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s07-002,wisdot-approved-products,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s07-003,wisdot-approved-products,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s07-004,wisdot-approved-products,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s07-005,wisdot-approved-products,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
 s07-006,nysdot-approved-pipe,Advanced Drainage Systems,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
 s07-007,txdot-material-producer-lists,Advanced Drainage Systems,held,DUPLICATE_OF SITE-015400,
 s07-008,txdot-material-producer-lists,Advanced Drainage Systems,held,DUPLICATE_OF SITE-015408,
@@ -598,9 +598,9 @@ s07-013,wisdot-approved-products,Advanced Drainage Systems,held,DUPLICATE_OF SIT
 s07-014,nysdot-approved-pipe,Advanced Drainage Systems,held,DUPLICATE_OF SITE-010493,
 s07-015,txdot-material-producer-lists,Advanced Drainage Systems,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1045
 s07-016,txdot-material-producer-lists,Advanced Drainage Systems,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1047
-s07-017,wisdot-approved-products,Advanced Drainage Systems,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1042
-s07-018,wisdot-approved-products,Advanced Drainage Systems,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1044
-s07-019,wisdot-approved-products,Advanced Drainage Systems,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1046
+s07-017,wisdot-approved-products,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1042
+s07-018,wisdot-approved-products,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1044
+s07-019,wisdot-approved-products,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1046
 s07-020,nysdot-approved-pipe,Advanced Drainage Systems,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1048
 s07-021,txdot-material-producer-lists,Prinsco,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-2713
 s07-022,txdot-material-producer-lists,Prinsco,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-2715
@@ -767,7 +767,7 @@ s09-025,epa-recycling-infrastructure-map,POLYQUEST,in_osha_list,STILL_UNCERTAIN,
 s09-026,epa-recycling-infrastructure-map,Post Plastics LLC,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s09-027,epa-recycling-infrastructure-map,"PPP, LLC",plant,VERIFIED,NSP-067
 s09-028,epa-recycling-infrastructure-map,PQ RECYCLING,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s09-029,epa-recycling-infrastructure-map,PRET Advanced Materials,plant,VERIFIED,NSP-068
+s09-029,epa-recycling-infrastructure-map,PRET Advanced Materials,plant,STILL_UNCERTAIN,NSP-068
 s09-030,epa-recycling-infrastructure-map,Prime Materials Recovery Inc.,not_a_plant,STILL_UNCERTAIN,"the reader ruled it out, but the saved quote does not decide it: a page that says what is done there"
 s09-031,epa-recycling-infrastructure-map,"Prime Plastic Products, Inc.",not_a_plant,STILL_UNCERTAIN,"the reader ruled it out, but the saved quote does not decide it: a page that says what is done there"
 s09-032,epa-recycling-infrastructure-map,Prime Time Plastics,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
@@ -1090,47 +1090,47 @@ s12-006,econ-dev-announcements,Engineered Foam Packaging,in_osha_list,STILL_UNCE
 s12-007,econ-dev-announcements,Fenner Precision Polymers,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-008,econ-dev-announcements,Palmetto Plastics Innovations,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-009,econ-dev-announcements,Pan Technology,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-010,econ-dev-announcements,PRET Advanced Materials,plant,VERIFIED,NSP-068
+s12-010,econ-dev-announcements,PRET Advanced Materials,plant,STILL_UNCERTAIN,NSP-068
 s12-011,econ-dev-announcements,Shamrock Technologies,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-012,econ-dev-announcements,United Composite Materials,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-013,econ-dev-announcements,NewBasis,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-014,econ-dev-announcements,PPG,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-013,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-014,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-015,econ-dev-announcements,PVS Plastics Technology,plant,STILL_UNCERTAIN,already in another packet: ORG-001874
-s12-016,econ-dev-announcements,Seaman Corporation,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-016,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-017,econ-dev-announcements,Seaman Corporation,plant,STILL_UNCERTAIN,already in another packet: ORG-000199
-s12-018,econ-dev-announcements,Homeland Vinyl Products,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1266
-s12-019,econ-dev-announcements,PolyFlex,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-020,econ-dev-announcements,Traxion Materials,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-021,econ-dev-announcements,Supreme Nonwoven,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-022,econ-dev-announcements,MST Rebar,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-023,econ-dev-announcements,TMG & Haartz Solutions,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-024,econ-dev-announcements,Pelsan Tekstil,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-025,econ-dev-announcements,ProVia,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-018,econ-dev-announcements,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1266
+s12-019,econ-dev-announcements,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-020,econ-dev-announcements,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-021,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-022,econ-dev-announcements,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-023,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-024,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-025,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-026,econ-dev-announcements,Prysmian,plant,STILL_UNCERTAIN,NSP-102
 s12-027,econ-dev-announcements,Airbus Aerosystems Kinston,plant,VERIFIED,NSP-103
-s12-028,econ-dev-announcements,Reliance Packaging,plant,VERIFIED,NSP-104
+s12-028,econ-dev-announcements,Reliance Packaging,plant,STILL_UNCERTAIN,NSP-104
 s12-029,econ-dev-announcements,Clearly Clean Products,plant,STILL_UNCERTAIN,already in another packet: ORG-002578
-s12-030,econ-dev-announcements,Green New Energy Materials,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-3524
+s12-030,econ-dev-announcements,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-3524
 s12-031,econ-dev-announcements,Crystal Window & Door Systems,not_a_plant,REJECT,the page says: window and door manufacturer that announced plans in 2024 to bring more than 500 jobs to Johnston County has decided not to move forward with the project. Crystal Window & Door Systems had announced
-s12-032,econ-dev-announcements,HEYCO-Werk USA,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-033,econ-dev-announcements,Lynddahl Telecom America,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-032,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-033,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-034,econ-dev-announcements,Millwork & Panel,held,DUPLICATE_OF SITE-005306,
-s12-035,econ-dev-announcements,CommScope fiber-optic cable,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-036,econ-dev-announcements,Axium Packaging,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-2266
-s12-037,econ-dev-announcements,Nelipak Healthcare Packaging,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-038,econ-dev-announcements,Imaflex USA,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1643
-s12-039,econ-dev-announcements,Dymax,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-040,econ-dev-announcements,COSMOIND,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-041,econ-dev-announcements,Max Solutions,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-035,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-036,econ-dev-announcements,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-2266
+s12-037,econ-dev-announcements,name withheld: source is leads only,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-038,econ-dev-announcements,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1643
+s12-039,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-040,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-041,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-042,econ-dev-announcements,Premix Group,plant,VERIFIED,NSP-105
 s12-043,econ-dev-announcements,Technimark,held,DUPLICATE_OF SITE-005037,
 s12-044,econ-dev-announcements,Sherwin-Williams,held,DUPLICATE_OF SITE-016308,
 s12-045,econ-dev-announcements,West Pharmaceutical Services,plant,STILL_UNCERTAIN,already in another packet: ORG-002772
-s12-046,econ-dev-announcements,GMAX Industries,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-047,econ-dev-announcements,VectorTex USA,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-048,econ-dev-announcements,PPG,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-049,econ-dev-announcements,Yeadon Fabric Domes,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s12-050,econ-dev-announcements,Syntec Precision Technology,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-046,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-047,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-048,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-049,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
+s12-050,econ-dev-announcements,name withheld: source is leads only,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s12-051,econ-dev-announcements,Schütz Container Systems,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-0554
 s12-052,econ-dev-announcements,Carlisle Construction Materials,held,DUPLICATE_OF SITE-003092,
 s12-053,econ-dev-announcements,Terra Star,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
@@ -1625,5 +1625,5 @@ s13-474,sbir-award-files,ZKXKZ LLC,unknown,STILL_UNCERTAIN,a page that shows wha
 s13-475,sbir-award-files,ZYMERON CORPORATION,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s13-476,sbir-award-files,ZYMOCHEM INC,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
 s13-477,eip-plastics-plants-inventory,Phillips 66 (Bayway Refinery),plant,VERIFIED,NSP-119
-s13-478,eip-plastics-plants-inventory,Braskem America (Seadrift),in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-2905
+s13-478,eip-plastics-plants-inventory,name withheld: source is leads only,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-2905
 s13-479,eip-plastics-plants-inventory,OxyChem / Oxy Vinyls (Pasadena PVC),held,DUPLICATE_OF SITE-005644,

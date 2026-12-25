@@ -11,7 +11,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FILES = ("plants", "already_listed", "status", "rows", "lists", "sources", "capture")
-COUNTS = {"plants": 119, "already_listed": 9, "status": 58, "rows": 1628, "lists": 21, "capture": 204}
+COUNTS = {"plants": 119, "already_listed": 9, "status": 58, "rows": 1628, "lists": 21, "capture": 198}
 WORDS = ("VERIFIED", "REJECT", "STILL_UNCERTAIN")
 STATUS = {"active", "idled", "unknown", ""}  # never "closed": no page here says an Atlas plant has closed
 WITHHELD = "name withheld: source is leads only"
@@ -19,6 +19,10 @@ CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?<!\d)\(?[2-9]\d\d\)?[-. ]\d{3}[-. ]
 # Lists and state releases are leads only, so no confirmed plant may cite one.
 LISTS = re.compile(r"//[^/]*(fmcs\.gov|penndot|ohio\.gov|state\.oh\.us|txdot\.gov|wisconsindot|dot\.ny\.gov|sbir\.gov|usaspending|nhtsa|arcgis|"
                    r"environmentalintegrity|nc\.gov|in\.gov|workforce\.|warn)|//[^ ]*/warn")
+
+
+# Terms that limit copying (owner ruling, December 25, 2026): never quoted or cited anywhere in the packet.
+LIMITED = re.compile(r"fmcs\.gov|commerce\.nc\.gov|wisconsindot|environmentalintegrity|tnecd|madeinalabama|vedp|iedc\.in\.gov", re.I)
 
 
 def load():
@@ -42,8 +46,8 @@ def problems(d, ids):
     counts = {n: len(d[n]) for n in COUNTS}
     need(counts == COUNTS, f"row counts {counts}")
     tally = collections.Counter(r["verdict"].split()[0] for r in d["rows"])
-    need(tally == {"VERIFIED": 116, "DUPLICATE_OF": 231, "REJECT": 108, "STILL_UNCERTAIN": 1173}, f"verdict counts {dict(tally)}")
-    need(collections.Counter(p["verdict"] for p in d["plants"]) == {"VERIFIED": 95, "STILL_UNCERTAIN": 24}, "plant verdict counts")
+    need(tally == {"VERIFIED": 113, "DUPLICATE_OF": 231, "REJECT": 108, "STILL_UNCERTAIN": 1176}, f"verdict counts {dict(tally)}")
+    need(collections.Counter(p["verdict"] for p in d["plants"]) == {"VERIFIED": 93, "STILL_UNCERTAIN": 26}, "plant verdict counts")
     by_list = collections.Counter((r["source_id"], r["verdict"].split()[0]) for r in d["rows"])
     need({r["source_id"] for r in d["lists"]} == {k[0] for k in by_list}, "lists.csv names other lists than rows.csv")
     for r in d["lists"]:
@@ -63,8 +67,8 @@ def problems(d, ids):
     named = {row for x in d["plants"] + d["already_listed"] for row in x["lane_rows"].split(";")} | {s["status_id"] for s in d["status"]}
     for r in d["rows"]:
         need(r["fact"] or r["verdict"].startswith("DUPLICATE_OF"), f"{r['row_id']}: {r['verdict']} without a fact")
-        if r["source_id"] == "fmcs-f7-notices" and r["verdict"] == "STILL_UNCERTAIN" and r["row_id"] not in named:
-            need(r["company"] == WITHHELD, f"{r['row_id']}: names an FMCS lead")
+        if r["source_id"] in ("fmcs-f7-notices", "wisdot-approved-products", "eip-plastics-plants-inventory") and r["verdict"] == "STILL_UNCERTAIN" and r["row_id"] not in named:
+            need(r["company"] == WITHHELD, f"{r['row_id']}: names a lead from a limited source")
     hashed, seen = {s["url"] for s in d["sources"]}, set()
     captured = {(c["record_id"], c["url"], c["quote"]) for c in d["capture"]}
     for p in d["plants"]:
@@ -111,6 +115,8 @@ def problems(d, ids):
     for name in FILES:
         for r in d[name]:
             for k, v in r.items():
+                if name != "lists" and LIMITED.search(v):
+                    out.append(f"{name}: cites a source whose terms limit copying: {v[:60]}")
                 if "url" not in k and CONTACT.search(v):
                     out.append(f"{name}: contact detail in {k}: {v[:60]}")
     return out
@@ -137,6 +143,7 @@ def self_test(d, ids):
              [("rows", dup, "verdict", "DUPLICATE_OF SITE-999999")], [("rows", rej, "fact", "")], [("rows", rej, "verdict", "REJECTED")],
              [("status", 0, "proposed_status", "closed")], [("status", 0, "proposed_status", "idled")],
              [("status", 0, "proposed_status", "unknown")], [("capture", 0, "page_sha256", "0" * 64)], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
+             [("status", 0, "evidence_urls", "https://www.commerce.nc.gov/news/x")], [("plants", unsure, "making_url", "https://wisconsindot.gov/x")],
              [("capture", 0, "quote", "short")], [("capture", 0, "quote", "a different line of the same page")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
     missed = []
     for edit in edits:
@@ -160,5 +167,5 @@ if __name__ == "__main__":
         missed, n = self_test(data, known)
         found += [f"planted error not refused: {m}" for m in missed]
         print(f"planted errors refused: {n - len(missed)} of {n}")
-    print("\n".join(found) or "OK: 95 new plants confirmed, 24 unsettled, 58 status rows, 1,628 rows accounted for")
+    print("\n".join(found) or "OK: 93 new plants confirmed, 26 unsettled, 58 status rows, 1,628 rows accounted for")
     sys.exit(bool(found))

@@ -1,22 +1,22 @@
 source_id,rows,VERIFIED,REJECT,STILL_UNCERTAIN,DUPLICATE_OF,new_plants_confirmed,terms_page,terms_words,how_used
 alabama-adem-scrap-tire,10,0,0,10,0,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
-econ-dev-announcements,67,4,1,56,6,4,https://www.nc.gov/terms,"the state of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration.","North Carolina, South Carolina, Tennessee and Missouri releases. The other three states: copyright footers only. Leads only: every plant rests on another page."
-eip-plastics-plants-inventory,3,1,0,1,1,1,https://environmentalintegrity.org/,All Rights Reserved.,"Facts only, and the plant rests on the company page."
-epa-recycling-infrastructure-map,174,45,11,107,11,45,,Not read in this pass.,"Every plant rests on its own page, not on the list."
+econ-dev-announcements,67,2,1,58,6,2,https://www.nc.gov/terms,"the state of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration.","North Carolina, South Carolina, Tennessee and Missouri releases. The other three states: copyright footers only. Leads only, by the owner ruling of December 25, 2026."
+eip-plastics-plants-inventory,3,1,0,1,1,1,https://environmentalintegrity.org/,All Rights Reserved.,"Leads only, by the owner ruling of December 25, 2026. The plant rests on the company page."
+epa-recycling-infrastructure-map,174,44,11,108,11,44,,Not read in this pass.,"Every plant rests on its own page, not on the list."
 fda-recycled-plastics-letters,17,0,0,16,1,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
-fmcs-f7-notices,129,13,11,85,20,11,https://www.fmcs.gov/terms-of-use/,"Users agree not to use the site for sale, trade or other commercial purposes.",Leads only. No name or fact is copied from it unless a second public source carries the plant.
+fmcs-f7-notices,129,13,11,85,20,11,https://www.fmcs.gov/terms-of-use/,"Users agree not to use the site for sale, trade or other commercial purposes.","Leads only, by the owner ruling of December 25, 2026."
 georgia-epd-scrap-tire,21,1,0,17,3,1,,Not read in this pass.,"Every plant rests on its own page, not on the list."
 louisiana-deq-waste-tire,7,0,0,7,0,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
 michigan-egle-scrap-tire,12,2,0,10,0,2,https://www.michigan.gov/egle,"there are no restrictions on the use, reproduction, or distribution of the Information.",Open.
 nhtsa,148,10,0,133,5,10,,Not read: the policy pages refused our request (403).,Treated as leads only. Every plant rests on another page or on its OSHA filing.
 nysdot-approved-pipe,4,0,0,3,1,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
-ohio-dot-approved-lists,64,2,1,40,21,2,,"No terms page found: three state addresses returned 404 on December 25, 2026.",Treated as leads only. Both plants also rest on their own pages.
+ohio-dot-approved-lists,64,2,1,40,21,2,,"No terms page found: three state addresses returned 404 on December 25, 2026.",Treated as leads only.
 ohio-epa-scrap-tire,17,0,1,12,4,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
-oregon-deq-responsible-end-markets,19,3,0,11,5,3,https://www.oregon.gov/pages/terms-and-conditions.aspx,No bar on reuse found in the state terms.,Facts only.
-penndot-bulletin-15,330,8,44,179,99,8,https://www.penndot.pa.gov/,All rights reserved (page footer),Facts only.
+oregon-deq-responsible-end-markets,19,3,0,11,5,3,https://www.oregon.gov/pages/terms-and-conditions.aspx,No bar on reuse found in the state terms.,Treated as leads only.
+penndot-bulletin-15,330,8,44,179,99,8,https://www.penndot.pa.gov/,All rights reserved (page footer),Treated as leads only.
 sbir-award-files,448,11,33,378,26,11,https://www.sbir.gov/data-resources,Every SBIR/STTR award since the program’s inception is available for download.,No terms page found (404). Treated as leads only. Every plant rests on its own page.
 state-warn-notices,45,6,1,38,0,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
-txdot-material-producer-lists,52,4,3,30,15,4,https://www.txdot.gov/about/disclaimer.html,"Copyright 2026, Texas Department of Transportation",No bar on reuse found. Facts only.
+txdot-material-producer-lists,52,4,3,30,15,4,https://www.txdot.gov/about/disclaimer.html,"Copyright 2026, Texas Department of Transportation",No bar on reuse found. Treated as leads only.
 usaspending,28,0,1,22,5,0,https://api.usaspending.gov/,allows the public to access comprehensive U.S. government spending data,Used for Energy Department recipients. Energy’s own terms were not found. No plant came from it.
 warn-files,15,6,1,8,0,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
-wisdot-approved-products,18,0,0,10,8,0,https://wisconsindot.gov/,Copyright © State of Wisconsin All Rights Reserved,Facts only.
+wisdot-approved-products,18,0,0,10,8,0,https://wisconsindot.gov/,Copyright © State of Wisconsin All Rights Reserved,"Leads only, by the owner ruling of December 25, 2026."

@@ -5,45 +5,45 @@ Built by: Claude (Anthropic)
 First user: PIC staff who add plants to the Atlas. Check use on 2027-01-25.
 
 **This is a review packet. Nothing here is in `data/` yet.** We read 1,628 rows from 21 public lists on December 24 and 25, 2026: state road supply lists, tire lists, recycling maps, layoff notices, state job announcements and federal
-research awards. **95 plants are new to the Atlas and confirmed by two readers, Claude and OpenAI.** None can load until its web pages are saved in the Wayback Machine, which this machine cannot do.
+research awards. **93 plants are new to the Atlas and confirmed by two readers, Claude and OpenAI.** None can load until its web pages are saved in the Wayback Machine, which this machine cannot do.
 
 ## Files
 
 | File | Rows | What it holds |
 |---|---:|---|
-| [plants.csv](plants.csv) | 119 | One row per new plant: 95 VERIFIED, 24 STILL_UNCERTAIN with the fact that would settle each |
+| [plants.csv](plants.csv) | 119 | One row per new plant: 93 VERIFIED, 26 STILL_UNCERTAIN with the fact that would settle each |
 | [already_listed.csv](already_listed.csv) | 9 | Plants found here that another open list already holds |
 | [status.csv](status.csv) | 58 | Plants with a closing or layoff notice, and what the evidence shows |
 | [rows.csv](rows.csv) | 1,628 | Every row read and its verdict |
 | [lists.csv](lists.csv) | 21 | Each list, its counts, and what its terms say |
 | [sources.csv](sources.csv) | | Every page used, with the hash of our saved copy |
-| [capture.csv](capture.csv) | 204 | The 140 pages to save in the Wayback Machine, with the words each must hold |
+| [capture.csv](capture.csv) | 198 | The 136 pages to save in the Wayback Machine, with the words each must hold |
 
 ## The 1,628 rows
 
 | Verdict | Rows | Meaning |
 |---|---:|---|
-| VERIFIED | 116 | 102 rows for the 95 new plants, and 14 status findings |
+| VERIFIED | 113 | 99 rows for the 93 new plants, and 14 status findings |
 | DUPLICATE_OF | 231 | The Atlas holds the plant or its company |
 | REJECT | 108 | The page shows no polymer plant (104), a notice about another plant (2), or a closed plant (2) |
-| STILL_UNCERTAIN | 1,173 | Not settled. 143 of these are on the OSHA list of missing plants and are settled there |
+| STILL_UNCERTAIN | 1,176 | Not settled. 143 of these are on the OSHA list of missing plants and are settled there |
 
 **Repeats removed.** The 139 plant rows are 128 plants. We matched by street number and ZIP, then by company and town. 9 more were already on the OSHA list or in the December 25 packet, which leaves 119. None matched a plant the Atlas holds, or any
 of the 4,491 plants on the OSHA list.
 
 ## New plants by list
 
-A plant named by two lists counts under both, so this column adds up to more than 95.
+A plant named by two lists counts under both, so this column adds up to more than 93.
 
 | List | New plants confirmed |
 |---|---:|
-| EPA recycling map | 45 |
+| EPA recycling map | 44 |
 | Federal bargaining notices (FMCS) | 11 |
 | Federal small business research awards (SBIR) | 11 |
 | Federal tire plant codes (NHTSA) | 10 |
 | Pennsylvania road supply list | 8 |
 | Texas road supply lists | 4 |
-| State job announcements | 4 |
+| State job announcements | 2 |
 | Oregon recycling end markets | 3 |
 | Ohio road supply lists | 2 |
 | Michigan scrap tire list | 2 |
@@ -53,16 +53,19 @@ A plant named by two lists counts under both, so this column adds up to more tha
 ## How a plant was confirmed
 
 - Every plant rests on a page that is not the list, usually the company's own site. Lists are leads only. `lists.csv` quotes the terms we could read and says which we could not.
-- FMCS bars commercial use, so `rows.csv` leaves out the company name on its unsettled rows. North Carolina allows copying for non-commercial use only, so no plant rests on its releases.
+- **Sources whose terms limit copying are leads only** (owner ruling, December 25, 2026). These are the FMCS notices, North Carolina's releases, and five sites marked "All Rights Reserved": Wisconsin's road lists, the plastics plant inventory, and the
+  Tennessee, Alabama and Virginia releases. Nothing here is quoted from them except their terms, and `rows.csv` leaves out the company name on their unsettled rows.
+- Four plants came from state job announcements. Two stay confirmed because other sources give the plant and its address: Premix in Dallas, North Carolina (its own site) and Airbus in Kinston (its own release and its OSHA filing). Two are held:
+  Reliance Packaging in Aberdeen has no open source for its address, and PRET in Johnsonville has no open page that says which plastics it compounds there.
 - A script found every web quote in the saved page. An OSHA quote is a labeled summary of one row in the OSHA file, found by its record number. We also tested 10 plants chosen at random: nine held as written. The tenth, Snider in Jacksonville, cited an article about another plant, so it now rests on the operator's OSHA filing.
-- OpenAI read all 119. It confirmed 59 the first time. We narrowed the claim or found a better page for the other 60 and asked again, and for 5 of those a third time. `times_asked` shows which. It ended at 96. One confirmed plant,
-  Reliance Packaging, was asked again after we changed a page.
-- After OpenAI's reading, we carried some street quotes on to the town and ZIP printed next to them, and added an address line from the same page to nine plants. No claim changed.
-- We held one that OpenAI confirmed: K&R Truck Sales in Flint. A bus company filed with OSHA for the same street in 2025.
+- OpenAI read all 119. It confirmed 59 the first time. We narrowed the claim or found a better page for the other 60 and asked again, and for 5 of those a third time. `times_asked` shows which. After the owner's ruling we asked again about
+  Reliance, PRET and Airbus without the state releases. OpenAI no longer confirmed PRET, which leaves 95.
+- After OpenAI's reading, we carried some street quotes on to the town and ZIP printed next to them, and added an address line from the same page to eight plants. No claim changed.
+- We held two that OpenAI confirmed: Reliance, and K&R Truck Sales in Flint. A bus company filed with OSHA for the Flint street in 2025.
 
 ## Read this before landing a plant
 
-- `street_from` is `public list only` on 6 confirmed plants. The page gives the town, not the street. 7 confirmed plants have no street.
+- `street_from` is `public list only` on 6 confirmed plants. The page gives the town, not the street. 5 confirmed plants have no street.
 - `what_it_makes` is the claim OpenAI confirmed against the whole page, so it can say more than the one quote shows. `processes_not_checked` is Claude's reading only. Check each process against the page before using it.
 - `operator_note` marks plants where the filing and the page name different companies, or where a street needs a check. The Connersville, Indiana plant needs its operator settled first.
 - `scope_question` marks plants that wait for the owner's answers below.
@@ -106,7 +109,7 @@ The EPA map is finished. All 157 of its 203 rows with no Atlas match were read.
 
 ## Sources
 
-The source register already held all 21 lists. This pull request changes one row, `econ-dev-announcements`: it adds the North Carolina terms and marks Indiana as closed to us.
+The source register already held all 21 lists. This pull request changes four rows. In `econ-dev-announcements` it adds the North Carolina terms and marks Indiana as closed to us. It also records the owner ruling on that row and on `fmcs-f7-notices`, `wisdot-approved-products` and `eip-plastics-plants-inventory`.
 
 ## Check it
 
