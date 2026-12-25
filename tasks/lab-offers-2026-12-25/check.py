@@ -49,7 +49,7 @@ def problems(offers, held, sources, hosts, methods, before, texts=None):
             bad.append(name + ": method not in the Atlas")
         else:
             code = methods[o["method_id"]]
-            if code and any(lab_finder.norm(code) not in lab_finder.norm(o[c]) for c in ("method_as_listed", "quote")):
+            if code and any(code.split()[-1] not in re.findall(r"\w+", o[c]) for c in ("method_as_listed", "quote")):
                 bad.append(name + ": the quote does not print the standard " + code)
         if row in seen:
             bad.append(name + ": offered twice")
@@ -58,7 +58,7 @@ def problems(offers, held, sources, hosts, methods, before, texts=None):
         seen.add(row)
         if o["openai_reader"] != "confirmed" or o["openai_service_check"] != "confirmed":
             bad.append(name + ": not confirmed by the second model family")
-        if not o["quote"] or not o["fee_quote"]:
+        if len(key(o["quote"])) < 5 or len(key(o["fee_quote"])) < 5:
             bad.append(name + ": no quote")
         if any(";" in o[c] for c in ("material", "restrictions")):
             bad.append(name + ": semicolon in a plain text field")
@@ -90,6 +90,8 @@ def planted(args, texts):
     wrong_code[coded]["method_id"] = next(m for m, c in methods.items() if c and c != methods[offers[coded]["method_id"]])
     other_quote = copy.deepcopy(offers)
     other_quote[coded]["quote"] = next(r["quote"] for r in offers if methods[offers[coded]["method_id"]] not in r["quote"])
+    longer = copy.deepcopy(offers)
+    longer[coded]["method_as_listed"] = methods[offers[coded]["method_id"]] + "0"
     cases = {
         "another host's page": alter(source_ref="https://www.example.com/lab"),
         "an unknown host": alter(host_org_id="ORG-999999"),
@@ -102,7 +104,8 @@ def planted(args, texts):
         "an unconfirmed reading": alter(openai_service_check="not supported"),
         "an email address": alter(restrictions="Write to lab@example.com"),
         "a semicolon": alter(material="film; sheet"),
-        "no quote": alter(quote=""),
+        "a quote with no words": alter(fee_quote="."),
+        "a longer standard number": longer,
     }
     if texts is not None:
         cases["a quote that is not on the page"] = alter(quote="We test tires on Mars")
