@@ -63,6 +63,7 @@ INPUTS = ROOT / "tasks/last-activity-street-leg-2026-11-22/inputs"
 INSPECTION = INPUTS / "witness_extract_sites_inspection.csv"
 ITA = INPUTS / "witness_extract_sites_ita.csv"
 SUPPLEMENT = ROOT / "tasks/pic18-activity-supplement-2026-12-12"
+NEW_PLANTS = ROOT / "tasks/new-plants-1-2026-12-25"
 SIZED = ROOT / "tasks/sized-plant-activity-2026-12-25"
 DEFAULTS = {
     "inspection": (
@@ -74,6 +75,7 @@ DEFAULTS = {
         (ITA, "12329ea6f4c6b963f328c1d6db2aa2328ba1e9ee9aaaa7f5c51fffbf6c1e7ecc"),
         (SUPPLEMENT / "supplement_ita.csv", "32c20316071f3fa1e3efe0ec317dfb9212fa5349eec640374f4f21fbe34a98bb"),
         (SIZED / "supplement_ita.csv", "2639b7eef94961bf7367181bc675324c893f5839090168bcb232984f0bd29b9d"),
+        (NEW_PLANTS / "supplement_ita.csv", "b22ad7de00d1bb321195192f6d118f06dc739ffb34b6cc795408d9a24933d916"),
     ),
 }
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
