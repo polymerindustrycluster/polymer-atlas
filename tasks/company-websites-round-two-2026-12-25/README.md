@@ -15,6 +15,23 @@ Claude read the websites of 1,782 more companies, and searched for a website for
 
 The 3,479 are 1,048 processes, 821 materials, 1,294 markets and 316 certifications. They would fill 1,097 fields that are empty now.
 
+## OpenAI's reading, December 25, 2026
+
+| | Confirmed | Not supported | Wrong | Page not read |
+|---|---:|---:|---:|---:|
+| Processes | 862 | 106 | 24 | 56 |
+| Materials | 738 | 21 | 25 | 37 |
+| Markets | 1,179 | 44 | 19 | 52 |
+| Certifications | 228 | 40 | 30 | 18 |
+| All facts | 3,007 | 211 | 98 | 163 |
+| Websites found | 248 | 30 | 17 | 32 |
+
+`openai_reader` is `confirmed`, `not supported`, `wrong`, `cannot tell`, `page not read` or `not sent`, and `openai_reason` says what was missing. "Not supported" means the cited page does not show the fact, not that the fact is
+false. Claude wrote the instructions the OpenAI reader followed, and it read our copy of each page as text, so words in pictures were missed. A test before the run planted 54 false claims and the reader caught 53; the
+54th turned out to be true.
+
+**Land only the confirmed rows.**
+
 ## Files
 
 - [claims.csv](claims.csv): 7,503 facts, one per row, with the page and a word-for-word quote. `scope` is `group` when the page speaks for a parent or a group of companies.
@@ -38,7 +55,7 @@ Fetch the page again when the rows are landed, and write a fresh hash and offset
 
 ## Limits
 
-- Both readers were Claude. A second model family has not read this yet.
+- OpenAI has read only the 3,479 facts that were ready and the 327 websites found. Only Claude has read the rest.
 - Each company was capped at about 12 facts, so a missing fact does not mean the company lacks it.
 - Markets are the weakest facts: a page's list of example uses can look like a market served.
 - `ambiguous` websites were left blank on purpose. A namesake is worse than a gap.
