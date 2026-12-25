@@ -33,6 +33,8 @@ def replay(rows, moves, held, readings):
     index = {r["equipment_id"]: r for r in new}
     said = {r["equipment_id"]: r for r in readings}
     require(len(said) == len(readings), "a row was read twice")
+    for i in said:
+        require(i in index and index[i]["equipment_class"] == OTHER, i + ": read, but not in the other class at the base")
     wanted = {}
     for i, r in said.items():
         if r["claude"] == r["openai"] != OTHER and (r["claude"] in FIVE or r["openai_sure"] == "yes"):
@@ -50,6 +52,8 @@ def replay(rows, moves, held, readings):
     require(seen == set(wanted), "a supported move is missing")
     unsettled = {i for i, r in said.items() if {r["claude"], r["openai"]} != {OTHER}} - seen
     require({h["equipment_id"] for h in held} == unsettled and len(held) == len(unsettled), "the held list is not the unsettled rows")
+    for x in [*moves, *held]:
+        require(all(x[k] == said[x["equipment_id"]][k] for k in ("claude", "openai", "openai_sure")), x["equipment_id"] + ": the answers shown are not the ones read")
     return new
 
 
@@ -91,6 +95,8 @@ def main():
         ("moved twice", [base, [*moves, one], held, readings]),
         ("move is missing", [base, moves[1:], held, readings]),
         ("held list", [base, moves, held[1:], readings]),
+        ("read, but not in", [base, moves, held, [readings[0] | {"equipment_id": "EQP-999999"}, *readings[1:]]]),
+        ("not the ones read", [base, moves, [held[0] | {"openai_sure": "no" if held[0]["openai_sure"] == "yes" else "yes"}, *held[1:]], readings]),
         ("read twice", [base, moves, held, [*readings, readings[0]]]),
     ]
     for label, args in planted:
@@ -100,6 +106,8 @@ def main():
             require(label in str(stop), f"planted error refused for another reason: {stop}, not {label}")
         else:
             raise SystemExit("FAIL a planted error passed: " + label)
+    unread = sorted({r["equipment_id"] for r in base if r["equipment_class"] == OTHER} - {r["equipment_id"] for r in readings})
+    print("not read:", " ".join(unread) or "none")
     print(f"PASS {len(moves)} moves at {len({m['host_org_id'] for m in moves})} hosts, {len(held)} held, {len(readings)} read, {len(planted)} planted errors refused")
 
 
