@@ -940,3 +940,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:claude-code 2026-12-24` **Trade show refresh (`atlas-shows-1224`).** 322 participation rows at 22 show series, 70 series read again, one Hexion row corrected to Momentive, and 60 next editions listed for the conferences repo. First user: a PIC member choosing 2027 shows. Check use on 2027-01-24. [Replay](trade-show-refresh-2026-12-24/README.md)
 - [ ] `claimed:claude-code 2026-12-24` **Testing and pilot equipment outside Ohio.** 2,494 instruments and lines at 77 hosts in 34 states, and a state filter in the Lab Finder. First user: a company looking for a lab that can test or run its material when no Ohio lab can. Check use on 2027-01-24. [Replay](equipment-national-2026-12-24/README.md)
+
+- [ ] `claimed:atlas-archive-kit-1225 2026-12-25` **A script that archives web pages from the owner's laptop.** Seven waiting lists hold 3,808 confirmed facts on 2,156 pages that cannot land until each page has a public archive copy (SCHEMA §4.22, V-66). First user: the repo owner, who runs it. Check use on 2027-01-24. [Replay](archive-kit-2026-12-25/README.md)
