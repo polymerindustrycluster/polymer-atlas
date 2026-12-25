@@ -181,3 +181,9 @@ evidence quote incidentally shows may stay; an individual's contact
 detail may not, and the narrower bars of SCHEMA §4.6, §4.12 and §4.19
 stand. Recorded in `DECISIONS.md`. No data file is changed by this
 revision.*
+
+From the end of the file, after §8:
+
+*Revision note — 2026-12-25 (owner ruling in session): in §2 item 8, a Form 5500 no longer blocks a closure when the
+evidence puts the closing after its plan year ended. §3 lets a dated news report that a plant has closed count, under that
+test. A WARN notice alone still settles nothing. §2a rule 1 points to the merge answer for the December 24 campaign. Recorded in `DECISIONS.md`. No data file is changed by this revision.*

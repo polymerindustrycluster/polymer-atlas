@@ -7,13 +7,16 @@ Check use on 2027-01-24.
 
 ## Result
 
+The merge commit of #706 says 330 listings and 72 series. The right numbers are 322 and 70: ten were held before the merge.
+
 - **322 new participation rows** at 22 show series: 112 speaker, 112 exhibitor, 71 attendee and 27 sponsor rows. They name 213 organizations, and 95 of
   those had no show row before. 56 rows are for 35 organizations based in Ohio. The table goes from 1,624 to 1,946 rows. Readers from two model families,
-  Claude and OpenAI, accept every new row and every series change.
+  Claude and OpenAI, accept every new row and every series change. They do not both accept the corrected row, EVP-000479, below.
 - **70 of 98 show series** were read again on a current organizer page. The other 28 keep their old date.
 - **60 next editions** were found. 57 have dates and are ready to use; Carbon Fiber (EVT-000074) has a city, Baltimore, but no dates yet, and the second reader
   did not confirm two (EVT-000036 and EVT-000049). They are in [next_editions.csv](next_editions.csv), not in the data tables.
 - **One wrong row corrected.** EVP-000479 said Hexion had booth 412 at the 2026 ASC show. The organizer's list gives booth 412 to Momentive and never prints Hexion.
+  The match of that name to MPM Silicones LLC is still open for the owner.
 - **299 company listings held**, each with its reason.
 
 | Show | Year | Rows added |
