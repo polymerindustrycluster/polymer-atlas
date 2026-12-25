@@ -1,0 +1,2 @@
+site_id,frs_registry,system,source_id,name,street,city,state,zip,status,read_date,url,answer_sha256,answer_bytes
+SITE-006165,110000452331,ICIS-Air,AR0000000509300115,"VISKASE COMPANIES, INC.",2221 EAST STATE HIGHWAY 198,OSCEOLA,AR,72370,Permanently Closed,2026-12-25,https://echodata.epa.gov/echo/dfr_rest_services.get_dfr?output=JSON&p_id=110000452331,b60e0ea8fc0eb01ca84e5e3c384306334d895452ccc5254d0831ca62ad379413,69459
