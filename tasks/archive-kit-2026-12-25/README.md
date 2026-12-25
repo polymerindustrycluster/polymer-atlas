@@ -49,7 +49,8 @@ Then the whole list. Run the same command for each list, in number order:
 python3 tasks/archive-kit-2026-12-25/capture.py tasks/archive-kit-2026-12-25/waiting/1-processes.csv
 ```
 
-Press Ctrl-C to stop. Run the same command to carry on: finished pages are skipped, and a save already asked for is picked up. If the
+Press Ctrl-C to stop. Run the same command to carry on: finished pages are skipped, and an open save is picked up once
+the archive has given it a number. If you stop in the few seconds before that, the page may be saved twice, which does no harm. If the
 archive keeps asking us to slow down, the script stops and says so. Wait a few hours and run it again.
 
 ## The lists
@@ -142,5 +143,5 @@ is not needed: the landing pull requests read it.
 python3 tasks/archive-kit-2026-12-25/test_capture.py
 ```
 
-18 tests run the script against a fake archive on your own machine, in about half a minute. CI does not run them. The script has **not** been
+21 tests run the script against a fake archive on your own machine, in about half a minute. CI does not run them. The script has **not** been
 run against the real archive, which is why the first command above stops after five pages.

@@ -223,6 +223,30 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(self.go(self.list((u, Q)))[0]["result"], "ADMITTED")
         self.assertEqual(self.saves(), [u])
 
+    def test_a_quote_an_existing_copy_proves_is_kept_when_the_save_must_wait(self):
+        u = "https://v.example.com/"
+        self.s.copies[u], self.s.plan[u] = {ago(30): page(Q)}, "service-unavailable"
+        todo = self.list((u, Q), (u, Q2))
+        self.assertEqual([r["result"] for r in self.go(todo)], ["ADMITTED", "TRY_AGAIN"])
+        self.s.plan[u] = (ago(0), page(Q, Q2))
+        self.assertEqual([r["result"] for r in self.go(todo)], ["ADMITTED", "ADMITTED"])
+
+    def test_look_only_reads_the_index_even_with_a_save_open(self):
+        u, ts = "https://w.example.com/", ago(0)
+        self.s.plan[u] = (ts, None)
+        self.go(self.list((u, Q)))
+        self.s.copies[u] = {ts: page(Q)}
+        self.assertEqual(self.go(self.list((u, Q)), "--look-only")[0]["result"], "ADMITTED")
+
+    def test_an_admitted_copy_that_has_aged_out_is_replaced(self):
+        u = "https://x.example.com/"
+        self.s.copies[u] = {ago(3): page(Q)}
+        self.go(self.list((u, Q)))
+        f = self.dir / "captures" / "one" / "captures.csv"
+        now = ago(3)
+        f.write_text(f.read_text().replace(f"{now[:4]}-{now[4:6]}-{now[6:8]}", "2020-01-01"), encoding="utf-8")
+        self.assertEqual(self.go(self.list((u, Q)))[0]["captured_at"], f"{now[:4]}-{now[4:6]}-{now[6:8]}")
+
     def test_results_that_cannot_be_written_stop_the_run(self):
         u = "https://s.example.com/"
         self.s.copies[u] = {ago(3): page(Q)}

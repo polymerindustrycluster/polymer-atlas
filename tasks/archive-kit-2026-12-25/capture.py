@@ -307,7 +307,7 @@ def place(rows, copy):
 
 def settle(archive, url, rows, jobs, since, until, look_only, known=()):
     """The output rows for one page."""
-    copies, trouble, how = [], "", "existing copy"
+    copies, trouble, how, later, old = [], "", "existing copy", None, None
 
     def whole(copy):
         copies.append(copy)
@@ -328,25 +328,30 @@ def settle(archive, url, rows, jobs, since, until, look_only, known=()):
                 return True
         return False
 
-    if not jobs.get(url):  # copies another list already found come first: they cost no lookup
-        done = look(known) or look(archive.existing(url, since, until))
-    old = len(copies)
-    if not done and not look_only:
-        got = archive.save(url, jobs)
-        if not isinstance(got, str):
-            got = archive.replay(*got, url, waits=WAIT["fresh"])
-            if got == GONE:
-                raise Again("the new copy is not readable yet")
-            jobs.put(url, None)
-        if isinstance(got, str):
-            trouble = got
-        elif not since <= got[0][:8] <= until:
-            trouble = "the archive gave back a copy older than two years"
-        else:
-            whole(got)
-            how = "earlier copy the archive gave back" if got[0] < jobs.asked.get(url, "") else "new copy"
+    try:
+        if look_only or not jobs.get(url):  # copies another list already found come first: they cost no lookup
+            done = look(known) or look(archive.existing(url, since, until))
+        old = len(copies)
+        if not done and not look_only:
+            got = archive.save(url, jobs)
+            if not isinstance(got, str):
+                got = archive.replay(*got, url, waits=WAIT["fresh"])
+                if got == GONE:
+                    raise Again("the new copy is not readable yet")
+                jobs.put(url, None)
+            if isinstance(got, str):
+                trouble = got
+            elif not since <= got[0][:8] <= until:
+                trouble = "the archive gave back a copy older than two years"
+            else:
+                whole(got)
+                how = "earlier copy the archive gave back" if got[0] < jobs.asked.get(url, "") else "new copy"
+    except Again as e:  # keep what an existing copy already proves; ask again only for the rest
+        if not any(at >= 0 for c in copies for at in place(rows, c)):
+            raise
+        later, old = str(e), len(copies) if old is None else old
     out = []
-    for i, r in enumerate(rows):
+    for r in rows:
         hits = [(n >= old, c, place([r], c)[0]) for n, c in enumerate(copies)]
         hits = [h for h in hits if h[2] >= 0]
         if r["quote"].strip() and len(gate.norm_space(r["quote"])) < 20:
@@ -356,6 +361,8 @@ def settle(archive, url, rows, jobs, since, until, look_only, known=()):
             quoted = bool(r["quote"].strip())
             out.append(finish(r, "ADMITTED" if quoted else "COPY_ONLY", "" if quoted else "the list gives no quote to test",
                               how if saved else "existing copy", copy, at if quoted else ""))
+        elif later:
+            out.append(finish(r, "TRY_AGAIN", later))
         elif look_only:  # never HELD: a new copy may still hold the quote
             out.append(finish(r, "TRY_AGAIN", trouble or "no existing copy holds the quote; run without --look-only"))
         elif copies and (not trouble or len(copies) > old):
@@ -410,13 +417,13 @@ def run(path, archive, args, budget):
     header, rows = read_csv(path)
     if header != COLS:
         raise SystemExit(f"{path.name}: the header must be {','.join(COLS)}")
-    target = OUT / path.stem / "captures.csv"
+    target, (since, until) = OUT / path.stem / "captures.csv", window(date.today())
     done = {}
     if target.exists():
         header, old = read_csv(target)
         if header != OUT_COLS:
             raise SystemExit(f"{target}: not a file this script wrote")
-        done = {key(r): r for r in old}
+        done = {key(r): r for r in old if not r["capture_date"] or r["capture_date"].replace("-", "") >= since}  # aged out: find another
     pages, unsafe = {}, collections.Counter(url_problem(r["url"]) for r in rows)
     rows = [r for r in rows if not url_problem(r["url"])]
     for why, n in unsafe.items():  # not sent, and not copied into a file that gets pushed
@@ -440,7 +447,6 @@ def run(path, archive, args, budget):
     for u in todo:
         work.put(u)
     jobs = Jobs(STATE / f"{path.stem}.jobs.json")
-    since, until = window(date.today())
 
     def keep(url, got):
         with lock:
