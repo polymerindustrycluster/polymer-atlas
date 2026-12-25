@@ -68,6 +68,7 @@ def plants(packet, sites, evidence, checked, held):
         kinds = Counter(e["claim_type"] for e in rows)
         require(set(kinds) - {"size_band"} == {"existence", "address", "scope", "code", "parent", "activity", "liveness"} and max(kinds.values()) == 1, sid + ": a claim is missing or doubled")
         require(bool(s["employee_band_site"]) == ("size_band" in kinds), sid + ": the size and its evidence disagree")
+        require(all(f"naics_primary {s['naics_primary']}," in e["claim_detail"] for e in rows if e["claim_type"] == "code"), sid + ": the record's industry code is not its evidence's")
         for e in rows:
             require(e["source_class"] == "government_filing" and "http" not in e["source_ref"] and e["tier_effect"] == ("supports_B" if e["claim_type"] == "size_band" else "supports_C"), sid + ": an evidence row from another source or above its tier")
     require(set(by) <= {p["org_id"] for p in packet if p["new_org"]}, "evidence for a record outside the batch")
@@ -106,7 +107,7 @@ def planted(packet, sites, evidence, checked, held):
             ("two confirmed readings", (packet, sites, evidence, swap(checked, mine, verdict="STILL_UNCERTAIN"), held)), ("two confirmed readings", (packet, sites, evidence, swap(checked, mine, second_family="WRONG"), held)), ("two confirmed readings", (packet, sites, evidence, swap(checked, mine, closing_note="closed in March"), held)),
             ("company's own page", (packet, sites, evidence, swap(checked, mine, place_quote=""), held)), ("company's own page", (packet, sites, evidence, swap(checked, mine, url="https://en.wikipedia.org/wiki/Plastic"), held)), ("tier C or U", (packet, swap(sites, 0, verification_tier="B"), evidence, checked, held)),
             ("without evidence", (packet, swap(sites, 0, processes="injection_molding"), evidence, checked, held)), ("without evidence", (packet, swap(sites, 0, materials="pvc"), evidence, checked, held)),
-            ("without its source", (packet, swap(sites, 0, naics_confidence=""), evidence, checked, held)), ("without a county", (packet, swap(sites, 0, state="OH", county=""), evidence, checked, held)),
+            ("without its source", (packet, swap(sites, 0, naics_confidence=""), evidence, checked, held)), ("not its evidence's", (packet, swap(sites, 0, naics_primary="326212"), evidence, checked, held)), ("without a county", (packet, swap(sites, 0, state="OH", county=""), evidence, checked, held)),
             ("already held", (packet, sites, evidence, checked, [*held, s | {"site_id": "SITE-X", "org_id": "ORG-X", "street_address": s["street_address"].upper() + " Suite 4"}])),
             ("missing or doubled", (packet, sites, evidence[:first("scope")] + evidence[first("scope") + 1:], checked, held)), ("size and its evidence", (packet, swap(sites, 0, employee_band_site="" if s["employee_band_site"] else "1-9"), evidence, checked, held)),
             ("another source or above", (packet, sites, swap(evidence, first("scope"), source_class="own_site"), checked, held)), ("another source or above", (packet, sites, swap(evidence, first("scope"), tier_effect="supports_A"), checked, held)),
@@ -194,6 +195,8 @@ def main():
         require(not changed, "the data folder differs from the rebuild: " + ", ".join(sorted(changed)))
     batch = [B.table(B.HERE / n) for n in ("packet.csv", "site_rows.csv", "evidence_rows.csv", "checked.csv")] + [held]
     readings(batch[3])
+    listed = {r["sha256"] for r in B.table(B.HERE / "sources.csv")}
+    require(all({p["page_sha256"], p["place_page_sha256"]} <= listed for p in batch[0]), "a page of a loaded plant is not in sources.csv")
     plants(*batch)
     planted(*batch)
     text = (B.HERE / "README.md").read_text(encoding="utf-8")

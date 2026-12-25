@@ -13,4 +13,4 @@ What this does not show: Claude wrote OpenAI's instructions and saved the pages 
 changed to what the record rests on: the company runs a factory here, and makes mainly polymer products. No record says what a single factory makes.
 
 OpenAI also reviewed the code and notes, twice. It found that the new plants had no activity date, that waiting web facts put a company's products on one plant, that the checker did not compare the industry code and size
-with OSHA's rows, and five smaller faults. All are fixed.
+with OSHA's rows, and several smaller faults. All are fixed, except that two plants with one house number and ZIP on different streets still count as one address: that holds a plant, and never loads a wrong one.
