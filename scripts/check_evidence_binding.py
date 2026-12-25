@@ -2613,13 +2613,14 @@ def website_witnesses(fills, idx, evidence):
                 continue
             stage = max(stage, 3)
             # A city word inside a company name is not a locality assertion.
-            locality_text = quote
+            locality_text = elsewhere_text = quote
             for name in sorted(names, key=len, reverse=True):
                 pattern = r"\b" + r"[\W_]+".join(map(re.escape, name.split())) + r"\b"
                 locality_text = re.sub(pattern, " ", locality_text, flags=re.I)
+                elsewhere_text = re.sub(pattern, " ; ", elsewhere_text, flags=re.I)  # a town may start right after the name
             in_ohio = oid in places and (OHIO_POSTAL.search(locality_text) or OHIO_ADDRESS.search(locality_text)
                                          or any(quoted_ohio_place(place, locality_text) for place in places[oid]))
-            if in_ohio or any(quoted_place_elsewhere(*place, locality_text) for place in elsewhere[oid]):
+            if in_ohio or any(quoted_place_elsewhere(*place, elsewhere_text) for place in elsewhere[oid]):
                 candidates[oid].add(ev["evidence_id"])
                 stage = 4
         reasons[oid] = ("no own-site evidence", "no same-domain own-site evidence",
@@ -2643,7 +2644,7 @@ def quoted_ohio_place(place, quote):
 STATE_AFTER = re.compile(r"[\s,]+(?:(?P<code>[A-Z]{2})|(?P<name>(?i:" + "|".join(STATE_NAMES) + r")))\b"
                          rf"(?!\s+(?i:county|parish|city|beach|township|{WEB_STREET_SUFFIX})\b)")
 TOWN_PREFIX = re.compile(r"\b(?:north|south|east|west|new|upper|lower|port|fort|mount|lake|glen|saint)[\s-]+$", re.I)
-TOWN_START = re.compile(rf"(?:^|[^\w\s-]\s*|\s[-\u2013\u2014]\s|\b(?:[a-z]\w*|(?i:in|at|of|from|near|to|the|and|our|is))\s+"
+TOWN_START = re.compile(rf"(?:^\s*|[^\w\s-]\s*|\s[-\u2013\u2014]\s|\b(?i:in|at|of|from|near|to|the|and|our|is)\s+"
                         rf"|\b\d[\w-]*\s(?:[\w.'-]+\s){{1,6}}?(?i:{WEB_STREET_SUFFIX}|way|pike)\.?(?:\s(?i:ext|extension)\.?)?\s+|\b\d[\w-]*\s+)$")
 
 
@@ -2671,7 +2672,7 @@ def quoted_place_elsewhere(place, state, street, quote):
         if after and state_code(after["code"] or after["name"]) == state:
             if on_street or TOWN_START.search(lead) and not TOWN_PREFIX.search(lead):
                 return True
-        elif on_street and not OTHER_STATE.match(tail):
+        elif on_street and re.match(r"\s*(?:$|[^\w\s]|\d{5}\b)", tail) and not OTHER_STATE.match(tail):
             return True
     return False
 

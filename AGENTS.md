@@ -346,8 +346,9 @@ force-place it into a US shard or the residual.
 - Every record: ≥1 source, `verification_tier`, `last_verified` (the date
   a contributor actually checked it — not a scrape date alone).
 - **Organization websites.** Record a new or changed website only after a fetched page on its own domain shows
-  a name the record holds and a place where the record has a headquarters or site, in any state. In Ohio the town or
-  county is enough. Elsewhere the page must print it with its state, or right after the street the Atlas holds. The
+  a name the record holds and a place where the record has a headquarters or site, in any state. For a
+  record with an Ohio place, a held Ohio town or county, or any full Ohio address, is enough, as before. Elsewhere the
+  page must print the held town with its state, or right after the street the Atlas holds. The
   same PR or its base must hold the own-site evidence row, and its quote must pass capture replay in the binding gate.
   LinkedIn stays a navigation link only. The site
   corpus fetcher refuses LinkedIn requests. See [2026-11-24 · Owner rulings 12:12](DECISIONS.md#2026-11-24--owner-rulings-1212)
