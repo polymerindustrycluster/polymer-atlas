@@ -1314,11 +1314,14 @@ class WebProofs(unittest.TestCase):
                  "SITE-T1,ORG-T1,Acme Polymer,Chester,Delaware,PA,400 Mill Road\n")
         plant += "SITE-T2,ORG-T1,Acme Polymer,Clinton,,IA,86 Sixteenth Ave N\n"
         shown = ("at 86 Sixteenth Avenue North Clinton, IA 52732.", "in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron NY 14001.", "in Chester, PA 19013.",
-                 "in Delaware County, Pennsylvania.", "at 400 Mill Rd., Chester.", "at 9 Oak St Chester, PA.")
+                 "in Delaware County, Pennsylvania.", "IN CHESTER, PA.", "at 400 Mill Rd Suite 5 Chester.",
+                 "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.", "at 400 Mill Rd., Chester.", "at 9 Oak St Chester, PA.")
         not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.",
                      "all over NY.", "in Chester.", "in Chester, VA.", "in West Chester, PA.", "in South Clinton, IA.", "in Chester Springs, PA.",
                      "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester, va.", "at 40 Mill Rd., Chester.", "at 400 Mill Rd., Reading.",
-                     "in Buffalo, NY.", "in Akron, ny or nearby.", "in Akron, West Virginia.")
+                     "in Buffalo, NY.", "in Marcus Chester, PA.", "in Chester, Pennsylvania County, Virginia.",
+                     "at 400 Mill Rd., Reading, PA. We ship to Chester.", "at 400 Mill Rd., Reading, and in Chester.",
+                     "on Pennsylvania Avenue in Chester, Pennsylvania Avenue side.", "in Akron, ny or nearby.", "in Akron, West Virginia.")
         for quote in shown + not_shown:
             with self.subTest(quote=quote):
                 self.setUp()

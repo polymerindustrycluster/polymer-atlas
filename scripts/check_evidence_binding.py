@@ -2639,23 +2639,39 @@ def quoted_ohio_place(place, quote):
     return False
 
 
-# "West Chester, PA" is not Chester. A street line before the town ("12 Oak St Chester, PA") is fine.
-LONGER_TOWN = re.compile(r"\b(north|south|east|west|new|upper|lower|port|fort|mount|lake|glen|saint)[\s-]+$", re.I)
-STATE_AFTER = re.compile(r"[\s,]+(?:(?P<code>[A-Z]{2})|(?P<name>(?i:" + "|".join(STATE_NAMES) + r")))\b")
+# "Mississippi County" and "Virginia Avenue" are not states.
+STATE_AFTER = re.compile(r"[\s,]+(?:(?P<code>[A-Z]{2})|(?P<name>(?i:" + "|".join(STATE_NAMES) + r")))\b"
+                         rf"(?!\s+(?i:county|parish|city|beach|township|{WEB_STREET_SUFFIX})\b)")
+TOWN_PREFIX = re.compile(r"\b(?:north|south|east|west|new|upper|lower|port|fort|mount|lake|glen|saint)[\s-]+$", re.I)
+TOWN_START = re.compile(rf"(?:^|[^\w\s-]\s*|\s[-\u2013\u2014]\s|\b(?:[a-z]\w*|(?i:in|at|of|from|near|to|the|and|our|is))\s+"
+                        rf"|\b\d[\w-]*\s(?:[\w.'-]+\s){{1,6}}?(?i:{WEB_STREET_SUFFIX}|way|pike)\.?(?:\s(?i:ext|extension)\.?)?\s+|\b\d[\w-]*\s+)$")
+
+
+def street_before(street, lead):
+    """The held street line ends the text in front of a town, with nothing after it but a unit."""
+    parts = web_street_parts(street)
+    if isinstance(parts, str):
+        return False
+    words = street_tokens(lead)
+    starts = [i for i, w in enumerate(words) if w == parts[0] and parts[1] in words[i + 1:i + 3]]
+    if not starts or web_street_reason(street, " ".join(words[starts[-1]:])):
+        return False
+    held = set(street_tokens(street))
+    return all(w in held or WEB_UNIT_RE.match(w) or re.fullmatch(r"\d+[a-z]?|[a-z]", w) for w in words[starts[-1]:])
 
 
 def quoted_place_elsewhere(place, state, street, quote):
-    """A held town or county outside Ohio, printed with its own state ("Reading, PA") or, for a town, with the held street
-    and no other state. A bare town never counts: the same name stands in many states. A code must be in capitals, because
-    "in", "or" and "me" are also words."""
+    """A held town or county outside Ohio, printed with its own state ("Reading, PA") or, for a town, right after the held
+    street and with no other state. A bare town never counts: the same name stands in many states. The town must be the whole
+    name, so "Virginia Beach, VA" is not Beach. A code must be in capitals, because "in", "or" and "me" are also words."""
     for found in re.finditer(r"\b" + re.escape(place) + r"\b", quote, re.I):
-        longer = LONGER_TOWN.search(quote[:found.start()])
-        if longer and street_tokens(street)[-1:] != street_tokens(longer[1]):  # "86 Sixteenth Avenue North Clinton, IA"
-            continue
-        after = STATE_AFTER.match(quote[found.end():])
+        lead, tail = quote[:found.start()], quote[found.end():]
+        on_street = bool(street) and street_before(street, lead)
+        after = STATE_AFTER.match(tail)
         if after and state_code(after["code"] or after["name"]) == state:
-            return True
-        if street and not OTHER_STATE.match(quote[found.end():]) and not web_street_reason(street, quote):
+            if on_street or TOWN_START.search(lead) and not TOWN_PREFIX.search(lead):
+                return True
+        elif on_street and not OTHER_STATE.match(tail):
             return True
     return False
 
