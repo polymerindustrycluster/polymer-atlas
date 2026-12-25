@@ -24,6 +24,9 @@ LISTS = re.compile(r"//[^/]*(fmcs\.gov|penndot|ohio\.gov|state\.oh\.us|txdot\.go
 # Terms that limit copying (owner ruling, December 25, 2026): never quoted or cited anywhere in the packet.
 LIMITED = re.compile(r"fmcs\.gov|commerce\.nc\.gov|wisconsindot|environmentalintegrity|tnecd|madeinalabama|vedp|iedc\.in\.gov", re.I)
 
+# A quoted notice row: state, company, short name, blank, town, workers, notice date, layoff date, kind.
+NOTICE = re.compile(r'(?:[0-9a-f]{16},)?[A-Z]{2},(?:"[^"]*"|[^,"]*),(?:"[^"]*"|[^,"]*),(?:"[^"]*"|[^,"]*),(?:"[^"]*"|[^,"]*),\d*,([\d-]*),([\d-]*)(?:,.*)?')
+
 
 def load():
     return {n: list(csv.DictReader(open(HERE / f"{n}.csv", encoding="utf-8", newline=""))) for n in FILES}
@@ -78,7 +81,7 @@ def problems(d, ids):
         place = (re.sub(r"\W", "", p["street"].lower()) or p["company"], p["city"].lower(), p["state"])
         need(place not in seen, f"{i}: same place twice")
         seen.add(place)
-        need(not p["org_id"] or p["org_id"] in ids, f"{i}: {p['org_id']} is not held")
+        need(not p["org_id"] or p["org_id"].startswith("ORG-") and p["org_id"] in ids, f"{i}: {p['org_id']} is not a held organization")
         if p["verdict"] == "VERIFIED":
             need(p["claude_reader"] == p["openai_reader"] == "confirmed", f"{i}: VERIFIED without both readers")
             need(all(p[k] for k in ("making_quote", "place_quote", "city", "state")), f"{i}: VERIFIED without making and place")
@@ -111,7 +114,11 @@ def problems(d, ids):
             need(s["verdict"] == "VERIFIED" or s["proposed_status"] == "unknown", f"{i}: a change without a verified finding")
             pages = [c for c in d["capture"] if c["record_id"] == s["atlas_site_id"]]
             need(any(c["url"] in s["evidence_urls"] and c["quote"] in s["evidence_quotes"] for c in pages), f"{i}: a change without a page to capture")
-        need(not s["atlas_site_id"] or s["atlas_site_id"] in ids, f"{i}: site not held")
+        need(not s["atlas_site_id"] or s["atlas_site_id"].startswith("SITE-") and s["atlas_site_id"] in ids, f"{i}: not a held site")
+        need(s["verdict"] != "VERIFIED" or (s["evidence_urls"] and s["evidence_quotes"]), f"{i}: VERIFIED without evidence")
+        for q in s["evidence_quotes"].split(" | "):
+            row = NOTICE.fullmatch(q)
+            need(not row or (s["notice_date"], s["layoffs_or_closing_from"]) == row.groups(), f"{i}: dates differ from the quoted notice")
     for name in FILES:
         for r in d[name]:
             for k, v in r.items():
@@ -134,6 +141,8 @@ def self_test(d, ids):
     good, unsure = (first("plants", lambda p, v=v: p["verdict"] == v) for v in ("VERIFIED", "STILL_UNCERTAIN"))
     lead, dup = first("rows", lambda r: r["company"] == WITHHELD), first("rows", lambda r: r["verdict"].startswith("DUPLICATE_OF"))
     change = first("status", lambda s: s["proposed_status"])
+    dated, org = first("status", lambda s: s["notice_date"] and s["atlas_site_id"]), first("plants", lambda p: p["org_id"])
+    sure = first("status", lambda s: s["verdict"] == "VERIFIED" and not s["proposed_status"])
     rej, listed = first("rows", lambda r: r["verdict"] == "REJECT"), "https://www.fmcs.gov/x"
     edits = [[("plants", good, "openai_reader", "not supported")], [("plants", good, "place_quote", "")], [("plants", good, "city", "Elsewhere")],
              [("plants", good, "making_url", d["plants"][good]["making_url"] + "x")],
@@ -144,6 +153,8 @@ def self_test(d, ids):
              [("status", 0, "proposed_status", "closed")], [("status", 0, "proposed_status", "idled")],
              [("status", 0, "proposed_status", "unknown")], [("capture", 0, "page_sha256", "0" * 64)], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
              [("status", 0, "evidence_urls", "https://www.commerce.nc.gov/news/x")], [("plants", unsure, "making_url", "https://wisconsindot.gov/x")],
+             [("status", dated, "notice_date", "")], [("status", sure, "evidence_urls", ""), ("status", sure, "evidence_quotes", "")],
+             [("status", dated, "atlas_site_id", d["plants"][org]["org_id"])], [("plants", org, "org_id", d["status"][dated]["atlas_site_id"])],
              [("capture", 0, "quote", "short")], [("capture", 0, "quote", "a different line of the same page")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
     missed = []
     for edit in edits:

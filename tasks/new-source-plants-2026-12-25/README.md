@@ -105,7 +105,8 @@ A plant named by two lists counts under both, so this column adds up to more tha
 - Indiana's job announcements. The state's terms bar copying, so we did not use them.
 - 54 rows that a reader ruled out, but whose saved quote does not decide it. They stay STILL_UNCERTAIN.
 
-The EPA map is finished. All 157 of its 203 rows with no Atlas match were read.
+The EPA map is finished. Of its 203 rows, 29 match an Atlas plant by address. We read the other 174: 157 with no match, 9 that match by name and town, and 8 that match by company only.
+The source register counts the same 203 rows as 37 held and 166 not held. That is the 29 plus the 8, and the 157 plus the 9.
 
 ## Sources
 
