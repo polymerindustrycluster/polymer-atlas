@@ -4,8 +4,8 @@
   python3 tasks/archive-kit-2026-12-25/make_extra_lists.py --people FILE... --records FILE --plants FILE
           --questions FILE... --leads-only HOST... --pages DIR
 
---people, --records and --plants are lists of confirmed facts with the kit's header. --websites defaults to this folder's
-waiting/later/websites-need-owner-ruling.csv. --pages is a folder of saved pages, each found by the hash in the list. A
+--people, --records and --plants are lists of confirmed facts with the kit's header. --websites defaults to
+list 11 and waiting/later/websites-need-owner-ruling.csv, which together hold the 224 candidates, so a second run gives the same lists. --pages is a folder of saved pages, each found by the hash in the list. A
 quote too short or too bare to use is widened with the words printed beside it on that saved page; the confirmed words
 always stay inside it. --leads-only names hosts that may only be used as leads: no fact on them is listed.
 A left-out row is not a finding that the fact is false."""
@@ -89,13 +89,13 @@ def main():
     ap.add_argument("--hold-people", nargs="*", default=[], help="record_ids a reader held")
     ap.add_argument("--records", type=Path, required=True)
     ap.add_argument("--plants", type=Path, required=True)
-    ap.add_argument("--websites", type=Path, default=HERE / "waiting/later/websites-need-owner-ruling.csv")
+    ap.add_argument("--websites", nargs="+", type=Path, default=[HERE / "waiting/11-websites-every-state.csv", HERE / "waiting/later/websites-need-owner-ruling.csv"])
     ap.add_argument("--questions", nargs="*", type=Path, default=[], help="wrong_records.csv files: companies with an open question")
     ap.add_argument("--leads-only", nargs="*", default=[])
     ap.add_argument("--pages", type=Path, required=True)
     a = ap.parse_args()
     people, records = [r for p in a.people for r in rd(p)], rd(a.records)
-    plants, sites = rd(a.plants), rd(a.websites)
+    plants, sites = rd(a.plants), [r for p in a.websites for r in rd(p)]
     texts = saved_texts(a.pages, {r["page_sha256"] for r in people + records + sites} - {""})
     idx = gate.Index.load()
     left = collections.defaultdict(collections.Counter)
@@ -107,6 +107,8 @@ def main():
         host = (urlsplit(r["url"]).hostname or "").lower()
         if not why and any(host == h or host.endswith("." + h) for h in a.leads_only):
             why = "a source we may only use as a lead"
+        if not why and not r["quote"]:
+            why = "no quote"
         if not why and len(r["quote"]) < 20:
             who = r["record_id"].rsplit(":", 1)[-1] if r["record_id"].startswith("NEW:") else ""
             r["quote"] = widen(texts.get(r["page_sha256"], ""), r["quote"], lambda q: len(q) >= 20 and who in q and not CONTACT.search(q))
