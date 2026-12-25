@@ -52,6 +52,8 @@ for b in bat:
     n = {k: int(b[k]) for k in ('pages_wanted', 'found', 'other_copy', 'not_found', 'left_out')}
     need(n['pages_wanted'] == n['found'] + n['other_copy'] + n['not_found'] + n['left_out'], f"{b['batch']}: page counts do not add up")
     need(sum(m['batch'] == b['batch'] and m['source_id'] == b['source_id'] for m in miss) == n['pages_wanted'] - n['found'], f"{b['batch']}: pages_missing.csv is short")
+    why = collections.Counter(x['why'].split(':')[0].split(';')[0] for x in miss if x['batch'] == b['batch'] and x['source_id'] == b['source_id'])
+    need(why == +collections.Counter({'exact copy not found': n['other_copy'], 'no saved copy found': n['not_found'], 'left out': n['left_out']}), f"{b['batch']}: the reasons in pages_missing.csv do not match the counts")
     m = [x['url'] + x['sha256'] for x in miss if x['batch'] == b['batch'] and x['source_id'] == b['source_id']]; need(len(m) == len(set(m)), f"{b['batch']}: a missing page is listed twice")
     need(b['source_id'] in mine and 'delivery bundle, not yet in STORE/raw' in by[b['source_id']]['raw_location'], f"{b['batch']}: register row does not name the bundle")
 files = {s['file']: s['sha256'] for s in src if s['in_bundle'] == 'yes'}
@@ -63,7 +65,7 @@ if a.bundle:
         rows = {r['file']: r['sha256'] for r in read(idx)[1]}; need(len(rows) == int(b['files']), f"{b['batch']}: file count differs")
         files.update({b['folder'] + k: v for k, v in rows.items()}); files[b['folder'] + 'index.csv'] = b['index_sha256']
     shut = {i for i in by if by[i]['status'] in ('candidate', 'tested_and_closed', 'listed_never_pulled')}
-    need(not shut & {k.split('/')[0] for k in man}, 'the bundle holds a source that was closed or not taken')
+    need(not shut & ({k.split('/')[0] for k in man} | {p.name for p in a.bundle.iterdir() if p.is_dir()}), 'the bundle holds a source that was closed or not taken')
     own_dirs = {f.split('/')[0] for f in files}
     need({k: v for k, v in man.items() if k.split('/')[0] in own_dirs} == files, 'MANIFEST.sha256 differs from the lists here')
     disk = {str(p.relative_to(a.bundle)) for d in own_dirs for p in (a.bundle / d).rglob('*') if p.is_file()}
