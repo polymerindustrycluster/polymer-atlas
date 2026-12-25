@@ -32,8 +32,10 @@ def note(change):
 
 
 def after(base, changes):
-    """{path: text} for each organization file that changes. Only website and notes move."""
+    """{path: text} for each organization file that changes. Only website, notes and the tail of one description move."""
     left, files = {c["org_id"]: c for c in changes}, {}
+    if len(left) != len(changes):
+        raise ValueError("a company is listed twice")
     names = subprocess.check_output(["git", "ls-tree", "--name-only", base, "data/"], cwd=ROOT, text=True).split()
     for path in (n for n in names if n.startswith("data/organizations_")):
         text = show(base, path)
@@ -48,6 +50,10 @@ def after(base, changes):
             if r["website"] != c["website_removed"]:
                 raise ValueError(f"{r['org_id']} website on the base is {r['website']!r}")
             r["website"], r["notes"] = "", r["notes"] + note(c)
+            if cut := c["description_text_removed"]:
+                if not r["description_1line"].endswith(cut):
+                    raise ValueError(r["org_id"] + " description does not end with the text to remove")
+                r["description_1line"] = r["description_1line"].removesuffix(cut) + "."
         files[path] = render(rows)
     if left:
         raise ValueError("not in the Atlas: " + ", ".join(left))

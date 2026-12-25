@@ -1,6 +1,5 @@
-org_id,website_removed,website_of,read_on,second_reader,openai_reader
-ORG-001660,https://forwardthinkingent.com/,"Forward Thinking ENT, LLC, a streaming and merchandise business from Long Island, NY",2026-12-24,confirmed,confirmed
-ORG-002170,https://hitechmoldtool.com/,"Hi-Tech Mold & Tool, Inc., Pittsfield, MA",2026-12-24,confirmed,confirmed
-ORG-002208,https://www.greengardeninc.com/,"Legacy Mobile Auto Spa, a car detailing business in New Jersey",2026-12-24,confirmed,confirmed
-ORG-002526,concretevoids.com,"SuperVoid Systems, LLC, Prattville, AL",2026-12-24,confirmed,confirmed
-ORG-003229,https://polyfab.com,"PolyFab, a trade name of Boston Plastics Manufacturing, Inc., of Massachusetts",2026-12-24,confirmed,confirmed
+org_id,website_removed,website_of,description_text_removed,read_on,second_reader,openai_reader
+ORG-001660,https://forwardthinkingent.com/,"Forward Thinking ENT, LLC, a streaming and merchandise business from Long Island, NY",,2026-12-24,confirmed,confirmed
+ORG-002208,https://www.greengardeninc.com/,"Legacy Mobile Auto Spa, a car detailing business in New Jersey (the October 29, 2026 reading found this company there, so the domain has changed hands)",,2026-12-24,confirmed,confirmed
+ORG-002526,concretevoids.com,"SuperVoid Systems, LLC, Prattville, AL",; own site concretevoids.com markets the void-form product line. Packet,2026-12-24,confirmed,confirmed
+ORG-003229,https://polyfab.com,"PolyFab, a trade name of Boston Plastics Manufacturing, Inc., of Massachusetts",,2026-12-24,confirmed,confirmed

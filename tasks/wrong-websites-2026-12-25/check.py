@@ -16,22 +16,28 @@ def key(text):
     return re.sub(r"\W+", "", html.unescape(text)).lower()
 
 
+def host(url):
+    return re.sub(r"^(https?://)?(www\.)?", "", url.lower()).split("/")[0]
+
+
 def problems(base, changes, held, sources, current, pages=None):
     try:
         files = build.after(base, changes)
     except ValueError as e:
         return [str(e)]
     bad = [p + " differs from the rebuild" for p, text in files.items() if current(p) != text]
-    quoted = {s["org_id"] for s in sources}
     for c in changes:
-        if c["org_id"] not in quoted:
+        pages_read = [s for s in sources if s["org_id"] == c["org_id"]]
+        if not pages_read:
             bad.append(c["org_id"] + ": no page")
+        if any(host(s["url"]) != host(c["website_removed"]) or s["read_on"] != c["read_on"] for s in pages_read):
+            bad.append(c["org_id"] + ": the page is from another address or date")
         if c["second_reader"] != "confirmed" or c["openai_reader"] != "confirmed":
             bad.append(c["org_id"] + ": not confirmed by both readers")
     if {c["org_id"] for c in changes} & {h["org_id"] for h in held}:
         bad.append("a held company is also changed")
     for s in sources:
-        if not s["quote"]:
+        if len(key(s["quote"])) < 10:
             bad.append(s["org_id"] + ": no quote")
         elif pages is not None and key(s["quote"]) not in pages[s["path"]]:
             bad.append(s["org_id"] + ": quote not on its saved page")
@@ -76,7 +82,9 @@ def main():
         "an unknown company": (alter(changes, org_id="ORG-999999"), held, sources, current),
         "an unconfirmed reading": (alter(changes, openai_reader="wrong"), held, sources, current),
         "a held company": (changes, alter(held, org_id=changes[0]["org_id"]), sources, current),
-        "a page with no quote": (changes, held, alter(sources, quote=""), current),
+        "a company listed twice": (changes + changes[-1:], held, sources, current),
+        "a quote with no words": (changes, held, alter(sources, quote="..."), current),
+        "a page from another address": (changes, held, alter(sources, url="https://example.com/"), current),
         "one more edited cell": (changes, held, sources, lambda p: current(p).replace("active", "closed", 1)),
     }
     if pages is not None:
