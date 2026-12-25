@@ -18,12 +18,14 @@ WITHHELD = "name withheld: source is leads only"
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?<!\d)\(?[2-9]\d\d\)?[-. ]\d{3}[-. ]\d{4}(?!\d)")
 # Lists and state releases are leads only, so no confirmed plant may cite one.
 LISTS = re.compile(r"//[^/]*(fmcs\.gov|penndot|ohio\.gov|state\.oh\.us|txdot\.gov|wisconsindot|dot\.ny\.gov|sbir\.gov|usaspending|nhtsa|arcgis|"
-                   r"environmentalintegrity|nc\.gov|in\.gov|workforce\.|warn)|//[^ ]*/warn")
+                   r"environmentalintegrity|nc\.gov|in\.gov|workforce\.|warn)|//[^ ]*/warn", re.I)
 
 
 # Terms that limit copying (owner ruling, December 25, 2026): never quoted or cited anywhere in the packet.
 LIMITED = re.compile(r"fmcs\.gov|commerce\.nc\.gov|wisconsindot|environmentalintegrity|tnecd|madeinalabama|vedp|iedc\.in\.gov", re.I)
 
+# Status rows whose dates were read in the notice, the state's list or the article, but are not in the quoted words.
+UNQUOTED = {"s01-041", "s02-001", "s02-003", "s02-006", "s02-007", "s08-050"}
 # A quoted notice row: state, company, short name, blank, town, workers, notice date, layoff date, kind.
 NOTICE = re.compile(r'(?:[0-9a-f]{16},)?[A-Z]{2},(?:"[^"]*"|[^,"]*),(?:"[^"]*"|[^,"]*),(?:"[^"]*"|[^,"]*),(?:"[^"]*"|[^,"]*),\d*,([\d-]*),([\d-]*)(?:,.*)?')
 
@@ -60,7 +62,7 @@ def problems(d, ids):
         need(n == int(r["new_plants_confirmed"]), f"lists: {r['source_id']} new plants")
     for name, key in (("rows", "row_id"), ("plants", "packet_id"), ("status", "status_id")):
         need(len({r[key] for r in d[name]}) == len(d[name]), f"{name}: repeated {key}")
-    verdict = {r["row_id"]: r["verdict"] for r in d["rows"]}
+    verdict, fact, sources = ({r["row_id"]: r[k] for r in d["rows"]} for k in ("verdict", "fact", "source_id"))
     for r in d["rows"] + d["status"]:
         v, key = r["verdict"], r.get("row_id") or r.get("status_id")
         if v.startswith("DUPLICATE_OF "):
@@ -77,7 +79,7 @@ def problems(d, ids):
     for p in d["plants"]:
         i = p["packet_id"]
         for row in p["lane_rows"].split(";"):
-            need(verdict.get(row) == p["verdict"], f"{i}: row {row} disagrees")
+            need((verdict.get(row), fact.get(row)) == (p["verdict"], i), f"{i}: row {row} disagrees")
         place = (re.sub(r"\W", "", p["street"].lower()) or p["company"], p["city"].lower(), p["state"])
         need(place not in seen, f"{i}: same place twice")
         seen.add(place)
@@ -118,9 +120,13 @@ def problems(d, ids):
         need(not s["atlas_site_id"] or s["atlas_site_id"].startswith("SITE-") and s["atlas_site_id"] in ids, f"{i}: not a held site")
         need(s["reading"] != "closed" or s["openai_reader"] == "confirmed", f"{i}: closed without both readers")
         need(not (s["verdict"] == "VERIFIED" or i in closed) or (s["evidence_urls"] and s["evidence_quotes"]), f"{i}: a finding without evidence")
+        for day in filter(None, (s["notice_date"], s["layoffs_or_closing_from"])):
+            y, m, n = day.split("-")
+            need(i in UNQUOTED or any(x in s["evidence_quotes"] for x in (day, f"{m}/{n}/{y}", f"{int(m)}/{int(n)}/{y}")), f"{i}: {day} is not in a quote")
         for q in s["evidence_quotes"].split(" | "):
             row = NOTICE.fullmatch(q)
             need(not row or (s["notice_date"], s["layoffs_or_closing_from"]) == row.groups(), f"{i}: dates differ from the quoted notice")
+        need(sources[i] != "fmcs-f7-notices" or i == "s02-024" or not s["notice_date"], f"{i}: copies a date from a limited source")
     for name in FILES:
         for r in d[name]:
             for k, v in r.items():
@@ -145,6 +151,7 @@ def self_test(d, ids):
     change = first("status", lambda s: s["proposed_status"])
     dated, org = first("status", lambda s: s["notice_date"] and s["atlas_site_id"]), first("plants", lambda p: p["org_id"])
     sure = first("status", lambda s: s["verdict"] == "VERIFIED" and not s["proposed_status"])
+    state, fmcs = (first("status", lambda s, i=i: s["status_id"] == i) for i in ("s01-022", "s02-020"))
     shut = first("status", lambda s: s["reading"] == "closed")
     rej, listed = first("rows", lambda r: r["verdict"] == "REJECT"), "https://www.fmcs.gov/x"
     edits = [[("plants", good, "openai_reader", "not supported")], [("plants", good, "place_quote", "")], [("plants", good, "city", "Elsewhere")],
@@ -156,7 +163,8 @@ def self_test(d, ids):
              [("status", 0, "proposed_status", "closed")], [("status", 0, "proposed_status", "idled")],
              [("status", 0, "proposed_status", "unknown")], [("capture", 0, "page_sha256", "0" * 64)], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
              [("status", 0, "evidence_urls", "https://www.commerce.nc.gov/news/x")], [("plants", unsure, "making_url", "https://wisconsindot.gov/x")],
-             [("status", dated, "notice_date", "")], [("status", shut, "openai_reader", "not supported")], [("status", shut, "evidence_quotes", "")], [("status", sure, "evidence_urls", ""), ("status", sure, "evidence_quotes", "")],
+             [("status", dated, "notice_date", "")], [("status", state, "notice_date", "2026-11-03")], [("status", fmcs, "notice_date", "2025-07-21")],
+             [("plants", good, "lane_rows", d["plants"][unsure - 1 if unsure - 1 != good else unsure + 1]["lane_rows"])], [("status", shut, "openai_reader", "not supported")], [("status", shut, "evidence_quotes", "")], [("status", sure, "evidence_urls", ""), ("status", sure, "evidence_quotes", "")],
              [("status", dated, "atlas_site_id", d["plants"][org]["org_id"])], [("plants", org, "org_id", d["status"][dated]["atlas_site_id"])],
              [("capture", 0, "quote", "short")], [("capture", 0, "quote", "a different line of the same page")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
     missed = []
@@ -171,7 +179,10 @@ def self_test(d, ids):
     bad["sources"][0]["url"] = bad["capture"][0]["url"] = listed
     if not any("leads only" in p for p in problems(bad, ids)):
         missed.append("a plant that rests on the list")
-    return missed, len(edits) + 1
+    bad["plants"][good]["making_url"] = bad["sources"][0]["url"] = bad["capture"][0]["url"] = "https://WWW.TXDOT.GOV/list.pdf"
+    if not any("leads only" in p for p in problems(bad, ids)):
+        missed.append("a plant that rests on the list, in capitals")
+    return missed, len(edits) + 2
 
 
 if __name__ == "__main__":

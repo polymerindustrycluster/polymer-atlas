@@ -87,9 +87,10 @@ A plant named by two lists counts under both, so this column adds up to more tha
   - Evergreen Recycling in Clyde, Ohio. Argus reported on February 27, 2026 that it shut that week. Other reports from that week and March 15 still say it "will" or "plans to" close, with the last layoffs by April 24.
 - The last two have filings at the address, but only for plan years that ended by December 31, 2025. The owner ruled on December 25, 2026 that a dated report of a closing counts when the closing comes after the plan year ends. A layoff notice alone
   still does not count. No other row was held only by a filing: Denka is idle, and no page says that Ozark Materials in Greenville, Alabama has shut.
+- `notice_date` is the date of the layoff notice. Bargaining notices are leads only, so their dates are left out. For six rows, named in `check.py`, the dates come from the notice, the state's list or the article, not from the words quoted.
 - `layoffs_or_closing_from` is the first layoff or closing date the notice gives. It is often the first layoff, not the closing. Evansville's notice starts on June 6, 2026, but the plant is to close on December 31.
 - SITE-006255 (Rogers, Moosup) has a new operator. Griswold Products filed with OSHA there for 2023, 2024 and 2025.
-- The other rejects rest on what the company's page says it does, not on a closing or a missing plant, so the Form 5500 check does not apply.
+- Two status rejects are notices about another plant: Cooper Tire in Findlay and Owens Corning in Toledo. The other 104 rejects rest on what the company's page says it does. None of these 106 rests on a closing or a missing plant, so the Form 5500 check does not apply.
 
 ## Questions for the owner
 
