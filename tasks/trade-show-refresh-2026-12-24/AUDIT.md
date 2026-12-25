@@ -2,9 +2,12 @@
 
 Label: claude-code trade-show-refresh-2026-12-24
 Result: PASS
-Sample: Every one of the 330 new rows was read by a second reader who tried to refute it. In this session, 60 rows drawn at random were compared with the Atlas record and the printed words, and the Adhesion Society speaker rows were checked against the program's pages.
-Reviewers: Claude (Anthropic), separate reader sessions, December 24, 2026. No reviewer from another model family has read this batch.
+Sample: every new row and every series change, read by a Claude reader who tried to refute it and by the OpenAI reader against the page text. 60 rows drawn at random were also compared with the Atlas record.
+Reviewers: OpenAI (GPT), December 25, 2026; Claude (Anthropic), separate reader sessions, December 24 and 25, 2026.
 
-The second readers dropped 59 listings. This session held 232 more. One quote was corrected: the packet added an S to the ProSys Fill booth line that the 2025 ASC
-list does not print. A later Claude review of the finished batch found defects, now fixed; one more
-listing was held (Teknor Apex, opening and closing remarks only). Every quote was matched by script to the saved page. The weakest rows are in [README.md](README.md) and the holds in [holds.csv](holds.csv).
+The Claude readers dropped 59 listings and this session held 232 more. The OpenAI reader then confirmed 354 of 402 rows and series changes. A Claude reader opened the other 48 again: OpenAI
+confirmed 38 of them, and 8 rows and 2 series are held in [holds.csv](holds.csv).
+
+What this does not show: Claude wrote the OpenAI reader's instructions and saved the pages it read. Names printed only as pictures were not read by OpenAI. OpenAI also reviewed the code and
+notes three times. One objection stands: EVP-000479 now rests on a trade-name match (owner question 3 in the README). A script matched the quotes to the saved pages.
+The weakest rows are in [README.md](README.md).

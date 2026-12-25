@@ -7,12 +7,14 @@ Check use on 2027-01-24.
 
 ## Result
 
-- **330 new participation rows** at 22 show series: 113 speaker, 112 exhibitor, 71 attendee and 34 sponsor rows. They name 218 organizations, and 98 of
-  those had no show row before. 57 rows are for 36 organizations based in Ohio. The table goes from 1,624 to 1,954 rows.
-- **72 of 98 show series** were read again on a current organizer page. The other 26 keep their old date.
-- **60 next editions** were found. 59 have dates and are ready to use; Carbon Fiber (EVT-000074) has a city, Baltimore, but no dates yet. They are in [next_editions.csv](next_editions.csv), not in the data tables.
+- **322 new participation rows** at 22 show series: 112 speaker, 112 exhibitor, 71 attendee and 27 sponsor rows. They name 213 organizations, and 95 of
+  those had no show row before. 56 rows are for 35 organizations based in Ohio. The table goes from 1,624 to 1,946 rows. Readers from two model families,
+  Claude and OpenAI, accept every new row and every series change.
+- **70 of 98 show series** were read again on a current organizer page. The other 28 keep their old date.
+- **60 next editions** were found. 57 have dates and are ready to use; Carbon Fiber (EVT-000074) has a city, Baltimore, but no dates yet, and the second reader
+  did not confirm two (EVT-000036 and EVT-000049). They are in [next_editions.csv](next_editions.csv), not in the data tables.
 - **One wrong row corrected.** EVP-000479 said Hexion had booth 412 at the 2026 ASC show. The organizer's list gives booth 412 to Momentive and never prints Hexion.
-- **291 company listings held**, each with its reason.
+- **299 company listings held**, each with its reason.
 
 | Show | Year | Rows added |
 |---|---|---:|
@@ -21,10 +23,10 @@ Check use on 2027-01-24.
 | ASC Annual Convention & EXPO | 2025 | 36 |
 | SPE Annual Blow Molding Conference | 2025 | 23 |
 | SPE Color and Appearance Conference | 2026 | 21 |
-| Innovation and Emerging Plastics Technologies Conference | 2026 | 17 |
+| Innovation and Emerging Plastics Technologies Conference | 2026 | 16 |
 | Molding Conference | 2026 | 11 |
 | Extrusion Conference | 2026 | 11 |
-| 17 other editions | | 76 |
+| 17 other editions | | 69 |
 
 ## Rule (SCHEMA section 4.12)
 
@@ -34,7 +36,7 @@ Check use on 2027-01-24.
 - A speaker row records the employer printed beside a talk. No person is recorded.
 - A list published before a show proves a listing on that date, not attendance. This covers the 66 ASC attendee rows, dated March 18, 2026, and all 2027 rows.
 - SCHEMA has no place for the date of a next edition: section 4.12.1 rules out a date field, and section 4.12.2 points to the linked conferences repo. That
-  repo was not open to this session, so next_editions.csv is written as input for it. For 15 series that move between cities, the announced city was added to
+  repo was not open to this session, so next_editions.csv is written as input for it. For 14 series that move between cities, the announced city was added to
   the geography note, which section 4.12.1 allows.
 
 Four notes were wrong and are corrected in [series_updates.csv](series_updates.csv) and [corrections.csv](corrections.csv): the Hexion row, the 2027 PiNO
@@ -57,9 +59,10 @@ date (February 22, not 19), the fall 2026 Michigan Rubber Group meeting (Novembe
 | Short form that nothing on the page settles | 10 |
 | AMPP: the host's terms bar republishing | 9 |
 | Record unclear, legal form differs, inferred, already covered, or opening remarks only | 12 |
+| The Claude and OpenAI readers do not agree | 8 |
 
-Of the 26 series not refreshed, 16 had a page that refused the request or could not be read, 4 are on sites whose robots.txt bars our crawler, 1 is on a site
-whose terms bar robots, 2 wait for the owner, and 3 have a page that does not support a refresh. An unread page says nothing about the show.
+Of the 28 series not refreshed, 16 had a page that refused the request or could not be read, 4 are on sites whose robots.txt bars our crawler, 1 is on a site
+whose terms bar robots, 2 wait for the owner, 3 have a page that does not support a refresh, and 2 were not confirmed by the second reader. An unread page says nothing about the show.
 
 Three of the four robots.txt sites (EVT-000037, EVT-000080 and EVT-000095) were read before the bar was noticed. Nothing from those pages is used.
 
@@ -81,8 +84,13 @@ Three of the four robots.txt sites (EVT-000037, EVT-000080 and EVT-000095) were 
 ## Who checked it
 
 Nine Claude readers each took a group of shows. A second set of nine tried to refute every row and dropped 59. This session then compared each row with the
-Atlas and with earlier holds, and held 232 more. A script found the words for all 330 rows, all 72 series and all 60 next editions on the saved pages.
-A later Claude review found defects in this batch, and they are fixed here. No reviewer from another model family has read this batch.
+Atlas and with earlier holds, and held 232 more. A script found the words for every row, series and next edition on the saved pages.
+A later Claude review found defects in this batch, and they were fixed.
+
+OpenAI's model then read all 330 rows and 72 series changes on December 25, 2026 and could not confirm 48 of them. A Claude reader opened those again. OpenAI then confirmed 38, fourteen of
+them with an added page, which the table cites too. Ten are held: four PTXPO sponsors shown only as logos, one university with no campus named, one sponsor shown only in a picture (PCS), two
+sponsors on a sheet that does not name the conference (EVP-001880, EVP-001881), and two series. For the series, OpenAI judged only the new words; the older words in each note were in the Atlas before. The
+instructions it followed were written by Claude.
 
 The weakest evidence:
 
@@ -90,7 +98,6 @@ The weakest evidence:
 - EVP-001662 and EVP-001661 credit Big 3 Precision Products for a booth shared with Hallink.
 - EVP-001657 credits ENTEK International for a talk listed under ENTEK Manufacturing LLC.
 - EVP-001862 matches "Harwick Standard", though its logo links to a different web address than the one on the record.
-- EVP-001882 matches "University of Wisconsin" to the Madison campus. The page does not name the campus; that is our reading.
 
 Three older rows may carry the same Hexion mistake: EVP-000102, EVP-000188 and EVP-000423 (Silicone Expo 2024). None records the name the list printed, and the
 lists were not read in this session. EVP-000631 does record "Hexion" and looks right.
@@ -110,5 +117,5 @@ recording from 2024. Cimbar Performance Minerals has two active records, ORG-003
 python3 -B tasks/trade-show-refresh-2026-12-24/check.py --base <commit before this change>
 ```
 
-It replays both tables and refuses eight planted errors. `--pages <folder>` also re-reads every quote in saved page text. [sources.csv](sources.csv) has the
-checksum of each of the 95 pages.
+It replays both tables and refuses eleven planted errors. `--pages <folder>` also re-reads every quote in saved page text. [sources.csv](sources.csv) has the
+checksum of each of the 100 pages.
