@@ -947,13 +947,13 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-25 (PR #712, merged)` **Company record corrections, held for review.** 325 proposals on 210 companies. No `data/` change. First user: the change that applies the confirmed ones. Check use on 2027-01-25. [Packet](company-records-2026-12-25/README.md) Claim `atlas-company-records-1225`.
 
-- [ ] `claimed:atlas-company-websites-2-1225 2026-12-25` **What companies do, from their own websites, second round, held for review.** 7,503 facts on 1,524 companies and 327 websites. No `data/` change. First user: the change that loads the confirmed ones. Check use on 2027-01-25. PR #713.
+- [x] `done 2026-12-25 (PR #713, merged)` **What companies do, from their own websites, second round, held for review.** 7,503 facts on 1,524 companies and 327 websites. No `data/` change. First user: the change that loads the confirmed ones. Check use on 2027-01-25. PR #713. Claim `atlas-company-websites-2-1225`.
 
-- [ ] `claimed:atlas-plants-owners-1225 2026-12-25` **Plants the Atlas lacks, owners and founding years, held for review.** 890 plants at 368 companies and 2,274 company facts. No `data/` change. First user: the change that loads the first new plants. Check use on 2027-01-25. PR #714.
+- [x] `done 2026-12-25 (PR #714, merged)` **Plants the Atlas lacks, owners and founding years, held for review.** 890 plants at 368 companies and 2,274 company facts. No `data/` change. First user: the change that loads the first new plants. Check use on 2027-01-25. PR #714. Claim `atlas-plants-owners-1225`.
 
-- [ ] `claimed:atlas-osha-rule-gaps-1225 2026-12-25` **Two gaps in the OSHA company-name rule.** A plant name two companies hold, and a filing year read from a folder name. No landed row changes. First user: the next batch of plant sizes. Check use on 2027-01-25. PR #716.
+- [x] `done 2026-12-25 (PR #716, merged)` **Two gaps in the OSHA company-name rule.** A plant name two companies hold, and a filing year read from a folder name. No landed row changes. First user: the next batch of plant sizes. Check use on 2027-01-25. PR #716. Claim `atlas-osha-rule-gaps-1225`.
 
-- [ ] `claimed:atlas-register-sources-1225 2026-12-25` **Register the sources used on December 24 and 25.** Every source read or ruled out goes in the register and SOURCES, per the owner's request of December 25. First user: the next agent choosing a source. Check use on 2027-01-25. Branch `agent/claude-code/register-sources-1225`.
+- [x] `done 2026-12-25 (PR #719, merged)` **Register the sources used on December 24 and 25.** Every source read or ruled out goes in the register and SOURCES, per the owner's request of December 25. First user: the next agent choosing a source. Check use on 2027-01-25. Branch `agent/claude-code/register-sources-1225`. Claim `atlas-register-sources-1225`.
 
 - [ ] `claimed:atlas-land-website-processes-1225 2026-12-25` **Land the first website facts the second reader confirmed.** Only values that pass the merge check go in. First user: a company looking for a plant by process. Check use on 2027-01-25. Branch `agent/claude-code/land-website-processes-1225`.
 
