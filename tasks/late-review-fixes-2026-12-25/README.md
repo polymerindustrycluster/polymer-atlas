@@ -36,8 +36,6 @@ After this, the 599 rows read: 271 not stated, 260 fee for service, 63 collabora
 **Dates and pages on the 24 access corrections.** They kept the date of an earlier reading. All now carry December 24, 2026. For 17 rows whose access is stated on a page other
 than the row's source, the note names that page.
 
-**One evidence row.** EVD-485566 answers EVD-024947, which still read the closed Viskase plant in Osceola as active. The source is EPA's air permit record.
-
 **One trade name.** "United Feed Screws Limited" is added to ORG-001911, so the name of the merged record still finds the company. The other two merged names,
 "Plastek Grp-Spectrum Molding &" and "Whirley Industries Harmar Street", are a cut-off label and a plant label, not names a company uses. They stay in the notes.
 
@@ -45,8 +43,8 @@ than the row's source, the note names that page.
 
 ## What is not done
 
-- [waiting.csv](waiting.csv): 11 plants whose status changed with no evidence row to answer the old one, and the Meridian Adhesives headquarters, which moved from Houston to Charlotte.
-  Each needs an archived page, or a source the evidence check does not accept yet.
+- [waiting.csv](waiting.csv): the 12 plants whose status changed in #702, #705 and #709 with no evidence row, and the Meridian Adhesives headquarters, which moved from Houston to Charlotte.
+  No evidence row is added here: each needs an archived page, or a source the evidence check does not accept yet.
 - 38 size rows from #697 do not name the filing year in the claim. Evidence rows are append-only (SCHEMA §4.13), so they stay.
 - The OpenAI reader saw filings, not plants. It could not tell from them whether a plant has since closed or been sold. For 10 filings from 2019 the exact record was not in
   the copy at hand, and the filing for the same address and year was used.
@@ -59,5 +57,5 @@ than the row's source, the note names that page.
 python3 -B tasks/late-review-fixes-2026-12-25/check.py --base <commit before this change>
 ```
 
-It rebuilds the tables from [corrections.csv](corrections.csv), [evidence_rows.csv](evidence_rows.csv) and [inclusion_rows.csv](inclusion_rows.csv) and refuses 13 planted errors.
-[epa_permits.csv](epa_permits.csv) holds the fields used from EPA's answer, with the checksum of the full answer.
+It rebuilds the tables from [corrections.csv](corrections.csv) and [inclusion_rows.csv](inclusion_rows.csv) and refuses 10 planted errors. It tests that access has quoted words,
+not what they mean: that was the readers' work.
