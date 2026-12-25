@@ -79,7 +79,7 @@ def main():
         for r in made[family]:
             s, day = r["record_id"], r["witness_date_latest"] + ("-12-31" if family == "ita" else "")
             require(dl.same_street(now[s]["street_address"], r["street_as_printed"]), s + ": the filing's street is not the site's")
-            if day > want[s][0]:
+            if (day, family == "inspection") > (want[s][0], want[s][1] == "osha_inspection"):
                 want[s] = (day, label)
     wrong = lambda table: [s for s in table if tuple(table[s][f] for f in FIELDS) != want[s]]
     require(not wrong(now), f"dates differ from the filings: {wrong(now)[:5]}")
