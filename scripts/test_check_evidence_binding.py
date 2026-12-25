@@ -2425,8 +2425,11 @@ class ItaCompanyRoute(unittest.TestCase):
         self.assertEqual(self.verdict(sites=[self.site(), self.site("S-TWO")]), ("HELD", "held_for_reading:passes_on_two_records"))
 
     def test_only_a_site_size_in_the_one_form(self):
-        for kw in (dict(claim="address"), dict(claim="existence"), dict(cls="registry"), dict(table="organizations", rid="O-ONE")):
-            self.assertEqual(self.verdict(**kw), ("UNINSPECTABLE", "ita_company_claim_not_site_size_band"), kw)
+        for kw in (dict(claim="scope"), dict(claim="parent"), dict(claim="activity"), dict(cls="registry"), dict(table="organizations", rid="O-ONE"),
+                   dict(table="organizations", rid="O-ONE", claim="address"), dict(claim="existence", cls="registry")):
+            self.assertEqual(self.verdict(**kw), ("UNINSPECTABLE", "ita_company_claim_not_admitted"), kw)
+        for claim in ("existence", "address", "code", "liveness"):  # a new plant's rows wait for the base revision (ItaEntryRoute)
+            self.assertEqual(self.verdict(claim=claim), ("HELD", "ita_entry_needs_base"), claim)
         good = "employee_band_site=50-99; OSHA ITA Form 300A, filing year 2025; quote: company_name: Harbor Rubber Products Inc; "
         for detail in (good + f"address: {self.ADDR}", good + f"establishment_name: A; address: {self.ADDR}; county: Summit",
                        good + f"establishment_name: A; establishment_name: B; address: {self.ADDR}", good.replace("2025", "2024") + f"establishment_name: A; address: {self.ADDR}",
@@ -2466,6 +2469,134 @@ class ItaCompanyRoute(unittest.TestCase):
         plain = f"employee_band_site=50-99; OSHA ITA Form 300A, filing year 2025; quote: Harbor Rubber Products Inc, {self.ADDR}"
         self.assertEqual(self.verdict(detail=plain), ("PASS", ""))
         self.assertEqual(self.verdict(detail=plain.replace("Harbor Rubber Products Inc", "Clearwater")), ("FAIL", "name_not_held"))
+
+
+class ItaEntryRoute(unittest.TestCase):
+    """New plants and new companies on an OSHA Form 300A filing (SCHEMA §4.13, v1.24.6; owner rulings 2026-12-25). Invented names. gate() is what
+    the PR gate does: judge_all on the head, then the base pass. Each test plants one defect."""
+    REF, ADDR = ItaCompanyRoute.REF, "88 Quillfeather Ave, Erie, PA 16501"
+    HELD = dict(org_id="O-HELD", legal_name="Harbor Rubber Products, Inc.", trade_names="Lakeside Rubber Works", ultimate_parent_name="Pinecrest Group Inc", verification_tier="A", hq_city="Akron", hq_state="OH")
+    OTHER = dict(org_id="O-OTHER", legal_name="Kestrel Molding LLC", trade_names="Kestrel")
+    NEW = dict(org_id="O-NEW", legal_name="Alder Composites Inc", trade_names="Alder Composites", verification_tier="C", hq_city="", hq_state="", hq_county="", hq_country="", hq_in_scope="", naics_primary="326199")
+    TEXT = dict(existence="plant at this street", address="physical site street", code="naics_primary 326199", liveness="in operation during 2025", scope="NAICS 326199", activity="people worked here", parent="held company")
+    CLAIMS = ("existence", "address", "code", "liveness")
+
+    @staticmethod
+    def site(sid="S-NEW", oid="O-NEW", **cells):
+        return dict(dict(site_id=sid, org_id=oid, site_name="Erie plant", city="Erie", state="PA", zip="16501", street_address="88 Quillfeather Avenue", operating_status="active",
+                         country="US", verification_tier="C", naics_primary="326199"), **cells)
+
+    def gate(self, claim="existence", table="sites", company="Alder Composites Inc", plant="Clearwater", addr=None, text=None, site=None, more=(), org=None, base_orgs=(), base_sites=(), detail=None, **cells):
+        """company=None quotes the establishment name alone, in the older form."""
+        named = f"company_name: {company}; establishment_name: {plant}; address: {addr or self.ADDR}" if company else f"{plant}, {addr or self.ADDR}"
+        site, org = site or self.site(), self.NEW if org is None else org
+        row = ev("O-NEW" if table == "organizations" else "S-NEW", self.REF, "q", claim=claim, table=table, cls="government_filing")
+        row.update(observed_date="2025-12-31", tier_effect="supports_C", address_role="physical" if claim == "address" else "",
+                   claim_detail=detail or f"{text or self.TEXT[claim]}; OSHA ITA Form 300A, filing year 2025; quote: {named}")
+        row.update(cells)
+        base = b.Index([self.site("S-OLD", "O-HELD", street_address="5 Elm St", city="Akron", state="OH", zip="44305"), *base_sites], [self.HELD, self.OTHER, *base_orgs])
+        idx = b.Index([*base.sites.values(), site, *more], [self.HELD, self.OTHER, org])
+        results = b.judge_all([row], idx, strict_as_of=b.date(2026, 12, 25))
+        b.check_address_routes(results, {row["evidence_id"]: row}, idx, base, [], None, [row])
+        return results[0]["verdict"], results[0]["reason"]
+
+    def held_company(self, **kw):  # a new plant of a company the Atlas holds, at any tier and with a head office
+        return self.gate(**dict(dict(company="Harbor Rubber Products Inc", site=self.site(oid="O-HELD")), **kw))
+
+    def new_company(self, **kw):  # a new company's own rows, with its name in the establishment field
+        return self.gate(**dict(dict(table="organizations", company=None, plant="Alder Composites Inc"), **kw))
+
+    BOUND = ("PASS", "ita_entry_bound")
+
+    def test_a_new_plant_binds_on_the_company_field(self):
+        for claim in self.CLAIMS:
+            self.assertEqual(self.held_company(claim=claim), self.BOUND, claim)
+            self.assertEqual(self.gate(claim=claim), self.BOUND, claim)  # a new company's plant, with a label in the plant field
+        self.assertEqual(self.held_company(company="Lakeside Rubber Works"), self.BOUND)
+        self.assertEqual(self.gate(site=self.site(verification_tier="U"), org=dict(self.NEW, verification_tier="U"), tier_effect="supports_U"), self.BOUND)
+
+    def test_a_new_company_enters_on_its_one_plant_in_any_state(self):
+        for claim in ("existence", "scope", "code", "activity", "liveness"):
+            self.assertEqual(self.new_company(claim=claim), self.BOUND, claim)
+        for claim in ("existence", "code", "liveness"):
+            self.assertEqual(self.gate(claim=claim, table="organizations"), self.BOUND, claim)
+        ohio = dict(site=self.site(city="Akron", state="OH", zip="44305"), addr="88 Quillfeather Ave, Akron, OH 44305")
+        self.assertEqual(self.new_company(**ohio), ("PASS", ""))  # the older Ohio route is as it was
+        self.assertEqual(self.gate(table="organizations", **ohio), self.BOUND)
+
+    def test_other_claims_never_pass(self):
+        for claim in ("scope", "activity", "parent"):
+            self.assertEqual(self.held_company(claim=claim), ("UNINSPECTABLE", "ita_company_claim_not_admitted"), claim)
+        self.assertEqual(self.gate(claim="address", table="organizations"), ("UNINSPECTABLE", "ita_company_claim_not_admitted"))
+        self.assertEqual(self.new_company(claim="address")[0], "FAIL")  # a plant's street is not a head office
+        for claim in ("size_band", "parent"):
+            self.assertEqual(self.new_company(claim=claim, text="x"), ("UNINSPECTABLE", "ita_entry_claim_or_citation"), claim)
+
+    def test_place_must_match(self):
+        for addr, why in (("88 Quillfeather Ave, Erie, OH 16501", "state_differs"), ("88 Quillfeather Ave, Erie, PA 16502", "zip_differs"), ("88 Quillfeather Ave, Corry, PA 16501", "city_differs"),
+                          ("90 Quillfeather Ave, Erie, PA 16501", "street_differs")):
+            for asked in (self.held_company, self.new_company, self.gate):
+                verdict, reason = asked(addr=addr)
+                self.assertEqual((verdict, why in reason), ("FAIL", True), f"{addr}: {reason}")
+        for asked, oid in ((self.held_company, "O-HELD"), (self.new_company, "O-NEW")):
+            self.assertEqual(asked(site=self.site(oid=oid, zip="")), ("HELD", "ita_entry_plant_zip_missing"))
+            for cells in (dict(operating_status="closed"), dict(country="CA")):
+                self.assertNotEqual(asked(site=self.site(oid=oid, **cells))[0], "PASS", cells)
+
+    def test_a_filing_that_may_name_another_company_is_held(self):
+        for plant in ("Kestrel Akron", "Sundry Molding LLC", "Sundry Staffing", "Pinecrest Group"):
+            self.assertEqual(self.held_company(plant=plant), ("HELD", "held_for_reading:ita_establishment_names_another_company"), plant)
+        self.assertEqual(self.gate(table="organizations", plant="Kestrel"), ("HELD", "held_for_reading:ita_establishment_names_another_company"))
+        self.assertEqual(self.held_company(company="Kestrel Molding LLC"), ("FAIL", "name_not_held"))
+        self.assertEqual(self.held_company(company="Pinecrest Group Inc"), ("FAIL", "parent_name_lead"))
+        self.assertEqual(self.new_company(plant="Kestrel Molding LLC")[0], "FAIL")
+        twin = dict(self.NEW, trade_names="Kestrel Molding")  # the new record takes a name that a held company has
+        for kw in (dict(company="Kestrel Molding LLC"), dict(company=None, plant="Kestrel Molding LLC")):
+            self.assertEqual(self.gate(table="organizations", org=twin, **kw), ("HELD", "ita_entry_name_held_by_another_company"), kw)
+
+    def test_an_address_that_another_plant_holds_is_held(self):
+        for cells in (dict(), dict(operating_status="closed"), dict(city="North Erie"), dict(zip="16509"), dict(oid="O-HELD")):
+            other = self.site("S-OLD2", **dict(dict(oid="O-OTHER"), **cells))
+            for asked in (self.held_company, self.new_company, self.gate):
+                self.assertEqual(asked(more=[other], base_sites=[other]), ("HELD", "ita_entry_address_already_held"), cells)
+        self.assertEqual(self.held_company(more=[self.site("S-FAR", "O-OTHER", city="Pittsburgh", zip="15201")]), self.BOUND)
+
+    def test_only_a_new_company_with_one_plant(self):
+        second = self.site("S-TWO", street_address="12 Birch Rd")
+        self.assertEqual(self.new_company(more=[second]), ("HELD", "strict:b:not_one_active_site"))  # the older rule stops two open plants
+        self.assertEqual(self.gate(table="organizations", more=[second]), ("HELD", "ita_entry_company_not_one_plant"))
+        for kw in (dict(), dict(company="Alder Composites Inc", plant="Clearwater")):
+            self.assertEqual(self.new_company(more=[dict(second, operating_status="closed")], **kw), ("HELD", "ita_entry_company_not_one_plant"))
+            self.assertEqual(self.new_company(base_orgs=[self.NEW], **kw), ("HELD", "ita_entry_company_not_new"))
+            self.assertEqual(self.new_company(base_sites=[self.site(oid="O-OTHER")], **kw), ("HELD", "ita_entry_plant_not_new"))
+        self.assertEqual(self.held_company(base_sites=[self.site(oid="O-HELD")]), ("HELD", "ita_entry_plant_not_new"))
+
+    def test_the_record_starts_at_a_low_grade(self):
+        for tier in ("A", "B", ""):
+            self.assertEqual(self.new_company(org=dict(self.NEW, verification_tier=tier)), ("FAIL", "ita_entry_tier_above_c"), tier)
+            self.assertEqual(self.gate(org=dict(self.NEW, verification_tier=tier)), ("FAIL", "ita_entry_tier_above_c"), tier)
+            self.assertEqual(self.held_company(site=self.site(oid="O-HELD", verification_tier=tier)), ("FAIL", "ita_entry_tier_above_c"), tier)
+        for asked in (self.new_company, self.held_company):
+            self.assertEqual(asked(tier_effect="supports_B"), ("FAIL", "ita_entry_tier_effect_or_address_role"))
+        self.assertEqual(self.held_company(claim="address", address_role="mailing"), ("FAIL", "ita_entry_tier_effect_or_address_role"))
+
+    def test_the_plant_never_fills_the_headquarters(self):
+        for cell in (dict(hq_city="Erie"), dict(hq_state="PA"), dict(hq_county="Erie"), dict(hq_country="US"), dict(hq_in_scope="national_us")):
+            for asked in (self.new_company, self.gate):
+                self.assertEqual(asked(org=dict(self.NEW, **cell)), ("FAIL", "ita_entry_headquarters_from_plant_filing"), cell)
+
+    def test_only_the_one_form(self):
+        for kw in (dict(text="plant at this street, bought in May"), dict(text="naics_primary 326199"), dict(claim="liveness", text="in operation during 2024"), dict(claim="code", text="naics_primary 32619"),
+                   dict(source_ref=self.REF.replace("ITA_2025", "ITA_2019")), dict(observed_date="2026-12-24")):
+            self.assertEqual(self.held_company(**kw), ("UNINSPECTABLE", "ita_company_form"), kw)
+        self.assertEqual(self.held_company(claim="code", text="naics_primary 326220"), ("FAIL", "ita_entry_code_differs"))
+        self.assertEqual(self.gate(claim="code", table="organizations", org=dict(self.NEW, naics_primary="326220")), ("FAIL", "ita_entry_code_differs"))
+        self.assertEqual(self.new_company(source_ref=self.REF.replace("ITA_2025", "ITA_2019")), ("UNINSPECTABLE", "ita_entry_claim_or_citation"))
+        name = "Alder Composites of the Lakes and the Rivers I"  # as long as the CY2021 file lets the field be
+        old = dict(source_ref=self.REF.replace("2025", "2021"), observed_date="2021-12-31", plant=name, detail=f"plant; quote: {name}, {self.ADDR}")
+        self.assertEqual(self.new_company(org=dict(self.NEW, legal_name=name), **old), ("HELD", "held_for_reading:ita_field_may_be_cut"))
+        self.assertEqual(self.held_company(source_ref=self.REF.replace("2025", "2015"), observed_date="2015-12-31", detail="plant at this street; OSHA ITA Form 300A, filing year 2015; "
+                                           f"quote: company_name: Harbor Rubber Products Inc; establishment_name: Clearwater; address: {self.ADDR}"), ("FAIL", "strict:e:older_than_10y"))
 
 
 class LibraryDirectoryRoute(unittest.TestCase):
