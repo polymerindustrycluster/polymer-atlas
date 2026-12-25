@@ -2565,16 +2565,16 @@ def website_domain_matches(source, website):
 def website_witnesses(fills, idx, evidence):
     """Return eligible witness IDs by organization and the reason where no witness reaches replay."""
     public_suffix_rules()
-    places = defaultdict(set)
-    for oid, org in fills.items():
-        if state_code(org.get("hq_state")) == "OH":
-            county = org.get("hq_county") or ""
-            places[oid].update((org.get("hq_city") or "", f"{county} County" if county else ""))
-    for site in idx.sites.values():
-        oid = site.get("org_id")
-        if oid in fills and state_code(site.get("state")) == "OH":
-            county = site.get("county") or ""
-            places[oid].update((site.get("city") or "", f"{county} County" if county else ""))
+    places, elsewhere = defaultdict(set), defaultdict(set)  # held Ohio towns and counties; other states' with their street
+    held = [(oid, org.get("hq_city"), org.get("hq_county"), org.get("hq_state"), "") for oid, org in fills.items()]
+    held += [(site["org_id"], site.get("city"), site.get("county"), site.get("state"), site.get("street_address"))
+             for site in idx.sites.values() if site.get("org_id") in fills]
+    for oid, city, county, state, street in held:
+        state, county = state_code(state), f"{county} County" if county else ""
+        if state == "OH":
+            places[oid].update((city or "", county))
+        elif state:
+            elsewhere[oid].update({(city or "", state, street or ""), (county, state, "")} - {("", state, ""), ("", state, street or "")})
 
     own = defaultdict(list)
     for ev in evidence:
@@ -2583,8 +2583,8 @@ def website_witnesses(fills, idx, evidence):
 
     candidates, reasons = defaultdict(set), {}
     for oid, org in fills.items():
-        if oid not in places:
-            reasons[oid] = "no held Ohio headquarters or site"
+        if oid not in places and not elsewhere.get(oid):
+            reasons[oid] = "no held U.S. headquarters or site"
             continue
         website = org["website"].strip()
         if "://" not in website:
@@ -2613,16 +2613,18 @@ def website_witnesses(fills, idx, evidence):
                 continue
             stage = max(stage, 3)
             # A city word inside a company name is not a locality assertion.
-            locality_text = quote
+            locality_text = elsewhere_text = quote
             for name in sorted(names, key=len, reverse=True):
                 pattern = r"\b" + r"[\W_]+".join(map(re.escape, name.split())) + r"\b"
                 locality_text = re.sub(pattern, " ", locality_text, flags=re.I)
-            if (OHIO_POSTAL.search(locality_text) or OHIO_ADDRESS.search(locality_text)
-                    or any(quoted_ohio_place(place, locality_text) for place in places[oid])):
+                elsewhere_text = re.sub(pattern, " ; ", elsewhere_text, flags=re.I)  # a town may start right after the name
+            in_ohio = oid in places and (OHIO_POSTAL.search(locality_text) or OHIO_ADDRESS.search(locality_text)
+                                         or any(quoted_ohio_place(place, locality_text) for place in places[oid]))
+            if in_ohio or any(quoted_place_elsewhere(*place, elsewhere_text) for place in elsewhere[oid]):
                 candidates[oid].add(ev["evidence_id"])
                 stage = 4
         reasons[oid] = ("no own-site evidence", "no same-domain own-site evidence",
-                        "no same-domain quote contains a held name", "no held-name quote contains an Ohio locality",
+                        "no same-domain quote contains a held name", "no held-name quote contains a held location",
                         "no own-site witness passed capture replay")[stage]
     return candidates, reasons
 
@@ -2634,6 +2636,50 @@ def quoted_ohio_place(place, quote):
     for found in re.finditer(pattern, quote, re.I):
         qualifier = OTHER_STATE.match(quote[found.end():])
         if not qualifier or state_code(qualifier["comma"] or qualifier["code"] or qualifier["name"]) in ("", "OH"):
+            return True
+    return False
+
+
+# "Mississippi County" and "Virginia Avenue" are not states.
+STATE_AFTER = re.compile(r"[\s,]+(?:(?P<code>[A-Z]{2})|(?P<name>(?i:" + "|".join(STATE_NAMES) + r")))\b"
+                         rf"(?!\s+(?i:county|parish|city|beach|township|{WEB_STREET_SUFFIX})\b)")
+TOWN_PREFIX = re.compile(r"\b(?:north|south|east|west|new|upper|lower|port|fort|mount|lake|glen|saint)[\s-]+$", re.I)
+WEB_STREET_START = rf"\b\d[\w-]*\s(?:[\w.'-]+\s){{1,6}}?(?i:{WEB_STREET_SUFFIX}|way|pike)\.?(?:\s(?i:ext|extension)\.?)?\s+"
+TOWN_START = re.compile(rf"(?:^\s*|[^\w\s-]\s*|\s[-\u2013\u2014]\s|\b(?i:in|at|of|from|near|to|the|and|our|is)\s+"
+                        rf"|{WEB_STREET_START}|\b\d[\w-]*\s+)$")
+# "W. Chester" is not Chester, not even after a street: "Fifth Ave. W. Chester" reads both ways, so it is refused.
+# Only "St." also ends a street line, as in "12 Main St. Reading".
+TOWN_SHORT_PREFIX = re.compile(r"(?<!\w)(?:(?i:n|s|e|w|no|so|ft|mt|pt|ste)|(?P<st>(?i:st)))\.\s*$")
+STREET_END = re.compile(rf"{WEB_STREET_START}$")
+
+
+def street_before(street, lead):
+    """The held street line ends the text in front of a town, with nothing after it but a unit."""
+    parts = web_street_parts(street)
+    if isinstance(parts, str):
+        return False
+    words = street_tokens(lead)
+    starts = [i for i, w in enumerate(words) if w == parts[0] and parts[1] in words[i + 1:i + 3]]
+    if not starts or web_street_reason(street, " ".join(words[starts[-1]:])):
+        return False
+    held = set(street_tokens(street))
+    return all(w in held or WEB_UNIT_RE.match(w) or re.fullmatch(r"\d+[a-z]?|[a-z]", w) for w in words[starts[-1]:])
+
+
+def quoted_place_elsewhere(place, state, street, quote):
+    """A held town or county outside Ohio, printed with its own state ("Reading, PA") or, for a town, right after the held
+    street and with no other state. A bare town never counts: the same name stands in many states. The town must be the whole
+    name, so "Virginia Beach, VA" is not Beach. A code must be in capitals, because "in", "or" and "me" are also words."""
+    for found in re.finditer(r"\b" + re.escape(place) + r"\b", quote, re.I):
+        lead, tail = quote[:found.start()], quote[found.end():]
+        on_street = bool(street) and street_before(street, lead)
+        after = STATE_AFTER.match(tail)
+        if after and state_code(after["code"] or after["name"]) == state:
+            short = TOWN_SHORT_PREFIX.search(lead)
+            short = short and not (short["st"] and STREET_END.search(lead))
+            if on_street or TOWN_START.search(lead) and not TOWN_PREFIX.search(lead) and not short:
+                return True
+        elif on_street and re.match(r"\s*(?:$|[^\w\s]|\d{5}\b)", tail) and not OTHER_STATE.match(tail):
             return True
     return False
 

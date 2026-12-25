@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
+**Version:** v1.24.5 — 2026-12-25 (§4.4 and §4.13 admit an organization website in any state under the same proof).
+
+Previous: v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
 
 Previous: v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
 
@@ -1032,7 +1034,7 @@ One record per ultimate controlling organization operating in scope. A Parent ma
 | `employee_band` **[v1.1]** — site-band source precedence: §1 R13 **[v1.7.7]**; | enum §4.4 bands | Nice (Ohio band = MUST if known) | The adopted Tier-2 band field. READING (flagged in the implementation plan): the existing populated column `employee_band_ohio` is this field's Ohio instance and is NOT duplicated by a second column; CRM-banked employee counts land in `employee_band_ohio` as banded values with provenance (see the migration notes). `employee_band_global` remains as defined above. |
 | `ownership_type` **[v1.1]** **[v1.4]** | enum | Nice | `public_company` \| `private_company` \| `private_equity_portfolio` \| `family_owned` \| `employee_owned` \| `nonprofit` \| `government` \| `academic` \| `cooperative` \| `unknown`. Distinct from `entity_type` (legal form): this records control. Only from a primary/authoritative source; never inferred from size or name. (Vocabulary **adopted 2026-10-29 — v1.4**; at v1.1 the adoption named the field, not its values, and the values were carried as proposed until this revision.) |
 | `certifications[]` **[v1.1]** | controlled vocab §3.4 | Nice | Promoted from the §3.4 nice-to-have list to a stored column on organizations. Values only from §3.4; self-disclosed or certificate-evidenced only. |
-| `website` | URL | **MUST** if exists; explicit `none_found` otherwise | Own domain only. **[v1.20.2]** A new or changed fill requires a fetched page on the same registrable domain showing both a held organization name and an Ohio locality, with a held Ohio headquarters or site. The same PR or its base must hold an `own_site` evidence row for that organization whose cited capture passes §4.13 replay. Unchanged cells, blanked cells and `none_found` are outside the fill check. LinkedIn is a navigation link under §4.4 and the site corpus fetcher refuses requests to LinkedIn and its shortener. [Owner rulings 12:12](../DECISIONS.md#2026-11-24--owner-rulings-1212) |
+| `website` | URL | **MUST** if exists; explicit `none_found` otherwise | Own domain only. **[v1.20.2]** A new or changed fill requires a fetched page on the same registrable domain showing, in one quote, a held organization name and a place where the Atlas holds a headquarters or site for that organization. **[v1.24.5]** The place may be in any state. Ohio works as before: for an organization with a held Ohio headquarters or site, a held Ohio town or county counts, and so does any full Ohio street or postal address. One outside Ohio counts only when the page prints it with its own state ("Reading, PA"; the code in capitals), or prints it right after the held street and with no other state; a bare town never counts, because the same name stands in many states. The same PR or its base must hold an `own_site` evidence row for that organization whose cited capture passes §4.13 replay. Unchanged cells, blanked cells and `none_found` are outside the fill check. LinkedIn is a navigation link under §4.4 and the site corpus fetcher refuses requests to LinkedIn and its shortener. [Owner rulings 12:12](../DECISIONS.md#2026-11-24--owner-rulings-1212); every state, owner ruling 2026-12-25 |
 | `description_1line` | string ≤180 chars | **MUST** | Researcher-written, factual, no marketing copy-paste: "Custom injection molder, medical + automotive, Akron" |
 | `pic_relevance[]` / `pic_relationship_stage` / `pic_relevance_note` | §4.3 | **MUST** | At minimum `potential_member` / `partner` / `watchlist` / `not_a_fit` |
 | `status` + `status_date` + `status_source` + `successor_org_id` | §4.2 | **MUST** | |
@@ -1811,7 +1813,7 @@ must exist on the base tree and hold the same website in the PR. A web
 proof cannot serve a record that is new in the same PR. **[v1.20.2 website
 exception]** The own-site row that proves an organization website fill may
 replay against the proposed website under §4.4. The cited page must show
-the held name and Ohio locality in one quote. A proof already held with an
+the held name and a held place, as §4.4 defines it, in one quote. A proof already held with an
 unchanged evidence row is replayed without dating that observation to the
 new PR. See [owner rulings 12:12](../DECISIONS.md#2026-11-24--owner-rulings-1212).
 The capture is the original live HTTPS URL or the indexed Wayback URL
@@ -4047,3 +4049,7 @@ unchanged.
 
 - **v1.24.4 — 2026-12-24 (owner ruling 2026-12-24).** §4.13 lets an OSHA Form 300A `size_band` row bind on the filing's company field,
   so a plant field that is only a label no longer stops it. No vocabulary or data change.
+
+- **v1.24.5 — 2026-12-25 (owner ruling 2026-12-25, "Yes, every state").** §4.4 and §4.13 admit an organization website in any state. The
+  page must show a held name and a held place in one quote, as before. Outside Ohio the place must be printed with its state or with the held street. The Ohio
+  test, the own-domain test, the evidence row and the capture replay do not change. No vocabulary or data change.
