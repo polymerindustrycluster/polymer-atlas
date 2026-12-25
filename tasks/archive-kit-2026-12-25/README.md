@@ -1,4 +1,4 @@
-# Archive the web pages behind 4,887 confirmed facts
+# Archive the web pages behind 4,883 confirmed facts
 
 Built by: Claude (Anthropic)
 
@@ -67,9 +67,9 @@ archive keeps asking us to slow down, the script stops and says so. Wait a few h
 | **First seven** | **3,808** | | | **2,156** | **3 to 9 hours** |
 | `8-researchers` | 731 | 245 people | 303 | 303 | 25 min to 1 h 20 min |
 | `9-company-fixes` | 91 | 65 | 69 | 69 | 5 to 20 min |
-| `10-new-source-plants` | 203 | 98 plants | 139 | 138 | 10 to 35 min |
+| `10-new-source-plants` | 199 | 92 plants, 6 others | 137 | 136 | 10 to 35 min |
 | `11-websites-every-state` | 54 | 54 | 54 | 54 | 5 to 15 min |
-| **All eleven** | **4,887** | | | **2,720** | **4 to 11 hours** |
+| **All eleven** | **4,883** | | | **2,718** | **4 to 11 hours** |
 
 The owner added lists `8` to `11` on December 25, 2026. Lists `1` to `7` did not change, so a run already under way can take them in by merging
 `main` into its branch.
@@ -122,7 +122,7 @@ When a quote is too short, it is widened with the words printed beside it on the
 - `8-researchers`: 243 people to add and 2 who moved, with their job, institution and polymer topic. All are on public institution or lab pages. Of 254 people read, 11 are left out: 1 is held by
   the readers, 8 have a needed page whose address has a query string, and 2 have a quote that is too short. Of 4 moves, 1 is left out for its address and 1 because the Atlas has no record for the new institution.
 - `9-company-fixes`: corrections to headquarters, owners, names, websites and descriptions. One of 92 is left out for its address.
-- `10-new-source-plants`: 95 plants less one that needs no web page, and 4 plants whose status changes. It is a copy of `capture.csv` in pull request 723, so its record IDs are that packet's. One notice on
+- `10-new-source-plants`: 92 new plants that rest on web pages, and 6 plants with a status finding. It is a copy of `capture.csv` in pull request 723 at `5b0fdf39`, so its record IDs are that packet's. One notice on
   Indiana's state site is left out, because the state bars reuse. No row rests on a source we may only use as a lead (owner ruling, December 25, 2026).
 - `11-websites-every-state`: the owner ruled on December 25, 2026 that a website may be recorded for a company in any state, under the same proof. Of 224 waiting websites, 54 show a name the Atlas holds
   next to a town and state it holds. The other 170 stay in `waiting/later/`: 124 do not show both within 320 characters, and 46 belong to companies with an open question. These land only after the pull request
