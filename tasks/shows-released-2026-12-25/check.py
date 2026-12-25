@@ -58,6 +58,8 @@ def participation(held, new, holds, old, sources, events, orgs):
         require(r["event_id"] in events and r["org_id"] in orgs, i + ": no such event or organization")
         require(r["event_id"] == NEW or waiting[key(r)] == r["listed_name"], i + ": listed name differs from the held one")
         require(re.search(r"\w\w", r["quote"]) and fold(r["listed_name"]) in fold(r["quote"] + r["second_quote"]) and r["evidence_source_url"] in sources, i + ": no quote or source")
+        printed = re.findall(r'(?:Booth: |"boothNumber":")([\w,]+)', r["quote"] + " " + r["second_quote"])
+        require(r["role_detail"].replace(", ", ",") == ("Booth " + printed[0] if printed else ""), i + ": booth is not the printed one")
         require(bool(r["second_url"]) == bool(r["second_quote"]) and (not r["second_url"] or r["second_url"] in sources), i + ": no quote or source")
         require(r["evidence_date"] == sources[r["evidence_source_url"]], i + ": date is not the day the page was read")
         require(not CONTACT.search(" ".join(v for c, v in r.items() if not c.endswith("_url"))), i + ": contact detail")
@@ -74,6 +76,7 @@ def series(held, new, changes, sources):
     require(len(by_id) == len({c["event_id"] for c in changes} | set(by_id)), "no such series")
     require([r["event_id"] for r in new] == [NEW] and NEW not in by_id, "the new series number is already used")
     require(all(url in new[0]["sources"] for url in sources if "amiplastics" in url) and new[0]["status"] == "active", "the new series has no source")
+    require({c["event_id"] for c in changes if c["status_new"] == "merged"} == set(re.findall(r"EVT-\d{6}", new[0]["notes"])), "the merged rows are not the ones the new series names")
     for c in changes:
         r, i = by_id[c["event_id"]], c["event_id"]
         read = [(c["source_url"], c["quote"])] + [(c["second_url"], c["second_quote"])] * bool(c["second_url"])
@@ -93,7 +96,8 @@ def editions(nexts, sources, ids):
         i, first, last = "next edition " + n["event_id"], date.fromisoformat(n["start_date"]), date.fromisoformat(n["end_date"])
         require(n["event_id"] in ids and n["quote"] and n["url"] in sources and n["use"] == "ready", i + ": no quote or source")
         require(0 <= (last - first).days <= 10 and str(first.year) == n["edition_year"], i + ": dates out of order")
-        require(all(re.search(rf"(?<!\d)0?{d.day}(?!\d)", n["dates_as_printed"]) for d in (first, last)) and first.strftime("%b") in n["dates_as_printed"], i + ": dates differ from the printed ones")
+        days = [int(d) for d in re.findall(r"(?<!\d)\d{1,2}(?!\d)", n["dates_as_printed"])]
+        require(days == [first.day, last.day] and first.strftime("%b") in n["dates_as_printed"], i + ": dates differ from the printed ones")
         require(fold(n["dates_as_printed"]) in fold(n["quote"]), i + ": dates differ from the printed ones")
 
 
@@ -138,8 +142,7 @@ def main():
     after = series(events, added, changes, sources)
     ids = {r["event_id"] for r in after}
     args = lambda n=new, h=holds: (held, n, h, old, sources, ids, orgs)
-    same("event_participation.csv", participation(*args()), a.write)
-    same("events.csv", after, a.write)
+    joined = participation(*args())
     editions(nexts, sources, ids)
 
     text = {}
@@ -149,6 +152,10 @@ def main():
             require(hashlib.sha256(raw).hexdigest() == p["sha256"], "checksum differs: " + p["path"])
             t = raw.decode("utf-8", "replace")
             text[p["url"]] = fold(t), fold(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", t)))
+
+    read = quotes(new, changes, nexts, text) if text else 0
+    same("event_participation.csv", joined, a.write)
+    same("events.csv", after, a.write)
 
     change = lambda **k: [new[0] | k, *new[1:]]
     alter = lambda event, **k: [c | k if c["event_id"] == event else c for c in changes]
@@ -163,7 +170,10 @@ def main():
              ("no quote or source", lambda: participation(*args(change(quote="Booth 1", second_quote="x y")))),
              ("no such event", lambda: participation(*args([*new[:-1], new[-1] | {"org_id": "ORG-999999"}]))),
              ("day the page was read", lambda: participation(*args(change(evidence_date="2026-12-01")))),
-             ("contact detail", lambda: participation(*args(change(role_detail="Call 330-555-0100")))),
+             ("contact detail", lambda: participation(*args(change(edition_name="Call 330-555-0100")))),
+             ("booth is not the printed one", lambda: participation(*args(change(role_detail="Booth 9Z99")))),
+             ("not the ones the new series names", lambda: series(events, added, [c for c in changes if c["event_id"] != merged], sources)),
+             ("differ from the printed", lambda: editions([nexts[0] | {"end_date": nexts[0]["start_date"]}], sources, ids)),
              ("without naming its successor", lambda: series(events, added, alter(merged, note_added="Merged."), sources)),
              ("without naming its successor", lambda: series(events, [added[0] | {"trade_names": ""}], changes, sources)),
              ("status cannot change", lambda: series(events, added, alter(merged, status_new="discontinued"), sources)),
@@ -179,7 +189,6 @@ def main():
             require(label in str(stop), f"planted error refused for another reason: {stop}")
         else:
             raise SystemExit("FAIL a planted error passed: " + label)
-    read = quotes(new, changes, nexts, text) if text else 0
     print(f"PASS {len(new)} participation rows and {len(added)} series added, {len(changes)} series changed, {sum(h["kind"] == "participation" for h in holds)} listings and {sum(h["kind"] == "series" for h in holds)} series still held, {len(pages)} pages, "
           f"{len(cases)} planted errors refused, " + (f"{read} quotes found on the saved pages" if read else "quotes not replayed (no --store)"))
 
