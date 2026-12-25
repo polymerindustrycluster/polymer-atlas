@@ -19,7 +19,7 @@ A source must be registered in the same pull request that first uses it (`docs/S
 - [sources.csv](sources.csv): one row per list address or file, with its terms, a short quote from them, the checksum and what it was used for. A blank quote means no reuse sentence was found or read. `reuse` says `yes` only when the source plainly allows it.
 - [page_batches.csv](page_batches.csv): how many of the web pages behind each batch are in the bundle.
 - [pages_missing.csv](pages_missing.csv): every page that is not there as an exact copy, and why.
-- `check.py`: tests this folder against the register and `docs/SOURCES.md`. Add `--bundle <folder>` to test every checksum.
+- `check.py`: tests this folder against the register and `docs/SOURCES.md`. Add `--bundle <folder>` to test every checksum in the folders listed here. Folders that later batches add are checked by those batches.
 
 ## Where the raw files are
 
@@ -32,7 +32,7 @@ In a delivery bundle for the owner, **not yet in STORE/raw**. The store could no
 | Batch | Pages | Exact | Other copy | Not found | Left out |
 |---|---|---|---|---|---|
 | `trade-show-refresh-2026-12-24` | 100 | 100 | 0 | 0 | 0 |
-| `equipment-national-2026-12-24` | 754 | 753 | 0 | 0 | 1 |
+| `equipment-national-2026-12-24` | 754 | 754 | 0 | 0 | 0 |
 | `equipment-wave-3-2026-12-24` | 200 | 200 | 0 | 0 | 0 |
 | `plant-status-2026-12-24` | 356 | 345 | 0 | 0 | 11 |
 | `company-websites-2026-12-24` | 1,234 | 1,056 | 178 | 0 | 0 |
