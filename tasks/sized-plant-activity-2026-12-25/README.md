@@ -34,5 +34,5 @@ python3 -B tasks/sized-plant-activity-2026-12-25/check.py --base 42e7f949
 python3 -B -m unittest scripts/test_derive_last_activity.py
 ```
 
-The first rebuilds the two supplements from the evidence rows of that commit, works out every date from them, and compares all site tables with the result. It refuses four planted
+Run it on this change; a later edit to the site tables will not match that base. It rebuilds the two supplements from the evidence rows of that commit, works out every date from them, and compares all site tables with the result. It refuses four planted
 errors, one of them a wrong date in a site table.
