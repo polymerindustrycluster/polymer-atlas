@@ -17,7 +17,7 @@ research awards. **93 plants are new to the Atlas and confirmed by two readers, 
 | [rows.csv](rows.csv) | 1,628 | Every row read and its verdict |
 | [lists.csv](lists.csv) | 21 | Each list, its counts, and what its terms say |
 | [sources.csv](sources.csv) | | Every page used, with the hash of our saved copy |
-| [capture.csv](capture.csv) | 198 | The 136 pages to save in the Wayback Machine, with the words each must hold |
+| [capture.csv](capture.csv) | 200 | The 138 pages to save in the Wayback Machine, with the words each must hold |
 
 ## The 1,628 rows
 
@@ -25,8 +25,8 @@ research awards. **93 plants are new to the Atlas and confirmed by two readers, 
 |---|---:|---|
 | VERIFIED | 113 | 99 rows for the 93 new plants, and 14 status findings |
 | DUPLICATE_OF | 231 | The Atlas holds the plant or its company |
-| REJECT | 108 | The page shows no polymer plant (104), a notice about another plant (2), or a closed plant (2) |
-| STILL_UNCERTAIN | 1,176 | Not settled. 143 of these are on the OSHA list of missing plants and are settled there |
+| REJECT | 110 | The page shows no polymer plant (104), a notice about another plant (2), or a closed plant (4) |
+| STILL_UNCERTAIN | 1,174 | Not settled. 143 of these are on the OSHA list of missing plants and are settled there |
 
 **Repeats removed.** The 139 plant rows are 128 plants. We matched by street number and ZIP, then by company and town. 9 more were already on the OSHA list or in the December 25 packet, which leaves 119. None matched a plant the Atlas holds, or any
 of the 4,491 plants on the OSHA list.
@@ -72,7 +72,7 @@ A plant named by two lists counts under both, so this column adds up to more tha
 
 ## Plant status
 
-**No Atlas plant is shown to be closed.** Four changes are proposed. The first waits for the ruling in question 2.
+**No Atlas plant is shown to be closed.** Four changes are proposed. The first waits for the ruling in question 1.
 
 | Plant | Now | Proposed | Why |
 |---|---|---|---|
@@ -81,20 +81,23 @@ A plant named by two lists counts under both, so this column adds up to more tha
 | SITE-012148 Spartech, Cape Girardeau | unknown | active | The company lists it and filed with OSHA for 2025 |
 | SITE-000374 Garland, Cleveland | unknown | active | The company gives this address and filed with OSHA for 2025 |
 
-- Two plants the Atlas does not hold have closed, so they are rejected: Alpek in Reading, Pennsylvania (2026) and Eco2 Plastics in Riverbank, California (2009). We searched the benefit plan filings (Form 5500) for both. Neither address has one.
+- Four plants the Atlas does not hold have closed, so they are rejected. We searched the benefit plan filings (Form 5500) for all four.
+  - Alpek in Reading, Pennsylvania (2026) and Eco2 Plastics in Riverbank, California (2009). Neither address has a filing.
+  - Yokohama Tire in Salem, Virginia. A local station reported that it closed on March 18, 2026. Its owner is held as ORG-003096.
+  - Evergreen Recycling in Clyde, Ohio. Argus reported on February 27, 2026 that it shut that week. Other reports from that week and March 15 still say it "will" or "plans to" close, with the last layoffs by April 24.
+- The last two have filings at the address, but only for plan years that ended by December 31, 2025. The owner ruled on December 25, 2026 that a dated report of a closing counts when the closing comes after the plan year ends. A layoff notice alone
+  still does not count. No other row was held only by a filing: Denka is idle, and no page says that Ozark Materials in Greenville, Alabama has shut.
 - `layoffs_or_closing_from` is the first layoff or closing date the notice gives. It is often the first layoff, not the closing. Evansville's notice starts on June 6, 2026, but the plant is to close on December 31.
 - SITE-006255 (Rogers, Moosup) has a new operator. Griswold Products filed with OSHA there for 2023, 2024 and 2025.
 - The other rejects rest on what the company's page says it does, not on a closing or a missing plant, so the Form 5500 check does not apply.
 
 ## Questions for the owner
 
-1. **Yokohama Tire, Salem, Virginia.** A local station says it closed on March 18, 2026. Form 5500 filings name the plant's address, but for plan years that ended by December 31, 2025. AGENTS.md section 2, rule 8 says a filing at the address blocks a
-   reject. Does it still block one when the plan year ended before the closing? We recommend no. Until then the plant stays STILL_UNCERTAIN.
-2. **A closing date that has passed.** Should a plant go from `active` to `unknown` when its announced closing date has passed and no page says it closed? We recommend yes, with a dated note. It would cover Muncie, Lanett, Windsor, Newnan, Cornelius,
+1. **A closing date that has passed.** Should a plant go from `active` to `unknown` when its announced closing date has passed and no page says it closed? We recommend yes, with a dated note. It would cover Muncie, Lanett, Windsor, Newnan, Cornelius,
    Reno, Fife and Monaca.
-3. **Contract coaters.** Four confirmed plants coat other companies' goods with plastic. Do they belong in Ring 1? We recommend yes when the coating is a polymer and is cured on site.
-4. **Mixed plants.** Electro-Coatings (metal plating and rubber rolls) and Pure Asphalt (asphalt products with polymer). We recommend yes for the first and no for the second.
-5. **Aircraft plants.** Airbus in Kinston and DarkMoth in Sarasota make composite parts for their own aircraft. We recommend Ring 4 for Airbus and Ring 1 for DarkMoth.
+2. **Contract coaters.** Four confirmed plants coat other companies' goods with plastic. Do they belong in Ring 1? We recommend yes when the coating is a polymer and is cured on site.
+3. **Mixed plants.** Electro-Coatings (metal plating and rubber rolls) and Pure Asphalt (asphalt products with polymer). We recommend yes for the first and no for the second.
+4. **Aircraft plants.** Airbus in Kinston and DarkMoth in Sarasota make composite parts for their own aircraft. We recommend Ring 4 for Airbus and Ring 1 for DarkMoth.
 
 ## Not finished
 

@@ -11,7 +11,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FILES = ("plants", "already_listed", "status", "rows", "lists", "sources", "capture")
-COUNTS = {"plants": 119, "already_listed": 9, "status": 58, "rows": 1628, "lists": 21, "capture": 198}
+COUNTS = {"plants": 119, "already_listed": 9, "status": 58, "rows": 1628, "lists": 21, "capture": 200}
 WORDS = ("VERIFIED", "REJECT", "STILL_UNCERTAIN")
 STATUS = {"active", "idled", "unknown", ""}  # never "closed": no page here says an Atlas plant has closed
 WITHHELD = "name withheld: source is leads only"
@@ -49,7 +49,7 @@ def problems(d, ids):
     counts = {n: len(d[n]) for n in COUNTS}
     need(counts == COUNTS, f"row counts {counts}")
     tally = collections.Counter(r["verdict"].split()[0] for r in d["rows"])
-    need(tally == {"VERIFIED": 113, "DUPLICATE_OF": 231, "REJECT": 108, "STILL_UNCERTAIN": 1176}, f"verdict counts {dict(tally)}")
+    need(tally == {"VERIFIED": 113, "DUPLICATE_OF": 231, "REJECT": 110, "STILL_UNCERTAIN": 1174}, f"verdict counts {dict(tally)}")
     need(collections.Counter(p["verdict"] for p in d["plants"]) == {"VERIFIED": 93, "STILL_UNCERTAIN": 26}, "plant verdict counts")
     by_list = collections.Counter((r["source_id"], r["verdict"].split()[0]) for r in d["rows"])
     need({r["source_id"] for r in d["lists"]} == {k[0] for k in by_list}, "lists.csv names other lists than rows.csv")
@@ -99,11 +99,12 @@ def problems(d, ids):
             need(p["settling_fact"], f"{i}: STILL_UNCERTAIN without a settling fact")
     confirmed = {p["packet_id"] for p in d["plants"] if p["verdict"] == "VERIFIED"}
     changed = {s["atlas_site_id"] for s in d["status"] if s["proposed_status"]}
+    closed = {s["status_id"] for s in d["status"] if s["reading"] == "closed" and s["verdict"] == "REJECT"}
     digest = {s["url"]: s["page_sha256"] for s in d["sources"]}
     need(all(re.fullmatch(r"[0-9a-f]{64}", h) for h in digest.values()), "sources.csv: a page has no hash")
     for c in d["capture"]:
         need(c["page_sha256"] == digest.get(c["url"]), f"capture: {c['record_id']} has another hash than sources.csv")
-        need(c["record_id"] in confirmed | changed, f"capture: {c['record_id']} is not confirmed")
+        need(c["record_id"] in confirmed | changed | closed, f"capture: {c['record_id']} is not confirmed")
         need(len(c["quote"]) >= 20, f"capture: {c['record_id']} quote under 20 characters")
     for s in d["status"]:
         i = s["status_id"]
@@ -115,7 +116,8 @@ def problems(d, ids):
             pages = [c for c in d["capture"] if c["record_id"] == s["atlas_site_id"]]
             need(any(c["url"] in s["evidence_urls"] and c["quote"] in s["evidence_quotes"] for c in pages), f"{i}: a change without a page to capture")
         need(not s["atlas_site_id"] or s["atlas_site_id"].startswith("SITE-") and s["atlas_site_id"] in ids, f"{i}: not a held site")
-        need(s["verdict"] != "VERIFIED" or (s["evidence_urls"] and s["evidence_quotes"]), f"{i}: VERIFIED without evidence")
+        need(s["reading"] != "closed" or s["openai_reader"] == "confirmed", f"{i}: closed without both readers")
+        need(not (s["verdict"] == "VERIFIED" or i in closed) or (s["evidence_urls"] and s["evidence_quotes"]), f"{i}: a finding without evidence")
         for q in s["evidence_quotes"].split(" | "):
             row = NOTICE.fullmatch(q)
             need(not row or (s["notice_date"], s["layoffs_or_closing_from"]) == row.groups(), f"{i}: dates differ from the quoted notice")
@@ -143,6 +145,7 @@ def self_test(d, ids):
     change = first("status", lambda s: s["proposed_status"])
     dated, org = first("status", lambda s: s["notice_date"] and s["atlas_site_id"]), first("plants", lambda p: p["org_id"])
     sure = first("status", lambda s: s["verdict"] == "VERIFIED" and not s["proposed_status"])
+    shut = first("status", lambda s: s["reading"] == "closed")
     rej, listed = first("rows", lambda r: r["verdict"] == "REJECT"), "https://www.fmcs.gov/x"
     edits = [[("plants", good, "openai_reader", "not supported")], [("plants", good, "place_quote", "")], [("plants", good, "city", "Elsewhere")],
              [("plants", good, "making_url", d["plants"][good]["making_url"] + "x")],
@@ -153,7 +156,7 @@ def self_test(d, ids):
              [("status", 0, "proposed_status", "closed")], [("status", 0, "proposed_status", "idled")],
              [("status", 0, "proposed_status", "unknown")], [("capture", 0, "page_sha256", "0" * 64)], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
              [("status", 0, "evidence_urls", "https://www.commerce.nc.gov/news/x")], [("plants", unsure, "making_url", "https://wisconsindot.gov/x")],
-             [("status", dated, "notice_date", "")], [("status", sure, "evidence_urls", ""), ("status", sure, "evidence_quotes", "")],
+             [("status", dated, "notice_date", "")], [("status", shut, "openai_reader", "not supported")], [("status", shut, "evidence_quotes", "")], [("status", sure, "evidence_urls", ""), ("status", sure, "evidence_quotes", "")],
              [("status", dated, "atlas_site_id", d["plants"][org]["org_id"])], [("plants", org, "org_id", d["status"][dated]["atlas_site_id"])],
              [("capture", 0, "quote", "short")], [("capture", 0, "quote", "a different line of the same page")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
     missed = []

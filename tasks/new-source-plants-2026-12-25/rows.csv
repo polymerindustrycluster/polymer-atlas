@@ -10,7 +10,7 @@ s01-008,state-warn-notices,TPI Composites (Warren RI),in_osha_list,STILL_UNCERTA
 s01-009,state-warn-notices,Atkore Plastics Southeast (York County SC),in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-1025
 s01-010,state-warn-notices,"DAK Americas PET Resins (Cooper River, Moncks Corner)",in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-2060
 s01-011,state-warn-notices,"Industrial Plastics Group, LLC (Pickens SC)",unknown,STILL_UNCERTAIN,a page that shows what is made at this place
-s01-012,state-warn-notices,Yokohama Tire Manufacturing Virginia,unknown,STILL_UNCERTAIN,see status.csv
+s01-012,state-warn-notices,Yokohama Tire Manufacturing Virginia,unknown,REJECT,see status.csv
 s01-013,state-warn-notices,"Allied Plastics, LLC (Twin Lakes)",in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-0244
 s01-014,state-warn-notices,McDonald Plastic Molding (Poynette),in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-0408
 s01-015,state-warn-notices,IGM Resins USA (Charlotte),unknown,STILL_UNCERTAIN,a page that shows what is made at this place
@@ -705,7 +705,7 @@ s08-046,epa-recycling-infrastructure-map,Effectus Corporation,unknown,STILL_UNCE
 s08-047,epa-recycling-infrastructure-map,Empire Resource Recycling Inc.,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s08-048,epa-recycling-infrastructure-map,"Envirovision Technologies, LLC",unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s08-049,epa-recycling-infrastructure-map,Envision Plastics,plant,VERIFIED,NSP-051
-s08-050,epa-recycling-infrastructure-map,"Evergreen Recycling LLC (listed as Evergreen Plastics, Inc)",closing_announced,STILL_UNCERTAIN,see status.csv
+s08-050,epa-recycling-infrastructure-map,"Evergreen Recycling LLC (listed as Evergreen Plastics, Inc)",closing_announced,REJECT,see status.csv
 s08-051,epa-recycling-infrastructure-map,"Felplast USA, Inc.",plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
 s08-052,epa-recycling-infrastructure-map,Florida Plastic Recycling,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s08-053,epa-recycling-infrastructure-map,Fresh Pak Corporation,in_osha_list,STILL_UNCERTAIN,settled with the OSHA list: ITA-3368
