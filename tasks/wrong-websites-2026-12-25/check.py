@@ -40,8 +40,8 @@ def problems(base, changes, held, sources, current, pages=None):
             bad.append(c["org_id"] + ": no quote names whose site it is")
         if c["second_reader"] != "confirmed" or c["openai_reader"] != "confirmed":
             bad.append(c["org_id"] + ": not confirmed by both readers")
-    if not {c["org_id"] for c in changes if c["description_after"]} <= DESCRIBED:
-        bad.append("a description outside the three in the notes changes")
+    if {c["org_id"] for c in changes if c["description_after"]} != DESCRIBED:
+        bad.append("the descriptions that change are not the three in the notes")
     if {c["org_id"] for c in changes} & {h["org_id"] for h in held}:
         bad.append("a held company is also changed")
     for s in sources:
@@ -78,32 +78,48 @@ def main():
     if bad := problems(a.base, changes, held, sources, current, pages):
         sys.exit("\n".join(bad))
     touched = set(build.after(a.base, changes))
-    diff = subprocess.check_output(["git", "diff", "--name-only", a.base, "--", "data/organizations_*.csv"], cwd=build.ROOT, text=True)
+    diff = subprocess.check_output(["git", "diff", "--name-only", a.base, "--", "data/", ":!data/inclusion_log.csv"], cwd=build.ROOT, text=True)
     if set(diff.split()) != touched:
-        sys.exit("other organization files changed: " + diff)
+        sys.exit("other data files changed: " + diff)
 
-    def alter(rows, **values):
+    def alter(rows, at=0, **values):
         rows = copy.deepcopy(rows)
-        rows[0].update(values)
+        rows[at].update(values)
         return rows
 
+    def rebuilt(rows):
+        """The data files as they would be if the altered packet had also been written, so only its own rule can refuse it."""
+        files = build.after(a.base, rows)
+        return lambda path: files[path]
+
+    tech = next(i for i, c in enumerate(changes) if c["org_id"] == "ORG-002170")
+    second = [i for i, s in enumerate(sources) if s["org_id"] == "ORG-001660"][1]
+    owner = alter(changes, website_of="Unrelated Example LLC")
+    fourth = alter(changes, description_before="Plastic molding and machine shop.", description_after="Molds plastic toys.")
+    emptied = alter(changes, tech, description_after="")
+    unread = alter(changes, openai_reader="wrong")
+    # label: (changes, held, sources, data files, the words of the rule that must refuse it)
     cases = {
-        "a website the record does not hold": (alter(changes, website_removed="https://example.com"), held, sources, current),
-        "an unknown company": (alter(changes, org_id="ORG-999999"), held, sources, current),
-        "an unconfirmed reading": (alter(changes, openai_reader="wrong"), held, sources, current),
-        "the wrong owner of a site": (alter(changes, website_of="Unrelated Example LLC"), held, sources, current),
-        "a fourth description": (alter(changes, description_after="Molds plastic toys."), held, sources, current),
-        "a held company": (changes, alter(held, org_id=changes[0]["org_id"]), sources, current),
-        "a company listed twice": (changes + changes[-1:], held, sources, current),
-        "a quote with no words": (changes, held, alter(sources, quote="..."), current),
-        "a page from another address": (changes, held, alter(sources, url="https://example.com/"), current),
-        "one more edited cell": (changes, held, sources, lambda p: current(p).replace("active", "closed", 1)),
+        "a website the record does not hold": (alter(changes, website_removed="https://example.com"), held, sources, current, "website on the base"),
+        "an unknown company": (alter(changes, org_id="ORG-999999"), held, sources, current, "not in the Atlas"),
+        "an unconfirmed reading": (unread, held, sources, rebuilt(unread), "not confirmed by both"),
+        "the wrong owner of a site": (owner, held, sources, rebuilt(owner), "names whose site"),
+        "a fourth description": (fourth, held, sources, rebuilt(fourth), "not the three"),
+        "an emptied description": (emptied, held, sources, rebuilt(emptied), "not the three"),
+        "a held company": (changes, alter(held, org_id=changes[0]["org_id"]), sources, current, "also changed"),
+        "a company listed twice": (changes + changes[-1:], held, sources, current, "listed twice"),
+        "a quote with no words": (changes, held, alter(sources, second, quote="..."), current, "no quote"),
+        "a page from another address": (changes, held, alter(sources, url="https://example.com/"), current, "another address"),
+        "one more edited cell": (changes, held, sources, lambda p: current(p).replace("active", "closed", 1), "differs from the rebuild"),
+        "a missing tier note": (changes, held, sources, lambda p: current(p).replace(build.TIER_NOTE, ""), "differs from the rebuild"),
     }
     if pages is not None:
-        cases["a quote that is not on the page"] = (changes, held, alter(sources, quote="We mold plastics in Lewisburg"), current)
-    for label, (c, h, s, read) in cases.items():
-        if not problems(a.base, c, h, s, read, pages):
-            sys.exit("planted error passed: " + label)
+        off_page = alter(sources, second, quote="We mold plastics in Lewisburg")
+        cases["a quote that is not on the page"] = (changes, held, off_page, current, "not on its saved page")
+    for label, (c, h, s, read, rule) in cases.items():
+        found = problems(a.base, c, h, s, read, pages)
+        if len(found) != 1 and label not in ("one more edited cell", "a missing tier note") or not any(rule in f for f in found):
+            sys.exit(f"planted error not refused by its own rule: {label}: {found}")
     print(f"PASS {len(changes)} websites cleared, {len(held)} held, {len(sources)} pages "
           f"{'hashed and quoted' if a.store else 'listed (no --store, so quotes were not replayed)'}, {len(cases)} planted errors refused")
 

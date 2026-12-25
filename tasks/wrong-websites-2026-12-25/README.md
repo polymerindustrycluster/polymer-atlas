@@ -24,7 +24,17 @@ Three descriptions rested on these sites, so they change too. Words that were wr
   showed another business. The description now gives both dates.
 - ORG-002526: it said that concretevoids.com was the company's own site. That clause is gone.
 
-No company's status, tier, address or last-verified date changes. None of this says that a company has closed.
+**One tier drops.** ORG-002170 and its plant, SITE-002127, go from tier A to C. SCHEMA section 4.1 sets a tier by the weakest required field, and with
+the website gone nothing first-hand says what the company makes. The plant's NAICS confidence drops to low as well. What remains is the
+company's own benefits plan filings (Form 5500-SF, plan years 2024 and 2025) from 4333 Lisa Drive, under the general code for plastics
+products. Both notes cite those
+filings by ACK_ID. There is no evidence row for them, because the binding gate does not read Form 5500 filings yet and refuses such a row.
+
+The other four companies keep their tier. ORG-001660 and ORG-003229 are already C, ORG-002526 is B on a trade journal, and
+ORG-002208 is A on the October 29 reading of its own page. No status, address or last-verified date changes, and none of this says that a
+company has closed.
+
+Rows: 5 companies and 1 plant changed. None added.
 
 ## The rule
 
@@ -41,8 +51,7 @@ model did not agree: two share the company's name and one is at the company's ow
 
 ## Follow-ups, not done here
 
-- **ORG-002170 is still tier A, and SITE-002127 too, on the strength of the wrong site.** SCHEMA section 4.1 sets a tier by the weakest
-  required field, so both need a new grade. That needs a source for the company's own activity. Only a federal benefits plan filing backs it now.
+- ORG-002170 needs a source for what it makes. The filings' code is self-reported and general.
 - `sources` still lists the old addresses, because that is where the records came from. Evidence row EVD-004109 names polyfab.com in its
   wording, and its source is a trademark page.
 
@@ -51,11 +60,14 @@ model did not agree: two share the company's name and one is at the company's ow
 `company-websites` in the source register. [sources.csv](sources.csv) lists the saved pages for all eight companies, read December 24, 2026, with checksums. The
 pages are in the delivery bundle for the shared store, at the paths in `INPUTS.sha256`. They are not in the store yet.
 
+The filings are cited by their ACK_IDs in the Labor Department's public Form 5500-SF data (`dol-form-5500` in the source register), plan years 2024 and
+2025, read December 25, 2026.
+
 ## Check
 
 ```sh
 python3 -B tasks/wrong-websites-2026-12-25/check.py --base <commit before this change> --store <folder that holds raw/>
 ```
 
-It rebuilds the three organization files from the base commit, compares every byte, finds each quote on its saved page and refuses
+It rebuilds the four data files from the base commit, compares every byte, finds each quote on its saved page and refuses
 planted errors.

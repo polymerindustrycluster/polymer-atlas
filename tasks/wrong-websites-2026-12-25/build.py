@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clear the website cell of each company in changes.csv and add the reason to its notes. --write changes the data files."""
+"""Clear each website in changes.csv, note why, and lower the tier that rested on one of them. --write changes the data files."""
 import argparse
 import csv
 import io
@@ -8,6 +8,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+RETIER = {"ORG-002170", "SITE-002127"}  # Tech Mold & Tool: tier A rested on another company's website
+TIER_NOTE = ("; tier lowered from A to C on 2026-12-25 because the website was another company's (SCHEMA 4.1, weakest must-have field). What "
+             "remains is the company's own Form 5500-SF filings from 4333 Lisa Drive, Tipp City, under business code 326100 "
+             "(plan year 2025: ACK_ID 20261009103055NAL0056748562001; 2024: 20251010090730NAL0004449219001)")
 
 
 def read(path):
@@ -31,8 +35,23 @@ def note(change):
     return (f"; website {change['website_removed']} not used: it belongs to {change['website_of']}, as read {change['read_on']}")
 
 
+def retier(base, files):
+    for path, column in (("data/organizations_OH.csv", "org_id"), ("data/sites_OH.csv", "site_id")):
+        text = files.get(path) or show(base, path)
+        rows = list(csv.DictReader(io.StringIO(text, newline="")))
+        if render(rows) != text:
+            raise ValueError(path + " does not round-trip")
+        for r in rows:
+            if r[column] in RETIER:
+                if r["verification_tier"] != "A":
+                    raise ValueError(r[column] + " is not tier A on the base")
+                r.update(verification_tier="C", naics_confidence="low", notes=r["notes"] + TIER_NOTE)
+        files[path] = render(rows)
+
+
 def after(base, changes):
-    """{path: text} for each organization file that changes. Only website, notes, three descriptions and one NAICS confidence move."""
+    """{path: text} for each data file that changes. Websites, notes, three descriptions, and one company's tier and
+    NAICS confidence move."""
     left, files = {c["org_id"]: c for c in changes}, {}
     if len(left) != len(changes):
         raise ValueError("a company is listed twice")
@@ -58,6 +77,8 @@ def after(base, changes):
         files[path] = render(rows)
     if left:
         raise ValueError("not in the Atlas: " + ", ".join(left))
+    if "ORG-002170" in {c["org_id"] for c in changes}:
+        retier(base, files)
     return files
 
 
