@@ -18,7 +18,8 @@ Five website cells are cleared. The old address, who it belongs to and the date 
 
 Three descriptions rested on these sites, so they change too. Words that were wrong are taken out, and no new claim is added.
 
-- ORG-002170: its description was of the Massachusetts company. It now says that what the Tipp City company makes is not confirmed.
+- ORG-002170: its description was of the Massachusetts company. It now says that what the Tipp City company makes is not confirmed. Its
+  NAICS code was a researcher's inference, so its confidence drops from medium to low.
 - ORG-002208: greengardeninc.com was this company's own site on October 29, 2026, when the Atlas read it. On December 24 it
   showed another business. The description now gives both dates.
 - ORG-002526: it said that concretevoids.com was the company's own site. That clause is gone.

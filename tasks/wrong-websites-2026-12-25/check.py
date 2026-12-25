@@ -12,6 +12,7 @@ from pathlib import Path
 import build
 
 
+DESCRIBED = {"ORG-002170", "ORG-002208", "ORG-002526"}
 COUNTS = (5, 3)  # websites cleared and held in this batch
 
 
@@ -39,6 +40,8 @@ def problems(base, changes, held, sources, current, pages=None):
             bad.append(c["org_id"] + ": no quote names whose site it is")
         if c["second_reader"] != "confirmed" or c["openai_reader"] != "confirmed":
             bad.append(c["org_id"] + ": not confirmed by both readers")
+    if not {c["org_id"] for c in changes if c["description_after"]} <= DESCRIBED:
+        bad.append("a description outside the three in the notes changes")
     if {c["org_id"] for c in changes} & {h["org_id"] for h in held}:
         bad.append("a held company is also changed")
     for s in sources:
@@ -89,6 +92,7 @@ def main():
         "an unknown company": (alter(changes, org_id="ORG-999999"), held, sources, current),
         "an unconfirmed reading": (alter(changes, openai_reader="wrong"), held, sources, current),
         "the wrong owner of a site": (alter(changes, website_of="Unrelated Example LLC"), held, sources, current),
+        "a fourth description": (alter(changes, description_after="Molds plastic toys."), held, sources, current),
         "a held company": (changes, alter(held, org_id=changes[0]["org_id"]), sources, current),
         "a company listed twice": (changes + changes[-1:], held, sources, current),
         "a quote with no words": (changes, held, alter(sources, quote="..."), current),

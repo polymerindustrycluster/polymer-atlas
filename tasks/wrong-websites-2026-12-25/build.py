@@ -32,7 +32,7 @@ def note(change):
 
 
 def after(base, changes):
-    """{path: text} for each organization file that changes. Only website, notes and three descriptions move."""
+    """{path: text} for each organization file that changes. Only website, notes, three descriptions and one NAICS confidence move."""
     left, files = {c["org_id"]: c for c in changes}, {}
     if len(left) != len(changes):
         raise ValueError("a company is listed twice")
@@ -54,6 +54,7 @@ def after(base, changes):
                 if r["description_1line"] != c["description_before"]:
                     raise ValueError(r["org_id"] + " description on the base differs")
                 r["description_1line"] = c["description_after"]
+            r["naics_confidence"] = c["naics_confidence_after"] or r["naics_confidence"]
         files[path] = render(rows)
     if left:
         raise ValueError("not in the Atlas: " + ", ".join(left))
