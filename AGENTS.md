@@ -85,6 +85,9 @@ commitment that exists only in chat does not exist.
 6. State your provenance. In the PR description state: task claimed,
    sources used, rows added/changed, how many at each verification tier,
    and any borderline calls you logged in `data/inclusion_log.csv`. A
+   *Checked* by `pr-rules` (owner ruling 2026-12-25): the claim, the
+   sources and the row counts, each on its own line, as
+   `CONTRIBUTING.md` shows. A
    campaign push carries the same record in its pass journal and its
    snapshot-log entry instead of a PR description; a push without that
    record is a protocol violation even if the data validates.
@@ -143,8 +146,8 @@ evidence rows in a day; 28% did not bind to their record, and every check
 was green. The owner adopted these seven rules on 2026-11-22 ("Adopt all
 seven"), and rule 8 on 2026-11-23. A rule without a check gets one or is
 not called a rule, so this section says for each rule what is checked and
-what is only practice. **Rules 1, 4 and 7 are practice: nothing mechanical
-checks them. Rule 8 is practice; the controller's own harness checks
+what is only practice. **Rules 1 and 7 are practice: nothing mechanical
+checks them. Rule 4 is checked in part. Rule 8 is practice; the controller's own harness checks
 part of its spawn side, outside the repo.** What
 each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
 
@@ -185,7 +188,9 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    PR #549 (2026-11-24). The street route ran on the 153 blank PIC-18
    streets in PR #552 and admitted 1. A free-text street in a site note
    is not an accepted second source.
-4. **Review is tiered by risk, recorded on the PR.** *Practice.* (Owner
+4. **Review is tiered by risk, recorded on the PR.** *Partly checked* by
+   `scripts/check_pr_rules.py` (check run `pr-rules`; owner ruling
+   2026-12-25). (Owner
    ruling 2026-11-22, "tier by risk".) A PR that changes any file under
    `data/` gets review records from two model families at the current head;
    every other PR gets one, from a family other than the builder's.
@@ -196,7 +201,7 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    that rests on a read, a judgment or new evidence keeps two. The
    controller arranges the reviews and posts a `**Review record**` comment
    per verifier on the PR, naming the model, the verdict at the head SHA and
-   what was checked. A non-data PR is capped at two review rounds; after
+   what was checked, in the form `CONTRIBUTING.md` shows. A non-data PR is capped at two review rounds; after
    that the open findings go to the owner. Through 2026-12-31, a docs-only
    PR at the cap gets one more regression round from the refusing family
    without an owner question (owner ruling 2026-12-02 07:33). If that
@@ -217,11 +222,19 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    two-round cap counts rounds on the same evidence. A new kind of finding
    raised in round 2 or later is FOLLOW-UP unless it corrupts data,
    publishes personal data or lets a check pass what it could not inspect.
-   **Nothing mechanical checks
-   any of this, and the records are self-reported comments on a shared
-   account.** The way to enforce it, if the owner later wants that, is
-   separate GitHub accounts for builders and reviewers with GitHub-required
-   reviews.
+   **The check reads who approved which commit, and nothing else.** A PR
+   merges only when the families named above have each posted an APPROVE
+   record for the current head, and no family's latest record there is a
+   REFUTE. A record outlives a merge of `main` into the branch when the
+   PR's own changes stay the same. Any other push needs new records, also
+   from a family that had approved. The owner can release a PR held at the
+   round cap: it adds a line to `DECISIONS.md` that contains the words
+   "review waiver" and `branch=<its complete branch name>`. **The records
+   are self-reported comments on a shared account:** the check catches a
+   review that was forgotten or is out of date, not one that was made up,
+   and it does not count rounds or judge findings. The way to enforce
+   more, if the owner later wants that, is separate GitHub accounts for
+   builders and reviewers with GitHub-required reviews.
 5. **A batch is audited before the next one builds on it, with a size cap
    per PR.** *Checked* by `scripts/check_pr_rules.py` (check run
    `pr-rules`). A PR may add at most 1,000 evidence rows and 1,000 registry
@@ -287,8 +300,9 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
 The `pr-rules` and `binding-gate` checks are evaluated by the checker and
 workflow on `main`, never by the PR's own copy (`pull_request_target`): a PR
 that changes `scripts/check_pr_rules.py` or `.github/workflows/pr-rules.yml`
-is judged by the version already on `main`. Neither reads a PR comment or a
-review record. A change to these rules or to their checks is an owner ruling
+is judged by the version already on `main`. `pr-rules` reads the PR's
+description and its members' comments as text, and judges the head again when
+either changes. A change to these rules or to their checks is an owner ruling
 (section 2 rule 9).
 
 Revision notes: docs/AGENTS_HISTORY.md.

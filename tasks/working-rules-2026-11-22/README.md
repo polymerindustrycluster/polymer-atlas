@@ -7,14 +7,15 @@ their record, and every check was green. A rule without a check gets one or is n
 **Cut down by owner ruling (2026-11-22, after two Codex review rounds).** An earlier version of this PR also read PR
 comments and review records. It was dropped because it could not be made sound: a record is a self-reported comment on
 one shared GitHub account. Review (rules 1 and 4) is now practice, stated as such in AGENTS.md, and nothing in this PR
-reads a comment. What remains is below.
+reads a comment. What remains is below. **Replaced on 2026-12-25:** the owner chose to block merges on missing paperwork,
+review records included; see `tasks/merge-paperwork-2026-12-25/README.md`.
 
 | Rule | Status |
 |---|---|
 | 1. Builder never merges | Practice. Not checked. One GitHub account is shared by every harness, so who merged cannot be verified. |
 | 2. Packet and replay | Partly checked by PR #467's gate (below). Not replay, not sampling. |
 | 3. Binding gate | Checked for structured evidence rows by PR #467's gate, by name and street. |
-| 4. Tiered review | Practice. Not checked. Enforcement would need separate accounts and GitHub-required reviews (owner's choice, not now). |
+| 4. Tiered review | Partly checked since 2026-12-25: records at the current head, self-reported. Full enforcement would need separate accounts and GitHub-required reviews (owner's choice, not now). |
 | 5. Size cap | Checked: `check_pr_rules.py`. |
 | 5. Audit before the next batch | Checked: `check_pr_rules.py`, with a deployment condition (below). |
 | 5. Freeze on national backfill | Lifted by the owner on 2026-12-24 (DECISIONS.md). |
@@ -34,7 +35,7 @@ reads a comment. What remains is below.
 | INPUTS.sha256 | evidence rows or registry links with no `tasks/<folder>/INPUTS.sha256`; a malformed or empty line; an absolute path of either style, `.`, `..`, a directory; **the bare word `raw` or `provenance` (it names the store, not a file: at least one component below it is needed)**; a repo path that is not an existing file | `TestRule6.*`, in particular `.test_the_store_itself_is_not_a_file`, `.test_absolute_dot_dotdot_and_directory_paths_fail` |
 | Fail on what it could not inspect | a failed read of a tracked git object, a short CSV row, a missing column, a collection failure, an empty changed-file list | `TestUninspectable.*`, `TestCollectors.test_failed_read_of_a_tracked_path_raises`, `.test_collect_reports_a_failed_read_and_the_run_fails` |
 | Registry identity | a metadata edit to a held link is not a new link | `TestCollectors.test_registry_metadata_edit_is_not_a_new_link` |
-| Nothing reads a comment | the checker and workflow carry no comment, review-record or PR-body logic | `TestCompliant.test_no_review_record_is_read_anywhere`, `TestWorkflow.test_no_comment_trigger_and_no_comment_reading` |
+| Text stays text | a description or comment that reaches the workflow file or a shell | `TestWorkflow.test_only_a_number_leaves_the_event_and_no_text_reaches_a_shell` |
 
 Compliant cases that must pass: `TestCompliant.*`, `TestRule5.test_valid_pass_audit_clears_label_and_several_labels_per_file`.
 `TestCollectors` runs the row counter, the label reader and `collect()` itself against a real git repository.
@@ -54,7 +55,7 @@ success. `TestBindingGateJob` pins the trusted workflow's entry points.
 
 ## What it cannot catch
 
-- **Who merged, and whether a review happened (rules 1 and 4).** Practice only; see the table.
+- **Who merged (rule 1), and whether a recorded review really happened (rule 4).** See the table.
 - **A PR that edits the check** is judged by the version on `main`, so it cannot weaken its own gate. The version on
   `main` is only as good as its last review, and the ruleset (a setting, not a file) is what makes `pr-rules` required.
 - **Audit freshness (deployment condition).** Two data PRs tested against the same clean `main` can both pass, and the

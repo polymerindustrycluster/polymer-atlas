@@ -1,6 +1,7 @@
 """check_pr_rules: one planted violation per check that must fail, one compliant case that must pass, the
 counterexamples from Codex's two review rounds on PR #466, and the git collectors run against a throwaway repository.
-The checker reads no PR comment and no review record (owner ruling 2026-11-22). Synthetic PRs only."""
+The paperwork rules (claim, sources, row counts, review records) have their own cases in test_pr_paperwork.py. Synthetic
+PRs only."""
 import copy
 import re
 import subprocess
@@ -26,7 +27,18 @@ GOOD = {
     "inputs_files": {"tasks/x/INPUTS.sha256": "# c\n" + "0" * 64 + "  raw/osha/file.csv\n"},
     "inputs_repo_ok": {},
     "replay_scripts": ["tasks/x/check.py"],
+    # the paperwork facts; scripts/test_pr_paperwork.py plants the errors
+    "body": "Claim: `atlas-x`\nSources: `osha`\nRows: evidence +10 ~0 -0\n", "queue": "- `claimed:atlas-x 2026-01-01`", "queue_added": "",
+    "table_rows": {"evidence": [10, 0, 0]}, "register": {"osha": ("pulled", True)}, "unregistered": [], "covered": [HEAD],
+    "comments": [{"created_at": f"2026-01-0{i}", "association": "MEMBER",
+                  "body": f"**Review record**\nModel: {m}\nHead: {HEAD}\nVerdict: APPROVE"} for i, m in ((1, "GPT-6"), (2, "Gemini 4"))],
 }
+
+
+def gh_says(head, branch="pr", base="main", body="", comments=()):
+    """A stand-in for gh_json: the REST shapes the checker reads."""
+    return lambda path, *a: list(comments) if path.startswith("issues/") else \
+        {"head": {"sha": head, "ref": branch}, "base": {"ref": base}, "body": body}
 
 
 def run(f):
@@ -55,23 +67,13 @@ class TestCompliant(unittest.TestCase):
         self.assertIn("inspected:", out)
         self.assertIn("hashes themselves are NOT checked", out)
 
-    def test_non_data_pr_passes_without_any_record(self):
+    def test_non_data_pr_passes_without_data_facts(self):
         self.assertEqual(run(docs_pr())[0], 0)
 
     def test_empty_changed_file_list_is_not_inspected(self):
         rc, out = run(mutated(changed_files=[]))
         self.assertEqual(rc, 1)
         self.assertIn("NOT INSPECTED", out)
-
-    def test_no_review_record_is_read_anywhere(self):
-        # owner ruling 2026-11-22: review is practice; neither the facts nor the checker carry comments or PR bodies
-        src = (Path(__file__).resolve().parent / "check_pr_rules.py").read_text()
-        for gone in ("review_votes", "family_of", "counted_families", "Built by", '"comments"', "issue_comment"):
-            self.assertNotIn(gone, src)
-        self.assertEqual(run(mutated(comments=["**Review record** REFUTE"]))[0], 0)  # an unused fact changes nothing
-        # the one mention of a Review record is the fixed NOT RUN sentence; it is printed, never read from a comment
-
-
 
     def test_repo_path_in_inputs_passes_when_it_is_a_file(self):
         f = mutated(inputs_files={"tasks/x/INPUTS.sha256": "0" * 64 + "  tasks/x/README.md\n"},
@@ -214,7 +216,7 @@ class TestUninspectable(unittest.TestCase):
 
 
 class TestWorkflow(unittest.TestCase):
-    """The workflow judges a PR with the base branch's checker, and reads no comment."""
+    """The workflow judges a PR with the base branch's checker; text from the PR never enters it."""
 
     text = (Path(__file__).resolve().parent.parent / ".github/workflows/pr-rules.yml").read_text()
 
@@ -228,10 +230,25 @@ class TestWorkflow(unittest.TestCase):
                 self.assertNotIn(bad, part)
             self.assertNotRegex(part, r"(?m)^\s*ref:")  # actions/checkout stays on the default (base) ref
 
-    def test_no_comment_trigger_and_no_comment_reading(self):
-        self.assertNotRegex(self.text, r"(?m)^\s*issue_comment:")
-        self.assertNotIn("github.event.issue", self.text)
-        self.assertNotIn("github.event.comment", self.text)
+    def test_only_a_number_leaves_the_event_and_no_text_reaches_a_shell(self):
+        # owner ruling 2026-12-25 replaced "reads no comment": a changed description or comment judges the head again
+        self.assertRegex(self.text, r"types: \[opened, synchronize, reopened, edited\]")
+        self.assertRegex(self.text, r"(?m)^  issue_comment:\n    types: \[created, edited, deleted\]$")
+        for bad in ("comment.body", "issue.body", "issue.title", "pull_request.body", "pull_request.title", "head.ref", "head.label"):
+            self.assertNotIn(bad, self.text)
+        for script in re.findall(r"(?ms)^\s+run: (?:\|\n)?(.*?)(?=^\s{6}- |^  \w|\Z)", self.text):
+            self.assertNotIn("${{", script)
+
+    def test_comments_count_only_from_members_and_never_rerun_the_binding_gate(self):
+        evaluate = self.text[self.text.index("\n  evaluate:"):self.text.index("\n  gate-run:")]
+        self.assertIn("""contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)""", evaluate)
+        self.assertIn("github.event.issue.pull_request", evaluate)
+        gate = self.text[self.text.index("\n  gate-run:"):]
+        self.assertIn("if: github.event_name == 'pull_request_target' && github.event.action != 'edited'", gate)
+
+    def test_a_text_run_cannot_cancel_a_waiting_head_run(self):
+        self.assertIn("&& 'head' || github.run_id }}", self.text)
+        self.assertIn("cancel-in-progress: false", self.text)
 
 
 class TestReplayNotRun(unittest.TestCase):
@@ -267,7 +284,7 @@ class TestReplayNotRun(unittest.TestCase):
             g("init", "-q", "-b", "main")
             (root / "data").mkdir()
             (root / "tasks/a").mkdir(parents=True)
-            (root / "data/evidence_X.csv").write_text("evidence_id,created_by\nE1,l\n")
+            (root / "data/evidence_X.csv").write_text("evidence_id,source_class,source_ref,created_by\nE1,registry,SRC 1,l\n")
             (root / "tasks/a/check.py").write_text("1\n")
             (root / "tasks/a/other.py").write_text("1\n")
             (root / "tasks/c").mkdir()
@@ -275,7 +292,7 @@ class TestReplayNotRun(unittest.TestCase):
             (root / c.BASELINE).parent.mkdir(parents=True, exist_ok=True)
             (root / c.BASELINE).write_text("l\n")
             g("add", "-A"); g("commit", "-qm", "b"); g("checkout", "-q", "-b", "pr")
-            (root / "data/evidence_X.csv").write_text("evidence_id,created_by\nE1,l\nE2,l\n")
+            (root / "data/evidence_X.csv").write_text("evidence_id,source_class,source_ref,created_by\nE1,registry,SRC 1,l\nE2,registry,SRC 1,l\n")
             (root / "tasks/a/check.py").write_text("2\n")
             (root / "tasks/a/other.py").write_text("2\n")
             (root / "tasks/c/check.py").unlink()
@@ -288,7 +305,7 @@ class TestReplayNotRun(unittest.TestCase):
             head = subprocess.run(["git", "-C", t, "rev-parse", "pr"], capture_output=True, text=True).stdout.strip()
             old, c.REPO = c.REPO, root
             try:
-                with mock.patch.object(c, "gh_json", return_value={"headRefOid": head, "headRefName": "pr", "baseRefName": "main"}):
+                with mock.patch.object(c, "gh_json", gh_says(head)):
                     f = c.collect(1, "main")
             finally:
                 c.REPO = old
@@ -339,7 +356,7 @@ class TestBindingGateJob(unittest.TestCase):
         self.assertNotIn("needs.binding-gate", yml)
 
     def test_publish_rejects_obsolete_unchecked_state(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "gh_json", return_value={"headRefOid": HEAD}), \
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(c, "gh_json", gh_says(HEAD)), \
                 mock.patch.object(c, "post_check", return_value=True) as post:
             result = Path(tmp)
             (result / "head").write_text(HEAD)
@@ -373,17 +390,19 @@ class TestCollectors(unittest.TestCase):
 
     def base_repo(self):
         self.g("init", "-q", "-b", "main")
-        self.write("data/evidence_X.csv", "evidence_id,note,created_by\nE1,,lane-a\nE2,,lane-b\n")
+        self.write("data/evidence_X.csv", "evidence_id,source_class,source_ref,note,created_by\nE1,registry,SRC 1,,lane-a\nE2,registry,SRC 1,,lane-b\n")
         self.write("data/registry_links.csv", "org_id,registry,registry_id,match_basis,as_of,site_id\nO1,UEI,U1,exact,2026-11-01,\n")
         self.write("tasks/y/AUDIT.md", AUDIT.format(label="lane-a", result="PASS"))
         self.write(c.BASELINE, "# c\nlane-b\n")
         self.write("DECISIONS.md", "# d\n")
+        self.write("docs/sources_registry.csv", "source_id,source_name,status\nsrc,SRC,pulled\n")
+        self.write("docs/SOURCES.md", "| SRC | x |\n")
         self.g("add", "."); self.g("commit", "-qm", "base")
         self.g("checkout", "-q", "-b", "pr")
 
     def test_row_counts_labels_and_multiline_fields(self):
         self.base_repo()
-        self.write("data/evidence_X.csv", 'evidence_id,note,created_by\nE1,,lane-a\nE2,,lane-b\nE3,,"lane-c"\n"E4","a\nb",lane-c\n')
+        self.write("data/evidence_X.csv", 'evidence_id,source_class,source_ref,note,created_by\nE1,registry,SRC 1,,lane-a\nE2,registry,SRC 1,,lane-b\nE3,registry,SRC 1,,"lane-c"\n"E4",registry,SRC 1,"a\nb",lane-c\n')
         self.g("commit", "-qam", "head")
         self.assertEqual(c.added_rows("main", "pr", "data/evidence_X.csv", ("evidence_id",)), 2)
         self.assertEqual(c.labels_at("main"), ["lane-a", "lane-b"])
@@ -398,7 +417,7 @@ class TestCollectors(unittest.TestCase):
 
     def test_path_absent_at_base_is_zero_rows_not_an_error(self):
         self.base_repo()
-        self.write("data/evidence_NEW.csv", "evidence_id,note,created_by\nE9,,lane-z\n")
+        self.write("data/evidence_NEW.csv", "evidence_id,source_class,source_ref,note,created_by\nE9,registry,SRC 1,,lane-z\n")
         self.g("add", "."); self.g("commit", "-qm", "new shard")
         self.assertEqual(c.added_rows("main", "pr", "data/evidence_NEW.csv", ("evidence_id",)), 1)
         self.assertEqual(c.added_rows("pr", "main", "data/evidence_NEW.csv", ("evidence_id",)), 0)
@@ -421,10 +440,10 @@ class TestCollectors(unittest.TestCase):
 
     def test_collect_reports_a_failed_read_and_the_run_fails(self):
         self.base_repo()
-        self.write("data/evidence_X.csv", "evidence_id,note,created_by\nE1,,lane-a\nE2,,lane-b\nE3,,lane-c\n")
+        self.write("data/evidence_X.csv", "evidence_id,source_class,source_ref,note,created_by\nE1,registry,SRC 1,,lane-a\nE2,registry,SRC 1,,lane-b\nE3,registry,SRC 1,,lane-c\n")
         self.g("commit", "-qam", "head")
         head = subprocess.run(["git", "-C", self.tmp.name, "rev-parse", "pr"], capture_output=True, text=True).stdout.strip()
-        meta = {"headRefOid": head, "headRefName": "pr", "baseRefName": "main"}
+        meta = gh_says(head)
         real = c._git
 
         def broken_main_csv(*args):
@@ -432,7 +451,7 @@ class TestCollectors(unittest.TestCase):
                 return subprocess.CompletedProcess(args, 128, "", "fatal: bad object")
             return real(*args)
 
-        with mock.patch.object(c, "gh_json", return_value=meta):
+        with mock.patch.object(c, "gh_json", meta):
             f = c.collect(1, "main")
             self.assertEqual(f["added_evidence_rows"], 1)
             self.assertEqual(f["main_labels"], ["lane-a", "lane-b"])
@@ -444,13 +463,13 @@ class TestCollectors(unittest.TestCase):
 
     def test_collect_end_to_end_inputs_decisions_and_audit(self):
         self.base_repo()
-        self.write("data/evidence_X.csv", "evidence_id,note,created_by\nE1,,lane-a\nE2,,lane-b\nE3,,lane-c\n")
+        self.write("data/evidence_X.csv", "evidence_id,source_class,source_ref,note,created_by\nE1,registry,SRC 1,,lane-a\nE2,registry,SRC 1,,lane-b\nE3,registry,SRC 1,,lane-c\n")
         self.write("tasks/z/INPUTS.sha256", "0" * 64 + "  raw/x.csv\n" + "1" * 64 + "  tasks/y/AUDIT.md\n" + "2" * 64 + "  tasks/y\n")
         self.write("DECISIONS.md", "# d\n- size waiver pr\n")
         self.g("add", "."); self.g("commit", "-qm", "head")
         head = subprocess.run(["git", "-C", self.tmp.name, "rev-parse", "pr"], capture_output=True, text=True).stdout.strip()
-        meta = {"headRefOid": head, "headRefName": "pr", "baseRefName": "main"}
-        with mock.patch.object(c, "gh_json", return_value=meta):
+        meta = gh_says(head)
+        with mock.patch.object(c, "gh_json", meta):
             f = c.collect(1, "main")
         self.assertEqual(f["uninspectable"], [])
         self.assertEqual(f["added_decisions_lines"], ["- size waiver pr"])
@@ -462,7 +481,7 @@ class TestCollectors(unittest.TestCase):
     def test_audit_added_by_this_pr(self):
         self.base_repo()
         self.g("checkout", "-q", "main")
-        self.write("data/evidence_X.csv", "evidence_id,note,created_by\nE1,,lane-a\nE2,,lane-b\nE3,,lane-c\n")
+        self.write("data/evidence_X.csv", "evidence_id,source_class,source_ref,note,created_by\nE1,registry,SRC 1,,lane-a\nE2,registry,SRC 1,,lane-b\nE3,registry,SRC 1,,lane-c\n")
         self.g("commit", "-qam", "add unaudited label")
         audit = "tasks/z/AUDIT.md"
         passing = AUDIT.format(label="lane-c", result="PASS")
@@ -478,7 +497,7 @@ class TestCollectors(unittest.TestCase):
         for i, (case, path, text, expected_rc, pr_count, unaudited, failing) in enumerate(cases):
             with self.subTest(case=case):
                 self.g("checkout", "-q", "-b", f"audit-{i}", "main")
-                self.write("data/evidence_X.csv", "evidence_id,note,created_by\nE1,changed,lane-a\nE2,,lane-b\nE3,,lane-c\n")
+                self.write("data/evidence_X.csv", "evidence_id,source_class,source_ref,note,created_by\nE1,registry,SRC 1,changed,lane-a\nE2,registry,SRC 1,,lane-b\nE3,registry,SRC 1,,lane-c\n")
                 if text is not None:
                     self.write(path, text)
                 self.g("add", ".")
@@ -486,7 +505,7 @@ class TestCollectors(unittest.TestCase):
                 head = c.git("rev-parse", "HEAD").strip()
                 if case == "valid PASS":
                     self.write(audit, AUDIT.format(label="lane-c", result="FAIL"))
-                with mock.patch.object(c, "gh_json", return_value={"headRefOid": head, "headRefName": f"audit-{i}"}):
+                with mock.patch.object(c, "gh_json", gh_says(head, f"audit-{i}")), mock.patch.object(c, "RULES", c.RULES[:1]):
                     rc, out = run(c.collect(1, "main"))
                 if case == "valid PASS":
                     self.write(audit, passing)
@@ -500,12 +519,12 @@ class TestCollectors(unittest.TestCase):
         # Codex r3: ":README.md" is a git pathspec that matched README.md; it must not pass as an input name
         self.base_repo()
         self.write("README.md", "x\n")
-        self.write("data/evidence_X.csv", "evidence_id,note,created_by\nE1,,lane-a\nE2,,lane-b\nE3,,lane-c\n")
+        self.write("data/evidence_X.csv", "evidence_id,source_class,source_ref,note,created_by\nE1,registry,SRC 1,,lane-a\nE2,registry,SRC 1,,lane-b\nE3,registry,SRC 1,,lane-c\n")
         names = (":README.md", "./README.md", "README.md/", ":(top)README.md", "READ*.md", "README.md")
         self.write("tasks/z/INPUTS.sha256", "".join("0" * 64 + "  " + n + "\n" for n in names))
         self.g("add", "."); self.g("commit", "-qm", "head")
         head = subprocess.run(["git", "-C", self.tmp.name, "rev-parse", "pr"], capture_output=True, text=True).stdout.strip()
-        with mock.patch.object(c, "gh_json", return_value={"headRefOid": head, "headRefName": "pr", "baseRefName": "main"}):
+        with mock.patch.object(c, "gh_json", gh_says(head)):
             f = c.collect(1, "main")
         self.assertEqual(f["inputs_repo_ok"], {":README.md": False, ":(top)README.md": False, "READ*.md": False, "README.md": True})
         rc, out = run(f)

@@ -54,11 +54,15 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
   `issues: write`, opens or updates one issue titled "Nightly watch: findings". What it cannot see, and what the owner
   must set for the email to arrive: `tasks/nightly-watch-2026-11-22/README.md`.
 
-- **`pr-rules.yml`** (since 2026-11-22) runs on `pull_request_target` (a PR opened, pushed to or reopened). It does not run when a PR is marked ready: that does not change the head, and a second run on the same head could be cancelled while queued, leaving the posted `pr-rules` and `binding-gate` check runs in a cancelled check suite that blocks the merge (owner ruling 2026-11-23). Reopening a PR, re-running a run by hand, or moving the branch back to a commit already tested can still repeat work on one head; if a merge is blocked with every required check green, push a new commit. A merge blocked for another reason, such as a branch behind `main` under the strict policy, needs its own remedy.
+- **`pr-rules.yml`** (since 2026-11-22) runs on `pull_request_target` (a PR opened, pushed to, reopened or its description edited) and on `issue_comment`. It does not run when a PR is marked ready: that does not change the head, and a second run on the same head could be cancelled while queued, leaving the posted `pr-rules` and `binding-gate` check runs in a cancelled check suite that blocks the merge (owner ruling 2026-11-23). Reopening a PR, re-running a run by hand, or moving the branch back to a commit already tested can still repeat work on one head; if a merge is blocked with every required check green, push a new commit. A merge blocked for another reason, such as a branch behind `main` under the strict policy, needs its own remedy.
   It runs the checker and the workflow as they are on the base branch and never executes anything from the PR; it
-  reads no PR comment and no review record. It is a separate workflow from `validate.yml`. Review (working rules 1 and
-  4, AGENTS.md section 2a) is practice and is not checked here. It publishes two check runs on the PR head:
-  - **`pr-rules`** (`scripts/check_pr_rules.py`, working rules 5 and 6):
+  reads the description and the comments through the API, as text. It is a separate workflow from `validate.yml`.
+  When only the text changed, the run judges the same head again and replaces the `pr-rules` result on it; it does not
+  repeat the binding gate. The job `evaluate` stays green when it posted a failing result: the required check is
+  `pr-rules`. It publishes two check runs on the PR head:
+  - **`pr-rules`** (`scripts/check_pr_rules.py`, working rules 4, 5 and 6):
+    - the paperwork of `CONTRIBUTING.md` (`scripts/pr_paperwork.py`, owner ruling 2026-12-25): the claim, the sources, the
+      row counts and the review records. The limits are in `tasks/merge-paperwork-2026-12-25/README.md`;
     - a PR adds at most 1,000 evidence rows and 1,000 new registry identities (org_id, registry, registry_id, site_id)
       unless it adds a `DECISIONS.md` line with the words "size waiver" and `branch=<its complete branch name>`;
     - a PR that touches `data/` fails while any `created_by` label on `main` is neither in

@@ -2,8 +2,9 @@
 """check_pr_rules: the mechanical half of the working rules adopted 2026-11-22 (AGENTS.md section 2a).
 
 Checks one pull request against rules 5 and 6: the size cap, the audit record for every created_by label on main, and
-INPUTS.sha256. Rules 1 and 4 (review) are practice, not checked; rules 2 and 3 are scripts/check_evidence_binding.py
-(another lane); rule 7 has no check. Nothing here reads PR comments or review records.
+INPUTS.sha256. scripts/pr_paperwork.py adds four rules (owner ruling 2026-12-25): the task claim, the source register, the
+row counts in the description, and rule 4's review records. Rules 1 and 7 have no check; rules 2 and 3 are
+scripts/check_evidence_binding.py.
 
 Facts come from a JSON file (--facts, testable offline) or are collected live (--pr N, needs git and the gh CLI).
 Every rule prints what it inspected and what it could not inspect; anything it could not inspect FAILS the run, so a
@@ -29,6 +30,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import pr_paperwork as paper
 
 REPO = Path(__file__).resolve().parent.parent
 MAX_EVIDENCE_ROWS = 1000  # rule 5: evidence rows one PR may add without a size waiver
@@ -208,7 +211,8 @@ def check_replay(f, out):
 
 RULES = (("rule 5 (size cap, audit before the next batch)", check_size),
          ("rule 6 (raw inputs by checksum)", check_inputs),
-         ("replay (packet check.py; reported, never run here)", check_replay))
+         ("replay (packet check.py; reported, never run here)", check_replay),
+         *paper.RULES)
 
 
 def run(f, write=print):
@@ -290,19 +294,102 @@ def labels_at(ref):
     return sorted(labs)
 
 
-def gh_json(*args):
-    return json.loads(subprocess.run(["gh", *args], capture_output=True, text=True, check=True).stdout)
+GH_ERRORS = (subprocess.CalledProcessError, KeyError, ValueError, TypeError, FileNotFoundError)
+
+
+def gh_json(path, *args):
+    """JSON of a REST call; with --jq '.[]|...' the output is one JSON value a line, returned as a list."""
+    out = subprocess.run(["gh", "api", "repos/{owner}/{repo}/" + path, *args], capture_output=True, text=True, check=True, cwd=REPO).stdout
+    return [json.loads(ln) for ln in out.splitlines()] if "--jq" in args else json.loads(out)
+
+
+def own_diff(base_ref, commit):
+    """What the PR itself changes as of `commit`: its diff from main without positions, so merging main in changes nothing."""
+    base = git("merge-base", base_ref, commit).strip()
+    diff = git("diff", "-U0", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color", "--binary", "--full-index", f"{base}..{commit}")
+    return [re.sub(r"^@@ .*", "@@", ln) for ln in diff.split("\n") if not re.match(r"index [0-9a-f]{40}\.\.[0-9a-f]{40}", ln)]
+
+
+def covered(base_ref, head, shas):
+    """The commits among `shas` in the head's history after which the PR's own changes are the same as at the head."""
+    out, mine = [], None
+    for sha in shas:
+        if _git("merge-base", "--is-ancestor", sha, head).returncode:
+            continue  # not in this PR's history, unknown, or an ambiguous short form
+        mine = mine or own_diff(base_ref, head)
+        if git("rev-parse", sha + "^{commit}").strip() == head or own_diff(base_ref, sha) == mine:
+            out.append(sha)
+    return out
+
+
+def evidence_refs(ref):
+    """evidence_id -> (source_class, source_ref) over every evidence shard at ref."""
+    out = {}
+    for p in filter(None, git("ls-tree", "-z", "--name-only", ref, "--", "data/").split("\0")):
+        if re.fullmatch(r"data/evidence_[^/]+\.csv", p):
+            rs, hdr = rows(show(ref, p))
+            if not {"evidence_id", "source_class", "source_ref"} <= set(hdr):
+                raise InspectionError(f"{p} at {ref[:12]} lacks evidence_id, source_class or source_ref")
+            i, c, s = (hdr.index(k) for k in ("evidence_id", "source_class", "source_ref"))
+            out.update((r[i], (r[c], r[s])) for r in rs)
+    return out
+
+
+def collect_paperwork(f, base_ref, base, head):
+    """Facts for scripts/pr_paperwork.py that live in git. Everything is read from commits; nothing of the PR runs."""
+    f["queue"] = "\n".join(show(ref, "tasks/QUEUE.md") or "" for ref in (base_ref, head))
+    f["queue_added"] = "\n".join(ln[1:] for ln in git("diff", "-U0", f"{base}..{head}", "--", "tasks/QUEUE.md").splitlines()
+                                 if ln.startswith("+") and not ln.startswith("+++"))
+    tables = [p for p in f["changed_files"] if paper.table_of(p)]
+    pairs = []
+    for p in tables:
+        sides = []
+        for ref in (base, head):
+            rs, hdr = rows(show(ref, p))
+            sides.append(paper.keyed(p, hdr, rs))
+        pairs.append((p, *sides))
+    f["table_rows"] = paper.count_rows(pairs)
+    if any(p.startswith("data/") for p in f["changed_files"]):
+        reg, page = show(head, "docs/sources_registry.csv"), show(head, "docs/SOURCES.md")
+        if reg is None or page is None:
+            raise InspectionError("docs/sources_registry.csv or docs/SOURCES.md is absent at the PR head")
+        f["register"] = paper.register_ids(reg, page)
+        f["unregistered"] = []
+        if f["added_evidence_rows"]:
+            old, new = evidence_refs(base), evidence_refs(head)
+            known = {n for _, ref in old.values() for n in paper.source_names(ref)}
+            f["unregistered"] = paper.unregistered([v for k, v in new.items() if old.get(k) != v], known, reg)
+
+
+def read_text(f):
+    """The description, the comments, and which commits the review records may stand for."""
+    n = int(f["pr"]["number"])
+    f["body"] = gh_json(f"pulls/{n}")["body"] or ""
+    f["comments"] = gh_json(f"issues/{n}/comments?per_page=100", "--paginate", "--jq",
+                            '.[] | {created_at, association: .author_association, body: (.body // "")}')
+    f["covered"] = covered(f["base_ref"], f["pr"]["head_sha"], paper.cited(f["comments"]))
+
+
+def text_changed(f):
+    """Read the text again; True when it differs from what was judged. Two runs on one head can overlap, and the slower
+    one may have posted a verdict on older text."""
+    old = (f.get("body"), f.get("comments"))
+    try:
+        read_text(f)
+    except (InspectionError, *GH_ERRORS) as e:
+        f["uninspectable"].append(f"reading the description or the comments again failed: {type(e).__name__}")
+    return (f.get("body"), f.get("comments")) != old
 
 
 def collect(pr_number, base_ref=None):
     f: dict = {"uninspectable": []}
     try:
-        meta = gh_json("pr", "view", str(pr_number), "--json", "headRefOid,headRefName,baseRefName")
-        f["pr"] = {"number": pr_number, "head_sha": meta["headRefOid"], "branch": meta["headRefName"]}
-    except (subprocess.CalledProcessError, KeyError, ValueError, FileNotFoundError) as e:
-        f["uninspectable"].append(f"gh pr view failed: {e}")
+        meta = gh_json(f"pulls/{int(pr_number)}")
+        f["pr"] = {"number": pr_number, "head_sha": meta["head"]["sha"], "branch": meta["head"]["ref"]}
+        head, base_ref = meta["head"]["sha"], base_ref or f"origin/{meta['base']['ref']}"
+    except GH_ERRORS as e:
+        f["uninspectable"].append(f"reading the pull request failed: {type(e).__name__}")
         return f
-    head, base_ref = meta["headRefOid"], base_ref or f"origin/{meta['baseRefName']}"
     try:
         if _git("cat-file", "-e", head + "^{commit}").returncode:  # data only: fetching never runs PR code
             git("fetch", "--no-tags", "-q", "origin", f"+refs/pull/{pr_number}/head:refs/remotes/pr/{pr_number}")
@@ -339,8 +426,13 @@ def collect(pr_number, base_ref=None):
             f["audit_texts"] = {p: show(base_ref, p) for p in
                                 filter(AUDIT_PATH.match, git("ls-tree", "-r", "-z", "--name-only", base_ref, "--", "tasks/").split("\0"))}
             f["pr_audit_texts"] = {p: git("show", f"{head}:{p}") for p in f["added_files"] if AUDIT_PATH.fullmatch(p)}
+        collect_paperwork(f, base_ref, base, head)
+        f["base_ref"] = base_ref
+        read_text(f)  # last, so an edit or a new record during the slow part above still counts
     except InspectionError as e:
         f["uninspectable"].append(str(e))
+    except GH_ERRORS as e:
+        f["uninspectable"].append(f"reading the description or the comments failed: {type(e).__name__}")
     return f
 
 
@@ -350,8 +442,23 @@ def post_check(head_sha, rc, text, name="pr-rules", conclusion=None, title=None)
     conclusion = conclusion or ("success" if rc == 0 else "failure")
     payload = {"name": name, "head_sha": head_sha, "status": "completed", "conclusion": conclusion,
                "output": {"title": title or f"{name}: {conclusion}", "summary": "```\n" + text[-60000:] + "\n```"}}
-    r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/check-runs", "--input", "-"],
-                       input=json.dumps(payload), capture_output=True, text=True)
+    if name == "pr-rules":
+        # A comment or an edited description judges the same head again. The result replaces the one already there, so the
+        # head keeps exactly one pr-rules check run, in the check suite it was first posted to.
+        old = subprocess.run(["gh", "api", f"repos/{repo}/commits/{head_sha}/check-runs?check_name=pr-rules", "--jq",
+                              '[.check_runs[] | select(.app.slug == "github-actions") | .id] | max // empty'],
+                             capture_output=True, text=True)
+        if old.returncode:
+            print("could not look for an earlier pr-rules check run: " + old.stderr.strip()[:200])
+            return False
+        if re.fullmatch(r"\d+", old.stdout.strip()):
+            again = {k: v for k, v in payload.items() if k != "head_sha"}
+            r = subprocess.run(["gh", "api", "-X", "PATCH", f"repos/{repo}/check-runs/{old.stdout.strip()}", "--input", "-"],
+                               input=json.dumps(again), capture_output=True, text=True)
+            if r.returncode == 0:
+                return True
+            print("could not replace the earlier pr-rules check run, posting a new one: " + r.stderr.strip()[:200])
+    r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{repo}/check-runs", "--input", "-"], input=json.dumps(payload), capture_output=True, text=True)
     if r.returncode:
         print("could not post the pr-rules check run: " + r.stderr.strip()[:200])
     return r.returncode == 0
@@ -368,7 +475,7 @@ def publish_gate(dirpath, pr_number):
     if state not in GATE_STATES or not re.fullmatch(r"[0-9a-f]{40}", head):
         print(f"gate result unusable: state {state!r}, head {head!r}")
         return 1
-    live = gh_json("pr", "view", str(pr_number), "--json", "headRefOid")["headRefOid"]
+    live = gh_json(f"pulls/{int(pr_number)}")["head"]["sha"]
     if live != head:
         print(f"PR head moved ({head[:8]} -> {live[:8]}): not posting a result for a stale head")
         return 0
@@ -405,15 +512,22 @@ def main(argv=None):
         return run(json.loads(Path(a.facts).read_text()))
     if not a.pr:
         ap.error("give --facts, --pr or --write-baseline")
-    lines = []
     f = collect(a.pr, a.base)
-    rc = run(f, lambda s: (lines.append(s), print(s)))
-    if a.post:
+    for attempt in range(3):
+        lines = []
+        rc = run(f, lambda s: (lines.append(s), print(s)))
+        if not a.post:
+            return rc
+        # The verdict is the posted check run. The job that posts it goes red only when it could not post: a record added
+        # later can turn pr-rules green, and nothing could turn a red job of the earlier run green again.
         sha = (f.get("pr") or {}).get("head_sha")
         title = "pr-rules: " + ("pass" if rc == 0 else "FAIL") + "; source replay NOT RUN in hosted CI" if replay_not_run(f) else None
         if not sha or not post_check(sha, rc, "\n".join(lines), title=title):
             return 1
-    return rc
+        if "base_ref" not in f or not text_changed(f):
+            return 0
+        print("the description or the comments changed meanwhile: judging again")
+    return 0
 
 
 if __name__ == "__main__":
