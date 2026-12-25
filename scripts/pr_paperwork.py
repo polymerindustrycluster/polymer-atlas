@@ -131,7 +131,7 @@ def record(body):
     else:
         flat = re.sub(r"\*\*|`+", "", text)
         read = [(m[2] or m[3], m[1] or m[4]) for m in
-                re.finditer(rf"(?m)(?:^|[·:.] )\W*{VERDICT} (?:at )?([0-9a-f]{{40}})\b|^\W*Verdict at ([0-9a-f]{{40}}): {VERDICT}\b", flat)]
+                re.finditer(rf"(?m)(?:^|[·•:.,] )\W*{VERDICT} (?:at )?([0-9a-f]{{40}})\b|^\W*Verdict at ([0-9a-f]{{40}}): {VERDICT}\b", flat)]
         if len(dict(read)) < len(set(read)):
             read = []  # both verdicts for one commit
     if not family:

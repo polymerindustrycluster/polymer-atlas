@@ -192,6 +192,8 @@ class TestReviews(Case):
 
     def test_the_one_line_form_in_use_since_november_counts(self):
         for body in (f"**Review record** · Codex GPT-6.3 Astra · deep · **APPROVE** at `{NOW}` against `{OLD}`. No blocking finding.",
+                     f"**Review record** — Codex, GPT-6.3 Astra, deep regression, APPROVE at `{NOW}` against `{OLD}`.",
+                     f"**Review record** — Codex GPT-6.3 Astra (deep) • APPROVE at `{NOW}` against `{OLD}`.",
                      f"**Review record** (1 of 2, OpenAI)\n- Model: Codex GPT-6\n- Verdict: APPROVE at `{NOW}`. Builder: Claude Code.",
                      f"**Review record**\n\nVerifier: Codex (OpenAI), round 3. Builder: Claude Code.\n\nVerdict at `{NOW}`: **APPROVE**, no BLOCKING finding.",
                      f"**Review record**\nReviewer: GPT-6 (OpenAI). Builder: Claude (Anthropic)\nHead: {NOW}\nVerdict: APPROVE"):
