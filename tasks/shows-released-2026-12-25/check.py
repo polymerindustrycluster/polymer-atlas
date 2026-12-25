@@ -91,11 +91,12 @@ def series(held, new, changes, sources):
     return held + [dict(r) for r in new]
 
 
-def editions(nexts, sources, ids):
+def editions(nexts, sources, ids, ended=()):
     for n in nexts:
+        require(n["event_id"] not in ended, "next edition " + n["event_id"] + ": the series has ended")
         i, first, last = "next edition " + n["event_id"], date.fromisoformat(n["start_date"]), date.fromisoformat(n["end_date"])
         require(n["event_id"] in ids and n["quote"] and n["url"] in sources and n["use"] == "ready", i + ": no quote or source")
-        require(0 <= (last - first).days <= 10 and str(first.year) == n["edition_year"], i + ": dates out of order")
+        require(0 <= (last - first).days <= 10 and str(first.year) == n["edition_year"] and n["edition_year"] in n["quote"], i + ": dates out of order")
         days = [int(d) for d in re.findall(r"(?<!\d)\d{1,2}(?!\d)", n["dates_as_printed"])]
         require(days == [first.day, last.day] and first.strftime("%b") in n["dates_as_printed"], i + ": dates differ from the printed ones")
         require(fold(n["dates_as_printed"]) in fold(n["quote"]), i + ": dates differ from the printed ones")
@@ -143,7 +144,9 @@ def main():
     ids = {r["event_id"] for r in after}
     args = lambda n=new, h=holds: (held, n, h, old, sources, ids, orgs)
     joined = participation(*args())
-    editions(nexts, sources, ids)
+    require(len({(r["event_id"], r["edition_year"], r["edition_dates"]) for r in new}) == len({(r["event_id"], r["edition_year"]) for r in new}), "one edition has two sets of dates")
+    ended = {c["event_id"] for c in changes if c["status_new"]}
+    editions(nexts, sources, ids, ended)
 
     text = {}
     if a.store:
@@ -174,6 +177,7 @@ def main():
              ("contact detail", lambda: participation(*args(change(edition_name="Call 330-555-0100")))),
              ("booth is not the printed one", lambda: participation(*args(change(role_detail="Booth 9Z99")))),
              ("not the ones the new series names", lambda: series(events, added, [c for c in changes if c["event_id"] != merged], sources)),
+             ("the series has ended", lambda: editions([nexts[0] | {"event_id": closed}], sources, ids, ended)),
              ("differ from the printed", lambda: editions([nexts[0] | {"end_date": nexts[0]["start_date"]}], sources, ids)),
              ("without naming its successor", lambda: series(events, added, alter(merged, note_added="Merged."), sources)),
              ("without naming its successor", lambda: series(events, [added[0] | {"trade_names": ""}], changes, sources)),

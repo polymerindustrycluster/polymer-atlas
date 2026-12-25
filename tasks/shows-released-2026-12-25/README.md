@@ -7,8 +7,9 @@ Claim `atlas-shows-released-1225`. First user: a PIC member deciding which 2027 
 
 ## The two owner rulings, 2026-12-25
 
-1. **"Add the rows."** The [December 24 refresh](../trade-show-refresh-2026-12-24/README.md) held 57 listings and 5 series only because a site's
-   robots.txt or terms tell automated readers to stay out (owner question 2 there). The owner released them. Every other rule still applies.
+1. **"Add the rows."** The [December 24 refresh](../trade-show-refresh-2026-12-24/README.md) held 57 listings and 5 series only over
+   robots.txt or site terms (owner question 2 there). For AMPP and the series sites, those bar automated readers. JEC World's terms could not be read, so nobody
+   knows whether they do. The owner released all of them. Every other rule still applies.
 2. **"One new show."** Add the Global FilmTech Forum and mark the two older AMI film shows as merged into it. Their history stays (owner question 1).
 
 ## Result
