@@ -1,0 +1,142 @@
+"""Check the new-source plant packet: counts, verdict words, hashes, Atlas IDs, independent evidence and no contact details."""
+import collections
+import copy
+import csv
+import glob
+import hashlib
+from pathlib import Path
+import re
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+FILES = ("plants", "already_listed", "status", "rows", "lists", "sources", "capture")
+COUNTS = {"plants": 119, "already_listed": 9, "status": 58, "rows": 1628, "lists": 21, "capture": 195}
+WORDS = ("VERIFIED", "REJECT", "STILL_UNCERTAIN")
+STATUS = {"active", "idled", "unknown", ""}  # never "closed": no page here says an Atlas plant has closed
+WITHHELD = "name withheld: source is leads only"
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?<!\d)\(?[2-9]\d\d\)?[-. ]\d{3}[-. ]\d{4}(?!\d)")
+# Lists and state releases are leads only, so no confirmed plant may cite one.
+LISTS = re.compile(r"//[^/]*(fmcs\.gov|penndot|ohio\.gov|state\.oh\.us|txdot\.gov|wisconsindot|dot\.ny\.gov|sbir\.gov|usaspending|nhtsa|arcgis|"
+                   r"environmentalintegrity|nc\.gov|in\.gov)")
+
+
+def load():
+    return {n: list(csv.DictReader(open(HERE / f"{n}.csv", encoding="utf-8", newline=""))) for n in FILES}
+
+
+def held():
+    ids = set()
+    for kind, key in (("sites", "site_id"), ("organizations", "org_id")):
+        for path in glob.glob(str(ROOT / f"data/{kind}_*.csv")):
+            ids |= {r[key] for r in csv.DictReader(open(path, encoding="utf-8", newline=""))}
+    return ids
+
+
+def problems(d, ids):
+    out = []
+
+    def need(ok, text):
+        if not ok:
+            out.append(text)
+    counts = {n: len(d[n]) for n in COUNTS}
+    need(counts == COUNTS, f"row counts {counts}")
+    tally = collections.Counter(r["verdict"].split()[0] for r in d["rows"])
+    need(tally == {"VERIFIED": 116, "DUPLICATE_OF": 231, "REJECT": 109, "STILL_UNCERTAIN": 1172}, f"verdict counts {dict(tally)}")
+    need(collections.Counter(p["verdict"] for p in d["plants"]) == {"VERIFIED": 95, "STILL_UNCERTAIN": 24}, "plant verdict counts")
+    by_list = collections.Counter(r["source_id"] for r in d["rows"])
+    need({r["source_id"]: int(r["rows"]) for r in d["lists"]} == by_list, "lists.csv does not match rows.csv")
+    for name, key in (("rows", "row_id"), ("plants", "packet_id"), ("status", "status_id")):
+        need(len({r[key] for r in d[name]}) == len(d[name]), f"{name}: repeated {key}")
+    verdict = {r["row_id"]: r["verdict"] for r in d["rows"]}
+    for r in d["rows"] + d["status"]:
+        v, key = r["verdict"], r.get("row_id") or r.get("status_id")
+        if v.startswith("DUPLICATE_OF "):
+            need(v.split()[1] in ids, f"{key}: {v} is not a held record")
+        else:
+            need(v in WORDS, f"{key}: verdict {v!r}")
+    for r in d["rows"]:
+        need(r["fact"] or r["verdict"].startswith("DUPLICATE_OF"), f"{r['row_id']}: {r['verdict']} without a fact")
+        if r["source_id"] == "fmcs-f7-notices" and r["verdict"] == "STILL_UNCERTAIN" and not re.match(r"NSP-|already|see status", r["fact"]):
+            need(r["company"] == WITHHELD, f"{r['row_id']}: names an FMCS lead")
+    hashed, seen = {s["url"] for s in d["sources"]}, set()
+    captured = {(c["record_id"], c["url"]) for c in d["capture"]}
+    for p in d["plants"]:
+        i = p["packet_id"]
+        for row in p["lane_rows"].split(";"):
+            need(verdict.get(row) == p["verdict"], f"{i}: row {row} disagrees")
+        place = (re.sub(r"\W", "", p["street"].lower()) or p["company"], p["city"].lower(), p["state"])
+        need(place not in seen, f"{i}: same place twice")
+        seen.add(place)
+        need(not p["org_id"] or p["org_id"] in ids, f"{i}: {p['org_id']} is not held")
+        if p["verdict"] == "VERIFIED":
+            need(p["claude_reader"] == p["openai_reader"] == "confirmed", f"{i}: VERIFIED without both readers")
+            need(all(p[k] for k in ("making_quote", "place_quote", "city", "state")), f"{i}: VERIFIED without making and place")
+            for url in [p["making_url"], p["place_url"]] + [u for u in p["support_url"].split(" | ") if u]:
+                need(url in hashed, f"{i}: {url} is not in sources.csv")
+                need(not LISTS.search(url), f"{i}: rests on a list that is leads only")
+                need("osha.gov" in url or (i, url) in captured, f"{i}: {url} is not in capture.csv")
+        else:
+            need(p["settling_fact"], f"{i}: STILL_UNCERTAIN without a settling fact")
+    confirmed = {p["packet_id"] for p in d["plants"] if p["verdict"] == "VERIFIED"}
+    changed = {s["atlas_site_id"] for s in d["status"] if s["proposed_status"]}
+    for c in d["capture"]:
+        need(c["record_id"] in confirmed | changed, f"capture: {c['record_id']} is not confirmed")
+        need(len(c["quote"]) >= 20, f"capture: {c['record_id']} quote under 20 characters")
+    for s in d["status"]:
+        i = s["status_id"]
+        need(verdict.get(i) == s["verdict"], f"{i}: rows.csv disagrees")
+        need(s["verdict"] != "STILL_UNCERTAIN" or s["settling_fact"], f"{i}: STILL_UNCERTAIN without a settling fact")
+        need(s["proposed_status"] in STATUS, f"{i}: proposed {s['proposed_status']!r}")
+        need(not s["atlas_site_id"] or s["atlas_site_id"] in ids, f"{i}: site not held")
+    for name in FILES:
+        for r in d[name]:
+            for k, v in r.items():
+                if "url" not in k and CONTACT.search(v):
+                    out.append(f"{name}: contact detail in {k}: {v[:60]}")
+    return out
+
+
+def hashes():
+    lines = (HERE / "INPUTS.sha256").read_text().splitlines()
+    return [f"hash differs: {path}" for want, path in (x.split("  ", 1) for x in lines)
+            if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != want]
+
+
+def self_test(d, ids):
+    def first(name, test):
+        return next(i for i, r in enumerate(d[name]) if test(r))
+    good, unsure = (first("plants", lambda p, v=v: p["verdict"] == v) for v in ("VERIFIED", "STILL_UNCERTAIN"))
+    lead, dup = first("rows", lambda r: r["company"] == WITHHELD), first("rows", lambda r: r["verdict"].startswith("DUPLICATE_OF"))
+    rej, listed = first("rows", lambda r: r["verdict"] == "REJECT"), "https://www.fmcs.gov/x"
+    edits = [[("plants", good, "openai_reader", "not supported")], [("plants", good, "place_quote", "")],
+             [("plants", good, "making_url", d["plants"][good]["making_url"] + "x")],
+             [("plants", good, "place_quote", "call 330-555-0100")], [("plants", good, "making_quote", "write to sales@example.com")],
+             [("plants", unsure, "settling_fact", "")], [("plants", unsure, "verdict", "VERIFIED")], [("rows", lead, "company", "A Company")],
+             [("rows", dup, "verdict", "DUPLICATE_OF SITE-999999")], [("rows", rej, "fact", "")], [("rows", rej, "verdict", "REJECTED")],
+             [("status", 0, "proposed_status", "closed")], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")],
+             [("capture", 0, "quote", "short")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
+    missed = []
+    for edit in edits:
+        bad = copy.deepcopy(d)
+        for name, i, key, value in edit:
+            bad[name][i][key] = value
+        if not problems(bad, ids):
+            missed.append(str(edit))
+    bad = copy.deepcopy(d)  # a plant that cites the list itself, with the page in both source files
+    bad["plants"][good]["making_url"] = listed
+    bad["sources"][0]["url"] = bad["capture"][0]["url"] = listed
+    if not any("leads only" in p for p in problems(bad, ids)):
+        missed.append("a plant that rests on the list")
+    return missed, len(edits) + 1
+
+
+if __name__ == "__main__":
+    data, known = load(), held()
+    found = problems(data, known) + hashes()
+    if "--self-test" in sys.argv:
+        missed, n = self_test(data, known)
+        found += [f"planted error not refused: {m}" for m in missed]
+        print(f"planted errors refused: {n - len(missed)} of {n}")
+    print("\n".join(found) or "OK: 95 new plants confirmed, 24 unsettled, 58 status rows, 1,628 rows accounted for")
+    sys.exit(bool(found))
