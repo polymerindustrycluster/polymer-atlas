@@ -4,7 +4,7 @@ Built by: Claude (Anthropic)
 
 Claim `atlas-testing-labs-1225`. First user: a manufacturer who needs a named test run, or a PIC staff member sending them to a lab. Check use on 2027-01-25.
 
-**This is a review packet. Nothing here is in `data/` yet.** Each offer needs a reading by a second model family first.
+**This is a review packet. Nothing here is in `data/` yet.** OpenAI's model has now read every row and confirmed 2,243 of the 3,125 offers.
 
 On December 25, 2026, Claude read the websites of 111 labs that have no test offering in the Atlas. A second Claude reader then tried to prove each entry wrong. A script found 3,224 of the 3,268 quotes in the saved pages. Of the other 44, 27 come from images of price lists, and 17 pages were not kept, so read those first.
 
@@ -19,7 +19,19 @@ On December 25, 2026, Claude read the websites of 111 labs that have no test off
 
 The Atlas holds 239 offers from 16 hosts today.
 
-**Start with 271 offers at 38 labs.** The lab and the method are both already in the Atlas, and the lab's page offers the test to customers. They need no new organization or method.
+**Start with 150 offers.** The lab and the method are both already in the Atlas, the lab's page offers the test to customers, and OpenAI confirmed them. They need no new organization or method. Another 121 meet the
+first two tests but were not confirmed.
+
+## OpenAI's reading, December 25, 2026
+
+| | Confirmed | Not supported | Wrong | Cannot tell | Page not read |
+|---|---:|---:|---:|---:|---:|
+| Offers | 2,243 | 700 | 55 | 54 | 73 |
+| Accreditation scopes | 117 | 10 | 16 | 0 | 0 |
+
+`openai_reader` is `confirmed`, `not supported`, `wrong`, `cannot tell`, `page not read` or `not sent`, and `openai_reason` says what was missing. "Not supported" means the cited page does not show the fact, not that the fact is
+false. Claude wrote the instructions the OpenAI reader followed, and it read our copy of each page as text, so words in pictures were missed. A test before the run planted 54 false claims and the reader caught 53; the
+54th turned out to be true.
 
 ## Files
 
