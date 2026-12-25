@@ -31,7 +31,7 @@ def page_text(raw):
 
 
 def problems(offers, held, sources, hosts, methods, before, texts=None):
-    """before: (host, method) pairs with a live offer at the base. texts: {page address: [page text]} when the store is given."""
+    """before: (host, method) pairs with a live offer at the base. texts: {saved file name: page text} when the store is given."""
     bad, seen = [], set()
     addresses = {s["url"] for s in sources}
     read = {(s["url"], s["path"].rsplit("/", 1)[1], s["read_on"]) for s in sources}
@@ -65,10 +65,12 @@ def problems(offers, held, sources, hosts, methods, before, texts=None):
             bad.append(name + ": semicolon in a plain text field")
         if any(PRIVATE.search(v) for c, v in o.items() if c not in ("source_ref", "fee_url", "page")):
             bad.append(name + ": contact details")
-        for address, quote in ((o["source_ref"], o["quote"]), (o["fee_url"] or o["source_ref"], o["fee_quote"])):
-            if address not in addresses:
-                bad.append(name + ": page missing from sources.csv")
-            elif texts is not None and not any(key(quote) in t for t in texts[address]):
+        if o["fee_url"] and o["fee_url"] not in addresses:
+            bad.append(name + ": fee page missing from sources.csv")
+        elif texts is not None:
+            own = texts.get(o["page"], "")
+            fee = [texts[s["path"].rsplit("/", 1)[1]] for s in sources if s["url"] == o["fee_url"]] or [own]
+            if key(o["quote"]) not in own or not any(key(o["fee_quote"]) in t for t in fee):
                 bad.append(name + ": quote not on its saved page")
     for h in held:
         if h["verdict"] not in VERDICTS or not h["reason"] or h["verdict"] == "STILL_UNCERTAIN" and not h["settling_fact"]:
@@ -134,7 +136,7 @@ def main():
             raw = (a.store / s["path"]).read_bytes()
             if hashlib.sha256(raw).hexdigest() != s["sha256"]:
                 sys.exit("checksum differs: " + s["path"])
-            texts.setdefault(s["url"], []).append(page_text(raw))
+            texts[s["path"].rsplit("/", 1)[1]] = page_text(raw)
     data = build.ROOT / "data"
     hosts = {r["org_id"]: r["website"] for p in [*data.glob("organizations_*.csv"), data / "ecosystem.csv"] for r in build.read(p)}
     methods = {r["method_id"]: r["standard_code"] for r in build.read(data / "test_methods.csv")}
