@@ -938,6 +938,8 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-equipment-wave-3-1224 2026-12-24` **Ohio testing and pilot equipment, wave 3.** 599 instruments and lines at 30 Ohio hosts, 24 access corrections, and 6 industry statements for Ohio faculty. [Replay](equipment-wave-3-2026-12-24/README.md)
 
+- [ ] `claimed:atlas-late-review-fixes-1225 2026-12-25` **Corrections from the late second reading of #699 to #705.** Access on 99 Ohio instruments, one class, 24 reading dates, one trade name and 16 log lines. First user: a company checking whether an Ohio lab sells testing to outsiders. Check use on 2027-01-24. [Replay](late-review-fixes-2026-12-25/README.md)
+
 - [ ] `claimed:claude-code 2026-12-24` **Trade show refresh (`atlas-shows-1224`).** 322 participation rows at 22 show series, 70 series read again, one Hexion row corrected to Momentive, and 60 next editions listed for the conferences repo. First user: a PIC member choosing 2027 shows. Check use on 2027-01-24. [Replay](trade-show-refresh-2026-12-24/README.md)
 - [ ] `claimed:claude-code 2026-12-24` **Testing and pilot equipment outside Ohio.** 2,494 instruments and lines at 77 hosts in 34 states, and a state filter in the Lab Finder. First user: a company looking for a lab that can test or run its material when no Ohio lab can. Check use on 2027-01-24. [Replay](equipment-national-2026-12-24/README.md)
 - [ ] `claimed:claude-code 2026-12-25` **Tests that 17 labs run for outside customers (`atlas-lab-offers-1225`).** 98 offers at 15 hosts, from the pages read on December 24 and 25. 52 more are held with a reason. First user: a manufacturer who needs a named test run. Check use on 2027-01-25. [Replay](lab-offers-2026-12-25/README.md)

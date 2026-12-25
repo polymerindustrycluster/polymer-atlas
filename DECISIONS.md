@@ -1525,3 +1525,20 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
 - **Scope:** a site's size from an OSHA Form 300A filing, and nothing else. Until now the company field counted only for cut CY2021 names. The street, city,
   ZIP, date and parent-name rules are unchanged, and a filing whose plant field may name another firm is held, by the signs listed in SCHEMA §4.13, v1.24.4.
 - **Decided by:** the repo owner, in session, 2026-12-24.
+
+## 2026-12-25 · Owner rulings, about 04:40 UTC: new companies, plant proof, passed closings and instrument types
+
+Rulings 9 to 12 of December 25. Rulings 1 to 8 are in their own entry, added by #722. Asked as multiple choice. The text after each quoted answer is Claude's summary. None is in force until its
+branch merges with its SCHEMA revision.
+
+9. **New companies: "Yes, any state (Recommended)".** A new company outside Ohio may enter the Atlas on the OSHA filing for its one plant. The filing must name the company and match the address. The
+   row is grade C, and its headquarters stays blank unless a source shows it. Until now this route worked only for companies whose plants are all in Ohio. Branch
+   `agent/claude-code/osha-new-plant-rules`, SCHEMA v1.24.6.
+10. **Plant proof: "Yes, with address (Recommended)".** The company field on an OSHA filing may prove that a new plant exists when the plant field is only a label, the address matches and no other
+    company files there. This widens the December 24 ruling above, which let the company field prove size and nothing else. Same branch.
+11. **Passed closings: "Change to unknown (Recommended)".** A plant whose announced closing date has passed, with no source saying it closed, goes from `active` to `unknown` with a dated note. The
+    question covered up to eight plants. Branch `agent/claude-code/passed-closings-1225`, SCHEMA v1.24.8.
+12. **Instrument types: "Add five types (Recommended)".** `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and `surface_area_porosity`. 909 of 3,209 instruments sit under
+    `other_specified_in_notes`, where nobody can find them by type. Branch `agent/claude-code/equipment-classes-1225`, SCHEMA v1.24.7.
+
+**Decided by:** the repo owner, in session, 2026-12-25 UTC (late evening of December 24, Eastern).
