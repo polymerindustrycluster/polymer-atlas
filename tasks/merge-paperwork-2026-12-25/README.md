@@ -7,7 +7,7 @@ setting changes. `CONTRIBUTING.md` shows the lines to write.
 | Rule | Blocks | Planted errors (`scripts/test_pr_paperwork.py`) |
 |---|---|---|
 | Claim | no claim line added to `tasks/QUEUE.md`, and none named that stands there | `TestClaim` |
-| Sources | a `data/` change with no `Sources:` line, an id that is not in the register or not on `docs/SOURCES.md`, a source not marked pulled, or evidence from a site or named source that the register does not mention | `TestSources` |
+| Sources | a `data/` change with no `Sources:` line, an id that is not in the register or not on `docs/SOURCES.md`, a source not marked pulled, or evidence from a site or named source that no pulled and listed entry mentions | `TestSources` |
 | Row counts | a `Rows:` line that is missing or differs from the diff in any table | `TestRows` |
 | Reviews | fewer families than AGENTS.md section 2a rule 4 asks for at the current head, or a refusal there | `TestReviews`, `TestCollected` |
 
@@ -19,8 +19,8 @@ It runs when a pull request opens, gets a commit or has its description edited, 
 comment. A comment run starts from `main`, looks up the pull request's current head and replaces the `pr-rules` result on it.
 Only the pull request's number passes from the event to a command. The text is read through the API and matched to patterns.
 
-- **Merging `main` in** keeps the records when the pull request's own changes stay the same, leaving line positions aside. A
-  change slipped into the merge commit does not pass.
+- **Merging `main` in** keeps the records. The check repeats the merge on the commit that was read and wants the same files. A
+  conflict settled by hand needs new records, except in `tasks/QUEUE.md`, where the pull request's own lines must be the same.
 - **Docs-only and bot pull requests** need a claim and one review. On a branch that does not name its builder, the
   description says `Built by: <model> (<company>)`.
 - **Forks** get the same rules. Fork runs remain untested.
@@ -50,7 +50,7 @@ were judged with the comments they had when they merged.
 - **Who wrote a waiver.** The check finds the "review waiver" line in `DECISIONS.md`. Whoever merges must see that the owner
   gave it, as with the size waiver.
 - **Sources outside evidence rows.** A company's own site and a news site each count under one register entry, so a new one
-  raises nothing. In other tables the check relies on the `Sources:` line, and it cannot tell that a line omits a source.
+  raises nothing. In other tables the check relies on the `Sources:` line, and it cannot tell that a line omits a source that is registered.
 - **Rows outside tables.** Data files that are not CSV tables in `data/` are listed and not counted.
 - **Review rounds and findings.** It reads the verdict, not the reasoning. `Review: mechanical` is checked only for no added
   evidence rows and a `check.py`.

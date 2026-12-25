@@ -306,21 +306,28 @@ def gh_json(path, *args):
     return [json.loads(ln) for ln in out.splitlines()] if "--jq" in args else json.loads(out)
 
 
-def own_diff(base_ref, commit):
-    """What the PR itself changes as of `commit`: its diff from main without positions, so merging main in changes nothing."""
-    base = git("merge-base", base_ref, commit).strip()
-    diff = git("diff", "-U0", "--no-renames", "--no-ext-diff", "--no-textconv", "--no-color", "--binary", "--full-index", f"{base}..{commit}")
-    return [re.sub(r"^@@ .*", "@@", ln) for ln in diff.split("\n") if not re.match(r"index [0-9a-f]{40}\.\.[0-9a-f]{40}", ln)]
+QUEUE = "tasks/QUEUE.md"
+
+
+def queue_lines(base_ref, commit):
+    """The lines a PR changes in the queue as of `commit`, without their positions."""
+    diff = git("diff", "-U0", git("merge-base", base_ref, commit).strip(), commit, "--", QUEUE)
+    return [ln for ln in diff.splitlines() if ln[:1] in "+-"]
 
 
 def covered(base_ref, head, shas):
-    """The commits among `shas` in the head's history after which the PR's own changes are the same as at the head."""
-    out, mine = [], None
+    """The commits among `shas` that differ from the head only by main being merged in: git merges main into the commit
+    again and must get the head's files. Every PR appends to the queue, so its merges conflict; there the PR's own lines
+    must be the same."""
+    out, main = [], git("merge-base", base_ref, head).strip()
     for sha in shas:
         if _git("merge-base", "--is-ancestor", sha, head).returncode:
             continue  # not in this PR's history, unknown, or an ambiguous short form
-        mine = mine or own_diff(base_ref, head)
-        if git("rev-parse", sha + "^{commit}").strip() == head or own_diff(base_ref, sha) == mine:
+        r = _git("merge-tree", "--write-tree", "--no-messages", sha, main)
+        if r.returncode not in (0, 1):
+            raise InspectionError(f"could not repeat the merge of main into {sha[:12]}")
+        differ = git("diff", "--name-only", "-z", "--no-renames", r.stdout.split()[0], head).split("\0")
+        if set(differ) <= {"", QUEUE} and queue_lines(base_ref, sha) == queue_lines(base_ref, head):
             out.append(sha)
     return out
 
@@ -361,7 +368,7 @@ def collect_paperwork(f, base_ref, base, head):
         if "evidence" in map(paper.table_of, tables):
             old, new = evidence_refs(base), evidence_refs(head)
             known = {n for _, ref in old.values() for n in paper.source_names(ref)}
-            f["unregistered"] = paper.unregistered([v for k, v in new.items() if old.get(k) != v], known, reg)
+            f["unregistered"] = paper.unregistered([v for k, v in new.items() if old.get(k) != v], known, paper.in_use(reg, page))
 
 
 def read_text(f):
@@ -378,14 +385,17 @@ def read_text(f):
 
 
 def text_changed(f):
-    """Read the text again; True when it differs from what was judged. Two runs on one head can overlap, and the slower
-    one may have posted a verdict on older text."""
-    old = (f.get("body"), f.get("comments"))
+    """Read the text again; True when the verdict may no longer hold. Two runs on one head can overlap, and the slower one
+    may have posted a verdict on older text."""
+    failed = "reading the description or the comments again failed"
+    state = lambda: (f.get("body"), f.get("comments"), list(f["uninspectable"]))
+    old = state()
+    f["uninspectable"] = [x for x in f["uninspectable"] if x != failed]
     try:
         read_text(f)
-    except (InspectionError, *GH_ERRORS) as e:
-        f["uninspectable"].append(f"reading the description or the comments again failed: {type(e).__name__}")
-    return (f.get("body"), f.get("comments")) != old
+    except Exception:
+        f["uninspectable"].append(failed)
+    return state() != old
 
 
 def collect(pr_number, base_ref=None):

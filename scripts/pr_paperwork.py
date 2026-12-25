@@ -88,9 +88,9 @@ def source_names(ref):
     return hosts or [" ".join(re.findall(r"[a-z&.-]+", ref.lower())[:2])]
 
 
-def unregistered(added, known, register_text):
-    """Hosts and named sources that the added evidence rows cite, no evidence row on main cites, and the register does not mention."""
-    entries = [" ".join(r).lower() for r in csv.reader(io.StringIO(register_text))]
+def unregistered(added, known, entries):
+    """Hosts and named sources that the added evidence rows cite, that no evidence row on main cites and no register entry
+    in `entries` mentions."""
     names = {n for cls, ref in added if cls not in PAGE_CLASSES for n in source_names(ref)}
 
     def mentioned(name):  # one entry holds every word of the name
@@ -102,6 +102,12 @@ def register_ids(csv_text, md_text):
     """source_id -> (status, the page lists it). docs/SOURCES.md names a source in the first cell of a table row."""
     names = {re.split(r"(?<!\\)\|", ln)[1].replace("\\|", "|").strip() for ln in md_text.splitlines() if ln.startswith("|")}
     return {r["source_id"]: (r["status"], r["source_name"].strip() in names) for r in csv.DictReader(io.StringIO(csv_text))}
+
+
+def in_use(csv_text, md_text):
+    """The text of each register entry that a PR may rely on: pulled, and listed on docs/SOURCES.md."""
+    good = {i for i, (status, listed) in register_ids(csv_text, md_text).items() if status in USED and listed}
+    return [" ".join(map(str, r.values())).lower() for r in csv.DictReader(io.StringIO(csv_text)) if r["source_id"] in good]
 
 
 # ---------------------------------------------------------------- review records
@@ -125,7 +131,7 @@ def record(body):
     else:
         flat = re.sub(r"\*\*|`+", "", text)
         read = [(m[2] or m[3], m[1] or m[4]) for m in
-                re.finditer(rf"{VERDICT} (?:at )?([0-9a-f]{{40}})\b|\bVerdict at ([0-9a-f]{{40}}): {VERDICT}\b", flat)]
+                re.finditer(rf"(?m)(?:^|[·:.] )\W*{VERDICT} (?:at )?([0-9a-f]{{40}})\b|^\W*Verdict at ([0-9a-f]{{40}}): {VERDICT}\b", flat)]
         if len(dict(read)) < len(set(read)):
             read = []  # both verdicts for one commit
     if not family:
@@ -159,7 +165,7 @@ def check_claim(f, out):
     """tasks/QUEUE.md holds the claim: the PR adds it, or the description names one that is already there."""
     if blind := lacks(f, "body", "queue", "queue_added"):
         return [], blind
-    held, mine = claims(f["queue"]), "`claimed:" in f["queue_added"]
+    held, mine = claims(f["queue"]), bool(re.search(r"(?m)^- \[ \] `claimed:[\w.-]+ \d{4}-\d\d-\d\d`", f["queue_added"]))
     named = {t.rstrip(".") for ln in visible(f["body"]).split("\n") if re.match(r"(?:task )?claim(?:ed)?\b", plain(ln), re.I)
              for t in re.findall(r"[A-Za-z0-9][\w.-]*-[\w.-]+", ln)}
     out.append(f"inspected: {len(held)} claims in tasks/QUEUE.md; the PR adds {'one' if mine else 'none'}; the description "
@@ -197,7 +203,7 @@ def check_sources(f, out):
         elif status not in USED:
             fails.append(f"source {i!r} is registered as {status!r}: a source in use is `pulled`")
     if f["unregistered"]:
-        fails.append("evidence rows cite sources that no evidence on main cites and docs/sources_registry.csv does not mention: "
+        fails.append("evidence rows cite sources that no evidence on main cites, and that no entry of docs/sources_registry.csv marked pulled and listed on docs/SOURCES.md mentions: "
                      + ", ".join(f["unregistered"][:10]))
     return fails, []
 

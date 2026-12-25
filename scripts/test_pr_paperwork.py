@@ -73,6 +73,7 @@ class TestClaim(Case):
     def test_a_claim_line_the_pr_adds_is_enough(self):
         self.ok(p.check_claim, data(body="", queue_added="- [ ] `claimed:atlas-new-1225 2026-12-25` **New.**"))
         self.ok(p.check_claim, data(body="", queue_added="- [ ] `claimed:claude-code 2026-12-25` **New.**"))
+        self.fails(p.check_claim, data(body="", queue_added="Use the format `claimed:<id> <date>`. A line says `claimed:x 2026-12-25`."), "no claim")
         self.fails(p.check_claim, data(body="", queue_added="- [x] `done 2026-12-25 (PR #1)` **Old.**"), "no claim")
 
     def test_a_claim_held_by_a_harness_names_the_task_in_code_marks(self):
@@ -102,11 +103,17 @@ class TestSources(Case):
         added = [("government_filing", "OSHA inspection 123, https://www.osha.gov/x?id=1"), ("own_site", "https://acme.example/"),
                  ("press", "https://news.example/a"), ("registry", "EPA ECHO facility filing 77"), ("directory", "https://www.list.example/m"),
                  ("government_filing", "Iowa DNR permit 9")]
-        self.assertEqual(p.unregistered(added, known, "ECHO, the EPA  ECHO export; see https://sub.list.example.org\nIowa roads\nOhio DNR"), ["iowa dnr", "list.example"])
-        self.assertEqual(p.unregistered(added, known, "epa echo; https://www.list.example/m; Iowa DNR"), ["list.example"])
-        self.assertEqual(p.unregistered(added, known, "epa echo; https://list.example/m; Iowa DNR"), [])
-        self.assertEqual(p.unregistered([("registry", "SAM.gov public extract 1")], set(), "sam-gov,SAM.gov entity data (API + public extract)"), [])
-        self.assertEqual(p.unregistered([("registry", "12345")], set(), "anything"), [""])
+        self.assertEqual(p.unregistered(added, known, ["echo, the epa echo export; see https://sub.list.example.org", "iowa roads", "ohio dnr"]), ["iowa dnr", "list.example"])
+        self.assertEqual(p.unregistered(added, known, ["epa echo; https://www.list.example/m; iowa dnr"]), ["list.example"])
+        self.assertEqual(p.unregistered(added, known, ["epa echo; https://list.example/m; iowa dnr"]), [])
+        self.assertEqual(p.unregistered([("registry", "SAM.gov public extract 1")], set(), ["sam-gov sam.gov entity data (api + public extract)"]), [])
+        self.assertEqual(p.unregistered([("registry", "12345")], set(), ["anything"]), [""])
+
+    def test_only_a_pulled_and_listed_entry_covers_a_citation(self):
+        reg = "source_id,source_name,status,url\na,A,pulled,https://a.gov\nb,B,candidate,https://b.gov\nc,C,pulled,https://c.gov\n"
+        entries = p.in_use(reg, "| A | x |\n| B | x |\n")
+        cites = [("registry", f"https://{x}.gov/1") for x in "abc"]
+        self.assertEqual(p.unregistered(cites, set(), entries), ["b.gov", "c.gov"])
 
     def test_register_and_page_are_read_together(self):
         got = p.register_ids('source_id,source_name,status\na,"Name | one",pulled\nb,Two,candidate\n', "| Source |\n|---|\n| Name \\| one | x |\n")
@@ -167,6 +174,7 @@ class TestReviews(Case):
                   "**Review record**\nModel: GPT-6\nHead: `" + NOW + "`, which it has not read\nVerdict: APPROVE",
                   "**Review record**\nModel: GPT-6\nHead: " + NOW + "\nHead: " + OLD + "\nVerdict: APPROVE",
                   "**Review record**\nModel: GPT-6\nHead: " + NOW + "\nVerdict: FIX_FIRST",
+                  "**Review record**\nModel: GPT-6\nI cannot APPROVE at " + NOW + "; the finding is open.",
                   "**Review record**\nModel: GPT-6\nHead: " + NOW + "\nVerdict: not APPROVE",
                   "Looks good.\n**Review record**\nModel: GPT-6\nHead: " + NOW + "\nVerdict: APPROVE",
                   "**Review record**\nModel: GPT-6\n```\nHead: " + NOW + "\nVerdict: APPROVE\n```\n",
@@ -222,7 +230,7 @@ class TestCollected(unittest.TestCase):
         self.commit("base")
         self.g("checkout", "-q", "-b", "pr")
         self.rows("E1", "E2", "E3")
-        self.write("tasks/QUEUE.md", "# q\n- `claimed:atlas-x 2026-12-25`\n")
+        self.write("tasks/QUEUE.md", "# q\n- [ ] `claimed:atlas-x 2026-12-25`\n")
         self.first = self.commit("batch")
 
     def g(self, *a):
@@ -277,6 +285,26 @@ class TestCollected(unittest.TestCase):
         self.commit("a change after the review")
         self.assertEqual(self.verdicts(self.collect(self.both(self.first)))[3], False)
 
+    def test_the_same_edit_in_another_place_is_a_new_change(self):
+        self.write("x.ini", "[a]\non=no\n[b]\non=no\n")
+        self.commit("settings")
+        self.g("checkout", "-q", "main"); self.g("merge", "-q", "pr"); self.g("checkout", "-q", "-b", "next")
+        self.write("x.ini", "[a]\non=yes\n[b]\non=no\n")
+        read = self.commit("first section")
+        self.write("x.ini", "[a]\non=no\n[b]\non=yes\n")
+        self.commit("second section")
+        self.assertEqual(self.collect(self.both(read))["covered"], [])
+
+    def test_a_merge_that_conflicts_in_the_queue_alone_keeps_the_records(self):
+        self.main_moves("tasks/QUEUE.md", "# q\n- [ ] `claimed:atlas-y 2026-12-25`\n")
+        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.org", "merge", "-q", "main"], capture_output=True)
+        self.write("tasks/QUEUE.md", "# q\n- [ ] `claimed:atlas-y 2026-12-25`\n- [ ] `claimed:atlas-x 2026-12-25`\n")
+        self.commit("merge main")
+        self.assertEqual(self.collect(self.both(self.first))["covered"], [self.first])
+        self.write("tasks/QUEUE.md", "# q\n- [ ] `claimed:atlas-y 2026-12-25`\n- [ ] `claimed:atlas-z 2026-12-25`\n")
+        self.commit("another claim")
+        self.assertEqual(self.collect(self.both(self.first))["covered"], [])
+
     def test_a_change_hidden_in_the_merge_commit_is_seen(self):
         self.main_moves()
         self.g("merge", "-q", "--no-commit", "--no-ff", "main")
@@ -303,6 +331,13 @@ class TestCollected(unittest.TestCase):
         self.commit("cite another source")
         f = self.collect([], body="Sources: none\nRows: evidence +0 ~2 -0")
         self.assertEqual((f["added_evidence_rows"], f["unregistered"]), (0, ["new.example"]))
+
+    def test_a_failed_second_read_replaces_the_pass(self):
+        f = self.collect(self.both(self.first))
+        with mock.patch.object(c, "gh_json", side_effect=ValueError):
+            self.assertTrue(c.text_changed(f))
+            self.assertEqual(c.run(f, lambda s: None), 1)
+            self.assertFalse(c.text_changed(f))
 
     def test_two_open_prs_on_one_commit_fail(self):
         twin = lambda number, state, sha=self.first: {"number": number, "state": state, "head": {"sha": sha}}
