@@ -795,13 +795,12 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
         return "HELD", "ita_entry_plant_not_active_in_us"
     if not zip5(site.get("zip")):
         return "HELD", "ita_entry_plant_zip_missing"  # the filing's ZIP must match one the record holds
-    records = [site] if base_idx.record("organizations", oid) else [site, idx.orgs.get(oid, {})]  # a new company is held to the same start
-    if any(r.get("verification_tier") not in ("C", "U") for r in records):
-        return "FAIL", "ita_entry_tier_above_c"
     rec = idx.record(table, rid)
+    if any(r.get("verification_tier") not in ("C", "U") for r in (site, rec)):
+        return "FAIL", "ita_entry_tier_above_c"
     if ev["tier_effect"] != f"supports_{rec['verification_tier']}" or (ev.get("address_role") or "") != ("physical" if claim == "address" else ""):
         return "FAIL", "ita_entry_tier_effect_or_address_role"
-    if any((v or "").strip() for r in records[1:] for k, v in r.items() if k.startswith("hq_")):
+    if any((v or "").strip() for k, v in rec.items() if k.startswith("hq_")):
         return "FAIL", "ita_entry_headquarters_from_plant_filing"
     on_site = dict(ev, record_table="sites", record_id=sid)
     verdict, reason, _ = judge(on_site, idx, final=True)  # form, name, street, city and ZIP, on the plant itself
@@ -811,7 +810,7 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
         return verdict, reason
     names, addr = strict_quote_parts(ev)
     form = ITA_ENTRY_DETAIL[claim].fullmatch(ev["claim_detail"])
-    if form.groupdict().get("code") not in (None, rec.get("naics_primary")):
+    if (code := form.groupdict().get("code")) and {code} != {rec.get("naics_primary"), site.get("naics_primary")}:  # one filing states one code
         return "FAIL", "ita_entry_code_differs"
     if claim in ("scope", "activity") and name_key(form["establishment"]) not in idx.org_keys(oid):
         return "HELD", "ita_entry_plant_field_is_a_label"
@@ -2967,7 +2966,8 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
     return "PASS", "filing_name_variant_bound"
 
 
-def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs):
+def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs, as_of=None):
+    """Settle, in place, the rows that need the base revision. as_of: the day a filing's age is read on (default today)."""
     additions = set()
     for oid, org in idx.tables["organizations"].items():
         held = base_idx.orgs.get(oid, {}).get("trade_names")
@@ -2990,10 +2990,12 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs)
                 alias = ev["claim_detail"].removeprefix("trade_names + ").partition("; quote: ")[0]
                 matched[(ev["record_id"], alias)] += 1
         elif result["reason"] == ITA_ENTRY_WAITS:
-            verdict, reason = ita_entry_result(ev, base_idx, idx)
-            cited = {idx.sites.get(e["record_id"], {}).get("org_id" if ev["record_table"] == "organizations" else "site_id") for e in head_evs
-                     if e["record_table"] == "sites" and e["source_ref"].split("; ")[:2] == ev["source_ref"].split("; ")[:2]}
-            if verdict == "PASS" and cited - {ev["record_id"]}:  # one filing is one plant
+            verdict, reason = ita_entry_result(ev, base_idx, idx, as_of)
+            filing = "; ".join(ev["source_ref"].split("; ")[:2]) + ";"  # the year and OSHA's record id
+            cited = {(e["record_table"], e["record_id"]) for e in head_evs if e["source_ref"].startswith(filing)}
+            owner = idx.sites[ev["record_id"]].get("org_id") if ev["record_table"] == "sites" else ev["record_id"]
+            plant = {ev["record_id"]} if ev["record_table"] == "sites" else {s for s, r in idx.sites.items() if r.get("org_id") == owner}
+            if verdict == "PASS" and cited - {("organizations", owner)} - {("sites", s) for s in plant}:  # one filing is one plant of one company
                 verdict, reason = "HELD", "ita_entry_filing_cited_for_another_plant"
         else:
             continue
