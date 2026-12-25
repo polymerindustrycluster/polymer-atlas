@@ -40,7 +40,7 @@ class VocabParity(unittest.TestCase):
         schema = (ROOT / "docs" / "SCHEMA.md").read_text(encoding="utf-8")
         table = schema.split("#### 3.7 Equipment classes", 1)[1].split("| Group | Terms |", 1)[1].split("\n\n", 1)[0]
         vocab = json.loads((ROOT / "docs" / "schema" / "vocab.json").read_text())
-        self.assertEqual(set(re.findall(r"`([a-z_]+)`", table)), set(vocab["vocabularies"]["EQUIPMENT_CLASSES"]["values"]))
+        self.assertEqual(set(re.findall(r"`([^`]+)`", table)), set(vocab["vocabularies"]["EQUIPMENT_CLASSES"]["values"]))
 
 
 if __name__ == "__main__":

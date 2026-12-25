@@ -983,7 +983,7 @@ with the instrument named in `notes`, and flag it for a vocabulary revision.
 |---|---|---|
 | `xps` | X-ray photoelectron spectroscopy (also called ESCA), alone or combined with UPS or Auger | Auger alone, ion scattering, X-ray fluorescence |
 | `contact_angle` | Contact angle goniometers and drop shape analyzers, and tensiometers used for contact angle or the surface energy of a solid | Tensiometers listed only for the surface tension of a liquid; a "goniometer" with no stated use |
-| `particle_size_analyzer` | Dynamic light scattering (with or without zeta potential), laser diffraction, particle tracking, acoustic and aerodynamic sizing, particle image analysis | Static or multi-angle light scattering alone, which gives molecular weight; zeta potential of solid surfaces |
+| `particle_size_analyzer` | Dynamic light scattering (with or without zeta potential), laser diffraction, particle tracking, acoustic and aerodynamic sizing, particle image analysis | Static or multi-angle light scattering listed for molecular weight, or listed with no stated use (laser diffraction for particle size belongs here whatever a page calls it); zeta potential of solid surfaces |
 | `uv_vis` | Ultraviolet-visible and UV-Vis-NIR spectrophotometers, for absorbance, transmittance or reflectance | Fluorometers, ellipsometers, color meters, near-infrared alone, and UV detectors on a chromatograph |
 | `surface_area_porosity` | Gas sorption (BET) surface area and pore size, mercury porosimetry, capillary flow porometry | Gas pycnometers, which give density or open-cell content |
 
