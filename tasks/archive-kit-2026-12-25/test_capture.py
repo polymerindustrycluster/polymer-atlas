@@ -51,8 +51,8 @@ class Fake(BaseHTTPRequestHandler):
             if s.refuse > 0:
                 s.refuse -= 1
                 return self.reply(429, b"slow down", Retry_After="0")
-            rows = [[ts, q["url"], f"D{hash(b)}"] for ts, b in sorted(s.copies.get(q["url"], {}).items())
-                    if q["from"] <= ts[:8] <= q["to"] and ts not in s.unlisted]
+            rows = [[ts, q["url"], f"D{hash(b)}"] for ts, b in sorted(s.copies.get(q["url"], {}).items(), key=lambda x: x[0])
+                    if b and q["from"] <= ts[:8] <= q["to"] and ts not in s.unlisted]
             return self.reply(200, [["timestamp", "original", "digest"]] + rows if rows else [])
         if u.path.startswith("/save/status/"):
             url, polls = s.jobs[u.path.rsplit("/", 1)[1]]
@@ -201,13 +201,41 @@ class CaptureTest(unittest.TestCase):
         self.s.plan[u], self.s.lands[u] = (ago(0), page(Q)), "https://g.example.com/"
         self.assertEqual(self.go(self.list((u, Q)))[0]["reason"], "the page now sends readers to another address")
 
-    def test_unsafe_addresses_are_held_without_any_request(self):
+    def test_unsafe_addresses_are_neither_sent_nor_written(self):
         bad = ["https://h.example.com/p?id=3", "https://h.example.com/" + "~" + "someone/", "https://h.example.com/x@y.com",
                "https://h.example.com/x%40y.com", "https://www.linkedin.com/company/x"]
         rows = self.go(self.list(*((u, Q) for u in bad)))
-        self.assertEqual({r["result"] for r in rows}, {"HELD"})
-        self.assertTrue(all(r["reason"].startswith("never submitted") for r in rows))
-        self.assertEqual(self.s.log, [])
+        self.assertEqual((rows, self.s.log), ([], []))
+        self.assertEqual(self.said.count("never submitted"), 4)
+        self.assertNotIn("example.com", self.said)
+
+    def test_a_look_only_miss_is_saved_on_the_next_normal_run(self):
+        u = "https://q.example.com/"
+        self.s.copies[u], self.s.plan[u] = {ago(30): page("Nothing useful.")}, (ago(0), page(Q))
+        self.assertEqual(self.go(self.list((u, Q)), "--look-only")[0]["result"], "TRY_AGAIN")
+        self.assertEqual(self.go(self.list((u, Q)))[0]["result"], "ADMITTED")
+
+    def test_a_new_copy_that_appears_late_is_picked_up_without_a_second_save(self):
+        u, ts = "https://r.example.com/", ago(0)
+        self.s.plan[u] = (ts, None)  # the save succeeds; the copy does not open yet
+        self.assertEqual(self.go(self.list((u, Q)))[0]["reason"], "the new copy is not readable yet")
+        self.s.plan[u] = (ts, page(Q))
+        self.assertEqual(self.go(self.list((u, Q)))[0]["result"], "ADMITTED")
+        self.assertEqual(self.saves(), [u])
+
+    def test_results_that_cannot_be_written_stop_the_run(self):
+        u = "https://s.example.com/"
+        self.s.copies[u] = {ago(3): page(Q)}
+        (self.dir / "captures").write_text("in the way")
+        self.go(self.list((u, Q)), code=2)
+        self.assertIn("could not write the results file", self.said)
+        self.assertIn("0 facts admitted", self.said)
+
+    def test_a_row_without_a_quote_is_never_admitted(self):
+        u = "https://t.example.com/"
+        self.s.copies[u] = {ago(3): page(Q)}
+        row = self.go(self.list((u, "")))[0]
+        self.assertEqual((row["result"], row["quote_offset"]), ("COPY_ONLY", ""))
 
     def test_key_is_never_written_shown_or_sent_elsewhere(self):
         u, v = "https://i.example.com/", "https://j.example.com/"

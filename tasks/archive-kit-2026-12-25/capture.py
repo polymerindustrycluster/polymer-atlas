@@ -15,7 +15,7 @@ New copies go through archive.org's signed Save Page Now service. The two keys a
 (KEY_VARS below, or name your own with --key-vars) and are sent only to the archive's save service: they are never
 printed, logged or written. Standard library plus this repo's scripts/check_evidence_binding.py, whose capture_text and
 decode_capture are the merge gate's own test of a copy."""
-import argparse, csv, hashlib, io, json, os, queue, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import argparse, collections, csv, hashlib, io, json, os, queue, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -40,6 +40,7 @@ PACE = {"lookup": 5.0, "replay": 2.0, "save": 6.0, "status": 2.0}
 WAIT = {"poll": 6.0, "job": 300.0, "fresh": (5, 15, 30, 60), "retry": (15, 60), "busy": 30.0, "429": 60.0, "429max": 1800.0}
 MAX_429 = 6  # refusals in a row before the run stops
 MAX_SILENT = 8  # pages in a row with no usable answer before the run stops
+GONE = "the copy does not open (HTTP 404)"
 LOOK = 3  # different existing copies to open for one page
 MARGIN = 60  # days kept clear of the two-year edge, because the facts are dated when they land, after this run
 
@@ -197,7 +198,7 @@ class Archive:
                 self.sleep(waits.pop(0))
                 continue
             if status != 200:
-                return f"the copy does not open (HTTP {status})"
+                return GONE if status == 404 else f"the copy does not open (HTTP {status})"
             try:
                 data = gate.decode_capture(body, head.get("Content-Encoding") or "")
                 return ts, original, data, gate.capture_text(data)
@@ -228,9 +229,9 @@ class Archive:
             status, _, body = self.ask("status", f"/save/status/{job}")
             reply = as_dict(body)
             if reply.get("status") == "success" and re.fullmatch(r"\d{14}", str(reply.get("timestamp"))):
-                original = str(reply.get("original_url") or url)
-                jobs.put(url, None)
+                original = str(reply.get("original_url") or url)  # the job stays open until its copy has been read
                 if not same_page(original, url):
+                    jobs.put(url, None)
                     return "the page now sends readers to another address"
                 return str(reply["timestamp"]), original
             if reply.get("status") == "error" or status == 404:
@@ -306,9 +307,6 @@ def place(rows, copy):
 
 def settle(archive, url, rows, jobs, since, until, look_only, known=()):
     """The output rows for one page."""
-    bad = url_problem(url)
-    if bad:
-        return [finish(r, "HELD", "never submitted: " + bad) for r in rows]
     copies, trouble, how = [], "", "existing copy"
 
     def whole(copy):
@@ -337,6 +335,9 @@ def settle(archive, url, rows, jobs, since, until, look_only, known=()):
         got = archive.save(url, jobs)
         if not isinstance(got, str):
             got = archive.replay(*got, url, waits=WAIT["fresh"])
+            if got == GONE:
+                raise Again("the new copy is not readable yet")
+            jobs.put(url, None)
         if isinstance(got, str):
             trouble = got
         elif not since <= got[0][:8] <= until:
@@ -348,15 +349,17 @@ def settle(archive, url, rows, jobs, since, until, look_only, known=()):
     for i, r in enumerate(rows):
         hits = [(n >= old, c, place([r], c)[0]) for n, c in enumerate(copies)]
         hits = [h for h in hits if h[2] >= 0]
-        if len(gate.norm_space(r["quote"])) < 20 and r["quote"]:
+        if r["quote"].strip() and len(gate.norm_space(r["quote"])) < 20:
             out.append(finish(r, "HELD", "quote under 20 characters"))
         elif hits:
             saved, copy, at = hits[-1] if hits[-1][0] else hits[0]
-            out.append(finish(r, "ADMITTED", "", how if saved else "existing copy", copy, at))
+            quoted = bool(r["quote"].strip())
+            out.append(finish(r, "ADMITTED" if quoted else "COPY_ONLY", "" if quoted else "the list gives no quote to test",
+                              how if saved else "existing copy", copy, at if quoted else ""))
+        elif look_only:  # never HELD: a new copy may still hold the quote
+            out.append(finish(r, "TRY_AGAIN", trouble or "no existing copy holds the quote; run without --look-only"))
         elif copies and (not trouble or len(copies) > old):
             out.append(finish(r, "HELD", "quote not in the copy's main text"))
-        elif look_only:
-            out.append(finish(r, "TRY_AGAIN", trouble or "no existing copy holds the quote; run without --look-only"))
         else:
             out.append(finish(r, "HELD", trouble or "no copy"))
     return out
@@ -373,7 +376,7 @@ def finish(row, result, reason, how="", copy=None, at=None):
             replace(kept, data)
         got |= dict(archive_ref=f"https://web.archive.org/web/{ts}/{original}", captured_at=day,
                     capture=f"https://web.archive.org/web/{ts}id_/{original}", capture_date=day, capture_sha256=sha,
-                    quote_offset=str(at) if row["quote"] else "",
+                    quote_offset=str(at),
                     same_bytes_as_page_read=("yes" if sha == row["page_sha256"] else "no") if row.get("page_sha256") else "")
     return got
 
@@ -414,10 +417,14 @@ def run(path, archive, args, budget):
         if header != OUT_COLS:
             raise SystemExit(f"{target}: not a file this script wrote")
         done = {key(r): r for r in old}
-    pages = {}
+    pages, unsafe = {}, collections.Counter(url_problem(r["url"]) for r in rows)
+    rows = [r for r in rows if not url_problem(r["url"])]
+    for why, n in unsafe.items():  # not sent, and not copied into a file that gets pushed
+        if why:
+            say(f"{path.stem}: {n} facts skipped, address never submitted: {why}")
     for r in rows:
         pages.setdefault(r["url"], {})[key(r)] = r  # one request per page, however many facts rest on it
-    skip = ("ADMITTED",) if args.retry_held else ("ADMITTED", "HELD")
+    skip = ("ADMITTED", "COPY_ONLY") if args.retry_held else ("ADMITTED", "COPY_ONLY", "HELD")
     todo = [u for u, rs in pages.items() if any(done.get(k, {}).get("result") not in skip for k in rs)]
     say(f"{path.stem}: {len(rows)} facts on {len(pages)} pages; {len(pages) - len(todo)} pages already done, {len(todo)} to do")
     if budget is not None:
@@ -437,8 +444,9 @@ def run(path, archive, args, budget):
 
     def keep(url, got):
         with lock:
-            done.update({key(r): r for r in got})
-            replace(target, as_csv([done[key(r)] for r in rows if key(r) in done]))
+            new = done | {key(r): r for r in got}
+            replace(target, as_csv([new[key(r)] for r in rows if key(r) in new]))
+            done.update(new)  # only what is on disk counts as done
             count[0] += 1
             left = (time.monotonic() - began) / count[0] * (len(todo) - count[0])
             line = f"{path.stem} {count[0]}/{len(todo)}  {got[0]['result']:<9} {url[:60]}  about {left / 60:.0f} min left"
@@ -462,7 +470,11 @@ def run(path, archive, args, budget):
             except Exception as e:  # one odd page must not end the run; only the kind of error is kept
                 got = [finish(r, "TRY_AGAIN", "unexpected " + type(e).__name__) for r in mine]
             # an admitted fact is never traded for a worse answer on a later pass
-            keep(url, [done[key(r)] if done.get(key(r), {}).get("result") == "ADMITTED" else r for r in got])
+            try:
+                keep(url, [done[key(r)] if done.get(key(r), {}).get("result") == "ADMITTED" else r for r in got])
+            except OSError as e:
+                archive.why_stopped = archive.why_stopped or f"could not write the results file ({type(e).__name__})"
+                archive.stop.set()
             if silent[0] >= MAX_SILENT:
                 archive.why_stopped = archive.why_stopped or f"{MAX_SILENT} pages in a row got no usable answer from the archive"
                 archive.stop.set()
@@ -479,8 +491,9 @@ def run(path, archive, args, budget):
     for t in crew:
         t.join(timeout=5)
     with lock:  # nothing is half written after this point
-        tally = {k: sum(r["result"] == k for r in done.values()) for k in ("ADMITTED", "HELD", "TRY_AGAIN")}
-        say(f"{path.stem}: {tally['ADMITTED']} facts admitted, {tally['HELD']} held, {tally['TRY_AGAIN']} to try again. {target}")
+        tally = {k: sum(r["result"] == k for r in done.values()) for k in ("ADMITTED", "HELD", "TRY_AGAIN", "COPY_ONLY")}
+        say(f"{path.stem}: {tally['ADMITTED']} facts admitted, {tally['HELD']} held, {tally['TRY_AGAIN']} to try again"
+            + (f", {tally['COPY_ONLY']} copies with no quote to test" if tally["COPY_ONLY"] else "") + f". {target}")
         if archive.stop.is_set():
             say(f"Stopped: {archive.why_stopped}. Run the same command again to carry on.")
             sys.stdout.flush()

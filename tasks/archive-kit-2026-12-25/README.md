@@ -118,6 +118,7 @@ reads it.
 ## What comes back
 
 One row per fact in `captures.csv`. `result` is `ADMITTED`, `HELD` (with the reason) or `TRY_AGAIN` (run it again).
+A list row with no quote gets `COPY_ONLY`: a copy exists, and nothing was tested. An address the script refuses to send is not written here.
 
 | File in the landing pull request | Column | From `captures.csv` |
 |---|---|---|
@@ -141,5 +142,5 @@ is not needed: the landing pull requests read it.
 python3 tasks/archive-kit-2026-12-25/test_capture.py
 ```
 
-14 tests run the script against a fake archive on your own machine, in about 20 seconds. CI does not run them. The script has **not** been
+18 tests run the script against a fake archive on your own machine, in about half a minute. CI does not run them. The script has **not** been
 run against the real archive, which is why the first command above stops after five pages.
