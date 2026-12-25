@@ -42,6 +42,8 @@ than the row's source, the note names that page.
 
 **16 lines in the inclusion log** for the 13 duplicates and 3 moves in #709, which logged none.
 
+**Two lines outside the data.** `DECISIONS.md` gains owner rulings 9 to 12 of December 25. The report text of `scripts/liveness_sweep.py` states the closure rule that #722 writes into AGENTS.md.
+
 ## What is not done
 
 - [waiting.csv](waiting.csv): the 12 plants whose status changed in #702, #705 and #709 with no evidence row, and the Meridian Adhesives headquarters, which moved from Houston to Charlotte.
