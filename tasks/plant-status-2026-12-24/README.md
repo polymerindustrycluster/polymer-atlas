@@ -58,8 +58,9 @@ address, so a filing can support a change but cannot prove that a plant runs or 
 | SITE-003358 Kuraray America | Files from 3700 Bay Area Blvd, Suite 680, not the closed 2625. |
 | SITE-004380 Meridian Adhesives | Files from 15720 Brixham Hill Ave, Charlotte NC, for all three years. |
 | SITE-005804 Questech (#705) | At 92 Park St, active participants fell from 42 to 0 during 2025. The plan's last return ends on May 29, 2026. |
-| SITE-006165 Viskase (#702) | Files from the company's head office in Lombard IL. Nothing on Osceola. |
-| SITE-003972, SITE-006335, SITE-002204, SITE-002594, SITE-002697, SITE-002746 | No filing found for the company. |
+| SITE-002687 Ross Mould (#705) | Still files for plan years 2023 to 2025, with 3 or 4 active participants. For 2025, three of its four filings give 230 S Main St and one gives the Atlas address, 259 S College St. So the company exists and the plant stays `unknown`. |
+| SITE-006165 Viskase (#702), SITE-003972 Continental Carbon, SITE-002746 Intertape | File from their head offices in Lombard IL, Houston TX and Sarasota FL. Nothing on the plant. |
+| SITE-006335, SITE-002204, SITE-002594, SITE-002697 | No filing found under the company's name. |
 
 The 13 retired duplicates were not looked up: none rests on a claim that a plant closed.
 
@@ -69,8 +70,8 @@ The merge commit of #709 says 28 plant rows. The right number is 21: seven dupli
 
 ## Limits
 
-- One separate Claude reviewer read the batch twice. OpenAI's model then read the 28 plants of the second version on December 25, 2026 and could not confirm 18. A Claude reader opened those again: 11 now stand,
-  most with a better page or a narrower claim, and seven duplicates went to [holds.csv](holds.csv). See [AUDIT.md](AUDIT.md).
+- One separate Claude reviewer read the batch twice. OpenAI's model then read the 28 plants of the second version on December 25, 2026 and could not confirm 18. A Claude reader opened those again. OpenAI then
+  confirmed 11 of them, most with a better page or a narrower claim, and seven duplicates went to [holds.csv](holds.csv). See [AUDIT.md](AUDIT.md).
 - Weakest rows: SITE-003382 and SITE-002769 (duplicates that no single page states outright), SITE-002204 (closed 2005, year only), SITE-003972 (the
   company first called it a suspension) and SITE-002746 (set to unknown from a 2017 report).
 - Five held plants had no page opened again. SITE-002459 and SITE-002003 came with no page. The pages for SITE-001987, SITE-002173 and

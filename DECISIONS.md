@@ -1546,7 +1546,8 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
 
 ## 2026-12-25 · Claude's calls that await the owner
 
-Neither is an owner ruling. Both were made under "Merge whenever u want", and either can be reversed.
+Neither is an owner ruling, and either can be reversed. The first did not meet the rule in the entry above: a review finding was open when #706 merged. That was Claude's error, not something the
+owner's answer allows.
 
 - **EVP-000479, booth 412 at the 2026 ASC show.** The organizer lists "Momentive Performance Materials". Claude matched it to MPM Silicones LLC, as it recommended to the owner, and merged #706 while the
   question was open there. OpenAI's reader found the name at booth 412, but its review calls the match
