@@ -181,3 +181,11 @@ evidence quote incidentally shows may stay; an individual's contact
 detail may not, and the narrower bars of SCHEMA §4.6, §4.12 and §4.19
 stand. Recorded in `DECISIONS.md`. No data file is changed by this
 revision.*
+
+From §2a:
+
+*Revision note — 2026-12-25 (owner ruling, multiple choice, "Yes, block merges"):
+§2 rule 6 and §2a rule 4 are now checked by `pr-rules`: the claim, the sources,
+the row counts and the review records at the current head. This replaces item 4
+of the 2026-11-22 ruling, which kept review as practice. No data file is changed
+by this revision.*
