@@ -2398,6 +2398,19 @@ class ItaCompanyRoute(unittest.TestCase):
         with mock.patch.object(self, "ORGS", [self.ORGS[0], dict(self.ORGS[1], trade_names="Lakeside Rubber Works Mills")]):  # the longer name decides
             self.assertEqual(self.verdict(plant="Lakeside Rubber Works Mills 2")[0], "HELD")
             self.assertEqual(self.verdict(plant="Lakeside Rubber Works 2")[0], "PASS")
+        shared = [dict(self.ORGS[0], trade_names="Lakeside Rubber Works; Pinecrest"), dict(self.ORGS[1], trade_names="Kestrel; Lakeside Rubber Works")]
+        shared[0]["ultimate_parent_name"] = "Pinecrest, Inc."
+        with mock.patch.object(self, "ORGS", shared):  # a name the operator and another firm, or its parent, both hold
+            for plant in ("Lakeside Rubber Works", "Lakeside Rubber Works 2", "Pinecrest", "Pinecrest Akron"):
+                self.assertEqual(self.verdict(plant=plant), ("HELD", "held_for_reading:ita_establishment_names_another_company"), plant)
+            for plant in ("Harbor Rubber Products Inc", "Clearwater"):
+                self.assertEqual(self.verdict(plant=plant), ("PASS", ""), plant)
+        for cells, verdict in ((dict(status="merged", successor_org_id="O-ONE"), "PASS"), (dict(status="merged", successor_org_id="O-TWO"), "HELD"), (dict(status="acquired", successor_org_id="O-ONE"), "HELD")):
+            with mock.patch.object(self, "ORGS", [*self.ORGS, dict(self.ORGS[0], org_id="O-DUP", **cells)]):  # a duplicate record merged into the operator
+                self.assertEqual(self.verdict(plant="Harbor Rubber Products Inc Evans")[0], verdict, cells)
+        dup = dict(org_id="O-DUP", legal_name="Kestrel Akron", trade_names="", status="merged", successor_org_id="O-ONE")
+        with mock.patch.object(self, "ORGS", [*self.ORGS, dup]):  # the duplicate's longer name does not hide the other company's shorter one
+            self.assertEqual(self.verdict(plant="Kestrel Akron")[0], "HELD")
         for plant in ("-", "#1", "\u5de5\u5834", "12", "\u5de5\u5834 A", "K\u0435strel", "Clearwater\nclosed"):
             self.assertEqual(self.verdict(plant=plant), ("HELD", "held_for_reading:ita_establishment_not_read"), plant)
 
@@ -2427,6 +2440,13 @@ class ItaCompanyRoute(unittest.TestCase):
                     self.REF.replace("!@", "! the plant closed in May @"), self.REF.replace(".csv!@", ".zip!the plant closed in May@"), self.REF.replace("@333696", "@0"), self.REF.replace("3128984", "1")):
             self.assertEqual(self.verdict(ref=ref), ("UNINSPECTABLE", "ita_company_form"), ref)
         self.assertEqual(self.verdict(observed="2026-12-24"), ("UNINSPECTABLE", "ita_company_form"))
+
+    def test_the_file_named_must_be_the_filing_years(self):
+        head = self.REF.partition("raw/")[0] + "raw/osha/snap-2025/"
+        for path in ("ITA_2024.csv!@7", "raw/ita/ITA_300A_Summary_Data_2024_through_12-31-2025.csv!@7", "ITA_2024.zip!ITA 2025.csv@7", "ITA_2025.zip!ITA 2024.csv@7", "summary.csv!@7"):
+            self.assertEqual(self.verdict(ref=head + path), ("UNINSPECTABLE", "ita_company_form"), path)
+        for path in ("ITA_300A_Summary_Data_2025_through_08-31-2026.csv!@7", "ITA_2025.zip!summary.csv@7", "summary.zip!ITA 2025.csv@7"):
+            self.assertEqual(self.verdict(ref=head + path), ("PASS", ""), path)
 
     def test_cut_fields_and_old_filings(self):
         long = "Harbor Rubber Products of Ohio and the Lakes Region and the Rivers and Hills of Summit"
