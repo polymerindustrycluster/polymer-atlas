@@ -2,6 +2,7 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-company-websites-1224 2026-12-24` **What companies do, from their own websites.** 9,511 quoted facts on 1,664 companies, held as a packet. OpenAI confirmed 2,519 of the 2,993 it was sent; land only those. First user: a buyer or PIC staff member searching by process or material; check use on 2027-01-24. [Packet](company-websites-2026-12-24/README.md)
 - [ ] `claimed:atlas-1211-forms 2026-12-12` **ATLAS-40/38 regional tubing search.** Show dated company disclosures at the reporting site. John and a PIC supplier researcher will use the directory on 2026-12-14. Check use again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-marketvis 2026-12-12` **ATLAS-40 regional market matches.** Show which site or organization supplied each selected market and its evidence label. First user John at PIC evaluating a shortlist on 2026-12-14. Check use again on 2027-01-10.
@@ -933,4 +934,9 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-live-size-corrections-1224 2026-12-24` **Four plant sizes withdrawn, two plants marked closed.** Found by reading 160 of the 626 December 24 sizes again. [Replay](live-size-corrections-2026-12-24/README.md)
 
+- [ ] `claimed:atlas-plant-status-1224 2026-12-24` **Plants that closed, moved, or were held twice.** 2 closed, 3 moved away, 3 set to unknown, 13 duplicate rows retired. 167 stay as they were with a reason. First user: PIC staff looking up a plant; check use on 2027-01-24. [Replay](plant-status-2026-12-24/README.md)
+
 - [ ] `claimed:atlas-equipment-wave-3-1224 2026-12-24` **Ohio testing and pilot equipment, wave 3.** 599 instruments and lines at 30 Ohio hosts, 24 access corrections, and 6 industry statements for Ohio faculty. [Replay](equipment-wave-3-2026-12-24/README.md)
+
+- [ ] `claimed:claude-code 2026-12-24` **Trade show refresh (`atlas-shows-1224`).** 322 participation rows at 22 show series, 70 series read again, one Hexion row corrected to Momentive, and 60 next editions listed for the conferences repo. First user: a PIC member choosing 2027 shows. Check use on 2027-01-24. [Replay](trade-show-refresh-2026-12-24/README.md)
+- [ ] `claimed:claude-code 2026-12-24` **Testing and pilot equipment outside Ohio.** 2,494 instruments and lines at 77 hosts in 34 states, and a state filter in the Lab Finder. First user: a company looking for a lab that can test or run its material when no Ohio lab can. Check use on 2027-01-24. [Replay](equipment-national-2026-12-24/README.md)
