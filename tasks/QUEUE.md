@@ -1,6 +1,6 @@
 # Task queue — claim before you build (AGENTS.md §2)
 
-This file says who is building what right now. Commitments, issues and follow-ups live on the Kaneo board (project ATLAS). Put the card's `ATLAS-<number>` in each new line.
+This file says who is building what right now. Commitments, issues and follow-ups live on the Kaneo board (project ATLAS). Put the card's `ATLAS-<number>` in each new line, or `no card` if you cannot reach the board.
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 

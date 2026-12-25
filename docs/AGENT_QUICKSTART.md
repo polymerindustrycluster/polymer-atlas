@@ -28,7 +28,8 @@ python3 scripts/atlas.py next-id --all   # every ID namespace and its next free 
    project ATLAS). Then mark the task in `tasks/QUEUE.md` (`claimed:<your-id> <date>`,
    with the card's `ATLAS-<number>`) on your branch. Move the card as you go: In Progress
    when you claim, In Review when the PR opens, Done when it merges. No access to the
-   board? Say so in the PR and list the card changes there. One task = one branch = one PR. **Never push to `main`.** Campaign
+   board? Claim and build anyway: write `no card` where the number goes. Whoever merges the
+   PR makes sure a card exists. One task = one branch = one PR. **Never push to `main`.** Campaign
    mode was retired 2026-11-03 (AGENTS.md §2 rules 2–3); no harness pushes to `main`.
 2. **Lanes produce packets; one integrator writes `data/`.** Wave-scale research
    arrives as packet files (CSV + report under `tasks/…`), never as edits to
