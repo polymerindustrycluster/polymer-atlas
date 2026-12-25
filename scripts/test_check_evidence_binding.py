@@ -1282,7 +1282,7 @@ class WebProofs(unittest.TestCase):
                       "Acme Polymer serves all of Ohio.", "Acme Polymer ships products to OH and PA."):
             with self.subTest(quote=quote):
                 self.website_fixture(quote)
-                self.assert_held("no held-name quote contains an Ohio locality")
+                self.assert_held("no held-name quote contains a held location")
                 self.fetch.assert_not_called()
 
     def test_website_fill_held_proof(self):
@@ -1301,10 +1301,43 @@ class WebProofs(unittest.TestCase):
         self.assertIn("no own-site witness passed capture replay", out)
         self.fetch.assert_not_called()
 
-    def test_website_fill_requires_ohio_footprint(self):
-        self.website_fixture(state="NY")
-        self.assert_held("no held Ohio headquarters or site")
-        self.fetch.assert_not_called()
+    def test_website_fill_needs_a_held_place(self):
+        for state in ("", "ON"):
+            with self.subTest(state=state):
+                self.website_fixture(state=state)
+                self.assert_held("no held U.S. headquarters or site")
+                self.fetch.assert_not_called()
+
+    def test_website_fill_outside_ohio(self):
+        # Owner ruling 2026-12-25, "Yes, every state": the record holds Akron, NY (and the plant named below).
+        plant = ("site_id,org_id,site_name,city,county,state,street_address\n"
+                 "SITE-T1,ORG-T1,Acme Polymer,Chester,Delaware,PA,400 Mill Road\n")
+        plant += "SITE-T2,ORG-T1,Acme Polymer,Clinton,,IA,86 Sixteenth Ave N\n"
+        shown = ("at 86 Sixteenth Avenue North Clinton, IA 52732.", "in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron NY 14001.", "in Chester, PA 19013.",
+                 "in Delaware County, Pennsylvania.", "at 400 Mill Rd., Chester.", "at 9 Oak St Chester, PA.")
+        not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.",
+                     "all over NY.", "in Chester.", "in Chester, VA.", "in West Chester, PA.", "in South Clinton, IA.", "in Chester Springs, PA.",
+                     "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester, va.", "at 40 Mill Rd., Chester.", "at 400 Mill Rd., Reading.",
+                     "in Buffalo, NY.", "in Akron, ny or nearby.", "in Akron, West Virginia.")
+        for quote in shown + not_shown:
+            with self.subTest(quote=quote):
+                self.setUp()
+                (self.tree / "data/sites_OH.csv").write_text(plant)
+                self.website_fixture("Acme Polymer makes parts " + quote, state="NY")
+                if quote in shown:
+                    code, out = self.run_gate()
+                    self.assertEqual(code, 0, out)
+                    self.assertIn("1/1 website fills passed", out)
+                else:
+                    self.assert_held("no held-name quote contains a held location")
+
+    def test_ohio_town_does_not_lend_its_name_to_another_state(self):
+        # Ohio stays as it was: a bare town is enough there, and only there.
+        self.website_fixture("Acme Polymer operates in Akron.", state="NY")
+        self.assert_held("no held-name quote contains a held location")
+        self.website_fixture("Acme Polymer operates in Akron.")
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
 
     def test_website_fill_with_replayed_live_proof(self):
         self.website_fixture()
