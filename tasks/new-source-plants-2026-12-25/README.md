@@ -63,7 +63,8 @@ A plant named by two lists counts under both, so this column adds up to more tha
 ## Read this before landing a plant
 
 - `street_from` is `public list only` on 6 confirmed plants. The page gives the town, not the street. 7 confirmed plants have no street.
-- `operator_note` marks plants where the filing and the page name different companies. The Connersville, Indiana plant needs its operator settled first.
+- `what_it_makes` is the claim OpenAI confirmed against the whole page, so it can say more than the one quote shows. `processes_not_checked` is Claude's reading only. Check each process against the page before using it.
+- `operator_note` marks plants where the filing and the page name different companies, or where a street needs a check. The Connersville, Indiana plant needs its operator settled first.
 - `scope_question` marks plants that wait for the owner's answers below.
 
 ## Plant status

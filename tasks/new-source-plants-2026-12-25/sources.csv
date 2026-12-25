@@ -1,7 +1,7 @@
 url,page_sha256,used_for
 https://www.electro-coatings.com/,8a22960147523c75116ffcaf168d69c634c47425050d3fb07e33c4fe9eee4b4b,NSP-001
 https://www.afgco.com/,1d58aae71990218d408961112ac7cb5df06d5c1ea8f23e96bf384da03d72e49a,NSP-002
-https://www.osha.gov/sites/default/largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv,,"OSHA Form 300A file, rows quoted"
+https://www.osha.gov/sites/default/largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv,9ea2ee5d7265cddf753d22633af17d4aaba4ab81629341462a8c9912d19a99fc,"OSHA Form 300A file, rows quoted"
 https://www.trelleborg.com/en/seals/about-us/manufacturing-capabilities/fort-wayne-usa,122e10c350c29be5e20599dddc014d3c7eedcdb5a33ba62d01a2c6f75cc83c4b,NSP-003
 https://www.wlmolding.com/,9d4e3736f145c12d0b9a16686fee9d125df7a74422241b33f759ee1631078628,NSP-004
 https://hallite.com/,6815bdb3b40c250610e6af1307e5f0679e74e67aaeb1f580ca68791e9aca3b74,NSP-005
@@ -53,7 +53,7 @@ https://accelpolymers.com/,3a5aee4b68484d8ca6391ff6ffe6c44771e49155e53226384c4a9
 https://accelpolymers.com/about-us/,3c3370879dc11c294eaeea5a947b76d0975e1c479b511717d09519ae7b2a55cb,NSP-032
 https://alandro.com/about,c020ecf0bd363ef5b8484db09146984bd87e600eb8cfb91aac6120a5f53dc8c9,NSP-033
 https://alandro.com/contact,b01e466ec65e6f91bbd4a5a3fb0ef5ba0fbcc8137533a5d32da3dd17d4dea4c1,NSP-033
-https://www.osha.gov/sites/default/files/ITA_300A_Summary_Data_2023_through_12-31-2024.zip,,"OSHA Form 300A file, rows quoted"
+https://www.osha.gov/sites/default/files/ITA_300A_Summary_Data_2023_through_12-31-2024.zip,25da8bc426db219a7a5fe872e73830afebdfac87c460f8cf6561658e7103b487,"OSHA Form 300A file, rows quoted"
 https://alloyexchangeinc.com/,88639a88e672d32a6dee09cec348a9a291fc10ba0d7d7a5b459e9fee061ab072,NSP-034
 https://bbplasticsinc.com/,87614164e7dec4572add1151b947688111a4fdd29280fc37e110f249b31f34b9,NSP-035
 https://bbplasticsinc.com/locations/,a98769120862a7cdb1efd4b7d19f38aab8d633be94d85dfc8e54b14cfe4d0dfa,NSP-035
@@ -69,7 +69,7 @@ https://www.cedarpoly.com/,1db769cf13eae1713f26c58da9d5e7e115257bf08dbac28cd7daa
 https://www.plastipak.com/products/post-consumer-recycled-resin/,87c834bf47b3de45871a6fc15d303e550b7c9bbc448e3a0bd4aecb39515712dd,NSP-042
 https://concordplasticsinc.com/,8b3a03e3c92aaedecbfd5bfae563f3588eed6543234932aa7a6ee56eb022a239,NSP-043
 https://concordplasticsinc.com/contact/,b725b963f66bd68811694b2c73176c8affb11b6dd0b9e3d1f09cccefa8bfc1a1,NSP-043
-https://www.osha.gov/sites/default/files/ITA_300A_Summary_Data_2024_through_12-31-2025.zip,,"OSHA Form 300A file, rows quoted"
+https://www.osha.gov/sites/default/files/ITA_300A_Summary_Data_2024_through_12-31-2025.zip,4cbce7ea32dd4060f442a528670936e552d1b731925f320d9d25a168f9b60b1d,"OSHA Form 300A file, rows quoted"
 https://www.alpekpolyester.com/locations/,da4302565dadad1186151000bc34b9ff5445fa143edeecdba21186ef7cf8469f,NSP-044
 https://www.deltcoplastics.com/services-1,7512484edaee3e2556a3d11b0952ad953da68d9edd2094f78c915c06e3e2bd75,NSP-045
 https://www.deltcoplastics.com/,509c4e726e12380b343187a43636aaec695c8fd2f5241af7353ca04c208f1382,NSP-045
@@ -173,7 +173,6 @@ https://www.darkmoth.ai/,e33c9bf282d72dc073e916ad0c268e41253f196689324401a4d1d79
 https://tetramer.com/,9ba9644f52e53994e60b14b1a278e860c5bf08651f7710c458eba8aa250fac60,NSP-118
 https://www.phillips66.com/refining/bayway-refinery/,b91ec84b69aab1590331e81da644a00e3c3073495e11d404edc136ee2579794a,NSP-119
 https://raw.githubusercontent.com/APVentureEngine/warn-act-notices/main/data/warn_notices.csv,1c650cc0370f8095a98934027c14cc09e735478750d9a10076100584031cc342,s01-007
-https://www.osha.gov/Establishment-Specific-Injury-and-Illness-Data,,"OSHA Form 300A file, rows quoted"
 https://raw.githubusercontent.com/APVentureEngine/warn-act-notices/main/data/warn_notices.csv,138cd03e251cd135382aa4d9fdf40a375376ff0f2f24c1c032a574937cdd5ea5,s01-021
 https://ground.news/article/berry-global-to-close-lanett-plant-laying-off-112,c6ba34fa5df21b46c0a0f78b2699e01cf3ef04a7fc3f0bd09732cce005f2fa9d,s01-021
 https://workforce.alabama.gov/documents/warn-list/,1782ce0b495d041a33abd9b08a2e1d2ca3be185793076cebab41d22f7e655008,s01-022

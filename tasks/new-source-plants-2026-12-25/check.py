@@ -91,7 +91,10 @@ def problems(d, ids):
             need(p["settling_fact"], f"{i}: STILL_UNCERTAIN without a settling fact")
     confirmed = {p["packet_id"] for p in d["plants"] if p["verdict"] == "VERIFIED"}
     changed = {s["atlas_site_id"] for s in d["status"] if s["proposed_status"]}
+    digest = {s["url"]: s["page_sha256"] for s in d["sources"]}
+    need(all(re.fullmatch(r"[0-9a-f]{64}", h) for h in digest.values()), "sources.csv: a page has no hash")
     for c in d["capture"]:
+        need(c["page_sha256"] == digest.get(c["url"]), f"capture: {c['record_id']} has another hash than sources.csv")
         need(c["record_id"] in confirmed | changed, f"capture: {c['record_id']} is not confirmed")
         need(len(c["quote"]) >= 20, f"capture: {c['record_id']} quote under 20 characters")
     for s in d["status"]:
@@ -99,6 +102,9 @@ def problems(d, ids):
         need(verdict.get(i) == s["verdict"], f"{i}: rows.csv disagrees")
         need(s["verdict"] != "STILL_UNCERTAIN" or s["settling_fact"], f"{i}: STILL_UNCERTAIN without a settling fact")
         need(s["proposed_status"] in STATUS, f"{i}: proposed {s['proposed_status']!r}")
+        if s["proposed_status"]:
+            need(s["verdict"] == "VERIFIED" or s["proposed_status"] == "unknown", f"{i}: a change without a verified finding")
+            need(s["atlas_site_id"] in {c["record_id"] for c in d["capture"]}, f"{i}: a change without a page to capture")
         need(not s["atlas_site_id"] or s["atlas_site_id"] in ids, f"{i}: site not held")
     for name in FILES:
         for r in d[name]:
@@ -125,7 +131,8 @@ def self_test(d, ids):
              [("plants", good, "place_quote", "call 330-555-0100")], [("plants", good, "making_quote", "write to sales@example.com")],
              [("plants", unsure, "settling_fact", "")], [("plants", unsure, "verdict", "VERIFIED")], [("rows", lead, "company", "A Company")],
              [("rows", dup, "verdict", "DUPLICATE_OF SITE-999999")], [("rows", rej, "fact", "")], [("rows", rej, "verdict", "REJECTED")],
-             [("status", 0, "proposed_status", "closed")], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
+             [("status", 0, "proposed_status", "closed")], [("status", 0, "proposed_status", "idled")],
+             [("status", 0, "proposed_status", "unknown")], [("capture", 0, "page_sha256", "0" * 64)], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
              [("capture", 0, "quote", "short")], [("capture", 0, "quote", "a different line of the same page")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
     missed = []
     for edit in edits:
