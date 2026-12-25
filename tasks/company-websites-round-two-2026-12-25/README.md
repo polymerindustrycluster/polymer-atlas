@@ -18,7 +18,7 @@ The 3,479 are 1,048 processes, 821 materials, 1,294 markets and 316 certificatio
 ## Files
 
 - [claims.csv](claims.csv): 7,503 facts, one per row, with the page and a word-for-word quote. `scope` is `group` when the page speaks for a parent or a group of companies.
-- [websites.csv](websites.csv): the 800 companies with no website on record. 327 found, 320 not found, 153 unclear. 60 rows carry an `outcome`, such as a sale, a new name or a closing.
+- [websites.csv](websites.csv): the 800 companies with no website on record. 327 found, 320 not found, 153 `ambiguous`. 60 rows carry an `outcome`, such as a sale, a new name or a closing.
 - [wrong_records.csv](wrong_records.csv): 314 companies whose Atlas record looks wrong. These are leads, not corrections.
 - [site_problems.csv](site_problems.csv): 385 companies whose website could not be used, and why.
 
@@ -41,5 +41,5 @@ Fetch the page again when the rows are landed, and write a fresh hash and offset
 - Both readers were Claude. A second model family has not read this yet.
 - Each company was capped at about 12 facts, so a missing fact does not mean the company lacks it.
 - Markets are the weakest facts: a page's list of example uses can look like a market served.
-- `unclear` websites were left blank on purpose. A namesake is worse than a gap.
+- `ambiguous` websites were left blank on purpose. A namesake is worse than a gap.
 - A site that refused automated readers was left alone. That says nothing about the company.
