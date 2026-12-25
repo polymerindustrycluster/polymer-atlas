@@ -25,8 +25,8 @@ research awards. **95 plants are new to the Atlas and confirmed by two readers, 
 |---|---:|---|
 | VERIFIED | 116 | 102 rows for the 95 new plants, and 14 status findings |
 | DUPLICATE_OF | 231 | The Atlas holds the plant or its company |
-| REJECT | 109 | The page shows no polymer plant (105), a notice about another plant (2), or a closed plant (2) |
-| STILL_UNCERTAIN | 1,172 | Not settled. 143 of these are on the OSHA list of missing plants and are settled there |
+| REJECT | 108 | The page shows no polymer plant (104), a notice about another plant (2), or a closed plant (2) |
+| STILL_UNCERTAIN | 1,173 | Not settled. 143 of these are on the OSHA list of missing plants and are settled there |
 
 **Repeats removed.** The 139 plant rows are 128 plants. We matched by street number and ZIP, then by company and town. 9 more were already on the OSHA list or in the December 25 packet, which leaves 119. None matched a plant the Atlas holds, or any
 of the 4,491 plants on the OSHA list.
@@ -54,7 +54,7 @@ A plant named by two lists counts under both, so this column adds up to more tha
 
 - Every plant rests on a page that is not the list, usually the company's own site. Lists are leads only. `lists.csv` quotes the terms we could read and says which we could not.
 - FMCS bars commercial use, so `rows.csv` leaves out the company name on its unsettled rows. North Carolina allows copying for non-commercial use only, so no plant rests on its releases.
-- A script found every quote in the saved page. We also tested 10 plants chosen at random: nine held as written. The tenth, Snider in Jacksonville, cited an article about another plant, so it now rests on the operator's OSHA filing.
+- A script found every web quote in the saved page. An OSHA quote is a labeled summary of one row in the OSHA file, found by its record number. We also tested 10 plants chosen at random: nine held as written. The tenth, Snider in Jacksonville, cited an article about another plant, so it now rests on the operator's OSHA filing.
 - OpenAI read all 119. It confirmed 59 the first time. We narrowed the claim or found a better page for the other 60 and asked again, and for 5 of those a third time. `times_asked` shows which. It ended at 96. One confirmed plant,
   Reliance Packaging, was asked again after we changed a page.
 - After OpenAI's reading, we carried some street quotes on to the town and ZIP printed next to them, and added an address line from the same page to nine plants. No claim changed.
@@ -79,7 +79,7 @@ A plant named by two lists counts under both, so this column adds up to more tha
 | SITE-000374 Garland, Cleveland | unknown | active | The company gives this address and filed with OSHA for 2025 |
 
 - Two plants the Atlas does not hold have closed, so they are rejected: Alpek in Reading, Pennsylvania (2026) and Eco2 Plastics in Riverbank, California (2009). We searched the benefit plan filings (Form 5500) for both. Neither address has one.
-- `layoffs_or_closing_from` is the first date on the notice. It is often the first layoff, not the closing. Evansville's notice starts on June 6, 2026, but the plant is to close on December 31.
+- `layoffs_or_closing_from` is the first layoff or closing date the notice gives. It is often the first layoff, not the closing. Evansville's notice starts on June 6, 2026, but the plant is to close on December 31.
 - SITE-006255 (Rogers, Moosup) has a new operator. Griswold Products filed with OSHA there for 2023, 2024 and 2025.
 - The other rejects rest on what the company's page says it does, not on a closing or a missing plant, so the Form 5500 check does not apply.
 
@@ -100,7 +100,7 @@ A plant named by two lists counts under both, so this column adds up to more tha
 - 85 tire plants and 47 scrap tire sites with no page that shows what they do.
 - 321 small business award winners with no page that shows a plant.
 - Indiana's job announcements. The state's terms bar copying, so we did not use them.
-- 53 rows that a reader ruled out, but whose saved quote does not decide it. They stay STILL_UNCERTAIN.
+- 54 rows that a reader ruled out, but whose saved quote does not decide it. They stay STILL_UNCERTAIN.
 
 The EPA map is finished. All 157 of its 203 rows with no Atlas match were read.
 

@@ -812,7 +812,7 @@ s09-070,epa-recycling-infrastructure-map,Warehouse Plastics Inc.,plant_likely,ST
 s09-071,epa-recycling-infrastructure-map,Waste-Not Recycling,plant_likely,STILL_UNCERTAIN,a page that shows what is made at this place
 s09-072,epa-recycling-infrastructure-map,West Michigan Compounding LLC,plant,VERIFIED,NSP-080
 s09-073,epa-recycling-infrastructure-map,Winco Plastics,plant,VERIFIED,NSP-081
-s09-074,epa-recycling-infrastructure-map,wTe Corporation,out_of_scope,REJECT,the page says: The metals business processes municipal ferrous metals recovered from Waste-to-Energy facilities
+s09-074,epa-recycling-infrastructure-map,wTe Corporation,out_of_scope,STILL_UNCERTAIN,"the reader ruled it out, but the saved quote does not decide it: a page that says what is done there"
 s09-075,epa-recycling-infrastructure-map,"ACI Plastics, Inc",plant,STILL_UNCERTAIN,NSP-082
 s09-076,epa-recycling-infrastructure-map,Adams Plastics,unknown,STILL_UNCERTAIN,a page that shows what is made at this place
 s09-077,epa-recycling-infrastructure-map,"B. Schoenberg & Co., Inc.",not_a_plant,REJECT,"the page says: Corporate Headquarters: 345 Kear Street, Yorktown NY 10598"

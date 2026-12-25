@@ -2,7 +2,7 @@ source_id,rows,VERIFIED,REJECT,STILL_UNCERTAIN,DUPLICATE_OF,new_plants_confirmed
 alabama-adem-scrap-tire,10,0,0,10,0,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
 econ-dev-announcements,67,4,1,56,6,4,https://www.nc.gov/terms,"the state of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration.","North Carolina, South Carolina, Tennessee and Missouri releases. The other three states: copyright footers only. Leads only: every plant rests on another page."
 eip-plastics-plants-inventory,3,1,0,1,1,1,https://environmentalintegrity.org/,All Rights Reserved.,"Facts only, and the plant rests on the company page."
-epa-recycling-infrastructure-map,174,45,12,106,11,45,,Not read in this pass.,"Every plant rests on its own page, not on the list."
+epa-recycling-infrastructure-map,174,45,11,107,11,45,,Not read in this pass.,"Every plant rests on its own page, not on the list."
 fda-recycled-plastics-letters,17,0,0,16,1,0,,Not read in this pass.,"Every plant rests on its own page, not on the list."
 fmcs-f7-notices,129,13,11,85,20,11,https://www.fmcs.gov/terms-of-use/,"Users agree not to use the site for sale, trade or other commercial purposes.",Leads only. No name or fact is copied from it unless a second public source carries the plant.
 georgia-epd-scrap-tire,21,1,0,17,3,1,,Not read in this pass.,"Every plant rests on its own page, not on the list."

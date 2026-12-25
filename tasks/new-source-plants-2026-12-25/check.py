@@ -42,7 +42,7 @@ def problems(d, ids):
     counts = {n: len(d[n]) for n in COUNTS}
     need(counts == COUNTS, f"row counts {counts}")
     tally = collections.Counter(r["verdict"].split()[0] for r in d["rows"])
-    need(tally == {"VERIFIED": 116, "DUPLICATE_OF": 231, "REJECT": 109, "STILL_UNCERTAIN": 1172}, f"verdict counts {dict(tally)}")
+    need(tally == {"VERIFIED": 116, "DUPLICATE_OF": 231, "REJECT": 108, "STILL_UNCERTAIN": 1173}, f"verdict counts {dict(tally)}")
     need(collections.Counter(p["verdict"] for p in d["plants"]) == {"VERIFIED": 95, "STILL_UNCERTAIN": 24}, "plant verdict counts")
     by_list = collections.Counter((r["source_id"], r["verdict"].split()[0]) for r in d["rows"])
     need({r["source_id"] for r in d["lists"]} == {k[0] for k in by_list}, "lists.csv names other lists than rows.csv")
@@ -60,9 +60,10 @@ def problems(d, ids):
             need(v.split()[1] in ids, f"{key}: {v} is not a held record")
         else:
             need(v in WORDS, f"{key}: verdict {v!r}")
+    named = {row for x in d["plants"] + d["already_listed"] for row in x["lane_rows"].split(";")} | {s["status_id"] for s in d["status"]}
     for r in d["rows"]:
         need(r["fact"] or r["verdict"].startswith("DUPLICATE_OF"), f"{r['row_id']}: {r['verdict']} without a fact")
-        if r["source_id"] == "fmcs-f7-notices" and r["verdict"] == "STILL_UNCERTAIN" and not re.match(r"NSP-|already|see status", r["fact"]):
+        if r["source_id"] == "fmcs-f7-notices" and r["verdict"] == "STILL_UNCERTAIN" and r["row_id"] not in named:
             need(r["company"] == WITHHELD, f"{r['row_id']}: names an FMCS lead")
     hashed, seen = {s["url"] for s in d["sources"]}, set()
     captured = {(c["record_id"], c["url"], c["quote"]) for c in d["capture"]}
@@ -104,7 +105,8 @@ def problems(d, ids):
         need(s["proposed_status"] in STATUS, f"{i}: proposed {s['proposed_status']!r}")
         if s["proposed_status"]:
             need(s["verdict"] == "VERIFIED" or s["proposed_status"] == "unknown", f"{i}: a change without a verified finding")
-            need(s["atlas_site_id"] in {c["record_id"] for c in d["capture"]}, f"{i}: a change without a page to capture")
+            pages = [c for c in d["capture"] if c["record_id"] == s["atlas_site_id"]]
+            need(any(c["url"] in s["evidence_urls"] and c["quote"] in s["evidence_quotes"] for c in pages), f"{i}: a change without a page to capture")
         need(not s["atlas_site_id"] or s["atlas_site_id"] in ids, f"{i}: site not held")
     for name in FILES:
         for r in d[name]:
@@ -125,11 +127,13 @@ def self_test(d, ids):
         return next(i for i, r in enumerate(d[name]) if test(r))
     good, unsure = (first("plants", lambda p, v=v: p["verdict"] == v) for v in ("VERIFIED", "STILL_UNCERTAIN"))
     lead, dup = first("rows", lambda r: r["company"] == WITHHELD), first("rows", lambda r: r["verdict"].startswith("DUPLICATE_OF"))
+    change = first("status", lambda s: s["proposed_status"])
     rej, listed = first("rows", lambda r: r["verdict"] == "REJECT"), "https://www.fmcs.gov/x"
     edits = [[("plants", good, "openai_reader", "not supported")], [("plants", good, "place_quote", "")], [("plants", good, "city", "Elsewhere")],
              [("plants", good, "making_url", d["plants"][good]["making_url"] + "x")],
              [("plants", good, "place_quote", "call 330-555-0100")], [("plants", good, "making_quote", "write to sales@example.com")],
              [("plants", unsure, "settling_fact", "")], [("plants", unsure, "verdict", "VERIFIED")], [("rows", lead, "company", "A Company")],
+             [("rows", lead, "company", "A Company"), ("rows", lead, "fact", "NSP-999")], [("status", change, "evidence_quotes", "")],
              [("rows", dup, "verdict", "DUPLICATE_OF SITE-999999")], [("rows", rej, "fact", "")], [("rows", rej, "verdict", "REJECTED")],
              [("status", 0, "proposed_status", "closed")], [("status", 0, "proposed_status", "idled")],
              [("status", 0, "proposed_status", "unknown")], [("capture", 0, "page_sha256", "0" * 64)], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
