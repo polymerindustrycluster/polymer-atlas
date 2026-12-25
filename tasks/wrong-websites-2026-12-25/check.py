@@ -42,6 +42,11 @@ def problems(base, changes, held, sources, current, pages=None):
             bad.append(c["org_id"] + ": not confirmed by both readers")
     if {c["org_id"] for c in changes if c["description_after"]} != DESCRIBED:
         bad.append("the descriptions that change are not the three in the notes")
+    if any(c["description_after"] and c["description_after"] == c["description_before"] for c in changes):
+        bad.append("a description is listed as corrected but is unchanged")
+    for h in held:
+        if not any(host(s["url"]) == host(h["website"]) for s in sources if s["org_id"] == h["org_id"]):
+            bad.append(h["org_id"] + ": no saved page from the held website")
     if {c["org_id"] for c in changes} & {h["org_id"] for h in held}:
         bad.append("a held company is also changed")
     for s in sources:
@@ -97,6 +102,7 @@ def main():
     owner = alter(changes, website_of="Unrelated Example LLC")
     fourth = alter(changes, description_before="Plastic molding and machine shop.", description_after="Molds plastic toys.")
     emptied = alter(changes, tech, description_after="")
+    unchanged = alter(changes, tech, description_after=changes[tech]["description_before"])
     unread = alter(changes, openai_reader="wrong")
     # label: (changes, held, sources, data files, the words of the rule that must refuse it)
     cases = {
@@ -106,7 +112,9 @@ def main():
         "the wrong owner of a site": (owner, held, sources, rebuilt(owner), "names whose site"),
         "a fourth description": (fourth, held, sources, rebuilt(fourth), "not the three"),
         "an emptied description": (emptied, held, sources, rebuilt(emptied), "not the three"),
-        "a held company": (changes, alter(held, org_id=changes[0]["org_id"]), sources, current, "also changed"),
+        "an uncorrected description": (unchanged, held, sources, rebuilt(unchanged), "but is unchanged"),
+        "a held company": (changes, alter(held, org_id=changes[0]["org_id"], website=changes[0]["website_removed"]), sources, current, "also changed"),
+        "another held website": (changes, alter(held, website="https://example.com/"), sources, current, "from the held website"),
         "a company listed twice": (changes + changes[-1:], held, sources, current, "listed twice"),
         "a quote with no words": (changes, held, alter(sources, second, quote="..."), current, "no quote"),
         "a page from another address": (changes, held, alter(sources, url="https://example.com/"), current, "another address"),

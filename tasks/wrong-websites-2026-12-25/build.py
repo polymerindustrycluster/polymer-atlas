@@ -9,7 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RETIER = {"ORG-002170", "SITE-002127"}  # Tech Mold & Tool: tier A rested on another company's website
-TIER_NOTE = ("; tier lowered from A to C on 2026-12-25 because the website was another company's (SCHEMA 4.1, weakest must-have field). What "
+TIER_NOTE = ("; tier lowered from A to C on 2026-12-25 because the website was another company's (SCHEMA 4.1, weakest must-have field). The "
+             "Basis text above that cites hitechmoldtool.com is withdrawn: it describes Hi-Tech Mold & Tool, Inc., Pittsfield, MA. What "
              "remains is the company's own Form 5500-SF filings from 4333 Lisa Drive, Tipp City, under business code 326100 "
              "(plan year 2025: ACK_ID 20261009103055NAL0056748562001; 2024: 20251010090730NAL0004449219001)")
 
