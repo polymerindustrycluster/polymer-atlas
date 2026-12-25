@@ -9,6 +9,7 @@ import re
 import subprocess
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -35,6 +36,10 @@ def key(r):
     return r["host_org_id"], " ".join(r["name"].casefold().split())
 
 
+def site(url):
+    return ".".join(urlsplit(url).netloc.split(".")[-2:])
+
+
 def listing(r):
     return r["host_org_id"], r["listed_as"], r["source_ref"].rstrip("/")
 
@@ -52,6 +57,8 @@ def replay(held, new, old, sources):
         require(key(r) not in names, i + ": instrument already held")
         require(r["name"] == r["listed_as"] or r["more_quote"], i + ": name differs from the listed one without its words")
         require(re.search(r"\w\w", r["quote"]) and r["source_ref"] in sources, i + ": no quote or source")
+        require(fold(r["quote"]) in fold(r["listed_as"]), i + ": quote names something else")
+        require(not r["access_url"] or site(r["access_url"]) == site(r["source_ref"]), i + ": access from another host")
         require(r["access_mode"] in ("not_stated", "fee_for_service", "collaboration"), i + ": unknown access mode")
         require((r["access_mode"] == "not_stated") == (not r["access_quote"]) == (not r["access_url"]), i + ": access and its words disagree")
         require(all(not r[c] or r[c] in sources for c in ("access_url", "outside_url", "more_url")) and bool(r["more_quote"]) == bool(r["more_url"]), i + ": no source for its words")
@@ -92,17 +99,18 @@ def main():
     w = csv.DictWriter(out, list(held[0]), lineterminator="\r\n" if b"\r\n" in before[:2000] else "\n")
     w.writeheader()
     w.writerows(replay(held, new, old, sources))
-    path = ROOT / "data/equipment.csv"
-    if a.write:
-        path.write_bytes(out.getvalue().encode())
-    require(path.read_bytes() == out.getvalue().encode(), "data/equipment.csv differs from the replay")
-
     text = {}
     if a.store:
         for p in pages:
             raw = (a.store / p["path"]).read_bytes()
             require(hashlib.sha256(raw).hexdigest() == p["sha256"], "checksum differs: " + p["path"])
             text[p["url"]] = fold(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw.decode("utf-8", "replace"))))
+
+    read = quotes(new, text) if text else 0
+    path = ROOT / "data/equipment.csv"
+    if a.write:
+        path.write_bytes(out.getvalue().encode())
+    require(path.read_bytes() == out.getvalue().encode(), "data/equipment.csv differs from the replay")
 
     fee = next(i for i, r in enumerate(new) if r["access_mode"] == "fee_for_service")
     other = next(i for i, r in enumerate(new) if r["equipment_class"] == "other_specified_in_notes")
@@ -120,6 +128,8 @@ def main():
              ("access and its words disagree", lambda: replay(held, change(fee, access_quote="", access_url=""), old, sources)),
              ("without a price", lambda: replay(held, change(fee, access_quote="Rates on request"), old, sources)),
              ("without a price", lambda: replay(held, change(fee, outside_quote="Internal User Fees Per Hour"), old, sources)),
+             ("quote names something else", lambda: replay(held, change(0, quote=new[1]["quote"]), old, sources)),
+             ("access from another host", lambda: replay(held, change(0, **{c: new[fee][c] for c in ("access_mode", "access_quote", "access_url", "outside_quote", "outside_url")}), old, sources)),
              ("without a note", lambda: replay(held, change(other, notes=""), old, sources)),
              ("contact detail", lambda: replay(held, change(0, notes="Call 330-555-0100"), old, sources)),
              ("over the limit", lambda: replay([*held, *crowd], new, old, sources))]
@@ -133,7 +143,7 @@ def main():
         else:
             raise SystemExit("FAIL a planted error passed: " + label)
     print(f"PASS {len(new)} instruments added, {len(pages)} pages, {len(cases)} planted errors refused, "
-          + (f"{quotes(new, text)} quotes found on the saved pages" if text else "quotes not replayed (no --store)"))
+          + (f"{read} quotes found on the saved pages" if text else "quotes not replayed (no --store)"))
 
 
 if __name__ == "__main__":
