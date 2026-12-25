@@ -1,0 +1,386 @@
+org_id,name,atlas_website,why
+ORG-000655,Danfoss Power Solutions,https://www.danfoss.com/,danfoss.com returned HTTP 403 (Azure WAF) on the home page.
+ORG-000107,T&M Plastics Co.,http://www.tmplasticsusa.com,"tmplasticsusa.com is a placeholder page ('will soon be available'); no company content, so identity is not confirmed."
+ORG-000212,Cutting Edge Converted Products,https://adherexgroup.com/,"adherexgroup.com did not load: HTTP/2 protocol error, then empty reply over HTTP/1.1. Not evidence of anything."
+ORG-000404,Keene Building Products,https://keenebuilding.com/,"keenebuilding.com did not load: HTTP/2 protocol error, then empty reply over HTTP/1.1. Not evidence of anything."
+ORG-001853,National Applied Construction Products Inc.,https://nacproducts.com,nacproducts.com returned HTTP 403 with a connection verification page.
+ORG-001888,Safeguard Technology Inc.,https://safeguard-technology.com,safeguard-technology.com returned HTTP 403 with a connection verification page.
+ORG-000017,Chemigon LLC,https://chemigon.com,chemigon.com redirects to http://www.chemigon.com/ which returns HTTP 404.
+ORG-003356,TR Industries,http://www.trindustries.com/,trindustries.com served a 'Please wait while your request is being verified' page.
+ORG-003500,"LOTTE Chemical California, Inc.",https://www.lotteadms.com,www.lotteadms.com did not load: TLS connection reset over https; http attempt returned 405. Not evidence of anything.
+ORG-003884,"Proton Products, Inc.",https://protonproducts.com,protonproducts.com served a 'Please wait while your request is being verified' page.
+ORG-003384,"Dri-Air Industries, Inc.",https://dri-air.com,"Home page returned a bot verification page (""Please wait while your request is being verified...""); stopped."
+ORG-004002,Van Dyk Recycling Solutions,vdrs.com,Home page returned a bot verification page; stopped.
+ORG-002986,TA Instruments,http://www.tainstruments.com,Home page answered HTTP 403; stopped.
+ORG-003092,"Zeppelin Systems USA, Inc.",http://zeppelin-systems.us/,Home page answered HTTP 503; page not read.
+ORG-003389,Globeius,https://globeius.com,Home page answered HTTP 403; stopped.
+ORG-003428,"Extreme Coatings, Inc.",https://extremecoatings.net,Home page returned a bot verification page; stopped.
+ORG-003432,Karlville Converting LLC,https://www.karlville.com,"Home page could not be fetched (HTTP/2 stream error, then empty reply); page not read."
+ORG-003857,"CM Shredders, LLC",https://www.cmshredders.com/,Home page answered HTTP 403; stopped.
+ORG-003898,Virtus Equipment,https://virtus-equipment.com,Home page could not be fetched (TLS connection reset); page not read.
+ORG-002972,"Extrusion Control & Supply, LLC",http://www.extrusioncontrol.com/,"The home page returned only a bot check (""Please wait while your request is being verified...""). Site not read further."
+ORG-003023,"TSM Control Systems, Inc.",http://www.tsm-controls.com,"The home page returned only a bot check (""Please wait while your request is being verified...""). Site not read further."
+ORG-003268,Sica America Corp.,https://sica-america.com/,Site could not be fetched: connection errors (empty reply / HTTP2 stream error) on sica-america.com and www. Nothing read.
+ORG-003345,"Reeve Industries, Inc.",http://www.reeveindustries.com,403 Forbidden on the home page. Not retried.
+ORG-003398,LS IMM USA LLC,https://www.lsinjection.com/us,lsinjection.com/us returned a 504 gateway error page twice. Nothing read.
+ORG-000676,Apache Inc.,https://www.apache-inc.com/,"Home page returned 403 with a ""Just a moment..."" challenge. Not retried."
+ORG-003035,"Japan Steel Works America, Inc.",https://jswamerica.com,"Home page is a maintenance notice only (""Our website is currently under maintenance""). No values."
+ORG-003278,"Wegener Welding, LLC",https://www.wegenerwelding.com/,Home page returned a verification page ('Please wait while your request is being verified'). Stopped on this site.
+ORG-003378,CAE Services Corp.,http://caeservices.com/,First reader got HTTP 503. The checker's one retry got a captcha redirect (HTTP 202). Stopped on this site.
+ORG-003781,"AM Testing & Services, Inc.",https://amtesting.com,Home page returned a verification page ('Please wait while your request is being verified'). Stopped on this site.
+ORG-003025,"Wabash MPI / Carver, Inc.",https://wabashmpi.com/,"curl failed (HTTP/2 stream error, then empty reply) and WebFetch returned an empty page. Nothing read."
+ORG-003816,Reiloy USA,http://reiloyusa.com/,Home page returned only a verification interstitial ('Please wait while your request is being verified...'); stopped on this site.
+ORG-002942,Wickert Hydraulic Presses USA,https://wickert-usa.com,"Could not load: HTTP/2 stream error, then empty reply over HTTP/1.1. No evidence either way."
+ORG-003395,"International Mold Steel, Inc.",https://imsteel.com,imsteel.com answered HTTP 403 on the home page; stopped.
+ORG-003411,"Ranger Automation Systems, Inc.",https://rangerautomation.com,rangerautomation.com answered HTTP 429 on the home page; stopped.
+ORG-003454,"UTPVision USA, Inc.",https://www.utpvision.com,"Could not load: HTTP/2 stream error, then empty reply over HTTP/1.1. No evidence either way."
+ORG-002928,Hauschild SpeedMixer Inc.,https://www.hauschild-speedmixer.com,hauschild-speedmixer.com answered HTTP 502 twice; no page read.
+ORG-002965,Advanced Blending Solutions LLC,http://www.adv-blend.com,Site answered HTTP 202 with a captcha redirect (/.well-known/sgcaptcha/); stopped. Nothing read.
+ORG-003020,"RJG, Inc.",http://www.rjginc.com,Site answered HTTP 202 with a captcha redirect (/.well-known/sgcaptcha/); stopped. Nothing read.
+ORG-003033,"Ensign Equipment, Inc.",https://ensigneq.com,Home page returned HTTP 502 Bad Gateway twice; nothing read.
+ORG-003381,Cumsa USA LLC,https://cumsa.com,Home page served a 'Please wait while your request is being verified' bot check; stopped.
+ORG-003387,Franchino Mold & Engineering Company,https://franchino.com,Home page served a 'Please wait while your request is being verified' bot check; stopped.
+ORG-003401,Maximum Mold Group,https://maximummoldgroup.com,"TLS certificate error (expired or unverifiable chain); not bypassed, nothing read."
+ORG-003421,Yudo Inc.,https://yudo.com,"TLS certificate error (unable to get local issuer certificate); not bypassed, nothing read."
+ORG-003371,AdvancedTek,https://advancedtek.com,"Fetch failed: HTTP/2 protocol error, then empty reply over HTTP/1.1. No page read."
+ORG-002978,Mahr Metering Systems Corporation,https://mahrusa.com/,HTTP 403 (mahrusa.com redirects to metering.mahr.com). Stopped.
+ORG-003062,"PSI - Polymer Systems, Inc.",https://www.psi-polymersystems.com/,"Fetch failed: HTTP/2 protocol error, then empty reply over HTTP/1.1. No page read."
+ORG-003815,Recycling Equipment Inc,http://www.gogreenrei.com/,"Site answered with a bot check or block; stopped there, nothing read. gogreenrei.com returned HTTP 202 with an sgcaptcha redirect."
+ORG-003042,"Routsis Training, LLC",https://www.traininteractive.com,"Site answered with a bot check or block; stopped there, nothing read. traininteractive.com returned a 'Please wait while your request is being verified' page."
+ORG-003053,"H.M. Royal, Inc.",https://hmroyal.com,"Site answered with a bot check or block; stopped there, nothing read. hmroyal.com returned HTTP 403 browser-check page."
+ORG-003886,"Randcastle Extrusion Systems, Inc.",https://www.randcastletechnology.com/about,"Site answered with a bot check or block; stopped there, nothing read. randcastletechnology.com returned HTTP 429."
+ORG-004003,Hosokawa Micron Powder Systems,hmicronpowder.com,"Site answered with a bot check or block; stopped there, nothing read. hmicronpowder.com returned HTTP 202 with an sgcaptcha redirect."
+ORG-004009,"C.W. Brabender Instruments, Inc.",https://www.brabender.com,brabender.com failed TLS certificate verification; nothing read (www.cwbrabender.com failed the same way; anton-paar.com company page answered 403).
+ORG-004020,United Mineral & Chemical Corporation,http://www.umccorp.com,"Site answered with a bot check or block; stopped there, nothing read. umccorp.com returned a 'Please wait while your request is being verified' page."
+ORG-000024,ALCO Chemical,https://alco-chem.com,"HTTP 403 ""Just a moment..."" challenge on the home page; stopped."
+ORG-000032,"Acme Pattern Works, Inc.",none_found,No website in input (none_found); nothing fetched.
+ORG-000076,Crown Composites Tooling,https://crownmold.net,Connection reset on apex and certificate verification failure on www; no page read.
+ORG-000079,"General Plastex, Inc.",https://generalplastex.com,"""Please wait while your request is being verified"" page; stopped."
+ORG-000144,Molders Choice,https://molderschoice.com,Connection/certificate verification failure on apex and www; no page read.
+ORG-000192,Triangle Chemical Co.,http://trianglechem.com/,"""Please wait while your request is being verified"" page; stopped."
+ORG-000277,Cleveland Spray Foam,https://clevelandsprayfoam.com/,Connection reset on apex and www; no page read.
+ORG-000281,"Compass Insulation & Coatings, Inc.",https://www.compassinsulationohio.com/,"""Please wait while your request is being verified"" page; stopped."
+ORG-000326,"Enclosure Solutions, Inc.",https://www.enclosure-solutions.com/,"Home page returned a request-verification page ('One moment, please... your request is being verified'); stopped on this site."
+ORG-000353,Glebus Alloys,https://www.glebusalloys.com/,"Home page returned a request-verification page ('One moment, please... your request is being verified'); stopped on this site."
+ORG-000859,GLS Corp.,https://compositesone.com/,"compositesone.com is Composites One LLC (headquarters '955-10 National Parkway Schaumburg, IL 60173'); the pages read do not name GLS Corp. or a Dayton site."
+ORG-001195,Western Ohio Packaging,https://www.teamtrg.com/,Home page returned HTTP 403 ('Just a moment...'); stopped on this site.
+ORG-001480,ACE Laboratories,https://ace-laboratories.com/,"Not read: HTTP/2 stream error (curl 92), then empty reply on HTTP/1.1. No page content obtained."
+ORG-001587,Miniature Plastic Molding,https://minijector.com/,"Site returns only a JavaScript verification redirect ('Loading...'); stopped, no content. A second request (/about) was made and got the same page."
+ORG-001710,Herbert USA Inc,none_found,No website in input; one web search found no company page.
+ORG-001745,J.G. Sales Inc.,http://jgsalesweb.weebly.com/,"HTTP 403 bot-check page ('Just a moment...') on the home page; stopped, nothing read."
+ORG-001800,DM Tool & Plastics Inc,https://bulldogtools.com,TLS handshake failed (curl exit 35) on bulldogtools.com and www; nothing read. Atlas description already says the domain serves unrelated content.
+ORG-001811,F.B. Wright Co of Cincinnati,https://fbwright.com,"Site is F.B. Wright of Michigan, not F.B. Wright Co of Cincinnati (West Chester, OH). Its contact page lists only Michigan addresses: '9999 Mercier Avenue P.O. Box 770 Dearborn, MI 48121'."
+ORG-001821,Global Plastics Equipment & Services Inc,https://global-pes.net,"HTTP 403 verification page ('Verifying your connection...'); stopped, nothing read."
+ORG-001832,Intertex World Resources Inc.,https://intertexworld.com,"Fetch failed twice (curl exit 92, HTTP/2 stream error); nothing read."
+ORG-001839,KASE Equipment,https://kaseequip.com,"Verification page ('request is being verified'); stopped, nothing read."
+ORG-001884,Rubber & Gasket Company of America,https://rgausa.com,"rgausa.com home page returned a verification page (""Please wait while your request is being verified"")."
+ORG-001889,Sanyu USA,https://sanyu-sti.com,sanyu-sti.com returned HTTP 403 (Just a moment challenge).
+ORG-001902,Superior Rubber Company Inc,https://superiorrubber.com,"superiorrubber.com home page returned a verification page (""Please wait while your request is being verified"")."
+ORG-001904,Thermo Plastic Trading Inc,https://thermoplastictrading.com,thermoplastictrading.com returned HTTP 429 on the first request.
+ORG-001938,"Stemaco U.S.A., Inc.",https://stemacos.com,"stemacos.com redirects to findalawyer.legal: ""You’re on FindaLawyer.legal, an independent service separate from the site you visited."""
+ORG-001948,Advanced Mold and Engineering Inc,https://www.advancedmoldandeng.com/,"Site is Advanced Mold and Engineering Inc. but gives Columbus, Indiana, not Dayton, OH: ""7980 South International Drive, Columbus, Indiana 47201""."
+ORG-001951,Castek Inc,castekusa.com,castekusa.com: https connection reset; http returned a 202 captcha redirect (sgcaptcha).
+ORG-001954,Crum Manufacturing Inc,crummfg.com,"https://www.crummfg.com/ returned 404 ""Site not found / This site is not published or does not have a domain assigned to it""; http://crummfg.com gave a 503 connection failure."
+ORG-001963,M S B Machine,msbmachine.com,http://msbmachine.com returned 403 Forbidden; stopped.
+ORG-001965,"McNeil & NRM International, Inc",http://www.mcneilnrm.com/,"Site unavailable: http timed out; https://www.mcneilnrm.com/ shows only ""Error. Page cannot be displayed."""
+ORG-001968,National Exposure Testing Inc,nationalexposuretesting.com,"Site served a ""Please wait while your request is being verified"" page; stopped."
+ORG-001981,Tuckers Mold Polishing LLC,tuckersmoldpolishing.com,"Site served a ""Please wait while your request is being verified"" page; stopped."
+ORG-001986,Optimax Plastic LLC,https://optimaxplastic.com/index.php/rotomolding/,"Site served a ""Please wait while your request is being verified"" page; stopped."
+ORG-002006,Rose Layman Laminating & Mounting (current operator; formerly Rose Laminating & Mounting Company),roselaymanlaminating.com,Site answered HTTP 202 with a bot-check (sgcaptcha) redirect; stopped.
+ORG-002020,The Electro Prime Group LLC,electroprime.com,"electroprime.com redirects to https://beacon-industries.com/; the pages seen there show the Beacon name, not Electro Prime."
+ORG-002038,"Pinnacle Recycling, LLC",pinnaclerecyclingllc.com,pinnaclerecyclingllc.com redirects to https://www.rumpke.com/; neither the Rumpke home nor its Akron page names Pinnacle.
+ORG-002051,"SEAWAY PATTERN MANUFACTURING, INC.",seawaypatterninc.com,Domain did not resolve / proxy returned 502 on https and http; nothing read.
+ORG-002054,Associated Paper Stock Inc,https://associatedpaper.com,https connection reset; http answered 403 ('You do not have permission to view this directory or page.'). Stopped.
+ORG-002072,Vexor Technology Inc (TRI variant name: Reworld Medina LLC),http://www.vexortechnology.com,http://www.vexortechnology.com returns an empty page (no body text); https connection reset.
+ORG-002124,NAMSA,https://namsa.com,namsa.com answered 403 (verification page). Stopped.
+ORG-002133,VINYL TOOL & DIE,https://vinyltoolanddie.com,Domain did not resolve / proxy returned 502 on https and http; nothing read.
+ORG-002137,P & P MOLD & DIE INC.,https://p-p-mold-die.hub.biz,p-p-mold-die.hub.biz answered 403 (verification page). Stopped.
+ORG-002140,Paragon Plastics Inc,https://paragonplastics.us,"Wrong company: paragonplastics.us shows 'Paragon Plastics - Santa Ana, CA', 1908 E. McFadden Ave., Santa Ana, CA 92705."
+ORG-002150,Biena Tech Llc,bienatech.com,Domain did not resolve / proxy returned 502 on https and http; nothing read.
+ORG-002158,"Dimension Industries, Inc.",https://dimensionindustries.com,dimensionindustries.com redirects to a hugedomains.com domain-sale page (which answered 403). Stopped.
+ORG-002164,Liberty Mold & Machine Co.,http://libertymold.com/,libertymold.com answered 403 Forbidden. Stopped.
+ORG-003072,"Cannon USA, Inc.",https://cannon.com/usa/,Site not read: cannon.com/usa/ closed the HTTP/2 stream with a protocol error; not retried another way.
+ORG-003374,"Athena Controls, Inc.",https://athenacontrols.com,Site not read: athenacontrols.com closed the HTTP/2 stream with a protocol error; not retried another way.
+ORG-003382,"Custom Etch, Inc.",https://custometch.com,Site answered 429 Too Many Requests on the home page; stopped.
+ORG-003007,VISMEC America Inc.,https://www.vismec.com,"vismec.com returned a verification page (""Please wait while your request is being verified...""); stopped, nothing read."
+ORG-003418,Stäubli Corporation,https://staubli.com,"staubli.com returned HTTP 403; stopped, nothing read."
+ORG-003034,"FB Balzanelli USA, Inc.",https://fb-balzanelliusa.com/,"fb-balzanelliusa.com redirects to fb-balzanelli.it, which answered with a captcha redirect (/.well-known/sgcaptcha/); stopped, nothing read."
+ORG-003363,"Ventilation Solutions, Inc.",https://ventilationsolutions.com/,"ventilationsolutions.com returned a verification page (""Please wait while your request is being verified...""); stopped, nothing read."
+ORG-003073,Cloeren Incorporated,http://www.cloeren.com,"cloeren.com returned a verification page (""Please wait while your request is being verified...""); stopped, nothing read."
+ORG-003225,Fangli Technology Inc.,https://fangliextru.com,"fangliextru.com is the Chinese parent, Ningbo Fangli Technology Co., Ltd. (contact address ""Haishu District, Ningbo, Zhejiang""); no Houston address on pages read, so no values for the US company."
+ORG-003807,OMG Thermoforming Inc.,http://omgitaly.com/,Atlas website is the Italian parent O.M.G. Srl (Sede legale Torino); it does not name OMG Thermoforming Inc. The US domain it lists (omgusa.net) served a verification page; stopped.
+ORG-000022,Greatoo Inc.,https://greatoo.com,Site unreachable: connection reset.
+ORG-003769,Side America Corp.,https://sidemachines.com,Site returned HTTP 500 (WordPress critical error).
+ORG-003861,"ECO Green Equipment, LLC",https://ecogreenequipment.com/,HTTP 403 bot challenge; stopped.
+ORG-002966,"Anton Paar USA, Inc.",https://www.anton-paar.com/us-en/about-us/company/,HTTP 403 bot challenge; stopped.
+ORG-003748,"Gunnar USA, Inc.",https://gunnar-usa.com,Verification ('please wait') page; stopped.
+ORG-002944,ACS Group,https://acscorporate.com,Site unreachable: acscorporate.com closed the connection without a reply (HTTP/2 and HTTP/1.1).
+ORG-002970,Cumberland,https://cumberlandplastics.com,Site unreachable: cumberlandplastics.com closed the connection without a reply (HTTP/2 and HTTP/1.1).
+ORG-002990,AEC (Application Engineering Company),https://www.aecinternet.com/,Site unreachable: aecinternet.com closed the connection without a reply (HTTP/2 and HTTP/1.1).
+ORG-003406,"Nota3D Solutions, Inc.",https://www.nota3d.com/,HTTP 403 on the home page (https://www.nota3d.com/). Stopped; nothing read.
+ORG-003425,"Concor Tool & Machine, Inc.",https://concortool.com,HTTP 403 on the home page (https://concortool.com/). Stopped; nothing read.
+ORG-003735,"CITO Products, Inc.",https://citoinc.com,"Home page returned a verification page (""Please wait while your request is being verified""). Stopped; nothing read."
+ORG-003753,"IMSENT Composites, Inc.",http://imsentcomposites.com,"Home page returned a verification page (""Please wait while your request is being verified""). Stopped; nothing read."
+ORG-003177,White River Marine Group,https://www.whiterivermg.com,HTTP 403 on the home page (https://www.whiterivermg.com/). Stopped; nothing read.
+ORG-000153,Moen Incorporated,https://www.moen.com,HTTP 403 on the home page (https://www.moen.com/). Stopped; nothing read.
+ORG-000154,Lincoln Electric,https://www.lincolnelectric.com,HTTP 403 on the home page (https://www.lincolnelectric.com/). Stopped; nothing read.
+ORG-000155,Eaton Corporation,https://www.eaton.com,HTTP 403 on the home page (https://www.eaton.com/). Stopped; nothing read.
+ORG-001507,HOYA VISION CARE - CLEVELAND,https://hoyavision.com/,HTTP 403 on the home page (https://www.hoyavision.com/). Stopped; nothing read.
+ORG-001509,"Health-Mor, Inc",https://filterqueen.com/,HTTP 403 on the home page (https://filterqueen.com/). Stopped; nothing read.
+ORG-001510,"SURGICAL APPLIANCE INDUSTRIES, INC.",https://saibrands.com/,saibrands.com home page returned HTTP 403.
+ORG-001511,Beacon Biosignals,https://clevemed.com/,clevemed.com closed the connection with no response (HTTP/2 protocol error; empty reply over HTTP/1.1).
+ORG-001513,Coltene/Whaledent Inc.,https://coltene.com/,coltene.com returned HTTP 403 with a bot-check page.
+ORG-001522,"Health Care Logistics, Inc.",https://gohcl.com/,gohcl.com returned HTTP 403 with a bot-check page.
+ORG-001540,"Emergency Products & Research, Inc.",https://epandr.com/,epandr.com closed the connection with no response (HTTP/2 protocol error; empty reply over HTTP/1.1).
+ORG-001544,Troy Innovative Instruments Co LLC,https://troyinnovative.com/,troyinnovative.com closed the connection with no response (HTTP/2 protocol error; empty reply over HTTP/1.1).
+ORG-001575,"Life Sciences - Vandalia, LLC",https://www.paragonmedical.com/,HTTP 429 on the home page; stopped on this site. Nothing read.
+ORG-001718,Kimberly-Clark Corporation,kimberly-clark.com,HTTP 403 on the home page; stopped on this site. Nothing read.
+ORG-003652,Johnson Outdoors Inc.,https://www.johnsonoutdoors.com/,"Incapsula bot wall on the home page (""Request unsuccessful. Incapsula incident ID""); stopped. Nothing read."
+ORG-003883,Princeton University,https://materials.princeton.edu,HTTP 403 on materials.princeton.edu; stopped. Nothing read.
+ORG-005054,"Specification Rubber Products, Inc.",https://specrubber.com/,"https://specrubber.com/ answered with a bot verification page (""Please wait while your request is being verified""); stopped."
+ORG-005068,Hawk Plastics,https://hawkplasticscorp.com/,https://hawkplasticscorp.com/ answered HTTP 429 Too Many Requests; stopped.
+ORG-004936,Evergreen Builders Inc.,https://evergreenbuildersusa.com/,https://evergreenbuildersusa.com/ connection reset (curl error 35) on each f.py attempt; one intermediate request returned 200 but no body was saved. No page read.
+ORG-004845,Performance Composites Inc.,https://performancecomposites.com/,https://performancecomposites.com/ answered with a bot verification page; stopped.
+ORG-007422,"Poly-Tainer, Inc.",https://www.polytainer.com,"https://www.polytainer.com/ answered HTTP 403 (""Just a moment...""); stopped."
+ORG-007429,Magic Plastics,https://www.magicplastics.com,https://www.magicplastics.com/ failed with HTTP/2 PROTOCOL_ERROR (curl error 92) on three attempts; no page read.
+ORG-007442,Westec Plastics Corporation,https://www.westecplastics.com,"Home page served only a bot-verification page ('Please wait while your request is being verified...'); stopped, nothing read."
+ORG-007506,"Thomson Plastics, Inc.",https://thomsonplastics.com,TLS certificate does not match thomsonplastics.com (curl error 60); not fetched further.
+ORG-007509,SELIT North America Inc.,https://selit-na.com,Not reached: https://selit-na.com and www failed in transport (curl error 92) on three tries. Not a statement about the site.
+ORG-007511,"Enplas (U.S.A.), Inc.",https://en.enplas.com,Not reached: https://en.enplas.com failed in TLS/tunnel (curl error 35) on two tries; www.enplas.com answered 401 and was not retried. Not a statement about the site.
+ORG-007718,"PPC Industries, Inc. (dba Spectrum Plastics Group)",https://www.spectrumplastics.com/,Not reached: www.spectrumplastics.com and spectrumplastics.com returned empty replies (curl error 52) on three tries. Not a statement about the site.
+ORG-005035,Kiliper Corporation,https://kilipercorp.com/,kilipercorp.com redirects to inovarpackaging.com; the pages read do not show the name Kiliper.
+ORG-000105,Transcendia Inc.,https://www.transcendia.com,https://www.transcendia.com answered 403; stopped.
+ORG-006120,"Aargus Plastics, Inc.",https://www.aargusplastics.com,https://www.aargusplastics.com answered 429; stopped.
+ORG-001430,"Solvay Specialty Polymers USA, LLC",https://www.syensqo.com,"syensqo.com returned HTTP 406 with a bot-challenge script; stopped, nothing read."
+ORG-005011,Kroy Industries,https://kroyind.com/,kroyind.com served a 'Please wait while your request is being verified' page; stopped.
+ORG-007313,"Pittsfield Plastics Engineering, LLC",https://www.pittsplas.com,"Site could not be fetched: https://www.pittsplas.com/ gave an HTTP/2 protocol error, then an empty reply; http gave 503. No page was read."
+ORG-007006,"Vidon Plastics, Inc.",https://www.vidonplastics.com,Site not read: curl got HTTP/2 stream PROTOCOL_ERROR on the home page (twice). Not retried with other methods. Says nothing about the company.
+ORG-007007,"Diversified Engineering & Plastics, LLC",https://deplastics.com,Site not read: curl got HTTP/2 stream PROTOCOL_ERROR on the home page (twice). Not retried with other methods.
+ORG-007018,"Acrofab, Inc.",https://www.acrofab.com,TLS certificate does not match www.acrofab.com (and the bare domain failed the same check). Page not read; certificate checking left on.
+ORG-007019,"JAC Products, Inc.",https://www.jacproducts.com,"Home page is a 'One moment, please' bot verification page. Stopped."
+ORG-007021,KAM Plastics Corp.,https://www.kamplastics.com,"Home page is a 'One moment, please' bot verification page. Stopped."
+ORG-007048,Profile Industrial Packaging Corporation,https://www.profilefilms.com,"Home page is a 'One moment, please' bot verification page. Stopped."
+ORG-007050,Renosol Corporation,https://www.renosol.com,"Server reset the connection on the first request (HTTP/2 stream error; empty reply over HTTP/1.1). No page was read, so nothing is claimed. Treated as refused; no other client or agent string was tried."
+ORG-008209,"Summit Polymers, Inc.",https://www.summitpolymers.com,"Server reset the connection on the first request (HTTP/2 stream error; empty reply over HTTP/1.1). No page was read, so nothing is claimed. Treated as refused; no other client or agent string was tried."
+ORG-007706,"Steinwall, Inc.",https://steinwall.com/,"Server reset the connection on the first request (HTTP/2 stream error; empty reply over HTTP/1.1). No page was read, so nothing is claimed. Treated as refused; no other client or agent string was tried."
+ORG-007709,Midstate Plastics Corporation,https://www.midstateplasticscorp.com/,HTTP 403 with a 'Just a moment...' bot check on the home page; stopped.
+ORG-007711,Quality Extrusion LLC,https://qualityextrusion.net/,Home page returned a 'Please wait while your request is being verified' page; stopped.
+ORG-007725,Beacon Engineered Solutions,https://beaconengineered.com,"Server reset the connection on the first request (HTTP/2 stream error; empty reply over HTTP/1.1). No page was read, so nothing is claimed. Treated as refused; no other client or agent string was tried."
+ORG-004158,"B & D Plastics, LLC",https://bdplastics.com/,Home page returned a bot verification page ('Please wait while your request is being verified').
+ORG-004874,KP Building Products (Kaycan Ltd.),https://www.kpproducts.com/,"kpproducts.com did not load: HTTPS connection reset, and one plain HTTP try returned HTTP 400. Not evidence of anything."
+ORG-004875,Corelle Brands LLC,https://www.corelle.com/,corelle.com returned HTTP 403 with a connection verification page.
+ORG-004876,"Air Cruisers Company, LLC",https://www.safran-group.com/,safran-group.com returned HTTP 403 with a challenge page.
+ORG-008003,"Modern Polymers, Inc.",https://modernpolymers.com,modernpolymers.com returned HTTP 520 (server error) twice. Not evidence of anything.
+ORG-004856,"Northern Pipe Products, Inc.",https://northernpipe.com/,"northernpipe.com did not load: HTTP/2 protocol error, then empty reply over HTTP/1.1. Not evidence of anything."
+ORG-004865,Diamond Plastics Corporation,https://www.dpcpipe.com/,Home page returned a bot verification page ('Please wait while your request is being verified').
+ORG-004869,Wilkinson Manufacturing Co.,https://www.wilkmfg.com/,"wilkmfg.com redirects to wilkinsonmanufacturing.com, a CNC machine shop in Broken Arrow, Oklahoma ('808 S 8th St, Broken Arrow, Ok 74012'), not the Fort Calhoun, NE extruder."
+ORG-007901,Ames Rubber Corporation,https://amescorp.com,Fetch failed (HTTP/2 stream PROTOCOL_ERROR); site not read.
+ORG-007903,Monmouth Rubber & Plastics Corporation,https://monmouthrubber.com,"Home page is a ""please wait while your request is being verified"" bot check; stopped."
+ORG-007910,"Productive Plastics, Inc.",https://www.productiveplastics.com,Fetch failed (HTTP/2 stream PROTOCOL_ERROR); site not read.
+ORG-004858,"US Bag Manufacturing, LLC",https://usbagmanufacturing.com/,"HTTP 403 ""Security Verification"" bot wall on home page; stopped."
+ORG-003635,Chem-Tainer Industries Inc.,https://chemtainer.com/,"Home page is a ""please wait while your request is being verified"" bot check; stopped."
+ORG-007809,"Staroba Plastics, Inc.",https://starobaplastics.com/,"Fetch failed (HTTP/2 stream error, then empty reply over HTTP/1.1)."
+ORG-007820,Rimco Plastics Corporation,https://rimcoplastics.com,Bot verification page ('your request is being verified'); stopped.
+ORG-000003,The Goodyear Tire & Rubber Company,https://www.goodyear.com,HTTP 403; stopped.
+ORG-000026,"Enterprise Rubber, Inc.",http://www.enterpriserubber.com,HTTP 403 bot verification page; stopped.
+ORG-000036,Win Plastic Extrusions LLC,https://extrudedplastics.com,"extrudedplastics.com is a supplier directory ('Extruded Plastic'), not Win Plastic Extrusions; no page read names Win Plastic."
+ORG-000037,"HKB Enterprises, Inc.",https://hkbenterprises.com,TLS certificate error (self-signed certificate); not fetched.
+ORG-000038,Pioneer Plastics Corp.,https://pioneerplasticscorp.com,TLS handshake failed (curl 35) on repeat tries; not fetched.
+ORG-000040,Spectrum Plastics Corp.,https://splastics.com,TLS certificate error (self-signed certificate); not fetched.
+ORG-000080,Ace Plastics,https://aceframes.com,"https: TLS certificate failure (curl 60). Plain http returned a ""please wait while your request is being verified"" page; stopped."
+ORG-000081,"Novex Operating Company, LLC",https://novexinc.com,"Home page is a ""please wait while your request is being verified"" page; stopped."
+ORG-000085,"Ohio Precision Molding, Inc.",https://ohioprecisionmolding.com,"ohioprecisionmolding.com redirects to designmolded.com, which names Design Molded Plastics, not Ohio Precision Molding."
+ORG-000111,William Exline Inc.,https://williamexline.com,"HTTP 403 with a ""Just a moment..."" bot check; stopped."
+ORG-000116,AMD Plastics,https://www.amdplastics.com/,"amdplastics.com (https cert failure; http) redirects to forming-tech.com, Forming Technologies (Muskegon, MI). No AMD Plastics or Euclid seen."
+ORG-000174,"Vertex, Inc.",http://www.vertexseals.com/,"Home page returned a bot verification page ('Please wait while your request is being verified'); stopped there, nothing read."
+ORG-000178,Elbex Corp.,http://www.elbex-us.com/,"Home page returned a bot verification page ('Please wait while your request is being verified'); stopped there, nothing read."
+ORG-000180,Enduro Rubber Company,https://www.endurorubber.com/,"Home page returned a bot verification page ('Please wait while your request is being verified'); stopped there, nothing read."
+ORG-000194,Salem-Republic Rubber Co.,https://salem-republic.com,"Home page returned a bot verification page ('Please wait while your request is being verified'); stopped there, nothing read."
+ORG-000231,"Apollo Plastics, Inc.",https://apolloplastics.net/,Connection failed: https reset by peer (http redirects to https and fails the same way).
+ORG-000237,Sealed Air - Automated Packaging Systems,https://www.sealedair.com/,sealedair.com returned HTTP 403; stopped.
+ORG-000239,The B.B. Bradley Company,https://bbbradley.com/,"Connection failed: HTTP/2 protocol error, empty reply over HTTP/1.1, and failure on www."
+ORG-000247,Blade-Tech Industries,https://blade-tech.com/,Home page returned HTTP 403 with a connection verification page; stopped on this site.
+ORG-000264,"Cast Nylons, LTD",https://castnylon.com/,https://castnylon.com/ and https://www.castnylon.com/ both failed with a connection reset during TLS (curl error 35); no page read.
+ORG-000451,Molded Fiber Glass Companies,https://moldedfiberglass.com/,"Server closed the connection without a response (HTTP/2 protocol error, then empty reply over HTTP/1.1). Not read; not evidence of anything."
+ORG-000490,Philpott Solutions Group,https://philpottsolutions.com/,"Server closed the connection without a response (HTTP/2 protocol error, then empty reply over HTTP/1.1). Not read; not evidence of anything."
+ORG-000493,Plas-Mac Corporation,https://mercurymachine.com/plas-mac-corporation/,"Server closed the connection without a response (HTTP/2 protocol error, then empty reply over HTTP/1.1). Not read; not evidence of anything."
+ORG-000540,Raven Concealment Systems,https://www.rcsgear.com/,HTTP 403 with a connection verification page; stopped.
+ORG-000544,Foundation Wellness,https://foundationwellness.com/,HTTP 403 with a connection verification page; stopped.
+ORG-000584,"Sprosty Bag Co., Inc.",https://sprostybag.com/,HTTP 403 with a connection-verification page; stopped at once.
+ORG-000588,"Steere Enterprises, Inc.",https://www.steere.com/,HTTP 429 Too Many Requests on the home page; stopped at once.
+ORG-000589,The Step2 Company,https://www.step2.com/,HTTP 403 with a connection-verification page; stopped at once.
+ORG-000746,Consolidated Packaging Group,https://conpackgroup.com/,"HTTP 520 (Cloudflare origin error) on the home page, on two reads and again at the check; nothing read."
+ORG-000762,CPCA Manufacturing LLC,https://www.creativecompositesgroup.com/,"creativecompositesgroup.com pages read never show the name CPCA Manufacturing or the Atlas street. They show a Dayton, Ohio CCG company, Composite Advantage ('Composite Advantage represents the Dayton Molding Division of CCG.')."
+ORG-000814,ELASTO-TEC INC.,https://www.robin-industries.com/,"robin-industries.com does not show the name Elasto-Tec on the seven pages read, so nothing is recorded."
+ORG-000884,"Hueter Toledo, Inc.",https://htiplastics.com/,"htiplastics.com could not be loaded (TLS connection reset / empty reply, with and without www). Not evidence about the company."
+ORG-000974,"Multi-Plastics, Inc.",https://multi-plastics.com/,multi-plastics.com could not be loaded (connection error / empty reply). Not evidence about the company.
+ORG-001073,Replex Plastics,https://replex.com/,"Not fetched: replex.com gave an HTTP/2 protocol error, then an empty reply over HTTP/1.1. No page read."
+ORG-001140,Tamco Industries,https://www.usplastic.com/,Not fetched: TLS certificate verification failed for www.usplastic.com (unable to get local issuer certificate). Checks were not turned off.
+ORG-001389,"IML Containers Ohio, Inc.",https://imlcontainer.com/,"Home page is a ""Please wait while your request is being verified"" bot check; site not read further."
+ORG-001418,"Medal Technologies, LLC",https://medaltechnologies.com/,Home page returned 404 (with and without www).
+ORG-001419,Pioneer Custom Molding Inc.,none_found,No website (none_found).
+ORG-001432,Cell-O-Core Company,https://cellocore.com,"cellocore.com redirects to reptheus.com, which reset the connection; nothing read."
+ORG-001433,"Extruded Silicone Products, Inc.",https://esprubber.com,Connection reset by the site; nothing read.
+ORG-001435,"Meese, Inc.",https://modroto.com,Connection reset by the site; nothing read.
+ORG-001442,Velocity Group,https://www.velocityfast.com/,"Home page is a ""Please wait while your request is being verified"" bot check; site not read further."
+ORG-001461,"Stuchell Products, LLC",https://sareplastics.com,"https://sareplastics.com redirected to https://cpipp.com/, which returned a request-verification page ('Please wait while your request is being verified'). Site stopped; nothing read."
+ORG-001506,"ValenSil Technologies, LLC",https://valensil.com/,valensil.com returned a request-verification page ('Please wait while your request is being verified'). Site stopped; nothing read.
+ORG-001644,RPM INDUSTRIES,https://www.rpmindinc.com/,rpmindinc.com returned a request-verification page ('Please wait while your request is being verified'). Site stopped; nothing read.
+ORG-001672,Flash It LLC,https://flashitllc.com/,"flashitllc.com did not load (curl HTTP/2 protocol error, two tries). Nothing read; not evidence about the company."
+ORG-001864,PlasTEAK Inc.,https://plasteak.com,"plasteak.com did not load (connection reset, two tries). Nothing read; not evidence about the company."
+ORG-001866,Plastic Works Inc.,https://plasticworksinc.com,"Wrong company: plasticworksinc.com is Plastic Works Inc. of 11711B - 44 Street SE, Calgary, Alberta, not the Cleveland company."
+ORG-001877,Quality Plastics LLC,https://qualityplasticsllc.com,Site returned Cloudflare error 520 on two tries; not read.
+ORG-001899,Spacelinks International,https://spacelinks1.com,"Connection to https://spacelinks1.com failed (HTTP/2 stream error, then empty reply); not read."
+ORG-001998,R A M Plastics Co Inc,ram-plastics.com,"Wrong company: ram-plastics.com is RAM Plastics Inc. of Toronto, Canada. Contact page: '1401 Huntingwood Drive, Unit 1 Toronto ON. M1S 3J1 CANADA'."
+ORG-002060,Canfield Plastics Inc,https://canfieldplastics.com,TLS handshake with canfieldplastics.com failed; http redirects to https. Not read.
+ORG-003488,Responsible Products Limited,https://responsibleproducts.com,HTTP 403 verification page ('Your connection needs to be verified'); stopped.
+ORG-000035,Saint-Gobain Performance Plastics,https://saint-gobain.com,saint-gobain.com returned HTTP 403 browser check; stopped.
+ORG-002223,Svc Tire Truck Ctr Inc.,https://www.sttc.com/locations/pennsylvania/bethlehem/,Connection to www.sttc.com failed (HTTP/2 stream error); not read.
+ORG-002284,Reilly Foam Corporation,https://reillyfoam.com,Connection to reillyfoam.com failed (HTTP/2 stream error); not read.
+ORG-002615,Plastic Dip Moldings Inc.,https://plasticdipmoldings.com/,Connection reset by the server on https and http (curl error 35); no page read.
+ORG-002627,Us Plastic Moldings,https://usplasticmoldings.com/,"Page is US Plastic Moldings but places itself elsewhere: ""We are located in Statesville, North Carolina - north of Charlotte."" (Atlas: Quakertown, PA)."
+ORG-002729,Ensinger Inc,https://ensingerplastics.com/,"ensingerplastics.com answered HTTP 403 (Azure WAF challenge); stopped, nothing read."
+ORG-002731,Accudyn Products Inc,http://www.accudyn.com/,"accudyn.com answered HTTP 202 with a captcha redirect (sgcaptcha); stopped, nothing read."
+ORG-002749,Griff Paper And Film,https://www.thegriffnetwork.com/,"thegriffnetwork.com did not load (HTTP/2 stream error, no response); nothing read."
+ORG-002771,Viking Plastics Inc,https://vikingplastics.com/,"vikingplastics.com did not load (HTTP/2 stream error, no response); nothing read."
+ORG-003680,Scribner Plastics,scribnerplastics.com,HTTP 502 Bad Gateway with and without www. No page read.
+ORG-007203,"General Plastics & Composites, L.P.",https://www.genplastics.com,Home page returned a verification page ('Please wait while your request is being verified'). Stopped on this site.
+ORG-007212,"Altamira Material Solutions, LP",https://evantic.com/,"curl failed twice with exit 92 (HTTP/2 stream error), no HTTP status. No page read."
+ORG-007216,"Doskocil Manufacturing Company, Inc.",https://www.petmate.com,HTTP 403 on the home page. Stopped on this site.
+ORG-007217,"Minigrip, LLC",https://www.minigrip.com,"minigrip.com redirects to medegenmed.com/minigrip, a Medegen Medical Products page: 'You can now find Minigrip products at Medegen Medical Products.' It states no ownership or manufacturing."
+ORG-004826,IPEX USA LLC,https://ipexna.com/,"curl failed twice with exit 92 (HTTP/2 stream error), no HTTP status. No page read."
+ORG-005108,"B & F Plastics, Inc.",https://www.bfplastics.com,HTTP 429 with a Vercel security checkpoint on the home page. Stopped on this site.
+ORG-006110,"P&P Industries, Inc.",https://ppind.com,Connection reset by peer on https://ppind.com and https://www.ppind.com (TLS); no page read.
+ORG-007024,"Eclipse Mold, Inc.",https://www.eclipsemold.com,"Bot wall: verification page (""Please wait while your request is being verified""); stopped."
+ORG-007033,"McPherson Plastics, Inc.",http://www.mcpherson-plastics.com,"Bot wall: verification page (""Please wait while your request is being verified""); stopped."
+ORG-007062,Rivard Park Advisors LLC dba Lyons Manufacturing Group,https://lyonsmg.com/,Bot wall: HTTP 403 on the home page; stopped.
+ORG-007102,"F&M Plastics, Inc.",https://fmplasticsinc.com,"fmplasticsinc.com: HTTP/2 protocol error, then empty reply over HTTP/1.1; no page read."
+ORG-007109,"Wisconsin Film & Bag, Inc.",https://novolex.com,"novolex.com is the parent-group site ('Novolex is a leading manufacturer of food, beverage, and specialty packaging'); the home, locations, business units and brands pages read show no Wisconsin Film & Bag, Shields or Shawano."
+ORG-007204,Precision Fluorocarbon Inc,https://evantic.com,"evantic.com: HTTP/2 protocol error, then empty reply over HTTP/1.1; no page read."
+ORG-007315,"Plastic Distributors & Fabricators, LLC",https://evantic.com/,evantic.com not reached: connection error (HTTP/2 stream error or empty reply) on each try. Not evidence of anything.
+ORG-007421,"Al's Plastics, Inc.",alsplastics.com,alsplastics.com returned a verification page ('Please wait while your request is being verified'); stopped.
+ORG-007726,"Northern Prairie Polymers, LLC",https://www.imr-inc.com,imr-inc.com not reached: connection error (HTTP/2 stream error or empty reply) on each try. Not evidence of anything.
+ORG-007733,"Rubber Industries, Inc.",https://www.rubberindustries.com,rubberindustries.com answered 403 with a 'Just a moment' challenge page; stopped.
+ORG-003653,Yamaha Marine Rotational Molders,https://kracor.com/,"kracor.com served a 'One moment, please...' verification interstitial; site stopped, nothing read."
+ORG-007439,MAST Technologies,https://www.masttechnologies.com,"Site returned a 'One moment, please...' verification page; stopped."
+ORG-000042,"Multibase, Inc.",https://dupont.com/multibase-family.html,"Atlas URL dupont.com/multibase-family.html returned 404. Current DuPont MULTIBASE brand pages do not name Multibase, Inc. or Akron/Copley; no claims taken."
+ORG-007607,"Sun Coatings, LLC",https://suncoatings.com,HTTP 403 'Verifying your connection' page; stopped.
+ORG-005105,OTECH Corporation,https://otechcompounds.com,"Site returned a 'One moment, please...' verification page; stopped."
+ORG-005111,"Color Master, Inc.",https://www.color-master.com,"color-master.com gave no response (curl HTTP/2 error, then empty reply); not fetched."
+ORG-003935,Technical Adhesives Limited,https://www.technicaladhesives.com/,"technicaladhesives.com gave no response (curl HTTP/2 error, then empty reply); not fetched."
+ORG-007308,Franklin Paint Company,https://www.franklinpaint.com,https://www.franklinpaint.com returned HTTP 403 with a 'Just a moment...' verification page; stopped. No page content used.
+ORG-007016,NCP Coatings LLC,https://www.ncpcoatings.com,"https://www.ncpcoatings.com could not be loaded (HTTP/2 stream error, curl 92, twice). Stopped; not evidence of anything."
+ORG-001093,RTP Company,https://www.rtpcompany.com/,"https://www.rtpcompany.com/ returned a 'One moment, please...' JavaScript verification page; stopped. No page content used."
+ORG-007821,"Nortek Powder Coating, LLC",https://nortekpowder.com,"nortekpowder.com returned a ""Please wait while your request is being verified"" page (HTTP 200); stopped."
+ORG-000016,Gabriel Performance Products,https://gabrielchem.com,"gabrielchem.com over http redirects to Huntsman Advanced Materials page; https connection was reset. Page: ""Huntsman Advanced Materials completed the acquisition of Gabriel Performance Products""."
+ORG-000101,"Polymerics, Inc.",http://www.polymericsinc.com,"polymericsinc.com returned a ""Please wait while your request is being verified"" page (HTTP 200); stopped."
+ORG-000103,HEXPOL Compounding,https://hexpolcompounding.com,hexpolcompounding.com could not be reached (egress proxy 502 connect failure); nothing read. Not evidence about the company.
+ORG-000134,Novagard Solutions,https://novagard.com,"novagard.com returned HTTP 403 (bot check ""Just a moment...""); stopped."
+ORG-000139,FedPro,https://fedpro.com,"fedpro.com returned HTTP 403 (""Verifying your connection...""); stopped."
+ORG-000429,Mansfield Paint Company,https://www.mansfieldpaint.com/,HTTP 429 on the home page; stopped. Nothing read.
+ORG-000603,Tesla NanoCoatings Inc.,https://teslanano.com/,"Home page returned no response (HTTP/2 stream error, then empty reply). Nothing read."
+ORG-000732,Choice Adhesives,https://choiceadhesivescorp.com/,"Home page returned no response (HTTP/2 stream error, then empty reply). Nothing read."
+ORG-001040,Polyflex,https://www.flextechnologies.com/,"flextechnologies.com returned HTTP 429 on the home page; stopped, nothing read."
+ORG-001157,"TJC Polymers, Inc.",https://tjcpolymers.com/,tjcpolymers.com: HTTPS stream error then empty reply; HTTP returned 503. Nothing read.
+ORG-001332,Seauciel LLC,https://seauciel.com,seauciel.com: TLS connection failed or reset on every try. Nothing read.
+ORG-001342,Matrix Adhesives Group,https://www.matrixadhesives.com/,"matrixadhesives.com returned HTTP 403 with a ""Verifying your connection..."" page; stopped."
+ORG-001382,SR Products,https://www.simon-products.com/,"simon-products.com served a ""One moment, please..."" verification page; stopped."
+ORG-001392,Kalcor Coatings Company,https://www.kalcor.com/,kalcor.com: TLS certificate check failed (self-signed certificate); not bypassed. Nothing read.
+ORG-001591,Winsell Incorporated,https://winsellinc.com/,"winsellinc.com served a ""One moment, please..."" verification page; stopped."
+ORG-001678,Harrison Paint Company,https://harrisonpaint.com/,harrisonpaint.com returned HTTP 520 (server error) twice. Nothing read.
+ORG-001700,"Certon Technologies, Inc.",http://www.haradhesive.com/,"Name mismatch: the site is HAR Adhesive Technologies and no page read shows 'Certon'. The street address matches the Atlas plant (60 South Park Street, Bedford, OH 44146). No claims taken."
+ORG-001701,Cru Performance Coatings LLC,https://www.continentalpaints.com/,"Name/city mismatch: the site is Continental Products Company (CPC), Euclid, OH; no page read shows 'Cru Performance Coatings' or Cleveland as its address. CRU-TECH appears only as a product line. No claims taken."
+ORG-004890,Crown Paint Co.,https://crownpaintok.com/,"Site not read: connection failed on both tries (HTTP/2 protocol error, then empty reply). Not evidence of anything."
+ORG-002383,Pecora Corp.,https://pecora.com/contact-us,"Site not read: connection failed on both tries (HTTP/2 protocol error, then empty reply). Not evidence of anything."
+ORG-002626,McAdoo & Allen  Div Quaker Color Div McAdoo & Allen  Div,https://quakercolor.com,"Site not read: connection failed on both tries (HTTP/2 protocol error, then empty reply). Not evidence of anything."
+ORG-008107,"Fiber Innovation Technology, Inc.",https://fitfibers.com,Site not read: connection reset (with and without www). Not evidence of anything.
+ORG-006111,"Elgin Molded Plastics, Inc.",https://elginmolded.com,Could not load elginmolded.com: HTTP/2 protocol error with the research fetcher on repeated tries. No values.
+ORG-008305,"MGC Advanced Polymers, Inc.",https://www.mapnylon.com,mapnylon.com home returned a verification page ('Please wait while your request is being verified'). Stopped; no values.
+ORG-003594,Colorado Plastic Products,http://www.coloradoplastics.com/,"HTTP 403 with a bot-check page on the home page; stopped, nothing read."
+ORG-003091,"Westminster Tool, Inc.",https://www.westminstertool.com,"Home page could not be fetched (HTTP/2 protocol error, then empty reply over HTTP/1.1); nothing read."
+ORG-003052,"Entec Polymers, LLC",https://www.entecpolymers.com/,HTTP 403 Access Denied on the home page; stopped.
+ORG-003328,Marine Concepts,http://www.marineconcepts.com,"www.marineconcepts.com and marineconcepts.com did not resolve (DNS). A web search suggests dcmc-us.com as a successor, but it could not be fetched; unverified lead."
+ORG-003850,Bamberger Amco Polymers,https://bapolymers.com/,HTTP 403 Access Denied on the home page; stopped.
+ORG-003977,"Ravago Holdings America, Inc.",https://www.ravago.com,HTTP 403 Access Denied on the home page; stopped.
+ORG-003696,"Demand Products, Inc.",https://demandproducts.com/,demandproducts.com answered HTTP 403 to the home page; stopped. Nothing read.
+ORG-003591,"Auburn Plastics & Machining, Inc.",https://www.auburnplastics.com/materials,auburnplastics.com answered HTTP 429; stopped. Nothing read.
+ORG-000905,"ISCO Industries, Inc.",https://isco-pipe.com/,"isco-pipe.com served an Azure WAF verification page (""Please wait while your request is being verified""); stopped. Nothing read."
+ORG-003447,EW Polymer Group LLC,https://ewpolymergroup.com,HTTP 429 Too Many Requests on the home page; site not read.
+ORG-003433,"LexMar Global, Inc.",http://www.lexmarglobal.com,"Site answered with a ""request is being verified"" page; not read."
+ORG-003899,"Web Industries, Inc.",https://webindustries.com/,"Home page transfer failed twice (curl error 92, HTTP/2 stream); no page read."
+ORG-003295,Compeng Composite Solutions LLC,https://compeng.in/,"compeng.in shows only the Indian group; contact address ""Apt 203, Success Square, Karve Road, near Karve Putala, Kothrud Pune 411038 Maharashtra India"". No US company address or Bloomfield Hills."
+ORG-003409,Precision Industries Inc.,http://www.precisionindinc.com/,"Site answered with a ""request is being verified"" page; not read."
+ORG-003586,"ACI Plastics, Inc.",http://www.aciplastics.net/,"Home page is a bot-verification page ('Please wait while your request is being verified...'); stopped, nothing read."
+ORG-003792,"eFACTOR3, LLC",https://www.efactor3.com,Site returned Cloudflare error 520 on two tries; no content read.
+ORG-003453,"Swan Chemical, Inc.",https://www.thomas-swan.co.uk,TLS certificate verification failed for thomas-swan.co.uk (curl exit 60); not fetched. Atlas website is also the UK parent's domain.
+ORG-003976,Mitsubishi International Corporation,https://www.mitsubishicorp.com,mitsubishicorp.com returned HTTP 403; stopped.
+ORG-000020,Rapid Mold Repair & Machine Co.,none_found,No company website found (Atlas lists none; one web search found only directory listings).
+ORG-000028,Murdock Industrial Inc.,http://www.murdockindustrial.com,murdockindustrial.com answered HTTP 403 with a bot-check page; stopped.
+ORG-000047,Smithers,https://smithers.com,smithers.com answered HTTP 403 with a bot-check page; stopped.
+ORG-000048,Akrochem Corp.,https://akrochem.com,"akrochem.com returned a ""request is being verified"" page; stopped."
+ORG-000052,Harwick Standard Distribution Corp.,https://harwickstandard.com,harwickstandard.com timed out twice; no page loaded.
+ORG-000142,Nordson Corporation,https://www.nordson.com,nordson.com answered HTTP 403 with a bot-check page; stopped.
+ORG-000147,Chem-Materials Co.,https://www.chem-materials.com/,chem-materials.com failed twice with a transfer error (curl 92); no page loaded.
+ORG-000170,Tahoma Rubber and Plastics Inc.,none_found,tahomarubberplastics.com is now a Russian-language online casino page; trp-usa.com did not load. Atlas lists no website.
+ORG-000171,Temarex Corporation,http://www.temarex.com,"temarex.com returned a ""request is being verified"" page; stopped."
+ORG-000249,BMS Burns,https://www.bmsburns.com/,"Not read: transport failure (HTTP/2 protocol error, then empty reply on one HTTP/1.1 retry)."
+ORG-000251,Bole Machinery Inc.,https://boleamerica.com/,Home page returned a bot verification page ('Please wait while your request is being verified...'); stopped on this site.
+ORG-000256,Buckeye Rubber & Packing Co.,https://buckeyerubber.com/,"Not read: transport failure (HTTP/2 protocol error, then empty reply on one HTTP/1.1 retry)."
+ORG-000285,"Consolidated Plastics Co., Inc.",https://www.consolidatedplastics.com/,HTTP 403 with connection verification page; stopped on this site.
+ORG-000331,Essential Sealing Products,https://www.espsealing.com/,HTTP 520 (web server error) on three tries; no content.
+ORG-000337,"FACTS, Inc.",https://www.facts-inc.com/,Site not reached: connection returned an empty reply (both www and bare host).
+ORG-000345,Forest City Technologies,https://www.forestcitytech.com/,Site not reached: connection returned an empty reply (both www and bare host).
+ORG-000389,"J.J. White Products, Inc.",https://www.jjwhite.com/,"Site not reached: site firewall block page (""Sorry, you have been blocked""); stopped."
+ORG-000422,Littlern Corp.,https://www.littlern.com/,Site not reached: TLS certificate name mismatch (curl error 60); not bypassed.
+ORG-000436,Merit Specialty Chemicals,https://meritchem.com/,"Site not reached: request-verification interstitial (""One moment, please...""); stopped."
+ORG-000443,"Midlands Technologies, Inc.",https://www.midlandstech.com/,Site not reached: connection failed (proxy 502 on https; no response on http).
+ORG-000448,Mold Surface Textures LLC,https://moldsurfacetextures.com/,"Site not reached: request-verification interstitial (""One moment, please...""); stopped."
+ORG-000498,PlastiWin Capital Equipment,https://plastiwin.com/,https://plastiwin.com/ returned HTTP 502 on three attempts; no page read.
+ORG-000570,Shini USA,https://www.shiniusa.com/,"https://www.shiniusa.com/ could not be fetched (HTTP/2 stream error, then empty reply); no page read."
+ORG-000604,"Thermal Aire Technologies, Inc.",https://www.thermalairetech.com/,Home page returned a verification page ('Please wait while your request is being verified...'); stopped.
+ORG-000645,A.M. Toolbox,https://am-toolbox.com/,Fetch failed (empty reply / 503 upstream); nothing read.
+ORG-000680,Arc Resin Corporation,https://arcresin.com/,Fetch failed (empty reply / 503 upstream); nothing read.
+ORG-000681,Arch Polymers,https://archpolymers.com/,"Verification page (""Please wait while your request is being verified""); stopped."
+ORG-000734,Cincinnati Process Technologies,https://www.cinprotech.com/,HTTPS returned empty reply; HTTP returned a captcha redirect (sgcaptcha); stopped.
+ORG-000778,"Curbell Plastics, Inc.",https://www.curbellplastics.com/,Home page returned 403 bot check ('Just a moment...'); stopped.
+ORG-000836,Fibre Glast Developments Corp.,https://www.fibreglast.com,Home page returned 403 'Verifying your connection' check; stopped.
+ORG-000840,FL Tanks,https://fltanks.com/,Home page was a verification interstitial ('Please wait while your request is being verified'); stopped.
+ORG-000964,"Molder's World, Inc.",https://www.moldersworld.com,Home page could not be fetched (HTTP/2 protocol error).
+ORG-000994,"Nutter Machine Company, Inc.",http://www.nutter11.com/,Site did not load: https failed certificate verification (curl exit 60) and http timed out (exit 28). Not bypassed.
+ORG-001059,"Pyramid Tool, Inc.",https://www.pyramidtool.com/,Site returned a bot verification page ('Please wait while your request is being verified'); stopped.
+ORG-001168,Thomas Tool & Mold Company,https://www.ttmco.com/,"Home page returned only a verification interstitial (""Please wait while your request is being verified...""); stopped on this site."
+ORG-001170,UMD Automated Systems,https://www.umdautomatedsystems.com/,"Home page returned only a verification interstitial (""Please wait while your request is being verified...""); stopped on this site."
+ORG-001176,United States Plastic Corp.,https://www.usplastic.com/,TLS certificate verification failed (curl error 60: unable to get local issuer certificate); no page read.
+ORG-001393,Kaufman Container,https://www.kaufmancontainer.com/,"HTTP 403 with a verification page (""Your connection needs to be verified""); stopped on this site."
+ORG-001494,Allied Machine & Engineering Corp.,https://alliedmachine.com/,"alliedmachine.com could not be fetched (connection reset or HTTP/2 stream error, retried once); nothing read."
+ORG-001497,Budzar Industries LLC,https://budzar.com/,"budzar.com could not be fetched (connection reset or HTTP/2 stream error, retried once); nothing read."
+ORG-001640,M-LINE INC,https://m-line.com/,"m-line.com could not be fetched (connection reset or HTTP/2 stream error, retried once); nothing read."
+ORG-001739,"API II, Inc.",http://www.api2.net/,"Returned 'Please wait while your request is being verified' page; site stopped, nothing read."
+ORG-001788,Colonial Patterns Inc,https://colonialpatt.com,"Returned 'Please wait while your request is being verified' page; site stopped, nothing read."
+ORG-001958,ICS Laboratories Inc,http://www.icslabs.com/,Site served a 'Please wait while your request is being verified...' page; stopped. Nothing used.
+ORG-002014,Stroup & Son Ltd,http://www.stroupbelting.com/,Site served a 'Please wait while your request is being verified...' page; stopped. Nothing used.
+ORG-002037,Zing-Pac Inc,zingpac.com,zingpac.com did not connect (curl TLS connect error on https; http redirects there). No page read.
+ORG-002131,Us Molding Machinery Co.,https://www.usmolding.com/,usmolding.com shows 'Account Suspended' from the hosting provider (https did not connect).
+ORG-003576,"Micro-Poise Measurement Systems, LLC",https://www.micropoise.com/,HTTP 429 with a Vercel Security Checkpoint; stopped. Nothing used.
+ORG-004236,The Willamette Valley Company LLC,https://wilvaco.com/,"wilvaco.com gave no response (curl errors 92 over HTTP/2, 52 over HTTP/1.1). No page read."
+ORG-003612,Pena-Plas Company,http://penaplas.com/,Site served a 'Please wait while your request is being verified...' page; stopped. Nothing used.
+ORG-003342,"PolyClean Technologies, Inc",http://polycleantech.com,"polycleantech.com did not answer (timeout, then connection reset); nothing read."
+ORG-003436,TD Polymers LLC,http://www.tdpolymers.com/,tdpolymers.com returned 429 Too Many Requests on the first request; stopped.
+ORG-000073,Professional Plastics,https://professionalplastics.com,professionalplastics.com served an Incapsula bot-check page; stopped.
+ORG-003583,"Omega Tool, Inc.",https://www.omega-tool.com,"Site not readable: HTTPS connection failed (HTTP/2 error, empty reply); plain HTTP returned an sgcaptcha bot check. Stopped."
+ORG-003607,"Midland Plastics, Inc.",https://www.midlandplastics.com/,Site shows a verification interstitial ('Please wait while your request is being verified'). Stopped.
+ORG-003889,Sheridan Mold & Engineering Inc,https://sheridanmold.com,HTTP 429 Vercel security checkpoint. Stopped.
+ORG-003966,"Hentzen Coatings, Inc.",https://www.hentzen.com/,"Fetch failed (HTTP/2 stream protocol error, no page). Not retried."
+ORG-003302,"EJ Group, Inc.",https://ejco.com/am/en,HTTP 403. Stopped.
+ORG-003448,"Loc Performance Products, Inc.",https://locperformance.com,Fetch failed (no HTTP response). Not retried.
+ORG-004029,Avon Protection,https://www.avon-protection.com/,HTTP 403. Stopped.
+ORG-000004,Parker-Hannifin Corporation,https://www.parker.com,HTTP 403. Stopped.
+ORG-001504,"THEKEN COMPANIES, LLC",https://nextsteparthropedix.com/,HTTP 429 on nextsteparthropedix.com. Stopped.
+ORG-001515,S4 Medical Corp,https://s4medical.com/,TLS handshake failed (curl 35) on s4medical.com and www.; no page read.
+ORG-001538,Perma Laboratories LLC,https://perma-laboratories.com/,403 with 'Your connection needs to be verified before you can proceed'; stopped.
+ORG-001539,GuidedSMILE LLC,https://guidedsmile.com/,curl error 92 (HTTP/2 stream failure) on guidedsmile.com and www.; no page read.
+ORG-001551,Volk Optical Inc.,https://volk.com/,403 with 'Your connection needs to be verified before you can proceed'; stopped.
+ORG-001563,"SurgTech, Inc.",https://surgtech-med.com/,TLS handshake failed (curl 35) on surgtech-med.com and www.; no page read.
+ORG-001570,GHSP,https://www.ghsp.com/,Verification interstitial ('Please wait while your request is being verified'); stopped.
+ORG-003133,"SR Smith, LLC",http://www.srsmith.com/,Home page returned a 212-byte Incapsula bot-check page (HTTP 200); stopped on this site.
+ORG-003655,Legend Brands Inc.,https://shop.legendbrands.com/,shop.legendbrands.com returned HTTP 403; stopped on this site.
