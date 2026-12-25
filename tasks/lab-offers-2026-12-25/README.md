@@ -60,4 +60,4 @@ the store yet, so the check's `--store` option needs the bundle until then.
 python3 -B tasks/lab-offers-2026-12-25/check.py --base <commit before this change> --store <folder that holds raw/>
 ```
 
-It rebuilds the table from the base commit, compares every byte, finds each quote on its saved page and refuses 11 planted errors.
+It rebuilds the table from the base commit, compares every byte, finds each quote on its saved page and refuses planted errors.

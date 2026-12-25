@@ -33,6 +33,7 @@ def problems(offers, held, sources, hosts, methods, before, texts=None):
     """before: (host, method) pairs with a live offer at the base. texts: {page address: [page text]} when the store is given."""
     bad, seen = [], set()
     addresses = {s["url"] for s in sources}
+    read = {(s["url"], s["path"].rsplit("/", 1)[1], s["read_on"]) for s in sources}
     for o in offers:
         name = f"{o['host_org_id']} {o['method_id']} {o['method_as_listed'][:30]}"
         row = (o["host_org_id"], o["method_id"], o["material"], o["restrictions"])
@@ -40,12 +41,16 @@ def problems(offers, held, sources, hosts, methods, before, texts=None):
             bad.append(name + ": host not in the Atlas")
         elif not lab_finder.own_page(o["source_ref"], hosts[o["host_org_id"]]):
             bad.append(name + ": page is not on the host's own domain")
+        if o["host_org_id"] in hosts and o["fee_url"] and not lab_finder.own_page(o["fee_url"], hosts[o["host_org_id"]]):
+            bad.append(name + ": fee page is not on the host's own domain")
+        if (o["source_ref"], o["page"], o["read_on"]) not in read:
+            bad.append(name + ": page or date differs from sources.csv")
         if o["method_id"] not in methods:
             bad.append(name + ": method not in the Atlas")
         else:
             code = methods[o["method_id"]]
-            if code and lab_finder.norm(code) not in lab_finder.norm(o["method_as_listed"]):
-                bad.append(name + ": the listing does not print the standard " + code)
+            if code and any(lab_finder.norm(code) not in lab_finder.norm(o[c]) for c in ("method_as_listed", "quote")):
+                bad.append(name + ": the quote does not print the standard " + code)
         if row in seen:
             bad.append(name + ": offered twice")
         if row[:2] in before:
@@ -83,12 +88,17 @@ def planted(args, texts):
     coded = next(i for i, r in enumerate(offers) if methods[r["method_id"]])
     wrong_code = copy.deepcopy(offers)
     wrong_code[coded]["method_id"] = next(m for m, c in methods.items() if c and c != methods[offers[coded]["method_id"]])
+    other_quote = copy.deepcopy(offers)
+    other_quote[coded]["quote"] = next(r["quote"] for r in offers if methods[offers[coded]["method_id"]] not in r["quote"])
     cases = {
         "another host's page": alter(source_ref="https://www.example.com/lab"),
         "an unknown host": alter(host_org_id="ORG-999999"),
         "an unknown method": alter(method_id="TST-999999"),
         "the wrong standard": wrong_code,
         "a repeated offer": offers + [o],
+        "a date that no page has": alter(read_on="2026-02-30"),
+        "another host's fee page": alter(fee_url=next(r["source_ref"] for r in offers if r["host_org_id"] != o["host_org_id"])),
+        "another test's quote": other_quote,
         "an unconfirmed reading": alter(openai_service_check="not supported"),
         "an email address": alter(restrictions="Write to lab@example.com"),
         "a semicolon": alter(material="film; sheet"),
