@@ -30,8 +30,8 @@ first two tests but were not confirmed.
 | Accreditation scopes | 117 | 10 | 16 | 0 | 0 |
 
 `openai_reader` is `confirmed`, `not supported`, `wrong`, `cannot tell`, `page not read` or `not sent`, and `openai_reason` says what was missing. "Not supported" means the cited page does not show the fact, not that the fact is
-false. Claude wrote the instructions the OpenAI reader followed, and it read our copy of each page as text, so words in pictures were missed. A test before the run planted 54 false claims and the reader caught 53; the
-54th turned out to be true.
+false. Claude wrote the instructions the OpenAI reader followed, and it read our text copy of each page it opened, so words in pictures were missed. A test before the run planted 54 claims meant to be
+false. The reader refused 53, and the other turned out to be true.
 
 ## Files
 
