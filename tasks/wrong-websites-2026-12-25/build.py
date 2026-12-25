@@ -32,7 +32,7 @@ def note(change):
 
 
 def after(base, changes):
-    """{path: text} for each organization file that changes. Only website, notes and the tail of one description move."""
+    """{path: text} for each organization file that changes. Only website, notes and three descriptions move."""
     left, files = {c["org_id"]: c for c in changes}, {}
     if len(left) != len(changes):
         raise ValueError("a company is listed twice")
@@ -50,10 +50,10 @@ def after(base, changes):
             if r["website"] != c["website_removed"]:
                 raise ValueError(f"{r['org_id']} website on the base is {r['website']!r}")
             r["website"], r["notes"] = "", r["notes"] + note(c)
-            if cut := c["description_text_removed"]:
-                if not r["description_1line"].endswith(cut):
-                    raise ValueError(r["org_id"] + " description does not end with the text to remove")
-                r["description_1line"] = r["description_1line"].removesuffix(cut) + "."
+            if c["description_after"]:
+                if r["description_1line"] != c["description_before"]:
+                    raise ValueError(r["org_id"] + " description on the base differs")
+                r["description_1line"] = c["description_after"]
         files[path] = render(rows)
     if left:
         raise ValueError("not in the Atlas: " + ", ".join(left))

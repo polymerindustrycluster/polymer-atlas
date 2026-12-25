@@ -32,6 +32,8 @@ def problems(base, changes, held, sources, current, pages=None):
             bad.append(c["org_id"] + ": no page")
         if any(host(s["url"]) != host(c["website_removed"]) or s["read_on"] != c["read_on"] for s in pages_read):
             bad.append(c["org_id"] + ": the page is from another address or date")
+        if c["site_owner"] not in c["website_of"] or not any(key(c["site_owner"]) in key(s["quote"]) for s in pages_read):
+            bad.append(c["org_id"] + ": no quote names whose site it is")
         if c["second_reader"] != "confirmed" or c["openai_reader"] != "confirmed":
             bad.append(c["org_id"] + ": not confirmed by both readers")
     if {c["org_id"] for c in changes} & {h["org_id"] for h in held}:
@@ -81,6 +83,7 @@ def main():
         "a website the record does not hold": (alter(changes, website_removed="https://example.com"), held, sources, current),
         "an unknown company": (alter(changes, org_id="ORG-999999"), held, sources, current),
         "an unconfirmed reading": (alter(changes, openai_reader="wrong"), held, sources, current),
+        "the wrong owner of a site": (alter(changes, website_of="Unrelated Example LLC"), held, sources, current),
         "a held company": (changes, alter(held, org_id=changes[0]["org_id"]), sources, current),
         "a company listed twice": (changes + changes[-1:], held, sources, current),
         "a quote with no words": (changes, held, alter(sources, quote="..."), current),

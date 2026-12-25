@@ -1,4 +1,4 @@
-# Four company websites that belong to someone else
+# Five company websites that belong to someone else
 
 Built by: Claude (Anthropic)
 
@@ -6,19 +6,24 @@ Claim `atlas-wrong-websites-1225`. First user: a PIC staff member who opens a co
 
 ## Result
 
-Four website cells are cleared. The old address, who it belongs to and the date read go in the record's notes.
+Five website cells are cleared. The old address, who it belongs to and the date read go in the record's notes.
 
 | Company | Address removed | Whose site it is |
 |---|---|---|
 | ORG-001660 D M Tool & Plastics, Lewisburg, OH | forwardthinkingent.com | Forward Thinking ENT, a streaming and merchandise business |
+| ORG-002170 Tech Mold & Tool, Tipp City, OH | hitechmoldtool.com | Hi-Tech Mold & Tool, Inc., Pittsfield, MA |
 | ORG-002208 Green Garden Products, Bedford, PA | greengardeninc.com | Legacy Mobile Auto Spa, a car detailer in New Jersey |
 | ORG-002526 Concretevoids, Mohnton, PA | concretevoids.com | SuperVoid Systems, LLC, Prattville, AL |
 | ORG-003229 Forge PolyFab, Justin, TX | polyfab.com | PolyFab, a trade name of Boston Plastics Manufacturing, Inc. |
 
-- Green Garden's address was its own on October 29, 2026, when the Atlas read it. The domain has changed hands since. Its description still
-  cites that October page, and the new note says why the address is gone.
-- One description changes. ORG-002526 said that concretevoids.com was the company's own site. That clause is removed and nothing is added.
-- No company's status, tier, address or last-verified date changes. None of this says that a company has closed.
+Three descriptions rested on these sites, so they change too. Words that were wrong are taken out, and no new claim is added.
+
+- ORG-002170: its description was of the Massachusetts company. It now says that what the Tipp City company makes is not confirmed.
+- ORG-002208: greengardeninc.com was this company's own site on October 29, 2026, when the Atlas read it. The domain has changed hands since. The
+  description now gives that date.
+- ORG-002526: it said that concretevoids.com was the company's own site. That clause is gone.
+
+No company's status, tier, address or last-verified date changes. None of this says that a company has closed.
 
 ## The rule
 
@@ -30,15 +35,15 @@ Four website cells are cleared. The old address, who it belongs to and the date 
 
 ## Held
 
-[HELD.csv](HELD.csv) lists four more, with the fact that would settle each.
+[HELD.csv](HELD.csv) lists three more, with the fact that would settle each. Claude's two readers thought the sites were another company's. OpenAI's
+model did not agree: two share the company's name and one is at the company's own address.
 
-- ORG-002170 Tech Mold & Tool: every reader agrees that the site is another company's. The record's description and tier A rest on it too, and
-  those need new evidence. A web page can only be cited with an archive capture (SCHEMA section 4.22), so the whole correction waits.
-- ORG-001820, ORG-001851 and ORG-002214: Claude's two readers thought the sites were another company's. OpenAI's model did not agree. Two share
-  the company's name and one is at the company's own address.
+## Follow-ups, not done here
 
-`sources` still lists the old addresses, because that is where the records came from. Evidence row EVD-004109 names polyfab.com in its
-wording, and its source is a trademark page. It is not changed here.
+- **ORG-002170 is still tier A, and SITE-002127 too, on the strength of the wrong site.** SCHEMA section 4.1 sets a tier by the weakest
+  required field, so both need a new grade. That needs a source for the company's own activity. Only a federal benefits plan filing backs it now.
+- `sources` still lists the old addresses, because that is where the records came from. Evidence row EVD-004109 names polyfab.com in its
+  wording, and its source is a trademark page.
 
 ## Sources
 

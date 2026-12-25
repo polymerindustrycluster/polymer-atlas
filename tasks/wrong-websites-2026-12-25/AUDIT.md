@@ -1,8 +1,8 @@
-# Audit record: four websites cleared
+# Audit record: five websites cleared
 
 Label: claude-code wrong-websites-2026-12-25
 Result: PASS
-Sample: All eight candidates. Each was read by two Claude readers and by OpenAI's model, against the pages in `sources.csv`. All three agreed on five. Four are changed, and ORG-002170 waits for evidence on its description and tier.
+Sample: All eight candidates. Each was read by two Claude readers and by OpenAI's model, against the pages in `sources.csv`. The five that all three agreed on are changed.
 Reviewers: OpenAI GPT-6.2 Sol (second family); a second Claude reader. Claude is also the builder.
 
 This change adds no evidence row and no `created_by` value.
