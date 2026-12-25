@@ -24,7 +24,7 @@ The equipment table goes from 116 to 715 instruments and lines. 599 are new, at 
 | EWI | 0 | 27 |
 | 20 other hosts | 37 | 180 |
 
-**Corrected on December 25:** 101 access values and one class changed after a second reading. Current counts are in
+**Corrected on December 25:** 99 access values and one class changed after a second reading. Current counts are in
 [late-review-fixes-2026-12-25](../late-review-fixes-2026-12-25/README.md).
 
 Access for the 599 as first published: fee for service 346, not stated 215, collaboration 33, members 3, internal only 2.

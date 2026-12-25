@@ -1084,8 +1084,8 @@ pull_request,record,subject,verdict,failed_part,outcome
 700,EQP-000754,instrument,VERIFIED,,kept
 700,EQP-000755,instrument,VERIFIED,,kept
 700,EQP-000756,instrument,VERIFIED,,kept
-700,EQP-000757,instrument,UNSUPPORTED,access,corrected
-700,EQP-000758,instrument,UNSUPPORTED,access,corrected
+700,EQP-000757,instrument,UNSUPPORTED,access,kept
+700,EQP-000758,instrument,UNSUPPORTED,access,kept
 700,EQP-000759,instrument,VERIFIED,,kept
 700,EQP-000760,instrument,UNSUPPORTED,access,kept
 700,EQP-000761,instrument,UNSUPPORTED,access,kept
