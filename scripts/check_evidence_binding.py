@@ -705,6 +705,7 @@ ITA_COMPANY_PREFIX = "OSHA ITA Form 300A CY"
 ITA_COMPANY_FAMILY = (ITA_COMPANY_PREFIX, "labelled", ("company_name",), "address", "facility")  # only judge_ita_company reaches it
 ITA_COMPANY_REF = re.compile(r"OSHA ITA Form 300A CY(?P<year>20[0-9]{2}); ITA record id [0-9]{2,9}; filing year (?P=year); "
                              r"raw/osha/(?=[^@]*(?P=year))(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:csv!|zip![A-Za-z0-9._ -]+\.csv)@[1-9][0-9]*")
+FILE_YEAR = re.compile(r"(?<![0-9])20[0-9]{2}(?![0-9])")  # the first year in OSHA's file names is the filing year: "..._2024_through_12-31-2025.csv"
 ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" or ":" inside a value, so nothing can sit unread beside a checked field
     r"employee_band_site=(?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+); OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); "
     r"quote: company_name: (?P<company>[^;:]+); establishment_name: (?P<establishment>[^;:]+); address: (?P<street>[^;:]+), [^;:,]+, [A-Z]{2} [0-9]{5}")
@@ -723,6 +724,9 @@ def judge_ita_company(ev, idx):
     ref, form = ITA_COMPANY_REF.fullmatch(ev["source_ref"]), ITA_COMPANY_DETAIL.fullmatch(ev["claim_detail"])
     if not ref or not form or form["year"] != ref["year"] or ev.get("observed_date") != f"{ref['year']}-12-31":
         return "UNINSPECTABLE", "ita_company_form", {}
+    names = ev["source_ref"].rpartition("/")[2].rpartition("@")[0].split("!")  # the file, and the csv inside a zip; a folder can carry the pull date
+    if {y[0] for y in map(FILE_YEAR.search, names) if y} != {ref["year"]}:
+        return "UNINSPECTABLE", "ita_company_form", {}
     if any(year == ref["year"] and len(form[field]) >= width for (year, field), width in ITA_CUT.items()):
         return "HELD", "held_for_reading:ita_field_may_be_cut", {}
     rid, text = ev["record_id"], squash(form["establishment"])
@@ -732,8 +736,13 @@ def judge_ita_company(ev, idx):
         return "HELD", "held_for_reading:ita_establishment_not_read", {}
     words = plant.split()
     heads = (" ".join(words[:n]) for n in range(len(words), 0, -1))  # the longest known name at the start decides: "Kestrel Akron" is Kestrel's
-    head = next((k for k in heads if idx.key_holders(k) or k in idx.parent_keys("sites", rid)), None)
-    if plant not in own and (head and head not in own or STAND_IN.search(text + " " + form["establishment"].lower())
+    parents = idx.parent_keys("sites", rid)
+    holders = lambda k: {o for o in idx.key_holders(k)  # a duplicate record merged into the operator is not another company
+                         if (idx.orgs[o].get("status"), idx.orgs[o].get("successor_org_id")) != ("merged", oid)}
+    head = next((k for k in heads if holders(k) or k in parents), None)
+    if head and (head in parents or holders(head) - {oid}):  # also when the operator holds the name too: the filing does not say which company it means
+        return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
+    if plant not in own and (STAND_IN.search(text + " " + form["establishment"].lower())
                              or any(name_key(text[:m.start()]) not in own for m in CORPORATE_FORM.finditer(text))):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     return None
