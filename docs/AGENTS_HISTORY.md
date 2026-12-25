@@ -184,6 +184,6 @@ revision.*
 
 From the end of the file, after §8:
 
-*Revision note — 2026-12-25 (owner ruling in session): in §2 item 8, a Form 5500 blocks a closure only when its plan
-year ends on or after the closing date. §3 names dated news beside trade press as evidence of a status change. A WARN
-notice alone still settles nothing. Recorded in `DECISIONS.md`. No data file is changed by this revision.*
+*Revision note — 2026-12-25 (owner ruling in session): in §2 item 8, a Form 5500 no longer blocks a closure when the
+evidence puts the closing after its plan year ended. §3 lets a dated news report that a plant has closed count, under that
+test. A WARN notice alone still settles nothing. §2a rule 1 points to the merge answer for the December 24 campaign. Recorded in `DECISIONS.md`. No data file is changed by this revision.*

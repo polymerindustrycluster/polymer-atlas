@@ -1574,12 +1574,13 @@ Asked as multiple choice. The text after each quoted answer is Claude's summary.
    notices (FMCS), North Carolina Commerce releases, and five sites marked All Rights Reserved: the Wisconsin highway lists, the Environmental Integrity Project workbook, and the
    Tennessee, Alabama and Virginia development newsrooms. Four plants were found through the North Carolina releases. Open sources have since confirmed
    two, Premix in Dallas and Airbus in Kinston. Two are held, Reliance Packaging in Aberdeen and PRET in Johnsonville. All four are in #723, and none is in `data/` yet.
-4. **Archive lists: "Researchers", "Company fixes" and "New-source plants".** After the seven lists already set, the script on the owner's laptop also archives the pages on these three. #724 adds them.
+4. **Archive lists: "Researchers", "Company fixes" and "New-source plants".** After the seven lists already set, the script on the owner's laptop also archives the pages on these three. #724 adds them, and a
+   fourth list of websites that ruling 2 allows.
 5. **Moved plants: "Closed, with a note (Recommended)".** The old address stays `closed`, and its note says where the business went. This confirms how #709 marked SITE-001836, SITE-003358 and
    SITE-004380.
 6. **Closures: "Yes, news after filing (Recommended)".** A dated news report that a plant has closed counts when the closing date is after the plan year of its last Form 5500 ends. A layoff (WARN)
    notice alone still does not count. This replaces the Form 5500 rule in AGENTS.md section 2 item 8, from the October 30 amendment (`docs/AGENTS_HISTORY.md`), under which any filing from the
-   plant's address blocked a closure. AGENTS.md now has the date test. SCHEMA.md does not state the old rule, and no script checks it, so neither changes.
+   plant's address blocked a closure. AGENTS.md now has the date test. A placeholder date, such as the last day of a month, does not pass it. SCHEMA.md does not state the old rule, and no script checks it, so neither changes.
 7. **Blocked sites: "Add the rows".** The owner typed this instead of choosing an option. It covers the 57 trade show rows (48 JEC, 9 AMPP; [holds](tasks/trade-show-refresh-2026-12-24/holds.csv))
    and the 42 equipment rows ([holds](tasks/equipment-national-2026-12-24/holds.csv)) held for robots.txt or site terms. For these 99 rows it replaces those holds, and nothing else. It does not
    cover getting past a login, a refusal or a bot check.

@@ -45,4 +45,4 @@ Nothing changes until the owner chooses. A choice needs a dated SCHEMA revision,
 ## Review
 
 OpenAI GPT-6.2 Sol read this change in two rounds and raised six blocking points in the notes, all fixed. AGENTS.md section 2a rule 4 allows one more round for a docs-only change until December 31, 2026. That round
-covers the fixes, the eight owner rulings and the closure rule. Its result is in the pull request.
+covered the earlier fixes, the eight owner rulings and the closure rule, and raised five more blocking points. All five are changed here, but no model has read those changes.

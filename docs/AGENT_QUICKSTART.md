@@ -51,7 +51,7 @@ python3 scripts/atlas.py next-id --all   # every ID namespace and its next free 
    **A failed fetch (403, timeout, bot wall) is never evidence of anything.**
 9. **Status changes need dated evidence.** A WARN notice alone settles nothing. Run
    the Form 5500 check before any closure REJECT: a filing from that address blocks it
-   unless its plan year ended before the closing date. Never delete a record. Tombstone it.
+   unless the evidence puts the closing after its plan year ended. Never delete a record. Tombstone it.
 10. **Licensed sources** (Plastics News, Rubber News, D&B, Data Axle, ZoomInfo…)
     are discovery leads only. Nothing from them enters the repo. Cite the
     primary/public source you verified against.
