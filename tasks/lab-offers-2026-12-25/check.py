@@ -16,6 +16,7 @@ sys.path.insert(0, str(build.ROOT / "scripts"))
 import lab_finder  # noqa: E402
 
 HERE = build.HERE
+COUNTS = (98, 52)  # offers and held offers in this batch
 VERDICTS = {"STILL_UNCERTAIN", "REJECT", "DUPLICATE_OF"}
 PRIVATE = re.compile(r"[\w.+-]+@[\w-]+\.\w+|\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b")
 
@@ -49,7 +50,7 @@ def problems(offers, held, sources, hosts, methods, before, texts=None):
             bad.append(name + ": method not in the Atlas")
         else:
             code = methods[o["method_id"]]
-            if code and any(code.split()[-1] not in re.findall(r"\w+", o[c]) for c in ("method_as_listed", "quote")):
+            if code and any(not re.search(rf"\b{re.escape(code)}\b", o[c]) for c in ("method_as_listed", "quote")):
                 bad.append(name + ": the quote does not print the standard " + code)
         if row in seen:
             bad.append(name + ": offered twice")
@@ -140,6 +141,8 @@ def main():
     base_rows = csv.DictReader(io.StringIO(build.base_text(a.base), newline=""))
     before = {(r["host_org_id"], r["method_id"]) for r in base_rows if not r["withdrawn_date"]}
     args = (offers, held, sources, hosts, methods, before)
+    if (len(offers), len(held)) != COUNTS:
+        sys.exit(f"expected {COUNTS} offers and held offers")
     if bad := problems(*args, texts):
         sys.exit("\n".join(bad))
     if (build.ROOT / build.TABLE).read_bytes() != build.after(a.base, offers).encode():
