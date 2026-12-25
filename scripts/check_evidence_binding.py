@@ -2644,8 +2644,13 @@ def quoted_ohio_place(place, quote):
 STATE_AFTER = re.compile(r"[\s,]+(?:(?P<code>[A-Z]{2})|(?P<name>(?i:" + "|".join(STATE_NAMES) + r")))\b"
                          rf"(?!\s+(?i:county|parish|city|beach|township|{WEB_STREET_SUFFIX})\b)")
 TOWN_PREFIX = re.compile(r"\b(?:north|south|east|west|new|upper|lower|port|fort|mount|lake|glen|saint)[\s-]+$", re.I)
+WEB_STREET_START = rf"\b\d[\w-]*\s(?:[\w.'-]+\s){{1,6}}?(?i:{WEB_STREET_SUFFIX}|way|pike)\.?(?:\s(?i:ext|extension)\.?)?\s+"
 TOWN_START = re.compile(rf"(?:^\s*|[^\w\s-]\s*|\s[-\u2013\u2014]\s|\b(?i:in|at|of|from|near|to|the|and|our|is)\s+"
-                        rf"|\b\d[\w-]*\s(?:[\w.'-]+\s){{1,6}}?(?i:{WEB_STREET_SUFFIX}|way|pike)\.?(?:\s(?i:ext|extension)\.?)?\s+|\b\d[\w-]*\s+)$")
+                        rf"|{WEB_STREET_START}|\b\d[\w-]*\s+)$")
+# "W. Chester" is not Chester, not even after a street: "Fifth Ave. W. Chester" reads both ways, so it is refused.
+# Only "St." also ends a street line, as in "12 Main St. Reading".
+TOWN_SHORT_PREFIX = re.compile(r"(?<!\w)(?:(?i:n|s|e|w|no|so|ft|mt|pt|ste)|(?P<st>(?i:st)))\.\s*$")
+STREET_END = re.compile(rf"{WEB_STREET_START}$")
 
 
 def street_before(street, lead):
@@ -2670,7 +2675,9 @@ def quoted_place_elsewhere(place, state, street, quote):
         on_street = bool(street) and street_before(street, lead)
         after = STATE_AFTER.match(tail)
         if after and state_code(after["code"] or after["name"]) == state:
-            if on_street or TOWN_START.search(lead) and not TOWN_PREFIX.search(lead):
+            short = TOWN_SHORT_PREFIX.search(lead)
+            short = short and not (short["st"] and STREET_END.search(lead))
+            if on_street or TOWN_START.search(lead) and not TOWN_PREFIX.search(lead) and not short:
                 return True
         elif on_street and re.match(r"\s*(?:$|[^\w\s]|\d{5}\b)", tail) and not OTHER_STATE.match(tail):
             return True

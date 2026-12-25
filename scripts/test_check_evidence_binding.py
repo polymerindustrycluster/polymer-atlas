@@ -1316,9 +1316,11 @@ class WebProofs(unittest.TestCase):
         shown = ("at 86 Sixteenth Avenue North Clinton, IA 52732.", "in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron NY 14001.", "in Chester, PA 19013.",
                  "in Delaware County, Pennsylvania.", "IN CHESTER, PA.", "at 400 Mill Rd Suite 5 Chester.",
                  "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.",
-                 "for you. Acme Polymer Chester, PA 19013", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd., Chester.", "at 9 Oak St Chester, PA.")
+                 "for you. Acme Polymer Chester, PA 19013", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd., Chester.", "at 9 Oak St Chester, PA.",
+                 "at 9 Oak St. Chester, PA.")
         not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.",
-                     "all over NY.", "in Chester.", "in Chester, VA.", "in West Chester, PA.", "in South Clinton, IA.", "in Chester Springs, PA.",
+                     "all over NY.", "in Chester.", "in Chester, VA.", "in West Chester, PA.", "in W. Chester, PA.", "in Ft. Chester, PA.", "at 9 Fifth Ave. W. Chester, PA.",
+                     "in South Clinton, IA.", "in Chester Springs, PA.",
                      "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester, va.", "at 40 Mill Rd., Chester.", "at 400 Mill Rd., Reading.",
                      "in Buffalo, NY.", "in marcus chester, PA.", "at 400 Mill Rd., Chester Springs.",
                      "for you. Acme Polymer West Chester, PA", "in Marcus Chester, PA.", "in Chester, Pennsylvania County, Virginia.",
