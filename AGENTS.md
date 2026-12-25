@@ -111,8 +111,8 @@ commitment that exists only in chat does not exist.
    run the Form 5500 check (bulk EFAST2): a sponsor filing blocks the
    reject only when the filing's address **is** the establishment in
    question, unless the evidence puts the closing after the filing's plan
-   year ended. A missing or placeholder closing date does not. A TRI parent name never overrides the Atlas parent of
-   record.
+   year ended. A missing or placeholder closing date does not lift the
+   block. A TRI parent name never overrides the Atlas parent of record.
 9. **Owner rulings are never self-ruled.** Scope, ring, and vocabulary
    questions are owner rulings: propose them as battery items with a
    recommendation and the evidence, and hold the work they gate. Do
