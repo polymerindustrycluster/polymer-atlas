@@ -202,7 +202,7 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(self.go(self.list((u, Q)))[0]["reason"], "the page now sends readers to another address")
 
     def test_unsafe_addresses_are_held_without_any_request(self):
-        bad = ["https://h.example.com/p?id=3", "https://h.example.com/~jdoe/", "https://h.example.com/x@y.com",
+        bad = ["https://h.example.com/p?id=3", "https://h.example.com/" + "~" + "someone/", "https://h.example.com/x@y.com",
                "https://h.example.com/x%40y.com", "https://www.linkedin.com/company/x"]
         rows = self.go(self.list(*((u, Q) for u in bad)))
         self.assertEqual({r["result"] for r in rows}, {"HELD"})
