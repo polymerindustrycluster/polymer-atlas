@@ -67,7 +67,7 @@ def main():
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
     corrections, log = read("corrections.csv"), read("inclusion_rows.csv")
-    paths = sorted({c["file"] for c in corrections} | {"data/inclusion_log.csv"})
+    paths = sorted([*MAX, "data/inclusion_log.csv"])
     raw = {p: subprocess.run(["git", "show", f"{a.base}:{p}"], cwd=ROOT, check=True, capture_output=True).stdout for p in paths}
     base = {p: table(b) for p, b in raw.items()}
     new = replay(base, corrections, log)
