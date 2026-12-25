@@ -48,7 +48,7 @@ def replay(base, corrections, log):
         require(c["why"] and c["url"], at + ": no reason or page")
         if c["field"] == "access_mode":
             require(c["new"] in MODES, at + ": unknown access")
-            require((c["new"] == "not_stated") != bool(c["quote"]), at + ": access needs the words that state it, and only then")
+            require((c["new"] == "not_stated") != bool(c["quote"].strip()), at + ": access needs the words that state it, and only then")
         if c["field"] in ("notes", "trade_names"):
             require(c["new"].startswith(c["old"]), at + ": may only add to what is held")
         seen.add(at)
@@ -81,7 +81,7 @@ def main():
     note = next(i for i, c in enumerate(corrections) if c["field"] == "notes" and c["old"])
     swap = lambda i, **k: [*corrections[:i], corrections[i] | k, *corrections[i + 1:]]
     planted = [
-        ("words that state it", [base, swap(fee, quote=""), log]),
+        ("words that state it", [base, swap(fee, quote=" "), log]),
         ("words that state it", [base, swap(none, quote="contract laboratory"), log]),
         ("unknown access", [base, swap(fee, new="paid"), log]),
         ("not the one held", [base, swap(none, old="member_access"), log]),
