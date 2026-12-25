@@ -47,8 +47,8 @@ operator names, street, city, state, ZIP5 or tier, or fills a non-blank band, is
 OSHA Form 300A company rows (SCHEMA §4.13, v1.24.4): `size_band` on `employee_band_site` only, quote `company_name; establishment_name; address`.
 judge_ita_company checks the form and holds a row whose establishment field may name another firm; the operator binds on `company_name`.
 New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6): ita_entry_result reads the base and the head revision. A plant new in
-the PR may rest on `company_name` for existence, address, code and liveness; a company new in the PR may rest on the filing for its one plant,
-in any state, at tier C or U with every hq_ field blank.
+the PR may rest on `company_name` for existence, address, code and liveness; a company new in the PR may rest on the same field of the filing for
+its one plant, in any state, at tier C or U with every hq_ field blank.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -713,9 +713,9 @@ ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" o
     r"employee_band_site=(?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+); OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); "
     r"quote: company_name: (?P<company>[^;:]+); establishment_name: (?P<establishment>[^;:]+); address: (?P<street>[^;:]+), [^;:,]+, [A-Z]{2} [0-9]{5}")
 # The rows a new plant or company may rest on (SCHEMA §4.13, v1.24.6; owner rulings 2026-12-25), and the one text each site or company row may open with.
-ITA_ENTRY_TEXT = {"existence": "plant at this street", "address": "physical site street", "code": r"naics_primary (?P<code>[0-9]{6})", "liveness": r"in operation during (?P=year)"}
-ITA_ENTRY_COMPANY = {"sites": ("existence", "address", "code", "liveness"), "organizations": ("existence", "code", "liveness")}  # quoting company_name
-ITA_ENTRY_PLAIN = ("existence", "scope", "code", "activity", "liveness")  # a new company whose own name is in the establishment field; never `address`: a plant is not a head office
+ITA_ENTRY_TEXT = {"existence": "plant at this street", "address": "physical site street", "code": r"naics_primary (?P<code>[0-9]{6})", "liveness": r"in operation during (?P=year)",
+                  "scope": r"NAICS (?P<code>[0-9]{6}) as filed, no capability inference", "activity": r"people worked at this plant in (?P=year)"}
+ITA_ENTRY_CLAIMS = {"sites": ("existence", "address", "code", "liveness"), "organizations": ("existence", "code", "liveness", "scope", "activity")}  # no company `address`: a plant is not a head office
 ITA_ENTRY_DETAIL = {claim: re.compile(  # the filing year is read first, so the opening text can be held to it
     r"(?=.*; OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); )" + text + r"; OSHA ITA Form 300A, filing year (?P=year); " + ITA_COMPANY_DETAIL.pattern.partition("filing year (?P<year>20[0-9]{2}); ")[2])
     for claim, text in ITA_ENTRY_TEXT.items()}
@@ -745,7 +745,7 @@ def judge_ita_company(ev, idx, entry=False):
     field is often a plant label ("Clearwater"), so the operator binds on the company field. A contractor may file its client's name there, so
     a plant field that may name another firm is HELD. Returns a verdict, or None for the strict name, street, city and ZIP legs."""
     size = (ev["record_table"], ev["claim_type"]) == ("sites", "size_band")
-    if ev["source_class"] != "government_filing" or not size and ev["claim_type"] not in ITA_ENTRY_COMPANY.get(ev["record_table"], ()):
+    if ev["source_class"] != "government_filing" or not size and not entry and ev["claim_type"] not in ITA_ENTRY_CLAIMS.get(ev["record_table"], ()):
         return "UNINSPECTABLE", "ita_company_claim_not_admitted", {}
     if not size and not entry:
         return "HELD", ITA_ENTRY_WAITS, {}
@@ -772,24 +772,20 @@ def judge_ita_company(ev, idx, entry=False):
 
 
 ITA_ENTRY_WAITS = "ita_entry_needs_base"
-ITA_ENTRY_OUTSIDE_OHIO = "strict:b:not_all_sites_ohio"  # the one strict reason a new company's own filing may clear
 
 
 def ita_entry_result(ev, base_idx, idx, as_of=None):
     """(verdict, reason) for a row that brings in a new plant or a new company on its OSHA Form 300A filing (SCHEMA §4.13, v1.24.6; owner rulings
-    2026-12-25). Two kinds arrive: a row quoting company_name, and a company's row quoting its own name in the establishment field that the Ohio-only
-    rule stopped. The gate sees the Atlas and the row, not OSHA's file: the batch still holds an address where another company files."""
+    2026-12-25). Every such row quotes company_name: a plant field that holds the company's name can sit on another firm's filing. The gate sees the
+    Atlas and the row, not OSHA's file: the batch still holds an address where another company files."""
     table, rid, claim = ev["record_table"], ev["record_id"], ev["claim_type"]
-    org_row, labelled = table == "organizations", ev["claim_detail"].partition("quote:")[2].strip().startswith("company_name:")
-    if org_row:
+    if table == "organizations":
         if base_idx.record(table, rid):
             return "HELD", "ita_entry_company_not_new"
         owned = [s for s in idx.sites.values() if s.get("org_id") == rid]
         if len(owned) != 1:
             return "HELD", "ita_entry_company_not_one_plant"
         site = owned[0]
-        if not labelled and (claim not in ITA_ENTRY_PLAIN or not ita_filing_year(ev)):
-            return "UNINSPECTABLE", "ita_entry_claim_or_citation"
     else:
         site = idx.sites[rid]
     sid, oid = site["site_id"], site.get("org_id")
@@ -808,19 +804,20 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
     if any((v or "").strip() for r in records[1:] for k, v in r.items() if k.startswith("hq_")):
         return "FAIL", "ita_entry_headquarters_from_plant_filing"
     on_site = dict(ev, record_table="sites", record_id=sid)
-    verdict, reason, _ = judge(on_site, idx, final=True)  # name, street, city and ZIP, on the plant itself
+    verdict, reason, _ = judge(on_site, idx, final=True)  # form, name, street, city and ZIP, on the plant itself
     if verdict == "PASS" and (strict := strict_filing_verdict(on_site, idx, as_of or date.today())):
         verdict, reason = strict
     if verdict != "PASS":
         return verdict, reason
     names, addr = strict_quote_parts(ev)
-    if not labelled and len(names[0]) >= ITA_CUT.get((ita_filing_year(ev), "establishment"), len(names[0]) + 1):
-        return "HELD", "held_for_reading:ita_field_may_be_cut"
-    if labelled and claim == "code" and ITA_ENTRY_DETAIL[claim].fullmatch(ev["claim_detail"])["code"] != rec.get("naics_primary"):
+    form = ITA_ENTRY_DETAIL[claim].fullmatch(ev["claim_detail"])
+    if form.groupdict().get("code") not in (None, rec.get("naics_primary")):
         return "FAIL", "ita_entry_code_differs"
+    if claim in ("scope", "activity") and name_key(form["establishment"]) not in idx.org_keys(oid):
+        return "HELD", "ita_entry_plant_field_is_a_label"
     if any(other_holders(idx, k, oid) for k in name_keys(names)):
         return "HELD", "ita_entry_name_held_by_another_company"
-    if any(s.get("state") == site.get("state") and (squash(s.get("city")) == squash(site.get("city")) or zip5(s.get("zip")) == zip5(site.get("zip")))
+    if any(s.get("state") == site.get("state") and (squash(s.get("city")) == squash(site.get("city")) or zip5(s.get("zip")) in ("", zip5(site.get("zip"))))
            for s in (idx.sites[other] for other in idx.street_sites(quote_street(addr)) - {sid})):
         return "HELD", "ita_entry_address_already_held"
     return "PASS", "ita_entry_bound"
@@ -2992,8 +2989,12 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs)
             if verdict == "PASS":
                 alias = ev["claim_detail"].removeprefix("trade_names + ").partition("; quote: ")[0]
                 matched[(ev["record_id"], alias)] += 1
-        elif result["reason"] == ITA_ENTRY_WAITS or result["reason"] == ITA_ENTRY_OUTSIDE_OHIO and ev["source_ref"].startswith(ITA_COMPANY_PREFIX):
+        elif result["reason"] == ITA_ENTRY_WAITS:
             verdict, reason = ita_entry_result(ev, base_idx, idx)
+            cited = {idx.sites.get(e["record_id"], {}).get("org_id" if ev["record_table"] == "organizations" else "site_id") for e in head_evs
+                     if e["record_table"] == "sites" and e["source_ref"].split("; ")[:2] == ev["source_ref"].split("; ")[:2]}
+            if verdict == "PASS" and cited - {ev["record_id"]}:  # one filing is one plant
+                verdict, reason = "HELD", "ita_entry_filing_cited_for_another_plant"
         else:
             continue
         result.update(verdict=verdict, reason=reason)
