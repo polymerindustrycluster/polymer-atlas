@@ -50,7 +50,8 @@ python3 scripts/atlas.py next-id --all   # every ID namespace and its next free 
    that ends at a held record). Spend at most ~6 primary fetches per organization.
    **A failed fetch (403, timeout, bot wall) is never evidence of anything.**
 9. **Status changes need dated evidence.** A WARN notice alone settles nothing. Run
-   the Form 5500 check before any closure REJECT. Never delete a record. Tombstone it.
+   the Form 5500 check before any closure REJECT: a filing from that address blocks it
+   unless its plan year ended before the closing date. Never delete a record. Tombstone it.
 10. **Licensed sources** (Plastics News, Rubber News, D&B, Data Axle, ZoomInfo…)
     are discovery leads only. Nothing from them enters the repo. Cite the
     primary/public source you verified against.

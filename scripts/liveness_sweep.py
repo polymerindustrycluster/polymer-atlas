@@ -508,7 +508,8 @@ def write_requeue(path, targets, results, hygiene, stats, args, total_domains, s
     L.append("## How to read this\n")
     L.append("- **Re-verification queue = NXDOMAIN + PARKED_SUSPECT + REDIRECT_CROSS_DOMAIN.** "
              "Each queued org still needs the Form 5500 check (bulk EFAST2; a sponsor "
-             "filing blocks a reject only when its address is the establishment), Ohio/other "
+             "filing blocks a reject only when its address is the establishment and its "
+             "plan year ends on or after the closing date), Ohio/other "
              "SOS status, and dated primary or near-primary evidence before any status "
              "change. A dead or parked website alone changes nothing; a cross-domain "
              "redirect may be a rebrand, an acquisition (check `successor_org_id` and "

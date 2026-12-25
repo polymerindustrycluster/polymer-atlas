@@ -181,3 +181,9 @@ evidence quote incidentally shows may stay; an individual's contact
 detail may not, and the narrower bars of SCHEMA §4.6, §4.12 and §4.19
 stand. Recorded in `DECISIONS.md`. No data file is changed by this
 revision.*
+
+From the end of the file, after §8:
+
+*Revision note — 2026-12-25 (owner ruling in session): in §2 item 8, a Form 5500 blocks a closure only when its plan
+year ends on or after the closing date. §3 names dated news beside trade press as evidence of a status change. A WARN
+notice alone still settles nothing. Recorded in `DECISIONS.md`. No data file is changed by this revision.*

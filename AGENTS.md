@@ -110,7 +110,8 @@ commitment that exists only in chat does not exist.
    non-existence. Before any REJECT for closure or no-establishment,
    run the Form 5500 check (bulk EFAST2): a sponsor filing blocks the
    reject only when the filing's address **is** the establishment in
-   question. A TRI parent name never overrides the Atlas parent of
+   question and its plan year ends on or after the closing date. With no
+   closing date, it still blocks. A TRI parent name never overrides the Atlas parent of
    record.
 9. **Owner rulings are never self-ruled.** Scope, ring, and vocabulary
    questions are owner rulings: propose them as battery items with a
@@ -327,7 +328,8 @@ Never delete a record: closed/acquired/merged entities are tombstoned
 **Status changes need dated evidence.** An operating-status change
 requires dated primary or near-primary evidence: a company statement,
 a WARN notice (an announcement) **plus** a dated outcome record, a
-regulatory action, or dated trade-press reporting. A WARN notice
+regulatory action, or a dated news or trade-press report that it has
+happened. A WARN notice
 alone settles nothing. A final Form 5500 filing is a plan fact, never
 a status change. An organization flagged `monitor_watch` is
 re-verified when the watch fires — a hit queues re-verification and
