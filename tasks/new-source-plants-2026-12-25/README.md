@@ -17,7 +17,7 @@ research awards. **95 plants are new to the Atlas and confirmed by two readers, 
 | [rows.csv](rows.csv) | 1,628 | Every row read and its verdict |
 | [lists.csv](lists.csv) | 21 | Each list, its counts, and what its terms say |
 | [sources.csv](sources.csv) | | Every page used, with the hash of our saved copy |
-| [capture.csv](capture.csv) | 195 | The 140 pages to save in the Wayback Machine, with the words each must hold |
+| [capture.csv](capture.csv) | 204 | The 140 pages to save in the Wayback Machine, with the words each must hold |
 
 ## The 1,628 rows
 
@@ -57,7 +57,7 @@ A plant named by two lists counts under both, so this column adds up to more tha
 - A script found every quote in the saved page. We also tested 10 plants chosen at random: nine held as written. The tenth, Snider in Jacksonville, cited an article about another plant, so it now rests on the operator's OSHA filing.
 - OpenAI read all 119. It confirmed 59 the first time. We narrowed the claim or found a better page for the other 60 and asked again, and for 5 of those a third time. `times_asked` shows which. It ended at 96. One confirmed plant,
   Reliance Packaging, was asked again after we changed a page.
-- After OpenAI's reading, a script carried some street quotes on to the town and ZIP printed next to them. No claim changed.
+- After OpenAI's reading, we carried some street quotes on to the town and ZIP printed next to them, and added an address line from the same page to nine plants. No claim changed.
 - We held one that OpenAI confirmed: K&R Truck Sales in Flint. A bus company filed with OSHA for the same street in 2025.
 
 ## Read this before landing a plant
@@ -78,6 +78,7 @@ A plant named by two lists counts under both, so this column adds up to more tha
 | SITE-000374 Garland, Cleveland | unknown | active | The company gives this address and filed with OSHA for 2025 |
 
 - Two plants the Atlas does not hold have closed, so they are rejected: Alpek in Reading, Pennsylvania (2026) and Eco2 Plastics in Riverbank, California (2009). We searched the benefit plan filings (Form 5500) for both. Neither address has one.
+- `layoffs_or_closing_from` is the first date on the notice. It is often the first layoff, not the closing. Evansville's notice starts on June 6, 2026, but the plant is to close on December 31.
 - SITE-006255 (Rogers, Moosup) has a new operator. Griswold Products filed with OSHA there for 2023, 2024 and 2025.
 - The other rejects rest on what the company's page says it does, not on a closing or a missing plant, so the Form 5500 check does not apply.
 

@@ -11,14 +11,14 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FILES = ("plants", "already_listed", "status", "rows", "lists", "sources", "capture")
-COUNTS = {"plants": 119, "already_listed": 9, "status": 58, "rows": 1628, "lists": 21, "capture": 195}
+COUNTS = {"plants": 119, "already_listed": 9, "status": 58, "rows": 1628, "lists": 21, "capture": 204}
 WORDS = ("VERIFIED", "REJECT", "STILL_UNCERTAIN")
 STATUS = {"active", "idled", "unknown", ""}  # never "closed": no page here says an Atlas plant has closed
 WITHHELD = "name withheld: source is leads only"
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w|(?<!\d)\(?[2-9]\d\d\)?[-. ]\d{3}[-. ]\d{4}(?!\d)")
 # Lists and state releases are leads only, so no confirmed plant may cite one.
 LISTS = re.compile(r"//[^/]*(fmcs\.gov|penndot|ohio\.gov|state\.oh\.us|txdot\.gov|wisconsindot|dot\.ny\.gov|sbir\.gov|usaspending|nhtsa|arcgis|"
-                   r"environmentalintegrity|nc\.gov|in\.gov)")
+                   r"environmentalintegrity|nc\.gov|in\.gov|workforce\.|warn)|//[^ ]*/warn")
 
 
 def load():
@@ -44,8 +44,13 @@ def problems(d, ids):
     tally = collections.Counter(r["verdict"].split()[0] for r in d["rows"])
     need(tally == {"VERIFIED": 116, "DUPLICATE_OF": 231, "REJECT": 109, "STILL_UNCERTAIN": 1172}, f"verdict counts {dict(tally)}")
     need(collections.Counter(p["verdict"] for p in d["plants"]) == {"VERIFIED": 95, "STILL_UNCERTAIN": 24}, "plant verdict counts")
-    by_list = collections.Counter(r["source_id"] for r in d["rows"])
-    need({r["source_id"]: int(r["rows"]) for r in d["lists"]} == by_list, "lists.csv does not match rows.csv")
+    by_list = collections.Counter((r["source_id"], r["verdict"].split()[0]) for r in d["rows"])
+    need({r["source_id"] for r in d["lists"]} == {k[0] for k in by_list}, "lists.csv names other lists than rows.csv")
+    for r in d["lists"]:
+        parts = {v: int(r[v]) for v in WORDS + ("DUPLICATE_OF",)}
+        need(all(by_list[r["source_id"], v] == n for v, n in parts.items()) and sum(parts.values()) == int(r["rows"]), f"lists: {r['source_id']} counts")
+        n = sum(p["verdict"] == "VERIFIED" and r["source_id"] in p["found_in"].split(";") for p in d["plants"])
+        need(n == int(r["new_plants_confirmed"]), f"lists: {r['source_id']} new plants")
     for name, key in (("rows", "row_id"), ("plants", "packet_id"), ("status", "status_id")):
         need(len({r[key] for r in d[name]}) == len(d[name]), f"{name}: repeated {key}")
     verdict = {r["row_id"]: r["verdict"] for r in d["rows"]}
@@ -60,7 +65,7 @@ def problems(d, ids):
         if r["source_id"] == "fmcs-f7-notices" and r["verdict"] == "STILL_UNCERTAIN" and not re.match(r"NSP-|already|see status", r["fact"]):
             need(r["company"] == WITHHELD, f"{r['row_id']}: names an FMCS lead")
     hashed, seen = {s["url"] for s in d["sources"]}, set()
-    captured = {(c["record_id"], c["url"]) for c in d["capture"]}
+    captured = {(c["record_id"], c["url"], c["quote"]) for c in d["capture"]}
     for p in d["plants"]:
         i = p["packet_id"]
         for row in p["lane_rows"].split(";"):
@@ -72,10 +77,16 @@ def problems(d, ids):
         if p["verdict"] == "VERIFIED":
             need(p["claude_reader"] == p["openai_reader"] == "confirmed", f"{i}: VERIFIED without both readers")
             need(all(p[k] for k in ("making_quote", "place_quote", "city", "state")), f"{i}: VERIFIED without making and place")
-            for url in [p["making_url"], p["place_url"]] + [u for u in p["support_url"].split(" | ") if u]:
+            cited = [(p["making_url"], p["making_quote"]), (p["place_url"], p["place_quote"])]
+            if p["support_url"]:
+                cited += zip(p["support_url"].split(" | "), p["support_quote"].split(" | "), strict=True)
+            for url, quote in cited:
                 need(url in hashed, f"{i}: {url} is not in sources.csv")
                 need(not LISTS.search(url), f"{i}: rests on a list that is leads only")
-                need("osha.gov" in url or (i, url) in captured, f"{i}: {url} is not in capture.csv")
+                need("osha.gov" in url or (i, url, quote) in captured, f"{i}: a quote from {url} is not in capture.csv")
+            words = " ".join(q for _, q in cited).lower()
+            need(any(w in words for w in re.findall(r"\w{4,}", p["city"].lower())), f"{i}: no quote names the town")
+            need(p["street_from"] != "page read" or p["street"].split()[0].lower() in words, f"{i}: no quote gives the street number")
         else:
             need(p["settling_fact"], f"{i}: STILL_UNCERTAIN without a settling fact")
     confirmed = {p["packet_id"] for p in d["plants"] if p["verdict"] == "VERIFIED"}
@@ -109,13 +120,13 @@ def self_test(d, ids):
     good, unsure = (first("plants", lambda p, v=v: p["verdict"] == v) for v in ("VERIFIED", "STILL_UNCERTAIN"))
     lead, dup = first("rows", lambda r: r["company"] == WITHHELD), first("rows", lambda r: r["verdict"].startswith("DUPLICATE_OF"))
     rej, listed = first("rows", lambda r: r["verdict"] == "REJECT"), "https://www.fmcs.gov/x"
-    edits = [[("plants", good, "openai_reader", "not supported")], [("plants", good, "place_quote", "")],
+    edits = [[("plants", good, "openai_reader", "not supported")], [("plants", good, "place_quote", "")], [("plants", good, "city", "Elsewhere")],
              [("plants", good, "making_url", d["plants"][good]["making_url"] + "x")],
              [("plants", good, "place_quote", "call 330-555-0100")], [("plants", good, "making_quote", "write to sales@example.com")],
              [("plants", unsure, "settling_fact", "")], [("plants", unsure, "verdict", "VERIFIED")], [("rows", lead, "company", "A Company")],
              [("rows", dup, "verdict", "DUPLICATE_OF SITE-999999")], [("rows", rej, "fact", "")], [("rows", rej, "verdict", "REJECTED")],
-             [("status", 0, "proposed_status", "closed")], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")],
-             [("capture", 0, "quote", "short")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
+             [("status", 0, "proposed_status", "closed")], [("status", 0, "settling_fact", "")], [("lists", 0, "rows", "1")], [("lists", 0, "VERIFIED", "1"), ("lists", 0, "STILL_UNCERTAIN", "9")],
+             [("capture", 0, "quote", "short")], [("capture", 0, "quote", "a different line of the same page")], [("capture", 0, "record_id", d["plants"][unsure]["packet_id"])]]
     missed = []
     for edit in edits:
         bad = copy.deepcopy(d)
