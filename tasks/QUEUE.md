@@ -964,3 +964,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `done 2026-12-25 (PR #720, merged)` **A script that archives web pages from the owner's laptop.** Seven waiting lists hold 3,808 confirmed facts on 2,156 pages that cannot land until each page has a public archive copy (SCHEMA §4.22, V-66). First user: the repo owner, who runs it. Check use on 2027-01-24. [Replay](archive-kit-2026-12-25/README.md) Claim `atlas-archive-kit-1225`.
 
 - [x] `done 2026-12-25 (PR #717, merged)` **Tests that 17 labs run for outside customers (`atlas-lab-offers-1225`).** 98 offers at 15 hosts, from the pages read on December 24 and 25. 52 more are held with a reason. First user: a manufacturer who needs a named test run. Check use on 2027-01-25. [Replay](lab-offers-2026-12-25/README.md)
+
+- [x] `done 2026-12-25 (PR #721, merged)` **Activity dates for the sites sized in December.** 167 sites get the date of the OSHA filing already cited for their size. First user: PIC staff who filter plants by recent activity. Check use on 2027-01-25. [Replay](sized-plant-activity-2026-12-25/README.md). Claim `atlas-sized-plant-activity-1225`.
