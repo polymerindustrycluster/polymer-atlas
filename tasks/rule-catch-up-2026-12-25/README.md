@@ -14,7 +14,9 @@ An audit of PRs #690 to #715 found rules that Claude had not followed. This chan
 
 Wrong values found by the same audit are fixed in [late-review-fixes-2026-12-25](https://github.com/polymerindustrycluster/polymer-atlas/tree/agent/claude-code/late-review-fixes-1225/tasks/late-review-fixes-2026-12-25).
 
-## Question for the owner: new equipment classes
+## Answered: new equipment classes
+
+The owner chose option (a), five new classes, at about 04:40 UTC on December 25, 2026. #725 records the ruling. The change is on branch `agent/claude-code/equipment-classes-1225`.
 
 SCHEMA §3.7 has 38 instrument and process classes. When none fits, a row is `other_specified_in_notes`, and the rule asks for that to be flagged for a revision. 909 of the
 3,209 equipment rows use it, 900 of them from #700 and #707. A person who filters the Lab Finder by class cannot find these instruments.
@@ -40,7 +42,7 @@ About 430 rows fall in none of the groups searched. A few rows look like they be
 - (b) Add those five, and also `coater`, `ellipsometer`, `profilometer` and `x_ray_ct`, for about 90 more rows.
 - (c) Leave the list as it is.
 
-Nothing changes until the owner chooses. A choice needs a dated SCHEMA revision, then a data change that reads each row again.
+The choice needs a dated SCHEMA revision, then a data change that reads each row again.
 
 ## Review
 
