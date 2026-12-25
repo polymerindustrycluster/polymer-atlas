@@ -337,6 +337,13 @@ a status change. An organization flagged `monitor_watch` is
 re-verified when the watch fires — a hit queues re-verification and
 never auto-changes a status.
 
+**A passed closing date makes an `active` plant `unknown`.** When a
+plant's announced closing date has passed and no source says that it
+closed, change it from `active` to `unknown`. Give the announced date
+and its source in the note (SCHEMA §4.5). A dated source showing the
+plant at work after that date keeps it `active`. `unknown` becomes
+`closed` or `active` when a source settles it (owner ruling 2026-12-25).
+
 A record’s shard is a function of its HQ (organizations) or physical
 state (sites) — see SCHEMA.md Appendix C. Correcting that fact moves
 the record in the same pass; never leave a record in a shard its fields

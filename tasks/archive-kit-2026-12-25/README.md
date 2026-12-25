@@ -70,6 +70,7 @@ archive keeps asking us to slow down, the script stops and says so. Wait a few h
 | `10-new-source-plants` | 199 | 92 plants, 6 others | 137 | 136 | 10 to 35 min |
 | `11-websites-every-state` | 54 | 54 | 54 | 54 | 5 to 15 min |
 | **All eleven** | **4,883** | | | **2,718** | **4 to 11 hours** |
+| `12-passed-closings` | 9 | 5 plants | 9 | 9 | 1 min |
 
 The owner added lists `8` to `11` on December 25, 2026. Lists `1` to `7` did not change, so a run already under way can take them in by merging
 `main` into its branch.
@@ -127,6 +128,9 @@ When a quote is too short, it is widened with the words printed beside it on the
 - `11-websites-every-state`: the owner ruled on December 25, 2026 that a website may be recorded for a company in any state, under the same proof. Of 224 waiting websites, 54 show a name the Atlas holds
   next to a town and state it holds. The other 170 stay in `waiting/later/`: 124 do not show both within 320 characters, and 46 belong to companies with an open question. These land only after the pull request
   that changes the website rule.
+
+- `12-passed-closings`: news and state pages on five plants whose announced closing date has passed. It was added after the eleven. One page is a PDF, which the gate's reader cannot open, so its row has no
+  quote. What each plant should become is in [the note on passed closings](../passed-closings-2026-12-25/README.md).
 
 The readers confirmed each claim against its whole page, and one quote can show less than its claim says. The model that lands a fact must find a quote on the same
 page that shows all of it, or cut the claim to what the quote shows. Two known cases: `NSP-064` (the quote names the machines, not the resins) and `ORG-000201` (it does not say who owns the product line).

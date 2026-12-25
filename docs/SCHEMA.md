@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
+**Version:** v1.24.8 — 2026-12-25 (§4.5 sets a site to `unknown` when its announced closing date has passed and nothing says it closed).
+
+Previous: v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
 
 Previous: v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
 
@@ -1144,7 +1146,7 @@ One record per distinct physical location (plant, HQ office if separate from pla
 | `processes[]` / `materials[]` / `markets_served[]` | §3 | **MUST** (processes required for Ring 1/2/3 sites) | Site-level truth; this is the most valuable field set in the DB. **[v1.20.0]** Public display of each `processes[]` and `markets_served[]` value carries its basis from §4.24 |
 | `processes_other_note` / `materials_other_note` **[v1.9.1]** | free text, nullable | Nice | Original source wording that cannot be mapped to §3.1/§3.2 without interpretation; semicolon-joined and deduplicated. Each column immediately follows its corresponding capability column in every site shard. Not a controlled capability claim; never upgraded without a source. Owner battery B-VOC, 2026-11-03. |
 | `employee_band_site` | enum §4.4 | **MUST** if any source gives it; else `unknown` | Never allocate Parent headcount pro-rata to sites |
-| `operating_status` + dates | §4.2 vocab per site | **MUST** | A Parent can be `active` while a site is `idled`/`closed` |
+| `operating_status` + dates | §4.2 vocab per site | **MUST** | A Parent can be `active` while a site is `idled`/`closed`. **[v1.24.8]** An `active` site whose announced closing date has passed, with no source that it closed and none dated later that shows it at work, becomes `unknown`. An evidence row cites the announcement, and `notes` gives the announced date, its source and the date we looked. It becomes `closed` or `active` when a source settles it (owner ruling 2026-12-25) |
 | `website_site_page` | URL | Nice | Plant page / location page if distinct |
 | `sources[]` / `verification_tier` / `last_verified` | §4.1 | **MUST** | Same rules as Parent |
 | Square footage, line/press counts, press tonnage range, cleanroom class detail, shift count, rail/truck access | — | Nice | High value for PIC site-selector / expansion work; collect opportunistically in v1, systematically in v2 |
@@ -4047,3 +4049,6 @@ unchanged.
 
 - **v1.24.4 — 2026-12-24 (owner ruling 2026-12-24).** §4.13 lets an OSHA Form 300A `size_band` row bind on the filing's company field,
   so a plant field that is only a label no longer stops it. No vocabulary or data change.
+
+- **v1.24.8 — 2026-12-25 (owner ruling 2026-12-25).** §4.5 `operating_status`: a passed closing date with no proof of the closing makes an `active` site `unknown`, with a dated note.
+  No vocabulary or data change.
