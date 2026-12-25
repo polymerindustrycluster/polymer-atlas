@@ -28,7 +28,9 @@ Three descriptions rested on these sites, so they change too. Words that were wr
 the website gone nothing first-hand says what the company makes. The plant's NAICS confidence drops to low as well. What remains is the
 company's own benefits plan filings (Form 5500-SF, plan years 2024 and 2025) from 4333 Lisa Drive, under the general code for plastics
 products. Both notes withdraw the
-older text that described the Massachusetts company, and cite those filings by ACK_ID. There is no evidence row for them, because the binding gate does not read Form 5500 filings yet and refuses such a row.
+older text that described the Massachusetts company, and cite those filings by ACK_ID. Two older evidence rows, EVD-022274 and
+EVD-020676, already cite the 2024 filing for size only. No row is added for the 2025 filing, because the binding gate does not read Form 5500
+filings yet and refuses it. At tier C both records meet the evidence rule V-65, so they leave its list of old violations (1,300 to 1,298).
 
 The other four companies keep their tier. ORG-001660 and ORG-003229 are already C, ORG-002526 is B on a trade journal, and
 ORG-002208 is A on the October 29 reading of its own page. No status, address or last-verified date changes, and none of this says that a
