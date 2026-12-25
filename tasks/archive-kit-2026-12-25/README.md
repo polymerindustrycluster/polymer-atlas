@@ -128,6 +128,9 @@ When a quote is too short, it is widened with the words printed beside it on the
   next to a town and state it holds. The other 170 stay in `waiting/later/`: 124 do not show both within 320 characters, and 46 belong to companies with an open question. These land only after the pull request
   that changes the website rule.
 
+The readers confirmed each claim against its whole page, and one quote can show less than its claim says. The model that lands a fact must find a quote on the same
+page that shows all of it, or cut the claim to what the quote shows. Two known cases: `NSP-064` (the quote names the machines, not the resins) and `ORG-000201` (it does not say who owns the product line).
+
 "Left out" does not mean false. Three lists in `waiting/later/` are **not to be run yet**:
 
 - `company-record-in-question.csv`: 392 facts on 179 companies whose Atlas record looks wrong. Fix the records first.

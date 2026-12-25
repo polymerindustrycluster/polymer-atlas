@@ -90,13 +90,13 @@ def main():
     ap.add_argument("--records", type=Path, required=True)
     ap.add_argument("--plants", type=Path, required=True)
     ap.add_argument("--websites", nargs="+", type=Path, default=[HERE / "waiting/11-websites-every-state.csv", HERE / "waiting/later/websites-need-owner-ruling.csv"])
-    ap.add_argument("--questions", nargs="*", type=Path, default=[], help="wrong_records.csv files: companies with an open question")
+    ap.add_argument("--questions", nargs="+", type=Path, required=True, help="wrong_records.csv files: companies with an open question")
     ap.add_argument("--leads-only", nargs="*", default=[])
     ap.add_argument("--pages", type=Path, required=True)
     a = ap.parse_args()
     people, records = [r for p in a.people for r in rd(p)], rd(a.records)
     plants, sites = rd(a.plants), [r for p in a.websites for r in rd(p)]
-    texts = saved_texts(a.pages, {r["page_sha256"] for r in people + records + sites} - {""})
+    texts = saved_texts(a.pages, {r["page_sha256"] for r in people + records + plants + sites} - {""})
     idx = gate.Index.load()
     left = collections.defaultdict(collections.Counter)
 
