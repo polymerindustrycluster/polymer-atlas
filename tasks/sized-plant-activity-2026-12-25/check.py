@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the two supplements from the size evidence rows on main, and compare the dates. --write writes the supplements and effects.csv."""
+"""Rebuild the two supplements from the size evidence rows of --base, work out each date from them, and compare the site tables. --write writes the supplements and effects.csv."""
 import argparse
 import csv
 import io
@@ -74,7 +74,15 @@ def main():
     require(all({k: v for k, v in old[s].items() if k not in FIELDS} == {k: v for k, v in now[s].items() if k not in FIELDS} for s in old), "another column changed")
     effects = [dict(site_id=s, tier=now[s]["verification_tier"], before_date=old[s][FIELDS[0]], before_source=old[s][FIELDS[1]], after_date=now[s][FIELDS[0]],
                     after_source=now[s][FIELDS[1]]) for s in sorted(now) if any(old[s][f] != now[s][f] for f in FIELDS)]
-    named = {r["record_id"] for v in made.values() for r in v}
+    want = {s: tuple(old[s][f] for f in FIELDS) for s in old}
+    for family, label in (("ita", "osha_ita"), ("inspection", "osha_inspection")):
+        for r in made[family]:
+            s, day = r["record_id"], r["witness_date_latest"] + ("-12-31" if family == "ita" else "")
+            require(dl.same_street(now[s]["street_address"], r["street_as_printed"]), s + ": the filing's street is not the site's")
+            if day > want[s][0]:
+                want[s] = (day, label)
+    wrong = lambda table: [s for s in table if tuple(table[s][f] for f in FIELDS) != want[s]]
+    require(not wrong(now), f"dates differ from the filings: {wrong(now)[:5]}")
     files = {f"supplement_{k}.csv": text(v, COLS) for k, v in made.items()}
     if effects:
         files["effects.csv"] = text(effects, list(effects[0]))
@@ -82,7 +90,7 @@ def main():
         if a.write:
             (HERE / name).write_bytes(raw)
         require((HERE / name).read_bytes() == raw, name + " differs from the rebuild")
-    require(all(e["site_id"] in named and e["after_date"] > e["before_date"] for e in effects), "a date went back, or a plant outside the size rows changed")
+    require(wrong(now | {"SITE-003347": now["SITE-003347"] | {FIELDS[0]: "2019-12-31"}}) == ["SITE-003347"], "a planted wrong date passed")
     good = rows[0]
     for label, bad in (("not an OSHA filing", good | {"source_ref": "EPA ECHO facility filing"}), ("filing year's end", next(r for r in rows if " ITA " in r["source_ref"]) | {"observed_date": "2025-06-30"}),
                        ("opening day", next(r for r in rows if r["source_ref"].startswith("OSHA inspection")) | {"observed_date": "2026-12-01"})):
@@ -93,7 +101,7 @@ def main():
         else:
             raise SystemExit("FAIL a planted error passed: " + label)
     blank = sum(not e["before_date"] for e in effects)
-    print(f"PASS {len(rows)} size rows; {len(effects)} plants change: {blank} had no date, {len(effects) - blank} had an older one; 3 planted errors refused")
+    print(f"PASS {len(rows)} size rows; {len(effects)} sites change: {blank} had no date, {len(effects) - blank} had an older one; 4 planted errors refused")
 
 
 if __name__ == "__main__":
