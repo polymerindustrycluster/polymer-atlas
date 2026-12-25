@@ -161,6 +161,7 @@ def main():
     alter = lambda event, **k: [c | k if c["event_id"] == event else c for c in changes]
     first, other = held[0], next(h for h in old if h["reason"] == "combined_list")
     merged = next(c["event_id"] for c in changes if c["status_new"] == "merged")
+    closed = next(c["event_id"] for c in changes if c["status_new"] == "closed")
     cases = [("neither added nor held", lambda: participation(*args(new[1:]))),
              ("both added and held", lambda: participation(*args(h=[*holds, {**holds[0], **{c: new[0][c] for c in ("event_id", "org_id", "edition_year", "role")}}]))),
              ("neither added nor held", lambda: participation(*args([*new, new[0] | {c: other[c] for c in ("event_id", "org_id", "edition_year", "role")}]))),
@@ -176,7 +177,7 @@ def main():
              ("differ from the printed", lambda: editions([nexts[0] | {"end_date": nexts[0]["start_date"]}], sources, ids)),
              ("without naming its successor", lambda: series(events, added, alter(merged, note_added="Merged."), sources)),
              ("without naming its successor", lambda: series(events, [added[0] | {"trade_names": ""}], changes, sources)),
-             ("status cannot change", lambda: series(events, added, alter(merged, status_new="discontinued"), sources)),
+             ("status cannot change", lambda: series(events, added, alter(closed, status_new="discontinued"), sources)),
              ("already used", lambda: series([*events, added[0]], added, changes, sources)),
              ("no quote or source", lambda: series(events, added, alter(merged, quote=""), sources)),
              ("differ from the printed", lambda: editions([nexts[0] | {"end_date": "2027-06-04"}], sources, ids))]
