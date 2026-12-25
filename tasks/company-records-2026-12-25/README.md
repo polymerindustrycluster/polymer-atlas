@@ -4,7 +4,7 @@ Built by: Claude (Anthropic)
 
 Claim `atlas-company-records-1225`. First user: a PIC staff member who opens a company record before a call and needs the right name, town, website and owner. Check use on 2027-01-25.
 
-**This is a review packet. Nothing here is in `data/` yet.** Each change needs a reading by a second model family first.
+**This is a review packet. Nothing here is in `data/` yet.** OpenAI's model has now read each change and confirmed 130 of the 325.
 
 While reading company websites on December 24, 2026, Claude found 288 Atlas companies whose record looked wrong. One Claude reader checked each against the web. A second then tried to prove each change wrong and refused 33.
 
@@ -20,16 +20,20 @@ While reading company websites on December 24, 2026, Claude found 288 Atlas comp
 - [changes.csv](changes.csv): 325 proposed changes to 210 companies, each with a page and a word-for-word quote.
 - [companies.csv](companies.csv): the result for all 288, with notes. Read the note before making a change.
 
-| Field | Changes |
-|---|---:|
-| Website | 73 |
-| Headquarters city | 72 |
-| Owner | 67 |
-| Headquarters state | 49 |
-| Description | 30 |
-| Trade names | 22 |
-| Legal name | 11 |
-| Status | 1 |
+| Field | Changes | OpenAI confirmed | Not supported | Wrong | Page not read |
+|---|---:|---:|---:|---:|---:|
+| Website | 73 | 16 | 23 | 18 | 16 |
+| Headquarters city | 72 | 42 | 19 | 5 | 6 |
+| Owner | 67 | 21 | 33 | 6 | 7 |
+| Headquarters state | 49 | 31 | 12 | 3 | 3 |
+| Description | 30 | 8 | 16 | 1 | 5 |
+| Trade names | 22 | 3 | 11 | 6 | 2 |
+| Legal name | 11 | 8 | 3 | 0 | 0 |
+| Status | 1 | 1 | 0 | 0 | 0 |
+
+`openai_reader` is `confirmed`, `not supported`, `wrong`, `cannot tell`, `page not read` or `not sent`, and `openai_reason` says what was missing. "Not supported" means the cited page does not show the fact, not that the fact is
+false. Claude wrote the instructions the OpenAI reader followed, and it read our copy of each page as text, so words in pictures were missed. A test before the run planted 54 false claims and the reader caught 53; the
+54th turned out to be true.
 
 ## Before applying
 
