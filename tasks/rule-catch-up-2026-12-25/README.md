@@ -7,7 +7,7 @@ Claim `atlas-rule-catch-up-1225`. First user: the next agent reading the rules. 
 An audit of PRs #690 to #715 found rules that Claude had not followed. This change adds the missing records:
 
 - `DECISIONS.md`: the owner's answers of December 24 and 25 that existed only in chat, two calls Claude made before the owner answered (one still waits), a sentence that #704 deleted, and eight owner rulings of December 25
-- `AGENTS.md`, `docs/AGENTS_HISTORY.md`, `docs/AGENT_QUICKSTART.md` and the report text of `scripts/liveness_sweep.py`: the new closure rule (ruling 6).
+- `AGENTS.md`, `docs/AGENTS_HISTORY.md` and `docs/AGENT_QUICKSTART.md`: the new closure rule (ruling 6). The report text of `scripts/liveness_sweep.py` changes to match in #725.
 - `tasks/QUEUE.md`: 29 claims closed because their pull requests have merged, and claims for the ones that had none.
 - `docs/ACQUISITION.md`: experiment rows for #697 and #701. `docs/IDEAS_AND_RESOURCES.md`: the status of idea A-01.
 - The notes of #706, #707 and #709: the counts that their merge titles get wrong. #709 also gains the retirement plan check; [form5500.csv](form5500.csv) lists the 96 filings.

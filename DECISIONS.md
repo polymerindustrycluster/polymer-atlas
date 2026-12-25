@@ -1572,7 +1572,8 @@ Asked as multiple choice. The text after each quoted answer is Claude's summary.
    still asks for Ohio.
 3. **Sources whose terms limit copying: "Leads only (Recommended)".** They may be used to find a plant, but another source must confirm it before it goes in. This covers the federal bargaining
    notices (FMCS), North Carolina Commerce releases, and five sites marked All Rights Reserved: the Wisconsin highway lists, the Environmental Integrity Project workbook, and the
-   Tennessee, Alabama and Virginia development newsrooms. Four plants found through the North Carolina releases wait for another source.
+   Tennessee, Alabama and Virginia development newsrooms. Four plants were found through the North Carolina releases. Open sources have since confirmed
+   two, Premix in Dallas and Airbus in Kinston. Two are held, Reliance Packaging in Aberdeen and PRET in Johnsonville. All four are in #723, and none is in `data/` yet.
 4. **Archive lists: "Researchers", "Company fixes" and "New-source plants".** After the seven lists already set, the script on the owner's laptop also archives the pages on these three.
 5. **Moved plants: "Closed, with a note (Recommended)".** The old address stays `closed`, and its note says where the business went. This confirms how #709 marked SITE-001836, SITE-003358 and
    SITE-004380.
