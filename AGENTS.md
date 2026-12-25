@@ -225,8 +225,8 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    **The check reads who approved which commit, and nothing else.** A PR
    merges only when the families named above have each posted an APPROVE
    record for the current head, and no family's latest record there is a
-   REFUTE. A record outlives a merge of `main` into the branch when the
-   PR's own changes stay the same. Any other push needs new records, also
+   REFUTE. A record still counts on a later head whose own changes are the
+   same, as after a merge of `main` into the branch. Any other push needs new records, also
    from a family that had approved. The owner can release a PR held at the
    round cap: it adds a line to `DECISIONS.md` that contains the words
    "review waiver" and `branch=<its complete branch name>`. **The records

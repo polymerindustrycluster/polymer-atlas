@@ -37,7 +37,7 @@ GOOD = {
 
 def gh_says(head, branch="pr", base="main", body="", comments=()):
     """A stand-in for gh_json: the REST shapes the checker reads."""
-    return lambda path, *a: list(comments) if path.startswith("issues/") else \
+    return lambda path, *a: list(comments) if path.startswith("issues/") else [] if path.startswith("commits/") else \
         {"head": {"sha": head, "ref": branch}, "base": {"ref": base}, "body": body}
 
 

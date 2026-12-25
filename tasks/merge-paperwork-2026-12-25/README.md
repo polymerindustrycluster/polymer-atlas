@@ -11,7 +11,7 @@ setting changes. `CONTRIBUTING.md` shows the lines to write.
 | Row counts | a `Rows:` line that is missing or differs from the diff in any table | `TestRows` |
 | Reviews | fewer families than AGENTS.md section 2a rule 4 asks for at the current head, or a refusal there | `TestReviews`, `TestCollected` |
 
-What the check cannot read fails the run.
+What the check cannot read fails the run. So do two open pull requests on one commit, because GitHub keeps a result per commit.
 
 ## When it runs
 
@@ -47,6 +47,8 @@ were judged with the comments they had when they merged.
 
 - **Whether a record is true.** All harnesses post from one GitHub account, so a builder can write any record, its own family's
   included. Only separate accounts with GitHub-required reviews stop that, and only the owner can set them up.
+- **Who wrote a waiver.** The check finds the "review waiver" line in `DECISIONS.md`. Whoever merges must see that the owner
+  gave it, as with the size waiver.
 - **Sources outside evidence rows.** A company's own site and a news site each count under one register entry, so a new one
   raises nothing. In other tables the check relies on the `Sources:` line, and it cannot tell that a line omits a source.
 - **Rows outside tables.** Data files that are not CSV tables in `data/` are listed and not counted.

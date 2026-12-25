@@ -223,7 +223,10 @@ def run(f, write=print):
         failed = True
     for title, fn in RULES:
         out = []
-        fails, blind = fn(f, out)
+        try:
+            fails, blind = fn(f, out)
+        except Exception as e:  # a rule that crashed judged nothing; without a verdict an earlier pass would stand
+            fails, blind = [], [f"the rule crashed: {type(e).__name__}"]
         write(f"== {title}: " + ("FAIL" if fails or blind else "pass"))
         for ln in out:
             write("  " + ln)
@@ -355,7 +358,7 @@ def collect_paperwork(f, base_ref, base, head):
             raise InspectionError("docs/sources_registry.csv or docs/SOURCES.md is absent at the PR head")
         f["register"] = paper.register_ids(reg, page)
         f["unregistered"] = []
-        if f["added_evidence_rows"]:
+        if "evidence" in map(paper.table_of, tables):
             old, new = evidence_refs(base), evidence_refs(head)
             known = {n for _, ref in old.values() for n in paper.source_names(ref)}
             f["unregistered"] = paper.unregistered([v for k, v in new.items() if old.get(k) != v], known, reg)
@@ -363,11 +366,15 @@ def collect_paperwork(f, base_ref, base, head):
 
 def read_text(f):
     """The description, the comments, and which commits the review records may stand for."""
-    n = int(f["pr"]["number"])
+    n, head = int(f["pr"]["number"]), f["pr"]["head_sha"]
+    twins = [p["number"] for p in gh_json(f"commits/{head}/pulls?per_page=100")
+             if p["state"] == "open" and p["head"]["sha"] == head and p["number"] != n]
+    if twins:  # a check run belongs to a commit, so one PR's pass would count for the other
+        raise InspectionError(f"open pull request {twins[0]} has the same head commit; push a commit to one of the two")
     f["body"] = gh_json(f"pulls/{n}")["body"] or ""
     f["comments"] = gh_json(f"issues/{n}/comments?per_page=100", "--paginate", "--jq",
                             '.[] | {created_at, association: .author_association, body: (.body // "")}')
-    f["covered"] = covered(f["base_ref"], f["pr"]["head_sha"], paper.cited(f["comments"]))
+    f["covered"] = covered(f["base_ref"], head, paper.cited(f["comments"]))
 
 
 def text_changed(f):
@@ -431,8 +438,8 @@ def collect(pr_number, base_ref=None):
         read_text(f)  # last, so an edit or a new record during the slow part above still counts
     except InspectionError as e:
         f["uninspectable"].append(str(e))
-    except GH_ERRORS as e:
-        f["uninspectable"].append(f"reading the description or the comments failed: {type(e).__name__}")
+    except Exception as e:  # GitHub refused, or a file the PR controls could not be read: judged as a failure, never left out
+        f["uninspectable"].append(f"reading the pull request's files, description or comments failed: {type(e).__name__}")
     return f
 
 
@@ -527,7 +534,8 @@ def main(argv=None):
         if "base_ref" not in f or not text_changed(f):
             return 0
         print("the description or the comments changed meanwhile: judging again")
-    return 0
+    post_check(sha, 1, "The description or the comments kept changing while they were judged. Edit either one to judge again.")
+    return 1
 
 
 if __name__ == "__main__":

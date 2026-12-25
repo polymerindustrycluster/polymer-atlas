@@ -124,8 +124,10 @@ def record(body):
             read = [(shas.pop(), words.pop())]
     else:
         flat = re.sub(r"\*\*|`+", "", text)
-        read = [(sha, word) for word, sha in re.findall(VERDICT + r" (?:at )?([0-9a-f]{40})\b", flat)]
-        read += re.findall(r"\bVerdict at ([0-9a-f]{40}): " + VERDICT + r"\b", flat)
+        read = [(m[2] or m[3], m[1] or m[4]) for m in
+                re.finditer(rf"{VERDICT} (?:at )?([0-9a-f]{{40}})\b|\bVerdict at ([0-9a-f]{{40}}): {VERDICT}\b", flat)]
+        if len(dict(read)) < len(set(read)):
+            read = []  # both verdicts for one commit
     if not family:
         return "", [], "names no model family, or more than one"
     if not read:
@@ -158,7 +160,7 @@ def check_claim(f, out):
     if blind := lacks(f, "body", "queue", "queue_added"):
         return [], blind
     held, mine = claims(f["queue"]), "`claimed:" in f["queue_added"]
-    named = {t.rstrip(".") for ln in visible(f["body"]).split("\n") if re.search(r"\bclaim", ln, re.I)
+    named = {t.rstrip(".") for ln in visible(f["body"]).split("\n") if re.match(r"(?:task )?claim(?:ed)?\b", plain(ln), re.I)
              for t in re.findall(r"[A-Za-z0-9][\w.-]*-[\w.-]+", ln)}
     out.append(f"inspected: {len(held)} claims in tasks/QUEUE.md; the PR adds {'one' if mine else 'none'}; the description "
                f"names {sorted(named & held) or 'none of them'}")
@@ -222,7 +224,7 @@ def check_rows(f, out):
         return [], []
     said, bad = {}, []
     for part in (p.strip() for v in field(f["body"], "Rows") for p in v.split(";")):
-        m = re.fullmatch(r"(\w+) \+([\d,]+) ~([\d,]+) -([\d,]+)\.?", part)
+        m = re.fullmatch(r"(\w+) \+(\d[\d,]*) ~(\d[\d,]*) -(\d[\d,]*)\.?", part)
         if m and m[1] not in said:
             said[m[1]] = [int(n.replace(",", "")) for n in m.groups()[1:]]
         elif part:

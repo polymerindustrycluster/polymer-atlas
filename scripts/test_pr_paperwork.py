@@ -67,7 +67,7 @@ class Case(unittest.TestCase):
 class TestClaim(Case):
     def test_missing_unknown_and_closed_claims_fail(self):
         for body in ("Adds sizes.", "Claim: `atlas-other-1225`", "Claim: atlas-old-1201", "<!-- Claim: `atlas-sizes-1225` -->",
-                     "Follows atlas-sizes-1225.", "Claim: claude-code"):
+                     "Follows atlas-sizes-1225.", "This PR does not claim atlas-sizes-1225.", "Claim: claude-code"):
             self.fails(p.check_claim, data(body=body), "no claim")
 
     def test_a_claim_line_the_pr_adds_is_enough(self):
@@ -118,7 +118,7 @@ class TestRows(Case):
         real = "evidence +1,200 ~0 -0; sites +0 ~3 -0"
         self.fails(p.check_rows, swap("Rows: " + real, ""), "Rows: evidence +1200 ~0 -0; sites +0 ~3 -0")
         for wrong in ("evidence +1199 ~0 -0; sites +0 ~3 -0", "evidence +1200 ~0 -0", real + "; people +1 ~0 -0", real + "; and more",
-                      "evidence +0 ~1200 -0; sites +0 ~3 -0"):
+                      "evidence +0 ~1200 -0; sites +0 ~3 -0", "evidence +, ~0 -0"):
             self.fails(p.check_rows, swap(real, wrong), "do not match the diff")
 
     def test_no_rows_line_is_needed_when_no_row_changes(self):
@@ -176,7 +176,8 @@ class TestReviews(Case):
             self.fails(p.check_reviews, docs(comments=[note(body=body)]), "needs APPROVE at the current head")
 
     def test_an_unclear_refusal_blocks_until_a_readable_approval(self):
-        for body in (f"**Review record**\nModel: GPT-6\nHead: {NOW}\nVerdict: APPROVE\nVerdict: REFUTE", "**Review record** · Codex · round 2: **REFUTE**"):
+        for body in (f"**Review record**\nModel: GPT-6\nHead: {NOW}\nVerdict: APPROVE\nVerdict: REFUTE", "**Review record** · Codex · round 2: **REFUTE**",
+                     f"**Review record** · Codex\nVerdict at {NOW}: APPROVE (earlier)\nREFUTE at {NOW} after the full read"):
             unclear = note(body=body, at="2026-12-25T02")
             self.fails(p.check_reviews, data(comments=[CLAUDE, note("Gemini 4"), note(), unclear]), "openai refused")
             self.ok(p.check_reviews, data(comments=[CLAUDE, unclear, note(at="2026-12-25T03")]))
@@ -240,9 +241,9 @@ class TestCollected(unittest.TestCase):
         self.g("commit", "-qm", text)
         return self.g("rev-parse", "HEAD")
 
-    def collect(self, comments, body="Sources: src\nRows: evidence +1 ~0 -0"):
+    def collect(self, comments, body="Sources: src\nRows: evidence +1 ~0 -0", twins=()):
         head = self.g("rev-parse", "HEAD")
-        said = lambda path, *a: comments if path.startswith("issues/") else {"head": {"sha": head, "ref": "agent/codex/x"}, "base": {"ref": "main"}, "body": body}
+        said = lambda path, *a: comments if path.startswith("issues/") else list(twins) if path.startswith("commits/") else {"head": {"sha": head, "ref": "agent/codex/x"}, "base": {"ref": "main"}, "body": body}
         with mock.patch.object(c, "gh_json", said):
             return c.collect(7, "main")
 
@@ -296,6 +297,25 @@ class TestCollected(unittest.TestCase):
         self.assertEqual(f["table_rows"], {"evidence": [1, 2, 0]})
         self.assertEqual(self.verdicts(f), [True, False, False, True])
 
+    def test_a_changed_citation_alone_is_inspected(self):
+        self.g("checkout", "-q", "-b", "other", "main")
+        self.rows("E1", "E2", ref="https://new.example/list")
+        self.commit("cite another source")
+        f = self.collect([], body="Sources: none\nRows: evidence +0 ~2 -0")
+        self.assertEqual((f["added_evidence_rows"], f["unregistered"]), (0, ["new.example"]))
+
+    def test_two_open_prs_on_one_commit_fail(self):
+        twin = lambda number, state, sha=self.first: {"number": number, "state": state, "head": {"sha": sha}}
+        self.assertEqual(self.collect([], twins=[twin(7, "open"), twin(8, "closed"), twin(9, "open", OLD)])["uninspectable"], [])
+        self.assertIn("8 has the same head", self.collect([], twins=[twin(8, "open")])["uninspectable"][0])
+
+    def test_a_crash_is_a_failure(self):
+        self.write("docs/sources_registry.csv", "wrong,columns\n1,2\n")
+        self.commit("break the register")
+        self.assertTrue(self.collect([])["uninspectable"])
+        with mock.patch.object(c, "RULES", (("x", lambda f, out: 1 / 0),)):
+            self.assertEqual(c.run({}, lambda s: None), 1)
+
     def test_an_unreadable_text_fails_the_run(self):
         def broken(path, *a):
             if path.startswith("issues/"):
@@ -347,6 +367,7 @@ class TestPosting(unittest.TestCase):
         self.assertEqual(self.judge([False]), (0, 1))  # posted: the job is green, the check run carries the failure
         self.assertEqual(self.judge([True, False]), (0, 2))
         self.assertEqual(self.judge([False], posted=False), (1, 1))
+        self.assertEqual(self.judge([True] * 3), (1, 4))  # still changing: the last word is a failure
 
 
 if __name__ == "__main__":
