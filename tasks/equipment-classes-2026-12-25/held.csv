@@ -1,0 +1,44 @@
+equipment_id,host_org_id,name,claude,openai,openai_sure,openai_reason,reason
+EQP-000204,ORG-000029,pressure chambers,other_specified_in_notes,weathering_aging,yes,The vessels explicitly support controlled fluid and sour-gas aging.,the two readings differ
+EQP-000392,ORG-000502,HunterLabs Ultrascan Pro Spectrometer,other_specified_in_notes,uv_vis,no,"UltraScan PRO measures spectral reflectance and transmittance, primarily for color.",the two readings differ
+EQP-000505,ORG-001284,PhotoThermal mIRage-LS,other_specified_in_notes,raman,yes,Includes Raman microscopy alongside photothermal infrared spectroscopy.,the two readings differ
+EQP-000664,ORG-001316,3Devo Composer 450 - Filament Maker,other_specified_in_notes,single_screw_extruder,yes,Composer 450 uses one screw to extrude filament.,the two readings differ
+EQP-000666,ORG-001316,DSM Xplore Micro compounder 15ml High Torque,other_specified_in_notes,twin_screw_compounder,yes,Xplore 15 mL microcompounder uses co-rotating twin screws.,the two readings differ
+EQP-000668,ORG-001316,Filabot EX6 Filament Extruder,other_specified_in_notes,single_screw_extruder,yes,Filabot EX6 is a single-screw filament extruder.,the two readings differ
+EQP-000790,ORG-002089,Tensile Tester,universal_tester,other_specified_in_notes,no,Tensile testing alone does not establish a universal tester.,the two readings differ
+EQP-000818,ORG-002090,Mechanical Testing,universal_tester,universal_tester,no,"The test suite suggests a universal tester, but none is named.","both chose it, but OpenAI was not sure"
+EQP-000832,ORG-002090,Tensile Testing Machine,universal_tester,other_specified_in_notes,no,Could be a dedicated tensile machine or a universal tester.,the two readings differ
+EQP-001009,ORG-002777,Mettler FC90/900 optical DTA/DSC Stage,other_specified_in_notes,dsc,no,"Name specifies DSC, but also describes an optical DTA stage.",the two readings differ
+EQP-001064,ORG-002779,Anton Paar Rheometer/Dynamic Mechanical Analyzer,other_specified_in_notes,dma,no,Name explicitly lists DMA alongside an unspecified rheometer.,the two readings differ
+EQP-001094,ORG-002780,Twin-screw extruder,twin_screw_compounder,twin_screw_compounder,no,Twin screws are explicit; compounding use is not confirmed.,"both chose it, but OpenAI was not sure"
+EQP-001098,ORG-002780,Tensile tester,universal_tester,other_specified_in_notes,no,Tensile testing alone does not establish a universal test frame.,the two readings differ
+EQP-001123,ORG-002781,Tabletop tensile tester,universal_tester,other_specified_in_notes,no,Tabletop tensile tester may be dedicated or use a universal frame.,the two readings differ
+EQP-001131,ORG-002781,Closed-loop servo-hydraulic testing machines,fatigue_tester,other_specified_in_notes,no,Servo-hydraulic actuation does not establish fatigue or universal testing capability.,the two readings differ
+EQP-001209,ORG-002817,HAAKE PolyLab OS modular torque rheometer,other_specified_in_notes,rubber_mixer,yes,Documented configuration mixes and compounds elastomers.,the two readings differ
+EQP-001237,ORG-002819,Rheo-Raman microscopy,other_specified_in_notes,raman,yes,Raman microscopy is explicit; the coupled rheometer type is unspecified.,the two readings differ
+EQP-001400,ORG-002846,Cure rheometer - rubber process analyzer (Alpha Technologies RPA 2000),other_specified_in_notes,moving_die_rheometer,no,Uses an oscillating die for cure testing but also performs broader analyses.,the two readings differ
+EQP-001464,ORG-002848,Agilent 1260 Infinity II with Wyatt Dawn Heleos-II and Optilab T-rEX,gpc_sec,other_specified_in_notes,no,"Detector combination suggests SEC, but size-exclusion separation is not established.",the two readings differ
+EQP-001759,ORG-004628,Reaction Injection Molding,other_specified_in_notes,injection_molder,yes,Reaction injection molding injects reactive precursors into a mold.,the two readings differ
+EQP-001763,ORG-004628,Pneumatic Ski Press,other_specified_in_notes,compression_press,no,Pneumatic ski presses consolidate layups under compression; tooling details are unstated.,the two readings differ
+EQP-001809,ORG-004632,Brabender Plasti-Corder Lab-Station,other_specified_in_notes,single_screw_extruder,no,"Single-screw extrusion is supported, but the station also measures mixing torque.",the two readings differ
+EQP-001881,ORG-004638,Rheology,other_specified_in_notes,rheometer_rotational,no,Linked equipment list names rotational AR2000; service page omits the model.,the two readings differ
+EQP-001882,ORG-004638,Infrared Spectroscopic Testing,ftir,other_specified_in_notes,no,"Infrared spectroscopy is stated, but the Fourier-transform method is not confirmed.",the two readings differ
+EQP-001977,ORG-004645,Nanoindentation and thin film evaluation,hardness_tester,other_specified_in_notes,no,"Nanoindentation can measure hardness, but the listed capability is broader.",the two readings differ
+EQP-002161,ORG-004654,Servo-hydraulic axial test frames with 22 and 55 kip capacities,other_specified_in_notes,universal_tester,no,Axial test frames fit general mechanical testing; loading modes aren't specified.,the two readings differ
+EQP-002196,ORG-004655,Hysitron TI 950 TriboIndenter,hardness_tester,hardness_tester,no,Nanoindentation measures hardness; nano-DMA is an additional capability.,"both chose it, but OpenAI was not sure"
+EQP-002241,ORG-004656,3devo Filament Maker,other_specified_in_notes,single_screw_extruder,no,3devo Filament Makers use single-screw extrusion; exact model is unspecified.,the two readings differ
+EQP-002376,ORG-004661,"Filabot EX2 Extruder with Extruder, Airpath and Precision Filament Winder",other_specified_in_notes,single_screw_extruder,yes,The Filabot EX2 uses one screw to extrude filament.,the two readings differ
+EQP-002393,ORG-004661,Filabot EX6 Extruder,other_specified_in_notes,single_screw_extruder,yes,The Filabot EX6 is a single-screw filament extruder.,the two readings differ
+EQP-002541,ORG-004675,Domobio 4A (melt electrowriting and electrospinning),other_specified_in_notes,additive_manufacturing_polymer,no,Melt electrowriting prints polymer fibers; the system also electrospins.,the two readings differ
+EQP-002582,ORG-004681,Long fiber thermoplastic extrusion-compression molding,other_specified_in_notes,compression_press,no,"Compression molding uses a press, but the entry describes an integrated process.",the two readings differ
+EQP-002600,ORG-004681,NanoIR2,other_specified_in_notes,afm,no,NanoIR2 combines atomic force microscopy with nanoscale infrared spectroscopy.,the two readings differ
+EQP-002602,ORG-004681,HAAKE Minilab,other_specified_in_notes,twin_screw_compounder,yes,HAAKE MiniLab is a recirculating twin-screw microcompounder.,the two readings differ
+EQP-002901,ORG-004692,Thermo Fisher Scientific Haake Minilab 3 Micro Compounder,other_specified_in_notes,twin_screw_compounder,yes,MiniLab III compounds polymer melts using conical twin screws.,the two readings differ
+EQP-002903,ORG-004692,Wellzoom Desktop Extruders,other_specified_in_notes,single_screw_extruder,yes,Wellzoom desktop filament extruders use a single screw.,the two readings differ
+EQP-002933,ORG-004694,MTR-3-XR Microtest Rig System,other_specified_in_notes,universal_tester,yes,Microscale load frame supports both tensile and compressive testing.,the two readings differ
+EQP-002935,ORG-004694,Deben CT5000 5kN tensile/compression stage,other_specified_in_notes,universal_tester,no,Performs tension and compression but is an in-situ CT stage.,the two readings differ
+EQP-003012,ORG-004708,ASTM E662 - Optical Density of Smoke,flammability_tester,other_specified_in_notes,no,"ASTM E662 measures smoke density, not flammability directly.",the two readings differ
+EQP-003088,ORG-004714,American Leistritz Micro 18 twin screw extruder,other_specified_in_notes,twin_screw_compounder,no,"Micro 18 is a compounding extruder, though primarily used here for food.",the two readings differ
+EQP-003347,ORG-004778,"MTS Model 810, Servo-hydraulic 55 Kips",universal_tester,universal_tester,no,"Model 810 supports general mechanical testing, including fatigue.","both chose it, but OpenAI was not sure"
+EQP-003349,ORG-004778,Hysitron Tribo-Indenter,hardness_tester,hardness_tester,no,Instrumented nanoindentation measures hardness as well as modulus.,"both chose it, but OpenAI was not sure"
+EQP-003350,ORG-004778,Micro Materials Vantage Nano/Microindentation System and Nano Impact System,hardness_tester,other_specified_in_notes,no,Combined indentation and nano-impact capabilities do not establish one primary class.,the two readings differ
