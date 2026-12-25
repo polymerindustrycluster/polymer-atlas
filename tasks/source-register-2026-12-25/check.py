@@ -39,7 +39,7 @@ for i in mine:
     if not r: continue
     need(lines.count(rendered(r)) == 1, f'{i}: SOURCES.md does not show the register row exactly once')
     need(bool(r['last_pull']) == (r['status'] in ('pulled', 'lost_raw')), f'{i}: status and last_pull disagree')
-    need('2026-12-25' not in r['raw_location'] or 'STORE/raw/' not in r['raw_location'].split('2026-12-25', 1)[-1], f'{i}: claims a store path for these files')
+    need(not re.search(r'STORE/raw/\S*2026-12-2[45]', r['raw_location']), f'{i}: claims a store path for these files')
 for n, s in enumerate(src, 2):
     need(bool(s['sha256']) == bool(s['bytes']) == bool(s['file']) and re.fullmatch(r'([0-9a-f]{64})?', s['sha256']), f'line {n}: checksum')
     need(s['in_bundle'] == 'no' or by[s['source_id']]['status'] not in ('candidate', 'tested_and_closed'), f'line {n}: bundled file from a source not taken')
@@ -52,6 +52,7 @@ for b in bat:
     n = {k: int(b[k]) for k in ('pages_wanted', 'found', 'other_copy', 'not_found', 'left_out')}
     need(n['pages_wanted'] == n['found'] + n['other_copy'] + n['not_found'] + n['left_out'], f"{b['batch']}: page counts do not add up")
     need(sum(m['batch'] == b['batch'] and m['source_id'] == b['source_id'] for m in miss) == n['pages_wanted'] - n['found'], f"{b['batch']}: pages_missing.csv is short")
+    m = [x['url'] + x['sha256'] for x in miss if x['batch'] == b['batch'] and x['source_id'] == b['source_id']]; need(len(m) == len(set(m)), f"{b['batch']}: a missing page is listed twice")
     need(b['source_id'] in mine and 'delivery bundle, not yet in STORE/raw' in by[b['source_id']]['raw_location'], f"{b['batch']}: register row does not name the bundle")
 files = {s['file']: s['sha256'] for s in src if s['in_bundle'] == 'yes'}
 if a.bundle:
@@ -61,6 +62,8 @@ if a.bundle:
         need(hashlib.sha256(idx.read_bytes()).hexdigest() == b['index_sha256'], f"{b['batch']}: index.csv differs")
         rows = {r['file']: r['sha256'] for r in read(idx)[1]}; need(len(rows) == int(b['files']), f"{b['batch']}: file count differs")
         files.update({b['folder'] + k: v for k, v in rows.items()}); files[b['folder'] + 'index.csv'] = b['index_sha256']
+    shut = {i for i in by if by[i]['status'] in ('candidate', 'tested_and_closed', 'listed_never_pulled')}
+    need(not shut & {k.split('/')[0] for k in man}, 'the bundle holds a source that was closed or not taken')
     own_dirs = {f.split('/')[0] for f in files}
     need({k: v for k, v in man.items() if k.split('/')[0] in own_dirs} == files, 'MANIFEST.sha256 differs from the lists here')
     disk = {str(p.relative_to(a.bundle)) for d in own_dirs for p in (a.bundle / d).rglob('*') if p.is_file()}
