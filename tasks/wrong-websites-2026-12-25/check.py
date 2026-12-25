@@ -12,6 +12,9 @@ from pathlib import Path
 import build
 
 
+COUNTS = (5, 3)  # websites cleared and held in this batch
+
+
 def key(text):
     return re.sub(r"\W+", "", html.unescape(text)).lower()
 
@@ -32,7 +35,7 @@ def problems(base, changes, held, sources, current, pages=None):
             bad.append(c["org_id"] + ": no page")
         if any(host(s["url"]) != host(c["website_removed"]) or s["read_on"] != c["read_on"] for s in pages_read):
             bad.append(c["org_id"] + ": the page is from another address or date")
-        if c["site_owner"] not in c["website_of"] or not any(key(c["site_owner"]) in key(s["quote"]) for s in pages_read):
+        if len(key(c["site_owner"])) < 10 or c["site_owner"] not in c["website_of"] or not any(key(c["site_owner"]) in key(s["quote"]) for s in pages_read):
             bad.append(c["org_id"] + ": no quote names whose site it is")
         if c["second_reader"] != "confirmed" or c["openai_reader"] != "confirmed":
             bad.append(c["org_id"] + ": not confirmed by both readers")
@@ -67,6 +70,8 @@ def main():
     def current(path):
         return (build.ROOT / path).read_bytes().decode()
 
+    if (len(changes), len(held)) != COUNTS or {s["org_id"] for s in sources} != {r["org_id"] for r in changes + held}:
+        sys.exit("a company in sources.csv has no decision, or the counts changed")
     if bad := problems(a.base, changes, held, sources, current, pages):
         sys.exit("\n".join(bad))
     touched = set(build.after(a.base, changes))
