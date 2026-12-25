@@ -47,16 +47,36 @@ No row was deleted and no evidence row was added. Readers from two model familie
 - **A retired duplicate keeps its size and other values,** as in earlier merges. Its date is the day it was retired, not a closing date.
 - Where a source gives only a year or a month, the date is the last day of it, and the note says so.
 
+## Retirement plan filings, checked after the merge
+
+On December 25, 2026 Claude looked up 12 plants whose status this batch, #702 or #705 changed, in the Labor Department's Form 5500 files for plan years 2023 to 2025. A plan is filed by a company at its own
+address, so a filing can support a change but cannot prove that a plant runs or has closed. None speaks against a change.
+
+| Plant | What the filings show |
+|---|---|
+| SITE-001836 Robin Industries | Last filed from 6500 Rockside Rd for plan year 2023. It moved in 2024. |
+| SITE-003358 Kuraray America | Files from 3700 Bay Area Blvd, Suite 680, not the closed 2625. |
+| SITE-004380 Meridian Adhesives | Files from 15720 Brixham Hill Ave, Charlotte NC, for all three years. |
+| SITE-005804 Questech (#705) | At 92 Park St, active participants fell from 42 to 0 during 2025. The plan's last return ends on May 29, 2026. |
+| SITE-006165 Viskase (#702) | Files from the company's head office in Lombard IL. Nothing on Osceola. |
+| SITE-003972, SITE-006335, SITE-002204, SITE-002594, SITE-002697, SITE-002746 | No filing found for the company. |
+
+The 13 retired duplicates were not looked up: none rests on a claim that a plant closed.
+
+## Title of the merge
+
+The merge commit of #709 says 28 plant rows. The right number is 21: seven duplicates were held before the merge.
+
 ## Limits
 
-- One separate Claude reviewer read the batch twice. OpenAI's model then read all 28 plants in it on December 25, 2026 and could not confirm 18. A Claude reader opened those again: 11 now stand,
+- One separate Claude reviewer read the batch twice. OpenAI's model then read the 28 plants of the second version on December 25, 2026 and could not confirm 18. A Claude reader opened those again: 11 now stand,
   most with a better page or a narrower claim, and seven duplicates went to [holds.csv](holds.csv). See [AUDIT.md](AUDIT.md).
 - Weakest rows: SITE-003382 and SITE-002769 (duplicates that no single page states outright), SITE-002204 (closed 2005, year only), SITE-003972 (the
   company first called it a suspension) and SITE-002746 (set to unknown from a 2017 report).
 - Five held plants had no page opened again. SITE-002459 and SITE-002003 came with no page. The pages for SITE-001987, SITE-002173 and
   SITE-004340 sit behind a browser check. Ten more held plants had only some of their pages opened again.
 - SITE-002178 (Berwick Offray) closed in 2025 but reopened in November 2025 under Berwick Industries, so it is held, not closed.
-- **401 plants stay unsettled after two tries.** 485 plants with no answer the first time were searched again. 68 look open, 16 look changed and are in this batch, and 401 still have
+- **401 plants stay unsettled after two tries.** 485 plants with no answer the first time were searched again. 68 look open, 16 look changed and are among the 188 flagged, and 401 still have
   no clear answer. They are not listed here and nothing was changed on them.
 - Layoff notices were treated as announcements. Several held plants may have closed since.
 

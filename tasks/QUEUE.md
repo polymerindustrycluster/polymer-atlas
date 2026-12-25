@@ -2,7 +2,7 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
-- [ ] `claimed:atlas-company-websites-1224 2026-12-24` **What companies do, from their own websites.** 9,511 quoted facts on 1,664 companies, held as a packet. OpenAI confirmed 2,519 of the 2,993 it was sent; land only those. First user: a buyer or PIC staff member searching by process or material; check use on 2027-01-24. [Packet](company-websites-2026-12-24/README.md)
+- [x] `claimed:atlas-company-websites-1224 2026-12-24` done 2026-12-25 (#710) **What companies do, from their own websites.** 9,511 quoted facts on 1,664 companies, held as a packet. OpenAI confirmed 2,519 of the 2,993 it was sent; land only those. First user: a buyer or PIC staff member searching by process or material; check use on 2027-01-24. [Packet](company-websites-2026-12-24/README.md)
 - [ ] `claimed:atlas-1211-forms 2026-12-12` **ATLAS-40/38 regional tubing search.** Show dated company disclosures at the reporting site. John and a PIC supplier researcher will use the directory on 2026-12-14. Check use again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-marketvis 2026-12-12` **ATLAS-40 regional market matches.** Show which site or organization supplied each selected market and its evidence label. First user John at PIC evaluating a shortlist on 2026-12-14. Check use again on 2027-01-10.
@@ -33,7 +33,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [x] `done 2026-12-01 (PR #588, merged)` **PIC-18 own-site materials.** Apply approved materials where the quote replays on Wayback and record the pilot and scale.
 
-- [ ] `claimed:atlas-validator-year-1223 2026-12-23` **Let the validator accept 2027 dates.** Five tables refuse any `observed_date` after 2026-12-31, and `year_founded` stops at 2026. Both limits now follow today's date. No data change. Must merge before January 1. First user: every agent that adds evidence.
+- [x] `claimed:atlas-validator-year-1223 2026-12-23` done 2026-12-23 (#693) **Let the validator accept 2027 dates.** Five tables refuse any `observed_date` after 2026-12-31, and `year_founded` stops at 2026. Both limits now follow today's date. No data change. Must merge before January 1. First user: every agent that adds evidence.
 
 ## Phase 0 — Foundations
 - [x] `done 2026-10-28` GEON parent ruling (OPEN_ISSUES item 1): John ruled GEON is its own company (ORG-000010, HQ Westlake, ultimate parent SK Capital Partners); docs/SCHEMA.md §5.2 updated, item resolved
@@ -906,37 +906,57 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-lab-services-1221 2026-12-21` **ATLAS-33 / ATLAS-40 · Chemsultants and ACE services.** Replay both provider pages, preserve test codes and restrictions, exclude inferred locations, access and accreditation, and verify the database and Lab Finder outputs. [Task](lab-services-2026-12-21/README.md)
 
-- [ ] `claimed:atlas-docs-enrich-1222 2026-12-22` **ATLAS-33 · Docs only: the December 22 owner answers and the enrichment trial.** One DECISIONS entry with the four answers, six ACQUISITION rows, and a registry and SOURCES row for NewsBank. No `data/` change. Check: `python3 tasks/acquisition-record-2026-11-24/check.py`. First user: John at PIC, choosing the next acquisition step. Check use on December 29.
+- [x] `claimed:atlas-docs-enrich-1222 2026-12-22` done 2026-12-22 (#691) **ATLAS-33 · Docs only: the December 22 owner answers and the enrichment trial.** One DECISIONS entry with the four answers, six ACQUISITION rows, and a registry and SOURCES row for NewsBank. No `data/` change. Check: `python3 tasks/acquisition-record-2026-11-24/check.py`. First user: John at PIC, choosing the next acquisition step. Check use on December 29.
 
 - [ ] `claimed:atlas-company-services-1221 2026-12-21` **ATLAS-33 · Enterprise Rubber and Aetna Plastics Fabrication.** Verify two company fields from live and archived pages. Keep all site records unchanged. [Replay](pic18-company-services-2026-12-21/README.md)
 
-- [ ] `claimed:atlas-plant-process-1222 2026-12-22` **ATLAS-33 · Process values from company websites, first batch.** Add 18 values from archived company pages: 6 on 4 plants, 12 on 9 companies. Two blind readers had to accept each one. 43 other values are held with a reason. [Replay](pic18-plant-process-2026-12-22/README.md)
+- [x] `claimed:atlas-plant-process-1222 2026-12-22` done 2026-12-22 (#690) **ATLAS-33 · Process values from company websites, first batch.** Add 18 values from archived company pages: 6 on 4 plants, 12 on 9 companies. Two blind readers had to accept each one. 43 other values are held with a reason. [Replay](pic18-plant-process-2026-12-22/README.md)
 
-- [ ] `claimed:atlas-valensil-repair-1222 2026-12-22` **ATLAS-33 · Take one wrong process off the ValenSil Avon plant.** The audit of #690 found a second ValenSil plant in Avon Lake. The company record keeps the value. [Replay](pic18-plant-process-repair-2026-12-22/README.md)
+- [x] `claimed:atlas-valensil-repair-1222 2026-12-22` done 2026-12-22 (#692) **ATLAS-33 · Take one wrong process off the ValenSil Avon plant.** The audit of #690 found a second ValenSil plant in Avon Lake. The company record keeps the value. [Replay](pic18-plant-process-repair-2026-12-22/README.md)
 
-- [ ] `claimed:atlas-gate-sam-extract-1223 2026-12-23` **ATLAS-26 · Let the merge check read SAM.gov addresses.** A gate route for the public extract, with planted errors. No data change. [Route](gate-sam-extract-2026-12-23/README.md)
+- [x] `claimed:atlas-gate-sam-extract-1223 2026-12-23` done 2026-12-23 (#694) **ATLAS-26 · Let the merge check read SAM.gov addresses.** A gate route for the public extract, with planted errors. No data change. [Route](gate-sam-extract-2026-12-23/README.md)
 
-- [ ] `claimed:atlas-smithers-offers-1223 2026-12-23` **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
+- [x] `claimed:atlas-smithers-offers-1223 2026-12-23` done 2026-12-23 (#696) **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
 
-- [ ] `claimed:atlas-inspection-sizes-1224 2026-12-24` **Plant sizes from OSHA inspections, outside PIC-18.** 146 sizes on active plants in 38 states, and one closed plant corrected (Viskase, Osceola). [Replay](national-inspection-sizes-2026-12-24/README.md)
+- [x] `claimed:atlas-inspection-sizes-1224 2026-12-24` done 2026-12-24 (#702) **Plant sizes from OSHA inspections, outside PIC-18.** 146 sizes on active plants in 38 states, and one closed plant corrected (Viskase, Osceola). [Replay](national-inspection-sizes-2026-12-24/README.md)
 
-- [ ] `claimed:atlas-filing-process-1222 2026-12-23` **ATLAS-33 · Three process values on two plants, from one OSHA log and one Ohio EPA permit.** Little Tikes, Hudson: blow molding. Johns Manville, Milan: rubber calendering and extrusion. Five of the seven approved plants are held. [Replay](pic18-filing-process-2026-12-22/README.md)
+- [x] `claimed:atlas-filing-process-1222 2026-12-23` done 2026-12-23 (#695) **ATLAS-33 · Three process values on two plants, from one OSHA log and one Ohio EPA permit.** Little Tikes, Hudson: blow molding. Johns Manville, Milan: rubber calendering and extrusion. Five of the seven approved plants are held. [Replay](pic18-filing-process-2026-12-22/README.md)
 
-- [ ] `claimed:atlas-rest-ohio-streets-1223 2026-12-23` **ATLAS-26 · Streets from dated filings, all of Ohio.** 103 streets, 39 size bands and 85 activity dates by the November rule and the strict filing gate. [Replay](rest-ohio-street-fill-2026-12-23/README.md)
+- [x] `claimed:atlas-rest-ohio-streets-1223 2026-12-23` done 2026-12-23 (#697) **ATLAS-26 · Streets from dated filings, all of Ohio.** 103 streets, 39 size bands and 85 activity dates by the November rule and the strict filing gate. [Replay](rest-ohio-street-fill-2026-12-23/README.md)
 
-- [ ] `claimed:atlas-census-counties-1224 2026-12-24` **Blank counties, ZIPs and coordinates from the Census geocoder.** 204 counties, 18 ZIPs and 7 coordinates on 229 plants. [Replay](census-counties-2026-12-24/README.md)
+- [x] `claimed:atlas-census-counties-1224 2026-12-24` done 2026-12-24 (#701) **Blank counties, ZIPs and coordinates from the Census geocoder.** 204 counties, 18 ZIPs and 7 coordinates on 229 plants. [Replay](census-counties-2026-12-24/README.md)
 
-- [ ] `claimed:atlas-national-sizes-1224 2026-12-24` **Plant sizes from OSHA filings, outside PIC-18.** 480 sizes on active plants in 45 states. 3,320 stay blank with a reason. [Replay](national-size-bands-2026-12-24/README.md)
+- [x] `claimed:atlas-national-sizes-1224 2026-12-24` done 2026-12-24 (#699) **Plant sizes from OSHA filings, outside PIC-18.** 480 sizes on active plants in 45 states. 3,320 stay blank with a reason. [Replay](national-size-bands-2026-12-24/README.md)
 
-- [ ] `claimed:atlas-ita-company-name-1224 2026-12-24` **Let an OSHA size row bind on the filing's company field.** The check changes first; the sizes follow in their own pull request. SCHEMA §4.13, v1.24.4.
+- [x] `claimed:atlas-ita-company-name-1224 2026-12-24` done 2026-12-24 (#703) **Let an OSHA size row bind on the filing's company field.** The check changes first; the sizes follow in their own pull request. SCHEMA §4.13, v1.24.4.
 
-- [ ] `claimed:atlas-company-name-sizes-1224 2026-12-24` **Plant sizes from OSHA filings that name the company, not the plant.** 153 sizes in 36 states, 4 in PIC-18. [Replay](company-name-sizes-2026-12-24/README.md)
+- [x] `claimed:atlas-company-name-sizes-1224 2026-12-24` done 2026-12-24 (#704) **Plant sizes from OSHA filings that name the company, not the plant.** 153 sizes in 36 states, 4 in PIC-18. [Replay](company-name-sizes-2026-12-24/README.md)
 
-- [ ] `claimed:atlas-live-size-corrections-1224 2026-12-24` **Four plant sizes withdrawn, two plants marked closed.** Found by reading 160 of the 626 December 24 sizes again. [Replay](live-size-corrections-2026-12-24/README.md)
+- [x] `claimed:atlas-live-size-corrections-1224 2026-12-24` done 2026-12-24 (#705) **Four plant sizes withdrawn, two plants marked closed.** Found by reading 160 of the 626 December 24 sizes again. [Replay](live-size-corrections-2026-12-24/README.md)
 
-- [ ] `claimed:atlas-plant-status-1224 2026-12-24` **Plants that closed, moved, or were held twice.** 2 closed, 3 moved away, 3 set to unknown, 13 duplicate rows retired. 167 stay as they were with a reason. First user: PIC staff looking up a plant; check use on 2027-01-24. [Replay](plant-status-2026-12-24/README.md)
+- [x] `claimed:atlas-plant-status-1224 2026-12-24` done 2026-12-25 (#709) **Plants that closed, moved, or were held twice.** 2 closed, 3 moved away, 3 set to unknown, 13 duplicate rows retired. 167 stay as they were with a reason. First user: PIC staff looking up a plant; check use on 2027-01-24. [Replay](plant-status-2026-12-24/README.md)
 
-- [ ] `claimed:atlas-equipment-wave-3-1224 2026-12-24` **Ohio testing and pilot equipment, wave 3.** 599 instruments and lines at 30 Ohio hosts, 24 access corrections, and 6 industry statements for Ohio faculty. [Replay](equipment-wave-3-2026-12-24/README.md)
+- [x] `claimed:atlas-equipment-wave-3-1224 2026-12-24` done 2026-12-24 (#700) **Ohio testing and pilot equipment, wave 3.** 599 instruments and lines at 30 Ohio hosts, 24 access corrections, and 6 industry statements for Ohio faculty. [Replay](equipment-wave-3-2026-12-24/README.md)
 
-- [ ] `claimed:claude-code 2026-12-24` **Trade show refresh (`atlas-shows-1224`).** 322 participation rows at 22 show series, 70 series read again, one Hexion row corrected to Momentive, and 60 next editions listed for the conferences repo. First user: a PIC member choosing 2027 shows. Check use on 2027-01-24. [Replay](trade-show-refresh-2026-12-24/README.md)
-- [ ] `claimed:claude-code 2026-12-24` **Testing and pilot equipment outside Ohio.** 2,494 instruments and lines at 77 hosts in 34 states, and a state filter in the Lab Finder. First user: a company looking for a lab that can test or run its material when no Ohio lab can. Check use on 2027-01-24. [Replay](equipment-national-2026-12-24/README.md)
+- [x] `claimed:claude-code 2026-12-24` done 2026-12-25 (#706) **Trade show refresh (`atlas-shows-1224`).** 322 participation rows at 22 show series, 70 series read again, one Hexion row corrected to Momentive, and 60 next editions listed for the conferences repo. First user: a PIC member choosing 2027 shows. Check use on 2027-01-24. [Replay](trade-show-refresh-2026-12-24/README.md)
+- [x] `claimed:claude-code 2026-12-24` done 2026-12-25 (#707) **Testing and pilot equipment outside Ohio.** 2,494 instruments and lines at 77 hosts in 34 states, and a state filter in the Lab Finder. First user: a company looking for a lab that can test or run its material when no Ohio lab can. Check use on 2027-01-24. [Replay](equipment-national-2026-12-24/README.md)
+
+- [x] `claimed:atlas-university-people-1225 2026-12-25` done 2026-12-25 (#715) **University people and programs outside Ohio, held for review.** 287 people and 29 programs. No `data/` change. First user: PIC staff looking for an expert outside Ohio. Check use on 2027-01-25. [Packet](university-people-2026-12-25/README.md)
+
+- [x] `claimed:atlas-testing-labs-1225 2026-12-25` done 2026-12-25 (#711) **Polymer testing labs, held for review.** 3,125 test offers at 102 US labs. No `data/` change. First user: the change that loads the first offers. Check use on 2027-01-25. [Packet](testing-labs-2026-12-25/README.md)
+
+- [x] `claimed:atlas-company-records-1225 2026-12-25` done 2026-12-25 (#712) **Company record corrections, held for review.** 325 proposals on 210 companies. No `data/` change. First user: the change that applies the confirmed ones. Check use on 2027-01-25. [Packet](company-records-2026-12-25/README.md)
+
+- [ ] `claimed:atlas-company-websites-2-1225 2026-12-25` **What companies do, from their own websites, second round, held for review.** 7,503 facts on 1,524 companies and 327 websites. No `data/` change. First user: the change that loads the confirmed ones. Check use on 2027-01-25. PR #713.
+
+- [ ] `claimed:atlas-plants-owners-1225 2026-12-25` **Plants the Atlas lacks, owners and founding years, held for review.** 890 plants at 368 companies and 2,274 company facts. No `data/` change. First user: the change that loads the first new plants. Check use on 2027-01-25. PR #714.
+
+- [ ] `claimed:atlas-osha-rule-gaps-1225 2026-12-25` **Two gaps in the OSHA company-name rule.** A plant name two companies hold, and a filing year read from a folder name. No landed row changes. First user: the next batch of plant sizes. Check use on 2027-01-25. PR #716.
+
+- [ ] `claimed:atlas-register-sources-1225 2026-12-25` **Register the sources used on December 24 and 25.** Every source read or ruled out goes in the register and SOURCES, per the owner's request of December 25. First user: the next agent choosing a source. Check use on 2027-01-25. Branch `agent/claude-code/register-sources-1225`.
+
+- [ ] `claimed:atlas-land-website-processes-1225 2026-12-25` **Land the first website facts the second reader confirmed.** Only values that pass the merge check go in. First user: a company looking for a plant by process. Check use on 2027-01-25. Branch `agent/claude-code/land-website-processes-1225`.
+
+- [ ] `claimed:atlas-new-plants-1-1225 2026-12-25` **A loader for new plants, and the first batch.** Plants from the packet in #714 that OpenAI confirmed and that match no held plant. First user: PIC staff looking up a plant. Check use on 2027-01-25. Branch `agent/claude-code/new-plants-1-1225`.
+
+- [ ] `claimed:atlas-rule-catch-up-1225 2026-12-25` **Records the December 24 and 25 batches left out.** Owner answers, closed claims, two experiment rows, wrong counts in three merged titles, and a vocabulary proposal. No `data/` change. First user: the next agent reading the rules. Check use on 2027-01-25. [Record](rule-catch-up-2026-12-25/README.md)

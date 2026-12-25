@@ -1525,3 +1525,36 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
 - **Scope:** a site's size from an OSHA Form 300A filing, and nothing else. Until now the company field counted only for cut CY2021 names. The street, city,
   ZIP, date and parent-name rules are unchanged, and a filing whose plant field may name another firm is held, by the signs listed in SCHEMA §4.13, v1.24.4.
 - **Decided by:** the repo owner, in session, 2026-12-24.
+
+## 2026-12-25 · Owner answers: merge at will, load what passes
+
+- **Merging.** The owner wrote "Merge whenever u want stop waiting for me". Claude reads this as: a pull request from this campaign merges once its required checks pass and its
+  review findings are settled, and the session that built it may merge it. That sets aside AGENTS.md section 2a rule 1 for the campaign that began on December 24, 2026, and for nothing else.
+  The other rules stay.
+- **Loading.** The owner wrote "keep going, load everything that passes the second check". The second check is the reading by a model family that did not build the row. A row that fails it stays
+  in its packet. The evidence check and the validator still decide what can enter `data/`.
+- **Sources.** In the same message: "Make sure we are durably recording all the sources according to the schema or any other documentation we have in the repo".
+- **Decided by:** the repo owner, in session, 2026-12-25.
+
+## 2026-12-25 · Owner answers: the OpenAI reader, its budget and the review checklist
+
+- **Second family.** The owner offered an OpenAI API key so that Claude could run the checks planned for Codex. Claude chose the model, GPT-6.2 Sol, called through the API. The owner did not rule on
+  the model.
+- **Budget.** The owner wrote "Try not to use more than $100 okay?" The limit covers all OpenAI spending in this campaign.
+- **Checklist.** The owner wrote "We need to keep the codex checklist out of the repo, it has to go somewhere else". It is not committed.
+- **Decided by:** the repo owner, in session, 2026-12-24 and 2026-12-25.
+
+## 2026-12-25 · Claude's calls that await the owner
+
+Neither is an owner ruling. Both were made under "Merge whenever u want", and either can be reversed.
+
+- **EVP-000479, booth 412 at the 2026 ASC show.** The organizer lists "Momentive Performance Materials". Claude matched it to MPM Silicones LLC, as it recommended to the owner, and merged #706 while the
+  question was open there. OpenAI's reader found the name at booth 412, but its review calls the match
+  to MPM Silicones LLC unproven.
+- **Three moved plants marked `closed` (#709): SITE-001836, SITE-003358 and SITE-004380.** Claude followed the earlier case, SITE-004416, and merged before the owner answered whether to use
+  `relocated_in_scope` instead.
+
+## 2026-12-25 · Correction to the December 24 entry on OSHA size rows
+
+This file is append-only, and #704 deleted one sentence from "Owner ruling: OSHA size rows may bind on the company field". It stood after the sentence about 777 blank plants: "That count was an estimate
+made before the other holds were applied; the first fill keeps fewer than 200." It is restored here. The first fill, #704, kept 153.
