@@ -1,7 +1,10 @@
 # Task queue — claim before you build (AGENTS.md §2)
 
+This file says who is building what right now. Commitments, issues and follow-ups live on the Kaneo board (project ATLAS). Put the card's `ATLAS-<number>` in each new line.
+
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-kaneo-board-1225 2026-12-25` **ATLAS-67 · Make the instructions match how we use the Kaneo board.** Docs only. First user: any agent starting a task. Check use on 2027-01-25.
 - [ ] `claimed:atlas-company-websites-1224 2026-12-24` **What companies do, from their own websites.** 9,511 quoted facts on 1,664 companies, held as a packet. OpenAI confirmed 2,519 of the 2,993 it was sent; land only those. First user: a buyer or PIC staff member searching by process or material; check use on 2027-01-24. [Packet](company-websites-2026-12-24/README.md)
 - [ ] `claimed:atlas-1211-forms 2026-12-12` **ATLAS-40/38 regional tubing search.** Show dated company disclosures at the reporting site. John and a PIC supplier researcher will use the directory on 2026-12-14. Check use again on 2027-01-10.
 
