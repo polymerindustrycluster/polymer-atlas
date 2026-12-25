@@ -46,6 +46,9 @@ legs on the BASE and the head revision. Each quoted value must equal a value the
 operator names, street, city, state, ZIP5 or tier, or fills a non-blank band, is HELD (never FAIL); one locator fills one site.
 OSHA Form 300A company rows (SCHEMA §4.13, v1.24.4): `size_band` on `employee_band_site` only, quote `company_name; establishment_name; address`.
 judge_ita_company checks the form and holds a row whose establishment field may name another firm; the operator binds on `company_name`.
+New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6): ita_entry_result reads the base and the head revision. A plant new in
+the PR may rest on `company_name` for existence, address, code and liveness; a company new in the PR may rest on the same field of the filing for
+its one plant, in any state, at tier C or U with every hq_ field blank.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -709,25 +712,47 @@ FILE_YEAR = re.compile(r"(?<![0-9])20[0-9]{2}(?![0-9])")  # the first year in OS
 ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" or ":" inside a value, so nothing can sit unread beside a checked field
     r"employee_band_site=(?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+); OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); "
     r"quote: company_name: (?P<company>[^;:]+); establishment_name: (?P<establishment>[^;:]+); address: (?P<street>[^;:]+), [^;:,]+, [A-Z]{2} [0-9]{5}")
+# The rows a new plant or company may rest on (SCHEMA §4.13, v1.24.6; owner rulings 2026-12-25), and the one text each site or company row may open with.
+ITA_ENTRY_TEXT = {"existence": "plant at this street", "address": "physical site street", "code": r"naics_primary (?P<code>[0-9]{6})", "liveness": r"in operation during (?P=year)",
+                  "scope": r"NAICS (?P<code>[0-9]{6}) as filed, no capability inference", "activity": r"people worked at this plant in (?P=year)"}
+ITA_ENTRY_CLAIMS = {"sites": ("existence", "address", "code", "liveness"), "organizations": ("existence", "code", "liveness", "scope", "activity")}  # no company `address`: a plant is not a head office
+ITA_ENTRY_DETAIL = {claim: re.compile(  # the filing year is read first, so the opening text can be held to it
+    r"(?=.*; OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); )" + text + r"; OSHA ITA Form 300A, filing year (?P=year); " + ITA_COMPANY_DETAIL.pattern.partition("filing year (?P<year>20[0-9]{2}); ")[2])
+    for claim, text in ITA_ENTRY_TEXT.items()}
 # Where OSHA's files cut a field, less one for a cut that ended on a space: (year, field) -> length.
 ITA_CUT = {("2021", "company"): ITA_COMPANY_WIDTH - 1, ("2021", "establishment"): 45, ("2021", "street"): 28, ("2024", "company"): 74}
 CORPORATE_FORM = re.compile(r"\b(?:inc|incorporated|p? ?l ?l ?c|corp|corporation|co|company|ltd|limited|l ?l? ?p|plc|gmbh|s ?a|a ?g|b ?v|a ?b|k ?g)\b")
 STAND_IN = re.compile(r"[%@]|\bc/o\b|\b(?:at|for|job|project|staffing|personnel|labor|temps?|temporar\w+|(?:sub)?contract\w*|on ?site|logistics|security|scaffold\w*)\b")  # another firm's crew at a client's plant
 
 
-def judge_ita_company(ev, idx):
-    """OSHA Form 300A rows quoting company_name, establishment_name and address (SCHEMA §4.13): a site's size_band only. The establishment
+def other_holders(idx, key, oid):
+    """The companies other than oid that hold a name. A duplicate record merged into oid is not another company."""
+    return {o for o in idx.key_holders(key) - {oid} if (idx.orgs[o].get("status"), idx.orgs[o].get("successor_org_id")) != ("merged", oid)}
+
+
+def ita_filing_year(ev):
+    """The filing year of a Form 300A row whose citation, file name and date all state it; else ""."""
+    ref = ITA_COMPANY_REF.fullmatch(ev["source_ref"])
+    names = ev["source_ref"].rpartition("/")[2].rpartition("@")[0].split("!")  # the file, and the csv inside a zip; a folder can carry the pull date
+    if not ref or ev.get("observed_date") != f"{ref['year']}-12-31" or {y[0] for y in map(FILE_YEAR.search, names) if y} != {ref["year"]}:
+        return ""
+    return ref["year"]
+
+
+def judge_ita_company(ev, idx, entry=False):
+    """OSHA Form 300A rows quoting company_name, establishment_name and address (SCHEMA §4.13): a site's size_band, or the rows of a new plant or
+    company, which wait for ita_entry_result (entry: it is asking). The establishment
     field is often a plant label ("Clearwater"), so the operator binds on the company field. A contractor may file its client's name there, so
     a plant field that may name another firm is HELD. Returns a verdict, or None for the strict name, street, city and ZIP legs."""
-    if (ev["record_table"], ev["claim_type"], ev["source_class"]) != ("sites", "size_band", "government_filing"):
-        return "UNINSPECTABLE", "ita_company_claim_not_site_size_band", {}
-    ref, form = ITA_COMPANY_REF.fullmatch(ev["source_ref"]), ITA_COMPANY_DETAIL.fullmatch(ev["claim_detail"])
-    if not ref or not form or form["year"] != ref["year"] or ev.get("observed_date") != f"{ref['year']}-12-31":
+    size = (ev["record_table"], ev["claim_type"]) == ("sites", "size_band")
+    if ev["source_class"] != "government_filing" or not size and not entry and ev["claim_type"] not in ITA_ENTRY_CLAIMS.get(ev["record_table"], ()):
+        return "UNINSPECTABLE", "ita_company_claim_not_admitted", {}
+    if not size and not entry:
+        return "HELD", ITA_ENTRY_WAITS, {}
+    filed, form = ita_filing_year(ev), (ITA_COMPANY_DETAIL if size else ITA_ENTRY_DETAIL[ev["claim_type"]]).fullmatch(ev["claim_detail"])
+    if not filed or not form or form["year"] != filed:
         return "UNINSPECTABLE", "ita_company_form", {}
-    names = ev["source_ref"].rpartition("/")[2].rpartition("@")[0].split("!")  # the file, and the csv inside a zip; a folder can carry the pull date
-    if {y[0] for y in map(FILE_YEAR.search, names) if y} != {ref["year"]}:
-        return "UNINSPECTABLE", "ita_company_form", {}
-    if any(year == ref["year"] and len(form[field]) >= width for (year, field), width in ITA_CUT.items()):
+    if any(year == filed and len(form[field]) >= width for (year, field), width in ITA_CUT.items()):
         return "HELD", "held_for_reading:ita_field_may_be_cut", {}
     rid, text = ev["record_id"], squash(form["establishment"])
     oid = idx.sites[rid].get("org_id")
@@ -737,15 +762,64 @@ def judge_ita_company(ev, idx):
     words = plant.split()
     heads = (" ".join(words[:n]) for n in range(len(words), 0, -1))  # the longest known name at the start decides: "Kestrel Akron" is Kestrel's
     parents = idx.parent_keys("sites", rid)
-    holders = lambda k: {o for o in idx.key_holders(k)  # a duplicate record merged into the operator is not another company
-                         if (idx.orgs[o].get("status"), idx.orgs[o].get("successor_org_id")) != ("merged", oid)}
-    head = next((k for k in heads if holders(k) or k in parents), None)
-    if head and (head in parents or holders(head) - {oid}):  # also when the operator holds the name too: the filing does not say which company it means
+    head = next((k for k in heads if k in own or other_holders(idx, k, oid) or k in parents), None)
+    if head and (head in parents or other_holders(idx, head, oid)):  # also when the operator holds the name too: the filing does not say which company it means
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     if plant not in own and (STAND_IN.search(text + " " + form["establishment"].lower())
                              or any(name_key(text[:m.start()]) not in own for m in CORPORATE_FORM.finditer(text))):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     return None
+
+
+ITA_ENTRY_WAITS = "ita_entry_needs_base"
+
+
+def ita_entry_result(ev, base_idx, idx, as_of=None):
+    """(verdict, reason) for a row that brings in a new plant or a new company on its OSHA Form 300A filing (SCHEMA §4.13, v1.24.6; owner rulings
+    2026-12-25). Every such row quotes company_name: a plant field that holds the company's name can sit on another firm's filing. The gate sees the
+    Atlas and the row, not OSHA's file: the batch still holds an address where another company files."""
+    table, rid, claim = ev["record_table"], ev["record_id"], ev["claim_type"]
+    if table == "organizations":
+        if base_idx.record(table, rid):
+            return "HELD", "ita_entry_company_not_new"
+        owned = [s for s in idx.sites.values() if s.get("org_id") == rid]
+        if len(owned) != 1:
+            return "HELD", "ita_entry_company_not_one_plant"
+        site = owned[0]
+    else:
+        site = idx.sites[rid]
+    sid, oid = site["site_id"], site.get("org_id")
+    if base_idx.record("sites", sid):
+        return "HELD", "ita_entry_plant_not_new"
+    if site.get("operating_status") != "active" or (site.get("country") or "") not in ("", "US", "USA"):
+        return "HELD", "ita_entry_plant_not_active_in_us"
+    if not zip5(site.get("zip")):
+        return "HELD", "ita_entry_plant_zip_missing"  # the filing's ZIP must match one the record holds
+    rec = idx.record(table, rid)
+    if any(r.get("verification_tier") not in ("C", "U") for r in (site, rec)):
+        return "FAIL", "ita_entry_tier_above_c"
+    if ev["tier_effect"] != f"supports_{rec['verification_tier']}" or (ev.get("address_role") or "") != ("physical" if claim == "address" else ""):
+        return "FAIL", "ita_entry_tier_effect_or_address_role"
+    if any((v or "").strip() for k, v in rec.items() if k.startswith("hq_")):
+        return "FAIL", "ita_entry_headquarters_from_plant_filing"
+    on_site = dict(ev, record_table="sites", record_id=sid)
+    verdict, reason, _ = judge(on_site, idx, final=True)  # form, name, street, city and ZIP, on the plant itself
+    if verdict == "PASS" and (strict := strict_filing_verdict(on_site, idx, as_of or date.today())):
+        verdict, reason = strict
+    if verdict != "PASS":
+        return verdict, reason
+    names, addr = strict_quote_parts(ev)
+    form = ITA_ENTRY_DETAIL[claim].fullmatch(ev["claim_detail"])
+    if (code := form.groupdict().get("code")) and {code} != {rec.get("naics_primary"), site.get("naics_primary")}:  # one filing states one code
+        return "FAIL", "ita_entry_code_differs"
+    if claim in ("scope", "activity") and name_key(form["establishment"]) not in idx.org_keys(oid):
+        return "HELD", "ita_entry_plant_field_is_a_label"
+    if any(other_holders(idx, k, oid) for k in name_keys(names)):
+        return "HELD", "ita_entry_name_held_by_another_company"
+    if any(s.get("state") == site.get("state") and (squash(s.get("city")) == squash(site.get("city")) or zip5(s.get("zip")) in ("", zip5(site.get("zip"))))
+           for s in (idx.sites[other] for other in idx.street_sites(quote_street(addr)) - {sid})):
+        return "HELD", "ita_entry_address_already_held"
+    return "PASS", "ita_entry_bound"
 
 
 # Library directory size_band rows (SCHEMA §1 R13 source 5 and §4.13, v1.22.0). The raw export stays in the private store, so the
@@ -946,7 +1020,8 @@ def directory_result(ev, base_idx, idx, all_evs):
 
 def judge(ev, idx, _alone=False, final=False):
     """(verdict, reason, detail dict) for one evidence row. _alone skips the two-records rule (used by that rule). final: a directory
-    row gets the legs' own verdict, as directory_result asks for it on the base and the head index (SCHEMA §4.13); otherwise a
+    row gets the legs' own verdict, as directory_result asks for it on the base and the head index (SCHEMA §4.13), and so does a new plant's
+    OSHA row for ita_entry_result; otherwise a
     directory row that clears its row-only legs stops at directory_needs_base, whatever its identity verdict would be."""
     table, rid, detail, src = ev["record_table"], ev["record_id"], ev["claim_detail"], ev["source_ref"]
     if ev["claim_type"] == "offers_line_from" and (
@@ -994,7 +1069,7 @@ def judge(ev, idx, _alone=False, final=False):
             return early  # a site row falls through to the name, street and locality legs below
     if src.startswith(SAM_PREFIX) and (early := judge_sam(ev, rec, quote)):
         return early
-    if ita_company and (early := judge_ita_company(ev, idx)):
+    if ita_company and (early := judge_ita_company(ev, idx, entry=final)):
         return early
     route = route_registry(ev, idx, rec, fam, quote)
     if route is not None:
@@ -2891,7 +2966,8 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
     return "PASS", "filing_name_variant_bound"
 
 
-def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs):
+def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs, as_of=None):
+    """Settle, in place, the rows that need the base revision. as_of: the day a filing's age is read on (default today)."""
     additions = set()
     for oid, org in idx.tables["organizations"].items():
         held = base_idx.orgs.get(oid, {}).get("trade_names")
@@ -2913,6 +2989,14 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs)
             if verdict == "PASS":
                 alias = ev["claim_detail"].removeprefix("trade_names + ").partition("; quote: ")[0]
                 matched[(ev["record_id"], alias)] += 1
+        elif result["reason"] == ITA_ENTRY_WAITS:
+            verdict, reason = ita_entry_result(ev, base_idx, idx, as_of)
+            filing = "; ".join(ev["source_ref"].split("; ")[:2]) + ";"  # the year and OSHA's record id
+            cited = {(e["record_table"], e["record_id"]) for e in head_evs if e["source_ref"].startswith(filing)}
+            owner = idx.sites[ev["record_id"]].get("org_id") if ev["record_table"] == "sites" else ev["record_id"]
+            plant = {ev["record_id"]} if ev["record_table"] == "sites" else {s for s, r in idx.sites.items() if r.get("org_id") == owner}
+            if verdict == "PASS" and cited - {("organizations", owner)} - {("sites", s) for s in plant}:  # one filing is one plant of one company
+                verdict, reason = "HELD", "ita_entry_filing_cited_for_another_plant"
         else:
             continue
         result.update(verdict=verdict, reason=reason)
