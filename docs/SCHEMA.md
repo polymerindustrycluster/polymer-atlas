@@ -2403,12 +2403,12 @@ A Form 300A filing names the plant twice: `establishment_name`, often only a lab
 that files. A `size_band` row may bind on the company field. A row is
 `record_table=sites`, `source_class=government_filing`, `observed_date` December 31 of the filing year, `source_ref`
 `OSHA ITA Form 300A CY<year>; ITA record id <n>; filing year <year>; raw/osha/<path naming the year>@<row>`
-(the path ends in `.csv!`, or in `.zip!<name>.csv` for a file inside a zip), and `claim_detail` exactly
+(the path ends in `.csv!`, or in `.zip!<name>.csv` for a file inside a zip; the file name gives the filing year, because a folder can carry the date of the pull), and `claim_detail` exactly
 `employee_band_site=<band>; OSHA ITA Form 300A, filing year <year>; quote: company_name: <name>; establishment_name: <name>; address: <street>, <city>, <state> <zip5>`.
 The binding gate passes a row only if the company name is the operator's own legal, trade or former name (a site label, a parent's name
 or a name with extra words never passes), the street, city and ZIP equal the site's by the rule for SBA PPP rows, and the strict checks below pass.
 A contractor sometimes files its client's name as the company, so the gate HOLDS a row whose establishment field may name another firm: a name
-that another Atlas organization or a recorded parent holds, alone or at the start of the field; a corporate form (Inc, LLC, Corp and the like, anywhere in
+that another Atlas organization or a recorded parent holds, alone or at the start of the field, even when the operator holds it too (the longest known name at the start decides, and a duplicate record merged into the operator does not count); a corporate form (Inc, LLC, Corp and the like, anywhere in
 the field) after words that are not the operator's own name; or a sign such as "at", "%", "job" or "staffing". It HOLDS a field it cannot read as a name,
 a quote with anything but plain ASCII text, and a field at the length where OSHA's file cuts it (CY2021 company, establishment and street; CY2024 company).
 A contractor whose field shows none of these signs would pass. On 2026-12-24 a reviewer found 24 real contractor filings that an earlier version passed;
