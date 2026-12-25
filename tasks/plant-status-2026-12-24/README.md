@@ -11,23 +11,24 @@ A reading of 2,139 plants against the web flagged 188 that looked closed, moved,
 | Closed: active to closed | 2 |
 | Moved away: old address set to closed | 3 |
 | Looks gone, but no closing date: active to unknown | 3 |
-| Held twice: extra row retired, plant kept once | 20 |
-| Left as they were, with a reason | 160 |
+| Held twice: extra row retired, plant kept once | 13 |
+| Left as they were, with a reason | 167 |
 
-No row was deleted and no evidence row was added. Six company records changed:
+No row was deleted and no evidence row was added. Readers from two model families, Claude and OpenAI, accept all 21 plant changes and all six company changes. Five company records changed, and the three companies kept in the merges gained a note:
 
-- Four were one company recorded twice. Each now points to the record that is kept, as in earlier merges, and each adds one generated row to `relationships.csv`.
+- Three were one company recorded twice. Each now points to the record that is kept, as in earlier merges, and each adds one generated row to `relationships.csv`.
 - Reichhold (ORG-002236) goes from active to unknown. Its only plant closed in 2005, and its description said the plant still ran.
 - Continental Carbon (ORG-003539) no longer lists its closed Alabama plant in its description. With plants in two states, it also loses the derived `national_footprint` flag.
 
 ## Files
 
-- [packet.csv](packet.csv): the 28 plants, each with its pages, word-for-word quotes, date and reason. `strength` marks the weak ones.
+- [packet.csv](packet.csv): the 21 plants, each with its pages, word-for-word quotes, date and reason. `strength` marks the weak ones.
 - [companies.csv](companies.csv): the company changes, with page, quote and reason.
-- [corrections.csv](corrections.csv): every changed cell, old and new. Written by `build.py`.
-- [holds.csv](holds.csv): the 160 left alone, and why. The last two columns count the pages cited and the pages opened again.
+- [corrections.csv](corrections.csv): every cell the packet changes, old and new. Written by `build.py`. Flags the repository derives afterwards, such as Continental Carbon's, are not in it.
+- [holds.csv](holds.csv): the 167 left alone, and why. The last two columns count the pages cited and the pages opened again.
 - [ready_for_second_reader.csv](ready_for_second_reader.csv): 129 new owners, operators, names, addresses and company merges, one line per page. SCHEMA asks for an evidence row for a new owner or operator, and the
-  gate wants a second model family to read it. None had been. `caution` marks two weak ones.
+  gate wants a second model family to read it. `openai_reader` gives that reading of each line and `openai_reason` says what was missing: 58 of 185 lines confirmed, 101 not supported, 9 wrong, 17 with a page
+  that could not be read. Nothing from this file is applied. `caution` marks two weak ones.
 - [leads.csv](leads.csv): Atlas facts that look wrong, and values held only on a retired duplicate. Not applied, and not all checked twice.
 - [sources.csv](sources.csv): each page's address and the SHA-256 of the copy that was read. The copies are not in the repository.
 
@@ -48,8 +49,9 @@ No row was deleted and no evidence row was added. Six company records changed:
 
 ## Limits
 
-- One separate Claude reviewer read the batch twice, but not the last edits ([AUDIT.md](AUDIT.md)). No reviewer from another model family has read this batch.
-- Weakest rows: SITE-002337, SITE-003382, SITE-002858 and SITE-002769 (duplicates that no single page states outright), SITE-002204 (closed 2005, year only), SITE-003972 (the
+- One separate Claude reviewer read the batch twice. OpenAI's model then read all 28 plants in it on December 25, 2026 and could not confirm 18. A Claude reader opened those again: 11 now stand,
+  most with a better page or a narrower claim, and seven duplicates went to [holds.csv](holds.csv). See [AUDIT.md](AUDIT.md).
+- Weakest rows: SITE-003382 and SITE-002769 (duplicates that no single page states outright), SITE-002204 (closed 2005, year only), SITE-003972 (the
   company first called it a suspension) and SITE-002746 (set to unknown from a 2017 report).
 - Five held plants had no page opened again. SITE-002459 and SITE-002003 came with no page. The pages for SITE-001987, SITE-002173 and
   SITE-004340 sit behind a browser check. Ten more held plants had only some of their pages opened again.
@@ -64,5 +66,5 @@ No row was deleted and no evidence row was added. Six company records changed:
 python3 -B tasks/plant-status-2026-12-24/check.py --base 1e02651d
 ```
 
-It rebuilds the change from the base commit, compares `data/` byte for byte, and refuses 18 planted errors. One is an active company whose only plant is a retired duplicate. With
+It rebuilds the change from the base commit, compares `data/` byte for byte, and refuses 20 planted errors. One is an active company whose only plant is a retired duplicate. With
 `--pages <folder>` it also looks for each quote on its saved page.

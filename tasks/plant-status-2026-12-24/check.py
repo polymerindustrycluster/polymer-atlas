@@ -6,6 +6,7 @@ import datetime
 import hashlib
 import html
 import re
+import subprocess
 from pathlib import Path
 
 import build as B
@@ -33,6 +34,7 @@ def verify(packet, sites, sources):
         require(p["action"] in PACKET_ACTIONS, sid + ": unknown action")
         require(row["operating_status"] == "active", sid + ": was not active at the base")
         require(bool(B.cited(p)) and p["url_1"], sid + ": no page is cited")
+        require(all(bool(p[f"url_{i}"]) == bool(p[f"page_sha256_{i}"]) for i in (1, 2, 3)) and (p["url_2"] or not p["url_3"]), sid + ": no page is cited in order")
         for i, (url, quote) in enumerate(B.cited(p), 1):
             require(len(quote) >= 15, sid + ": no quote")
             require(SHA.fullmatch(p[f"page_sha256_{i}"]) and sources.get(url) == p[f"page_sha256_{i}"], sid + ": the page is not in sources.csv")
@@ -41,6 +43,16 @@ def verify(packet, sites, sources):
             require(kept is not None and kept["operating_status"] == "active" and p["kept_site"] not in ids, sid + ": the kept row is missing or not active")
             require(kept["state"] == row["state"] and p["kept_site"] != sid, sid + ": the kept row is in another state")
             require(not p["status_date"], sid + ": a duplicate has no closing date")
+            said = " ".join(q for _, q in B.cited(p)).upper()
+            number = lambda r: re.findall(r"\d+", r["street_address"])[:1]
+            words = [w for w in re.findall(r"[A-Z]{5,}", kept["street_address"].upper()) if w not in ("STREET", "AVENUE", "DRIVE", "BOULEVARD", "COUNTY", "ROUTE", "STATE", "HIGHWAY", "NORTH", "SOUTH")]
+            if not kept["street_address"]:  # no street to compare: the cited pages must be the kept plant's own company
+                said += " ".join(u for u, _ in B.cited(p)).upper()
+                words = [w for w in re.findall(r"[A-Z]{8,}", kept["site_name"].upper()) if w not in ("AMERICAN", "PLASTICS", "INDUSTRIES", "PRODUCTS", "MANUFACTURING", "CORPORATION")]
+            if kept["org_id"] == row["org_id"]:  # one company: the page may name the kept plant by its town
+                words.append(re.split(r"[(,]", kept["city"].upper())[0].strip())
+            require(any(re.search(rf"\b{w}\b", said) for w in number(kept) + words) or (number(kept) and number(kept) == number(row) and kept["city"] == row["city"]),
+                    sid + ": nothing cited ties it to the kept row")
         else:
             require(not p["kept_site"], sid + ": a closed plant has no kept row")
             try:
@@ -49,6 +61,7 @@ def verify(packet, sites, sources):
                 day = None
             require(day is not None and day <= datetime.date.fromisoformat(B.DAY), sid + ": no closing date, or one still to come")
             require(p["date_note"], sid + ": the date is not explained")
+            require("only the year" not in p["date_note"] or p["status_date"].endswith("-12-31"), sid + ": a year alone is recorded as its last day")
             require(any(p["status_date"][:4] in q or str(day.year) in p["date_note"] or "date of the" in p["date_note"] or "news report" in p["date_note"] for _, q in B.cited(p)),
                     sid + ": nothing explains the year")
 
@@ -61,6 +74,7 @@ def no_company_stranded(packet, companies, sites, orgs, leads):
     points = {}
     for c in companies:
         require(c["org_id"] in orgs, c["org_id"] + ": no such company")
+        require(c["action"] in ("merge", "unknown", "describe") and (c["action"] == "describe") == (c["field"] == "description_1line"), c["org_id"] + ": unknown company action")
         require(c["quote"] and c["url"] and c["why"], c["org_id"] + ": a company change has no page or quote")
         if c["action"] == "merge":
             require(status.get(c["successor"]) == "active", c["org_id"] + ": the kept company is missing or not active")
@@ -71,6 +85,7 @@ def no_company_stranded(packet, companies, sites, orgs, leads):
     running = {r["org_id"] for s, r in sites.items() if after[s].startswith("active")}
     for p in packet:
         org = sites[p["site_id"]]["org_id"]
+        require(p["action"] != "moved" or org in open_plants, f"{org}: a move needs another open plant")
         if after[p["site_id"]] == "closed":
             require(org in open_plants or status[org] != "active", f"{org}: stays active although its only plant, {p['site_id']}, is closed or a retired duplicate")
         if org in points:
@@ -107,6 +122,8 @@ def plants(packet, companies, sites, orgs, sources, leads):
         ("was not active", ([shut], gone(shut["site_id"]), sources)),
         ("missing or not active", ([dup], gone(dup["kept_site"]), sources)),
         ("missing or not active", plant(dup, kept_site="SITE-999999")),
+        ("nothing cited ties", plant(dup, kept_site=next(s for s, r in sites.items() if r["state"] == dup["state"] and r["operating_status"] == "active" and r["org_id"] != sites[dup["site_id"]]["org_id"]
+                                                         and not re.search(r"\d", r["street_address"])))),
         ("another state", plant(dup, kept_site=next(s for s, r in sites.items() if r["state"] != dup["state"] and r["operating_status"] == "active"))),
         ("no closing date", plant(dup, status_date="2026-01-01")),
         ("packet twice", ([shut, shut], sites, sources)),
@@ -126,6 +143,7 @@ def plants(packet, companies, sites, orgs, sources, leads):
         ("closed or a retired duplicate", [c for c in companies if c is not one]),
         ("closed or a retired duplicate", [c for c in companies if c["action"] != "unknown"]),
         ("does not hold the kept plant", [c | {"successor": other} if c is one else c for c in companies]),
+        ("unknown company action", [c | {"action": "desribe"} if c is one else c for c in companies]),
         ("missing or not active", [c | {"successor": "ORG-999999"} if c is one else c for c in companies]),
         ("no page or quote", [c | {"quote": ""} if c is one else c for c in companies]),
     ]
@@ -154,7 +172,7 @@ def pages(folder, rows, sources):
         f = by_hash.get(sources[url])
         require(f is not None, f"{sid}: no saved page with that hash for {url}")
         raw = f.read_text(encoding="utf-8", errors="replace")
-        text = f.with_suffix(".txt").read_text(encoding="utf-8", errors="replace") if f.with_suffix(".txt").exists() else ""
+        text = subprocess.run(["pdftotext", "-layout", str(f), "-"], capture_output=True, check=True).stdout.decode("utf-8", "replace") if raw.startswith("%PDF") else ""
         bare = html.unescape(re.sub(r"<[^>]+>", " ", raw))
         require(any(same_words(quote) in same_words(t) for t in (text, raw, bare)), f"{sid}: the quote is not on {url}")
         n += 1
