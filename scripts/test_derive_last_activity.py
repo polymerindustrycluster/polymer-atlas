@@ -50,11 +50,19 @@ class Derive(unittest.TestCase):
         self.assertEqual(old["SITE-001437"][0], date(2021, 12, 31))
         self.assertEqual(current["SITE-001437"][0], date(2025, 12, 31))
         self.assertEqual(current["SITE-001531"], (date(2026, 6, 2), "osha_inspection", True))
+        with open(dl.SIZED / "effects.csv", newline="") as f:
+            sized = {r["site_id"]: r["before_date"] for r in csv.DictReader(f)}
+        self.assertEqual(len(sized), 167)
         self.assertEqual(current.keys() - old.keys(), {
-            "SITE-000608", "SITE-001531", "SITE-001578", "SITE-001856", "SITE-001966"})
-        self.assertEqual(dl.derive(data, inspection=dl.INSPECTION)[0],
-                         {k: v for k, v in current.items() if k != "SITE-001531"})
-        self.assertEqual(dl.derive(data, ita=dl.ITA)[0], {**old, "SITE-001531": current["SITE-001531"]})
+            "SITE-000608", "SITE-001531", "SITE-001578", "SITE-001856", "SITE-001966"} | {s for s, before in sized.items() if not before})
+        with mock.patch.dict(dl.DEFAULTS, {k: v[:2] for k, v in dl.DEFAULTS.items()}):
+            earlier = dl.derive(data)[0]
+            self.assertEqual(earlier.keys() - old.keys(), {
+                "SITE-000608", "SITE-001531", "SITE-001578", "SITE-001856", "SITE-001966"})
+            self.assertEqual(dl.derive(data, inspection=dl.INSPECTION)[0],
+                             {k: v for k, v in earlier.items() if k != "SITE-001531"})
+            self.assertEqual(dl.derive(data, ita=dl.ITA)[0], {**old, "SITE-001531": earlier["SITE-001531"]})
+        self.assertEqual({s for s in current if current[s] != earlier.get(s)}, set(sized))
 
     def test_bad_default_never_writes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -62,8 +70,9 @@ class Derive(unittest.TestCase):
                 shutil.copyfile(shard, Path(tmp) / shard.name)
             path = Path(tmp) / "replacement.csv"
             for kind, pair in dl.DEFAULTS.items():
-                with self.assertRaises(SystemExit):
-                    dl.derive(dl.ROOT / "data", **{kind: pair[1][0]})
+                for supplement, _digest in pair[1:]:
+                    with self.assertRaises(SystemExit):
+                        dl.derive(dl.ROOT / "data", **{kind: supplement})
                 shutil.copyfile(pair[1][0], path)
                 with (self.subTest(copied=kind),
                       mock.patch("sys.argv", ["derive", "--data-dir", tmp, "--" + kind, str(path)]),

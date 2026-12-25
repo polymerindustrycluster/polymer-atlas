@@ -35,9 +35,10 @@ When both sources cover a site, the later date wins; on an exact date
 tie the day-precise source (`osha_inspection`) is named, because its
 date is a witnessed day rather than a period end.
 
-Defaults combine the original extracts and the December 12 supplement.
+Defaults combine the original extracts, the December 12 supplement and the
+December 25 supplement (the OSHA filings that already back a plant size).
 An explicit path replaces the complete input for that family, including
-its supplement. Pass both original paths for a historical replay.
+its supplements. Pass both original paths for a historical replay.
 
 Usage:
   python3 scripts/derive_last_activity.py [--data-dir data]
@@ -62,14 +63,17 @@ INPUTS = ROOT / "tasks/last-activity-street-leg-2026-11-22/inputs"
 INSPECTION = INPUTS / "witness_extract_sites_inspection.csv"
 ITA = INPUTS / "witness_extract_sites_ita.csv"
 SUPPLEMENT = ROOT / "tasks/pic18-activity-supplement-2026-12-12"
+SIZED = ROOT / "tasks/sized-plant-activity-2026-12-25"
 DEFAULTS = {
     "inspection": (
         (INSPECTION, "b0539e3ffe75d70c63b7050f86de01e61ac4bcede4ef8236ec528b170ca4acbf"),
         (SUPPLEMENT / "supplement_inspection.csv", "11791a922df3c663ae8fc7c0dc92c7aebdbf33a452c226fefa75b7842b8fef44"),
+        (SIZED / "supplement_inspection.csv", "8d84edcb1b3fbdc9ce648314e2b9402f2acba70cf6f7ff7428491ad4d5a41ff5"),
     ),
     "ita": (
         (ITA, "12329ea6f4c6b963f328c1d6db2aa2328ba1e9ee9aaaa7f5c51fffbf6c1e7ecc"),
         (SUPPLEMENT / "supplement_ita.csv", "32c20316071f3fa1e3efe0ec317dfb9212fa5349eec640374f4f21fbe34a98bb"),
+        (SIZED / "supplement_ita.csv", "2639b7eef94961bf7367181bc675324c893f5839090168bcb232984f0bd29b9d"),
     ),
 }
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -144,7 +148,7 @@ def derive(data: Path, inspection=None, ita=None):
         sources = DEFAULTS[kind]
         if replacement is not None:
             path = Path(replacement)
-            if path.resolve() == sources[1][0]:
+            if path.resolve() in [p for p, _ in sources[1:]]:
                 raise SystemExit(f"{path}: a supplement cannot replace a complete extract")
             sources = [(path, sources[0][1] if path.resolve() == sources[0][0] else None)]
         count = excluded = failed = 0
