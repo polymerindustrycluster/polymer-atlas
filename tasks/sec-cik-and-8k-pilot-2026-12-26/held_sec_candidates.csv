@@ -1,0 +1,6 @@
+org_id,legal_name,hq_state,candidate_cik,sec_ticker,sec_name,sec_state,sec_sic,match_basis,verdict,reason
+ORG-000174,"Vertex, Inc.",OH,0001806837,VERX,"Vertex, Inc.",PA,7372,exact_normalized_legal_name,REJECT_WRONG_INDUSTRY,"Atlas ORG-000174 is Vertex, Inc. (Mogadore, OH custom elastomeric seals, vertexseals.com), NOT Vertex, Inc. (PA tax software, NASDAQ: VERX, SIC 7372)."
+ORG-002916,Exxon Mobil Corporation,TX,0002115436,XOM,ExxonMobil Holdings Corp,TX,2911,exact_ticker:XOM,HOLD_LOW_BINDING,"overlap=0.00, state_match=True (atlas=TX vs sec=TX)"
+ORG-003375,"Synventive Molding Solutions, Inc.",MA,0000756894,B,BARRICK MINING CORP,,1040,exact_ticker:B,HOLD_LOW_BINDING,"overlap=0.00, state_match=False (atlas=MA vs sec=)"
+ORG-003655,Legend Brands Inc.,WA,0000110621,RPM,RPM INTERNATIONAL INC/DE/,OH,2851,exact_ticker:RPM,HOLD_LOW_BINDING,"overlap=0.00, state_match=False (atlas=WA vs sec=OH)"
+ORG-004252,Carlstar Group LLC,TN,0000899751,TWI,TITAN INTERNATIONAL INC,IL,3312,exact_ticker:TWI,HOLD_LOW_BINDING,"overlap=0.00, state_match=False (atlas=TN vs sec=IL)"
