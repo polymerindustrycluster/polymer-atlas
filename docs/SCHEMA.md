@@ -1,7 +1,11 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
+**Version:** v1.24.7 — 2026-12-25 (§3.7 adds five equipment classes: XPS, contact angle, particle size, UV-visible, and surface area and porosity).
+
+Previous: v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
+
+Previous: v1.24.3 — 2026-12-23 (§4.13 adds the SAM.gov public extract route for a site's address and existence).
 
 Previous: v1.24.2 — 2026-12-20 (§4.25 adds the source directory’s commercial code).
 
@@ -966,11 +970,22 @@ with the instrument named in `notes`, and flag it for a vocabulary revision.
 |---|---|
 | Rheology and flow | `rheometer_rotational` · `rheometer_capillary` · `melt_flow_indexer` · `moving_die_rheometer` · `mooney_viscometer` |
 | Thermal analysis | `dsc` · `tga` · `dma` · `tma` |
-| Spectroscopy and molecular weight | `ftir` · `raman` · `nmr` · `gpc_sec` · `mass_spectrometry` |
+| Spectroscopy and molecular weight | `ftir` · `raman` · `nmr` · `gpc_sec` · `mass_spectrometry` · `uv_vis` **[v1.24.7]** |
+| Surfaces and particles **[v1.24.7]** | `xps` · `contact_angle` · `particle_size_analyzer` · `surface_area_porosity` |
 | Structure and imaging | `xrd` · `saxs_waxs` · `sem` · `tem` · `afm` · `optical_microscopy` |
 | Mechanical and physical testing | `universal_tester` · `impact_tester` · `hardness_tester` · `fatigue_tester` · `dielectric_tester` · `permeation_tester` · `flammability_tester` · `weathering_aging` |
 | Processing (pilot scale) | `rubber_mixer` · `two_roll_mill` · `twin_screw_compounder` · `single_screw_extruder` · `film_line` · `injection_molder` · `blow_molder` · `compression_press` · `thermoformer` · `additive_manufacturing_polymer` |
 | Escape | `other_specified_in_notes` (requires a note) |
+
+**What the five v1.24.7 classes take** (owner ruling 2026-12-25). The host's page, or the instrument's own name, must show the use.
+
+| Class | Takes | Does not take |
+|---|---|---|
+| `xps` | X-ray photoelectron spectroscopy (also called ESCA), alone or combined with UPS or Auger | Auger alone, ion scattering, X-ray fluorescence |
+| `contact_angle` | Contact angle goniometers and drop shape analyzers, and tensiometers used for contact angle or the surface energy of a solid | Tensiometers listed only for the surface tension of a liquid; a "goniometer" with no stated use |
+| `particle_size_analyzer` | Dynamic light scattering (with or without zeta potential), laser diffraction, particle tracking, acoustic and aerodynamic sizing, particle image analysis | Static or multi-angle light scattering listed for molecular weight, or listed with no stated use (laser diffraction for particle size belongs here whatever a page calls it); zeta potential of solid surfaces |
+| `uv_vis` | Ultraviolet-visible and UV-Vis-NIR spectrophotometers, for absorbance, transmittance or reflectance | Fluorometers, ellipsometers, color meters, near-infrared alone, and UV detectors on a chromatograph |
+| `surface_area_porosity` | Gas sorption (BET) surface area and pore size, mercury porosimetry, capillary flow porometry | Gas pycnometers, which give density or open-cell content |
 
 ## 4. Record Schema Organizations and sites are stored as per-state shard files under the placement function in Appendix C; all field rules in this section apply to the union of a table’s shards.
 
@@ -2395,6 +2410,24 @@ equals the site's, unit included. A citation that names SAM.gov or `raw/sam/` be
 who supplied the address. The mailing address is never quoted. The gate cannot tell a person's home from a plant: a batch holds back
 a registrant that may be a person. SAM.gov API responses stay under R-SAM. A registration states where an entity is, not what it does
 there: it never supports a scope, activity or size claim.
+
+**OSHA Form 300A company rows [v1.24.4]** ([owner ruling 2026-12-24](../DECISIONS.md#2026-12-24--owner-ruling-osha-size-rows-may-bind-on-the-company-field)).
+A Form 300A filing names the plant twice: `establishment_name`, often only a label such as "Clearwater", and `company_name`, the company
+that files. A `size_band` row may bind on the company field. A row is
+`record_table=sites`, `source_class=government_filing`, `observed_date` December 31 of the filing year, `source_ref`
+`OSHA ITA Form 300A CY<year>; ITA record id <n>; filing year <year>; raw/osha/<path naming the year>@<row>`
+(the path ends in `.csv!`, or in `.zip!<name>.csv` for a file inside a zip; the file name gives the filing year, because a folder can carry the date of the pull), and `claim_detail` exactly
+`employee_band_site=<band>; OSHA ITA Form 300A, filing year <year>; quote: company_name: <name>; establishment_name: <name>; address: <street>, <city>, <state> <zip5>`.
+The binding gate passes a row only if the company name is the operator's own legal, trade or former name (a site label, a parent's name
+or a name with extra words never passes), the street, city and ZIP equal the site's by the rule for SBA PPP rows, and the strict checks below pass.
+A contractor sometimes files its client's name as the company, so the gate HOLDS a row whose establishment field may name another firm: a name
+that another Atlas organization or a recorded parent holds, alone or at the start of the field, even when the operator holds it too (the longest known name at the start decides, and a duplicate record merged into the operator does not count); a corporate form (Inc, LLC, Corp and the like, anywhere in
+the field) after words that are not the operator's own name; or a sign such as "at", "%", "job" or "staffing". It HOLDS a field it cannot read as a name,
+a quote with anything but plain ASCII text, and a field at the length where OSHA's file cuts it (CY2021 company, establishment and street; CY2024 company).
+A contractor whose field shows none of these signs would pass. On 2026-12-24 a reviewer found 24 real contractor filings that an earlier version passed;
+this version holds 19 of them and passes 5 ("Dow Chemical TXO", for example). The gate also cannot see the other filings at the street, whether the plant is still open, or whether the headcount is
+right. The fill pass must hold a street with several establishments, a newer filing or inspection by someone else or in another band, and a headcount
+that does not fit the hours. No other claim, and no name, may rest on this route.
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
@@ -4024,3 +4057,9 @@ unchanged.
 
 - **v1.24.3 — 2026-12-23 (owner ruling 2026-12-23).** §4.13 adds the SAM.gov public extract route: a site's address and existence,
   from an active registration that is not D&B-sourced. No vocabulary or data change.
+
+- **v1.24.4 — 2026-12-24 (owner ruling 2026-12-24).** §4.13 lets an OSHA Form 300A `size_band` row bind on the filing's company field,
+  so a plant field that is only a label no longer stops it. No vocabulary or data change.
+
+- **v1.24.7 — 2026-12-25 (owner ruling 2026-12-25).** §3.7 adds five equipment classes, `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and
+  `surface_area_porosity`, and says what each takes. A separate data change moves the instruments that now sit in `other_specified_in_notes`. No row changes here.

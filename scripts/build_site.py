@@ -3530,7 +3530,7 @@ NAICS codes are shown with their provenance because companies rarely publish a c
 <li>Coordinates on the maps are reference data (interpolated from addresses, not rooftop) and are never evidence.</li>
 <li>No personal contact data is published. University and federal-laboratory researchers appear only with
 publicly stated name, role, research specialty and public profile URL, on their institution's page.
-To request a correction or removal, open an issue in the repository.</li>
+To request a correction or removal, <a href="{esc(researcher_feedback_url(ctx))}" rel="noopener noreferrer">open a correction or removal issue</a>.</li>
 </ul>
 </details>
 <details class="more"><summary>License and attribution</summary>
@@ -3852,7 +3852,7 @@ def build_experts_page(ctx, index, integrity):
 </div>
 <p class="small muted">Researchers’ names, roles, specialties and profile links come from public institution pages.
 Specialties are lightly normalized for search. To request a correction or removal,
-<a href="{esc(ctx.repo_url)}/issues" rel="noopener">open an issue</a>.</p>
+<a href="{esc(researcher_feedback_url(ctx))}" rel="noopener noreferrer">open a correction or removal issue</a>.</p>
 """
     return page(ctx, "Research & programs", body, "", "experts",
                 "Find polymer programs and researchers by specialty, institution or state.",
@@ -4361,7 +4361,65 @@ def program_table(programs, a, with_inst=False, root=""):
     return table_wrap(f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>", "Programs")
 
 
-def people_block(people, ctx):
+_ISSUE_EMAIL_RE = re.compile(r"\S+@\S+")
+
+
+def _clean_issue_text(text):
+    return re.sub(r"\s+", " ", _ISSUE_EMAIL_RE.sub("", str(text or ""))).strip()[:160]
+
+
+def issue_url(repo_url, title, body):
+    base = (safe_href(repo_url) or DEFAULT_REPO).rstrip("/")
+    query = urllib.parse.urlencode({"title": _clean_issue_text(title), "body": body})
+    return f"{base}/issues/new?{query}"
+
+
+def researcher_feedback_url(ctx, inst_id="", inst_name=""):
+    inst_label = f"{inst_id} ({_clean_issue_text(inst_name)})" if inst_id else "(institution name)"
+    title = f"Researcher correction or removal: {inst_id}" if inst_id else "Researcher profile correction or removal request"
+    body = (
+        f"Institution: {inst_label}\n"
+        "Researcher name (as listed):\n"
+        "Request type: [ ] Correction  [ ] Removal\n"
+        "Details / public institution profile URL (if updating):\n\n"
+        "Note: Do not include personal email addresses, mobile numbers, or home addresses."
+    )
+    return issue_url(ctx.repo_url, title, body)
+
+
+def lab_submission_url(ctx):
+    body = (
+        "Lab or organization name:\n"
+        "City, State:\n"
+        "Public testing-service URL (on the lab's own domain):\n"
+        "Test methods / standards offered (e.g., ASTM D638, ISO 11357):\n"
+        "Accreditor & certificate number (if applicable):\n"
+        "Access mode: [ ] fee_for_service  [ ] collaboration  [ ] member_access\n\n"
+        "Note: Public business information only; no personal contact details."
+    )
+    return issue_url(ctx.repo_url, "Lab Finder: list a testing lab or update an offer", body)
+
+
+def record_feedback_block(ctx, rec, kind):
+    oid = rec["org_id"]
+    name = _clean_issue_text(rec.get("legal_name") or oid)
+    body = (
+        f"Record ID: {oid}\n"
+        f"Record name: {name}\n"
+        f"Record type: {kind}\n"
+        "What should be updated or corrected (address, website, processes, materials, markets, status):\n\n"
+        "Public source URL (company page or government filing):\n\n"
+        "Note: Please share public business sources only — never include personal emails, direct-dial phones, or home addresses."
+    )
+    href = issue_url(ctx.repo_url, f"Correction or update: {oid} ({name})", body)
+    return (
+        '<p class="small muted feedback-note">See an error or represent this organization? '
+        f'<a href="{esc(href)}" rel="noopener noreferrer">Suggest a correction or update</a> '
+        '(opens a pre-filled GitHub issue; public sources only).</p>'
+    )
+
+
+def people_block(people, ctx, inst_id="", inst_name=""):
     """Professors / federal-lab research staff: only the public professional facts in people.csv."""
     if not people:
         return ""
@@ -4377,10 +4435,10 @@ def people_block(people, ctx):
     tbl = table_wrap("<table><thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Role (as published)</th>"
                      f"<th scope=\"col\">Research specialties</th></tr></thead><tbody>{rows}</tbody></table>",
                      "Researchers")
+    link = f'<a href="{esc(researcher_feedback_url(ctx, inst_id, inst_name))}" rel="noopener noreferrer">open a correction or removal issue</a>'
     return (f"<h2 id=\"researchers\" tabindex=\"-1\">Researchers ({plural(len(people), 'public profile row')})</h2>"
             "<p class=\"small muted\">Name, role, research specialty and the public profile page, each from "
-            "the institution's own public pages. To request a correction or removal, "
-            f"<a href=\"{esc(ctx.repo_url)}/issues\" rel=\"noopener\">open an issue</a>.</p>{tbl}")
+            f"the institution's own public pages. To request a correction or removal, {link}.</p>{tbl}")
 
 
 def tombstone_banner(rec, successor_id, a, kind):
@@ -4506,6 +4564,7 @@ def build_org_page(ctx, o):
 {lab_link(ctx, o["org_id"])}{equipment_block(a.equipment_by_host.get(o["org_id"], []))}
 {sites_html}
 {evidence_section(a, "organizations", o, "organization")}
+{record_feedback_block(ctx, o, "organization")}
 """
     return page(ctx, o.get("legal_name") or oid, body, "../", "",
                 f"{o.get('legal_name') or oid}: Polymer Industry Atlas record.", main_class="wrap profile")
@@ -4581,10 +4640,11 @@ def build_eco_page(ctx, e):
 {lede(e.get("description_1line"))}
 {fields}
 {progs_html}
-{people_block(a.people_by_inst.get(eid, []), ctx)}
+{people_block(a.people_by_inst.get(eid, []), ctx, eid, e.get("legal_name") or eid)}
 {lab_link(ctx, eid)}{equipment_block(a.equipment_by_host.get(eid, []))}
 {sites_html}
 {evidence_section(a, "ecosystem", e, "ecosystem record")}
+{record_feedback_block(ctx, e, "ecosystem")}
 """
     return page(ctx, e.get("legal_name") or eid, body, "../", "",
                 f"{e.get('legal_name') or eid}: Polymer Industry Atlas ecosystem record.", main_class="wrap profile")
@@ -4985,6 +5045,12 @@ def lab_place(site):
             f' ({esc(site_address(site))})')
 
 
+def lab_home(a, oid):
+    """The provider's own city and state. It is never the instrument's location."""
+    rec = a.orgs.get(oid) or a.eco.get(oid) or {}
+    return rec.get("hq_city") or rec.get("city") or "", rec.get("hq_state") or rec.get("state") or ""
+
+
 def lab_label(text):
     return esc(str(text or "").replace("_", " "))
 
@@ -5018,6 +5084,8 @@ def lab_item(a, e, kind, acc="", std=""):
     host = e["host"]
     site = e.get("site")
     field = kind == "s" and lab_field_testing(e)
+    home = lab_home(a, host)
+    state = home[1] if field else (site or {}).get("state") or home[1]   # field work is not at the certificate address
     place = ""
     if field:
         place = " · Field testing · Confirm location with the lab"
@@ -5026,7 +5094,8 @@ def lab_item(a, e, kind, acc="", std=""):
     elif kind == "o":
         place = " · service site not pinned"
     elif kind == "e":
-        place = " · site not stated"
+        based = ", ".join(x for x in home if nonempty(x))
+        place = (f" · provider based in {esc(based)}" if based else "") + " · site not stated"
     code = f'<span class="badge">{esc(e["code"])}</span> ' if e.get("code") else ""
     line = " · ".join(x for x in [
         f'Material: {esc(e["material"])}' if nonempty(e.get("material")) else "",
@@ -5044,7 +5113,7 @@ def lab_item(a, e, kind, acc="", std=""):
     text = " ".join(str(x) for x in [e.get("name"), e.get("family"), e.get("aliases"), e.get("material"), limits, e.get("program"),
                                        e.get("equipment"), e.get("class"), a.name_of(host), vocab(a.orgs.get(host, {}).get("trade_names")),
                                        lab_initials(a.name_of(host), a.orgs.get(host, {}).get("website")),
-                                       initials(e.get("program")), site and site.get("city"), acc] if x)
+                                       initials(e.get("program")), site.get("city") if site else home[0], acc] if x)
     hn = a.name_of(host)
     data = f'data-k="{kind}" data-h="{esc(host)}" data-hn="{esc(hn)}" data-s="{esc(text)}"'
     if e.get("id"):
@@ -5063,6 +5132,8 @@ def lab_item(a, e, kind, acc="", std=""):
         data += f' data-site="{esc(site["site_id"])}"'
     if field:
         data += ' data-field="1"'
+    if nonempty(state):
+        data += f' data-state="{esc(state)}"'
     if kind == "s":
         src = ""
         if nonempty(e.get("page")):
@@ -5119,6 +5190,8 @@ def build_labs_page(ctx):
     entries = e["offers"] + [r for g in e["scope"] for r in g["rows"]]
     materials = sorted({m for r in entries for m in lab_materials(r)})
     material_opts = "".join(f'<option value="{m}">{m.title()}</option>' for m in materials)
+    states = sorted(set(re.findall(r'data-state="([^"]+)"', offers + equip + groups)))
+    state_opts = "".join(f'<option value="{v}">{v}</option>' for v in states)
     pins, origins = {}, {}
     # Keep certificate coordinates for the address join, but omit field-only
     # sites from Near lab. Another offer at the same site can still qualify.
@@ -5142,6 +5215,7 @@ def build_labs_page(ctx):
 <option value="s">Dated scope entries</option><option value="e">Equipment listings</option></select></div>
 <div><label for="labaccess">Access</label><select id="labaccess" name="access">{access_opts}</select></div>
 <div><label for="labmaterial">Material</label><select id="labmaterial" name="material"><option value="">Any material</option>{material_opts}</select></div>
+<div><label for="labstate">State</label><select id="labstate" name="state"><option value="">Any state</option>{state_opts}</select></div>
 <div><label for="labnear">Near lab</label><select id="labnear" name="near"><option value="">Any location</option>{origin_opts}</select></div>
 <div><label for="labmiles">Within</label><select id="labmiles" name="miles" disabled><option value="">All mapped sites</option><option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option></select></div>
 <button type="submit">Search</button></div>
@@ -5157,8 +5231,9 @@ def build_labs_page(ctx):
 <p id="labtiles" class="small muted" role="status"></p>
 {lab_section("o", "Testing services", "Tests a provider says it offers on its own pages. Ask the provider about samples, price and turnaround.", f'<ul class="lablist">{offers}</ul>', len(e["offers"]))}
 {lab_section("s", "Dated accredited scope entries", "Entries copied from an accreditor's scope document, as it read on its date. They are not proof of current status or of work outside the listed scope. Check the certificate with the issuer.", groups or '<p class="muted">None held.</p>', scope_rows)}
-{lab_section("e", "Other equipment listings", "Instruments hosts list on their own pages. A listing does not confirm any test or standard, and none has a location here.", f'<ul class="lablist">{equip}</ul>', len(e["equipment"]))}
+{lab_section("e", "Other equipment listings", "Instruments hosts list on their own pages. A listing does not confirm any test or standard. The city and state are the provider's, not the instrument's location. Ask before you travel or ship.", f'<ul class="lablist">{equip}</ul>', len(e["equipment"]))}
 <script type="application/json" id="labsites">{pin_json}</script>
+<p class="small muted">Run a polymer testing lab or see an outdated entry? <a href="{esc(lab_submission_url(ctx))}" rel="noopener noreferrer">List a testing lab or update an offer</a> (opens a pre-filled GitHub issue; public pages only).</p>
 <p class="small muted">Pins are approximate reference data from street addresses. Map tiles &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors load only when you open the map.</p>
 """
     return page(ctx, "Lab Finder", body, "", "labs", "Search tests, standards and equipment at labs in the Polymer Industry Atlas.",
@@ -5246,8 +5321,8 @@ LABS_JS = r"""(function () {
     if (!CODE.test(t)) return it._set[t] === 1;   // a certificate number or an accreditor such as A2LA
     return holds(it, t, m.a) || (m.q && !m.a.length && /^\d+$/.test(t) && it._set[t] === 1);   // a plain number after Section or Part is a qualifier. A code is never read from text
   }
-  var near = form.elements.near, miles = form.elements.miles, material = form.elements.material;
-  var extra = [near, miles, material].filter(Boolean);
+  var near = form.elements.near, miles = form.elements.miles, material = form.elements.material, state = form.elements.state;
+  var extra = [near, miles, material, state].filter(Boolean);
   function addFilters(p) {
     extra.forEach(function (s) { if (s.value) p.set(s.name, s.value); });
   }
@@ -5266,6 +5341,7 @@ LABS_JS = r"""(function () {
     if ((host && it.getAttribute('data-h') !== host) || (kindSel.value && k !== kindSel.value)) return false;
     if (near && near.value && !within(mappedSite(it))) return false;
     if (material && material.value && !(it.getAttribute('data-material') || '').split(' ').includes(material.value)) return false;
+    if (state && state.value && it.getAttribute('data-state') !== state.value) return false;
     if (byScope()) return k === 's' && it.getAttribute('data-commercial') === accSel.value;
     if (accSel.value === 'quote') return k === 'o' && it.getAttribute('data-quote') === '1';
     return !accSel.value || (k !== 's' && it.getAttribute('data-a') === accSel.value);
@@ -5324,7 +5400,10 @@ LABS_JS = r"""(function () {
     status.textContent = n.o + (n.o === 1 ? ' testing service, ' : ' testing services, ') + n.s + (n.s === 1 ? ' dated scope entry and ' : ' dated scope entries and ') +
       n.e + (n.e === 1 ? ' equipment listing' : ' equipment listings') + ' from ' + Object.keys(hosts).length + (Object.keys(hosts).length === 1 ? ' provider.' : ' providers.') +
       (byScope() ? ' Certificate availability only. Confirm the test with the lab.' : acc ? ' This access filter hides scope entries.' : '') +
-      (near && near.value ? ' Mapped sites only. Straight-line distance.' : '');
+      (near && near.value ? ' Mapped sites only. Straight-line distance.' : '') +
+      (state && state.value ? ' State is the listed site, or the provider where no site is stated.' +
+        (items.some(function (it) { return it.getAttribute('data-k') !== 'e' && it.getAttribute('data-state') === state.value; }) ? '' :
+          ' The Atlas holds no testing services or dated scopes for this state yet.') : '');
     none.hidden = n.o + n.s + n.e > 0;
     var v = variants(terms); vbox.hidden = !v.length; vbox.textContent = '';
     if (v.length) {

@@ -1508,6 +1508,24 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
 “Build it, keep it on this Mac”, rides along: five passed the November rule and one passes today's. See the
 [task record](tasks/rest-ohio-street-fill-2026-12-23/README.md).
 
+## 2026-12-24 · Owner ruling: the national backfill freeze is lifted
+
+- **Decision:** the owner wrote "We can unfreeze backfill outside pic-18. Everything in the database is fair game!!" This ends the freeze of
+  2026-11-22 (ruling 2, "National evidence backfill is frozen") for every table and every state.
+- **Unchanged:** the evidence, binding, review and size-cap rules, and the ban on personal contact data. The ruling opens scope. It does not
+  relax a check.
+- **First use:** plant sizes from OSHA filings, `tasks/national-size-bands-2026-12-24/README.md`.
+- **Decided by:** the repo owner, in session, 2026-12-24.
+
+## 2026-12-24 · Owner ruling: OSHA size rows may bind on the company field
+
+- **Question put to the owner:** should the evidence check read OSHA's company field as well as the plant field? About 777 blank plants have a filing
+  whose plant field is only a label ("Clearwater") while its company field is a name the Atlas holds ("T.O. Plastics, Inc.").
+- **Decision:** the owner chose "Merge and change rule".
+- **Scope:** a site's size from an OSHA Form 300A filing, and nothing else. Until now the company field counted only for cut CY2021 names. The street, city,
+  ZIP, date and parent-name rules are unchanged, and a filing whose plant field may name another firm is held, by the signs listed in SCHEMA §4.13, v1.24.4.
+- **Decided by:** the repo owner, in session, 2026-12-24.
+
 ## 2026-12-23 · Owner answer: the rest of Ohio next, one source at a time
 
 - **Question:** the owner asked whether to fan the search out to the rest of Ohio, then wrote "go with your recommendations".

@@ -2586,7 +2586,7 @@ cfg.queries.forEach(function (c) {
     labhost: new El(), labsites: {textContent: '{}'}, labmapbtn: new El(), labmap: new El(), labmapnote: new El(), labtiles: new El()};
   const doc = {addEventListener() {}, getElementById: function (id) { return byId[id]; }, createTextNode: function (t) { return {textContent: t}; },
     createElement: function () { return new El(); }, querySelectorAll: function (s) { return s === '.lab' ? items : s === '[data-sec]' ? secs : s === '.lab-acc' ? [grp] : []; }};
-  for (const name of ['material','near','miles']) {
+  for (const name of ['material','near','miles','state']) {
     const field = new El();
     field.name = name;
     byId.labform.elements[name] = field;
@@ -2599,7 +2599,7 @@ cfg.queries.forEach(function (c) {
   items.forEach(function (i) { i.hidden = false; }); grp.hidden = false; grp.open = false; secs.forEach(function (x) { x.hidden = false; });
   vm.runInNewContext(cfg.js, ctx);
   out.push({shown: items.map(function (i, n) { return i.hidden ? -1 : n; }).filter(function (n) { return n >= 0; }),
-            group: gc.textContent, groupHidden: grp.hidden, groupOpen: grp.open, secsHidden: secs.map(function (x) { return x.hidden; }),
+            status: byId.labstatus.textContent, group: gc.textContent, groupHidden: grp.hidden, groupOpen: grp.open, secsHidden: secs.map(function (x) { return x.hidden; }),
             links: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.href; }).filter(Boolean),
             variants: byId.labvariants.hidden ? [] : byId.labvariants.children.map(function (x) { return x.textContent; }).filter(function (t) { return /\(\d+\)$/.test(t); })});
 });
@@ -2673,7 +2673,7 @@ class LabFinderTest(unittest.TestCase):
         self.assertEqual(build_site.lab_materials(dict(material="plasticizer", name="Rubber")), [])
         for attr, _ in self.items():
             self.assertEqual('data-commercial="unknown"' in attr, 'data-k="s"' in attr)
-        for field in ("near", "miles", "material"):
+        for field in ("near", "miles", "material", "state"):
             self.assertIn(f'id="lab{field}" name="{field}"', self.read("labs.html"))
 
     def test_equipment_is_listed_without_a_test_or_a_place_and_scope_has_no_access_terms(self):
@@ -2681,6 +2681,10 @@ class LabFinderTest(unittest.TestCase):
             if 'data-k="e"' in attrs:
                 self.assertNotIn("data-site", attrs)
                 self.assertNotIn('<span class="badge">', body)   # no standard code on an equipment listing
+                self.assertIn("site not stated", body)
+                self.assertEqual("data-state=" in attrs, "provider based in" in body)   # the state shown is the provider's
+                for city in re.findall(r"provider based in ([^,<]+),", body):
+                    self.assertIn(city, re.search(r'data-s="([^"]*)"', attrs).group(1))   # a city shown is a city found by search
             if 'data-k="s"' in attrs:
                 self.assertNotIn("data-a=", attrs)
 
@@ -2958,6 +2962,17 @@ class LabFinderTest(unittest.TestCase):
             dict(access="quote"), dict(access="C1", kind="o"), dict(near="A", material="metal"))]
         self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, sample, cases)],
                          [[3, 4], [3], [len(items)], [3], [3, 4, len(items)], [], [], []])
+        placed = [dict(item, **{"data-state": "IN" if n % 2 else "OH"}) for n, item in enumerate(items[:6])] + items[6:7]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, placed, [{"state": "OH"}, {"state": "IN"}, {}])],
+                         [[0, 2, 4], [1, 3, 5], [0, 1, 2, 3, 4, 5, 6]])   # a row with no state never passes a state filter
+        only_equipment = [{**items[0], "data-k": "o", "data-state": "OH"}, {**items[1], "data-k": "e", "data-state": "IN"}]
+        empty = "holds no testing services or dated scopes for this state yet"
+        self.assertEqual([empty in r["status"] for r in run(build_site.LABS_JS, only_equipment + items[2:6], [{"state": "OH"}, {"state": "IN"}, {}])],
+                         [False, True, False])
+        typed = [{**items[0], "data-k": "e", "data-s": f"PHI VersaProbe {c}"}   # the type is found by words its name lacks
+                 for c in ("xps", "contact_angle", "particle_size_analyzer", "uv_vis", "surface_area_porosity")]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, typed + items[1:6], [{"q": q, "kind": "e"} for q in (
+            "XPS", "contact angle", "particle size", "UV-Vis", "surface area", "porosity")])], [[0], [1], [2], [3], [4], [4]])
         items[0]["data-quote"] = "1"
         quotes = run(build_site.LABS_JS, items, [
             {"access": "quote", "q": q} for q in ("", "D638", "D638-14", "D6380", "D297")])
@@ -3075,6 +3090,44 @@ class LabFinderTest(unittest.TestCase):
         selective = js.replace("if (m && filtering) g.open = true;", "if (m && filtering && terms.length >= 3) g.open = true;")
         self.assertNotEqual(selective, js)
         self.assertTrue(group_faults(all_q, list(want.values()) + extra_shown, run(selective, items, all_q)))   # the committed expectations refuse a group that opens for some searches only
+
+
+class TestCorrectionLinks(unittest.TestCase):
+    parallel_safe = True
+
+    def test_issue_url_prefills_and_strips_embedded_email(self):
+        url = build_site.issue_url("https://github.com/polymerindustrycluster/polymer-atlas/",
+                                   "Correction: ORG-000001 (Acme jane@acme.com LLC)",
+                                   "Record ID: ORG-000001")
+        self.assertTrue(url.startswith("https://github.com/polymerindustrycluster/polymer-atlas/issues/new?"))
+        self.assertNotIn("jane@acme.com", url)
+        self.assertNotIn("%40", url)
+        self.assertIn("ORG-000001", url)
+
+    def test_record_feedback_and_lab_links_never_leak_notes_or_email(self):
+        class FakeCtx:
+            repo_url = "https://github.com/polymerindustrycluster/polymer-atlas"
+        rec = {
+            "org_id": "ORG-000042",
+            "legal_name": "Summit Molding Inc. owner@summit.example",
+            "notes": "SECRET_INTERNAL_NOTE_12345",
+        }
+        block = build_site.record_feedback_block(FakeCtx(), rec, "organization")
+        self.assertIn("issues/new?", block)
+        self.assertIn("ORG-000042", block)
+        self.assertIn("Suggest a correction or update", block)
+        self.assertIn('rel="noopener noreferrer"', block)
+        self.assertNotIn("SECRET_INTERNAL_NOTE_12345", block)
+        self.assertNotIn("owner@summit.example", block)
+        self.assertNotIn("%40", block)
+
+        lab_href = build_site.lab_submission_url(FakeCtx())
+        self.assertIn("issues/new?", lab_href)
+        self.assertIn("Lab+Finder", lab_href)
+
+        res_href = build_site.researcher_feedback_url(FakeCtx(), "ORG-000501", "University of Akron")
+        self.assertIn("issues/new?", res_href)
+        self.assertIn("ORG-000501", res_href)
 
 
 if __name__ == "__main__":

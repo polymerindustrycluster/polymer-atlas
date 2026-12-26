@@ -19,7 +19,7 @@ A registration is the entity's own statement. It can name an office or a home, a
 
 ## Result
 
-Unit: active tier A to C sites in Ohio with no street, 531 on `90e280b8`. SAM.gov could fill 31 of them under the merged rules.
+Unit: active tier A to C sites in Ohio with no street, 530 on `7ba74c2f`. SAM.gov could fill 31 of them under the merged rules.
 
 | Decision | Sites |
 |---|---:|
@@ -30,6 +30,17 @@ Unit: active tier A to C sites in Ohio with no street, 531 on `90e280b8`. SAM.go
 
 All 14 are outside PIC-18: 2 tier A, 4 tier B and 8 tier C. SITE-001026 also gains the activity date that `scripts/derive_last_activity.py`
 writes once a site has a street. No tier, size band or name changes. The note for #694 counted 30 before these two rules.
+
+## Rerun on December 26, 2026
+
+The batch was built and reviewed on `90e280b8`, which had 531 such sites. The 14 streets, their sources and the activity date came out the same
+on `7ba74c2f`. Only the evidence ids moved, from EVD-484787 to 484800 to EVD-485566 to 485579, because other batches had taken the old ones.
+
+The merged rules now fill one street more: SITE-000720 (American Rheinmetall, St. Marys), 1115 S Wayne St. They had held it because SITE-003870
+claimed the same street, and #709 has since retired SITE-003870 as its duplicate. The street failed no check. It comes from an OSHA filing;
+SAM.gov lists it under a legal name the record does not hold (LOC Performance Products LLC), so the gate refuses that quote. This batch takes
+SAM.gov streets only, so `sam_only` in `build.py` leaves the site for a later batch. `check_scope.py` shows that it is the only street left
+out that way.
 
 ## Leads, not acted on
 
@@ -50,8 +61,12 @@ writes once a site has a street. No tier, size band or name changes. The note fo
 
 ```sh
 python3 -B tasks/sam-street-fill-2026-12-23/check.py --base origin/main --cache <OSHA and EPA discovery cache>
+python3 -B tasks/sam-street-fill-2026-12-23/check_scope.py --base origin/main --cache <OSHA and EPA discovery cache>
 ```
 
 It rebuilds the packet, reads each cited row back from the stored files, hashes them, and compares the data byte for byte. The second sign must
 name the company, its street and its place, read from the stored row. It refuses 11 planted errors, among them the next registration's row
 number, a changed street, a suite on a plant, a swapped second sign and another business at the same street.
+
+`check_scope.py` compares the merged builder's streets before and after `sam_only`. It refuses three planted errors: a lost SAM.gov street, a
+SAM.gov street relabelled as OSHA, and no filter at all. It also shows that SITE-000720 would stay if SAM.gov supplied its street.

@@ -23,6 +23,7 @@ def module(name, path):
 T = module("rest_ohio", HERE.parent / "rest-ohio-street-fill-2026-12-23" / "build.py")
 T.HERE = HERE  # its loader labels and writes the packet by folder
 HOLDS = {"SITE-001739"}  # Delaware Paint: the record says Franklin County and the Census geocoder puts the street in Union
+OTHER_SOURCE = {"SITE-000720"}  # Rheinmetall, St. Marys: OSHA supplies its street, free since #709 retired its twin SITE-003870
 JUDGED = {"street_fill", "street_in_another_county", "unit_on_a_plant_record", "business_premises_not_shown"}
 UNIT = re.compile(r"\b(?:ste|suite|unit|rm|room|fl|floor)(?:\b|\d)|#", re.I)
 
@@ -92,11 +93,20 @@ def business_premises(n, seen, pages, street, city):
     return next(filed, "") or next(printed, "")
 
 
+def sam_only(rows):
+    """This batch takes SAM.gov streets only. A street the merged builder took from another source failed no check; it waits for its own batch."""
+    other = [r for r in rows if r["result"] == "street_fill" and "/sam/" not in r["address_ref"]]
+    assert {r["site_id"] for r in other} <= OTHER_SOURCE, "a street from another source is not listed in OTHER_SOURCE"
+    for r in other:
+        r["result"] = "other_source"
+
+
 def build(n, base, store, cache, first):
-    """The merged builder's packet, less HOLDS, a suite on a plant record (an office), and any street that only SAM.gov places at a business."""
+    """The merged builder's SAM.gov streets, less HOLDS, a suite on a plant record (an office), and any street that only SAM.gov places at a business."""
     n.SAM, n.SEEN[:] = sam_ids(store), []
     rows, edits, evidence = T.build(n, base, store, cache, first)
     assert len(n.SEEN) == len(rows), "the builder did not judge each site once"
+    sam_only(rows)
     sites = n.snapshot(base).sites
     pages = own_pages(n, base, sites)
     for row, seen in zip(rows, n.SEEN):

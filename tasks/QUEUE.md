@@ -2,6 +2,7 @@
 
 Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>` · `blocked <YYYY-MM-DD>` · `done`
 
+- [ ] `claimed:atlas-company-websites-1224 2026-12-24` **What companies do, from their own websites.** 9,511 quoted facts on 1,664 companies, held as a packet. OpenAI confirmed 2,519 of the 2,993 it was sent; land only those. First user: a buyer or PIC staff member searching by process or material; check use on 2027-01-24. [Packet](company-websites-2026-12-24/README.md)
 - [ ] `claimed:atlas-1211-forms 2026-12-12` **ATLAS-40/38 regional tubing search.** Show dated company disclosures at the reporting site. John and a PIC supplier researcher will use the directory on 2026-12-14. Check use again on 2027-01-10.
 
 - [ ] `claimed:atlas-1211-marketvis 2026-12-12` **ATLAS-40 regional market matches.** Show which site or organization supplied each selected market and its evidence label. First user John at PIC evaluating a shortlist on 2026-12-14. Check use again on 2027-01-10.
@@ -917,8 +918,44 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-smithers-offers-1223 2026-12-23` **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
 
+- [ ] `claimed:atlas-inspection-sizes-1224 2026-12-24` **Plant sizes from OSHA inspections, outside PIC-18.** 146 sizes on active plants in 38 states, and one closed plant corrected (Viskase, Osceola). [Replay](national-inspection-sizes-2026-12-24/README.md)
+
 - [ ] `claimed:atlas-filing-process-1222 2026-12-23` **ATLAS-33 · Three process values on two plants, from one OSHA log and one Ohio EPA permit.** Little Tikes, Hudson: blow molding. Johns Manville, Milan: rubber calendering and extrusion. Five of the seven approved plants are held. [Replay](pic18-filing-process-2026-12-22/README.md)
 
 - [ ] `claimed:atlas-rest-ohio-streets-1223 2026-12-23` **ATLAS-26 · Streets from dated filings, all of Ohio.** 103 streets, 39 size bands and 85 activity dates by the November rule and the strict filing gate. [Replay](rest-ohio-street-fill-2026-12-23/README.md)
+
+- [ ] `claimed:atlas-census-counties-1224 2026-12-24` **Blank counties, ZIPs and coordinates from the Census geocoder.** 204 counties, 18 ZIPs and 7 coordinates on 229 plants. [Replay](census-counties-2026-12-24/README.md)
+
+- [ ] `claimed:atlas-national-sizes-1224 2026-12-24` **Plant sizes from OSHA filings, outside PIC-18.** 480 sizes on active plants in 45 states. 3,320 stay blank with a reason. [Replay](national-size-bands-2026-12-24/README.md)
+
+- [ ] `claimed:atlas-ita-company-name-1224 2026-12-24` **Let an OSHA size row bind on the filing's company field.** The check changes first; the sizes follow in their own pull request. SCHEMA §4.13, v1.24.4.
+
+- [ ] `claimed:atlas-company-name-sizes-1224 2026-12-24` **Plant sizes from OSHA filings that name the company, not the plant.** 153 sizes in 36 states, 4 in PIC-18. [Replay](company-name-sizes-2026-12-24/README.md)
+
+- [ ] `claimed:atlas-live-size-corrections-1224 2026-12-24` **Four plant sizes withdrawn, two plants marked closed.** Found by reading 160 of the 626 December 24 sizes again. [Replay](live-size-corrections-2026-12-24/README.md)
+
+- [ ] `claimed:atlas-plant-status-1224 2026-12-24` **Plants that closed, moved, or were held twice.** 2 closed, 3 moved away, 3 set to unknown, 13 duplicate rows retired. 167 stay as they were with a reason. First user: PIC staff looking up a plant; check use on 2027-01-24. [Replay](plant-status-2026-12-24/README.md)
+
+- [ ] `claimed:atlas-equipment-wave-3-1224 2026-12-24` **Ohio testing and pilot equipment, wave 3.** 599 instruments and lines at 30 Ohio hosts, 24 access corrections, and 6 industry statements for Ohio faculty. [Replay](equipment-wave-3-2026-12-24/README.md)
+
+- [ ] `claimed:claude-code 2026-12-24` **Trade show refresh (`atlas-shows-1224`).** 322 participation rows at 22 show series, 70 series read again, one Hexion row corrected to Momentive, and 60 next editions listed for the conferences repo. First user: a PIC member choosing 2027 shows. Check use on 2027-01-24. [Replay](trade-show-refresh-2026-12-24/README.md)
+- [ ] `claimed:claude-code 2026-12-24` **Testing and pilot equipment outside Ohio.** 2,494 instruments and lines at 77 hosts in 34 states, and a state filter in the Lab Finder. First user: a company looking for a lab that can test or run its material when no Ohio lab can. Check use on 2027-01-24. [Replay](equipment-national-2026-12-24/README.md)
+- [ ] `claimed:claude-code 2026-12-25` **Tests that 17 labs run for outside customers (`atlas-lab-offers-1225`).** 98 offers at 15 hosts, from the pages read on December 24 and 25. 52 more are held with a reason. First user: a manufacturer who needs a named test run. Check use on 2027-01-25. [Replay](lab-offers-2026-12-25/README.md)
+
+- [ ] `claimed:atlas-archive-kit-1225 2026-12-25` **A script that archives web pages from the owner's laptop.** Seven waiting lists hold 3,808 confirmed facts on 2,156 pages that cannot land until each page has a public archive copy (SCHEMA §4.22, V-66). First user: the repo owner, who runs it. Check use on 2027-01-24. [Replay](archive-kit-2026-12-25/README.md)
+- [ ] `claimed:atlas-archive-kit-extra-lists-1225 2026-12-25` **Four more lists for the archive kit.** The owner chose researchers, company fixes, new-source plants and websites in every state: 1,075 facts on 562 more pages. First user: the repo owner, who runs it after the first seven. Check use on 2027-01-24. [Replay](archive-kit-2026-12-25/README.md)
+
+- [ ] `claimed:atlas-sized-plant-activity-1225 2026-12-25` **Activity dates for the sites sized in December.** 167 sites get the date of the OSHA filing already cited for their size. First user: PIC staff who filter plants by recent activity. Check use on 2027-01-25. [Replay](sized-plant-activity-2026-12-25/README.md).
+
+- [ ] `claimed:atlas-equipment-classes-1225 2026-12-25` **Five new instrument types in the Lab Finder.** XPS, contact angle, particle size, UV-visible, and surface area and porosity (SCHEMA §3.7, v1.24.7). The vocabulary changes first; the instruments move in their own pull request. First user: a company looking for a lab by instrument type. Check use on 2027-01-25.
+
+- [ ] `claimed:antigravity-site-vocab-trim-1225 2026-12-25` **Mechanical leading-whitespace trim on `sites_*.csv` vocab columns.** Trims 13 stray leading spaces (`8` `materials`, `5` `processes`) across 9 `data/sites_*.csv` shards with zero other columns touched and 4 planted-defect checks. First user: SQL/CSV consumers querying site capabilities. Check use on 2027-01-25. [Replay](site-vocab-whitespace-trim-2026-12-25/README.md)
+
+- [ ] `claimed:atlas-new-source-plants-1225 2026-12-25` **New plants from lists the Atlas had not used.** 89 new plants that two readers confirmed, 30 not settled, and 11 status changes proposed. For 53 of the 89, no dated page or filing shows that the plant ran in 2025 or 2026. Review packet only: nothing in `data/`. First user: PIC staff who add plants to the Atlas; check use on 2027-01-25. [Packet](new-source-plants-2026-12-25/README.md)
+
+- [ ] `claimed:antigravity-hq-country-iso2-1225 2026-12-25` **Mechanical `hq_country` ISO 3166-1 alpha-2 normalization (IDEA B-10).** Normalizes 101 non-ISO-2 `hq_country` values across 29 `organizations_*.csv` shards (`USA`/`United States` → `US`, `India` → `IN`, `Germany` → `DE`, `Netherlands` → `NL`) with zero other columns touched and deterministic planted-defect verification. First user: any SQL/CSV consumer filtering organizations by `hq_country`. Check use on 2027-01-25. [Replay](hq-country-iso2-2026-12-25/README.md)
+
+- [ ] `claimed:antigravity-prune-v68-baseline-1225 2026-12-25` **Prune 1 already-passing stale V-68 entry (`ORG-002056`) from `scripts/validate_debt_baseline.json`.** Shrinks the grandfathered V-68 list (`500` → `499`) and clears the validator's stale-baseline warning. First user: `scripts/validate.py` and PR reviewers. Check use on 2027-01-25. [Note](prune-stale-v68-baseline-2026-12-25/README.md)
+- [ ] `claimed:antigravity-site-correction-links-1225 2026-12-25` **1-click pre-filled correction, Lab Finder submission, and researcher removal issue links on the public site (IDEA E-07).** Updates `scripts/build_site.py` and `scripts/test_build_site.py`; zero `data/` edits. First user: companies, testing labs, and researchers visiting the live site; check use on 2027-01-25.
 
 - [ ] `claimed:atlas-sam-streets-1223 2026-12-23` **ATLAS-26 · Streets from SAM.gov, Ohio.** 14 streets where an OSHA or EPA record or the company's own page also places it there. [Replay](sam-street-fill-2026-12-23/README.md)
