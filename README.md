@@ -92,15 +92,23 @@ contact data, tombstone — never delete.
 
 ## Status
 
-**Inventory — 2026-11-22:** recomputed from the canonical CSVs on the head of
-PR #465 (burn-down batches 5 and 6 reverted; the `data/` tree equals commit
-`4ee02127`; validator PASS, 0 errors). The canonical CSVs contain **5,026
-organization rows, 7,196 site rows, 408 ecosystem rows, 1,614 people rows and
-253 program rows**, all statuses and all verification tiers, including candidates
-and tombstones. These are not counts of active companies or unique ultimate
-parents. There are also 7,786 registry-link rows and 47,416 evidence rows.
-Headline cut (operating status active, tiers A–C): 6,481 site rows — 1,488 in
-Ohio, 881 in the PIC-18 counties.
+**Inventory — 2026-12-25:** recomputed from the canonical CSVs on `main` commit
+`0321576` (validator PASS, 0 errors). The canonical CSVs contain **5,026
+organization rows** (`4,842` active, tiers A–C), **7,196 site rows**, **408
+ecosystem rows**, **1,614 people rows**, and **253 program rows** across all
+statuses and verification tiers, including candidates and tombstones. These are
+not counts of active companies or unique ultimate parents. Headline site cut
+(operating status `active`, tiers A–C): **6,455 site rows** — **1,483 in Ohio**
+(**877 in the PIC-18 counties**) and **4,972 outside Ohio**.
+
+Additional canonical layers on `main`: **49,008 evidence rows**, **8,106
+registry-link rows**, **7,180 archive-link rows**, **9,658 `value_basis` rows**,
+**3,209 equipment rows**, **337 live Lab Finder test offerings** across **491
+test methods** and **16 live lab accreditations** (**560 accreditation scope
+methods**), **98 event series** (**1,946 event participation rows**), **606
+site-capability rows** (**565 live**, **41 on `review_hold`**), **365
+relationship rows**, **13 distributor `line_offers` rows**, **61 member rows**,
+and **816 person-identifier links**.
 
 See the [public-count audit](docs/reviews/F5_PUBLIC_COUNTS_2026-10-30.md) for
 current state/county cuts, TRI accounting, evidence/matching refreshes, input
