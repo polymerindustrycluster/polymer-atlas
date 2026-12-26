@@ -19,7 +19,16 @@ produced in a local staging or workshop area; only changes under
 enforced rule, and no script checks it): `tasks/QUEUE.md` is the claim
 ledger, the line you mark `claimed:` before you build. The board is the
 tracker: commitments live in Kaneo, PIC workspace, project ATLAS (the repo's
-declared tracker from 2026-11-22). Decisions live in `DECISIONS.md`.
+declared tracker from 2026-11-22). Find or create the card before you claim,
+put its `ATLAS-<number>` in the queue line and the PR description, and move
+the card as the work moves (owner ruling 2026-12-25). New issues and follow-ups
+get a card, and so does each nightly-watch finding; the GitHub issue the watch
+writes stays as its log. The board is private, so people outside PIC still ask
+for a correction or a removal in a GitHub issue. Anyone who cannot reach the
+board still claims and builds: write `no card` where the number goes, in the
+queue line and the PR. Whoever merges the PR makes sure a card exists and
+puts its number in the PR.
+Decisions live in `DECISIONS.md`.
 Chat (the crosswalk `polymeratlas`) is for messages only: a decision or a
 commitment that exists only in chat does not exist.
 
