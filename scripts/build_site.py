@@ -4080,6 +4080,24 @@ AIR_FILINGS = {
         "EVD-483452": ("elastomers_rubber", "16")}),
     "SITE-000981": ("ORG-000911", "4073758", "P0139406", "2026-04-07", 5, "C", {
         "EVD-484642": ("rubber_calendering", "20"), "EVD-484643": ("rubber_extrusion", "20")}),
+    "SITE-000857": ("ORG-000793", "1109756", "P0126331", "2019-08-08", 7, "C", {
+        "EVD-485801": ("extrusion_unspecified", "17")}),
+    "SITE-000921": ("ORG-000853", "2165547", "P0133356", "2023-01-17", 7, "C", {
+        "EVD-485802": ("foam_fabrication", "26"), "EVD-485803": ("foam_production_unspecified", "20")}),
+    "SITE-001001": ("ORG-000931", "2094975", "P0132617", "2022-11-03", 7, "C", {
+        "EVD-485804": ("foam_production_unspecified", "18")}),
+    "SITE-001103": ("ORG-001022", "2044016", "P0131364", "2022-09-15", 9, "C", {
+        "EVD-485805": ("composites_filament_winding", "29"), "EVD-485806": ("composites_hand_layup", "29"),
+        "EVD-485807": ("composites_spray_up", "29")}),
+    "SITE-001177": ("ORG-001087", "3830453", "P0138309", "2025-09-18", 5, "C", {
+        "EVD-485808": ("coating_applying", "40"), "EVD-485809": ("rubber_calendering", "38 and 6"),
+        "EVD-485810": ("rubber_extrusion", "24 and 25"), "EVD-485811": ("rubber_mixing_compounding", "17 and 19")}),
+    "SITE-001200": ("ORG-001109", "3700706", "P0138169", "2025-07-01", 5, "C", {
+        "EVD-485812": ("composites_rtm_infusion", "23")}),
+    "SITE-001223": ("ORG-001129", "4188170", "P0140044", "2026-07-13", 6, "C", {
+        "EVD-485813": ("coating_applying", "22"), "EVD-485814": ("pulverizing_grinding_resin", "35")}),
+    "SITE-001224": ("ORG-001130", "3353775", "P0136078", "2024-12-30", 6, "C", {
+        "EVD-485815": ("coating_applying", "31"), "EVD-485816": ("rubber_mixing_compounding", "135")}),
 }
 
 
@@ -4129,7 +4147,7 @@ def air_filing(site, row):
         if (site_address(site) != "381 W WILBETH RD, Akron, OH 44301"
                 or hashlib.sha256(detail.encode()).hexdigest() != "61cf52bca0df043d68920f4b9e6c523cf379caf2925feb46468db97ec63a31b1"):
             return None
-    link = f'<a href="https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid={doc}" rel="noopener nofollow">'
+    link = f'<a href="https://h14221.hylandcloudgov.com/publicportal/ViewDocument.aspx?docid={doc}" rel="noopener nofollow">'
     return f'{link}Ohio EPA permit {permit} · eDocument {doc}</a> · {page} · Premises p. {premises}'
 
 

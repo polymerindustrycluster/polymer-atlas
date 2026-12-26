@@ -1,0 +1,17 @@
+site_id,process,docid,permit,issued,holder,address,premises_page,excerpt,page,excerpt_2,page_2
+SITE-000857,extrusion_unspecified,1109756,P0126331,2019-08-08,Dimex LLC,"28305 State Route 7, Marietta, OH 45750",7,"polyvinyl chloride, thermoplastic elastomer and polyethylene pelletizing and extrusion line",17,,
+SITE-000921,foam_fabrication,2165547,P0133356,2023-01-17,"FXI, Inc. Spencerville","200 E NORTH ST, Spencerville, OH 45887",7,Use of spray on adhesive for foam fabrication activities at various locations in the plant,26,,
+SITE-000921,foam_production_unspecified,2165547,P0133356,2023-01-17,"FXI, Inc. Spencerville","200 E NORTH ST, Spencerville, OH 45887",7,"Production of flexible and rigid foam on the ""Slabstock"" foam machine",20,,
+SITE-001001,foam_production_unspecified,2094975,P0132617,2022-11-03,Lear Corporation Hebron Plant,"180 North High Street, Hebron, OH 43025",7,Molded polyurethane foam manufacturing operation,18,,
+SITE-001103,composites_filament_winding,2044016,P0131364,2022-09-15,"Plas-Tanks Industries, Inc.","39 Standen Drive, Hamilton, OH 45015-2209",9,"Fiberglass tank fabrication using spray, filament winding, and hand layup",29,,
+SITE-001103,composites_hand_layup,2044016,P0131364,2022-09-15,"Plas-Tanks Industries, Inc.","39 Standen Drive, Hamilton, OH 45015-2209",9,"Fiberglass tank fabrication using spray, filament winding, and hand layup",29,,
+SITE-001103,composites_spray_up,2044016,P0131364,2022-09-15,"Plas-Tanks Industries, Inc.","39 Standen Drive, Hamilton, OH 45015-2209",9,"Fiberglass tank fabrication using spray, filament winding, and hand layup",29,,
+SITE-001177,coating_applying,3830453,P0138309,2025-09-18,Roppe Corporation,"1602 N UNION ST, Fostoria, OH 44830-1158",5,Rubber UV Coating Line,40,,
+SITE-001177,rubber_calendering,3830453,P0138309,2025-09-18,Roppe Corporation,"1602 N UNION ST, Fostoria, OH 44830-1158",5,Calendar Line 1 (warm-up mill and calendar mill),38,fabricated rubber products manufacturing facility,6
+SITE-001177,rubber_extrusion,3830453,P0138309,2025-09-18,Roppe Corporation,"1602 N UNION ST, Fostoria, OH 44830-1158",5,"Kon Kure line 2 with autoclave, extruder, and mill",24,"pounds each of rubber milled, extruded, and cured",25
+SITE-001177,rubber_mixing_compounding,3830453,P0138309,2025-09-18,Roppe Corporation,"1602 N UNION ST, Fostoria, OH 44830-1158",5,"Banbury Mixing Operation (banbury mixer 3, warm-up mill, conveyors, and cooling racks)",17,"6,600 lbs rubber processed/hr",19
+SITE-001200,composites_rtm_infusion,3700706,P0138169,2025-07-01,Shelter Works,"3691 St Rte 4, Bucyrus, OH 44820",5,Light Resin Transfer Molding Closed,23,,
+SITE-001223,coating_applying,4188170,P0140044,2026-07-13,"Style Crest Enterprises, Inc.","600 Hagerty Dr., Fremont, OH 43420",6,"Adhesive coating of plastic parts (e.g., mobile home vinyl skirt) and equipment cleaning",22,,
+SITE-001223,pulverizing_grinding_resin,4188170,P0140044,2026-07-13,"Style Crest Enterprises, Inc.","600 Hagerty Dr., Fremont, OH 43420",6,PVC Pulverizer Mill No. 9 with baghouse,35,,
+SITE-001224,coating_applying,3353775,P0136078,2024-12-30,"SumiRiko Ohio, Incorporated","320 Snider Road, Bluffton, OH 45817",6,Automatic adhesive spray machine No. 8 (B361-1) miscellaneous metal parts coating operation,31,,
+SITE-001224,rubber_mixing_compounding,3353775,P0136078,2024-12-30,"SumiRiko Ohio, Incorporated","320 Snider Road, Bluffton, OH 45817",6,rubber compound banbury mixer,135,,
