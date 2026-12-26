@@ -1621,6 +1621,9 @@ class RealDataHeadlineTest(unittest.TestCase):
                     self.assertNotIn(r["claim_detail"], csv_text)
 
     def test_evidence_tables_print_urls_not_citation_prose(self):
+        moved = build_site.evidence_table([dict(claim_type="scope", source_ref=build_site.OLD_PORTAL + "ViewDocument.aspx?docid=1201698")], "x")
+        self.assertEqual(re.findall(r'href="([^"]*)"', moved), [build_site.PORTAL + "ViewDocument.aspx?docid=1201698"])
+        self.assertNotIn("edocpub.epa.ohio.gov", moved)
         shown = 0
         for table, recs in (("organizations", self.atlas.orgs), ("ecosystem", self.atlas.eco)):
             for rec in recs.values():
