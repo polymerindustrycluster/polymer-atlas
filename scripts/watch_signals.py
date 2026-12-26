@@ -63,9 +63,9 @@ USER_AGENT = (
     "(+https://github.com/polymerindustrycluster/polymer-atlas; "
     "contact: polymerindustrycluster@users.noreply.github.com)"
 )
-SEC_USER_AGENT = (
-    "PolymerIndustryCluster AtlasSignalMonitor/1.0 "
-    "(polymerindustrycluster@users.noreply.github.com)"
+SEC_USER_AGENT = os.environ.get(
+    "ATLAS_SEC_USER_AGENT",
+    "PolymerIndustryCluster info@polymerindustrycluster.org",
 )
 
 PIC18_COUNTIES = {
@@ -399,20 +399,57 @@ def load_atlas_universe(
 
     # Optional overlay from a review packet (in-memory only; never edits data/)
     if extra_sources_csv and os.path.exists(extra_sources_csv):
+        eco_map: dict[str, dict] = {}
+        eco_path = os.path.join(repo_root, "data", "ecosystem.csv")
+        if os.path.exists(eco_path):
+            with open(eco_path, newline="", encoding="utf-8") as ef:
+                for er in csv.DictReader(ef):
+                    eco_map[(er.get("org_id") or "").strip()] = er
         with open(extra_sources_csv, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 oid = (r.get("org_id") or "").strip()
-                if oid not in orgs:
-                    continue
                 nr = (r.get("proposed_newsroom_url") or r.get("newsroom_url") or "").strip()
                 fd = (r.get("proposed_feed_url") or r.get("newsroom_feed_url") or "").strip()
-                if nr and not orgs[oid]["newsroom_url"]:
-                    if same_reg_domain(nr, orgs[oid]["website"]):
-                        orgs[oid]["newsroom_url"] = nr
+                if oid in orgs:
+                    if nr and not orgs[oid]["newsroom_url"]:
+                        if same_reg_domain(nr, orgs[oid]["website"]):
+                            orgs[oid]["newsroom_url"] = nr
+                            orgs[oid]["extra_source"] = True
+                    if fd and not orgs[oid]["newsroom_feed_url"]:
+                        orgs[oid]["newsroom_feed_url"] = fd
                         orgs[oid]["extra_source"] = True
-                if fd and not orgs[oid]["newsroom_feed_url"]:
-                    orgs[oid]["newsroom_feed_url"] = fd
-                    orgs[oid]["extra_source"] = True
+                elif oid in eco_map and (nr or fd):
+                    er = eco_map[oid]
+                    site = (er.get("website") or r.get("website") or "").strip()
+                    valid_nr = nr if (nr and site and same_reg_domain(nr, site)) else ""
+                    if not (valid_nr or fd):
+                        continue
+                    orgs[oid] = {
+                        "org_id": oid,
+                        "legal_name": (er.get("legal_name") or r.get("display_name") or oid).strip(),
+                        "trade_names": "",
+                        "display_name": (r.get("display_name") or er.get("legal_name") or oid).strip(),
+                        "status": "active",
+                        "verification_tier": (er.get("verification_tier") or "B").strip(),
+                        "hq_city": (er.get("hq_city") or "").strip(),
+                        "hq_state": (er.get("hq_state") or "OH").strip().upper(),
+                        "website": site,
+                        "newsroom_url": valid_nr,
+                        "newsroom_feed_url": fd,
+                        "monitor_watch": False,
+                        "liveness_signal": "",
+                        "last_activity_evidence_date": "",
+                        "is_pic_member": True,
+                        "member_tier": "Ecosystem Member",
+                        "in_pic18": True,
+                        "in_ohio": True,
+                        "oh_counties": [],
+                        "priority_tier": "PIC_MEMBER",
+                        "priority_rank": PRIORITY_ORDER["PIC_MEMBER"],
+                        "sec_ciks": [],
+                        "shard": "data/ecosystem.csv",
+                        "extra_source": True,
+                    }
 
     return orgs
 
@@ -669,7 +706,14 @@ class _NewsroomHTMLParser(HTMLParser):
             rel = ad.get("rel", "").lower()
             ltype = ad.get("type", "").lower()
             href = ad.get("href", "").strip()
-            if "alternate" in rel and href and ("rss" in ltype or "atom" in ltype or "xml" in ltype):
+            if (
+                "alternate" in rel
+                and href
+                and ("rss" in ltype or "atom" in ltype or "xml" in ltype)
+                and "oembed" not in ltype
+                and "oembed" not in href.lower()
+                and "comments/feed" not in href.lower()
+            ):
                 self.alternate_feeds.append({
                     "url": urllib.parse.urljoin(self.base_url, href),
                     "type": ltype,

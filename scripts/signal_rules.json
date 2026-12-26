@@ -235,7 +235,8 @@
       "keywords": [
         "\\bacquir(e|es|ed|ing)\\b",
         "\\bacquisition\\s+of\\b",
-        "\\bmerg(er|es|ed|ing)\\s+with\\b",
+        "\\bmerger\\b",
+        "\\bmerg(es|ed|ing)\\s+with\\b",
         "\\bacquired\\s+by\\b",
         "\\bdivest(s|ed|ing|iture)?\\b",
         "\\bspin[- ]?off\\b",

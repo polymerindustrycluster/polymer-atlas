@@ -306,6 +306,40 @@ class TestWatchSignals(unittest.TestCase):
         self.assertEqual(res["proposed_newsroom_url"], "")
         self.assertEqual(res["verdict"], "NO_NEWSROOM_FOUND")
 
+    def test_11_oembed_filtered_and_standalone_merger_detected(self) -> None:
+        html_bytes = b"""<html><head>
+          <link rel="alternate" type="text/xml+oembed" href="https://example.com/wp-json/oembed/1.0/embed?format=xml" />
+          <link rel="alternate" type="application/rss+xml" href="https://example.com/comments/feed/" />
+          <link rel="alternate" type="application/rss+xml" href="https://example.com/feed/" />
+        </head><body></body></html>"""
+        parsed = ws.parse_html_newsroom(html_bytes, "https://example.com/news/")
+        self.assertEqual([f["url"] for f in parsed["alternate_feeds"]], ["https://example.com/feed/"])
+
+        org = {
+            "org_id": "ORG-000372",
+            "display_name": "Huntsman Corporation",
+            "legal_name": "Huntsman Corporation",
+            "hq_state": "TX",
+            "priority_tier": "PIC_MEMBER",
+            "priority_rank": 1,
+            "member_tier": "Investing Partners",
+            "monitor_watch": False,
+            "status": "active",
+        }
+        c = ws.classify_item(
+            {
+                "source_type": "rss_feed",
+                "title": "Olin and Huntsman Announce Expected January 4 Closing Date for Merger",
+                "url": "https://www.huntsman.com/news/merger",
+                "published_date": "2026-12-18",
+                "excerpt": "",
+            },
+            self.compiled,
+            org,
+        )
+        self.assertIsNotNone(c)
+        self.assertIn("ma_acquisition", {s["id"] for s in c["atlas_signals"]})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
