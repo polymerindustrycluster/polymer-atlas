@@ -1560,8 +1560,10 @@ Asked as multiple choice. The text after each quoted answer is Claude's summary.
 
 1. **New labs: "Accept certificates (Recommended)".** An official A2LA accreditation certificate may prove what a new lab does. The first use is the Smithers lab in Ravenna. Not yet in force:
    it needs a SCHEMA revision and a route in the evidence check.
-2. **Trade name of ORG-001003: "Remove it (Recommended)".** The name held a person's name, which AGENTS.md §6 bars. In force with this entry.
-3. **Old Ohio EPA links: "Fix them (Recommended)".** The question said 19 stored links. Seven change in the data. The other twelve are in evidence rows, which are never edited, so the site
-   sends readers to the new address instead. In force with this entry.
+2. **Trade name of ORG-001003: "Remove it (Recommended)".** The name was "OPC" with a person's name in brackets, which AGENTS.md §6 bars. The
+   person's name is gone. "OPC" stays: the OSHA filing that proves the plant's street (EVD-484695) uses that name for the company. In force with this entry.
+3. **Old Ohio EPA links: "Fix them (Recommended)".** The question said 19 stored links. Seven change in the data. The other twelve are in evidence rows, which keep what they cited: the merge check
+   refuses these rows if they are edited. Pages show ten of the twelve, and those links now open the new address. The other two sit in the notes of EVD-483000 and EVD-483001,
+   which no page shows. In force with this entry.
 
 **Decided by:** the repo owner, in session, 2026-12-26.
