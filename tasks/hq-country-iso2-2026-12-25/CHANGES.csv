@@ -1,0 +1,102 @@
+shard,org_id,legal_name,hq_state,before_hq_country,after_hq_country
+organizations_AR.csv,ORG-003673,"River Bend Molding, Inc.",AR,United States,US
+organizations_AZ.csv,ORG-003978,"Republic Services, Inc.",AZ,USA,US
+organizations_CA.csv,ORG-003301,Ebert Composites Corporation,CA,United States,US
+organizations_CA.csv,ORG-003648,Innovative Rotational Molding Inc.,CA,USA,US
+organizations_CA.csv,ORG-003664,"Pelican Products, Inc.",CA,United States,US
+organizations_CA.csv,ORG-003674,Ronco Plastics Inc.,CA,United States,US
+organizations_CA.csv,ORG-003675,Roto Dynamics Inc.,CA,United States,US
+organizations_CA.csv,ORG-003682,"SKB Cases, LLC",CA,United States,US
+organizations_CA.csv,ORG-003690,"TrafFix Devices, Inc.",CA,United States,US
+organizations_CA.csv,ORG-004025,"Adhesive Products, Inc.",CA,USA,US
+organizations_CO.csv,ORG-003276,Viega LLC,CO,United States,US
+organizations_DE.csv,ORG-003975,"The LYCRA Company, LLC",DE,USA,US
+organizations_DE.csv,ORG-003983,Croda Inc.,DE,USA,US
+organizations_FL.csv,ORG-003977,"Ravago Holdings America, Inc.",FL,USA,US
+organizations_IA.csv,ORG-003634,Centro Inc.,IA,USA,US
+organizations_IA.csv,ORG-003984,"Vogel Paint, Inc.",IA,USA,US
+organizations_ID.csv,ORG-003291,"Best Bath Systems, Inc.",ID,United States,US
+organizations_ID.csv,ORG-003306,"Fiber Care Baths, Inc.",ID,United States,US
+organizations_IL.csv,ORG-003278,"Wegener Welding, LLC",IL,United States,US
+organizations_IL.csv,ORG-003660,Norix Group Inc.,IL,USA,US
+organizations_IL.csv,ORG-004021,Vivify Specialty Ingredients,IL,USA,US
+organizations_IN.csv,ORG-003303,"Elliott Company of Indianapolis, Inc.",IN,United States,US
+organizations_IN.csv,ORG-003642,Fibertech Plastics,IN,USA,US
+organizations_IN.csv,ORG-003649,Integrity Rotational Molding LLC,IN,USA,US
+organizations_IN.csv,ORG-003650,Jeco Plastic Products LLC,IN,USA,US
+organizations_IN.csv,ORG-003657,MAKS Plastics LLC,IN,USA,US
+organizations_IN.csv,ORG-003662,Park Plastic Products,IN,USA,US
+organizations_IN.csv,ORG-004024,"ACE Extrusion, LLC",IN,USA,US
+organizations_INTL.csv,ORG-004018,Sudarshan Chemical Industries Limited,,India,IN
+organizations_INTL.csv,ORG-004019,Susonity Commercial GmbH,,Germany,DE
+organizations_INTL.csv,ORG-004022,VMI Holland B.V.,,Netherlands,NL
+organizations_KS.csv,ORG-003679,Scientific Plastics Co.,KS,United States,US
+organizations_MI.csv,ORG-003295,Compeng Composite Solutions LLC,MI,United States,US
+organizations_MI.csv,ORG-003302,"EJ Group, Inc.",MI,United States,US
+organizations_MI.csv,ORG-003651,Jer-Den Plastics Inc.,MI,USA,US
+organizations_MI.csv,ORG-003659,Michiana Rotational Molding,MI,USA,US
+organizations_MI.csv,ORG-003676,Roto Plastics Corporation,MI,United States,US
+organizations_MI.csv,ORG-003688,Three 60 Corp.,MI,United States,US
+organizations_MI.csv,ORG-003980,"Vibracoustic USA, Inc.",MI,USA,US
+organizations_MI.csv,ORG-004023,"X-Rite, Inc.",MI,USA,US
+organizations_MI.csv,ORG-004029,Avon Protection,MI,USA,US
+organizations_MN.csv,ORG-003644,Gemstar Manufacturing,MN,USA,US
+organizations_MN.csv,ORG-003654,Landscape Structures Inc.,MN,USA,US
+organizations_MN.csv,ORG-003656,Lindar Corporation,MN,USA,US
+organizations_MN.csv,ORG-003671,Revolv Manufacturing,MN,United States,US
+organizations_MN.csv,ORG-003672,Rhino Inc.,MN,United States,US
+organizations_MN.csv,ORG-003685,Strike Tool,MN,United States,US
+organizations_MN.csv,ORG-003687,Tank Holding Corp.,MN,United States,US
+organizations_MO.csv,ORG-004028,"Aspen Products, Inc.",MO,USA,US
+organizations_NC.csv,ORG-004027,Archer Advanced Rubber Components,NC,USA,US
+organizations_ND.csv,ORG-003661,Dakota Molding Inc.,ND,USA,US
+organizations_NH.csv,ORG-004033,"Brueckner Group USA, Inc.",NH,USA,US
+organizations_NJ.csv,ORG-003290,"Avinthia, Inc.",NJ,United States,US
+organizations_NJ.csv,ORG-003985,"Elementis Specialties, Inc.",NJ,USA,US
+organizations_NJ.csv,ORG-004020,United Mineral & Chemical Corporation,NJ,USA,US
+organizations_NJ.csv,ORG-004032,Borealis Compounds Inc,NJ,USA,US
+organizations_NY.csv,ORG-003287,"An-Cor Industrial Plastics, Inc.",NY,United States,US
+organizations_NY.csv,ORG-003635,Chem-Tainer Industries Inc.,NY,USA,US
+organizations_NY.csv,ORG-003643,Formed Plastics Inc.,NY,USA,US
+organizations_NY.csv,ORG-003976,Mitsubishi International Corporation,NY,USA,US
+organizations_NY.csv,ORG-004017,"Specialty Silicone Products, Inc.",NY,USA,US
+organizations_OH.csv,ORG-004026,Anderson International Corp,OH,USA,US
+organizations_OH.csv,ORG-004031,Axcess Infrastructure,OH,USA,US
+organizations_OK.csv,ORG-003677,RotoMoldUSA,OK,United States,US
+organizations_OR.csv,ORG-004030,Avpowers LLC,OR,USA,US
+organizations_SD.csv,ORG-003308,"Fiberglass Specialties, Inc.",SD,United States,US
+organizations_TX.csv,ORG-003282,WL Plastics,TX,United States,US
+organizations_TX.csv,ORG-003283,"Zurn PEX, Inc.",TX,United States,US
+organizations_TX.csv,ORG-003289,Armortex,TX,United States,US
+organizations_TX.csv,ORG-003293,"Champion Fiberglass, Inc.",TX,United States,US
+organizations_TX.csv,ORG-003296,Composite Access Products,TX,United States,US
+organizations_TX.csv,ORG-003297,"Cooling Tower Resources, Inc.",TX,United States,US
+organizations_TX.csv,ORG-003300,Diab Americas LP,TX,United States,US
+organizations_TX.csv,ORG-003309,"Fibergrate Composite Structures, Inc.",TX,United States,US
+organizations_TX.csv,ORG-003633,Centex Rotomolding,TX,USA,US
+organizations_TX.csv,ORG-003637,DFW Plastics Inc.,TX,USA,US
+organizations_TX.csv,ORG-003669,"Portacool, LLC",TX,United States,US
+organizations_TX.csv,ORG-003680,Scribner Plastics,TX,United States,US
+organizations_TX.csv,ORG-003979,TPC Group Inc.,TX,USA,US
+organizations_TX.csv,ORG-003981,"Waste Management, Inc.",TX,USA,US
+organizations_UT.csv,ORG-003646,Hive Plastics,UT,USA,US
+organizations_WA.csv,ORG-003298,Coriolis Composites USA Inc,WA,United States,US
+organizations_WA.csv,ORG-003299,Corrosion Companies Inc.,WA,United States,US
+organizations_WA.csv,ORG-003655,Legend Brands Inc.,WA,USA,US
+organizations_WA.csv,ORG-003683,"SmaK Plastics, Inc.",WA,United States,US
+organizations_WI.csv,ORG-003281,"Wisconsin Tubing, LLC",WI,United States,US
+organizations_WI.csv,ORG-003307,"FiberPro, Inc.",WI,United States,US
+organizations_WI.csv,ORG-003639,Douglas Dynamics Inc.,WI,USA,US
+organizations_WI.csv,ORG-003641,Fibeco Corporation,WI,USA,US
+organizations_WI.csv,ORG-003647,Horizon Manufacturing Group,WI,USA,US
+organizations_WI.csv,ORG-003652,Johnson Outdoors Inc.,WI,USA,US
+organizations_WI.csv,ORG-003653,Yamaha Marine Rotational Molders,WI,USA,US
+organizations_WI.csv,ORG-003658,The Metal Ware Corporation,WI,USA,US
+organizations_WI.csv,ORG-003665,Plasticraft Corporation,WI,United States,US
+organizations_WI.csv,ORG-003670,Redline Plastics,WI,United States,US
+organizations_WI.csv,ORG-003678,"Royal Basket Trucks, Inc.",WI,United States,US
+organizations_WI.csv,ORG-003681,Seljan Company Inc.,WI,United States,US
+organizations_WI.csv,ORG-003686,"T3 Manufacturing, Inc.",WI,United States,US
+organizations_WI.csv,ORG-003982,"Applied Material Solutions, Inc.",WI,USA,US
+organizations_WI.csv,ORG-003986,Ellsworth Adhesives,WI,USA,US
+organizations_WY.csv,ORG-003636,Cowboy State Plastics,WY,USA,US

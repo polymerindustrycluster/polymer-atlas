@@ -50,7 +50,7 @@ class Fake(BaseHTTPRequestHandler):
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             if s.refuse > 0:
                 s.refuse -= 1
-                return self.reply(429, b"slow down", Retry_After="0")
+                return self.reply(429, b"slow down", Retry_After=str(s.retry_after))
             rows = [[ts, q["url"], f"D{hash(b)}"] for ts, b in sorted(s.copies.get(q["url"], {}).items(), key=lambda x: x[0])
                     if b and q["from"] <= ts[:8] <= q["to"] and ts not in s.unlisted]
             return self.reply(200, [["timestamp", "original", "digest"]] + rows if rows else [])
@@ -93,7 +93,7 @@ class CaptureTest(unittest.TestCase):
         self.s.daemon_threads = True
         self.s.lock, self.s.log, self.s.copies, self.s.plan = threading.Lock(), [], {}, {}
         self.s.jobs, self.s.moves, self.s.lands = {}, {}, {}
-        self.s.refuse, self.s.hold, self.s.elsewhere, self.s.echo, self.s.unlisted = 0, False, "", "", set()
+        self.s.refuse, self.s.retry_after, self.s.hold, self.s.elsewhere, self.s.echo, self.s.unlisted = 0, "0", False, "", "", set()
         threading.Thread(target=self.s.serve_forever, daemon=True).start()
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
@@ -373,6 +373,120 @@ class CaptureTest(unittest.TestCase):
                 secret="wrongsecret", code=2)
         self.assertIn("did not accept the keys", self.said)
         self.assertNotIn("Daemon pausing", self.said)
+
+    def read_captures(self, name):
+        with open(self.dir / "captures" / name / "captures.csv", newline="", encoding="utf-8") as fh:
+            return list(csv.DictReader(fh))
+
+    def test_daemon_defers_failing_pages_caps_attempts_and_finishes_later_list(self):
+        dead = [f"https://dead{i}.example.com/" for i in range(12)]
+        good1 = [f"https://good{i}.example.com/" for i in range(24)]
+        good2 = "https://list2.example.com/"
+        for u in dead:
+            self.s.plan[u] = "bad-gateway"
+        for u in good1 + [good2]:
+            self.s.plan[u] = (ago(0), page(Q))
+        l1 = self.list(*((u, Q) for u in dead + good1), name="one")
+        l2 = self.list((good2, Q), name="two")
+        # Seed list 1 with an aborted first run so the dead pages sit at the head with TRY_AGAIN.
+        self.go(l1, "--workers", "1", "--no-archive-links", code=2)
+        before = len(self.s.log)
+        self.go(l1, l2, "--workers", "1", "--daemon", "--max-page-attempts", "3",
+                "--cooldown-minutes", "0.0001", "--max-cycles", "12", "--no-archive-links")
+        r1 = {r["url"]: r["result"] for r in self.read_captures("one")}
+        r2 = {r["url"]: r["result"] for r in self.read_captures("two")}
+        for u in good1:
+            self.assertEqual(r1.get(u), "ADMITTED", f"list 1 good page missed: {u}")
+        self.assertEqual(r2.get(good2), "ADMITTED", "list 2 good page was starved")
+        daemon_saves = {}
+        for m, path, _ in self.s.log[before:]:
+            if m == "POST":
+                daemon_saves[path] = daemon_saves.get(path, 0) + 1
+        for u in dead:
+            self.assertLessEqual(daemon_saves.get(u, 0), 3, f"dead page exceeded cap: {u}")
+            self.assertEqual(r1.get(u), "TRY_AGAIN")
+        self.assertIn("12 page(s) exhausted after 3 attempts", self.said)
+        self.assertIn("Daemon complete after", self.said)
+
+    def test_daemon_fresh_start_does_not_starve_later_list(self):
+        dead = [f"https://fdead{i}.example.com/" for i in range(12)]
+        good1 = [f"https://fgood{i}.example.com/" for i in range(24)]
+        good2 = "https://flist2.example.com/"
+        for u in dead:
+            self.s.plan[u] = "bad-gateway"
+        for u in good1 + [good2]:
+            self.s.plan[u] = (ago(0), page(Q))
+        l1 = self.list(*((u, Q) for u in dead + good1), name="one")
+        l2 = self.list((good2, Q), name="two")
+        self.go(l1, l2, "--workers", "1", "--daemon", "--max-page-attempts", "3",
+                "--cooldown-minutes", "0.0001", "--max-cycles", "12", "--no-archive-links")
+        r1 = {r["url"]: r["result"] for r in self.read_captures("one")}
+        r2 = {r["url"]: r["result"] for r in self.read_captures("two")}
+        for u in good1:
+            self.assertEqual(r1.get(u), "ADMITTED")
+        self.assertEqual(r2.get(good2), "ADMITTED")
+        counts = {}
+        for u in self.saves():
+            counts[u] = counts.get(u, 0) + 1
+        for u in dead:
+            self.assertLessEqual(counts.get(u, 0), 3)
+
+    def test_daemon_retry_held_caps_attempts_and_exits(self):
+        u = "https://held-daemon.example.com/"
+        self.s.plan[u] = "blocked-url"
+        rows = self.go(self.list((u, Q)), "--workers", "1", "--daemon", "--retry-held",
+                       "--max-page-attempts", "3", "--max-cycles", "10", "--cooldown-minutes", "0.0001",
+                       "--no-archive-links")
+        self.assertEqual([r["result"] for r in rows], ["HELD"])
+        self.assertEqual(len(self.saves()), 3)
+        self.assertIn("1 page(s) exhausted after 3 attempts", self.said)
+
+    def test_daemon_limit_applies_across_entire_run(self):
+        dead = [f"https://limdead{i}.example.com/" for i in range(12)]
+        for u in dead:
+            self.s.plan[u] = "bad-gateway"
+        self.go(self.list(*((u, Q) for u in dead)), "--workers", "1", "--daemon", "--limit", "9",
+                "--max-cycles", "5", "--cooldown-minutes", "0.0001", "--no-archive-links")
+        self.assertLessEqual(len(self.saves()), 9)
+        self.assertEqual(len(self.saves()), 9)
+        self.assertIn("--limit reached", self.said)
+
+    def test_daemon_honors_retry_after_longer_than_cooldown(self):
+        sys.path.insert(0, str(HERE))
+        import capture
+        self.assertEqual(capture.parse_retry_after(" 7200 "), 7200)
+        self.assertEqual(capture.parse_retry_after(""), 0)
+        self.assertEqual(capture.parse_retry_after("invalid"), 0)
+        u = "https://retry-after.example.com/"
+        self.s.copies[u] = {ago(2): page(Q)}
+        self.s.refuse, self.s.retry_after = 1, "7200"
+        l1 = self.list((u, Q))
+        saved = (capture.BASE, capture.OUT, capture.STATE, capture.PACE, capture.WAIT, capture.time.sleep)
+        sleeps = []
+        orig_sleep = saved[5]
+        try:
+            capture.BASE = f"http://127.0.0.1:{self.s.server_port}"
+            capture.OUT = self.dir / "captures"
+            capture.STATE = self.dir / "state"
+            capture.PACE = dict.fromkeys(capture.PACE, 0.0)
+            capture.WAIT = capture.WAIT | {"poll": .01, "retry": (.01,), "429": 1.0, "429max": 10.0}
+            capture.time.sleep = lambda sec: sleeps.append(sec) if sec >= 60 else orig_sleep(min(sec, 0.01))
+            capture.main([str(l1), "--look-only", "--daemon", "--cooldown-minutes", "60",
+                          "--max-cycles", "2", "--no-archive-links"])
+        finally:
+            capture.BASE, capture.OUT, capture.STATE, capture.PACE, capture.WAIT, capture.time.sleep = saved
+        self.assertIn(7200.0, sleeps)
+        self.assertEqual([r["result"] for r in self.read_captures("one")], ["ADMITTED"])
+
+    def test_missing_explicit_archive_links_fails_closed(self):
+        u = "https://missing-links.example.com/"
+        self.s.copies[u] = {ago(2): page(Q)}
+        missing = self.dir / "does-not-exist.csv"
+        self.go(self.list((u, Q)), "--archive-links", missing, "--look-only", code=1)
+        self.assertIn("--archive-links file not found", self.said)
+        self.assertIn("does-not-exist.csv", self.said)
+        rows = self.go(self.list((u, Q)), "--no-archive-links", "--look-only", code=0)
+        self.assertEqual([r["result"] for r in rows], ["ADMITTED"])
 
 
 if __name__ == "__main__":

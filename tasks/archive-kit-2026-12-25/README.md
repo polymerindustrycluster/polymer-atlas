@@ -55,16 +55,16 @@ archive keeps asking us to slow down, the script stops and says so. Wait a few h
 
 ### Unattended mode & reusing `data/archive_links.csv`
 
-By default, `capture.py` pre-seeds known snapshots from `data/archive_links.csv` (matching by `same_page()` inside the two-year window minus the 60-day margin) before querying Wayback CDX or Save Page Now — skipping redundant lookups on ~252 waiting URLs (436 facts across Lists 1–11) while still replaying each snapshot and checking every quote through `check_evidence_binding.capture_text()`. Pass `--no-archive-links` to disable pre-seeding.
+By default, `capture.py` pre-seeds known snapshots from `data/archive_links.csv` when present (matching by `same_page()` inside the two-year window minus the 60-day margin) before querying Wayback CDX or Save Page Now — skipping redundant lookups on ~254 waiting URLs (435 facts across Lists 1–11) while still replaying each snapshot and checking every quote through `check_evidence_binding.capture_text()`. Pass `--no-archive-links` to disable pre-seeding, or `--archive-links PATH` to require a specific CSV (a missing explicit path exits with an error).
 
 To run all eleven lists hands-off on a laptop or NAS across Wayback rate-limit cooldowns:
 
 ```bash
-python3 tasks/archive-kit-2026-12-25/capture.py --daemon --cooldown-minutes 60 \
+python3 tasks/archive-kit-2026-12-25/capture.py --daemon --cooldown-minutes 60 --max-page-attempts 3 \
   tasks/archive-kit-2026-12-25/waiting/{1-processes,2-materials,3-markets,4-certifications,5-websites,6-owners,7-founding-years,8-researchers,9-company-fixes,10-new-source-plants,11-websites-every-state}.csv
 ```
 
-Fatal stops (Ctrl-C, bad keys, or write errors) still exit immediately without retrying.
+In `--daemon` mode, each cycle runs untried pages across all lists before retrying pages that failed in an earlier cycle, so failing pages at the head of list 1 never starve later pages or lists. Each page is capped at `--max-page-attempts` (default `3`, including held pages under `--retry-held`); once a page hits the cap, the daemon skips it for the rest of the run and exits `0` cleanly when no eligible pages remain. `--limit` applies across the entire daemon run rather than resetting each cycle, and a server `Retry-After` longer than `--cooldown-minutes` extends the sleep to match. Fatal stops (Ctrl-C, bad keys, or write errors) still exit immediately without retrying.
 
 ## The lists
 
