@@ -1,0 +1,31 @@
+# Stateless Batch-API Enrichment Pipeline & Reusable Packet Integrator
+
+Built by: Antigravity (Google)
+Branch: `agent/antigravity/batch-enrichment-pipeline-2026-12-25`
+First user: any contributor or orchestrator running low-cost cross-family enrichment batches. Check use on 2027-01-25.
+
+**Tooling only — touches zero files under `data/`.**
+
+## What this adds
+
+1. `scripts/batch_enrich.py` — offline Batch-API extraction and blind cross-family verification pipeline:
+   - `estimate`: prices projected batch token/USD spend before scale-up (AGENTS.md §2a rule 8a).
+   - `prepare-extract`: builds provider-native Batch API JSONL (`openai`, `anthropic`, `gemini`, `generic`) over exact `check_evidence_binding.capture_text()` main text and live controlled vocabularies (`docs/schema/vocab.json`, enforcing `RING3_PROCESSES` only on Ring 3).
+   - `ingest-extract`: parses Family A batch output and deterministically filters out invented tokens, wrong-ring processes, quotes under 20 characters, off-domain URLs, personal emails / direct or mobile phones (AGENTS.md §6), already-held values, duplicates, and quotes that do not replay verbatim in `capture_text()` — before spending a verifier token.
+   - `prepare-verify`: enforces cross-family separation (`builder_family != reader_family`), injects deterministic seeded planted negatives (`wrong_vocab_claim` and `other_company_quote`), and emits blind Batch API JSONL + sealed `PLANTS_KEY.csv`.
+   - `score-verify`: scores Family B output against the sealed plant key; enforces the stop line (fails closed with `HOLD_BATCH` and writes no `ADMITTED.csv` if planted false accepts exceed threshold); emits `ADMITTED.csv`, `READS.csv`, `ESCALATE.csv`, `HELD.csv`, and `SCORECARD.json`.
+
+2. `scripts/packet_integrator.py` — one reusable, audited packet-to-PR integrator and verifier:
+   - `plan` (dry-run default) and `apply`: enforces the 1,000-row PR size cap (`--chunk-size` / `--chunk-index`), allocates EVD IDs strictly above `max(data/evidence_*.csv, tasks/**/REMOVALS.csv)`, re-verifies every witness (Wayback `id_` 2-year window, SHA-256 bytes, exact `capture_text()` offset, cross-family check, ring-aware vocab, privacy guard), updates shards atomically with `scripts/shard_io.py` (V-36 ID-ascending, V-56 LF endings), and emits `BINDING_PROOF.csv`, `CLAIMS_CHECKED.csv`, `INPUTS.sha256`, `PACKET_SPEC.json`, `README.md`, and a thin `check.py`.
+   - `verify`: independently verifies any integrated task folder against `data/`, `INPUTS.sha256`, and optional `--captures` byte/offset replay.
+
+3. `scripts/test_batch_enrichment.py` — unit and planted-defect tests (`parallel_safe = True`):
+   - Plants and verifies rejection of: capture cache inside repo, individual/obfuscated emails, mobile/direct phones, redaction glyphs, Ring 3 process on Ring 1 record, out-of-vocabulary token, quote under 20 chars, hallucinated quote, duplicate/already-held value, same-family builder/reader collision, rubber-stamping verifier exceeding planted-negative stop line, Wayback capture older than 2 years, Wayback capture missing `id_`, non-Wayback capture without `--allow-live`, off-domain URL, over-cap batch (>1,000 rows), tampered `quote_offset`, tampered `INPUTS.sha256` target, and tampered `reader_family`.
+   - Runs a full end-to-end synthetic round-trip and verifies the resulting `BINDING_PROOF.csv` directly against `scripts/check_evidence_binding.py`'s `proof_problem()`.
+
+## Illustrative Batch API cost estimates (measured 2026-12-25)
+
+| Queue | Units | Calls (incl. 10% plants) | Gemini Flash-Lite | OpenAI Mini | Anthropic Haiku |
+|---|---:|---:|---:|---:|---:|
+| `data/value_basis.csv` (`not_yet_checked`, 2 passes) | 8,897 | 19,574 | ~$3.06 | ~$8.83 | ~$25.45 |
+| Dec 24–25 `company-websites` (`openai_reader='not sent'`, 1 verify pass) | 10,542 | 11,597 | ~$1.79 | ~$5.16 | ~$14.84 |
