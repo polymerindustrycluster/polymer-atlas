@@ -957,3 +957,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:antigravity-prune-v68-baseline-1225 2026-12-25` **Prune 1 already-passing stale V-68 entry (`ORG-002056`) from `scripts/validate_debt_baseline.json`.** Shrinks the grandfathered V-68 list (`500` → `499`) and clears the validator's stale-baseline warning. First user: `scripts/validate.py` and PR reviewers. Check use on 2027-01-25. [Note](prune-stale-v68-baseline-2026-12-25/README.md)
 - [ ] `claimed:antigravity-site-correction-links-1225 2026-12-25` **1-click pre-filled correction, Lab Finder submission, and researcher removal issue links on the public site (IDEA E-07).** Updates `scripts/build_site.py` and `scripts/test_build_site.py`; zero `data/` edits. First user: companies, testing labs, and researchers visiting the live site; check use on 2027-01-25.
+
+- [ ] `claimed:atlas-sam-streets-1223 2026-12-23` **ATLAS-26 · Streets from SAM.gov, Ohio.** 14 streets where an OSHA or EPA record or the company's own page also places it there. [Replay](sam-street-fill-2026-12-23/README.md)
