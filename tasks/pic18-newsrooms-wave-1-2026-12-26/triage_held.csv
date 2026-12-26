@@ -1,0 +1,198 @@
+org_id,display_name,shard,website,triage_status,candidate_url,notes
+ORG-001859,OEM/Miller,data/organizations_OH.csv,https://oem-miller.com,A11_047_DOMAIN_MISMATCH_LEAD,https://www.ilpeaindustries.com/feed/,Feed returned domain_mismatch (0/10) (probable acquisition/parent domain redirect — verify website/parent before applying)
+ORG-001461,"Stuchell Products, LLC",data/organizations_OH.csv,https://sareplastics.com,A11_047_DOMAIN_MISMATCH_LEAD,https://cpipp.com/feed/,Feed returned domain_mismatch (0/4) (probable acquisition/parent domain redirect — verify website/parent before applying)
+ORG-000651,"Advanced Drainage Systems, Inc.",data/organizations_OH.csv,https://www.adspipe.com/,BLOCKED_OR_BOT_WALL,,https://www.adspipe.com/ -> bot_wall_challenge (HTTP 200)
+ORG-000322,ECP Corp dba Polycase,data/organizations_OH.csv,https://www.polycase.com/,BLOCKED_OR_BOT_WALL,,https://www.polycase.com/ -> blocked_or_bot_wall (HTTP 403)
+ORG-000134,Novagard Solutions,data/organizations_OH.csv,https://novagard.com,BLOCKED_OR_BOT_WALL,,https://novagard.com/news-events/ -> blocked_or_bot_wall (HTTP 403)
+ORG-000035,Saint-Gobain Performance Plastics,data/organizations_PA.csv,https://saint-gobain.com,BLOCKED_OR_BOT_WALL,,https://saint-gobain.com -> blocked_or_bot_wall (HTTP 403)
+ORG-000237,Sealed Air - Automated Packaging Systems,data/organizations_OH.csv,https://www.sealedair.com/,BLOCKED_OR_BOT_WALL,,https://www.sealedair.com/company/media-center/press-releases -> blocked_or_bot_wall (HTTP 403)
+ORG-001549,STERIS Corporation,data/organizations_OH.csv,https://steris.com/,BLOCKED_OR_BOT_WALL,,https://www.steris.com/news -> blocked_or_bot_wall (HTTP 403)
+ORG-000131,Tarkett North America,data/organizations_OH.csv,https://www.tarkett.com,BLOCKED_OR_BOT_WALL,,https://commercial.tarkett.com/news -> blocked_or_bot_wall (HTTP 403)
+ORG-001550,"United States Endoscopy Group, Inc. (STERIS Endoscopy)",data/organizations_OH.csv,https://steris.com/,BLOCKED_OR_BOT_WALL,,https://www.steris.com/news -> blocked_or_bot_wall (HTTP 403)
+ORG-002047,Wayne-Dalton Plastics (Wayne Dalton Corp),data/organizations_OH.csv,https://wayne-dalton.com,BLOCKED_OR_BOT_WALL,,https://wayne-dalton.com -> blocked_or_bot_wall (HTTP 403)
+ORG-000219,Akro-Plastics,data/organizations_OH.csv,https://rotomold.net/,FETCH_ERROR,,https://rotomold.net/ -> network_error:URLError (HTTP 0)
+ORG-001494,Allied Machine & Engineering Corp.,data/organizations_OH.csv,https://alliedmachine.com/,FETCH_ERROR,,https://alliedmachine.com/company/news/ -> network_error:URLError (HTTP 0)
+ORG-000246,BioThane Coated Webbing,data/organizations_OH.csv,https://www.biothaneusa.com/,FETCH_ERROR,,https://www.biothaneusa.com/ -> network_error:URLError (HTTP 0)
+ORG-000264,"Cast Nylons, LTD",data/organizations_OH.csv,https://castnylon.com/,FETCH_ERROR,,https://castnylon.com/ -> network_error:URLError (HTTP 0)
+ORG-001523,"Centerline Biomedical, Inc.",data/organizations_OH.csv,https://centerlinebiomedical.com/,FETCH_ERROR,,https://centerlinebiomedical.com/news-events/ -> http_404 (HTTP 404)
+ORG-002948,Covia Holdings LLC,data/organizations_OH.csv,https://www.coviacorp.com,FETCH_ERROR,,https://www.coviacorp.com/news-releases -> network_error:URLError (HTTP 0)
+ORG-002157,"Custom Pultrusions, Inc.",data/organizations_OH.csv,http://custompultrusions.com,FETCH_ERROR,,http://custompultrusions.com -> network_error:URLError (HTTP 0)
+ORG-001668,Durable Corporation,data/organizations_OH.csv,https://durablecorp.com/,FETCH_ERROR,,https://durablecorp.com/ -> network_error:URLError (HTTP 0)
+ORG-000317,"Duramax Marine, LLC",data/organizations_OH.csv,https://www.duramaxmarine.com/,FETCH_ERROR,,https://www.duramaxmarine.com/news-articles/ -> network_error:URLError (HTTP 0)
+ORG-001433,"Extruded Silicone Products, Inc.",data/organizations_OH.csv,https://esprubber.com,FETCH_ERROR,,https://esprubber.com -> network_error:URLError (HTTP 0)
+ORG-003545,"G-3 Chickadee Purchaser, LLC",data/organizations_TX.csv,https://g-3chickadee.com/,FETCH_ERROR,,https://www.g-3chickadee.com/newsroom -> http_404 (HTTP 404)
+ORG-001466,Henkel Corporation,data/organizations_OH.csv,https://www.henkel-northamerica.com/,FETCH_ERROR,,https://www.henkel-northamerica.com/press -> http_400 (HTTP 400)
+ORG-000103,HEXPOL Compounding,data/organizations_OH.csv,https://hexpolcompounding.com,FETCH_ERROR,,https://hexpolcompounding.com -> network_error:URLError (HTTP 0)
+ORG-001829,HP Enterprise Inc,data/organizations_OH.csv,https://horsemenspride.com,FETCH_ERROR,,https://horsemenspride.com/blogs/news -> http_404 (HTTP 404)
+ORG-001680,Hytech Silicone Products Inc,data/organizations_OH.csv,https://hytechproducts.com/,FETCH_ERROR,,https://hytechproducts.com/ -> network_error:URLError (HTTP 0)
+ORG-001390,"Interpak, Inc.",data/organizations_OH.csv,https://www.rotomold.com/,FETCH_ERROR,,https://www.rotomold.com/ -> network_error:URLError (HTTP 0)
+ORG-000039,Landmark Plastic Corp.,data/organizations_OH.csv,https://landmarkplastic.com,FETCH_ERROR,,https://landmarkplastic.com -> network_error:URLError (HTTP 0)
+ORG-002043,"Mitsubishi Chemical America, Inc. (Bellevue Plant)",data/organizations_OH.csv,https://mcpp-global.com,FETCH_ERROR,,https://www.mcpp-global.com/en/mcpp-america/news -> network_error:URLError (HTTP 0)
+ORG-000120,Molding Dynamics Inc.,data/organizations_OH.csv,https://molding-dynamics.net,FETCH_ERROR,,https://molding-dynamics.net -> network_error:URLError (HTTP 0)
+ORG-002055,Neo Industries Inc,data/organizations_OH.csv,https://neoindustriesinc.com,FETCH_ERROR,,https://neoindustriesinc.com -> network_error:URLError (HTTP 0)
+ORG-000480,"Palmer Holland, Inc",data/organizations_OH.csv,https://www.palmerholland.com/,FETCH_ERROR,,https://www.palmerholland.com/news-and-insights -> network_error:URLError (HTTP 0)
+ORG-000521,Premier OEM,data/organizations_OH.csv,https://premier-oem.com/,FETCH_ERROR,,https://premier-oem.com/ -> network_error:URLError (HTTP 0)
+ORG-001929,Saint-Gobain HyComp LLC (Hycomp LLC),data/organizations_OH.csv,https://hycompinc.com,FETCH_ERROR,,https://hycompinc.com -> network_error:URLError (HTTP 0)
+ORG-002011,"Solutions in Polycarbonate, LLC",data/organizations_OH.csv,solutionsinpc.com,FETCH_ERROR,,solutionsinpc.com -> network_error:URLError (HTTP 0)
+ORG-001590,Therm-O-Link Inc,data/organizations_OH.csv,https://tolwire.com/,FETCH_ERROR,,https://tolwire.com/news.php -> network_error:URLError (HTTP 0)
+ORG-001438,Thogus Products Company,data/organizations_OH.csv,https://www.thogus.com/,FETCH_ERROR,,https://www.thogus.com/blog -> network_error:URLError (HTTP 0)
+ORG-000607,"Timco Rubber Products, Inc.",data/organizations_OH.csv,https://www.timcorubber.com/,FETCH_ERROR,,https://www.timcorubber.com/blog -> network_error:URLError (HTTP 0)
+ORG-001943,Trans-Foam Inc.,data/organizations_OH.csv,https://trans-foam.com,FETCH_ERROR,,https://trans-foam.com -> network_error:URLError (HTTP 0)
+ORG-001646,TUSCO PRODUCTS,data/organizations_OH.csv,http://www.tuscoproducts.com/,FETCH_ERROR,,https://www.tuscoproducts.com/blogs/news -> http_404 (HTTP 404)
+ORG-000055,"Ultratech Polymers, Inc.",data/organizations_OH.csv,https://ultratechpolymers.com,FETCH_ERROR,,https://ultratechpolymers.com -> network_error:URLError (HTTP 0)
+ORG-001945,"Vinyl Profiles, LLC (Vinyl Profiles Inc)",data/organizations_OH.csv,https://vinylprofilesinc.com,FETCH_ERROR,,https://vinylprofilesinc.com -> network_error:URLError (HTTP 0)
+ORG-000169,Zatkoff Seals & Packings,data/organizations_MI.csv,https://www.zatkoff.com/,FETCH_ERROR,,https://www.zatkoff.com/news -> network_error:URLError (HTTP 0)
+ORG-000414,Koroseal Interior Products,data/organizations_OH.csv,https://koroseal.com/,FOUND_NEWSROOM_ONLY,,verified_newsroom_page:0_items; dropped_non_newsroom_page
+ORG-000208,A-ROO Company,data/organizations_OH.csv,https://www.a-roo.com/,NO_NEWSROOM_FOUND,,
+ORG-000209,ABC Plastics,data/organizations_OH.csv,http://www.abcplasticslodi.com/,NO_NEWSROOM_FOUND,,
+ORG-001423,ABC Technologies Inc.,data/organizations_OH.csv,https://abctechnologies.com/,NO_NEWSROOM_FOUND,,
+ORG-001624,ADVANCED CRYOGENIC ENTERPRISES,data/organizations_OH.csv,http://www.acecryo.com/,NO_NEWSROOM_FOUND,,
+ORG-001699,Aerocase Inc.,data/organizations_OH.csv,aerocaseinc.com,NO_NEWSROOM_FOUND,,
+ORG-001631,AKRON DISPERSIONS INC,data/organizations_OH.csv,http://www.akrondispersions.com/,NO_NEWSROOM_FOUND,,
+ORG-001949,Akron Steel Fabricators Co.,data/organizations_OH.csv,polinggroup.com,NO_NEWSROOM_FOUND,,
+ORG-000225,Allpass Corporation,data/organizations_OH.csv,https://www.allpasscorporation.com/,NO_NEWSROOM_FOUND,,
+ORG-000666,American Colors Inc.,data/organizations_OH.csv,https://www.americancolors.com/,NO_NEWSROOM_FOUND,,
+ORG-000227,American Foam Products,data/organizations_OH.csv,https://www.americanfoamproducts.com/,NO_NEWSROOM_FOUND,,
+ORG-000230,American Wire & Cable Co.,data/organizations_OH.csv,https://www.americanwireandcable.com/,NO_NEWSROOM_FOUND,,
+ORG-000231,"Apollo Plastics, Inc.",data/organizations_OH.csv,https://apolloplastics.net/,NO_NEWSROOM_FOUND,,
+ORG-000233,"Arc Rubber, Inc.",data/organizations_OH.csv,http://www.arcrubber.com/,NO_NEWSROOM_FOUND,,
+ORG-000201,Ashtabula Rubber Co.,data/organizations_OH.csv,http://www.ashtabularubber.com,NO_NEWSROOM_FOUND,,
+ORG-001634,ASTRA PRODUCTS OF OHIO LTD,data/organizations_OH.csv,https://www.astraproductsltd.com/,NO_NEWSROOM_FOUND,,
+ORG-001781,Astro Manufacturing & Design Corp,data/organizations_OH.csv,https://astromfg.com,NO_NEWSROOM_FOUND,,
+ORG-000238,Avery Dennison,data/organizations_OH.csv,https://tapes.averydennison.com/,NO_NEWSROOM_FOUND,,
+ORG-000698,BASF Corporation,data/organizations_NJ.csv,https://www.basf.com/us/en.html,NO_NEWSROOM_FOUND,,
+ORG-000250,"Boardman Molded Products, Inc.",data/organizations_OH.csv,https://boardmanmolded.com/,NO_NEWSROOM_FOUND,,
+ORG-000706,Bob Sumerel Tire Co,data/organizations_OH.csv,https://bobsumereltire.com/,NO_NEWSROOM_FOUND,,
+ORG-000251,Bole Machinery Inc.,data/organizations_OH.csv,https://boleamerica.com/,NO_NEWSROOM_FOUND,,
+ORG-001653,Bruns Brush Inc,data/organizations_OH.csv,https://brunsbrush.com/,NO_NEWSROOM_FOUND,,
+ORG-000255,"Buckeye Packaging Co., Inc.",data/organizations_OH.csv,https://www.buckeyepackaging.com/,NO_NEWSROOM_FOUND,,
+ORG-000256,Buckeye Rubber & Packing Co.,data/organizations_OH.csv,https://buckeyerubber.com/,NO_NEWSROOM_FOUND,,
+ORG-000259,CANTEX Inc.,data/organizations_OH.csv,https://www.cantexinc.com/,NO_NEWSROOM_FOUND,,
+ORG-000263,Carney Plastics Inc.,data/organizations_OH.csv,https://carneyplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-001465,Chalfant Sewing Fabricators Inc,data/organizations_OH.csv,https://chalfantusa.com/,NO_NEWSROOM_FOUND,,
+ORG-001490,Chardon Custom Polymers,data/organizations_OH.csv,https://chardoncp.com/,NO_NEWSROOM_FOUND,,
+ORG-002153,Checkpoint Systems,data/organizations_OH.csv,alphaworld.com,NO_NEWSROOM_FOUND,,
+ORG-000062,Chemionics,data/organizations_OH.csv,https://www.chemionics.com,NO_NEWSROOM_FOUND,,
+ORG-001475,"ChromaScape, Inc.",data/organizations_OH.csv,https://chromascape.com/,NO_NEWSROOM_FOUND,,
+ORG-001462,Clevite Elastomers Technical Center (Tenneco),data/organizations_OH.csv,https://www.tenneco.com/,NO_NEWSROOM_FOUND,,
+ORG-000279,Colonial Machine,data/organizations_OH.csv,https://colonial-machine.com/,NO_NEWSROOM_FOUND,,
+ORG-000293,"Creative Millwork of Ohio, Inc.",data/organizations_OH.csv,https://www.creativemillwork.com/,NO_NEWSROOM_FOUND,,
+ORG-001147,CSP,data/organizations_OH.csv,https://www.thecsp.com/,NO_NEWSROOM_FOUND,,
+ORG-000115,Cuyahoga Plastics,data/organizations_OH.csv,http://www.cuyahogaplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-000069,Design Molded Plastics,data/organizations_OH.csv,https://designmolded.com,NO_NEWSROOM_FOUND,,
+ORG-000308,Dott Products,data/organizations_OH.csv,https://dottproducts.com/,NO_NEWSROOM_FOUND,,
+ORG-000799,Dover High Performance Plastics,data/organizations_OH.csv,https://dhpp.net/,NO_NEWSROOM_FOUND,,
+ORG-000310,Dreco,data/organizations_OH.csv,https://drecoinc.com/,NO_NEWSROOM_FOUND,,
+ORG-001666,Drossbach Inc,data/organizations_OH.csv,https://drossbach.com/,NO_NEWSROOM_FOUND,,
+ORG-000313,DuPont — Valley View (Vespel) plant,data/organizations_OH.csv,https://www.dupont.com/,NO_NEWSROOM_FOUND,,
+ORG-000315,Dura-Line,data/organizations_OH.csv,https://www.duraline.com/,NO_NEWSROOM_FOUND,,
+ORG-000316,Duracote Corporation,data/organizations_OH.csv,https://www.duracote.com/,NO_NEWSROOM_FOUND,,
+ORG-000813,Edge Plastics,data/organizations_OH.csv,https://edgeplasticsinc.com/,NO_NEWSROOM_FOUND,,
+ORG-001595,Eleven 10 LLC,data/organizations_OH.csv,https://1110gear.com/,NO_NEWSROOM_FOUND,,
+ORG-001379,Elyria Plastic Products,data/organizations_OH.csv,https://elyriapp.com/,NO_NEWSROOM_FOUND,,
+ORG-000180,Enduro Rubber Company,data/organizations_OH.csv,https://www.endurorubber.com/,NO_NEWSROOM_FOUND,,
+ORG-001670,Enpac LLC,data/organizations_OH.csv,https://enpac.com/,NO_NEWSROOM_FOUND,,
+ORG-001806,ENPRESS LLC,data/organizations_OH.csv,https://enpress.com,NO_NEWSROOM_FOUND,,
+ORG-000026,"Enterprise Rubber, Inc.",data/organizations_OH.csv,http://www.enterpriserubber.com,NO_NEWSROOM_FOUND,,
+ORG-000060,"Esterle Mold & Machine Co., Inc.",data/organizations_OH.csv,https://esterle.com,NO_NEWSROOM_FOUND,,
+ORG-000333,Evans Industries,data/organizations_OH.csv,https://evansind.net/,NO_NEWSROOM_FOUND,,
+ORG-000339,Ferry Industries Inc.,data/organizations_OH.csv,https://www.ferryindustries.com/,NO_NEWSROOM_FOUND,,
+ORG-000341,"Flavorseal, LLC",data/organizations_OH.csv,https://flavorseal.com/,NO_NEWSROOM_FOUND,,
+ORG-000345,Forest City Technologies,data/organizations_OH.csv,https://www.forestcitytech.com/,NO_NEWSROOM_FOUND,,
+ORG-001753,Foundation Industries Inc,data/organizations_OH.csv,https://foundationind.com/,NO_NEWSROOM_FOUND,,
+ORG-000189,GBSA Inc.,data/organizations_OH.csv,http://www.gbsa.com/,NO_NEWSROOM_FOUND,,
+ORG-000078,Giesecke+Devrient America,data/organizations_US.csv,https://gi-de.com,NO_NEWSROOM_FOUND,,
+ORG-001709,Goodlevel Enterprises LLC dba The Maple City Rubber Company (TUFTEX Balloons),data/organizations_OH.csv,tuftexballoons.com,NO_NEWSROOM_FOUND,,
+ORG-001583,Grand River Rubber & Plastics Company,data/organizations_OH.csv,https://grandriverrubber.com/,NO_NEWSROOM_FOUND,,
+ORG-000361,"H & B Machine & Tool Co., Inc.",data/organizations_OH.csv,https://www.hb-machine.com/,NO_NEWSROOM_FOUND,,
+ORG-000870,H.B. Fuller Company,data/organizations_MN.csv,https://www.hbfuller.com/,NO_NEWSROOM_FOUND,,
+ORG-000365,Harrison Machine & Plastic Corp.,data/organizations_OH.csv,https://www.harrisonplastic.com/,NO_NEWSROOM_FOUND,,
+ORG-000883,"Hub Plastics, Inc.",data/organizations_OH.csv,https://hubplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-001389,"IML Containers Ohio, Inc.",data/organizations_OH.csv,https://imlcontainer.com/,NO_NEWSROOM_FOUND,,
+ORG-001830,Impact Sleeve,data/organizations_OH.csv,https://impactsleeves.com,NO_NEWSROOM_FOUND,,
+ORG-000075,Industrial Mold & Machine,data/organizations_OH.csv,https://industrialmold.com,NO_NEWSROOM_FOUND,,
+ORG-000378,Infinity Composites Inc.,data/organizations_OH.csv,https://www.infinityfrp.com/,NO_NEWSROOM_FOUND,,
+ORG-000384,"Intralox, L.L.C.",data/organizations_LA.csv,https://www.intralox.com/,NO_NEWSROOM_FOUND,,
+ORG-000386,"Iten Industries, Inc.",data/organizations_OH.csv,https://www.itenindustries.com/,NO_NEWSROOM_FOUND,,
+ORG-000390,J & O Plastics Inc.,data/organizations_OH.csv,https://jandoplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-000389,"J.J. White Products, Inc.",data/organizations_OH.csv,https://www.jjwhite.com/,NO_NEWSROOM_FOUND,,
+ORG-000179,Jet Rubber Company,data/organizations_OH.csv,http://www.jetrubber.com/,NO_NEWSROOM_FOUND,,
+ORG-000397,Johnson Brothers Rubber Co.,data/organizations_OH.csv,https://www.johnsonbrosrubbercompany.com/,NO_NEWSROOM_FOUND,,
+ORG-000913,JP Industrial Products,data/organizations_OH.csv,https://jpindustrial.com/,NO_NEWSROOM_FOUND,,
+ORG-000400,JRM Chemical,data/organizations_OH.csv,https://soilmoist.com/,NO_NEWSROOM_FOUND,,
+ORG-000917,Kar-Del Plastics Inc.,data/organizations_OH.csv,https://kar-delplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-001394,"Kent Displays, Inc.",data/organizations_OH.csv,https://kentdisplays.com/,NO_NEWSROOM_FOUND,,
+ORG-002136,Kongsberg Automotive,data/organizations_INTL.csv,https://www.kongsbergautomotive.com,NO_NEWSROOM_FOUND,,
+ORG-000418,Lewart Plastics,data/organizations_OH.csv,https://lewartplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-000735,LyondellBasell Advanced Polymers Inc.,data/organizations_OH.csv,https://www.lyondellbasell.com/,NO_NEWSROOM_FOUND,,
+ORG-000077,Mantaline Corp.,data/organizations_OH.csv,https://mantaline.com,NO_NEWSROOM_FOUND,,
+ORG-000430,Mar-Bal Inc.,data/organizations_OH.csv,https://www.mar-bal.com/,NO_NEWSROOM_FOUND,,
+ORG-001577,Master Builders Solutions US LLC,data/organizations_OH.csv,https://master-builders-solutions.com/,NO_NEWSROOM_FOUND,,
+ORG-000442,"Middlefield Plastics, Inc.",data/organizations_OH.csv,https://www.middlefieldplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-000071,Miles Rubber & Packing,data/organizations_OH.csv,https://milesrubber.com,NO_NEWSROOM_FOUND,,
+ORG-001436,"Modern Builders Supply, Inc.",data/organizations_OH.csv,https://www.modernbuilderssupply.com,NO_NEWSROOM_FOUND,,
+ORG-001609,"Morgan Adhesives Company, LLC",data/organizations_OH.csv,https://mactac.com/,NO_NEWSROOM_FOUND,,
+ORG-001642,MOTIVO DISPLAY SOLUTIONS,data/organizations_OH.csv,http://www.motivodisplay.com/,NO_NEWSROOM_FOUND,,
+ORG-000495,"MPC Plating, Inc.",data/organizations_OH.csv,https://www.mpcplating.com/,NO_NEWSROOM_FOUND,,
+ORG-000458,Neff-Perkins Company,data/organizations_OH.csv,https://neff-perkins.com/,NO_NEWSROOM_FOUND,,
+ORG-001855,NewKor Inc.,data/organizations_OH.csv,https://newkor.com,NO_NEWSROOM_FOUND,,
+ORG-000462,Next Dimension Components (current trade name unresolved,data/organizations_OH.csv,http://www.ndci.biz/,NO_NEWSROOM_FOUND,,
+ORG-000464,"Nippon Paint Automotive Americas, Inc.",data/organizations_OH.csv,https://www.nipponpaintamericas.com/,NO_NEWSROOM_FOUND,,
+ORG-001600,North Shore Strapping Company,data/organizations_OH.csv,https://northshorestrapping.com/,NO_NEWSROOM_FOUND,,
+ORG-001694,Novatex North America Inc,data/organizations_OH.csv,https://novatex.us/,NO_NEWSROOM_FOUND,,
+ORG-000191,Ohio Elastomers,data/organizations_OH.csv,https://ohioelastomers.com,NO_NEWSROOM_FOUND,,
+ORG-000085,"Ohio Precision Molding, Inc.",data/organizations_OH.csv,https://ohioprecisionmolding.com,NO_NEWSROOM_FOUND,,
+ORG-000999,Okamoto Sandusky Manufacturing,data/organizations_OH.csv,https://okamotosandusky.com/,NO_NEWSROOM_FOUND,,
+ORG-000182,Orazen Extruded Polymers,data/organizations_OH.csv,http://www.orazen.com/,NO_NEWSROOM_FOUND,,
+ORG-002056,P & E Sales Ltd.,data/organizations_OH.csv,https://pesalesohio.wordpress.com,NO_NEWSROOM_FOUND,,
+ORG-002174,Parker Rust-Proof of Cleveland,data/organizations_OH.csv,https://www.parkerhq.com,NO_NEWSROOM_FOUND,,
+ORG-000130,Peak Nano,data/organizations_OH.csv,https://www.peaknano.com,NO_NEWSROOM_FOUND,,
+ORG-000483,Pentair,data/organizations_OH.csv,https://www.pentair.com/,NO_NEWSROOM_FOUND,,
+ORG-000488,Pharmacy-Lite Packaging,data/organizations_OH.csv,https://pharmacylite.com/,NO_NEWSROOM_FOUND,,
+ORG-000038,Pioneer Plastics Corp.,data/organizations_OH.csv,https://pioneerplasticscorp.com,NO_NEWSROOM_FOUND,,
+ORG-000505,Poly Source LLC,data/organizations_OH.csv,https://www.poly-source.com/,NO_NEWSROOM_FOUND,,
+ORG-000510,"Polymer Machinery Consultants, Ltd.",data/organizations_OH.csv,https://www.polymermachineryco.com/,NO_NEWSROOM_FOUND,,
+ORG-000101,"Polymerics, Inc.",data/organizations_OH.csv,http://www.polymericsinc.com,NO_NEWSROOM_FOUND,,
+ORG-000752,"Polynt Composites USA, Inc.",data/organizations_OH.csv,https://www.polynt.com/,NO_NEWSROOM_FOUND,,
+ORG-000902,"Premere Enterprises, Inc.",data/organizations_OH.csv,https://pei-us.com/,NO_NEWSROOM_FOUND,,
+ORG-000522,"Premix-Hadlock Composites, LLC",data/organizations_OH.csv,https://premix-hadlock.com/,NO_NEWSROOM_FOUND,,
+ORG-000927,Prettl PMA,data/organizations_OH.csv,https://www.prettl-pma.com/,NO_NEWSROOM_FOUND,,
+ORG-001048,"Primary Packaging, Inc.",data/organizations_OH.csv,https://primarypackaging.com/,NO_NEWSROOM_FOUND,,
+ORG-000529,"Prospect Mold, Inc.",data/organizations_OH.csv,https://prospectgroup.com/,NO_NEWSROOM_FOUND,,
+ORG-002134,Pu1Tec Oh LLC,data/organizations_OH.csv,pu1tec.us,NO_NEWSROOM_FOUND,,
+ORG-001998,R A M Plastics Co Inc,data/organizations_OH.csv,ram-plastics.com,NO_NEWSROOM_FOUND,,
+ORG-001459,RFD Beaufort Inc.,data/organizations_OH.csv,https://survitecgroup.com/,NO_NEWSROOM_FOUND,,
+ORG-000551,"Roechling Industrial Cleveland, LP",data/organizations_OH.csv,https://www.roechling.com/,NO_NEWSROOM_FOUND,,
+ORG-000552,Rogers Industrial Products,data/organizations_OH.csv,https://rogersusa.com/,NO_NEWSROOM_FOUND,,
+ORG-001602,Royal Powder Corp,data/organizations_OH.csv,https://royalpowder.com/,NO_NEWSROOM_FOUND,,
+ORG-000006,RPM International Inc.,data/organizations_OH.csv,https://www.rpminc.com,NO_NEWSROOM_FOUND,,
+ORG-000555,Rubbermaid,data/organizations_OH.csv,https://www.newellbrands.com/,NO_NEWSROOM_FOUND,,
+ORG-000550,Röchling Automotive USA LLP,data/organizations_OH.csv,https://www.roechling.com/,NO_NEWSROOM_FOUND,,
+ORG-002007,S&A Industries Corporation,data/organizations_OH.csv,http://www.s-aindustries.com/,NO_NEWSROOM_FOUND,,
+ORG-001515,S4 Medical Corp,data/organizations_OH.csv,https://s4medical.com/,NO_NEWSROOM_FOUND,,
+ORG-000152,Seglian Manufacturing Group,data/organizations_OH.csv,http://seglian.com/,NO_NEWSROOM_FOUND,,
+ORG-000569,"Shin-Etsu Silicones of America, Inc.",data/organizations_OH.csv,https://www.shinetsusilicones.com/,NO_NEWSROOM_FOUND,,
+ORG-001937,"Smetzer's Tire Center, Inc.",data/organizations_OH.csv,https://smetzertire.com,NO_NEWSROOM_FOUND,,
+ORG-001619,SOPREMA Inc,data/organizations_OH.csv,https://www.soprema.us/,NO_NEWSROOM_FOUND,,
+ORG-000098,Spazzolplastica North America LLC,data/organizations_OH.csv,https://www.spazzolplastica.it,NO_NEWSROOM_FOUND,,
+ORG-000580,Specialty Hose Corp.,data/organizations_OH.csv,https://specialtyhose.com/,NO_NEWSROOM_FOUND,,
+ORG-000584,"Sprosty Bag Co., Inc.",data/organizations_OH.csv,https://sprostybag.com/,NO_NEWSROOM_FOUND,,
+ORG-000586,"Spunfab, Ltd.",data/organizations_OH.csv,https://spunfab.com/,NO_NEWSROOM_FOUND,,
+ORG-000587,"Squire, T. L. & Co., Inc.",data/organizations_OH.csv,https://www.tlsquire.com/,NO_NEWSROOM_FOUND,,
+ORG-000588,"Steere Enterprises, Inc.",data/organizations_OH.csv,https://www.steere.com/,NO_NEWSROOM_FOUND,,
+ORG-001128,"Storopack, Inc.",data/organizations_OH.csv,https://www.storopack.us/,NO_NEWSROOM_FOUND,,
+ORG-001720,"Sun Art Decals, Inc.",data/organizations_OH.csv,sunartdecals.com,NO_NEWSROOM_FOUND,,
+ORG-000156,Swagelok,data/organizations_OH.csv,https://www.swagelok.com,NO_NEWSROOM_FOUND,,
+ORG-002148,THE ARTHUR CORPORATION,data/organizations_OH.csv,http://arthurcorp.com,NO_NEWSROOM_FOUND,,
+ORG-000252,The Bonnot Company,data/organizations_OH.csv,https://thebonnotco.com/,NO_NEWSROOM_FOUND,,
+ORG-001807,The Euclid Chemical Company,data/organizations_OH.csv,https://euclidchemical.com,NO_NEWSROOM_FOUND,,
+ORG-001470,The Pittsburgh Paints Company,data/organizations_PA.csv,https://www.pittsburghpaintsco.com/,NO_NEWSROOM_FOUND,,
+ORG-002022,The Simplay3 Co,data/organizations_OH.csv,simplay3.com,NO_NEWSROOM_FOUND,,
+ORG-000611,Treemen Industries,data/organizations_OH.csv,https://treemen.com/,NO_NEWSROOM_FOUND,,
+ORG-000614,"Tri-Craft, Inc.",data/organizations_OH.csv,https://www.tc-tm.com/,NO_NEWSROOM_FOUND,,
+ORG-000617,Tymex Plastics,data/organizations_OH.csv,https://tymexplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-000625,"Venture Plastics, Inc.",data/organizations_OH.csv,https://ventureplastics.com/,NO_NEWSROOM_FOUND,,
+ORG-000626,"Vinylume Products, Inc.",data/organizations_OH.csv,https://www.vinylume.com/,NO_NEWSROOM_FOUND,,
+ORG-002034,Whip Guide Company,data/organizations_OH.csv,https://gizmowhipguide.com,NO_NEWSROOM_FOUND,,
+ORG-000638,Yokohama Industries Americas Ohio Inc.,data/organizations_OH.csv,https://www.yokohamaiaohio.com/,NO_NEWSROOM_FOUND,,
+ORG-001649,YOUNGSTOWN RUBBER PRODUCTS,data/organizations_OH.csv,https://www.midstate-sales.com/youngstown-rubber-products/rubber-products,NO_NEWSROOM_FOUND,,
