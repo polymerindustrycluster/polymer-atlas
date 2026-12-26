@@ -24,9 +24,10 @@ the other 143 companies. These are what is left of the pilot's sound values.
    on 2026-12-24: on December 26 that site refused our reader.
 2. Codex (OpenAI) and Gemini Helium (Google) each accepted it without seeing the other's answer. Among the 30 claims they read, 5 were wrong on purpose. Neither accepted any of them. `READS.csv` holds both.
    Codex read on 2026-12-24 and Gemini on 2026-12-26.
-3. The field was blank, and no earlier task held or withdrew the value. Four of the RAM Precision markets were also unread leads in task `atlas-company-websites-1224`.
+3. The field was blank, and no earlier task held or withdrew the value.
+   Four RAM Precision markets (`aerospace_defense`, `energy_oil_gas`, `packaging_food_beverage`, `pharmaceutical_biotech`) were also unread leads in task `atlas-company-websites-1224`.
 
-`HELD.csv` lists the 13 values that stay out, with the reason. Both readers accepted four of them, and the pull request review then found that the quoted
+`HELD.csv` lists the 13 values that stay out, with the reason. Both readers accepted ten of them. For four of those ten, the pull request review found that the quoted
 sentence falls short: injection molding at Nissen, polymerization at OPC Polymers, and consumer packaging and flexible film at Diversipak. Nissen and Diversipak have
 a better sentence on the same site, which a later batch can put to two readers. Another of the 13, die cutting at KLINGER Thermoseal, belongs to task `atlas-company-websites-1224`, which holds it as confirmed.
 
