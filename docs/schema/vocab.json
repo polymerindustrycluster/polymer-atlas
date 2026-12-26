@@ -269,12 +269,13 @@
   },
   "EQUIPMENT_CLASSES": {
    "governs": "equipment.equipment_class",
-   "section": "SCHEMA §3.7 (v1.9)",
+   "section": "SCHEMA §3.7 (v1.9, v1.24.7)",
    "values": [
     "additive_manufacturing_polymer",
     "afm",
     "blow_molder",
     "compression_press",
+    "contact_angle",
     "dielectric_tester",
     "dma",
     "dsc",
@@ -293,6 +294,7 @@
     "nmr",
     "optical_microscopy",
     "other_specified_in_notes",
+    "particle_size_analyzer",
     "permeation_tester",
     "raman",
     "rheometer_capillary",
@@ -301,6 +303,7 @@
     "saxs_waxs",
     "sem",
     "single_screw_extruder",
+    "surface_area_porosity",
     "tem",
     "tga",
     "thermoformer",
@@ -308,7 +311,9 @@
     "twin_screw_compounder",
     "two_roll_mill",
     "universal_tester",
+    "uv_vis",
     "weathering_aging",
+    "xps",
     "xrd"
    ]
   },
