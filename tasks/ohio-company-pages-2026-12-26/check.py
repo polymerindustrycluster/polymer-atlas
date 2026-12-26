@@ -84,7 +84,7 @@ def expected(cands, base):
                            capture_sha256=c["capture_sha256"], quote_offset=c["quote_offset"], verdict="VERIFIED", reader_family="openai", reader_date=READ_DAY))
         claims.append(dict(table="organizations", record_id=c["org_id"], field=field, verdict="corrected", evidence_id=eid))
         if field in value_basis.FIELDS:
-            basis.append(dict(zip(value_basis.COLS, ("organizations", c["org_id"], field, value, "stated", eid, c["live_date"]))))
+            basis.append(dict(zip(value_basis.COLS, ("organizations", c["org_id"], field, value, "stated", eid, READ_DAY))))
     held = prior.read_csv(HERE / "HELD.csv", ["org_id", "field", "value", "why_held"])
     claims += [dict(table="organizations", record_id=h["org_id"], field=h["field"], verdict="held", evidence_id="") for h in held]
     files = {ORGS: encode(rows, cols, ending), EVIDENCE: append_csv(base, EVIDENCE, evidence), ARCHIVES: append_csv(base, ARCHIVES, links),
