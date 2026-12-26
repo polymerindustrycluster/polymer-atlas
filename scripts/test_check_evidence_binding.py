@@ -2349,6 +2349,104 @@ class SamExtractRoute(unittest.TestCase):
             self.assertEqual([self.verdict(**k) for k in bad], [("PASS", "")] * len(bad))
 
 
+class A2laCertificateRoute(unittest.TestCase):
+    """A2LA certificate rows (SCHEMA §4.13): what an accredited lab tests at one site. Synthetic only, judged as CI judges an added row.
+    Planted defects must not PASS; a correct row must."""
+    SRC = "A2LA certificate 0999.03, scope dated 2026-05-21, valid to 2028-03-31 (raw/lab-finder/2026-12-23-harbor/scope-0999-03.pdf)"
+    OK = ("accredited tests; quote: operator: HARBOR RUBBER; laboratory: Evans Laboratory; address: 1070 Evans Avenue, Akron, OH 44305; "
+          "field: MECHANICAL; test: Tire Endurance")
+    CERT = dict(site_id="S-ONE", accreditor="A2LA", certificate_number="0999.03", scope_date="2026-05-21", valid_to="2028-03-31",
+                withdrawn_date="")
+
+    def index(self, certs=None, **cells):
+        def site(sid, oid, street, **k):
+            return dict(dict(site_id=sid, org_id=oid, site_name="Harbor Rubber - Evans Laboratory", city="Akron", state="OH", zip="44305",
+                             street_address=street, operating_status="active", country="US"), **k)
+        return b.Index([site("S-ONE", "O-ONE", "1070 Evans Ave", **cells), site("S-SUB", "O-SUB", "1500 Evans Ave"),
+                        site("S-A", "O-TWIN", "1600 Evans Ave"), site("S-B", "O-TWIN", "1600 Evans Ave")],
+                       [dict(org_id="O-ONE", legal_name="Harbor Rubber Products", trade_names="Harbor Rubber"),
+                        dict(org_id="O-TWIN", legal_name="Twin Tire", trade_names=""),
+                        dict(org_id="O-SUB", legal_name="Tamarack Tire", trade_names="", ultimate_parent_name="Kestrel Holdings")],
+                       accreditations=[dict(self.CERT, site_id=s) for s in ("S-ONE", "S-SUB", "S-A", "S-B")] if certs is None else certs)
+
+    def verdict(self, detail=None, src=None, rid="S-ONE", claim="scope", table="sites", cls="registry", idx=None, as_of=(2026, 12, 26), **cells):
+        row = dict(ev(rid, src or self.SRC, "", claim=claim, table=table, cls=cls), notes="", address_role="",
+                   claim_detail=detail or self.OK, observed_date="2026-12-26") | cells
+        with patch.object(b, "date", type("Day", (b.date,), {"today": classmethod(lambda c: b.date(2026, 12, 26))})):
+            out, = b.judge_all([row], idx or self.index(), strict_as_of=b.date(*as_of))
+        return out["verdict"], out["reason"]
+
+    def test_correct_rows_pass(self):
+        self.assertEqual(self.verdict(), ("PASS", ""))
+        self.assertEqual(self.verdict(self.OK.replace("laboratory: Evans Laboratory; ", "")), ("PASS", ""))
+        self.assertEqual(self.verdict(observed_date="2026-05-21"), ("PASS", ""))
+
+    def test_a_site_scope_only(self):
+        for claim in ("address", "existence", "activity", "liveness", "size_band", "code"):
+            self.assertEqual(self.verdict(claim=claim), ("UNINSPECTABLE", "a2la_claim_not_site_scope"))
+        self.assertEqual(self.verdict(rid="O-ONE", table="organizations"), ("UNINSPECTABLE", "a2la_claim_not_site_scope"))
+        for cls in ("government_filing", "directory", "own_site"):
+            self.assertEqual(self.verdict(cls=cls), ("UNINSPECTABLE", "a2la_claim_not_site_scope"))
+
+    def test_the_form_is_exact(self):
+        for old, new in (("; test: Tire Endurance", ""), ("field: MECHANICAL; ", ""), ("field: MECHANICAL", "field: CALIBRATION"),
+                         ("operator: HARBOR RUBBER; ", ""), ("operator", "customer"), (" 44305", ""), ("Endurance", "Endurance; test: Rubber"),
+                         ("Endurance", "Endurance; suspended: yes"), ("Endurance", "Endurance: suspended"), ("Evans Laboratory", "東京"),
+                         ("accredited tests; ", ""), ("accredited tests; ", "accredited tests; suspended; ")):
+            self.assertIn(old, self.OK)
+            self.assertEqual(self.verdict(self.OK.replace(old, new))[0], "UNINSPECTABLE", new)
+        for cells in (dict(notes="suspended"), dict(address_role="physical")):
+            self.assertEqual(self.verdict(**cells), ("UNINSPECTABLE", "a2la_form"))
+
+    def test_the_citation_has_every_part(self):
+        for old, new in (("0999.03", "999.03"), (", scope dated 2026-05-21", ""), (", valid to 2028-03-31", ""), (".pdf)", ".pdf) extra"),
+                         ("raw/lab-finder/", "raw/osha/"), ("2026-12-23-harbor/", "../"), (" (raw/lab-finder/2026-12-23-harbor/scope-0999-03.pdf)", "")):
+            self.assertIn(old, self.SRC)
+            self.assertEqual(self.verdict(src=self.SRC.replace(old, new)), ("UNINSPECTABLE", "a2la_form"), new)
+
+    def test_dates(self):
+        for src, day in ((self.SRC.replace("2026-05-21", "2026-13-21"), "2026-12-26"), (self.SRC.replace("2028-03-31", "2028-02-31"), "2026-12-26"),
+                         (self.SRC, "2026-05-20"), (self.SRC, "2026-12-27"), (self.SRC, "")):
+            self.assertEqual(self.verdict(src=src, observed_date=day), ("UNINSPECTABLE", "a2la_dates"), (src, day))
+        self.assertEqual(self.verdict(src=self.SRC.replace("2028-03-31", "2026-12-25")), ("FAIL", "a2la_expired_when_read"))
+        old = self.SRC.replace("2026-05-21", "2016-05-21")
+        self.assertEqual(self.verdict(src=old, idx=self.index([dict(self.CERT, scope_date="2016-05-21")])), ("FAIL", "strict:e:older_than_10y"))
+
+    def test_the_accreditation_table_must_agree(self):
+        why = ("HELD", "held_for_reading:a2la_no_matching_accreditation")
+        for change in (dict(site_id="S-SUB"), dict(accreditor="ANAB"), dict(certificate_number="0999.01"), dict(scope_date="2026-05-22"),
+                       dict(valid_to="2028-03-30"), dict(withdrawn_date="2026-12-01")):
+            self.assertEqual(self.verdict(idx=self.index([dict(self.CERT, **change)])), why, change)
+        self.assertEqual(self.verdict(idx=self.index([])), why)
+
+    def test_name_street_and_place_still_bind(self):
+        for old, new, reason in (("HARBOR RUBBER;", "KESTREL MOLDING;", "name_not_held"),
+                                 ("HARBOR RUBBER; laboratory: Evans Laboratory", "Evans Laboratory; laboratory: HARBOR RUBBER",
+                                  "strict:c:name_not_an_operator_name"),
+                                 ("1070 Evans", "1090 Evans", "street_differs"), ("Evans Avenue,", "Evans Avenue Suite 5,", "street_differs"),
+                                 ("Akron,", "Canton,", "strict:b:city_differs"), ("44305", "44702", "strict:b:zip_differs")):
+            self.assertIn(old, self.OK)
+            self.assertEqual(self.verdict(self.OK.replace(old, new)), ("FAIL", reason), new)
+        parent = self.OK.replace("HARBOR RUBBER", "KESTREL HOLDINGS").replace("1070", "1500")
+        self.assertEqual(self.verdict(parent, rid="S-SUB"), ("FAIL", "parent_name_lead"))
+        self.assertNotEqual(self.verdict(idx=self.index(street_address=""))[0], "PASS")
+        twin = self.OK.replace("HARBOR RUBBER", "TWIN TIRE").replace("1070", "1600")
+        self.assertEqual(self.verdict(twin, rid="S-A"), ("HELD", "held_for_reading:passes_on_two_records"))
+
+    def test_another_name_does_not_carry_an_a2la_citation(self):
+        for prefix in ("FMCSA Company Census; ", "USAspending bulk; ", "Ohio EPA "):
+            self.assertEqual(self.verdict(src=prefix + self.SRC), ("UNINSPECTABLE", "a2la_mixed_citation"))
+        self.assertEqual(self.verdict(src="ANAB " + self.SRC[5:]), ("UNINSPECTABLE", "unknown_source_family"))
+
+    def test_judge_a2la_is_what_stops_its_defects(self):
+        bad = [dict(claim="existence"), dict(notes="suspended"), dict(observed_date="2026-05-20"),
+               dict(src=self.SRC.replace("2028-03-31", "2026-12-25")), dict(idx=self.index([])),
+               dict(detail=self.OK.replace("MECHANICAL", "CALIBRATION"))]
+        self.assertTrue(all(self.verdict(**k)[0] != "PASS" for k in bad))
+        with patch.object(b, "judge_a2la", lambda ev, rec, idx: None):
+            self.assertEqual([self.verdict(**k) for k in bad], [("PASS", "")] * len(bad))
+
+
 class ItaCompanyRoute(unittest.TestCase):
     """OSHA Form 300A size rows that bind on company_name (SCHEMA §4.13, v1.24.4). Invented names. Each test plants one defect."""
     REF = "OSHA ITA Form 300A CY2025; ITA record id 3128984; filing year 2025; raw/osha/snap/raw/ita/ITA_2025.csv!@333696"
