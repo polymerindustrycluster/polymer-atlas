@@ -13,14 +13,15 @@ first draft of this change, because it corrected some access values and left oth
 SCHEMA §4.19 records access "as the page states it; otherwise `not_stated`". As #707 already reads it for other states:
 
 - "Fee for service" needs words that state a charge: a fee, a rate, a price, a quote or cost recovery. Selling tests, contract work or welcoming outside users is not enough.
-- "Collaboration" needs words that state joint work.
+- "Collaboration" needs a word for working together: collaborate, partner, cooperative agreement or "work with". Contract research alone is not one, and neither is an open invitation.
 - The words must be held in this repository, for the page the row's access rests on. The same words on the same page always end the same way.
 
 [access_review.csv](access_review.csv) has one decision for each of the 111 distinct access quotes, covering all 408 rows of #700 that stated an access. Each row that keeps
 one shows the words and where they are held. Each row that loses one says why. The quotes were read one by one, not matched by keyword.
 
-**No page was opened again.** The 200 pages #700 saved are not in the shared store, so these decisions rest on the words the repository holds. "Not stated" here
-means that those words do not state it. It does not mean that the lab refuses outside work.
+**What was opened.** No live page was fetched, and the 200 pages #700 saved could not be opened, because they are not in the shared store. The decisions rest on the words the repository holds. Twelve
+older copies of lab pages in the store, saved December 14 to 20, were read to check the December 19 packet's words and to write the holds. "Not stated" here means that the held words do not state it.
+It does not mean that the lab refuses outside work.
 
 ## What changes
 
@@ -78,7 +79,8 @@ Four groups the first draft had wrong or uneven:
 ## Who read it
 
 The OpenAI reader read page text that Claude had saved, under instructions Claude wrote. It refused 226 of the 629 readings it made of #700, and 99 rows were marked "corrected" for the first draft. 93 of those
-99 are corrected here and the six Miami rows are held. Claude, the builder, made the 111 decisions in this version. No other model family had read them when this was written. There is no `AUDIT.md`
+99 are corrected here and the six Miami rows are held. This version changes 69 more rows, and on them it departs from the
+December 25 outcome: the OpenAI reader had accepted 24, and had refused 45 that Claude then kept. So the "corrected" rows in readings.csv no longer equal the rows changed here. Claude, the builder, made the 111 decisions in this version. No other model family had read them when this was written. There is no `AUDIT.md`
 yet: no row in `data/` carries this batch's label, and the record belongs to the reviewers.
 
 ## Check
@@ -88,4 +90,4 @@ python3 -B tasks/late-review-fixes-2026-12-25/check.py --base <commit before thi
 ```
 
 It rebuilds the three tables from [corrections.csv](corrections.csv) and [inclusion_rows.csv](inclusion_rows.csv), ties every access to its decision and its words, and refuses 50 planted errors: wrong fields,
-records, dates, fees, notes and log lines, edited tables and edited packet files. It tests that the words are held and that they name a charge or joint work. It cannot test that a reader understood them.
+records, dates, fees, notes and log lines, edited tables and edited packet files. It tests that the words are held and that they name a charge or working together. It cannot test that a reader understood them.
