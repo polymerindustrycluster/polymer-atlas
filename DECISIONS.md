@@ -1553,3 +1553,15 @@ On December 26, at `dfc834ff`, ruling 12 is in force and rulings 9, 10 and 11 ar
     `other_specified_in_notes`, where nobody can find them by type. In force: merged in #730, SCHEMA v1.24.7. It adds the types and moves no instrument.
 
 **Decided by:** the repo owner, in session, 2026-12-25 UTC (late evening of December 24, Eastern).
+
+## 2026-12-26 · Owner rulings: lab certificates, a trade name and old permit links
+
+Asked as multiple choice. The text after each quoted answer is Claude's summary.
+
+1. **New labs: "Accept certificates (Recommended)".** An official A2LA accreditation certificate may prove what a new lab does. The first use is the Smithers lab in Ravenna. Not yet in force:
+   it needs a SCHEMA revision and a route in the evidence check.
+2. **Trade name of ORG-001003: "Remove it (Recommended)".** The name held a person's name, which AGENTS.md §6 bars. In force with this entry.
+3. **Old Ohio EPA links: "Fix them (Recommended)".** The question said 19 stored links. Seven change in the data. The other twelve are in evidence rows, which are never edited, so the site
+   sends readers to the new address instead. In force with this entry.
+
+**Decided by:** the repo owner, in session, 2026-12-26.
