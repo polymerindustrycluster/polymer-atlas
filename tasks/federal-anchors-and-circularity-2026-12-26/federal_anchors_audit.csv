@@ -1,0 +1,30 @@
+anchor_name,anchor_class,state,city,existing_org_id,audit_status,website,verified_date,notes
+MAGNET,NIST_MEP_OH,OH,Cleveland,ORG-000159,ALREADY_HELD,https://www.manufacturingsuccess.org,2026-12-26,Held in data/ecosystem.csv (NE Ohio manufacturing anchor)
+Sustainable Polymers Tech Hub,EDA_TECH_HUB,OH,Akron,ORG-002825,ALREADY_HELD,https://polymerindustrycluster.org/,2026-12-26,Held in data/ecosystem.csv (NE Ohio federal Tech Hub designation)
+America Makes,MANUFACTURING_USA,OH,Youngstown,ORG-001217,ALREADY_HELD,https://www.americamakes.us,2026-12-26,Held in data/ecosystem.csv (additive manufacturing institute)
+IACMI (The Composites Institute),MANUFACTURING_USA,TN,Knoxville,ORG-002099,ALREADY_HELD,https://www.iacmi.org,2026-12-26,Held in data/ecosystem.csv (polymer composites institute)
+REMADE Institute,MANUFACTURING_USA,NY,Rochester,ORG-002100,ALREADY_HELD,https://remadeinstitute.org,2026-12-26,Held in data/ecosystem.csv (circularity & polymer recycling institute)
+BioMADE,MANUFACTURING_USA,MN,St. Paul,ORG-002097,ALREADY_HELD,https://www.biomade.org,2026-12-26,Held in data/ecosystem.csv (bioindustrial manufacturing institute)
+AFFOA,MANUFACTURING_USA,MA,Cambridge,ORG-013503,ALREADY_HELD,https://affoa.org/,2026-12-26,Held in data/ecosystem.csv (advanced functional fabrics/fibers institute)
+NextFlex,MANUFACTURING_USA,CA,San Jose,ORG-013504,ALREADY_HELD,https://nextflex.us/,2026-12-26,Held in data/ecosystem.csv (flexible hybrid electronics institute)
+BOTTLE Consortium,DOE_CONSORTIUM,CO,Golden,ORG-002840,ALREADY_HELD,https://www.bottle.org/,2026-12-26,Held in data/ecosystem.csv (DOE plastics upcycling/circularity consortium)
+Association of Plastic Recyclers (APR),CIRCULARITY_ANCHOR,DC,Washington,ORG-002799,ALREADY_HELD,https://plasticsrecycling.org,2026-12-26,Held in data/ecosystem.csv
+U.S. Plastics Pact,CIRCULARITY_ANCHOR,NC,Durham,ORG-002813,ALREADY_HELD,https://usplasticspact.org/,2026-12-26,Held in data/ecosystem.csv
+Closed Loop Partners,CIRCULARITY_ANCHOR,NY,New York,ORG-002822,ALREADY_HELD,https://www.closedlooppartners.com/,2026-12-26,Held in data/ecosystem.csv
+GreenBlue,CIRCULARITY_ANCHOR,VA,Charlottesville,ORG-002824,ALREADY_HELD,https://greenblue.org/,2026-12-26,Held in data/ecosystem.csv
+LIFT (Lightweight Innovations For Tomorrow),MANUFACTURING_USA,MI,Detroit,,MISSING_VERIFIED_CANDIDATE,https://lift.technology/,2026-12-26,HTTP 200 verified; DoD Manufacturing USA institute for lightweight materials & composites
+RAPID Institute (AIChE),MANUFACTURING_USA,NY,New York,,MISSING_VERIFIED_CANDIDATE,https://rapid.aiche.org/,2026-12-26,HTTP 200 verified; DOE/AIChE Manufacturing USA institute for modular chemical process intensification
+CESMII,MANUFACTURING_USA,CA,Los Angeles,,MISSING_VERIFIED_CANDIDATE,https://www.cesmii.org/,2026-12-26,HTTP 200 verified; DOE Manufacturing USA institute for Smart Manufacturing
+MxD,MANUFACTURING_USA,IL,Chicago,,MISSING_VERIFIED_CANDIDATE,https://www.mxdusa.org/,2026-12-26,HTTP 200 verified; DoD Manufacturing USA institute for Digital Manufacturing
+CIFT (Center for Innovative Food Technology),NIST_MEP_OH,OH,Toledo,,MISSING_VERIFIED_CANDIDATE,https://ciftinnovation.org/,2026-12-26,HTTP 200 verified; NW Ohio MEP regional partner & food-packaging manufacturing anchor
+MEP at Columbus State Community College,NIST_MEP_OH,OH,Columbus,,MISSING_VERIFIED_CANDIDATE,https://www.cscc.edu/workforce/individuals/index.shtml,2026-12-26,HTTP 200 verified; Central Ohio manufacturing extension & workforce partner
+Catalyst Connection,NIST_MEP_STATE,PA,Pittsburgh,,MISSING_VERIFIED_CANDIDATE,https://www.catalystconnection.org/,2026-12-26,HTTP 200 verified; SW Pennsylvania NIST MEP center bordering PIC-18
+Michigan Manufacturing Technology Center (MMTC),NIST_MEP_STATE,MI,Plymouth,,MISSING_VERIFIED_CANDIDATE,https://www.the-center.org/,2026-12-26,HTTP 200 verified; Michigan NIST MEP center partnering with LIFT
+Purdue MEP,NIST_MEP_STATE,IN,Indianapolis,,MISSING_VERIFIED_CANDIDATE,https://mep.purdue.edu/,2026-12-26,HTTP 200 verified; Indiana NIST MEP center
+WMEP Manufacturing Solutions,NIST_MEP_STATE,WI,Madison,,MISSING_VERIFIED_CANDIDATE,https://wmep.org/,2026-12-26,HTTP 200 verified; Wisconsin NIST MEP center
+NC State Industry Expansion Solutions (IES),NIST_MEP_STATE,NC,Raleigh,,MISSING_VERIFIED_CANDIDATE,https://ies.ncsu.edu/,2026-12-26,HTTP 200 verified; North Carolina NIST MEP center
+Operation Clean Sweep (OCS),CIRCULARITY_ANCHOR,DC,Washington,,MISSING_VERIFIED_CANDIDATE,https://opcleansweep.org/,2026-12-26,HTTP 200 verified; PLASTICS/ACC resin-loss stewardship program (enables member_of edges pending A-07 terms review)
+TMAC (Texas Manufacturing Assistance Center),NIST_MEP_STATE,TX,Arlington,,URL_REVERIFY_HOLD,https://tmac.org/,2026-12-26,Apex domain tmac.org confirmed via search; www.tmac.org failed DNS from VM — verify apex HTTP 200 before ecosystem create
+TechSolve,NIST_MEP_OH,OH,Cincinnati,,STATUS_TRANSITION_HOLD,https://www.techsolve.org/,2026-12-26,2026 reporting indicates TechSolve winding down during Ohio MEP NIST cooperative-agreement transition; do not create as active MEP without current status check
+FASTLANE (UDRI),NIST_MEP_OH,OH,Dayton,,STATUS_TRANSITION_HOLD,https://www.nist.gov/mep/centers/fastlane,2026-12-26,2026 reporting indicates FASTLANE ceased operations Feb 1 during Ohio MEP transition; NIST page archived
+OSU South Centers,NIST_MEP_OH,OH,Piketon,,URL_REVERIFY_HOLD,https://southcenters.osu.edu/,2026-12-26,HTTP 403 from VM egress; re-verify active Ohio MEP status after NIST FY26 Ohio center competition
