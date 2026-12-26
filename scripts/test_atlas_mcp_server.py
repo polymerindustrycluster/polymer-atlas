@@ -754,11 +754,12 @@ class LabFinderToolsTests(unittest.TestCase):
         self.assertEqual(r["distinct_hosts_matching"], 3)
         self.assertIn("lab test offerings", r["unit"])
 
-        # Normalized method lookup ("ASTM D 638" matches "ASTM D638")
+        # Normalized method lookup ("ASTM D 638" matches "ASTM D638"); ordered by code, host_name, offering_id
         r_m = srv.find_lab_offerings(method="ASTM D 638")
-        self.assertEqual([x["offering_id"] for x in r_m["rows"]], ["LTO-000001", "LTO-000003"])
-        self.assertEqual(r_m["rows"][0]["live_accreditation_count"], 1)
-        self.assertEqual(r_m["rows"][1]["live_accreditation_count"], 0)  # LAC-000002 is withdrawn
+        self.assertEqual([x["offering_id"] for x in r_m["rows"]], ["LTO-000003", "LTO-000001"])
+        by_id = {x["offering_id"]: x for x in r_m["rows"]}
+        self.assertEqual(by_id["LTO-000001"]["live_accreditation_count"], 1)
+        self.assertEqual(by_id["LTO-000003"]["live_accreditation_count"], 0)  # LAC-000002 is withdrawn
 
         # accredited_only=True keeps only LTO-000001
         r_acc = srv.find_lab_offerings(method="D638", accredited_only=True)
