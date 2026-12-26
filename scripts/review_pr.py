@@ -24,11 +24,20 @@ import json
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+try:
+    from people_url import has_account_identifier as _people_has_account_identifier
+except ImportError:
+    _people_has_account_identifier = None
 
 MAX_EVIDENCE_ROWS = 1000
 MAX_REGISTRY_LINKS = 1000
@@ -45,6 +54,24 @@ ROLE_LOCAL = {
 }
 TEST_SAFE_DOMAINS = {"example.com", "example.org", "example.net", "private.example"}
 ACCOUNT_URL_RE = re.compile(r"(?:\?u=|/~|\?unid=|researchdirectory\.uc\.edu/p/)", re.I)
+_URL_TOKEN_SPLIT_RE = re.compile(r'[\s;,"]+')
+_URL_LIKE_RE = re.compile(r"://|^[A-Za-z0-9.-]+\.[A-Za-z]{2,}[/?#]", re.I)
+_PHONE_CORE = r"(?:\+?1[-.\s]?)?(?:(?:\(\d{3}\)|\d{3})[-.\s]?)?\d{3}[-.\s]?\d{4}\b"
+DIRECT_PHONE_RE = re.compile(
+    r"\b(?:direct(?:[- ]?(?:line|dial|phone|number|no\.?|tel))?"
+    r"|cell(?:ular)?(?:[- ]?(?:phone|number|no\.?))?"
+    r"|mobile(?:[- ]?(?:phone|number|no\.?))?|mob\.?"
+    r"|home[- ]?(?:phone|number|line)"
+    r"|personal[- ]?(?:phone|number|cell|line))"
+    r"\s*(?:[:#\-]|\bis\b)?\s*" + _PHONE_CORE,
+    re.I,
+)
+PHONE_EXT_RE = re.compile(
+    _PHONE_CORE + r"\s*,?\s*(?:ext\.?|extension|x)\s*[:#.]?\s*\d{1,6}\b",
+    re.I,
+)
+BARE_EXT_RE = re.compile(r"\b(?:ext\.?|extension)\s*[:#.]?\s*\d{1,6}\b", re.I)
+FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$", re.I)
 CRM_RE = re.compile(r"\b(?:pic\s+crm|crm\s+export)\b", re.I)
 LICENSED_RE = re.compile(r"(?:plasticsnews\.com|rubbernews\.com|zoominfo\.com|hoovers\.com|\bdnb\.com)", re.I)
 STAGING_RE = re.compile(r"(?:^|[\s(,])(?:staging/|/tmp/|/Users/|/home/|[A-Za-z]:\\)", re.I)
@@ -164,6 +191,17 @@ def analyze_csv_diff(base_text: str, head_text: str, rel_path: str) -> dict[str,
     }
 
 
+def _has_v62_account_url(content: str, *, is_url_col: bool = False) -> bool:
+    if _people_has_account_identifier is not None:
+        if is_url_col:
+            return bool(_people_has_account_identifier(content))
+        url_tokens = [t for t in _URL_TOKEN_SPLIT_RE.split(content) if t and _URL_LIKE_RE.search(t)]
+        if any(_people_has_account_identifier(t) for t in url_tokens):
+            return True
+        return bool(re.search(r"(?:\?u=[A-Za-z0-9]|/~[A-Za-z0-9]|\?unid=[A-Za-z0-9])", content, re.I))
+    return bool(ACCOUNT_URL_RE.search(content))
+
+
 def _scan_text_value(
     content: str,
     cur_file: str,
@@ -173,6 +211,7 @@ def _scan_text_value(
     is_task_csv: bool,
     is_test: bool,
     context_label: str = "",
+    is_url_col: bool = False,
 ) -> None:
     prefix = f"{context_label}: " if context_label else ""
     for m in EMAIL_RE.finditer(content):
@@ -185,7 +224,15 @@ def _scan_text_value(
             findings.append({"severity": "BLOCKING", "code": "PRIVACY_PERSONAL_EMAIL", "file": cur_file,
                              "detail": f"{prefix}non-role email added ({local[0]}***@{dom}) — check AGENTS.md §6"})
 
-    if (is_data or is_task_csv) and ACCOUNT_URL_RE.search(content):
+    if (is_data or is_task_csv or not is_test) and (
+        DIRECT_PHONE_RE.search(content)
+        or PHONE_EXT_RE.search(content)
+        or ((is_data or is_task_csv) and BARE_EXT_RE.search(content))
+    ):
+        findings.append({"severity": "BLOCKING", "code": "PRIVACY_DIRECT_PHONE", "file": cur_file,
+                         "detail": f"{prefix}direct/mobile/cell phone or extension added — check AGENTS.md §6"})
+
+    if (is_data or is_task_csv) and _has_v62_account_url(content, is_url_col=is_url_col):
         findings.append({"severity": "BLOCKING", "code": "PRIVACY_ACCOUNT_URL", "file": cur_file,
                          "detail": f"{prefix}personal-account URL pattern (?u=, /~, ?unid=, researchdirectory.uc.edu/p/) added (V-62)"})
 
@@ -202,8 +249,41 @@ def _scan_text_value(
                          "detail": f"{prefix}local/staging path pointer in data/ cell (V-67): {content[:80]!r}"})
 
 
+def _scan_row_overflow(
+    row: dict[str, Any],
+    base_row: dict[str, Any] | None,
+    cols: list[str],
+    rel_path: str,
+    row_key: str,
+    findings: list[dict[str, str]],
+) -> None:
+    overflow = [str(v).strip() for v in (row.get(None) or [])]
+    b_overflow = [str(v).strip() for v in (base_row.get(None) or [])] if base_row is not None else []
+    missing_cols = [c for c in cols if row.get(c) is None]
+    b_missing_cols = [c for c in cols if base_row.get(c) is None] if base_row is not None else []
+
+    if base_row is None or overflow != b_overflow:
+        for idx, val in enumerate(overflow):
+            if val:
+                _scan_text_value(
+                    val, rel_path, findings, is_data=True, is_task_csv=False, is_test=False,
+                    context_label=f"{row_key}.overflow[{idx}]",
+                )
+
+    new_overflow = bool(overflow) and (base_row is None or overflow != b_overflow)
+    new_missing = bool(missing_cols) and (base_row is None or missing_cols != b_missing_cols)
+    if new_overflow or new_missing:
+        actual = len(cols) - len(missing_cols) + len(overflow)
+        findings.append({
+            "severity": "BLOCKING",
+            "code": "RAGGED_CSV_ROW",
+            "file": rel_path,
+            "detail": f"{row_key}: ragged CSV row ({actual} columns, header has {len(cols)}) — possible unquoted comma",
+        })
+
+
 def scan_data_cells(data_pairs: dict[str, tuple[str, str]]) -> list[dict[str, str]]:
-    """Scan ONLY newly added rows and newly modified cell values in data/*.csv (never untouched legacy cells)."""
+    """Scan ONLY newly added rows, modified cells, overflow cells, and newly ragged rows in data/*.csv."""
     findings: list[dict[str, str]] = []
     for rel_path, (base_text, head_text) in sorted(data_pairs.items()):
         table = table_of_data_path(rel_path)
@@ -214,18 +294,16 @@ def scan_data_cells(data_pairs: dict[str, tuple[str, str]]) -> list[dict[str, st
         for r in h_rows:
             k = _row_key(r, table, h_cols)
             br = b_map.get(k)
-            if br is None:
-                for col in cols:
-                    val = (r.get(col) or "").strip()
-                    if val:
-                        _scan_text_value(val, rel_path, findings, is_data=True, is_task_csv=False, is_test=False,
-                                         context_label=f"{k}.{col}")
-            else:
-                for col in cols:
-                    val = (r.get(col) or "").strip()
-                    if val and val != (br.get(col) or "").strip():
-                        _scan_text_value(val, rel_path, findings, is_data=True, is_task_csv=False, is_test=False,
-                                         context_label=f"{k}.{col}")
+            for col in cols:
+                val = (r.get(col) or "").strip()
+                if not val:
+                    continue
+                if br is None or val != (br.get(col) or "").strip():
+                    _scan_text_value(
+                        val, rel_path, findings, is_data=True, is_task_csv=False, is_test=False,
+                        context_label=f"{k}.{col}", is_url_col=("url" in col.lower()),
+                    )
+            _scan_row_overflow(r, br, cols, rel_path, k, findings)
     return findings
 
 
@@ -291,8 +369,12 @@ def classify_review_tier(changed_files: list[str], evd_added: int, reg_added: in
     if evd_added == 0 and reg_added == 0 and has_check_py:
         return {
             "tier": "mechanical_data_candidate",
-            "required_reviews": 1,
-            "rule": "Eligible for 1 Codex (OpenAI) review if pure scripted rule with zero judgment and planted-defect check (2026-11-24 ruling); otherwise 2 model families",
+            "required_reviews": 2,
+            "rule": (
+                "Default 2 review records from distinct model families at current head SHA (AGENTS.md §2a rule 4). "
+                "Exception (2026-11-24 ruling): eligible for 1 Codex (OpenAI) review ONLY if a human/controller "
+                "verifies pure scripted rule with zero reading/judgment, no evidence rows, and planted-defect check."
+            ),
         }
     return {
         "tier": "data_with_judgment_or_evidence",
@@ -372,8 +454,19 @@ def build_review_packet(
         pr_meta.get("branch", ""),
     )
 
+    removal_warnings = [
+        {
+            "severity": "WARN",
+            "code": "DATA_ROWS_REMOVED",
+            "file": d["file"],
+            "detail": f"{d['rows_removed']} keyed row(s) removed from {d['file']} — verify tombstone or REMOVALS.csv (AGENTS.md §3)",
+        }
+        for d in csv_diffs
+        if d["rows_removed"] > 0
+    ]
+
     blocking = [f for f in diff_findings + paperwork_findings if f["severity"] == "BLOCKING"]
-    warnings = [f for f in diff_findings + paperwork_findings if f["severity"] != "BLOCKING"]
+    warnings = [f for f in diff_findings + paperwork_findings if f["severity"] != "BLOCKING"] + removal_warnings
 
     return {
         "generated_utc": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -410,11 +503,57 @@ def build_review_packet(
     }
 
 
+def _summarize_checks(checks_run: dict[str, str]) -> dict[str, Any]:
+    passed = failed = pending = skipped = unverified = 0
+    for status in checks_run.values():
+        s = (status or "").strip().upper()
+        if s in {"PASS", "SUCCESS"}:
+            passed += 1
+        elif s in {"SKIPPED", "NEUTRAL"}:
+            skipped += 1
+        elif s.startswith("FAIL") or s in {
+            "ERROR", "FAILURE", "TIMED_OUT", "CANCELLED",
+            "ACTION_REQUIRED", "STARTUP_FAILURE", "STALE",
+        }:
+            failed += 1
+        elif s in {"PENDING", "IN_PROGRESS", "QUEUED", "WAITING", "REQUESTED", "EXPECTED"}:
+            pending += 1
+        else:
+            unverified += 1
+
+    total = len(checks_run)
+    ci_green = total > 0 and passed > 0 and failed == 0 and pending == 0 and unverified == 0
+    if total == 0:
+        summary = "CI unverified (no checks recorded)"
+    elif ci_green:
+        summary = f"CI green ({passed} passed, {skipped} skipped)" if skipped else f"CI green ({passed} passed)"
+    else:
+        parts = []
+        if failed:
+            parts.append(f"{failed} failed")
+        if pending:
+            parts.append(f"{pending} pending")
+        if unverified:
+            parts.append(f"{unverified} unverified")
+        if skipped:
+            parts.append(f"{skipped} skipped")
+        if passed:
+            parts.append(f"{passed} passed")
+        label = "CI failed" if failed else "CI not green"
+        summary = f"{label} ({', '.join(parts)})"
+    return {
+        "total": total, "passed": passed, "failed": failed,
+        "pending": pending, "skipped": skipped, "unverified": unverified,
+        "green": ci_green, "summary": summary,
+    }
+
+
 def render_markdown(pkt: dict[str, Any]) -> str:
     pr = pkt["pr"]
     rt = pkt["review_tier"]
     fc = pkt["file_counts"]
     ds = pkt["data_summary"]
+    sha_short = (pr.get("head_sha") or "<head-sha>")[:10]
     hdr = f"PR #{pr['number']} — {pr['title']}" if pr.get("number") else f"Branch `{pr.get('branch') or 'HEAD'}` vs `{pr.get('base_ref') or 'base'}`"
 
     lines = [
@@ -460,13 +599,37 @@ def render_markdown(pkt: dict[str, Any]) -> str:
         lines.append("")
 
     if pkt["checks_run"]:
-        lines.append("## Checks Verified")
+        lines.append(f"## Checks Verified (head `{sha_short}`)")
         lines.append("")
         for k, v in pkt["checks_run"].items():
             lines.append(f"- `{k}`: {v}")
         lines.append("")
 
-    sha_short = (pr.get("head_sha") or "<head-sha>")[:10]
+    n_blocking = len(pkt["blocking_findings"])
+    ci = _summarize_checks(pkt["checks_run"])
+    if n_blocking > 0 or ci["failed"] > 0:
+        verdict = "REFUTE"
+    elif ci["green"]:
+        verdict = "APPROVE | REFUTE"
+    else:
+        verdict = "HOLD (CI unverified) | REFUTE"
+
+    if n_blocking > 0:
+        codes = ", ".join(sorted({f["code"] for f in pkt["blocking_findings"]}))
+        findings_line = f"{n_blocking} BLOCKING ({codes})"
+        if pkt["warnings"]:
+            findings_line += f"; {len(pkt['warnings'])} warning(s)"
+        if ci["failed"]:
+            findings_line += f"; {ci['failed']} failed check(s)"
+    elif ci["failed"] > 0:
+        findings_line = f"{ci['failed']} failed check(s)"
+        if pkt["warnings"]:
+            findings_line += f"; {len(pkt['warnings'])} warning(s)"
+    elif pkt["warnings"]:
+        findings_line = f"0 BLOCKING; {len(pkt['warnings'])} warning/follow-up item(s)."
+    else:
+        findings_line = "None (verify judgment and sources independently)."
+
     lines.extend([
         "## Ready-to-Paste Review Record Template",
         "",
@@ -474,44 +637,87 @@ def render_markdown(pkt: dict[str, Any]) -> str:
         "**Review record**",
         f"- **Reviewer:** <Model Name> (<Model Family — must differ from {pkt['built_by']}>)",
         f"- **Head SHA:** `{sha_short}`",
-        "- **Verdict:** APPROVE | REFUTE",
-        f"- **Checked:** diff across {fc['total_changed']} file(s) (data rows: +{ds['rows_added']}/~{ds['rows_modified']}/-{ds['rows_removed']}), privacy/licensed/staging scan (0 blocking), CI green.",
-        "- **Findings:** None (or list BLOCKING / FOLLOW-UP items).",
+        f"- **Verdict:** {verdict}",
+        f"- **Checked:** diff across {fc['total_changed']} file(s) (data rows: +{ds['rows_added']}/~{ds['rows_modified']}/-{ds['rows_removed']}), privacy/licensed/staging scan ({n_blocking} blocking), {ci['summary']}.",
+        f"- **Findings:** {findings_line}",
         "```",
         "",
     ])
     return "\n".join(lines)
 
 
-def _git(args: list[str], cwd: Path = ROOT, check: bool = True) -> str:
-    proc = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+def _git(args: list[str], cwd: Path | None = None, check: bool = True) -> str:
+    proc = subprocess.run(["git", *args], cwd=ROOT if cwd is None else cwd, capture_output=True, text=True)
     if check and proc.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} failed: {proc.stderr.strip()}")
     return proc.stdout
 
 
-def _git_show_optional(ref: str, rel_path: str, cwd: Path = ROOT) -> str:
-    proc = subprocess.run(["git", "show", f"{ref}:{rel_path}"], cwd=cwd, capture_output=True, text=True)
+def _git_show_optional(ref: str, rel_path: str, cwd: Path | None = None) -> str:
+    proc = subprocess.run(["git", "show", f"{ref}:{rel_path}"], cwd=ROOT if cwd is None else cwd, capture_output=True, text=True)
     return proc.stdout if proc.returncode == 0 else ""
+
+
+def _safe_extract_tar(tar_path: Path, dest_dir: Path) -> None:
+    dest_root = dest_dir.resolve()
+    with tarfile.open(tar_path, "r:") as tf:
+        if hasattr(tarfile, "data_filter"):
+            tf.extractall(dest_root, filter="data")
+            return
+        for member in tf.getmembers():
+            target = (dest_root / member.name).resolve()
+            if target != dest_root and dest_root not in target.parents:
+                raise RuntimeError(f"unsafe archive member path: {member.name!r}")
+        tf.extractall(dest_root)
+
+
+def _run_checks_at_head(base_ref: str, head_sha: str) -> dict[str, str]:
+    """Run validate.py against an archived copy of head_sha and check_row_loss.py against --head head_sha."""
+    checks: dict[str, str] = {}
+    with tempfile.TemporaryDirectory(prefix="review_pr_head_") as td:
+        tmp_root = Path(td)
+        tar_path = tmp_root / "head.tar"
+        tree_dir = tmp_root / "tree"
+        tree_dir.mkdir()
+        _git(["archive", "--format=tar", f"--output={tar_path}", head_sha], cwd=ROOT)
+        _safe_extract_tar(tar_path, tree_dir)
+
+        val_script = tree_dir / "scripts" / "validate.py"
+        if not val_script.is_file():
+            checks["validate.py"] = "FAIL (scripts/validate.py missing at head)"
+        else:
+            p = subprocess.run([sys.executable, str(val_script)], cwd=tree_dir, capture_output=True, text=True)
+            checks["validate.py"] = "PASS" if p.returncode == 0 else f"FAIL (exit {p.returncode})"
+
+    row_loss_script = ROOT / "scripts" / "check_row_loss.py"
+    if not row_loss_script.is_file():
+        checks["check_row_loss.py"] = "FAIL (scripts/check_row_loss.py missing)"
+    else:
+        p = subprocess.run(
+            [sys.executable, str(row_loss_script), "--base", base_ref, "--head", head_sha],
+            cwd=ROOT, capture_output=True, text=True,
+        )
+        checks["check_row_loss.py"] = "PASS" if p.returncode == 0 else f"FAIL (exit {p.returncode})"
+    return checks
 
 
 def inspect_git_range(base_ref: str, head_ref: str, pr_meta: dict[str, Any] | None = None, run_checks: bool = False) -> dict[str, Any]:
     mb = _git(["merge-base", base_ref, head_ref]).strip()
     head_sha = _git(["rev-parse", head_ref]).strip()
-    changed_files = [ln.strip() for ln in _git(["diff", "--name-only", f"{mb}..{head_ref}"]).splitlines() if ln.strip()]
-    diff_text = _git(["diff", "--unified=0", f"{mb}..{head_ref}"])
+    changed_files = [ln.strip() for ln in _git(["diff", "--name-only", f"{mb}..{head_sha}"]).splitlines() if ln.strip()]
+    diff_text = _git(["diff", "--unified=0", f"{mb}..{head_sha}"])
 
     data_pairs: dict[str, tuple[str, str]] = {}
     task_readmes: dict[str, str] = {}
     for f in changed_files:
         if f.startswith("data/") and f.endswith(".csv"):
-            data_pairs[f] = (_git_show_optional(mb, f), _git_show_optional(head_ref, f))
+            data_pairs[f] = (_git_show_optional(mb, f), _git_show_optional(head_sha, f))
         elif re.match(r"^tasks/[^/]+/README\.md$", f):
-            task_readmes[f] = _git_show_optional(head_ref, f)
+            task_readmes[f] = _git_show_optional(head_sha, f)
 
     added_decisions: list[str] = []
     if "DECISIONS.md" in changed_files:
-        d_diff = _git(["diff", "--unified=0", f"{mb}..{head_ref}", "--", "DECISIONS.md"])
+        d_diff = _git(["diff", "--unified=0", f"{mb}..{head_sha}", "--", "DECISIONS.md"])
         added_decisions = [ln[1:] for ln in d_diff.splitlines() if ln.startswith("+") and not ln.startswith("+++")]
 
     meta = dict(pr_meta or {})
@@ -520,14 +726,7 @@ def inspect_git_range(base_ref: str, head_ref: str, pr_meta: dict[str, Any] | No
     if not meta.get("branch"):
         meta["branch"] = _git(["rev-parse", "--abbrev-ref", head_ref]).strip()
 
-    checks: dict[str, str] = {}
-    if run_checks:
-        for label, cmd in (
-            ("validate.py", [sys.executable, str(ROOT / "scripts" / "validate.py")]),
-            ("check_row_loss.py", [sys.executable, str(ROOT / "scripts" / "check_row_loss.py"), "--base", base_ref]),
-        ):
-            p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-            checks[label] = "PASS" if p.returncode == 0 else f"FAIL (exit {p.returncode})"
+    checks = _run_checks_at_head(base_ref, head_sha) if run_checks else {}
 
     return build_review_packet(
         changed_files=changed_files,
@@ -540,6 +739,28 @@ def inspect_git_range(base_ref: str, head_ref: str, pr_meta: dict[str, Any] | No
     )
 
 
+def _collect_status_checks(rollup: list[dict[str, Any]]) -> dict[str, str]:
+    """Collect check-run statuses without collapsing duplicate check names."""
+    entries = [
+        (
+            chk.get("name") or chk.get("context") or "check",
+            chk.get("conclusion") or chk.get("state") or chk.get("status") or "UNKNOWN",
+        )
+        for chk in rollup
+    ]
+    totals = Counter(name for name, _ in entries)
+    seen: Counter[str] = Counter()
+    checks: dict[str, str] = {}
+    for name, status in entries:
+        seen[name] += 1
+        key = f"{name} #{seen[name]}" if totals[name] > 1 else name
+        while key in checks:
+            seen[name] += 1
+            key = f"{name} #{seen[name]}"
+        checks[key] = status
+    return checks
+
+
 def inspect_github_pr(pr_number: int) -> dict[str, Any]:
     raw = subprocess.check_output(
         ["gh", "pr", "view", str(pr_number), "--json",
@@ -547,29 +768,36 @@ def inspect_github_pr(pr_number: int) -> dict[str, Any]:
         cwd=ROOT, text=True,
     )
     info = json.loads(raw)
+    expected_sha = (info.get("headRefOid") or "").strip().lower()
+    if not FULL_SHA_RE.match(expected_sha):
+        raise ValueError(f"PR #{pr_number}: missing or invalid GitHub headRefOid: {info.get('headRefOid')!r}")
+
     review_records = sum(
         1 for c in info.get("comments", [])
         if "**Review record**" in (c.get("body") or "")
     )
-    checks = {}
-    for chk in info.get("statusCheckRollup", []):
-        name = chk.get("name") or chk.get("context") or "check"
-        status = chk.get("conclusion") or chk.get("state") or chk.get("status") or "UNKNOWN"
-        checks[name] = status
+    checks = _collect_status_checks(info.get("statusCheckRollup", []))
 
-    # Fetch PR head ref into FETCH_HEAD (read-only on working tree)
+    # Fetch PR head ref into FETCH_HEAD (read-only on working tree), then verify exact SHA before diffing
     base_ref = f"origin/{info['baseRefName']}"
     _git(["fetch", "origin", f"pull/{pr_number}/head"])
+    fetched_sha = _git(["rev-parse", "--verify", "FETCH_HEAD^{commit}"]).strip().lower()
+    if fetched_sha != expected_sha:
+        raise ValueError(
+            f"PR #{pr_number} SHA mismatch: GitHub headRefOid is {expected_sha}, "
+            f"but FETCH_HEAD resolved to {fetched_sha}. Refusing to diff."
+        )
+
     pr_meta = {
         "number": info["number"],
         "title": info["title"],
         "body": info.get("body", ""),
         "branch": info["headRefName"],
-        "head_sha": info["headRefOid"],
+        "head_sha": expected_sha,
         "base_ref": base_ref,
         "existing_review_records": review_records,
     }
-    pkt = inspect_git_range(base_ref, "FETCH_HEAD", pr_meta=pr_meta, run_checks=False)
+    pkt = inspect_git_range(base_ref, expected_sha, pr_meta=pr_meta, run_checks=False)
     pkt["checks_run"] = checks
     return pkt
 
@@ -579,12 +807,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pr", type=int, default=None, help="GitHub PR number to inspect via gh + git fetch")
     ap.add_argument("--base", default="origin/main", help="Base git ref (default: origin/main)")
     ap.add_argument("--head", default="HEAD", help="Head git ref (default: HEAD)")
-    ap.add_argument("--run-checks", action="store_true", help="Run validate.py and check_row_loss.py on current tree")
+    ap.add_argument("--run-checks", action="store_true", help="Run validate.py (archived head) and check_row_loss.py (--head)")
     ap.add_argument("--json", action="store_true", help="Output JSON instead of Markdown")
     ap.add_argument("--out", default=None, help="Write output to file instead of stdout")
     args = ap.parse_args(argv)
 
-    pkt = inspect_github_pr(args.pr) if args.pr is not None else inspect_git_range(args.base, args.head, run_checks=args.run_checks)
+    try:
+        pkt = inspect_github_pr(args.pr) if args.pr is not None else inspect_git_range(args.base, args.head, run_checks=args.run_checks)
+    except (ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        sys.stderr.write(f"ERROR: {exc}\n")
+        return 2
     out = json.dumps(pkt, indent=2) + "\n" if args.json else render_markdown(pkt)
     if args.out:
         Path(args.out).write_text(out, encoding="utf-8")
