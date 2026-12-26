@@ -116,6 +116,11 @@ def _has_token(col: Any, token: Any) -> int:
     return int(bool(want) and all(t in have for t in want))
 
 
+def _norm_code(val: Any) -> str:
+    """Normalize a standard code (matching lab_finder.norm): lowercase alphanumerics only."""
+    return re.sub(r"[^a-z0-9]+", "", str(val or "").lower())
+
+
 def _connect() -> sqlite3.Connection:
     if not _DB_PATH.exists():
         raise AtlasError(
@@ -128,6 +133,7 @@ def _connect() -> sqlite3.Connection:
     con.execute("PRAGMA query_only=ON")
     con.row_factory = sqlite3.Row
     con.create_function("has_token", 2, _has_token, deterministic=True)
+    con.create_function("norm_code", 1, _norm_code, deterministic=True)
     return con
 
 
@@ -305,6 +311,10 @@ _ID_TABLES = {
     "EVT-": ("events", "event_id"),
     "REL-": ("relationships", "relationship_id"),
     "CAP-": ("site_capabilities", "capability_id"),
+    "EQP-": ("equipment", "equipment_id"),
+    "TST-": ("test_methods", "method_id"),
+    "LTO-": ("lab_test_offerings", "offering_id"),
+    "LAC-": ("lab_accreditations", "accreditation_id"),
 }
 _ORG_SUMMARY_COLS = "org_id, legal_name, hq_city, hq_state, ring_primary, verification_tier, status, website"
 _EVIDENCE_CAP = 100
@@ -427,11 +437,9 @@ def _people_rows(con: sqlite3.Connection, where: str, params: list[Any], limit: 
 
 def get_record(record_id: str) -> dict[str, Any]:
     """Fetch one record by id -- ORG-######, SITE-######, PROG-######,
-    PERSON-######, EVD-######, EVT-######, REL-######, or CAP-###### -- with
-    its linked context: for organizations the sites, parent/children/successor,
-    evidence rows, relationships, registry links, capability rollup, programs
-    and public people (ecosystem institutions); for sites the operating org,
-    capabilities and evidence. Excludes held processes, materials and markets (SCHEMA §4.24).
+    PERSON-######, EVD-######, EVT-######, REL-######, CAP-######, EQP-######,
+    TST-######, LTO-######, or LAC-###### -- with its linked context.
+    Excludes held processes, materials and markets (SCHEMA §4.24).
     Related lists are capped and report totals."""
     rid = _s(record_id)
     if not rid:
@@ -445,7 +453,7 @@ def get_record(record_id: str) -> dict[str, Any]:
             prefix = next((p for p in _ID_TABLES if rid.startswith(p)), None)
             if prefix is None:
                 raise AtlasError(
-                    "Unrecognized id. Expected ORG-, SITE-, PROG-, PERSON-, EVD-, EVT-, REL- or CAP- prefix."
+                    "Unrecognized id. Expected ORG-, SITE-, PROG-, PERSON-, EVD-, EVT-, REL-, CAP-, EQP-, TST-, LTO- or LAC- prefix."
                 )
             table, idcol = _ID_TABLES[prefix]
             if not _table_exists(con, table):
@@ -560,6 +568,49 @@ def _get_other(con: sqlite3.Connection, table: str, idcol: str, rid: str) -> dic
     elif table == "site_capabilities":
         out["site"] = _one(con, "SELECT site_id, org_id, site_name, city, state, operating_status FROM sites WHERE site_id=?", (row.get("site_id"),))
         out["organization"] = _org_summary(con, row.get("org_id"))
+    elif table == "equipment":
+        out["host"] = _org_summary(con, row.get("host_org_id"))
+        if row.get("site_id") and _table_exists(con, "sites"):
+            out["site"] = _one(con, "SELECT site_id, org_id, site_name, city, state, operating_status FROM sites WHERE site_id=?", (row["site_id"],))
+        if row.get("program_id") and _table_exists(con, "programs"):
+            out["program"] = _one(con, "SELECT program_id, institution_org_id, program_name FROM programs WHERE program_id=?", (row["program_id"],))
+    elif table == "test_methods":
+        if _table_exists(con, "lab_test_offerings"):
+            out["live_offerings_total"] = con.execute(
+                "SELECT count(*) FROM lab_test_offerings WHERE method_id=? AND coalesce(withdrawn_date, '')=''", (rid,)
+            ).fetchone()[0]
+        if _table_exists(con, "accreditation_scope_methods") and _table_exists(con, "lab_accreditations"):
+            out["live_accredited_scopes_total"] = con.execute(
+                "SELECT count(*) FROM accreditation_scope_methods sm "
+                "JOIN lab_accreditations a ON a.accreditation_id = sm.accreditation_id "
+                "WHERE sm.method_id=? AND coalesce(a.withdrawn_date, '')=''", (rid,)
+            ).fetchone()[0]
+    elif table == "lab_test_offerings":
+        out["host"] = _org_summary(con, row.get("host_org_id"))
+        if row.get("method_id") and _table_exists(con, "test_methods"):
+            out["method"] = _one(con, "SELECT method_id, standard_code, name, family, aliases FROM test_methods WHERE method_id=?", (row["method_id"],))
+        if row.get("site_id") and _table_exists(con, "sites"):
+            out["site"] = _one(con, "SELECT site_id, org_id, site_name, city, state, operating_status FROM sites WHERE site_id=?", (row["site_id"],))
+        if row.get("equipment_id") and _table_exists(con, "equipment"):
+            out["equipment"] = _one(con, "SELECT equipment_id, name, equipment_class, access_mode FROM equipment WHERE equipment_id=?", (row["equipment_id"],))
+    elif table == "lab_accreditations":
+        if row.get("site_id") and _table_exists(con, "sites"):
+            s = _one(con, "SELECT site_id, org_id, site_name, city, state, operating_status FROM sites WHERE site_id=?", (row["site_id"],))
+            out["site"] = s
+            if s:
+                out["organization"] = _org_summary(con, s.get("org_id"))
+        if _table_exists(con, "accreditation_scope_methods") and _table_exists(con, "test_methods"):
+            out["scope_methods_total"] = con.execute(
+                "SELECT count(*) FROM accreditation_scope_methods WHERE accreditation_id=?", (rid,)
+            ).fetchone()[0]
+            out["scope_methods"] = _rows(
+                con,
+                "SELECT sm.scope_method_id, sm.method_id, tm.standard_code, tm.name AS method_name, "
+                "sm.material, sm.restrictions, sm.page FROM accreditation_scope_methods sm "
+                "LEFT JOIN test_methods tm ON tm.method_id = sm.method_id "
+                "WHERE sm.accreditation_id=? ORDER BY sm.scope_method_id LIMIT ?",
+                (rid, _CHILD_CAP),
+            )
     if table in ("sites", "programs", "people"):
         out["evidence"] = _evidence_for(con, table, rid)
     return out
@@ -747,6 +798,273 @@ def find_people(specialty: str | None = None, institution: str | None = None, li
     })
 
 
+_HOSTS_SQL = (
+    "(SELECT org_id, legal_name, hq_city AS host_city, hq_state AS host_state, website FROM organizations "
+    "UNION ALL SELECT org_id, legal_name, city AS host_city, state AS host_state, website FROM ecosystem)"
+)
+
+
+def find_lab_offerings(
+    query: str | None = None,
+    method: str | None = None,
+    family: str | None = None,
+    state: str | None = None,
+    access_mode: str | None = None,
+    accredited_only: bool = False,
+    include_withdrawn: bool = False,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Search Lab Finder test offerings (`lab_test_offerings` joined to `test_methods`,
+    host organization/ecosystem, optional site/program, and live accreditation counts;
+    SCHEMA §4.25). Offerings are never inferred from accreditation scopes alone.
+    `method` matches exact `TST-######` or normalized standard code substring (e.g.
+    'ASTM D638' or 'D 638'); `query` searches method code, name, aliases, material,
+    restrictions and host name; `family` matches method family; `state` filters
+    2-letter site/program/host state; `access_mode` filters exact mode (e.g.
+    'fee_for_service'). Withdrawn offerings are excluded unless include_withdrawn=True.
+    Unit = lab test offerings (host x method rows); distinct_hosts_matching counts hosts."""
+    q, meth, fam = _s(query), _s(method), _s(family)
+    st, mode = _s(state), _s(access_mode)
+    limit = _limit(limit, 50)
+    with _session() as (con, stamp):
+        for req in ("lab_test_offerings", "test_methods"):
+            if not _table_exists(con, req):
+                raise AtlasError(f"table {req!r} is not present in this database. Rebuild with `python3 scripts/build_sqlite.py`.")
+        has_acc = _table_exists(con, "lab_accreditations") and _table_exists(con, "accreditation_scope_methods")
+        if accredited_only and not has_acc:
+            raise AtlasError("lab_accreditations tables are not present in this database.")
+
+        acc_expr = (
+            "(SELECT count(DISTINCT a.accreditation_id) FROM lab_accreditations a "
+            "JOIN accreditation_scope_methods sm ON sm.accreditation_id = a.accreditation_id "
+            "JOIN sites asite ON asite.site_id = a.site_id "
+            "WHERE sm.method_id = l.method_id AND coalesce(a.withdrawn_date, '') = '' "
+            "AND ((coalesce(l.site_id, '') != '' AND a.site_id = l.site_id) "
+            "OR (coalesce(l.site_id, '') = '' AND asite.org_id = l.host_org_id)))"
+        ) if has_acc else "0"
+
+        conds, params = [], []
+        if not include_withdrawn:
+            conds.append("coalesce(l.withdrawn_date, '') = ''")
+        if meth:
+            if meth.upper().startswith("TST-"):
+                conds.append("l.method_id = ?"); params.append(meth.upper())
+            else:
+                nc = _norm_code(meth)
+                if not nc:
+                    raise AtlasError("method filter contains no alphanumeric characters")
+                conds.append("norm_code(tm.standard_code) LIKE ? ESCAPE '\\'")
+                params.append(f"%{_like_escape(nc)}%")
+        if q:
+            pat = f"%{_like_escape(q.lower())}%"
+            fields = ["tm.standard_code", "tm.name", "tm.aliases", "l.material", "l.restrictions", "h.legal_name"]
+            conds.append("(" + " OR ".join(f"lower(coalesce({f}, '')) LIKE ? ESCAPE '\\'" for f in fields) + ")")
+            params += [pat] * len(fields)
+        if fam:
+            conds.append("lower(coalesce(tm.family, '')) LIKE ? ESCAPE '\\'")
+            params.append(f"%{_like_escape(fam.lower())}%")
+        if st:
+            conds.append("upper(coalesce(s.state, pr.state, h.host_state, '')) = ?")
+            params.append(st.upper())
+        if mode:
+            conds.append("lower(coalesce(l.access_mode, '')) = ?")
+            params.append(mode.lower())
+        if accredited_only:
+            conds.append(f"{acc_expr} > 0")
+
+        where = (" WHERE " + " AND ".join(conds)) if conds else ""
+        frm = (
+            "FROM lab_test_offerings l "
+            "JOIN test_methods tm ON tm.method_id = l.method_id "
+            f"LEFT JOIN {_HOSTS_SQL} h ON h.org_id = l.host_org_id "
+            "LEFT JOIN sites s ON s.site_id = l.site_id "
+            "LEFT JOIN programs pr ON pr.program_id = l.program_id"
+        )
+        total = con.execute(f"SELECT count(*) {frm}{where}", params).fetchone()[0]
+        distinct_hosts = con.execute(f"SELECT count(DISTINCT l.host_org_id) {frm}{where}", params).fetchone()[0]
+        rows = _rows(
+            con,
+            "SELECT l.offering_id, l.method_id, tm.standard_code, tm.name AS method_name, "
+            "tm.family AS method_family, l.host_org_id, h.legal_name AS host_name, "
+            "coalesce(s.city, pr.city, h.host_city) AS host_city, "
+            "coalesce(s.state, pr.state, h.host_state) AS host_state, "
+            "l.site_id, l.program_id, l.equipment_id, l.material, l.restrictions, "
+            "l.access_mode, l.request_url, l.source_ref, l.observed_date, l.withdrawn_date, "
+            f"{acc_expr} AS live_accreditation_count "
+            f"{frm}{where} ORDER BY tm.standard_code, h.legal_name, l.offering_id LIMIT ?",
+            params + [limit],
+        )
+    return _wrap(stamp, {
+        "unit": "lab test offerings (host x method rows; distinct_hosts_matching counts hosts)",
+        "filters": {
+            "query": q, "method": meth, "family": fam, "state": st,
+            "access_mode": mode, "accredited_only": accredited_only,
+            "include_withdrawn": include_withdrawn,
+        },
+        "total_matching": total,
+        "distinct_hosts_matching": distinct_hosts,
+        "returned": len(rows),
+        "rows": rows,
+    })
+
+
+def find_equipment(
+    query: str | None = None,
+    equipment_class: str | None = None,
+    state: str | None = None,
+    access_mode: str | None = None,
+    host_org_id: str | None = None,
+    include_withdrawn: bool = False,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Search host-published testing instruments and pilot lines (`equipment` table,
+    SCHEMA §4.19). `query` is a case-insensitive substring over instrument name,
+    equipment_class, notes and host name; `equipment_class` matches the §3.7
+    controlled vocabulary token (exact, case-insensitive, e.g. 'dsc', 'sem', 'ftir');
+    `state` filters 2-letter site/program/host state; `access_mode` filters exact
+    access mode; `host_org_id` filters exact ORG-######. Withdrawn rows are excluded
+    unless include_withdrawn=True. Unit = equipment rows (instruments/pilot lines)."""
+    q, ecls, st = _s(query), _s(equipment_class), _s(state)
+    mode, host = _s(access_mode), _s(host_org_id)
+    limit = _limit(limit, 50)
+    with _session() as (con, stamp):
+        if not _table_exists(con, "equipment"):
+            raise AtlasError("table 'equipment' is not present in this database. Rebuild with `python3 scripts/build_sqlite.py`.")
+        conds, params = [], []
+        if not include_withdrawn:
+            conds.append("coalesce(e.withdrawn_date, '') = ''")
+        if q:
+            pat = f"%{_like_escape(q.lower())}%"
+            fields = ["e.name", "e.equipment_class", "e.notes", "h.legal_name"]
+            conds.append("(" + " OR ".join(f"lower(coalesce({f}, '')) LIKE ? ESCAPE '\\'" for f in fields) + ")")
+            params += [pat] * len(fields)
+        if ecls:
+            conds.append("lower(coalesce(e.equipment_class, '')) = ?")
+            params.append(ecls.lower())
+        if st:
+            conds.append("upper(coalesce(s.state, pr.state, h.host_state, '')) = ?")
+            params.append(st.upper())
+        if mode:
+            conds.append("lower(coalesce(e.access_mode, '')) = ?")
+            params.append(mode.lower())
+        if host:
+            conds.append("e.host_org_id = ?")
+            params.append(host.upper())
+
+        where = (" WHERE " + " AND ".join(conds)) if conds else ""
+        frm = (
+            "FROM equipment e "
+            f"LEFT JOIN {_HOSTS_SQL} h ON h.org_id = e.host_org_id "
+            "LEFT JOIN sites s ON s.site_id = e.site_id "
+            "LEFT JOIN programs pr ON pr.program_id = e.program_id"
+        )
+        total = con.execute(f"SELECT count(*) {frm}{where}", params).fetchone()[0]
+        distinct_hosts = con.execute(f"SELECT count(DISTINCT e.host_org_id) {frm}{where}", params).fetchone()[0]
+        rows = _rows(
+            con,
+            "SELECT e.equipment_id, e.host_org_id, h.legal_name AS host_name, "
+            "coalesce(s.city, pr.city, h.host_city) AS host_city, "
+            "coalesce(s.state, pr.state, h.host_state) AS host_state, "
+            "e.site_id, e.program_id, e.name, e.equipment_class, e.access_mode, "
+            "e.source_ref, e.observed_date, e.withdrawn_date, e.notes "
+            f"{frm}{where} ORDER BY host_state, h.legal_name, e.equipment_id LIMIT ?",
+            params + [limit],
+        )
+    return _wrap(stamp, {
+        "unit": "equipment records (host instruments/pilot lines; distinct_hosts_matching counts hosts)",
+        "filters": {
+            "query": q, "equipment_class": ecls, "state": st,
+            "access_mode": mode, "host_org_id": host,
+            "include_withdrawn": include_withdrawn,
+        },
+        "total_matching": total,
+        "distinct_hosts_matching": distinct_hosts,
+        "returned": len(rows),
+        "rows": rows,
+    })
+
+
+def find_lab_accreditations(
+    method: str | None = None,
+    accreditor: str | None = None,
+    state: str | None = None,
+    commercial_code: str | None = None,
+    include_withdrawn: bool = False,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Search lab accreditation certificates (`lab_accreditations` joined to sites,
+    operating orgs, and `accreditation_scope_methods`; SCHEMA §4.25). Accreditation
+    scopes are independent from `lab_test_offerings`: a method on an accredited scope
+    is NOT automatically a stated outside-customer offering. `method` filters by
+    TST-###### or normalized standard code substring (e.g. 'ASTM D638'); `accreditor`
+    matches e.g. 'A2LA'; `state` filters site state; `commercial_code` filters A2LA
+    commercial code ('C1', 'C2', 'C3'). Unit = lab accreditation certificates."""
+    meth, accr, st, ccode = _s(method), _s(accreditor), _s(state), _s(commercial_code)
+    limit = _limit(limit, 50)
+    with _session() as (con, stamp):
+        for req in ("lab_accreditations", "accreditation_scope_methods", "test_methods"):
+            if not _table_exists(con, req):
+                raise AtlasError(f"table {req!r} is not present in this database. Rebuild with `python3 scripts/build_sqlite.py`.")
+        conds, params = [], []
+        if not include_withdrawn:
+            conds.append("coalesce(a.withdrawn_date, '') = ''")
+        if accr:
+            conds.append("lower(coalesce(a.accreditor, '')) LIKE ? ESCAPE '\\'")
+            params.append(f"%{_like_escape(accr.lower())}%")
+        if st:
+            conds.append("upper(coalesce(s.state, '')) = ?")
+            params.append(st.upper())
+        if ccode:
+            conds.append("upper(coalesce(a.commercial_code, '')) = ?")
+            params.append(ccode.upper())
+        if meth:
+            if meth.upper().startswith("TST-"):
+                conds.append(
+                    "EXISTS (SELECT 1 FROM accreditation_scope_methods sm "
+                    "WHERE sm.accreditation_id = a.accreditation_id AND sm.method_id = ?)"
+                )
+                params.append(meth.upper())
+            else:
+                nc = _norm_code(meth)
+                if not nc:
+                    raise AtlasError("method filter contains no alphanumeric characters")
+                conds.append(
+                    "EXISTS (SELECT 1 FROM accreditation_scope_methods sm "
+                    "JOIN test_methods tm ON tm.method_id = sm.method_id "
+                    "WHERE sm.accreditation_id = a.accreditation_id "
+                    "AND norm_code(tm.standard_code) LIKE ? ESCAPE '\\')"
+                )
+                params.append(f"%{_like_escape(nc)}%")
+
+        where = (" WHERE " + " AND ".join(conds)) if conds else ""
+        frm = (
+            "FROM lab_accreditations a "
+            "LEFT JOIN sites s ON s.site_id = a.site_id "
+            f"LEFT JOIN {_HOSTS_SQL} h ON h.org_id = s.org_id"
+        )
+        total = con.execute(f"SELECT count(*) {frm}{where}", params).fetchone()[0]
+        rows = _rows(
+            con,
+            "SELECT a.accreditation_id, a.site_id, s.site_name, s.city, s.state, "
+            "s.org_id, h.legal_name AS org_name, a.accreditor, a.certificate_number, "
+            "a.standard, a.scope_date, a.valid_to, a.commercial_code, "
+            "(SELECT count(*) FROM accreditation_scope_methods sm WHERE sm.accreditation_id = a.accreditation_id) AS scope_method_count, "
+            "a.source_ref, a.observed_date, a.withdrawn_date "
+            f"{frm}{where} ORDER BY s.state, a.accreditation_id LIMIT ?",
+            params + [limit],
+        )
+    return _wrap(stamp, {
+        "unit": "lab accreditation certificates (site x certificate; independent from lab_test_offerings)",
+        "filters": {
+            "method": meth, "accreditor": accr, "state": st,
+            "commercial_code": ccode, "include_withdrawn": include_withdrawn,
+        },
+        "total_matching": total,
+        "returned": len(rows),
+        "rows": rows,
+    })
+
+
 # ---- run_select -----------------------------------------------------------
 
 def _strip_sql(sql: str) -> tuple[str, bool]:
@@ -883,7 +1201,8 @@ def schema_info() -> dict[str, Any]:
 # --------------------------------------------------------------------------
 
 TOOLS = (search_organizations, get_record, find_sites, find_capabilities,
-         find_programs, find_people, run_select, schema_info)
+         find_programs, find_people, find_lab_offerings, find_equipment,
+         find_lab_accreditations, run_select, schema_info)
 
 INSTRUCTIONS = (
     "Read-only query interface to the Polymer Industry Atlas (CSV-canonical; this is the generated "

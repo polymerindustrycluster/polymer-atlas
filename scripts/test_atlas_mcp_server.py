@@ -682,9 +682,155 @@ class AtlasToolTests(unittest.TestCase):
             self.skipTest("mcp package not installed")
         tools = anyio.run(server.list_tools)
         self.assertEqual({t.name for t in tools}, {f.__name__ for f in srv.TOOLS})
-        self.assertEqual(len(tools), 8)
+        self.assertEqual(len(tools), 11)
         for t in tools:
             self.assertTrue(t.annotations and t.annotations.read_only_hint, t.name)
+
+
+class LabFinderToolsTests(unittest.TestCase):
+    """Tests for find_lab_offerings, find_equipment, find_lab_accreditations, and get_record Lab Finder prefixes."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.db = Path(cls._tmp.name) / "lab_fixture.db"
+        build_fixture(cls.db)
+        con = sqlite3.connect(cls.db)
+        _make(con, "value_basis", ["record_table", "record_id", "field", "value", "basis"], [])
+        _make(con, "test_methods", [
+            "method_id", "standard_code", "name", "family", "aliases", "source_ref", "observed_date", "created_by",
+        ], [
+            ("TST-000001", "ASTM D638", "Tensile properties of plastics", "Mechanical", "Plastic tensile", "https://ardl.example", "2026-12-14", "test"),
+            ("TST-000002", "ASTM D3418", "Transition temperatures by DSC", "Thermal", "DSC melting", "https://ardl.example", "2026-12-14", "test"),
+            ("TST-000003", "ASTM D412", "Vulcanized rubber tension", "Mechanical", "Rubber tensile", "https://ardl.example", "2026-12-14", "test"),
+        ])
+        _make(con, "equipment", [
+            "equipment_id", "host_org_id", "site_id", "program_id", "name", "equipment_class",
+            "access_mode", "source_ref", "observed_date", "withdrawn_date", "created_by", "notes",
+        ], [
+            ("EQP-000001", "ORG-000501", None, "PROG-000001", "TA Instruments DSC Q2000", "dsc", "fee_for_service", "https://uakron.edu/lab", "2026-12-10", None, "test", "Thermal lab"),
+            ("EQP-000002", "ORG-000002", "SITE-000004", None, "Instron 5969 Tensile Frame", "universal_testing_machine", "not_stated", "https://acmeholdings.example/lab", "2026-12-10", None, "test", "Dallas mechanical"),
+            ("EQP-000003", "ORG-000001", "SITE-000001", None, "Retired Capillary Rheometer", "capillary_rheometer", "fee_for_service", "https://acme-plastics.com/old", "2026-10-01", "2026-12-01", "test", "Retired"),
+        ])
+        _make(con, "lab_test_offerings", [
+            "offering_id", "method_id", "host_org_id", "site_id", "program_id", "equipment_id",
+            "material", "restrictions", "access_mode", "source_ref", "observed_date", "withdrawn_date", "created_by", "request_url",
+        ], [
+            ("LTO-000001", "TST-000001", "ORG-000001", "SITE-000001", None, None, "Hard plastics", "", "fee_for_service", "https://acme-plastics.com/d638", "2026-12-14", None, "test", "https://acme-plastics.com/quote"),
+            ("LTO-000002", "TST-000002", "ORG-000501", None, "PROG-000001", "EQP-000001", "Thermoplastics", "", "fee_for_service", "https://uakron.edu/dsc", "2026-12-14", None, "test", ""),
+            ("LTO-000003", "TST-000001", "ORG-000002", "SITE-000004", None, "EQP-000002", "Polymers", "", "not_stated", "https://acmeholdings.example/d638", "2026-12-14", None, "test", ""),
+            ("LTO-000004", "TST-000002", "ORG-000001", "SITE-000001", None, None, "Old offer", "", "fee_for_service", "https://acme-plastics.com/old-dsc", "2026-10-01", "2026-12-01", "test", ""),
+        ])
+        _make(con, "lab_accreditations", [
+            "accreditation_id", "site_id", "accreditor", "certificate_number", "standard",
+            "scope_date", "valid_to", "source_ref", "observed_date", "withdrawn_date", "created_by",
+            "commercial_code", "commercial_source", "commercial_observed_date",
+        ], [
+            ("LAC-000001", "SITE-000001", "A2LA", "0255.01", "ISO/IEC 17025:2017", "2026-05-18", "2028-01-31", "https://acme-plastics.com/cert.pdf", "2026-12-14", None, "test", "C1", "https://a2la.example", "2026-12-20"),
+            ("LAC-000002", "SITE-000004", "A2LA", "9999.01", "ISO/IEC 17025:2017", "2024-01-01", "2025-12-31", "https://acmeholdings.example/old.pdf", "2025-01-01", "2026-01-01", "test", "C2", "https://a2la.example", "2025-01-01"),
+        ])
+        _make(con, "accreditation_scope_methods", [
+            "scope_method_id", "accreditation_id", "method_id", "material", "restrictions", "page", "created_by",
+        ], [
+            ("LSM-000001", "LAC-000001", "TST-000001", "Plastics", "", "10", "test"),
+            # TST-000003 is on LAC-000001 scope ONLY (no lab_test_offerings row -> must NOT appear in find_lab_offerings!)
+            ("LSM-000002", "LAC-000001", "TST-000003", "Rubber", "", "11", "test"),
+            ("LSM-000003", "LAC-000002", "TST-000001", "Plastics", "", "1", "test"),
+        ])
+        con.commit()
+        con.close()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def setUp(self):
+        srv.configure(self.db)
+
+    def test_find_lab_offerings_filters_and_accreditation_independence(self):
+        # Default excludes withdrawn LTO-000004 -> 3 live rows across 3 hosts
+        r = srv.find_lab_offerings()
+        self.assertEqual(r["total_matching"], 3)
+        self.assertEqual(r["distinct_hosts_matching"], 3)
+        self.assertIn("lab test offerings", r["unit"])
+
+        # Normalized method lookup ("ASTM D 638" matches "ASTM D638")
+        r_m = srv.find_lab_offerings(method="ASTM D 638")
+        self.assertEqual([x["offering_id"] for x in r_m["rows"]], ["LTO-000001", "LTO-000003"])
+        self.assertEqual(r_m["rows"][0]["live_accreditation_count"], 1)
+        self.assertEqual(r_m["rows"][1]["live_accreditation_count"], 0)  # LAC-000002 is withdrawn
+
+        # accredited_only=True keeps only LTO-000001
+        r_acc = srv.find_lab_offerings(method="D638", accredited_only=True)
+        self.assertEqual([x["offering_id"] for x in r_acc["rows"]], ["LTO-000001"])
+
+        # SCHEMA §4.25 rule: TST-000003 (ASTM D412) is on LAC-000001 scope ONLY -> 0 offerings
+        r_scope_only = srv.find_lab_offerings(method="ASTM D412")
+        self.assertEqual(r_scope_only["total_matching"], 0)
+
+        # State & access_mode & family & include_withdrawn
+        r_oh = srv.find_lab_offerings(state="OH", access_mode="fee_for_service")
+        self.assertEqual(r_oh["total_matching"], 2)
+        r_th = srv.find_lab_offerings(family="Thermal", include_withdrawn=True)
+        self.assertEqual(r_th["total_matching"], 2)
+
+    def test_find_equipment_filters_and_withdrawn(self):
+        r = srv.find_equipment()
+        self.assertEqual(r["total_matching"], 2)  # excludes withdrawn EQP-000003
+        self.assertEqual(r["distinct_hosts_matching"], 2)
+
+        r_dsc = srv.find_equipment(equipment_class="dsc", state="OH", access_mode="fee_for_service")
+        self.assertEqual([x["equipment_id"] for x in r_dsc["rows"]], ["EQP-000001"])
+
+        r_all = srv.find_equipment(include_withdrawn=True)
+        self.assertEqual(r_all["total_matching"], 3)
+
+        r_host = srv.find_equipment(host_org_id="ORG-000002")
+        self.assertEqual([x["equipment_id"] for x in r_host["rows"]], ["EQP-000002"])
+
+    def test_find_lab_accreditations_filters(self):
+        r = srv.find_lab_accreditations()
+        self.assertEqual(r["total_matching"], 1)  # excludes withdrawn LAC-000002
+        self.assertEqual(r["rows"][0]["accreditation_id"], "LAC-000001")
+        self.assertEqual(r["rows"][0]["certificate_number"], "0255.01")
+        self.assertEqual(r["rows"][0]["scope_method_count"], 2)
+
+        # Finds TST-000003 (ASTM D412) on accredited scope even without an offering
+        r_d412 = srv.find_lab_accreditations(method="ASTM D 412", state="OH", commercial_code="C1")
+        self.assertEqual([x["accreditation_id"] for x in r_d412["rows"]], ["LAC-000001"])
+
+        r_with = srv.find_lab_accreditations(accreditor="A2LA", include_withdrawn=True)
+        self.assertEqual(r_with["total_matching"], 2)
+
+    def test_get_record_lab_finder_and_equipment_prefixes(self):
+        eq = srv.get_record("EQP-000001")
+        self.assertEqual(eq["record_table"], "equipment")
+        self.assertEqual(eq["host"]["org_id"], "ORG-000501")
+        self.assertEqual(eq["program"]["program_id"], "PROG-000001")
+
+        tm = srv.get_record("TST-000001")
+        self.assertEqual(tm["live_offerings_total"], 2)
+        self.assertEqual(tm["live_accredited_scopes_total"], 1)
+
+        lto = srv.get_record("LTO-000001")
+        self.assertEqual(lto["method"]["standard_code"], "ASTM D638")
+        self.assertEqual(lto["site"]["site_id"], "SITE-000001")
+
+        lac = srv.get_record("LAC-000001")
+        self.assertEqual(lac["scope_methods_total"], 2)
+        self.assertEqual(lac["organization"]["org_id"], "ORG-000001")
+
+    def test_planted_missing_tables_in_legacy_db_fail_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            old_db = Path(td) / "legacy.db"
+            build_fixture(old_db)  # lacks Lab Finder & equipment tables
+            srv.configure(old_db)
+            with self.assertRaises(srv.AtlasError):
+                srv.find_lab_offerings()
+            with self.assertRaises(srv.AtlasError):
+                srv.find_equipment()
+            with self.assertRaises(srv.AtlasError):
+                srv.find_lab_accreditations()
 
 
 if __name__ == "__main__":
