@@ -946,3 +946,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-archive-kit-extra-lists-1225 2026-12-25` **Four more lists for the archive kit.** The owner chose researchers, company fixes, new-source plants and websites in every state: 1,075 facts on 562 more pages. First user: the repo owner, who runs it after the first seven. Check use on 2027-01-24. [Replay](archive-kit-2026-12-25/README.md)
 
 - [ ] `claimed:atlas-sized-plant-activity-1225 2026-12-25` **Activity dates for the sites sized in December.** 167 sites get the date of the OSHA filing already cited for their size. First user: PIC staff who filter plants by recent activity. Check use on 2027-01-25. [Replay](sized-plant-activity-2026-12-25/README.md).
+
+- [ ] `claimed:antigravity 2026-12-26` **Review packet: PIC Member Newsrooms & RSS Feeds backfill.** Live-verified own-domain `newsroom_url` (+14) and RSS 2.0 `newsroom_feed_url` (+12) for 18 PIC organization members (`10->24` newsrooms, `3->15` RSS feeds), plus 9 PIC ecosystem member overlays and 11 triaged holds, with deterministic offline V-58/A11-047 verifier (`check.py --self-test`). Zero `data/` edits. First user: PIC marcom team and Atlas integrator. Check use on 2027-01-26. [Packet](pic-member-newsrooms-2026-12-26/README.md)
+
