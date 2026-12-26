@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0",
+  "description": "Configurable two-lane classification rules for scripts/watch_signals.py (PIC Marcom Weekly Digest + Polymer Atlas read-only maintenance leads). Drop in custom keywords from PIC InnovationOS or marcom campaigns without modifying Python.",
+  "blocked_hosts": [
+    "linkedin.com",
+    "zoominfo.com",
+    "dnb.com",
+    "data-axle.com",
+    "dataaxle.com",
+    "plasticsnews.com",
+    "rubbernews.com",
+    "crain.com",
+    "bloomberg.com",
+    "wsj.com",
+    "ft.com"
+  ],
+  "sec_form_types": [
+    "8-K",
+    "8-K/A",
+    "10-K",
+    "10-Q"
+  ],
+  "sec_8k_item_map": {
+    "1.01": {
+      "atlas_signal": "ma_acquisition",
+      "marcom_category": "partnerships_events",
+      "label": "Entry into Material Definitive Agreement"
+    },
+    "1.02": {
+      "atlas_signal": "closure_layoff_warn",
+      "marcom_category": "general_news",
+      "label": "Termination of Material Definitive Agreement"
+    },
+    "1.03": {
+      "atlas_signal": "closure_layoff_warn",
+      "marcom_category": "general_news",
+      "label": "Bankruptcy or Receivership"
+    },
+    "2.01": {
+      "atlas_signal": "ma_acquisition",
+      "marcom_category": "expansion_investment",
+      "label": "Completion of Acquisition or Disposition of Assets"
+    },
+    "2.05": {
+      "atlas_signal": "closure_layoff_warn",
+      "marcom_category": "general_news",
+      "label": "Costs Associated with Exit or Disposal Activities"
+    },
+    "2.06": {
+      "atlas_signal": "closure_layoff_warn",
+      "marcom_category": "general_news",
+      "label": "Material Impairments"
+    },
+    "5.01": {
+      "atlas_signal": "ma_acquisition",
+      "marcom_category": "general_news",
+      "label": "Changes in Control of Registrant"
+    },
+    "5.02": {
+      "atlas_signal": "sec_material_event",
+      "marcom_category": "awards_recognition",
+      "label": "Departure/Appointment of Principal Officers or Directors"
+    },
+    "5.03": {
+      "atlas_signal": "ma_acquisition",
+      "marcom_category": "general_news",
+      "label": "Amendments to Articles/Bylaws (incl. Name Changes)"
+    },
+    "7.01": {
+      "atlas_signal": "sec_material_event",
+      "marcom_category": "general_news",
+      "label": "Regulation FD Disclosure"
+    },
+    "8.01": {
+      "atlas_signal": "sec_material_event",
+      "marcom_category": "general_news",
+      "label": "Other Events"
+    }
+  },
+  "marcom_categories": [
+    {
+      "id": "expansion_investment",
+      "label": "Expansion & Investment",
+      "priority": 1,
+      "keywords": [
+        "\\bexpansion\\b",
+        "\\bexpands?\\b",
+        "\\bnew (plant|facility|manufacturing|site|lab|laboratory|headquarters|line)\\b",
+        "\\bgroundbreaking\\b",
+        "\\bbreaks? ground\\b",
+        "\\bribbon cutting\\b",
+        "\\b(million|billion)\\s+(investment|expansion|grant|funding|facility|plant)\\b",
+        "\\bcapex\\b",
+        "\\bcapital investment\\b",
+        "\\bnew jobs\\b",
+        "\\bjobsohio\\b",
+        "\\bteam neo\\b",
+        "\\b(doe|nsf|dod|epa)\\s+(award|grant|funding)\\b",
+        "\\bsbir\\b",
+        "\\bsttr\\b",
+        "\\bcapacity (expansion|increase|addition)\\b",
+        "\\bcommissions?\\s+new\\b"
+      ]
+    },
+    {
+      "id": "sustainability_circularity",
+      "label": "Sustainability & Circularity",
+      "priority": 2,
+      "keywords": [
+        "\\brecycl(e|ed|ing|able)\\b",
+        "\\bcircular(ity)?\\b",
+        "\\bbio[- ]?based\\b",
+        "\\bbioplastic\\b",
+        "\\bpost[- ]consumer\\b",
+        "\\bpcr\\b",
+        "\\bpir\\b",
+        "\\biscc\\s+plus\\b",
+        "\\bmass balance\\b",
+        "\\bnet[- ]zero\\b",
+        "\\bdecarboniz",
+        "\\bcarbon neutral\\b",
+        "\\bsustainab(le|ility)\\b",
+        "\\brenewable feedstock\\b",
+        "\\bpyrolysis\\b",
+        "\\bdepolymeriz",
+        "\\blife cycle assessment\\b",
+        "\\besg report\\b",
+        "\\bcompostable\\b",
+        "\\bchemical recycling\\b",
+        "\\badvanced recycling\\b",
+        "\\bend[- ]of[- ]life tire\\b",
+        "\\bdevulcaniz"
+      ]
+    },
+    {
+      "id": "product_innovation",
+      "label": "Product & Tech Innovation",
+      "priority": 3,
+      "keywords": [
+        "\\blaunch(es|ed|ing)?\\b",
+        "\\bintroduc(es|ed|ing)\\b",
+        "\\bunveil(s|ed|ing)?\\b",
+        "\\bbreakthrough\\b",
+        "\\bpatent(ed|s)?\\b",
+        "\\bnext[- ]generation\\b",
+        "\\bnew (resin|compound|polymer|elastomer|formulation|grade|material|coating|adhesive|silicone|rubber|composite|film|membrane)\\b",
+        "\\bcommercializ",
+        "\\binnovation center\\b",
+        "\\btesting capabilit",
+        "\\ba2la\\b",
+        "\\biso/?iec\\s*17025\\b",
+        "\\b3d print",
+        "\\badditive manufacturing\\b"
+      ]
+    },
+    {
+      "id": "awards_recognition",
+      "label": "Awards & Milestones",
+      "priority": 4,
+      "keywords": [
+        "\\baward(ed|s)?\\b",
+        "\\bnamed (to|a|one of)\\b",
+        "\\brecognized\\b",
+        "\\bhonored\\b",
+        "\\btop workplace\\b",
+        "\\bbest places to work\\b",
+        "\\banniversary\\b",
+        "\\bmilestone\\b",
+        "\\biso\\s*9001\\b",
+        "\\biatf\\s*16949\\b",
+        "\\bas9100\\b",
+        "\\bsupplier of the year\\b",
+        "\\bcertification\\b",
+        "\\bexcellence\\b",
+        "\\bappoints?\\s+(new\\s+)?(ceo|president|chief|vp|vice president)\\b"
+      ]
+    },
+    {
+      "id": "partnerships_events",
+      "label": "Partnerships & Events",
+      "priority": 5,
+      "keywords": [
+        "\\bpartners?\\s+with\\b",
+        "\\bpartnership\\b",
+        "\\bcollaboration\\b",
+        "\\bjoint venture\\b",
+        "\\bstrategic alliance\\b",
+        "\\bmemorandum of understanding\\b",
+        "\\bnpe\\s*202\\d\\b",
+        "\\bk\\s*202\\d\\b",
+        "\\bglobal polymer summit\\b",
+        "\\bacs rubber\\b",
+        "\\bspe\\s+antec\\b",
+        "\\bcamx\\b",
+        "\\bfoam expo\\b",
+        "\\bexhibit(ing|s)?\\s+at\\b",
+        "\\bkeynote\\b",
+        "\\bconference\\b",
+        "\\bwebinar\\b",
+        "\\buniversity of akron\\b",
+        "\\bcase western\\b",
+        "\\bkent state\\b",
+        "\\bpolymer industry cluster\\b"
+      ]
+    }
+  ],
+  "atlas_signals": [
+    {
+      "id": "closure_layoff_warn",
+      "label": "Closure / Layoff / WARN",
+      "recommended_action": "Queue status/liveness verification; require dated outcome record + Form 5500 check before any REJECT/closure (AGENTS.md §2.8 & §3). WARN alone settles nothing.",
+      "keywords": [
+        "\\bclos(e|es|ed|ing)\\s+(its|the|a|our)?\\s*(plant|facility|manufacturing|operations|site|factory|warehouse|lab)\\b",
+        "\\bplant closure\\b",
+        "\\bfacility closure\\b",
+        "\\bshutting down\\b",
+        "\\bshutdown\\b",
+        "\\bwind(ing)?\\s+down\\b",
+        "\\bceas(e|es|ed|ing)\\s+operations\\b",
+        "\\bpermanently close\\b",
+        "\\bidl(e|es|ed|ing)\\s+(its|the|a)?\\s*(plant|facility|line|operations)\\b",
+        "\\blayoff(s)?\\b",
+        "\\bworkforce reduction\\b",
+        "\\bwarn notice\\b",
+        "\\bchapter\\s+11\\b",
+        "\\bbankruptcy\\b",
+        "\\binsolvency\\b",
+        "\\brestructuring\\b"
+      ]
+    },
+    {
+      "id": "ma_acquisition",
+      "label": "M&A / Spin-Off / Rebrand",
+      "recommended_action": "Queue parent_org_id / successor_org_id / trade_names verification; preserve §4.14 relationship parity (never hand-author generated edges).",
+      "keywords": [
+        "\\bacquir(e|es|ed|ing)\\b",
+        "\\bacquisition\\s+of\\b",
+        "\\bmerger\\b",
+        "\\bmerg(es|ed|ing)\\s+with\\b",
+        "\\bacquired\\s+by\\b",
+        "\\bdivest(s|ed|ing|iture)?\\b",
+        "\\bspin[- ]?off\\b",
+        "\\bspun\\s+off\\b",
+        "\\bcompletes?\\s+(the\\s+)?(sale|acquisition|merger)\\b",
+        "\\bsold\\s+to\\b",
+        "\\bprivate equity\\b",
+        "\\brebrand(s|ed|ing)?\\b",
+        "\\bchanges?\\s+(its\\s+)?name\\s+to\\b",
+        "\\brenamed\\s+to\\b",
+        "\\bnow\\s+known\\s+as\\b",
+        "\\bmajority\\s+stake\\b"
+      ]
+    },
+    {
+      "id": "relocation_new_site",
+      "label": "New Facility / Relocation",
+      "recommended_action": "Queue site create or HQ-state Appendix C shard-move check with primary address evidence (§4.13).",
+      "keywords": [
+        "\\bnew\\s+(plant|facility|manufacturing|site|lab|laboratory|headquarters)\\b",
+        "\\bopens?\\s+(a\\s+)?(new\\s+)?(plant|facility|lab|headquarters|manufacturing)\\b",
+        "\\brelocat(e|es|ed|ing)\\b",
+        "\\bmoving\\s+(its\\s+)?(headquarters|operations|plant|facility)\\b",
+        "\\bgroundbreaking\\b",
+        "\\bbreaks?\\s+ground\\b",
+        "\\bexpands?\\s+(its\\s+)?(plant|facility|manufacturing|operations)\\b"
+      ]
+    }
+  ],
+  "noise_exclusions": [
+    "\\bcookie\\s+policy\\b",
+    "\\bprivacy\\s+policy\\b",
+    "\\bterms\\s+of\\s+(use|service)\\b",
+    "^\\s*(home|about|contact|careers|login|sign in|search|menu|skip to content)\\s*$"
+  ]
+}
