@@ -66,7 +66,7 @@ EXPORT = {
     "CAP_MATERIAL": ("site_capabilities.term where capability_type=material", "SCHEMA §3.6"),
     "CAP_PROCESS": ("site_capabilities.term where capability_type=process", "SCHEMA §3.6"),
     "CAP_PRODUCT": ("site_capabilities.term where capability_type=product_form", "SCHEMA §3.6"),
-    "EQUIPMENT_CLASSES": ("equipment.equipment_class", "SCHEMA §3.7 (v1.9)"),
+    "EQUIPMENT_CLASSES": ("equipment.equipment_class", "SCHEMA §3.7 (v1.9, v1.24.7)"),
     "ACCESS_MODES": ("equipment.access_mode", "SCHEMA §4.19 (v1.9)"),
     "PEOPLE_ENGAGEMENT": ("people_engagement.mode", "SCHEMA §4.20 (v1.9)"),
     "LIVENESS_SIGNALS": ("organizations.liveness_signal", "SCHEMA §4.4 (v1.6)"),

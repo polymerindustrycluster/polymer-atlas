@@ -1,0 +1,231 @@
+equipment_id,host_org_id,name,claude,openai,openai_sure,openai_reason,old,new
+EQP-000169,ORG-000502,PHI XPS,xps,xps,yes,PHI XPS explicitly identifies X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-000178,ORG-000503,DLS (ZetaPLUS),particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering is a particle sizing technique.,other_specified_in_notes,particle_size_analyzer
+EQP-000180,ORG-001318,Shimadzu AIM 9000 IR Microscope,ftir,ftir,yes,The Shimadzu AIM 9000 is an FTIR microscope.,other_specified_in_notes,ftir
+EQP-000223,ORG-000150,Malvern Mastersizer 3000,particle_size_analyzer,particle_size_analyzer,yes,The Mastersizer measures particle size by laser diffraction.,other_specified_in_notes,particle_size_analyzer
+EQP-000236,ORG-000158,DLS set up with q = 30-130; T= -12 +80C; l = 514nm & 632nm,particle_size_analyzer,particle_size_analyzer,yes,The setup explicitly includes dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-000238,ORG-000158,Micromeritics ASAP 2010 accelerated surface area and porosimetry system,surface_area_porosity,surface_area_porosity,yes,The ASAP 2010 measures surface area and porosity by gas sorption.,other_specified_in_notes,surface_area_porosity
+EQP-000240,ORG-000158,"SLS/DLS/DDLS set up with q = 15-150; T = +10 +80C; l = 488, 514nm",particle_size_analyzer,particle_size_analyzer,yes,"The combined setup includes dynamic light scattering, not just static scattering.",other_specified_in_notes,particle_size_analyzer
+EQP-000300,ORG-000501,PHI VersaProbe II Scanning XPS Microprobe,xps,xps,yes,The VersaProbe II is an X-ray photoelectron spectroscopy microprobe.,other_specified_in_notes,xps
+EQP-000362,ORG-000502,Dataphysics OCA 15,contact_angle,contact_angle,yes,The OCA 15 is a contact angle instrument.,other_specified_in_notes,contact_angle
+EQP-000365,ORG-000502,dynamic light scattering spectroscopy,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering is an accepted particle sizing method.,other_specified_in_notes,particle_size_analyzer
+EQP-000393,ORG-000502,Kruss Drop Shape Analyzer,contact_angle,contact_angle,yes,The drop shape analyzer is documented for contact angle measurements.,other_specified_in_notes,contact_angle
+EQP-000443,ORG-001054,UV/VIS Spectrometer,uv_vis,uv_vis,yes,Explicitly identified as a UV-visible spectrometer.,other_specified_in_notes,uv_vis
+EQP-000501,ORG-001284,Malvern Zetasizer Nano,particle_size_analyzer,particle_size_analyzer,yes,Zetasizer Nano measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-000502,ORG-001284,Near Ambient Pressure XPS (NAP-XPS),xps,xps,yes,Near-ambient-pressure X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-000508,ORG-001284,ThermoFisher Nexsa G2 X-ray photoelectron spectrometer,xps,xps,yes,X-ray photoelectron spectrometer with additional UPS capability.,other_specified_in_notes,xps
+EQP-000576,ORG-001314,First Ten Angstroms 1000 B Drop Shape Instrument,contact_angle,contact_angle,yes,Drop shape analyzer explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-000616,ORG-001315,X-Ray Photoelectron Spectroscopy (XPS) system,xps,xps,yes,Explicitly identified as an XPS surface analysis system.,other_specified_in_notes,xps
+EQP-000649,ORG-001316,Anton Paar Litesizer™ 500,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering measures particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-000650,ORG-001316,Micromeritics ASAP 2020 Accelerated Surface Area & Porosimetry System,surface_area_porosity,surface_area_porosity,yes,Gas adsorption system measures surface area and porosity.,other_specified_in_notes,surface_area_porosity
+EQP-000652,ORG-001316,Tantec Model CAM-MICRO Contact Angle Meter,contact_angle,contact_angle,yes,Explicitly identified as a contact angle meter.,other_specified_in_notes,contact_angle
+EQP-000694,ORG-002087,Micromeritics 3Flex surface characterization analyzer,surface_area_porosity,surface_area_porosity,yes,3Flex uses gas adsorption for surface area and pore characterization.,other_specified_in_notes,surface_area_porosity
+EQP-000695,ORG-002087,multi-angle light scattering (MALS),particle_size_analyzer,particle_size_analyzer,yes,Notes explicitly identify dynamic light scattering alongside MALS.,other_specified_in_notes,particle_size_analyzer
+EQP-000766,ORG-004663,BET surface area,surface_area_porosity,surface_area_porosity,yes,BET analysis measures surface area and pore size.,other_specified_in_notes,surface_area_porosity
+EQP-000801,ORG-002089,UV-VIS 2600 Spectrometer,uv_vis,uv_vis,yes,The Shimadzu UV-2600 is a UV-visible spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-000875,ORG-002092,Surface Area and Porosity,surface_area_porosity,surface_area_porosity,yes,The listing explicitly identifies surface area and porosity analysis.,other_specified_in_notes,surface_area_porosity
+EQP-000904,ORG-002176,"LS Spectrometer, from LS instruments",particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering is explicitly used for particle sizing.,other_specified_in_notes,particle_size_analyzer
+EQP-000912,ORG-002176,Varian Cary 5000 UV-VIS spectrophotometer,uv_vis,uv_vis,yes,The Cary 5000 is a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-000913,ORG-002176,Malvern nano-s dynamic light scattering particle size analyzer,particle_size_analyzer,particle_size_analyzer,yes,The Malvern Nano S sizes particles by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-000922,ORG-002176,"Brookhaven Instruments, BI-200SM",particle_size_analyzer,particle_size_analyzer,yes,The listed configuration uses dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-000947,ORG-002775,X-ray Photoelectron Spectroscopy (XPS),xps,xps,yes,X-ray photoelectron spectroscopy is explicitly named.,other_specified_in_notes,xps
+EQP-000948,ORG-002775,ramé-hart 260 Automated Goniometer / Tensiometers,contact_angle,contact_angle,yes,The goniometer is explicitly used for contact angle measurements.,other_specified_in_notes,contact_angle
+EQP-000949,ORG-002775,Mastersizer 3000,particle_size_analyzer,particle_size_analyzer,yes,Uses laser diffraction to measure particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-000950,ORG-002775,Zetasizer Nano ZS,particle_size_analyzer,particle_size_analyzer,yes,Measures particle size as well as zeta potential.,other_specified_in_notes,particle_size_analyzer
+EQP-000951,ORG-002775,Agilent - Cary 5000,uv_vis,uv_vis,yes,UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-000954,ORG-002775,Micromeritics 3Flex,surface_area_porosity,surface_area_porosity,yes,Uses gas adsorption to measure surface area and porosity.,other_specified_in_notes,surface_area_porosity
+EQP-000959,ORG-002775,ramé-hart Model 295,contact_angle,contact_angle,yes,Measures contact angle in a temperature-controlled environmental chamber.,other_specified_in_notes,contact_angle
+EQP-000961,ORG-002775,PerkinElmer - Lambda 950,uv_vis,uv_vis,yes,Measures UV-Vis-NIR transmittance and reflectance.,other_specified_in_notes,uv_vis
+EQP-000962,ORG-002775,Micromeritics Tristar II Plus surface area and porosity analyzer,surface_area_porosity,surface_area_porosity,yes,Uses gas adsorption to measure surface area and pore size.,other_specified_in_notes,surface_area_porosity
+EQP-000964,ORG-002776,Anton Paar Litesizer 701,particle_size_analyzer,particle_size_analyzer,yes,Litesizer 701 measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-000965,ORG-002776,Agilent Cary 60 UV-Vis Spectrometer,uv_vis,uv_vis,yes,UV-Vis spectrometer.,other_specified_in_notes,uv_vis
+EQP-000973,ORG-002776,Near-ambient Pressure X-Ray photoemission spectroscopy (NAP-XPS),xps,xps,yes,Near-ambient-pressure X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-000978,ORG-002776,Acoustic Particle Sizer (APS; Matec),particle_size_analyzer,particle_size_analyzer,yes,Uses acoustic measurements to determine particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-000981,ORG-002776,Dynamic Light Scattering,particle_size_analyzer,particle_size_analyzer,yes,Uses dynamic light scattering for emulsion polymers and colloids.,other_specified_in_notes,particle_size_analyzer
+EQP-000987,ORG-002776,Agilent Cary 7000 UV-Vis-NIR Spectrophotometer,uv_vis,uv_vis,yes,"UV-Vis-NIR spectrophotometer for liquids, films, and solids.",other_specified_in_notes,uv_vis
+EQP-000988,ORG-002776,ALV/CG3 Dynamic/Static Light Scatterer,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering measures particle size in solution.,other_specified_in_notes,particle_size_analyzer
+EQP-000992,ORG-002777,ULVAC PHI X-Ray Photoelectron Spectrometer (XPS),xps,xps,yes,Uses X-ray photoelectron spectroscopy for surface analysis.,other_specified_in_notes,xps
+EQP-001008,ORG-002777,VCA 2000 video contact angle goniometer,contact_angle,contact_angle,yes,Video goniometer measures contact angles on surfaces.,other_specified_in_notes,contact_angle
+EQP-001012,ORG-002777,Brookhaven 90Plus quasi-elastic light scattering spectrometer,particle_size_analyzer,particle_size_analyzer,yes,Uses dynamic light scattering to measure particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-001024,ORG-002777,Thermo Fisher ESCALAB 250 Xi XPS,xps,xps,yes,Uses X-ray photoelectron spectroscopy for surface analysis.,other_specified_in_notes,xps
+EQP-001026,ORG-002777,Malvern Zetasizer Nano ZS90,particle_size_analyzer,particle_size_analyzer,yes,Zetasizer measures particle size and zeta potential.,other_specified_in_notes,particle_size_analyzer
+EQP-001052,ORG-002778,UV-VIS-NIR Spectrometer (Perkin-Elmer Lambda 900),uv_vis,uv_vis,yes,UV-Vis-NIR spectrometer with fiber-optic probes.,other_specified_in_notes,uv_vis
+EQP-001116,ORG-002781,Physical Electronics VersaProbe 5000 X-ray photoelectron spectrometer (XPS),xps,xps,yes,Uses X-ray photoelectron spectroscopy to characterize surface chemistry.,other_specified_in_notes,xps
+EQP-001146,ORG-002814,Dynamic Light Scattering,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering is a particle sizing method.,other_specified_in_notes,particle_size_analyzer
+EQP-001153,ORG-002814,Kruss DSA 30 Contact Angle Goiniometer,contact_angle,contact_angle,yes,Goniometer measures contact angles for surface wetting.,other_specified_in_notes,contact_angle
+EQP-001160,ORG-002814,Varian Cary 5000 UV-Visable NIR,uv_vis,uv_vis,yes,Cary 5000 is a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-001178,ORG-002815,100-kilonewton load frame,universal_tester,universal_tester,yes,Mechanical load frame tests coupons and structural elements.,other_specified_in_notes,universal_tester
+EQP-001179,ORG-002815,500-kilonewton load frame,universal_tester,universal_tester,yes,Mechanical load frame tests structural components.,other_specified_in_notes,universal_tester
+EQP-001187,ORG-002815,Rame-Hart Goniometer,contact_angle,contact_angle,yes,Rame-Hart goniometer is identified for contact angle measurement.,other_specified_in_notes,contact_angle
+EQP-001200,ORG-002815,Lambda 9 Spectrophotometer,uv_vis,uv_vis,yes,Lambda 9 is a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-001243,ORG-002819,X-ray photoelectron spectroscopy (XPS),xps,xps,yes,X-ray photoelectron spectroscopy is explicitly named.,other_specified_in_notes,xps
+EQP-001271,ORG-002841,"Drop Shape Analyzer (DSA100, KRÜSS)",contact_angle,contact_angle,yes,KRÜSS DSA100 drop shape analyzer measures contact angles.,other_specified_in_notes,contact_angle
+EQP-001272,ORG-002841,First Ten Angstroms FTÅ 125 Contact Angle/Surface Tension Analyzer,contact_angle,contact_angle,yes,Explicitly measures contact angle and surface tension.,other_specified_in_notes,contact_angle
+EQP-001275,ORG-002841,Ultraviolet-Visible-Near Infrared Spectrometer (UV-VIS-NIR): Varian Cary 5000,uv_vis,uv_vis,yes,"Cary 5000 measures across the UV, visible, and near-infrared ranges.",other_specified_in_notes,uv_vis
+EQP-001279,ORG-002841,Dynamic Light Scattering - submicron sizing: Particle Sizing Systems Nicomp 380,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering measures submicron particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-001290,ORG-002841,X-ray Photoelectron Spectroscopy (XPS),xps,xps,yes,Explicitly named X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-001304,ORG-002844,Wyatt DynaPro NanoStar DLS,particle_size_analyzer,particle_size_analyzer,yes,DynaPro NanoStar uses dynamic light scattering for particle sizing.,other_specified_in_notes,particle_size_analyzer
+EQP-001306,ORG-002844,Cary 5000 UV-Vis/NIR,uv_vis,uv_vis,yes,Explicitly identified as a UV-Vis/NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-001309,ORG-002844,Dataphysics Contact Angle Goniometer,contact_angle,contact_angle,yes,Goniometer explicitly measures contact angle for surface wetting.,other_specified_in_notes,contact_angle
+EQP-001332,ORG-002844,Thermo K Alpha XPS,xps,xps,yes,Thermo K Alpha is an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-001333,ORG-002844,Thermo NEXSA XPS,xps,xps,yes,Thermo NEXSA is an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-001355,ORG-002845,Biolin Scientific Theta Flow,contact_angle,contact_angle,yes,Theta Flow explicitly measures contact angle and surface tension.,other_specified_in_notes,contact_angle
+EQP-001356,ORG-002845,Micromeritics 3 Flex,surface_area_porosity,surface_area_porosity,yes,Micromeritics 3 Flex uses gas sorption to characterize surfaces and pores.,other_specified_in_notes,surface_area_porosity
+EQP-001358,ORG-002845,Physical Electronics Genesis XPS,xps,xps,yes,Explicitly identified as XPS for surface chemistry.,other_specified_in_notes,xps
+EQP-001373,ORG-002845,PHI Quantera Hybrid XPS,xps,xps,yes,PHI Quantera Hybrid is explicitly listed as XPS.,other_specified_in_notes,xps
+EQP-001377,ORG-002845,Hitachi U-4100 UV-VIS-NIR,uv_vis,uv_vis,yes,UV-Vis-NIR spectrophotometer with integrating spheres.,other_specified_in_notes,uv_vis
+EQP-001448,ORG-002847,ramé-hart Model 210 Goniometer / Tensiometer,contact_angle,contact_angle,yes,Goniometer explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-001452,ORG-002848,ThermoFisher ESCALAB 250Xi X-ray Photoelectron Spectrometer (XPS),xps,xps,yes,Explicitly named X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-001502,ORG-002849,Ramé-Hart Model 500 Advanced Goniometer / Tensiometer,contact_angle,contact_angle,yes,Explicitly measures contact angle as well as surface tension.,other_specified_in_notes,contact_angle
+EQP-001528,ORG-002849,PHI VERSAPROBE XPS,xps,xps,yes,PHI VersaProbe performs X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-001530,ORG-002849,UVVISNIR PE1050,uv_vis,uv_vis,yes,Explicitly identified as a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-001535,ORG-002851,Goniometer FDS Corp. Dataphysics OCA System,contact_angle,contact_angle,yes,DataPhysics OCA goniometer explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-001536,ORG-002851,Agilent Cary 5000 UV-Vis-NIR spectrophotometer,uv_vis,uv_vis,yes,UV-Vis-NIR spectrophotometer with integrating sphere.,other_specified_in_notes,uv_vis
+EQP-001561,ORG-002851,SPECS X-ray photoelectron spectrometer,xps,xps,yes,X-ray photoelectron spectroscopy is explicit.,other_specified_in_notes,xps
+EQP-001618,ORG-002854,Wyatt DynaPro NanoStar,particle_size_analyzer,particle_size_analyzer,yes,DynaPro NanoStar sizes particles by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-001650,ORG-002854,X-Ray Photoelectron Spectroscopy (XPS),xps,xps,yes,The listing explicitly identifies X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-001680,ORG-002855,"PHI 5000 VersaProbe III Photoelectron Spectrometer (XPS, UPS)",xps,xps,yes,Combined XPS and UPS qualifies as XPS.,other_specified_in_notes,xps
+EQP-001692,ORG-003436,Twin screw extruder,twin_screw_compounder,twin_screw_compounder,yes,Twin-screw extrusion is explicitly listed for blending and compounding.,other_specified_in_notes,twin_screw_compounder
+EQP-001744,ORG-004628,"Biolin Scientific Attension Theta-Tensiometer, Contact Angle Measurement Instrument",contact_angle,contact_angle,yes,Contact angle measurement is explicit.,other_specified_in_notes,contact_angle
+EQP-001745,ORG-004628,"Beckman Coulter DeltaNano HC Dynamic Light Scattering (DLS), Particle Size Analyzer",particle_size_analyzer,particle_size_analyzer,yes,Explicitly uses dynamic light scattering for particle sizing.,other_specified_in_notes,particle_size_analyzer
+EQP-001746,ORG-004628,Micrometrics ASAP 2020 Surface Area/Porosimeter/Chemisorption,surface_area_porosity,surface_area_porosity,yes,ASAP 2020 uses gas sorption to measure surface area and porosity.,other_specified_in_notes,surface_area_porosity
+EQP-001770,ORG-004631,Malvern Zetasizer Nano,particle_size_analyzer,particle_size_analyzer,yes,Zetasizer Nano performs dynamic light scattering particle sizing alongside zeta-potential measurements.,other_specified_in_notes,particle_size_analyzer
+EQP-001779,ORG-004631,UV-vis with integrating sphere,uv_vis,uv_vis,yes,UV-visible spectroscopy with an integrating sphere is explicit.,other_specified_in_notes,uv_vis
+EQP-001797,ORG-004632,Contact Angle Measurement System OCA15EC,contact_angle,contact_angle,yes,OCA15EC is explicitly listed for contact angle measurement.,other_specified_in_notes,contact_angle
+EQP-001836,ORG-004633,Thermo Nexsa G2 XPS Surface Analysis System,xps,xps,yes,Nexsa G2 performs X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-001842,ORG-004633,Cary 5000 UV Vis NIR Spectrometer,uv_vis,uv_vis,yes,Cary 5000 is a UV–Vis–NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-001865,ORG-004634,Porometer,surface_area_porosity,surface_area_porosity,yes,Measures pore characteristics in a polymer materials testing laboratory.,other_specified_in_notes,surface_area_porosity
+EQP-001898,ORG-004638,Goniometer,contact_angle,contact_angle,yes,Sessile-drop goniometer measures contact angle and solid surface energy.,other_specified_in_notes,contact_angle
+EQP-001907,ORG-004638,Wyatt DynaPro NanoStar Dynamic Light Scattering Instrument,particle_size_analyzer,particle_size_analyzer,yes,DynaPro NanoStar sizes particles by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-001908,ORG-004638,Quantachrome Monosorb BET Analyzer,surface_area_porosity,surface_area_porosity,yes,Monosorb measures BET specific surface area.,other_specified_in_notes,surface_area_porosity
+EQP-001909,ORG-004638,KSV CAM 101 Contact angle instrument,contact_angle,contact_angle,yes,CAM 101 directly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-001923,ORG-004639,Pore Distribution & Bubble Point (PMI),surface_area_porosity,surface_area_porosity,yes,Capillary flow porometry measures pore distribution and bubble point.,other_specified_in_notes,surface_area_porosity
+EQP-001931,ORG-004639,"Surface energy of planar substrates, fibers and contact angles",contact_angle,contact_angle,yes,Service explicitly measures contact angles and solid surface energy.,other_specified_in_notes,contact_angle
+EQP-001991,ORG-004649,ARES- TA,rheometer_rotational,rheometer_rotational,yes,TA Instruments ARES is a rotational rheometer.,other_specified_in_notes,rheometer_rotational
+EQP-002007,ORG-004649,XPS/ESCA-Staib-Daysa 100,xps,xps,yes,ESCA is another name for X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002009,ORG-004649,Goniometer-FTA1000,contact_angle,contact_angle,yes,FTA1000 explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-002054,ORG-004650,Mastersizer 3000+ Ultra,particle_size_analyzer,particle_size_analyzer,yes,Mastersizer measures particle size by laser diffraction.,other_specified_in_notes,particle_size_analyzer
+EQP-002058,ORG-004650,Thermo Scientific ESCALAB 250 Xi,xps,xps,yes,ESCALAB 250 Xi performs X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002059,ORG-004650,Thermo Scientific NEXSA G2 XPS,xps,xps,yes,NEXSA G2 is an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002060,ORG-004650,Malvern Zetasizer Ultra,particle_size_analyzer,particle_size_analyzer,yes,Zetasizer Ultra measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002076,ORG-004651,Dynamic Light Scattering Zetasizer Nano ZS,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering qualifies alongside zeta potential measurement.,other_specified_in_notes,particle_size_analyzer
+EQP-002086,ORG-004651,Contact Angle Goniometer,contact_angle,contact_angle,yes,FTA200 is explicitly identified as a contact angle goniometer.,other_specified_in_notes,contact_angle
+EQP-002087,ORG-004651,Cary 5000 UV/Vis NIR,uv_vis,uv_vis,yes,Cary 5000 is a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002088,ORG-004651,Kratos X-ray Photoelectron Spectrometer – Axis Ultra DLD,xps,xps,yes,Axis Ultra DLD is an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002089,ORG-004651,VersaProbe4 X-ray Photoelectron Spectrometer,xps,xps,yes,VersaProbe4 is an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002134,ORG-004652,Malvern Zetasizer Nano ZS,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering explicitly measures particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-002135,ORG-004652,Cary 5000 UV-Vis-NIR Spectrophotometer,uv_vis,uv_vis,yes,UV-Vis-NIR spectrophotometry includes diffuse reflectance.,other_specified_in_notes,uv_vis
+EQP-002143,ORG-004652,Micromeritics ASAP 2020,surface_area_porosity,surface_area_porosity,yes,ASAP 2020 uses gas sorption to characterize surface area and porosity.,other_specified_in_notes,surface_area_porosity
+EQP-002144,ORG-004652,Malvern Zetasizer Nano ZS (Chemical Instrumentation Facility),particle_size_analyzer,particle_size_analyzer,yes,Zetasizer Nano ZS measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002170,ORG-004654,Dynamic contact angle analyzer,contact_angle,contact_angle,yes,Specifically measures dynamic contact angles.,other_specified_in_notes,contact_angle
+EQP-002178,ORG-004654,Malvern Zetasizer Pro Blue,particle_size_analyzer,particle_size_analyzer,yes,Zetasizer Pro Blue uses dynamic light scattering for sizing.,other_specified_in_notes,particle_size_analyzer
+EQP-002192,ORG-004655,Cary 7000 polarized absorbance (Agilent),uv_vis,uv_vis,yes,Cary 7000 is a UV-Vis-NIR spectrophotometer used for polarized absorbance.,other_specified_in_notes,uv_vis
+EQP-002200,ORG-004655,Kratos Axis Supra XPS,xps,xps,yes,Axis Supra measures surface chemistry by X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002208,ORG-004655,Shimadzu UV3600i UV-VIS-NIR Spectrophotometer,uv_vis,uv_vis,yes,UV3600i is a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002221,ORG-004655,Quantachrome Autosorb-1,surface_area_porosity,surface_area_porosity,yes,Autosorb-1 uses gas sorption for surface area and pore characterization.,other_specified_in_notes,surface_area_porosity
+EQP-002222,ORG-004655,Micromeritics Gemini VI Surface Area Analyzer,surface_area_porosity,surface_area_porosity,yes,Gemini VI measures surface area by gas adsorption.,other_specified_in_notes,surface_area_porosity
+EQP-002243,ORG-004656,DataPhysics OCA 11,contact_angle,contact_angle,yes,DataPhysics OCA 11 is a contact angle goniometer.,other_specified_in_notes,contact_angle
+EQP-002255,ORG-004656,XPS/UPS,xps,xps,yes,XPS combined with ultraviolet photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002258,ORG-004656,Surface Area Analyzer,surface_area_porosity,surface_area_porosity,no,Surface area is explicit; the measurement method is not stated.,other_specified_in_notes,surface_area_porosity
+EQP-002276,ORG-004657,Malvern Zetasizer,particle_size_analyzer,particle_size_analyzer,yes,The Zetasizer Nano ZS measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002277,ORG-004657,Nanoparticle tracking NS300,particle_size_analyzer,particle_size_analyzer,yes,The NS300 sizes particles by nanoparticle tracking.,other_specified_in_notes,particle_size_analyzer
+EQP-002282,ORG-004657,Varian Cary 5G and Agilent Cary 5000,uv_vis,uv_vis,yes,Both Cary instruments are UV-Vis-NIR spectrophotometers.,other_specified_in_notes,uv_vis
+EQP-002291,ORG-004657,Ramé-Hart Model 250 Contact Angle Goniometer,contact_angle,contact_angle,yes,The goniometer explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-002297,ORG-004657,Kratos Supra+ XPS,xps,xps,yes,Kratos Supra+ is an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002314,ORG-004658,Mark-10 Model F-305 Force Analyzer,universal_tester,universal_tester,yes,The force tester performs both tension and compression tests.,other_specified_in_notes,universal_tester
+EQP-002318,ORG-004658,Malvern Zetasizer Nano ZS,particle_size_analyzer,particle_size_analyzer,yes,The Zetasizer Nano ZS sizes particles by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002321,ORG-004658,XPS - ULVAC-PHI XPS,xps,xps,yes,Explicitly identified as X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002336,ORG-004660,Dynamic and electrophoretic light scattering (Wyatt Mobius),particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering measures particle size; electrophoretic scattering measures mobility.,other_specified_in_notes,particle_size_analyzer
+EQP-002337,ORG-004660,UV-VIS-NIR spectrophotometer (Shimadzu UV-3600 Plus),uv_vis,uv_vis,yes,Explicitly identified as a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002339,ORG-004660,"Gas sorption analyzer, BET (Micromeritics 3Flex)",surface_area_porosity,surface_area_porosity,yes,Gas sorption analyzer explicitly used for BET surface area.,other_specified_in_notes,surface_area_porosity
+EQP-002347,ORG-004660,Malvern Zetasizer Nano ZS,particle_size_analyzer,particle_size_analyzer,yes,The Zetasizer Nano ZS sizes particles by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002351,ORG-004660,KRÜSS DSA100 Drop Shape Analyzer,contact_angle,contact_angle,yes,The drop shape analyzer measures contact angle and surface energy.,other_specified_in_notes,contact_angle
+EQP-002357,ORG-004660,Kratos AXIS Nova X-ray photoelectron spectrometer,xps,xps,yes,Explicitly named an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002362,ORG-004660,Agilent Cary 5000 UMA Spectrophotometer,uv_vis,uv_vis,yes,The Cary 5000 is a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002397,ORG-004661,Malvern Zetasizer Pro DLS,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering is explicitly used for particle sizing.,other_specified_in_notes,particle_size_analyzer
+EQP-002406,ORG-004662,Automated dynamic contact angle goniometer,contact_angle,contact_angle,yes,Instrument name explicitly specifies dynamic contact angle measurement.,other_specified_in_notes,contact_angle
+EQP-002427,ORG-004662,Kratos Axis Ultra DLD Imaging XPS,xps,xps,yes,Imaging XPS is explicitly identified.,other_specified_in_notes,xps
+EQP-002486,ORG-004667,Thermo K-Alpha X-ray Photoelectron Spectrometer,xps,xps,yes,X-ray photoelectron spectroscopy with argon ion depth profiling.,other_specified_in_notes,xps
+EQP-002487,ORG-004667,Physical Electronics Multitechnique Surface Analyzer (AES and XPS),xps,xps,yes,The surface analyzer combines Auger spectroscopy with XPS.,other_specified_in_notes,xps
+EQP-002505,ORG-004668,PHI 5800 X-ray Photoelectron Spectrometer,xps,xps,yes,Explicitly named an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002536,ORG-004675,Data Physics OCA-25 Goniometer,contact_angle,contact_angle,yes,Goniometer measures contact angle to assess solid surface energy.,other_specified_in_notes,contact_angle
+EQP-002537,ORG-004675,Biolin Scientific Force Tensiometer Sigma 700,contact_angle,contact_angle,yes,Force tensiometer measures solid surface energy of filaments and powders.,other_specified_in_notes,contact_angle
+EQP-002577,ORG-004681,Thermo Scientific Evolution 300 UV-Vis Spectrophotometer,uv_vis,uv_vis,yes,Evolution 300 is a UV-visible spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002622,ORG-004682,X-Ray Photoelectron Spectroscope,xps,xps,yes,Instrument name explicitly identifies X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002626,ORG-004682,Dynamic Light Scattering (DLS) instrument,particle_size_analyzer,particle_size_analyzer,yes,DynaPro Titan measures particle size and polydispersity by DLS.,other_specified_in_notes,particle_size_analyzer
+EQP-002628,ORG-004682,"UV-Visible Spectrophotometer, dual beam",uv_vis,uv_vis,yes,Hitachi U-2910 is a dual-beam UV-visible spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002631,ORG-004682,UV Spectrophotometer 2 (Perkin Elmer Lambda 950),uv_vis,uv_vis,yes,"Lambda 950 covers ultraviolet, visible, and near-infrared wavelengths.",other_specified_in_notes,uv_vis
+EQP-002641,ORG-004683,XPS,xps,xps,yes,XPS denotes X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002655,ORG-004684,Bettersize Benano with Titrator,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering measures particle size alongside zeta potential.,other_specified_in_notes,particle_size_analyzer
+EQP-002657,ORG-004684,Agilent 8453 UV/Vis/NIR DAD Spectrophotometer,uv_vis,uv_vis,yes,Standalone UV-visible-near-infrared spectrophotometer with diode-array detection.,other_specified_in_notes,uv_vis
+EQP-002660,ORG-004684,Scienta Omicron ESCA 2SR X-ray Photoelectron Spectroscope,xps,xps,yes,ESCA is another name for X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002667,ORG-004684,Anton Paar Litesizer 500,particle_size_analyzer,particle_size_analyzer,yes,Litesizer 500 sizes particles by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002668,ORG-004684,Anton Paar PSA 1090 L/D Particle Size Analyzer,particle_size_analyzer,particle_size_analyzer,yes,Laser diffraction instrument explicitly measures particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-002698,ORG-004686,Kruss Drop Shape Analyzer,contact_angle,contact_angle,yes,Drop shape analyzer is explicitly used for contact angle.,other_specified_in_notes,contact_angle
+EQP-002699,ORG-004686,Anton Paar Dynamic Light Scatterer,particle_size_analyzer,particle_size_analyzer,yes,Listed for particle sizing by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002704,ORG-004686,XPS – Kratos Axis Supra+,xps,xps,yes,Kratos Axis Supra+ measures surface chemistry by XPS.,other_specified_in_notes,xps
+EQP-002724,ORG-004686,Electromechanical test frames,universal_tester,universal_tester,yes,Electromechanical frames perform static mechanical testing.,other_specified_in_notes,universal_tester
+EQP-002731,ORG-004687,PerkinElmer Lambda 950 UV/VIS/NIR Spectrophotometer,uv_vis,uv_vis,yes,Lambda 950 is a UV-visible-near-infrared spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002777,ORG-004688,Contact Angle Goniometer: Rame-Hart 290,contact_angle,contact_angle,yes,Goniometer explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-002778,ORG-004688,DLS: Brookhaven Nanobrook Omni,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering measures particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-002780,ORG-004688,Agilent Cary 6000i UV/Vis/NIR,uv_vis,uv_vis,yes,UV-visible spectrophotometer with near-infrared coverage.,other_specified_in_notes,uv_vis
+EQP-002781,ORG-004688,Anton Paar Autosorb iQ3,surface_area_porosity,surface_area_porosity,yes,Gas sorption analyzer measures surface area and porosity.,other_specified_in_notes,surface_area_porosity
+EQP-002786,ORG-004688,XPS: PHI VersaProbe 4,xps,xps,yes,Explicitly identified as an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002797,ORG-004688,Particle Analysis: Anton-Paar NovaTouch,surface_area_porosity,surface_area_porosity,yes,NovaTouch measures surface area and pore size.,other_specified_in_notes,surface_area_porosity
+EQP-002800,ORG-004688,XPS: PHI VersaProbe 3,xps,xps,yes,Explicitly identified as an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002810,ORG-004689,Dynamic Light Scattering with Z-Potential,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering provides particle sizing alongside zeta potential.,other_specified_in_notes,particle_size_analyzer
+EQP-002811,ORG-004689,Contact Angle Goniometer,contact_angle,contact_angle,yes,Explicitly identified as a contact angle goniometer.,other_specified_in_notes,contact_angle
+EQP-002812,ORG-004689,XPS with UPS,xps,xps,yes,Combined system explicitly includes XPS.,other_specified_in_notes,xps
+EQP-002814,ORG-004689,UV/Vis/NIR Spectrometer,uv_vis,uv_vis,yes,Spectrometer covers ultraviolet and visible wavelengths as well as near-infrared.,other_specified_in_notes,uv_vis
+EQP-002830,ORG-004689,Malvern Panalytical Zetasizer Nano ZS,particle_size_analyzer,particle_size_analyzer,yes,Zetasizer Nano ZS measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002834,ORG-004689,Wyatt DynaPro Plate Reader,particle_size_analyzer,particle_size_analyzer,yes,Dynamic light scattering plate reader provides particle sizing.,other_specified_in_notes,particle_size_analyzer
+EQP-002835,ORG-004689,Horiba Nanoparticle Tracking Analysis (NTA),particle_size_analyzer,particle_size_analyzer,yes,Nanoparticle tracking analysis measures particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-002846,ORG-004691,Thermo Scientific Nexsa G2 X-ray photoelectron spectrometer,xps,xps,yes,Name explicitly identifies X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-002855,ORG-004691,ZetaSizer Ultra Red (DLS particle size and zeta potential),particle_size_analyzer,particle_size_analyzer,yes,Explicitly measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-002856,ORG-004691,Rame-hart Model 290 automated goniometer / tensiometer,contact_angle,contact_angle,yes,Goniometer measures contact angle as well as surface tension.,other_specified_in_notes,contact_angle
+EQP-002858,ORG-004691,Shimadzu UV-3600i UV-Vis-NIR spectrophotometer,uv_vis,uv_vis,yes,UV-visible spectrophotometer with near-infrared coverage.,other_specified_in_notes,uv_vis
+EQP-002887,ORG-004692,Agilent Technologies Cary 60 UV-Vis Spectrophotometer,uv_vis,uv_vis,yes,Cary 60 is explicitly identified as a UV-Vis spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-002898,ORG-004692,Anton Paar Autosorb iQ-C-XR-XR,surface_area_porosity,surface_area_porosity,yes,Autosorb gas sorption analyzer measures surface area and porosity.,other_specified_in_notes,surface_area_porosity
+EQP-002899,ORG-004692,Anton Paar NovaTouch LX4 BET,surface_area_porosity,surface_area_porosity,yes,Explicitly identified as a BET surface area analyzer.,other_specified_in_notes,surface_area_porosity
+EQP-002900,ORG-004692,Particle Size Analyzer,particle_size_analyzer,particle_size_analyzer,yes,Name directly specifies particle size analysis.,other_specified_in_notes,particle_size_analyzer
+EQP-002921,ORG-004694,Perkin Elmer Lambda 950 UV-Vis-NIR,uv_vis,uv_vis,yes,UV-visible spectrophotometer with near-infrared coverage.,other_specified_in_notes,uv_vis
+EQP-002926,ORG-004694,Micromeritics 3Flex,surface_area_porosity,surface_area_porosity,yes,Gas physisorption measures surface area and pore size.,other_specified_in_notes,surface_area_porosity
+EQP-002928,ORG-004694,Kratos Axis Ultra DLD XPS,xps,xps,yes,Explicitly identified as an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-002962,ORG-004701,KRÜSS DSA100 Drop Shape Analyzer,contact_angle,contact_angle,yes,Drop shape analyzer explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-002980,ORG-004701,Malvern Panalytical Morphologi 4-ID,particle_size_analyzer,particle_size_analyzer,no,Measures particle size and shape; integrated Raman also identifies particles.,other_specified_in_notes,particle_size_analyzer
+EQP-003024,ORG-004708,XPS Kratos Axis Supra+,xps,xps,yes,X-ray photoelectron spectrometer for surface chemistry.,other_specified_in_notes,xps
+EQP-003059,ORG-004709,Kratos Analytical AXIS Supra+ X-ray photoelectron spectrometer,xps,xps,yes,Name explicitly identifies an X-ray photoelectron spectrometer.,other_specified_in_notes,xps
+EQP-003068,ORG-004709,Malvern Zetasizer Nano Series (ZEN 3600),particle_size_analyzer,particle_size_analyzer,yes,Zetasizer measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-003081,ORG-004714,Optical Contact Angle Meter,contact_angle,contact_angle,yes,Instrument is explicitly an optical contact angle meter.,other_specified_in_notes,contact_angle
+EQP-003082,ORG-004714,Particle Size Analyzer,particle_size_analyzer,particle_size_analyzer,yes,Instrument is explicitly a particle size analyzer.,other_specified_in_notes,particle_size_analyzer
+EQP-003100,ORG-004715,Zetasizer Nano ZS,particle_size_analyzer,particle_size_analyzer,yes,Nano ZS measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-003101,ORG-004715,Malvern Mastersizer 3000,particle_size_analyzer,particle_size_analyzer,yes,Mastersizer 3000 measures particle size by laser diffraction.,other_specified_in_notes,particle_size_analyzer
+EQP-003102,ORG-004715,Anton Paar Autosorb 6100 Automated Gas Sorption Analyzer,surface_area_porosity,surface_area_porosity,yes,Gas sorption analyzer measures surface area and pore size.,other_specified_in_notes,surface_area_porosity
+EQP-003103,ORG-004715,Agilent 8453 UV-Visible Spectrophotometer,uv_vis,uv_vis,yes,Name explicitly identifies a UV-visible spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-003104,ORG-004715,Ramehart Model 250 Contact Angle Goniometer,contact_angle,contact_angle,yes,Name explicitly identifies a contact angle goniometer.,other_specified_in_notes,contact_angle
+EQP-003144,ORG-004717,Spectrometer: Nexsa G2 XPS,xps,xps,yes,X-ray photoelectron spectrometer for surface analysis.,other_specified_in_notes,xps
+EQP-003150,ORG-004717,Contact Angle/Tensiometer,contact_angle,contact_angle,yes,Drop shape analyzer explicitly measures contact angle.,other_specified_in_notes,contact_angle
+EQP-003154,ORG-004717,BET: Quantachrome Autosorb-iQ3-MP/Kr BET Surface Analyzer,surface_area_porosity,surface_area_porosity,yes,Gas sorption measures BET surface area and pore size.,other_specified_in_notes,surface_area_porosity
+EQP-003155,ORG-004717,BET II: Quantachrome Autosorb-iQ-MP/Kr BET Surface Analyzer,surface_area_porosity,surface_area_porosity,yes,Gas sorption analyzer measures BET surface area.,other_specified_in_notes,surface_area_porosity
+EQP-003156,ORG-004717,BET III: Quantachrom Autosorb-iQ-MP/KR BET Surface Analyzer,surface_area_porosity,surface_area_porosity,yes,Gas sorption analyzer measures BET surface area.,other_specified_in_notes,surface_area_porosity
+EQP-003176,ORG-004718,Physical Electronics PHI 5000 VersaProbe II Hybrid X-ray photoelectron spectrometer (XPS),xps,xps,yes,X-ray photoelectron spectrometer for surface chemical analysis.,other_specified_in_notes,xps
+EQP-003177,ORG-004718,Agilent/Varian Cary 5000 UV-Vis-NIR spectrophotometer,uv_vis,uv_vis,yes,Name explicitly identifies a UV-Vis-NIR spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-003179,ORG-004718,Microtrac Zetatrac Ultra particle size & zeta potential analyzer,particle_size_analyzer,particle_size_analyzer,yes,Measures particle size as well as zeta potential.,other_specified_in_notes,particle_size_analyzer
+EQP-003180,ORG-004718,TSI API Aerosizer particle size analyzer,particle_size_analyzer,particle_size_analyzer,yes,Aerosizer measures aerodynamic particle size.,other_specified_in_notes,particle_size_analyzer
+EQP-003181,ORG-004718,Quantachrome Autosorb iQ-MP micropore analyzer,surface_area_porosity,surface_area_porosity,yes,Gas sorption analyzer measures surface area and microporosity.,other_specified_in_notes,surface_area_porosity
+EQP-003197,ORG-004718,Contact angle measurements,contact_angle,contact_angle,yes,Contact angle measurement is explicitly listed.,other_specified_in_notes,contact_angle
+EQP-003198,ORG-004718,Ultraviolet-Visible Spectrophotometry,uv_vis,uv_vis,yes,Ultraviolet-visible spectrophotometry is explicitly listed.,other_specified_in_notes,uv_vis
+EQP-003203,ORG-004718,Surface Area and Pore Size Distribution Measurements (BET),surface_area_porosity,surface_area_porosity,yes,BET gas sorption measures surface area and pore size.,other_specified_in_notes,surface_area_porosity
+EQP-003221,ORG-004721,PHI XPS (X-ray Photoemission Spectroscopy),xps,xps,yes,PHI instrument performs X-ray photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-003246,ORG-004731,Environmental XPS,xps,xps,yes,Environmental XPS measures surface chemistry by photoelectron spectroscopy.,other_specified_in_notes,xps
+EQP-003248,ORG-004731,UV-Vis Spectrometer (CARY 5G),uv_vis,uv_vis,yes,"Cary spectrometer covers ultraviolet, visible, and near-infrared wavelengths.",other_specified_in_notes,uv_vis
+EQP-003265,ORG-004731,Thermo Electron Evolution-300,uv_vis,uv_vis,yes,Evolution-300 is a UV-visible spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-003267,ORG-004731,Malvern Zetasizer nano ZS,particle_size_analyzer,particle_size_analyzer,yes,Zetasizer measures particle size by dynamic light scattering.,other_specified_in_notes,particle_size_analyzer
+EQP-003273,ORG-004745,K-Alpha XPS,xps,xps,yes,K-Alpha uses X-ray photoelectron spectroscopy for surface analysis.,other_specified_in_notes,xps
+EQP-003312,ORG-004747,ZetaView PMX-120-Z-488-F Particle Tracking Analyzer,particle_size_analyzer,particle_size_analyzer,yes,Nanoparticle tracking measures particle size in dispersions.,other_specified_in_notes,particle_size_analyzer
+EQP-003314,ORG-004778,Welding Engineers Twin Screw Extruder,twin_screw_compounder,twin_screw_compounder,yes,Instrument name explicitly identifies a twin-screw extruder.,other_specified_in_notes,twin_screw_compounder
+EQP-003321,ORG-004778,SFF Stratasys 3-d modeler,additive_manufacturing_polymer,additive_manufacturing_polymer,yes,Stratasys solid freeform modeler prints polymer parts.,other_specified_in_notes,additive_manufacturing_polymer
+EQP-003327,ORG-004778,Bohlin Gemina RH Rheometer,rheometer_rotational,rheometer_rotational,yes,Bohlin Gemini model family consists of rotational rheometers.,other_specified_in_notes,rheometer_rotational
+EQP-003335,ORG-004778,UV-Vis Spectrophotometer,uv_vis,uv_vis,yes,Instrument name explicitly identifies a UV-Vis spectrophotometer.,other_specified_in_notes,uv_vis
+EQP-003351,ORG-004778,Micromeritics 3 Flex BET Surface Area Analyzer,surface_area_porosity,surface_area_porosity,yes,Micromeritics 3Flex measures surface area and porosity by gas adsorption.,other_specified_in_notes,surface_area_porosity
+EQP-003352,ORG-004778,Malvern Matersizer 200 Particle Size Analyzer,particle_size_analyzer,particle_size_analyzer,yes,Malvern Mastersizer measures particle size by laser diffraction.,other_specified_in_notes,particle_size_analyzer

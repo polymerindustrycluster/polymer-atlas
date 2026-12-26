@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Build the deterministic Lab Finder unlock review packet from tasks/testing-labs-2026-12-25/.
 
-Produces five review-ready artifacts (zero data/ edits):
-  1. missing_org_labs.csv       — all missing-org labs with confirmed offers, dedupe-checked
-                                  against all Atlas shards via scripts/atlas.py dedupe()
-  2. missing_methods_triage.csv — all distinct normalized missing standard codes across
-                                  confirmed coded offers, ranked by lab/offer unlock value
-  3. not_stated_rule2_queue.csv — confirmed method-matched not_stated offers on existing
-                                  Atlas hosts that mechanically pass V-71 own_page/url rules
-  4. not_stated_held.csv        — method-matched not_stated offers held (blank Atlas website,
-                                  already landed, or weak/stale evidence flag)
-  5. blank_website_hosts.csv    — existing Atlas hosts whose blank website blocks V-71
-                                  on confirmed offers
+Produces six review-ready artifacts (zero data/ edits):
+  1. missing_org_labs.csv             — all missing-org labs with confirmed offers, dedupe-checked
+                                        across all 5 scripts/atlas.py dedupe() steps (skipped steps
+                                        flagged INCOMPLETE_DEDUPE, never CLEAR_CREATE)
+  2. missing_org_own_page_failures.csv — confirmed method-matched offers on missing-org labs that
+                                        fail lab_finder.own_page() or url_problem() vs listed site
+  3. missing_methods_triage.csv       — all distinct normalized missing standard codes across
+                                        confirmed coded offers, split by host and own_page status
+  4. not_stated_rule2_queue.csv       — confirmed method-matched not_stated offers on existing
+                                        Atlas hosts that mechanically pass V-71 own_page/url rules
+  5. not_stated_held.csv              — method-matched not_stated offers held (blank Atlas website,
+                                        already landed, or weak/stale evidence flag)
+  6. blank_website_hosts.csv          — existing Atlas hosts whose blank website blocks V-71
+                                        on confirmed offers
 
 Stdlib + repo canonical scripts (atlas.py, lab_finder.py) only.
 """
@@ -54,6 +57,60 @@ KNOWN_SPEC_CODES = {
     "ASTM D6400", "ASTM D6868", "ASTM D7408", "ISO 1043",
 }
 SPEC_NAME_RE = re.compile(r"\b(?:specification|classification\s+system|nomenclature|terminology|guide\s+for)\b", re.I)
+
+
+TOP10_NAMED_LABS = (
+    "LAB-006", "LAB-018", "LAB-007", "LAB-019", "LAB-083",
+    "LAB-012", "LAB-010", "LAB-014", "LAB-015", "LAB-024",
+)
+TOP40_NONSPEC_COUNT = 40
+EXPECTED_DEDUPE_STEPS = 5
+
+
+def offer_own_page_issue(url: str, website: str) -> str:
+    """Return why a candidate offer URL fails V-71 own_page/url rules vs website, or ''."""
+    if not website or website == "none_found":
+        return "blank_website"
+    if not url:
+        return "blank_offer_url"
+    u_prob = lab_finder.url_problem(url)
+    if u_prob:
+        return f"url_problem:{u_prob}"
+    if not lab_finder.own_page(url, website):
+        return "off_domain_or_platform_path"
+    return ""
+
+
+def classify_dedupe(dedupe_res: dict, web: str) -> tuple[str, list[str], list[str]]:
+    """Classify atlas.dedupe() output without treating skipped or missing steps as clear."""
+    steps = dedupe_res.get("steps", [])
+    hit_labels = []
+    skipped_steps = []
+    for st_obj in steps:
+        step = st_obj.get("step", "")
+        if st_obj.get("skipped"):
+            skipped_steps.append(f"step{step}:{st_obj['skipped']}")
+        for h in st_obj.get("hits", []):
+            rid = h.get("id") or h.get("org_id") or h.get("site_id") or ""
+            hname = h.get("name") or h.get("legal_name") or h.get("site_name") or ""
+            if "sites.google.com" in web and step == 1:
+                hit_labels.append(f"SHARED_HOST_IGNORE:{rid}({hname})")
+            else:
+                hit_labels.append(f"step{step}:{rid}({hname})")
+        for h in st_obj.get("other_localities", []):
+            rid = h.get("id") or h.get("org_id") or h.get("site_id") or ""
+            hname = h.get("name") or h.get("legal_name") or h.get("site_name") or ""
+            hit_labels.append(f"step{step}_other_loc:{rid}({hname})")
+
+    if len(steps) < EXPECTED_DEDUPE_STEPS:
+        skipped_steps.append(f"missing_steps:{EXPECTED_DEDUPE_STEPS - len(steps)}")
+
+    real_hits = [x for x in hit_labels if not x.startswith("SHARED_HOST_IGNORE:")]
+    if real_hits:
+        return "CHECK_NEAR_MATCH", hit_labels, skipped_steps
+    if skipped_steps:
+        return "INCOMPLETE_DEDUPE", hit_labels, skipped_steps
+    return "CLEAR_CREATE", hit_labels, skipped_steps
 
 
 def norm_code(code: str) -> str:
@@ -131,25 +188,52 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
 
     # 1. Missing-org labs with confirmed offers (dedupe-checked across all shards!)
     lab_stats: dict[str, dict] = defaultdict(lambda: {
-        "total": 0, "matched": 0, "ffs_matched": 0, "ffs_total": 0, "not_stated_matched": 0,
+        "total": 0, "matched": 0, "matched_ok": 0, "matched_fail": 0,
+        "ffs_matched": 0, "ffs_matched_ok": 0, "ffs_matched_fail": 0,
+        "ffs_total": 0, "not_stated_matched": 0, "all_own_page_fail": 0,
         "sample_urls": set(),
     })
+    missing_org_own_page_failures = []
     for o in confirmed_offers:
         lid = o["lab"].strip()
+        lab = labs_by_id[lid]
         st = lab_stats[lid]
         st["total"] += 1
         am = (o.get("atlas_method") or "").strip()
         mode = (o.get("access_mode") or "").strip()
+        url = (o.get("url") or "").strip()
+        web = (lab.get("website") or "").strip()
+        op_issue = offer_own_page_issue(url, web) if not (lab.get("org_id") or "").strip() else ""
+        if op_issue:
+            st["all_own_page_fail"] += 1
         if mode == "fee_for_service":
             st["ffs_total"] += 1
         if am and am in valid_methods:
             st["matched"] += 1
+            if op_issue:
+                st["matched_fail"] += 1
+                if not (lab.get("org_id") or "").strip():
+                    missing_org_own_page_failures.append({
+                        "lab": lid,
+                        "name": (lab.get("name") or "").strip(),
+                        "listed_website": web,
+                        "method_id": am,
+                        "method_code": (o.get("method_code") or "").strip(),
+                        "method_name": (o.get("method_name") or "").strip(),
+                        "access_mode": mode,
+                        "url": url,
+                        "failure_reason": op_issue,
+                    })
+            else:
+                st["matched_ok"] += 1
             if mode == "fee_for_service":
                 st["ffs_matched"] += 1
+                st["ffs_matched_fail" if op_issue else "ffs_matched_ok"] += 1
             elif mode == "not_stated":
                 st["not_stated_matched"] += 1
-        if (o.get("url") or "").strip():
-            st["sample_urls"].add(o["url"].strip())
+        if url:
+            st["sample_urls"].add(url)
+    missing_org_own_page_failures.sort(key=lambda r: (r["lab"], r["method_id"], r["url"]))
 
     missing_org_rows = []
     for lid, lab in sorted(labs_by_id.items()):
@@ -167,20 +251,7 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
 
         dedupe_res = atlas.dedupe(tables, domain=web or None, name=name or None,
                                   street=street or None, city=city or None, state=state or None)
-        # Summarize hits across all 5 AGENTS.md §3 steps (flagging shared Google Sites host collision)
-        hit_labels = []
-        for st_obj in dedupe_res.get("steps", []):
-            step = st_obj.get("step", "")
-            for h in st_obj.get("hits", []):
-                rid = h.get("id") or h.get("org_id") or h.get("site_id") or ""
-                hname = h.get("name") or h.get("legal_name") or h.get("site_name") or ""
-                if "sites.google.com" in web and step == 1:
-                    hit_labels.append(f"SHARED_HOST_IGNORE:{rid}({hname})")
-                else:
-                    hit_labels.append(f"step{step}:{rid}({hname})")
-
-        real_hits = [x for x in hit_labels if not x.startswith("SHARED_HOST_IGNORE:")]
-        dedupe_status = "CHECK_NEAR_MATCH" if real_hits else "CLEAR_CREATE"
+        dedupe_status, hit_labels, skipped_steps = classify_dedupe(dedupe_res, web)
 
         if kind in ("university", "federal_lab"):
             target_table = "ecosystem"
@@ -196,11 +267,14 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
             proposed_ring = "3"
 
         weak = WEAK_EVIDENCE_LABS.get(lid, "")
-        priority = "1_HIGH_FFS" if (st["ffs_matched"] > 0 and not weak) else (
-            "2_METHOD_MATCHED" if (st["matched"] > 0 and not weak) else (
-                "3_WEAK_REVIEW_FIRST" if weak else "4_UNMAPPED_ONLY"
-            )
-        )
+        if st["ffs_matched_ok"] > 0 and not weak and dedupe_status == "CLEAR_CREATE":
+            priority = "1_HIGH_FFS"
+        elif st["matched_ok"] > 0 and not weak and dedupe_status == "CLEAR_CREATE":
+            priority = "2_METHOD_MATCHED"
+        elif weak or dedupe_status != "CLEAR_CREATE" or st["matched_fail"] > 0:
+            priority = "3_WEAK_REVIEW_FIRST"
+        else:
+            priority = "4_UNMAPPED_ONLY"
         missing_org_rows.append({
             "priority": priority,
             "lab": lid,
@@ -221,14 +295,21 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
             "dedupe_hits": "; ".join(hit_labels[:5]),
             "weak_evidence_flag": weak,
             "unique_offer_urls": str(len(st["sample_urls"])),
+            "dedupe_skipped_steps": "; ".join(skipped_steps),
+            "matched_own_page_ok": str(st["matched_ok"]),
+            "matched_own_page_fail": str(st["matched_fail"]),
+            "ffs_matched_own_page_ok": str(st["ffs_matched_ok"]),
+            "ffs_matched_own_page_fail": str(st["ffs_matched_fail"]),
+            "all_own_page_fail": str(st["all_own_page_fail"]),
         })
     missing_org_rows.sort(key=lambda r: (
-        r["priority"], -int(r["matched_offers"]), -int(r["total_confirmed_offers"]), r["lab"]
+        r["priority"], -int(r["matched_own_page_ok"]), -int(r["total_confirmed_offers"]), r["lab"]
     ))
 
     # 2. Missing test_methods triage (coded offers where atlas_method is empty)
     code_groups = defaultdict(lambda: {
-        "existing_org_offers": 0, "missing_org_offers": 0, "ffs_offers": 0,
+        "existing_org_offers": 0, "existing_org_own_page_ok": 0, "existing_org_blocked": 0,
+        "missing_org_offers": 0, "ffs_offers": 0,
         "labs": set(), "raw_codes": Counter(), "names": Counter(),
     })
     for o in confirmed_offers:
@@ -239,10 +320,14 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
             continue
         nc = norm_code(raw_c)
         lid = o["lab"].strip()
-        has_org = bool((labs_by_id[lid].get("org_id") or "").strip())
+        oid = (labs_by_id[lid].get("org_id") or "").strip()
         g = code_groups[nc]
-        if has_org:
+        if oid:
             g["existing_org_offers"] += 1
+            if offer_own_page_issue((o.get("url") or "").strip(), host_website.get(oid, "")):
+                g["existing_org_blocked"] += 1
+            else:
+                g["existing_org_own_page_ok"] += 1
         else:
             g["missing_org_offers"] += 1
         if (o.get("access_mode") or "").strip() == "fee_for_service":
@@ -264,6 +349,8 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
             "total_confirmed_offers": str(total_o),
             "distinct_labs": str(len(g["labs"])),
             "existing_org_offers": str(g["existing_org_offers"]),
+            "existing_org_own_page_ok_offers": str(g["existing_org_own_page_ok"]),
+            "existing_org_blocked_offers": str(g["existing_org_blocked"]),
             "missing_org_offers": str(g["missing_org_offers"]),
             "ffs_offers": str(g["ffs_offers"]),
             "sample_names": " | ".join(top_names),
@@ -370,18 +457,45 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
         })
     blank_web_rows.sort(key=lambda r: (-int(r["total_blocked_offers"]), r["host_org_id"]))
 
+    top40_nonspec = [r for r in missing_methods_rows if r["likely_spec_flag"] == "no"][:TOP40_NONSPEC_COUNT]
+    top10_set = set(TOP10_NAMED_LABS)
     summary = {
         "confirmed_offers_total": len(confirmed_offers),
         "missing_org_labs_total": len(missing_org_rows),
         "missing_org_labs_with_matched_methods": sum(1 for r in missing_org_rows if int(r["matched_offers"]) > 0),
         "missing_org_matched_offers": sum(int(r["matched_offers"]) for r in missing_org_rows),
+        "missing_org_matched_own_page_ok": sum(int(r["matched_own_page_ok"]) for r in missing_org_rows),
+        "missing_org_matched_own_page_fail": sum(int(r["matched_own_page_fail"]) for r in missing_org_rows),
         "missing_org_ffs_matched_offers": sum(int(r["ffs_matched_offers"]) for r in missing_org_rows),
+        "missing_org_ffs_matched_own_page_ok": sum(int(r["ffs_matched_own_page_ok"]) for r in missing_org_rows),
+        "missing_org_ffs_matched_own_page_fail": sum(int(r["ffs_matched_own_page_fail"]) for r in missing_org_rows),
+        "missing_org_matched_incomplete_dedupe": sum(
+            int(r["matched_own_page_ok"]) for r in missing_org_rows if r["dedupe_status"] == "INCOMPLETE_DEDUPE"
+        ),
+        "missing_org_matched_weak_clear_dedupe": sum(
+            int(r["matched_own_page_ok"]) for r in missing_org_rows
+            if r["dedupe_status"] == "CLEAR_CREATE" and r["weak_evidence_flag"]
+        ),
+        "missing_org_matched_clear_nonweak_candidates": sum(
+            int(r["matched_own_page_ok"]) for r in missing_org_rows
+            if r["dedupe_status"] == "CLEAR_CREATE" and not r["weak_evidence_flag"]
+        ),
         "missing_org_all_confirmed_offers": sum(int(r["total_confirmed_offers"]) for r in missing_org_rows),
         "missing_org_clear_create": sum(1 for r in missing_org_rows if r["dedupe_status"] == "CLEAR_CREATE"),
         "missing_org_check_near_match": sum(1 for r in missing_org_rows if r["dedupe_status"] == "CHECK_NEAR_MATCH"),
+        "missing_org_incomplete_dedupe": sum(1 for r in missing_org_rows if r["dedupe_status"] == "INCOMPLETE_DEDUPE"),
+        "top10_named_labs_ffs_matched": sum(
+            int(r["ffs_matched_own_page_ok"]) for r in missing_org_rows if r["lab"] in top10_set
+        ),
         "missing_methods_distinct_codes": len(missing_methods_rows),
         "missing_methods_likely_specs": sum(1 for r in missing_methods_rows if r["likely_spec_flag"] == "yes"),
         "missing_methods_coded_offers": sum(int(r["total_confirmed_offers"]) for r in missing_methods_rows),
+        "top40_nonspec_total_offers": sum(int(r["total_confirmed_offers"]) for r in top40_nonspec),
+        "top40_nonspec_existing_org_offers": sum(int(r["existing_org_offers"]) for r in top40_nonspec),
+        "top40_nonspec_existing_org_own_page_ok": sum(int(r["existing_org_own_page_ok_offers"]) for r in top40_nonspec),
+        "top40_nonspec_existing_org_blocked": sum(int(r["existing_org_blocked_offers"]) for r in top40_nonspec),
+        "top40_nonspec_missing_org_offers": sum(int(r["missing_org_offers"]) for r in top40_nonspec),
+        "not_stated_existing_org_matched_total": len(rule2_queue) + len(not_stated_held),
         "not_stated_rule2_clean_queue": len(rule2_queue),
         "not_stated_held": len(not_stated_held),
         "blank_website_hosts": len(blank_web_rows),
@@ -389,6 +503,7 @@ def build_tables(repo_root: Path = ROOT, src_dir: Path = SRC_DIR) -> dict:
     }
     return {
         "missing_org_labs": missing_org_rows,
+        "missing_org_own_page_failures": missing_org_own_page_failures,
         "missing_methods_triage": missing_methods_rows,
         "not_stated_rule2_queue": rule2_queue,
         "not_stated_held": not_stated_held,
@@ -401,11 +516,18 @@ MISSING_ORG_COLS = [
     "priority", "lab", "name", "kind", "website", "street", "city", "state",
     "target_table", "target_shard", "proposed_ring", "matched_offers", "ffs_matched_offers",
     "not_stated_matched_offers", "total_confirmed_offers", "dedupe_status", "dedupe_hits",
-    "weak_evidence_flag", "unique_offer_urls",
+    "weak_evidence_flag", "unique_offer_urls", "dedupe_skipped_steps",
+    "matched_own_page_ok", "matched_own_page_fail", "ffs_matched_own_page_ok",
+    "ffs_matched_own_page_fail", "all_own_page_fail",
+]
+OWN_PAGE_FAIL_COLS = [
+    "lab", "name", "listed_website", "method_id", "method_code", "method_name",
+    "access_mode", "url", "failure_reason",
 ]
 MISSING_METHOD_COLS = [
     "norm_code", "code_family", "likely_spec_flag", "total_confirmed_offers", "distinct_labs",
-    "existing_org_offers", "missing_org_offers", "ffs_offers", "sample_names", "raw_variants",
+    "existing_org_offers", "existing_org_own_page_ok_offers", "existing_org_blocked_offers",
+    "missing_org_offers", "ffs_offers", "sample_names", "raw_variants",
 ]
 RULE2_COLS = [
     "lab", "host_org_id", "host_name", "host_table", "method_id", "method_code", "method_name",
@@ -422,6 +544,7 @@ BLANK_WEB_COLS = [
 def main() -> int:
     res = build_tables()
     write_csv(HERE / "missing_org_labs.csv", res["missing_org_labs"], MISSING_ORG_COLS)
+    write_csv(HERE / "missing_org_own_page_failures.csv", res["missing_org_own_page_failures"], OWN_PAGE_FAIL_COLS)
     write_csv(HERE / "missing_methods_triage.csv", res["missing_methods_triage"], MISSING_METHOD_COLS)
     write_csv(HERE / "not_stated_rule2_queue.csv", res["not_stated_rule2_queue"], RULE2_COLS)
     write_csv(HERE / "not_stated_held.csv", res["not_stated_held"], HELD_NS_COLS)
