@@ -8,5 +8,5 @@ ORG-002068,Chemstress,data/organizations_OH.csv,https://www.chemstress.com,NO_PU
 ORG-000349,Full Circle Technologies,data/organizations_OH.csv,https://fullcircle-tech.com,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
 ORG-000456,NFM Welding Engineers Inc.,data/organizations_OH.csv,https://www.nfm.net/,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
 ORG-001501,Polymer Valley Chemicals,data/organizations_OH.csv,https://polymervalleychemicals.com/,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
-ORG-000528,Promerus,data/organizations_OH.csv,https://www.promerus.com/,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; technical PDF library only, no public newsroom or RSS feed found
+ORG-000528,Promerus,data/organizations_OH.csv,https://www.promerus.com/,NO_PUBLIC_NEWSROOM_PAGE,,"Homepage fetched cleanly; technical PDF library only, no public newsroom or RSS feed found"
 ORG-002069,Summit Glove,data/organizations_OH.csv,https://www.summitglove.com,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
