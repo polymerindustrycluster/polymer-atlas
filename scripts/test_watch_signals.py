@@ -340,6 +340,53 @@ class TestWatchSignals(unittest.TestCase):
         self.assertIsNotNone(c)
         self.assertIn("ma_acquisition", {s["id"] for s in c["atlas_signals"]})
 
+    def test_12_bare_domain_normalization_and_scheme_guard(self) -> None:
+        from unittest import mock
+
+        fetcher = ws.PoliteFetcher(blocked_hosts={"linkedin.com"}, per_host_delay=0.0)
+
+        # Bare blocked host still caught by blocked_host_policy after https:// normalization
+        r_blocked = fetcher.fetch("linkedin.com/company/goodyear")
+        self.assertFalse(r_blocked["ok"])
+        self.assertEqual(r_blocked["error"], "blocked_host_policy")
+        self.assertEqual(r_blocked["final_url"], "https://linkedin.com/company/goodyear")
+
+        # Empty and non-http(s) schemes return clean errors instead of ValueError
+        r_empty = fetcher.fetch("   ")
+        self.assertEqual(r_empty["error"], "empty_url")
+        r_mailto = fetcher.fetch("mailto:info@example.com")
+        self.assertEqual(r_mailto["error"], "unsupported_scheme:mailto")
+        r_ftp = fetcher.fetch("ftp://example.com/feed.xml")
+        self.assertEqual(r_ftp["error"], "unsupported_scheme:ftp")
+
+        # Bare domain normalizes to https:// and passes cleanly to urllib.request.urlopen
+        seen_urls: list[str] = []
+
+        class _FakeResp:
+            status = 200
+            headers = {"Content-Type": "text/html"}
+
+            def geturl(self) -> str:
+                return "https://aerocaseinc.com/"
+
+            def read(self, _n: int = -1) -> bytes:
+                return b"<html><title>Aero Case</title></html>"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def _fake_urlopen(req, timeout=None):
+            seen_urls.append(req.full_url)
+            return _FakeResp()
+
+        with mock.patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+            r_ok = fetcher.fetch("aerocaseinc.com")
+        self.assertTrue(r_ok["ok"])
+        self.assertEqual(seen_urls, ["https://aerocaseinc.com"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

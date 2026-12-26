@@ -508,6 +508,28 @@ class PoliteFetcher:
             time.sleep(wait)
 
     def fetch(self, url: str, accept: str | None = None) -> dict:
+        url = (url or "").strip()
+        if not url:
+            return {
+                "ok": False,
+                "status": 0,
+                "final_url": "",
+                "content_type": "",
+                "body": b"",
+                "error": "empty_url",
+            }
+        if "://" not in url and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", url):
+            url = "https://" + url.lstrip("/")
+        scheme = urllib.parse.urlparse(url).scheme.lower()
+        if scheme not in ("http", "https"):
+            return {
+                "ok": False,
+                "status": 0,
+                "final_url": url,
+                "content_type": "",
+                "body": b"",
+                "error": f"unsupported_scheme:{scheme}",
+            }
         if is_blocked_url(url, self.blocked_hosts):
             return {
                 "ok": False,
