@@ -93,7 +93,7 @@ def build(base, cert, sam):
     require((sam[5].strip(), sam[121].strip()) == ("A", "E&Y"), "the SAM.gov row is not active or not E&Y sourced")
     require((cert["street"], cert["city"], cert["state"], cert["zip"]) == ("1150 North Freedom Street", "Ravenna", "OH", "44266"),
             "the certificate names another street")
-    updated = f"{sam[8][:4]}-{sam[8][4:6]}-{sam[8][6:]}"
+    updated = f"{sam[9][:4]}-{sam[9][4:6]}-{sam[9][6:]}"  # field 8 is the expiry date, 9 the last update
     require(not any(re.match(r"1150 n(orth|\.)? freedom", r["street_address"].lower()) for r in old["sites"]), "a site already holds this street")
     site = f"SITE-{top('all_sites', 'site_id') + 1:06d}"
     ev = top("all_evidence", "evidence_id")
