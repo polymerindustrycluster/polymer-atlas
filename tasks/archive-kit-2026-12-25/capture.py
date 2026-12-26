@@ -28,6 +28,7 @@ from people_url import url_has_account  # noqa: E402
 BASE = "https://web.archive.org"  # tests point this at a local fake server
 OUT = HERE / "captures"
 STATE = ROOT / "build" / "archive-kit"  # git-ignored: open save jobs, and the bytes of each admitted copy for the private store
+ARCHIVE_LINKS = ROOT / "data" / "archive_links.csv"  # existing Atlas archive snapshots (reused when fresh & quote matches)
 UA = "Mozilla/5.0 (compatible; EvidenceArchive/1.0)"  # names no person and no project
 KEY_VARS = (("ARCHIVE_ORG_ACCESS_KEY", "ARCHIVE_ORG_SECRET_KEY"), ("IA_ACCESS_KEY_ID", "IA_SECRET_ACCESS_KEY"),
             ("SAVEPAGENOW_ACCESS_KEY", "SAVEPAGENOW_SECRET_KEY"))
@@ -43,6 +44,7 @@ MAX_SILENT = 8  # pages in a row with no usable answer before the run stops
 GONE = "the copy does not open (HTTP 404)"
 LOOK = 3  # different existing copies to open for one page
 MARGIN = 60  # days kept clear of the two-year edge, because the facts are dated when they land, after this run
+FATAL_STOP_PREFIXES = ("stopped by you", "the archive did not accept the keys", "could not write the results file")
 
 
 class Stop(Exception):
@@ -81,6 +83,49 @@ def same_page(a, b):
         return gate.same_page(a, b)
     except ValueError:
         return False
+
+
+def page_key(url):
+    """Scheme/www/trailing-slash-insensitive key matching gate.same_page(), or None."""
+    try:
+        u = gate.capture_url(url)
+        return u.hostname.removeprefix("www."), u.path.rstrip("/"), u.query
+    except ValueError:
+        return None
+
+
+def load_known(out_dir, archive_links_path, since, until):
+    """Return {page_key: [(ts, original), ...]} for fresh copies in prior captures and data/archive_links.csv."""
+    known = {}
+
+    def add(ref):
+        m = gate.ARCHIVE_RE.fullmatch((ref or "").strip())
+        if not m or not (since <= m[1][:8] <= until):
+            return
+        pk = page_key(m[3])
+        if pk is None:
+            return
+        entry = (m[1], m[3])
+        bucket = known.setdefault(pk, [])
+        if entry not in bucket:
+            bucket.append(entry)
+
+    if out_dir.is_dir():
+        for p in sorted(out_dir.glob("*/captures.csv")):
+            try:
+                for r in read_csv(p)[1]:
+                    add(r.get("capture") or "")
+            except (OSError, csv.Error):
+                continue
+    if archive_links_path and Path(archive_links_path).is_file():
+        try:
+            for r in read_csv(Path(archive_links_path))[1]:
+                add(r.get("archive_ref") or "")
+        except (OSError, csv.Error):
+            pass
+    for pk in known:
+        known[pk] = sorted(known[pk], reverse=True)[:LOOK]
+    return known
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -412,8 +457,12 @@ def say(text):
     print(("\r" if sys.stdout.isatty() else "") + text, end=end, flush=True)
 
 
+def is_fatal_stop(reason):
+    return any((reason or "").startswith(p) for p in FATAL_STOP_PREFIXES)
+
+
 def run(path, archive, args, budget):
-    """One list. Returns the pages still allowed under --limit."""
+    """One list. Returns (remaining_budget, remaining_pages, transient_stop)."""
     header, rows = read_csv(path)
     if header != COLS:
         raise SystemExit(f"{path.name}: the header must be {','.join(COLS)}")
@@ -433,16 +482,14 @@ def run(path, archive, args, budget):
         pages.setdefault(r["url"], {})[key(r)] = r  # one request per page, however many facts rest on it
     skip = ("ADMITTED", "COPY_ONLY") if args.retry_held else ("ADMITTED", "COPY_ONLY", "HELD")
     todo = [u for u, rs in pages.items() if any(done.get(k, {}).get("result") not in skip for k in rs)]
-    say(f"{path.stem}: {len(rows)} facts on {len(pages)} pages; {len(pages) - len(todo)} pages already done, {len(todo)} to do")
+    archive_links = None if args.no_archive_links else args.archive_links
+    known = load_known(OUT, archive_links, since, until)
+    seeded = sum(1 for u in todo if known.get(page_key(u)))
+    seed_note = f" ({seeded} pre-seeded from known/archive_links)" if seeded else ""
+    say(f"{path.stem}: {len(rows)} facts on {len(pages)} pages; {len(pages) - len(todo)} pages already done, {len(todo)} to do{seed_note}")
     if budget is not None:
         todo = todo[:budget]
         budget -= len(todo)
-    known = {}
-    for p in sorted(OUT.glob("*/captures.csv")):
-        for r in read_csv(p)[1]:
-            m = gate.ARCHIVE_RE.fullmatch(r.get("capture") or "")
-            if m and (m[1], m[3]) not in known.setdefault(r["url"], []):
-                known[r["url"]].append((m[1], m[3]))
     work, lock, began, count, silent = queue.SimpleQueue(), threading.Lock(), time.monotonic(), [0], [0]
     for u in todo:
         work.put(u)
@@ -466,7 +513,7 @@ def run(path, archive, args, budget):
                 return
             mine = list(pages[url].values())
             try:
-                got = settle(archive, url, mine, jobs, since, until, args.look_only, sorted(known.get(url, []), reverse=True))
+                got = settle(archive, url, mine, jobs, since, until, args.look_only, known.get(page_key(url), ()))
                 silent[0] = 0
             except Again as e:
                 got = [finish(r, "TRY_AGAIN", str(e)) for r in mine]
@@ -498,13 +545,17 @@ def run(path, archive, args, budget):
         t.join(timeout=5)
     with lock:  # nothing is half written after this point
         tally = {k: sum(r["result"] == k for r in done.values()) for k in ("ADMITTED", "HELD", "TRY_AGAIN", "COPY_ONLY")}
+        remaining = sum(1 for u, rs in pages.items() if any(done.get(k, {}).get("result") not in skip for k in rs))
         say(f"{path.stem}: {tally['ADMITTED']} facts admitted, {tally['HELD']} held, {tally['TRY_AGAIN']} to try again"
             + (f", {tally['COPY_ONLY']} copies with no quote to test" if tally["COPY_ONLY"] else "") + f". {target}")
         if archive.stop.is_set():
-            say(f"Stopped: {archive.why_stopped}. Run the same command again to carry on.")
-            sys.stdout.flush()
-            os._exit(130 if archive.why_stopped == "stopped by you" else 2)  # a worker may still be waiting on the network
-    return budget
+            if not args.daemon or is_fatal_stop(archive.why_stopped):
+                say(f"Stopped: {archive.why_stopped}. Run the same command again to carry on.")
+                sys.stdout.flush()
+                os._exit(130 if archive.why_stopped == "stopped by you" else 2)  # a worker may still be waiting on the network
+            say(f"Daemon pausing after transient stop: {archive.why_stopped}")
+            return budget, remaining, True
+    return budget, remaining, False
 
 
 def read_keys(names):
@@ -527,14 +578,48 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, help="stop after this many pages")
     ap.add_argument("--workers", type=int, default=4, choices=range(1, 7), help="pages in hand at once (default 4)")
     ap.add_argument("--key-vars", nargs=2, metavar=("ACCESS", "SECRET"), help="names of the two environment variables")
+    ap.add_argument("--archive-links", type=Path, default=ARCHIVE_LINKS,
+                    help="CSV of existing Wayback links to try before CDX (default: data/archive_links.csv)")
+    ap.add_argument("--no-archive-links", action="store_true", help="do not pre-seed from archive_links.csv")
+    ap.add_argument("--daemon", action="store_true",
+                    help="keep running unattended across 429/silent cooldowns until all lists finish")
+    ap.add_argument("--cooldown-minutes", type=float, default=60.0,
+                    help="minutes to sleep between daemon cycles after a transient stop (default 60)")
+    ap.add_argument("--max-cycles", type=int, default=0,
+                    help="max daemon cycles (0 = unlimited; exits 2 if pages still remain)")
     args = ap.parse_args(argv)
     if len({p.stem for p in args.lists}) != len(args.lists):
         raise SystemExit("Two lists share a name; their results would mix.")
-    archive, budget = Archive(None if args.look_only else read_keys(args.key_vars)), args.limit
-    for path in args.lists:
-        budget = run(path, archive, args, budget)
-        if budget is not None and budget <= 0:
-            break
+    if args.cooldown_minutes < 0:
+        raise SystemExit("--cooldown-minutes must be nonnegative.")
+    keys = None if args.look_only else read_keys(args.key_vars)
+    cycle = 0
+    while True:
+        cycle += 1
+        archive, budget, total_remaining, transient_stop = Archive(keys), args.limit, 0, False
+        for path in args.lists:
+            budget, remaining, stopped = run(path, archive, args, budget)
+            total_remaining += remaining
+            if stopped:
+                transient_stop = True
+                break
+            if budget is not None and budget <= 0:
+                break
+        if not args.daemon:
+            return
+        if not transient_stop and (total_remaining == 0 or args.limit is not None or args.look_only):
+            say(f"Daemon complete after {cycle} cycle(s).")
+            return
+        if args.max_cycles > 0 and cycle >= args.max_cycles:
+            say(f"Daemon reached --max-cycles {args.max_cycles} with {total_remaining} page(s) still remaining.")
+            sys.exit(2)
+        wait_s = args.cooldown_minutes * 60.0
+        say(f"Daemon cycle {cycle} finished ({total_remaining} page(s) remaining); sleeping {args.cooldown_minutes:g} min before retry...")
+        try:
+            time.sleep(wait_s)
+        except KeyboardInterrupt:
+            say("Stopped: stopped by you. Run the same command again to carry on.")
+            sys.exit(130)
 
 
 if __name__ == "__main__":

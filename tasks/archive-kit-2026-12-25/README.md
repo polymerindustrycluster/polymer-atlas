@@ -53,6 +53,19 @@ Press Ctrl-C to stop. Run the same command to carry on: finished pages are skipp
 the archive has given it a number. If you stop in the few seconds before that, the page may be saved twice, which does no harm. If the
 archive keeps asking us to slow down, the script stops and says so. Wait a few hours and run it again.
 
+### Unattended mode & reusing `data/archive_links.csv`
+
+By default, `capture.py` pre-seeds known snapshots from `data/archive_links.csv` (matching by `same_page()` inside the two-year window minus the 60-day margin) before querying Wayback CDX or Save Page Now — skipping redundant lookups on ~252 waiting URLs (436 facts across Lists 1–11) while still replaying each snapshot and checking every quote through `check_evidence_binding.capture_text()`. Pass `--no-archive-links` to disable pre-seeding.
+
+To run all eleven lists hands-off on a laptop or NAS across Wayback rate-limit cooldowns:
+
+```bash
+python3 tasks/archive-kit-2026-12-25/capture.py --daemon --cooldown-minutes 60 \
+  tasks/archive-kit-2026-12-25/waiting/{1-processes,2-materials,3-markets,4-certifications,5-websites,6-owners,7-founding-years,8-researchers,9-company-fixes,10-new-source-plants,11-websites-every-state}.csv
+```
+
+Fatal stops (Ctrl-C, bad keys, or write errors) still exit immediately without retrying.
+
 ## The lists
 
 | List | Facts | Companies | Pages | Pages not on an earlier list | Estimated time |

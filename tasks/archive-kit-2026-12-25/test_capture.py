@@ -315,6 +315,65 @@ class CaptureTest(unittest.TestCase):
         self.assertLess(len(rows), 16)
         self.assertEqual({r["result"] for r in rows}, {"TRY_AGAIN"})
 
+    def write_archive_links(self, *refs):
+        path = self.dir / "archive_links.csv"
+        with open(path, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["evidence_id", "archive_ref", "captured_at", "created_by"])
+            for i, (ts, orig) in enumerate(refs, 1):
+                w.writerow([f"EVD-{i:06d}", f"https://web.archive.org/web/{ts}/{orig}",
+                            f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}", "seed"])
+        return path
+
+    def test_archive_links_reused_without_cdx_or_save(self):
+        orig = "http://www.reuse.example.com/about/"
+        wait_url = "https://reuse.example.com/about"
+        ts = ago(45)
+        self.s.copies[orig] = {ts: page(Q)}
+        links = self.write_archive_links((ts, orig))
+        rows = self.go(self.list((wait_url, Q)), "--archive-links", links)
+        self.assertEqual([(r["result"], r["how"]) for r in rows], [("ADMITTED", "existing copy")])
+        self.assertEqual(rows[0]["archive_ref"], f"https://web.archive.org/web/{ts}/{orig}")
+        self.assertEqual(self.saves(), [])
+        cdx_calls = [p for m, p, _ in self.s.log if m == "GET" and p.startswith("/cdx/")]
+        self.assertEqual(cdx_calls, [], "should replay pre-seeded archive_links copy without hitting CDX")
+
+    def test_expired_archive_link_is_ignored(self):
+        u = "https://stale.example.com/about"
+        old_ts = ago(800)
+        self.s.copies[u] = {old_ts: page(Q)}
+        links = self.write_archive_links((old_ts, u))
+        rows = self.go(self.list((u, Q)), "--look-only", "--archive-links", links)
+        self.assertEqual(rows[0]["result"], "TRY_AGAIN")
+        replays = [p for m, p, _ in self.s.log if m == "GET" and f"/web/{old_ts}" in p]
+        self.assertEqual(replays, [], "expired archive_links entry must never be replayed")
+
+    def test_archive_link_missing_quote_falls_back_to_cdx_and_save(self):
+        u = "https://fallback.example.com/about"
+        ts_old, ts_new = ago(30), ago(0)
+        self.s.copies[u] = {ts_old: page("Unrelated page text.")}
+        self.s.plan[u] = (ts_new, page(Q))
+        links = self.write_archive_links((ts_old, u))
+        rows = self.go(self.list((u, Q)), "--archive-links", links)
+        self.assertEqual([(r["result"], r["how"]) for r in rows], [("ADMITTED", "new copy")])
+        self.assertEqual(self.saves(), [u])
+
+    def test_daemon_recovers_after_429_cooldown_and_finishes(self):
+        u = "https://daemon.example.com/"
+        self.s.copies[u] = {ago(5): page(Q)}
+        self.s.refuse = 6  # trips MAX_429 on cycle 1, then clears for cycle 2
+        rows = self.go(self.list((u, Q)), "--daemon", "--cooldown-minutes", "0.002", "--max-cycles", "3")
+        self.assertEqual([r["result"] for r in rows], ["ADMITTED"])
+        self.assertIn("Daemon pausing after transient stop", self.said)
+        self.assertIn("Daemon complete after 2 cycle(s)", self.said)
+
+    def test_daemon_stops_immediately_on_bad_keys(self):
+        u = "https://badkey-daemon.example.com/"
+        self.go(self.list((u, Q)), "--daemon", "--cooldown-minutes", "0.001", "--max-cycles", "3",
+                secret="wrongsecret", code=2)
+        self.assertIn("did not accept the keys", self.said)
+        self.assertNotIn("Daemon pausing", self.said)
+
 
 if __name__ == "__main__":
     unittest.main()
