@@ -2,8 +2,10 @@
 
 For any harness (Grok, Muse, Dot, Duet, Claude Code, Codex, …) and for humans.
 This is a **map, not a substitute**. AGENTS.md is binding and wins every conflict.
-Read it in full before your first edit. Read the SCHEMA sections your task touches.
-You do not need all 355 KB of SCHEMA.md (355,392 bytes).
+Read it in full before your first edit. Start with `docs/SCHEMA_QUICKREF.md`
+(<25 KB, CI-checked against `docs/SCHEMA.md` and `docs/schema/vocab.json`), then
+read only the `docs/SCHEMA.md` sections your task touches — you do not need all
+~374 KB of `docs/SCHEMA.md`.
 
 ## 1. Orient (5 minutes)
 
@@ -13,6 +15,9 @@ python3 scripts/build_sqlite.py          # builds build/polymer-atlas.db (genera
 python3 scripts/atlas.py next-id --all   # every ID namespace and its next free ID
 ```
 
+- **Active schema index:** `docs/SCHEMA_QUICKREF.md` (rings, 27 canonical tables,
+  active v1.17–v1.24 gate rules, all 51 controlled vocabularies, and exact section
+  anchors into `docs/SCHEMA.md`).
 - **What exists:** `docs/reviews/FIELD_FILL_PROFILE_2026-11-01.md` (fill rates and gaps),
   `docs/denominators/README.md` (official QCEW establishment counts and coverage
   ratios by state), `tasks/QUEUE.md` (claimable work), `docs/IDEAS_AND_RESOURCES.md`
