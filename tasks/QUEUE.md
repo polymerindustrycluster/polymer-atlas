@@ -984,3 +984,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - `fdi-view-and-freshness-rotation-2026-12-26` — Ohio/US Foreign Direct Investment (FDI) view (D-07: 406 orgs / 138 OH sites / 826 US sites) & 12-month staggered re-verification rotation planner (C-01: 4,894 active orgs across 2027-01..2027-12) (`scripts/build_fdi_and_freshness_brief.py`) — `claimed:antigravity 2026-12-26`
 
 - `ohio-fda-fei-crosswalk-2026-12-26` — Ohio Medical Polymer & Device openFDA FDA_FEI crosswalk review packet (38 proposed exact street+city+legal-name FEI links, 54 review leads; 86 retained unique FEIs reconciled from 87 in original capture, no raw API response retained, `scripts/scout_openfda_fei.py`, IDEAS B-12/E-05) — `claimed:antigravity 2026-12-26`
+
+- [ ] `claimed:atlas-ohio-permits-1226 2026-12-26` **ATLAS-26 · Eleven process values at seven Ohio plants, from current Ohio EPA air permits.** Also moves the plant pages' permit links to Ohio EPA's new portal address. First user: a PIC staff member searching Ohio plants by process. Check use on 2027-01-26. [Replay](ohio-permit-process-2026-12-26/README.md)
