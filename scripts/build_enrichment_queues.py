@@ -5,10 +5,12 @@ Never modifies any file under data/. Writes outputs to --out-dir (default: build
 which is git-ignored) or prints a live summary with --summary-only.
 
 Produces four deterministic, immediately actionable queues:
-  1. value_basis_ready_waiting.csv    (archive-kit COLS) + value_basis_ready_detail.csv:
+  1. value_basis_ready_waiting.csv    (archive-kit COLS) + value_basis_ready_detail.csv
+     + value_basis_multisite_review.csv:
        Dec 24-25 `replay=ready` (`in_atlas=yes`, `openai_reader=not sent`) claims that
-       directly resolve `not_yet_checked` entries in data/value_basis.csv — flagged with
-       whether their URL already sits in data/archive_links.csv within the 2-year window.
+       resolve `not_yet_checked` entries in data/value_basis.csv (org-level matches and
+       single-active-site matches). Company-level quotes matching only a site-level row
+       in an org with 2+ active sites are held back in value_basis_multisite_review.csv.
   2. prearchived_changes_waiting.csv  (archive-kit COLS) + prearchived_changes_detail.csv:
        Net-new (`in_atlas=no`) Dec 24-25 `replay=changes` claims whose URL ALREADY has a
        fresh (<670d) capture in data/archive_links.csv — ready for `capture.py --look-only`
@@ -43,6 +45,10 @@ from people_url import url_has_account  # noqa: E402
 import regions  # noqa: E402
 
 ARCHIVE_KIT_COLS = ("url", "quote", "record_id", "claim_type", "claim_detail", "page_sha256")
+VB_DETAIL_COLS = list(ARCHIVE_KIT_COLS) + [
+    "field", "term", "packet", "org_vb_match", "site_vb_matches",
+    "active_site_count", "match_scope", "has_fresh_archive", "archive_captured_at", "archive_ref",
+]
 ARCHIVE_MARGIN_DAYS = 60  # matches tasks/archive-kit-2026-12-25/capture.py MARGIN
 EMPTY = {"", "none_found", "unknown", "n/a"}
 
@@ -198,8 +204,13 @@ def build_all_queues(repo_root: Path = ROOT, today: dt.date | None = None) -> di
                     vb_site_nyc_by_org[(sites[rid]["org_id"], fld, val)].add(rid)
 
     # Queue 1 & Queue 2 from Dec 24-25 claims
+    active_site_counts = {
+        oid: sum(1 for s in sites_by_org.get(oid, []) if s.get("operating_status") == "active")
+        for oid in orgs
+    }
     vb_ready_detail = []
     vb_ready_waiting = []
+    vb_multisite_review = []
     vb_seen = set()
 
     prearch_detail = []
@@ -248,7 +259,8 @@ def build_all_queues(repo_root: Path = ROOT, today: dt.date | None = None) -> di
             "page_sha256": (r.get("page_sha256") or "").strip(),
         }
 
-        # Queue 1: replay=ready & in_atlas=yes that directly matches not_yet_checked in value_basis.csv
+        # Queue 1: replay=ready & in_atlas=yes that matches not_yet_checked in value_basis.csv.
+        # Hold back company-scope quotes that match only a site-level row in multi-site orgs.
         if replay == "ready" and in_atlas == "yes" and field in ("processes", "markets_served"):
             org_hit = (oid, field, term) in vb_org_nyc
             site_hits = sorted(vb_site_nyc_by_org.get((oid, field, term), ()))
@@ -256,18 +268,33 @@ def build_all_queues(repo_root: Path = ROOT, today: dt.date | None = None) -> di
                 k = (oid, field, term, url)
                 if k not in vb_seen:
                     vb_seen.add(k)
-                    vb_ready_waiting.append(wait_row)
-                    vb_ready_detail.append({
+                    active_count = active_site_counts.get(oid, 0)
+                    if org_hit:
+                        match_scope = "org"
+                    elif active_count >= 2:
+                        match_scope = "multisite_site_only"
+                    elif active_count == 1:
+                        match_scope = "single_site"
+                    else:
+                        match_scope = "no_active_site"
+                    detail_row = {
                         **wait_row,
                         "field": field,
                         "term": term,
                         "packet": r["_packet"],
                         "org_vb_match": "yes" if org_hit else "no",
                         "site_vb_matches": ";".join(site_hits),
+                        "active_site_count": str(active_count),
+                        "match_scope": match_scope,
                         "has_fresh_archive": "yes" if arch else "no",
                         "archive_captured_at": arch[0] if arch else "",
                         "archive_ref": arch[1] if arch else "",
-                    })
+                    }
+                    if not org_hit and active_count >= 2:
+                        vb_multisite_review.append(detail_row)
+                    else:
+                        vb_ready_waiting.append(wait_row)
+                        vb_ready_detail.append(detail_row)
 
         # Queue 2: net-new (in_atlas=no) & replay=changes whose URL is ALREADY freshly archived!
         if replay == "changes" and in_atlas == "no" and arch is not None:
@@ -287,6 +314,7 @@ def build_all_queues(repo_root: Path = ROOT, today: dt.date | None = None) -> di
 
     vb_ready_waiting.sort(key=lambda r: (r["record_id"], r["claim_detail"], r["url"]))
     vb_ready_detail.sort(key=lambda r: (r["has_fresh_archive"] != "yes", r["record_id"], r["field"], r["term"]))
+    vb_multisite_review.sort(key=lambda r: (r["has_fresh_archive"] != "yes", r["record_id"], r["field"], r["term"]))
     prearch_waiting.sort(key=lambda r: (r["record_id"], r["claim_detail"], r["url"]))
     prearch_detail.sort(key=lambda r: (r["record_id"], r["field"], r["term"]))
 
@@ -379,8 +407,11 @@ def build_all_queues(repo_root: Path = ROOT, today: dt.date | None = None) -> di
         tier_rank.get(r["verification_tier"], 9),
         r["org_id"],
     ))
-    for idx, r in enumerate(staleness, 1):
-        r["rotation_month"] = str(((idx - 1) % 12) + 1)
+    if staleness:
+        # Contiguous 1/12th blocks so Month 1 gets PIC-18 and oldest last_verified first.
+        n_orgs = len(staleness)
+        for idx, r in enumerate(staleness, 1):
+            r["rotation_month"] = str(((idx - 1) * 12 // n_orgs) + 1)
 
     route_counts = Counter(r["route"] for r in rest_oh_streets)
     summary = {
@@ -389,6 +420,14 @@ def build_all_queues(repo_root: Path = ROOT, today: dt.date | None = None) -> di
         "value_basis_ready_claims": len(vb_ready_detail),
         "value_basis_ready_unique_urls": len({r["url"] for r in vb_ready_detail}),
         "value_basis_ready_with_fresh_archive": sum(1 for r in vb_ready_detail if r["has_fresh_archive"] == "yes"),
+        "value_basis_ready_org_matches": sum(1 for r in vb_ready_detail if r["match_scope"] == "org"),
+        "value_basis_ready_single_site_matches": sum(1 for r in vb_ready_detail if r["match_scope"] == "single_site"),
+        "value_basis_multisite_review_claims": len(vb_multisite_review),
+        "value_basis_multisite_review_unique_orgs": len({r["record_id"] for r in vb_multisite_review}),
+        "value_basis_multisite_review_unique_urls": len({r["url"] for r in vb_multisite_review}),
+        "value_basis_multisite_review_with_fresh_archive": sum(
+            1 for r in vb_multisite_review if r["has_fresh_archive"] == "yes"
+        ),
         "prearchived_changes_claims": len(prearch_detail),
         "prearchived_changes_unique_urls": len({r["url"] for r in prearch_detail}),
         "prearchived_changes_by_field": dict(Counter(r["field"] for r in prearch_detail)),
@@ -400,6 +439,7 @@ def build_all_queues(repo_root: Path = ROOT, today: dt.date | None = None) -> di
     return {
         "value_basis_ready_waiting": vb_ready_waiting,
         "value_basis_ready_detail": vb_ready_detail,
+        "value_basis_multisite_review": vb_multisite_review,
         "prearchived_changes_waiting": prearch_waiting,
         "prearchived_changes_detail": prearch_detail,
         "rest_ohio_frs_streets_queue": rest_oh_streets,
@@ -434,9 +474,8 @@ def main(argv=None) -> int:
     out = args.out_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "value_basis_ready_waiting.csv", res["value_basis_ready_waiting"], ARCHIVE_KIT_COLS)
-    write_csv(out / "value_basis_ready_detail.csv", res["value_basis_ready_detail"],
-              list(ARCHIVE_KIT_COLS) + ["field", "term", "packet", "org_vb_match", "site_vb_matches",
-                                        "has_fresh_archive", "archive_captured_at", "archive_ref"])
+    write_csv(out / "value_basis_ready_detail.csv", res["value_basis_ready_detail"], VB_DETAIL_COLS)
+    write_csv(out / "value_basis_multisite_review.csv", res["value_basis_multisite_review"], VB_DETAIL_COLS)
     write_csv(out / "prearchived_changes_waiting.csv", res["prearchived_changes_waiting"], ARCHIVE_KIT_COLS)
     write_csv(out / "prearchived_changes_detail.csv", res["prearchived_changes_detail"],
               list(ARCHIVE_KIT_COLS) + ["field", "term", "packet", "archive_captured_at", "archive_ref"])
