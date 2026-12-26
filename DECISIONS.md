@@ -1526,19 +1526,30 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
   ZIP, date and parent-name rules are unchanged, and a filing whose plant field may name another firm is held, by the signs listed in SCHEMA §4.13, v1.24.4.
 - **Decided by:** the repo owner, in session, 2026-12-24.
 
+## 2026-12-23 · Owner answer: the rest of Ohio next, one source at a time
+
+- **Question:** the owner asked whether to fan the search out to the rest of Ohio, then wrote "go with your recommendations".
+- **Decision:** run one scripted source across the state, check it in full, then start the next. No county-by-county agents.
+- **First:** 14 streets from the SAM.gov extract ([task record](tasks/sam-street-fill-2026-12-23/README.md)).
+- **Then:** a read-only pilot of 40 owners outside PIC-18 on their own websites, for process, materials and markets. It passes only if at least
+  10 of the 40 keep a process value after a second model family and the repository's checks. At `90e280b8`, 235 of 453 owners of active
+  tier A to C sites there in rings 1, 2 and 4 have no process on the owner or the site.
+- **Reviews:** the usual two model families. "Merge now" covered the five earlier batches only.
+- **Decided by:** the repo owner, in session, 2026-12-23.
+
 ## 2026-12-25 · Owner rulings, about 04:40 UTC: new companies, plant proof, passed closings and instrument types
 
-Rulings 9 to 12 of December 25. Rulings 1 to 8 are in their own entry, added by #722. Asked as multiple choice. The text after each quoted answer is Claude's summary. None is in force until its
-branch merges with its SCHEMA revision.
+Rulings 9 to 12 of December 25. Asked as multiple choice. The text after each quoted answer is Claude's summary. A ruling is in force once its branch merges with its SCHEMA revision.
+On December 26, at `dfc834ff`, ruling 12 is in force and rulings 9, 10 and 11 are not. Rulings 1 to 8 have their own entry in #722, which has not merged.
 
 9. **New companies: "Yes, any state (Recommended)".** A new company outside Ohio may enter the Atlas on the OSHA filing for its one plant. The filing must name the company and match the address. The
-   row is grade C, and its headquarters stays blank unless a source shows it. Until now this route worked only for companies whose plants are all in Ohio. Branch
-   `agent/claude-code/osha-new-plant-rules`, SCHEMA v1.24.6.
+   row is grade C, and its headquarters stays blank unless a source shows it. Until now this route worked only for companies whose plants are all in Ohio. Not yet in force: branch
+   `agent/claude-code/osha-new-plant-rules`, planned as SCHEMA v1.24.6.
 10. **Plant proof: "Yes, with address (Recommended)".** The company field on an OSHA filing may prove that a new plant exists when the plant field is only a label, the address matches and no other
-    company files there. This widens the December 24 ruling above, which let the company field prove size and nothing else. Same branch.
+    company files there. This widens the December 24 ruling above, which let the company field prove size and nothing else. Not yet in force: same branch.
 11. **Passed closings: "Change to unknown (Recommended)".** A plant whose announced closing date has passed, with no source saying it closed, goes from `active` to `unknown` with a dated note. The
-    question covered up to eight plants. Branch `agent/claude-code/passed-closings-1225`, SCHEMA v1.24.8.
+    question covered up to eight plants. Not yet in force: branch `agent/claude-code/passed-closings-1225`, planned as SCHEMA v1.24.8.
 12. **Instrument types: "Add five types (Recommended)".** `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and `surface_area_porosity`. 909 of 3,209 instruments sit under
-    `other_specified_in_notes`, where nobody can find them by type. Branch `agent/claude-code/equipment-classes-1225`, SCHEMA v1.24.7.
+    `other_specified_in_notes`, where nobody can find them by type. In force: merged in #730, SCHEMA v1.24.7. It adds the types and moves no instrument.
 
 **Decided by:** the repo owner, in session, 2026-12-25 UTC (late evening of December 24, Eastern).
