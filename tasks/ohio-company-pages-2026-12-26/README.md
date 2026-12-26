@@ -28,7 +28,7 @@ the other 143 companies. These are what is left of the pilot's sound values.
 
 `HELD.csv` lists the 13 values that stay out, with the reason. Both readers accepted four of them, and the pull request review then found that the quoted
 sentence falls short: injection molding at Nissen, polymerization at OPC Polymers, and consumer packaging and flexible film at Diversipak. Nissen and Diversipak have
-a better sentence on the same site, which a later batch can put to two readers. One of them, die cutting at KLINGER Thermoseal, belongs to task `atlas-company-websites-1224`, which holds it as confirmed.
+a better sentence on the same site, which a later batch can put to two readers. Another of the 13, die cutting at KLINGER Thermoseal, belongs to task `atlas-company-websites-1224`, which holds it as confirmed.
 
 ## Replay
 
