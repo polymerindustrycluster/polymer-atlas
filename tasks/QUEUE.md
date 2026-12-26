@@ -946,3 +946,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-archive-kit-extra-lists-1225 2026-12-25` **Four more lists for the archive kit.** The owner chose researchers, company fixes, new-source plants and websites in every state: 1,075 facts on 562 more pages. First user: the repo owner, who runs it after the first seven. Check use on 2027-01-24. [Replay](archive-kit-2026-12-25/README.md)
 
 - [ ] `claimed:atlas-sized-plant-activity-1225 2026-12-25` **Activity dates for the sites sized in December.** 167 sites get the date of the OSHA filing already cited for their size. First user: PIC staff who filter plants by recent activity. Check use on 2027-01-25. [Replay](sized-plant-activity-2026-12-25/README.md).
+
+- [ ] `claimed:antigravity 2026-12-26` **Two-lane Company News & Signals Monitor + Marcom Digest (`IDEA C-06` / `C-03`).** Zero-LLM-cost stdlib script (`scripts/watch_signals.py`), configurable rules (`scripts/signal_rules.json`), 10 offline/planted tests (`scripts/test_watch_signals.py`), and guide (`docs/SIGNAL_MONITOR.md`). Strictly read-only against `data/`; emits Marcom weekly digest (MD/HTML/RSS) and Atlas maintenance leads CSV. First user: PIC marcom team and Atlas verifiers. Check use on 2027-01-26. [Task](signal-monitor-2026-12-26/README.md)
+
