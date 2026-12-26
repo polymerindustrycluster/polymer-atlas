@@ -959,3 +959,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:antigravity-site-correction-links-1225 2026-12-25` **1-click pre-filled correction, Lab Finder submission, and researcher removal issue links on the public site (IDEA E-07).** Updates `scripts/build_site.py` and `scripts/test_build_site.py`; zero `data/` edits. First user: companies, testing labs, and researchers visiting the live site; check use on 2027-01-25.
 
 - [ ] `claimed:atlas-sam-streets-1223 2026-12-23` **ATLAS-26 · Streets from SAM.gov, Ohio.** 14 streets where an OSHA or EPA record or the company's own page also places it there. [Replay](sam-street-fill-2026-12-23/README.md)
+
+- [ ] `claimed:atlas-late-review-fixes-1225 2026-12-25` **Corrections from the late second reading of #699 to #705.** Access on 162 Ohio instruments, one class, 24 reading dates, 27 notes, one trade name and 16 log lines. First user: a company checking whether an Ohio lab sells testing to outsiders. Check use on 2027-01-24. [Replay](late-review-fixes-2026-12-25/README.md)
