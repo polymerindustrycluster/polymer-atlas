@@ -96,6 +96,32 @@ class TestReviewPr(unittest.TestCase):
         )
         self.assertEqual([n for n in notes if n["severity"] == "BLOCKING"], [])
 
+    def test_untouched_legacy_cell_not_flagged_but_newly_edited_cell_is(self):
+        base_csv = "org_id,legal_name,hq_country,notes\nORG-000001,Acme Inc,USA,legacy ref https://dnb.com/old\n"
+        head_clean = "org_id,legal_name,hq_country,notes\nORG-000001,Acme Inc,US,legacy ref https://dnb.com/old\n"
+        head_bad = "org_id,legal_name,hq_country,notes\nORG-000001,Acme Inc,US,new leak https://plasticsnews.com/list\n"
+        diff_clean = "+++ b/data/organizations_OH.csv\n+ORG-000001,Acme Inc,US,legacy ref https://dnb.com/old\n"
+
+        pkt_ok = rp.build_review_packet(
+            changed_files=["data/organizations_OH.csv", "tasks/clean/check.py", "tasks/QUEUE.md"],
+            diff_text=diff_clean,
+            data_pairs={"data/organizations_OH.csv": (base_csv, head_clean)},
+            task_readmes={},
+            added_decisions_lines=[],
+            pr_meta={"branch": "agent/x/hq", "head_sha": "33333333", "body": "Built by: X\nClaim: y\nSources: z\n"},
+        )
+        self.assertEqual(pkt_ok["blocking_findings"], [])
+
+        pkt_bad = rp.build_review_packet(
+            changed_files=["data/organizations_OH.csv", "tasks/clean/check.py", "tasks/QUEUE.md"],
+            diff_text=diff_clean,
+            data_pairs={"data/organizations_OH.csv": (base_csv, head_bad)},
+            task_readmes={},
+            added_decisions_lines=[],
+            pr_meta={"branch": "agent/x/hq", "head_sha": "33333333", "body": "Built by: X\nClaim: y\nSources: z\n"},
+        )
+        self.assertIn("LICENSED_SOURCE_LEAK", {f["code"] for f in pkt_bad["blocking_findings"]})
+
 
 if __name__ == "__main__":
     unittest.main()

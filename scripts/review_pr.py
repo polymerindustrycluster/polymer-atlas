@@ -164,7 +164,72 @@ def analyze_csv_diff(base_text: str, head_text: str, rel_path: str) -> dict[str,
     }
 
 
-def scan_added_lines(diff_text: str, changed_files: list[str]) -> list[dict[str, str]]:
+def _scan_text_value(
+    content: str,
+    cur_file: str,
+    findings: list[dict[str, str]],
+    *,
+    is_data: bool,
+    is_task_csv: bool,
+    is_test: bool,
+    context_label: str = "",
+) -> None:
+    prefix = f"{context_label}: " if context_label else ""
+    for m in EMAIL_RE.finditer(content):
+        local, dom = m.group(1).lower(), m.group(2).lower()
+        if local in ROLE_LOCAL:
+            continue
+        if is_test and dom in TEST_SAFE_DOMAINS:
+            continue
+        if is_data or is_task_csv or not is_test:
+            findings.append({"severity": "BLOCKING", "code": "PRIVACY_PERSONAL_EMAIL", "file": cur_file,
+                             "detail": f"{prefix}non-role email added ({local[0]}***@{dom}) — check AGENTS.md §6"})
+
+    if (is_data or is_task_csv) and ACCOUNT_URL_RE.search(content):
+        findings.append({"severity": "BLOCKING", "code": "PRIVACY_ACCOUNT_URL", "file": cur_file,
+                         "detail": f"{prefix}personal-account URL pattern (?u=, /~, ?unid=, researchdirectory.uc.edu/p/) added (V-62)"})
+
+    if (is_data or is_task_csv) and CRM_RE.search(content):
+        findings.append({"severity": "BLOCKING", "code": "PRIVACY_PIC_CRM", "file": cur_file,
+                         "detail": f"{prefix}PIC CRM reference added (V-50)"})
+
+    if (is_data or is_task_csv) and LICENSED_RE.search(content):
+        findings.append({"severity": "BLOCKING", "code": "LICENSED_SOURCE_LEAK", "file": cur_file,
+                         "detail": f"{prefix}licensed-only source domain cited in data/ or task CSV (AGENTS.md §5, V-60)"})
+
+    if is_data and STAGING_RE.search(content):
+        findings.append({"severity": "BLOCKING", "code": "STAGING_POINTER", "file": cur_file,
+                         "detail": f"{prefix}local/staging path pointer in data/ cell (V-67): {content[:80]!r}"})
+
+
+def scan_data_cells(data_pairs: dict[str, tuple[str, str]]) -> list[dict[str, str]]:
+    """Scan ONLY newly added rows and newly modified cell values in data/*.csv (never untouched legacy cells)."""
+    findings: list[dict[str, str]] = []
+    for rel_path, (base_text, head_text) in sorted(data_pairs.items()):
+        table = table_of_data_path(rel_path)
+        b_cols, b_rows = _parse_csv(base_text)
+        h_cols, h_rows = _parse_csv(head_text)
+        cols = h_cols or b_cols
+        b_map = {_row_key(r, table, b_cols): r for r in b_rows}
+        for r in h_rows:
+            k = _row_key(r, table, h_cols)
+            br = b_map.get(k)
+            if br is None:
+                for col in cols:
+                    val = (r.get(col) or "").strip()
+                    if val:
+                        _scan_text_value(val, rel_path, findings, is_data=True, is_task_csv=False, is_test=False,
+                                         context_label=f"{k}.{col}")
+            else:
+                for col in cols:
+                    val = (r.get(col) or "").strip()
+                    if val and val != (br.get(col) or "").strip():
+                        _scan_text_value(val, rel_path, findings, is_data=True, is_task_csv=False, is_test=False,
+                                         context_label=f"{k}.{col}")
+    return findings
+
+
+def scan_added_lines(diff_text: str, changed_files: list[str], *, skip_data_csv: bool = False) -> list[dict[str, str]]:
     """Scan added lines in a unified diff and changed paths for privacy/licensed/staging/path defects."""
     findings: list[dict[str, str]] = []
 
@@ -187,36 +252,13 @@ def scan_added_lines(diff_text: str, changed_files: list[str]) -> list[dict[str,
             continue
         if not line.startswith("+") or line.startswith("+++"):
             continue
+        if skip_data_csv and cur_file.startswith("data/") and cur_file.endswith(".csv"):
+            continue
         content = line[1:]
         is_test = bool(re.search(r"(^|/)test_[^/]+\.py$", cur_file)) or cur_file.endswith("/check.py")
         is_data = cur_file.startswith("data/")
         is_task_csv = cur_file.startswith("tasks/") and cur_file.lower().endswith(".csv")
-
-        for m in EMAIL_RE.finditer(content):
-            local, dom = m.group(1).lower(), m.group(2).lower()
-            if local in ROLE_LOCAL:
-                continue
-            if is_test and dom in TEST_SAFE_DOMAINS:
-                continue
-            if is_data or is_task_csv or not is_test:
-                findings.append({"severity": "BLOCKING", "code": "PRIVACY_PERSONAL_EMAIL", "file": cur_file,
-                                 "detail": f"non-role email added ({local[0]}***@{dom}) — check AGENTS.md §6"})
-
-        if (is_data or is_task_csv) and ACCOUNT_URL_RE.search(content):
-            findings.append({"severity": "BLOCKING", "code": "PRIVACY_ACCOUNT_URL", "file": cur_file,
-                             "detail": "personal-account URL pattern (?u=, /~, ?unid=, researchdirectory.uc.edu/p/) added (V-62)"})
-
-        if (is_data or is_task_csv) and CRM_RE.search(content):
-            findings.append({"severity": "BLOCKING", "code": "PRIVACY_PIC_CRM", "file": cur_file,
-                             "detail": "PIC CRM reference added (V-50)"})
-
-        if (is_data or is_task_csv) and LICENSED_RE.search(content):
-            findings.append({"severity": "BLOCKING", "code": "LICENSED_SOURCE_LEAK", "file": cur_file,
-                             "detail": "licensed-only source domain cited in data/ or task CSV (AGENTS.md §5, V-60)"})
-
-        if is_data and STAGING_RE.search(content):
-            findings.append({"severity": "BLOCKING", "code": "STAGING_POINTER", "file": cur_file,
-                             "detail": f"local/staging path pointer in data/ row (V-67): {content[:80]!r}"})
+        _scan_text_value(content, cur_file, findings, is_data=is_data, is_task_csv=is_task_csv, is_test=is_test)
 
     # Deduplicate identical (code, file, detail) triples while preserving order
     seen = set()
@@ -318,7 +360,9 @@ def build_review_packet(
 
     built_by = extract_built_by(pr_meta.get("body", ""), task_readmes)
     tier_info = classify_review_tier(changed_files, evd_added, reg_added)
-    diff_findings = scan_added_lines(diff_text, changed_files)
+    diff_findings = scan_data_cells(data_pairs) + scan_added_lines(
+        diff_text, changed_files, skip_data_csv=bool(data_pairs)
+    )
     paperwork_findings = check_paperwork(
         pr_meta.get("body", ""),
         changed_files,
