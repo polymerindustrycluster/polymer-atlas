@@ -28,6 +28,7 @@ from people_url import url_has_account  # noqa: E402
 BASE = "https://web.archive.org"  # tests point this at a local fake server
 OUT = HERE / "captures"
 STATE = ROOT / "build" / "archive-kit"  # git-ignored: open save jobs, and the bytes of each admitted copy for the private store
+ARCHIVE_LINKS = ROOT / "data" / "archive_links.csv"  # existing Atlas archive snapshots (reused when fresh & quote matches)
 UA = "Mozilla/5.0 (compatible; EvidenceArchive/1.0)"  # names no person and no project
 KEY_VARS = (("ARCHIVE_ORG_ACCESS_KEY", "ARCHIVE_ORG_SECRET_KEY"), ("IA_ACCESS_KEY_ID", "IA_SECRET_ACCESS_KEY"),
             ("SAVEPAGENOW_ACCESS_KEY", "SAVEPAGENOW_SECRET_KEY"))
@@ -43,6 +44,7 @@ MAX_SILENT = 8  # pages in a row with no usable answer before the run stops
 GONE = "the copy does not open (HTTP 404)"
 LOOK = 3  # different existing copies to open for one page
 MARGIN = 60  # days kept clear of the two-year edge, because the facts are dated when they land, after this run
+FATAL_STOP_PREFIXES = ("stopped by you", "the archive did not accept the keys", "could not write the results file")
 
 
 class Stop(Exception):
@@ -83,15 +85,73 @@ def same_page(a, b):
         return False
 
 
+def page_key(url):
+    """Scheme/www/trailing-slash-insensitive key matching gate.same_page(), or None."""
+    try:
+        u = gate.capture_url(url)
+        return u.hostname.removeprefix("www."), u.path.rstrip("/"), u.query
+    except ValueError:
+        return None
+
+
+def load_known(out_dir, archive_links_path, since, until):
+    """Return {page_key: [(ts, original), ...]} for fresh copies in prior captures and data/archive_links.csv."""
+    known = {}
+
+    def add(ref):
+        m = gate.ARCHIVE_RE.fullmatch((ref or "").strip())
+        if not m or not (since <= m[1][:8] <= until):
+            return
+        pk = page_key(m[3])
+        if pk is None:
+            return
+        entry = (m[1], m[3])
+        bucket = known.setdefault(pk, [])
+        if entry not in bucket:
+            bucket.append(entry)
+
+    if out_dir.is_dir():
+        for p in sorted(out_dir.glob("*/captures.csv")):
+            try:
+                for r in read_csv(p)[1]:
+                    add(r.get("capture") or "")
+            except (OSError, csv.Error):
+                continue
+    if archive_links_path and Path(archive_links_path).is_file():
+        try:
+            for r in read_csv(Path(archive_links_path))[1]:
+                add(r.get("archive_ref") or "")
+        except (OSError, csv.Error):
+            pass
+    for pk in known:
+        known[pk] = sorted(known[pk], reverse=True)[:LOOK]
+    return known
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):  # a followed redirect would carry the key to another address
         return None
 
 
+def parse_retry_after(value):
+    raw = str(value or "").strip()
+    return int(raw) if raw.isdigit() else 0
+
+
+def resolve_archive_links(args):
+    if args.no_archive_links:
+        return None
+    if args.archive_links is not None:
+        if not args.archive_links.is_file():
+            raise SystemExit(f"--archive-links file not found: {args.archive_links}")
+        return args.archive_links
+    return ARCHIVE_LINKS if ARCHIVE_LINKS.is_file() else None
+
+
 class Archive:
     def __init__(self, keys=None):
         self.keys, self.stop, self.lock = keys, threading.Event(), threading.Lock()
-        self.next, self.pause_until, self.refused = {}, 0.0, 0
+        self.next, self.pause_until, self.refused, self.requested_wait = {}, 0.0, 0, 0.0
         self.why_stopped, self.opener = "", urllib.request.build_opener(NoRedirect)
 
     def sleep(self, seconds):
@@ -142,9 +202,10 @@ class Archive:
                 with self.lock:
                     self.refused += 1
                     n = self.refused
-                    after = str(head.get("Retry-After") or "")
-                    wait = max(int(after) if after.isdigit() else 0, min(WAIT["429"] * 2 ** (n - 1), WAIT["429max"]))
+                    after = parse_retry_after(head.get("Retry-After"))
+                    wait = max(after, min(WAIT["429"] * 2 ** (n - 1), WAIT["429max"]))
                     self.pause_until = max(self.pause_until, time.monotonic() + wait)
+                    self.requested_wait = max(self.requested_wait, float(wait))
                 if n >= MAX_429 or wait > 2 * WAIT["429max"]:
                     self.halt("the archive keeps asking us to slow down (429); run the same command again in a few hours")
                 say(f"the archive asked us to slow down; waiting {wait:.0f} seconds")
@@ -412,38 +473,102 @@ def say(text):
     print(("\r" if sys.stdout.isatty() else "") + text, end=end, flush=True)
 
 
-def run(path, archive, args, budget):
-    """One list. Returns the pages still allowed under --limit."""
+def is_fatal_stop(reason):
+    return any((reason or "").startswith(p) for p in FATAL_STOP_PREFIXES)
+
+
+class DaemonState:
+    """Per-daemon-run attempt tracking and retry deferral across cycles."""
+
+    def __init__(self, max_attempts):
+        self.max_attempts = max_attempts
+        self.attempts = {}
+        self.failed = set()
+        self.lock = threading.Lock()
+
+    def seed_failed(self, urls):
+        with self.lock:
+            self.failed.update(urls)
+
+    def record(self, url, settled_ok):
+        with self.lock:
+            self.attempts[url] = self.attempts.get(url, 0) + 1
+            if settled_ok:
+                self.failed.discard(url)
+            else:
+                self.failed.add(url)
+
+    def is_exhausted(self, url):
+        return self.attempts.get(url, 0) >= self.max_attempts
+
+
+def read_list_state(path, since, skip, emit_unsafe=False):
+    """Return (target, rows, pages, done, todo) for one waiting list."""
     header, rows = read_csv(path)
     if header != COLS:
         raise SystemExit(f"{path.name}: the header must be {','.join(COLS)}")
-    target, (since, until) = OUT / path.stem / "captures.csv", window(date.today())
+    target = OUT / path.stem / "captures.csv"
     done = {}
     if target.exists():
         header, old = read_csv(target)
         if header != OUT_COLS:
             raise SystemExit(f"{target}: not a file this script wrote")
         done = {key(r): r for r in old if not r["capture_date"] or r["capture_date"].replace("-", "") >= since}  # aged out: find another
-    pages, unsafe = {}, collections.Counter(url_problem(r["url"]) for r in rows)
+    unsafe = collections.Counter(url_problem(r["url"]) for r in rows)
     rows = [r for r in rows if not url_problem(r["url"])]
-    for why, n in unsafe.items():  # not sent, and not copied into a file that gets pushed
-        if why:
-            say(f"{path.stem}: {n} facts skipped, address never submitted: {why}")
+    if emit_unsafe:
+        for why, n in unsafe.items():  # not sent, and not copied into a file that gets pushed
+            if why:
+                say(f"{path.stem}: {n} facts skipped, address never submitted: {why}")
+    pages = {}
     for r in rows:
         pages.setdefault(r["url"], {})[key(r)] = r  # one request per page, however many facts rest on it
-    skip = ("ADMITTED", "COPY_ONLY") if args.retry_held else ("ADMITTED", "COPY_ONLY", "HELD")
     todo = [u for u, rs in pages.items() if any(done.get(k, {}).get("result") not in skip for k in rs)]
-    say(f"{path.stem}: {len(rows)} facts on {len(pages)} pages; {len(pages) - len(todo)} pages already done, {len(todo)} to do")
+    return target, rows, pages, done, todo
+
+
+def seed_prior_failed(lists, since, skip, state):
+    """Defer pages already marked TRY_AGAIN so untried pages and later lists run first."""
+    for path in lists:
+        _, _, _, done, todo = read_list_state(path, since, skip)
+        prior = {u for u in todo if any(r["result"] == "TRY_AGAIN" for r in done.values() if r["url"] == u)}
+        state.seed_failed(prior)
+
+
+def count_daemon_remaining(lists, since, skip, state):
+    """Return (eligible, exhausted) page counts across all lists for this daemon run."""
+    eligible, exhausted = 0, 0
+    for path in lists:
+        _, _, _, _, todo = read_list_state(path, since, skip)
+        for u in todo:
+            if state.is_exhausted(u):
+                exhausted += 1
+            else:
+                eligible += 1
+    return eligible, exhausted
+
+
+def run(path, archive, args, budget, daemon_state=None, retry_phase=None, cycle_failed=()):
+    """One list (or one retry phase of it). Returns (remaining_budget, remaining_pages, transient_stop)."""
+    since, until = window(date.today())
+    skip = ("ADMITTED", "COPY_ONLY") if args.retry_held else ("ADMITTED", "COPY_ONLY", "HELD")
+    target, rows, pages, done, todo = read_list_state(path, since, skip, emit_unsafe=(retry_phase in (None, "untried")))
+    if daemon_state is not None:
+        todo = [u for u in todo if not daemon_state.is_exhausted(u)]
+        if retry_phase == "untried":
+            todo = [u for u in todo if u not in cycle_failed]
+        elif retry_phase == "failed":
+            todo = sorted((u for u in todo if u in cycle_failed), key=lambda u: daemon_state.attempts.get(u, 0))
+        if not todo:
+            return budget, 0, False
+    known = load_known(OUT, args.archive_links, since, until)
+    seeded = sum(1 for u in todo if known.get(page_key(u)))
+    seed_note = f" ({seeded} pre-seeded from known/archive_links)" if seeded else ""
+    phase_note = f" [{retry_phase}]" if retry_phase else ""
+    say(f"{path.stem}{phase_note}: {len(rows)} facts on {len(pages)} pages; {len(pages) - len(todo)} pages already done or deferred, {len(todo)} to do{seed_note}")
     if budget is not None:
         todo = todo[:budget]
-        budget -= len(todo)
-    known = {}
-    for p in sorted(OUT.glob("*/captures.csv")):
-        for r in read_csv(p)[1]:
-            m = gate.ARCHIVE_RE.fullmatch(r.get("capture") or "")
-            if m and (m[1], m[3]) not in known.setdefault(r["url"], []):
-                known[r["url"]].append((m[1], m[3]))
-    work, lock, began, count, silent = queue.SimpleQueue(), threading.Lock(), time.monotonic(), [0], [0]
+    work, lock, began, count, silent, attempted = queue.SimpleQueue(), threading.Lock(), time.monotonic(), [0], [0], [0]
     for u in todo:
         work.put(u)
     jobs = Jobs(STATE / f"{path.stem}.jobs.json")
@@ -465,23 +590,32 @@ def run(path, archive, args, budget):
             except queue.Empty:
                 return
             mine = list(pages[url].values())
+            hit_silent = False
             try:
-                got = settle(archive, url, mine, jobs, since, until, args.look_only, sorted(known.get(url, []), reverse=True))
-                silent[0] = 0
+                got = settle(archive, url, mine, jobs, since, until, args.look_only, known.get(page_key(url), ()))
+                with lock:
+                    silent[0] = 0
             except Again as e:
                 got = [finish(r, "TRY_AGAIN", str(e)) for r in mine]
-                silent[0] += 1
+                with lock:
+                    silent[0] += 1
+                    hit_silent = silent[0] >= MAX_SILENT
             except Stop:
                 return
             except Exception as e:  # one odd page must not end the run; only the kind of error is kept
                 got = [finish(r, "TRY_AGAIN", "unexpected " + type(e).__name__) for r in mine]
             # an admitted fact is never traded for a worse answer on a later pass
+            merged = [done[key(r)] if done.get(key(r), {}).get("result") == "ADMITTED" else r for r in got]
+            if daemon_state is not None:
+                daemon_state.record(url, all(r["result"] in skip for r in merged))
+            with lock:
+                attempted[0] += 1
             try:
-                keep(url, [done[key(r)] if done.get(key(r), {}).get("result") == "ADMITTED" else r for r in got])
+                keep(url, merged)
             except OSError as e:
                 archive.why_stopped = archive.why_stopped or f"could not write the results file ({type(e).__name__})"
                 archive.stop.set()
-            if silent[0] >= MAX_SILENT:
+            if hit_silent:
                 archive.why_stopped = archive.why_stopped or f"{MAX_SILENT} pages in a row got no usable answer from the archive"
                 archive.stop.set()
 
@@ -496,15 +630,20 @@ def run(path, archive, args, budget):
         archive.stop.set()
     for t in crew:
         t.join(timeout=5)
+    remaining_budget = None if budget is None else max(0, budget - attempted[0])
     with lock:  # nothing is half written after this point
         tally = {k: sum(r["result"] == k for r in done.values()) for k in ("ADMITTED", "HELD", "TRY_AGAIN", "COPY_ONLY")}
+        remaining = sum(1 for u, rs in pages.items() if any(done.get(k, {}).get("result") not in skip for k in rs))
         say(f"{path.stem}: {tally['ADMITTED']} facts admitted, {tally['HELD']} held, {tally['TRY_AGAIN']} to try again"
             + (f", {tally['COPY_ONLY']} copies with no quote to test" if tally["COPY_ONLY"] else "") + f". {target}")
         if archive.stop.is_set():
-            say(f"Stopped: {archive.why_stopped}. Run the same command again to carry on.")
-            sys.stdout.flush()
-            os._exit(130 if archive.why_stopped == "stopped by you" else 2)  # a worker may still be waiting on the network
-    return budget
+            if not args.daemon or is_fatal_stop(archive.why_stopped):
+                say(f"Stopped: {archive.why_stopped}. Run the same command again to carry on.")
+                sys.stdout.flush()
+                os._exit(130 if archive.why_stopped == "stopped by you" else 2)  # a worker may still be waiting on the network
+            say(f"Daemon pausing after transient stop: {archive.why_stopped}")
+            return remaining_budget, remaining, True
+    return remaining_budget, remaining, False
 
 
 def read_keys(names):
@@ -527,14 +666,78 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, help="stop after this many pages")
     ap.add_argument("--workers", type=int, default=4, choices=range(1, 7), help="pages in hand at once (default 4)")
     ap.add_argument("--key-vars", nargs=2, metavar=("ACCESS", "SECRET"), help="names of the two environment variables")
+    ap.add_argument("--archive-links", type=Path, default=None,
+                    help="CSV of existing Wayback links to try before CDX (default: data/archive_links.csv if present)")
+    ap.add_argument("--no-archive-links", action="store_true", help="do not pre-seed from archive_links.csv")
+    ap.add_argument("--daemon", action="store_true",
+                    help="keep running unattended across 429/silent cooldowns until all lists finish")
+    ap.add_argument("--cooldown-minutes", type=float, default=60.0,
+                    help="minutes to sleep between daemon cycles after a transient stop (default 60)")
+    ap.add_argument("--max-cycles", type=int, default=0,
+                    help="max daemon cycles (0 = unlimited; exits 2 if pages still remain)")
+    ap.add_argument("--max-page-attempts", type=int, default=3,
+                    help="max attempts per page across a daemon run before skipping it (default 3)")
     args = ap.parse_args(argv)
     if len({p.stem for p in args.lists}) != len(args.lists):
         raise SystemExit("Two lists share a name; their results would mix.")
-    archive, budget = Archive(None if args.look_only else read_keys(args.key_vars)), args.limit
-    for path in args.lists:
-        budget = run(path, archive, args, budget)
+    if args.cooldown_minutes < 0:
+        raise SystemExit("--cooldown-minutes must be nonnegative.")
+    if args.max_page_attempts < 1:
+        raise SystemExit("--max-page-attempts must be at least 1.")
+    args.archive_links = resolve_archive_links(args)
+    keys = None if args.look_only else read_keys(args.key_vars)
+    skip = ("ADMITTED", "COPY_ONLY") if args.retry_held else ("ADMITTED", "COPY_ONLY", "HELD")
+    daemon_state = DaemonState(args.max_page_attempts) if args.daemon else None
+    if daemon_state is not None:
+        since, _ = window(date.today())
+        seed_prior_failed(args.lists, since, skip, daemon_state)
+    budget, cycle = args.limit, 0
+    while True:
+        cycle += 1
+        archive, transient_stop = Archive(keys), False
+        if not args.daemon:
+            for path in args.lists:
+                budget, _, _ = run(path, archive, args, budget)
+                if budget is not None and budget <= 0:
+                    break
+            return
+        cycle_failed = set(daemon_state.failed)
+        for retry_phase in ("untried", "failed"):
+            for path in args.lists:
+                if budget is not None and budget <= 0:
+                    break
+                budget, _, stopped = run(path, archive, args, budget, daemon_state, retry_phase, cycle_failed)
+                if stopped:
+                    transient_stop = True
+                    break
+            if transient_stop or (budget is not None and budget <= 0):
+                break
+        since, _ = window(date.today())
+        eligible, exhausted = count_daemon_remaining(args.lists, since, skip, daemon_state)
+        exhausted_note = f" ({exhausted} page(s) exhausted after {args.max_page_attempts} attempts)" if exhausted else ""
+        if eligible == 0:
+            say(f"Daemon complete after {cycle} cycle(s){exhausted_note}.")
+            return
         if budget is not None and budget <= 0:
-            break
+            say(f"Daemon complete after {cycle} cycle(s) (--limit reached){exhausted_note}.")
+            return
+        if not transient_stop and args.look_only:
+            say(f"Daemon complete after {cycle} cycle(s){exhausted_note}.")
+            return
+        if args.max_cycles > 0 and cycle >= args.max_cycles:
+            say(f"Daemon reached --max-cycles {args.max_cycles} with {eligible} page(s) still remaining{exhausted_note}.")
+            sys.exit(2)
+        cooldown_s = args.cooldown_minutes * 60.0
+        wait_s = max(cooldown_s, archive.requested_wait)
+        if archive.requested_wait > cooldown_s:
+            say(f"Daemon cycle {cycle} finished ({eligible} page(s) eligible); honoring archive wait and sleeping {wait_s:.0f}s...")
+        else:
+            say(f"Daemon cycle {cycle} finished ({eligible} page(s) eligible); sleeping {args.cooldown_minutes:g} min before retry...")
+        try:
+            time.sleep(wait_s)
+        except KeyboardInterrupt:
+            say("Stopped: stopped by you. Run the same command again to carry on.")
+            sys.exit(130)
 
 
 if __name__ == "__main__":

@@ -37,9 +37,15 @@ import os
 import re
 import sys
 from collections import defaultdict
+from urllib.parse import urlsplit
 
 csv.field_size_limit(10 ** 8)
-DEFAULT_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "data")
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+import check_account_urls  # noqa: E402
+
+DEFAULT_DATA = os.path.join(_SCRIPT_DIR, os.pardir, "data")
 ID_RE = re.compile(r"^([A-Z][A-Z0-9]*)-(\d+)$")
 SHARD_RE = re.compile(r"^(.+)_([A-Z]{2,4})$")  # organizations_OH, sites_INTL
 NO_PK_TABLES = {"registry_links"}              # first column is a foreign key
@@ -721,15 +727,47 @@ LINT_ROLE_LOCAL = {
     "polymers", "research", "admissions", "events", "membership", "members", "techsupport",
     "technical", "engineering", "purchasing", "procurement", "export", "import", "shipping",
 }
-LINT_ACCOUNT_URL_RE = re.compile(r"(?:\?u=|/~|\?unid=|researchdirectory\.uc\.edu/p/)", re.I)
 LINT_CRM_RE = re.compile(r"\b(?:pic\s+crm|crm\s+export)\b", re.I)
+_LINT_PHONE_TOKEN = r"(?:\+?\d[\d\s().-]{5,}\d|\d{3}-\d{4})"
+LINT_DIRECT_PHONE_RE = re.compile(
+    rf"(?:\b(?:direct(?:\s+(?:line|dial|phone|number))?|mobile(?:\s+(?:phone|number))?|cell(?:\s+(?:phone|number))?)\s*[:#\-]?\s*{_LINT_PHONE_TOKEN}"
+    rf"|{_LINT_PHONE_TOKEN}\s*\(\s*(?:cell|mobile|direct(?:\s+(?:line|dial))?)\s*\)"
+    rf"|\b(?:direct\s+line|direct\s+dial|direct\s*#)\b"
+    rf"|\bext(?:ension)?\.?\s*[:#]?\s*\d{{2,6}}\b)",
+    re.I,
+)
 LINT_LICENSED_RE = re.compile(
     r"(?:plasticsnews\.com|rubbernews\.com|zoominfo\.com|hoovers\.com|\bdnb\.com)", re.I
 )
 LINT_STAGING_RE = re.compile(
     r"(?:^|[\s(])(?:staging/|/tmp/|/Users/|/home/|[A-Za-z]:\\|tasks/[^/\s]+/)", re.I
 )
-LINT_ID_RE = re.compile(r"^(ORG|SITE|PERSON|PROG|EVT|EQP|CAP|REL|EVD)-\d{6}$")
+LINT_ID_RE = re.compile(r"^([A-Z][A-Z0-9]+)-\d{6}$")
+LINT_TABULAR_EXTS = {".tsv", ".tab", ".psv", ".xlsx", ".xls", ".parquet"}
+LINT_SKIP_DIRS = {"__pycache__"}
+LINT_PREFIX_TABLES = {
+    "CA": ("code_assignments",),
+    "CAP": ("site_capabilities",),
+    "ENG": ("people_engagement",),
+    "EQP": ("equipment",),
+    "EVD": ("evidence", "archive_links"),
+    "EVP": ("event_participation",),
+    "EVT": ("events",),
+    "GRP": ("sites",),
+    "LAC": ("lab_accreditations",),
+    "LSM": ("accreditation_scope_methods",),
+    "LTO": ("lab_test_offerings",),
+    "MBR": ("members",),
+    "OFFER": ("line_offers",),
+    "ORG": ("organizations", "ecosystem"),
+    "PERSON": ("people", "people_identifiers"),
+    "PROG": ("programs",),
+    "RC": ("ref_codes",),
+    "REL": ("relationships",),
+    "RM": ("ref_code_map",),
+    "SITE": ("sites",),
+    "TST": ("test_methods",),
+}
 LINT_VOCAB_COL_MAP = {
     "processes": "PROCESSES",
     "materials": "MATERIALS",
@@ -758,6 +796,7 @@ LINT_ID_COLS = {
     "site_id": ("sites",),
     "person_id": ("people",),
     "program_id": ("programs",),
+    "record_id": None,  # target table(s) resolved by ID prefix via LINT_PREFIX_TABLES
 }
 
 
@@ -789,12 +828,89 @@ def _audit_field(text, name):
         r"^\s*(?:[-*]\s*)?(?:\*\*)?" + name + r":(?:\*\*)?[ \t]*(\S[^\n]*?)[ \t]*$", text, re.M | re.I)]
 
 
+_LINT_URL_SPLIT_RE = re.compile(r'[\s;,"\'`<>()]+')
+_LINT_URL_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://|^//")
+
+
+def _cell_has_account_url(cell):
+    """Check a CSV cell for V-62 account URLs without flagging bracketed prose.
+
+    Delegates URL extraction and V-62 judgment to check_account_urls.findings()
+    (which calls people_url.url_has_account()). Also fails closed if a
+    URL-shaped token (with scheme:// or leading //) cannot be parsed by urlsplit.
+    """
+    if check_account_urls.findings(cell):
+        return True
+    for tok in _LINT_URL_SPLIT_RE.split(cell or ""):
+        if _LINT_URL_SCHEME_RE.search(tok):
+            try:
+                urlsplit(tok if "://" in tok else "https:" + tok)
+            except ValueError:
+                return True
+    return False
+
+
+def _walk_packet_files(pdir):
+    """Return (csv_files, unscanned_tabular, skipped_dirs) recursively, sorted deterministically."""
+    csv_files, unscanned_tabular = [], []
+    skipped_dirs = 0
+    for dirpath, dirnames, filenames in os.walk(pdir):
+        kept = []
+        for d in sorted(dirnames):
+            if d.startswith(".") or d in LINT_SKIP_DIRS:
+                skipped_dirs += 1
+            else:
+                kept.append(d)
+        dirnames[:] = kept
+        for fname in sorted(filenames):
+            if fname.startswith("."):
+                continue
+            fpath = os.path.join(dirpath, fname)
+            if not os.path.isfile(fpath):
+                continue
+            rel = os.path.relpath(fpath, pdir).replace(os.sep, "/")
+            ext = os.path.splitext(fname)[1].lower()
+            if ext == ".csv":
+                csv_files.append((rel, fpath))
+            elif ext in LINT_TABULAR_EXTS:
+                unscanned_tabular.append(rel)
+    csv_files.sort(key=lambda item: item[0])
+    unscanned_tabular.sort()
+    return csv_files, unscanned_tabular, skipped_dirs
+
+
+def _index_known_ids(tables):
+    """Return (by_table, by_prefix, prefix_tables) from loaded tables using pk_columns()."""
+    by_table = {}
+    by_prefix = defaultdict(set)
+    prefix_tables = {k: set(v) for k, v in LINT_PREFIX_TABLES.items()}
+    if tables is None:
+        return by_table, by_prefix, prefix_tables
+    for tname, t in tables.items():
+        ids = set()
+        for pk in pk_columns(t):
+            for r in t.rows:
+                val = (r.get(pk) or "").strip()
+                if not val:
+                    continue
+                ids.add(val)
+                m = LINT_ID_RE.match(val)
+                if m:
+                    prefix = m.group(1)
+                    by_prefix[prefix].add(val)
+                    prefix_tables.setdefault(prefix, set()).add(tname)
+        by_table[tname] = ids
+    return by_table, by_prefix, prefix_tables
+
+
 def lint_packet(packet_dir, tables=None, vocab_path=None, repo_root=None, strict=False):
     """Pre-flight linter for a tasks/<folder>/ packet directory (IDEA F-08). Read-only."""
     pdir = os.path.abspath(packet_dir)
     errors, warnings = [], []
     stats = {
         "csv_files": 0, "csv_rows": 0,
+        "skipped_tabular_files": 0, "skipped_tsv_files": 0,
+        "skipped_tabular_paths": [], "skipped_dirs": 0,
         "has_readme": False, "has_built_by": False, "has_check_py": False,
         "has_inputs_sha256": False, "has_binding_proof": False, "has_audit_md": False,
         "vocab_cells_checked": 0, "ids_checked": 0,
@@ -804,17 +920,11 @@ def lint_packet(packet_dir, tables=None, vocab_path=None, repo_root=None, strict
         return {"packet_dir": pdir, "ok": False, "errors": errors, "warnings": warnings, "stats": stats}
 
     if repo_root is None:
-        repo_root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        repo_root = os.path.normpath(os.path.join(_SCRIPT_DIR, ".."))
     if vocab_path is None:
         vocab_path = os.path.join(repo_root, "docs", "schema", "vocab.json")
     vocab = _load_vocab(vocab_path)
-
-    known_ids = {}
-    if tables is not None:
-        for tname, pk in (("organizations", "org_id"), ("ecosystem", "org_id"),
-                          ("sites", "site_id"), ("people", "person_id"), ("programs", "program_id")):
-            t = tables.get(tname)
-            known_ids[tname] = {r.get(pk, "").strip() for r in t.rows if r.get(pk, "").strip()} if t else set()
+    known_ids, known_by_prefix, prefix_tables = _index_known_ids(tables)
 
     readme_p = os.path.join(pdir, "README.md")
     check_p = os.path.join(pdir, "check.py")
@@ -866,6 +976,7 @@ def lint_packet(packet_dir, tables=None, vocab_path=None, repo_root=None, strict
                                "detail": f"path is neither under raw//provenance/ nor an existing repo file: {rel!r}"})
 
     # 4. BINDING_PROOF.csv schema (matches scripts/check_evidence_binding.py PROOF_COLS)
+    proof_bad_width_rows = set()
     if stats["has_binding_proof"]:
         with open(proof_p, newline="", encoding="utf-8", errors="replace") as fh:
             rdr = csv.reader(fh)
@@ -874,8 +985,13 @@ def lint_packet(packet_dir, tables=None, vocab_path=None, repo_root=None, strict
                 errors.append({"code": "PROOF_BAD_HEADER", "file": "BINDING_PROOF.csv",
                                "detail": f"header must be {','.join(LINT_PROOF_COLS)}"})
             else:
-                for row_no, row in enumerate(rdr, 2):
+                proof_rows = list(rdr)
+                if not proof_rows:
+                    warnings.append({"code": "PROOF_EMPTY", "file": "BINDING_PROOF.csv",
+                                     "detail": "BINDING_PROOF.csv has header only and no data rows"})
+                for row_no, row in enumerate(proof_rows, 2):
                     if len(row) != len(LINT_PROOF_COLS):
+                        proof_bad_width_rows.add(row_no)
                         errors.append({"code": "PROOF_BAD_WIDTH", "file": f"BINDING_PROOF.csv:{row_no}",
                                        "detail": f"{len(row)} cells, expected {len(LINT_PROOF_COLS)}"})
                         continue
@@ -914,65 +1030,92 @@ def lint_packet(packet_dir, tables=None, vocab_path=None, repo_root=None, strict
             if not _audit_field(atxt, req):
                 errors.append({"code": "AUDIT_MISSING_FIELD", "file": "AUDIT.md", "detail": f"missing {req}: line"})
 
-    # 6. Scan all CSV files in packet_dir
-    for fname in sorted(os.listdir(pdir)):
-        if not fname.lower().endswith(".csv"):
-            continue
-        fpath = os.path.join(pdir, fname)
-        if not os.path.isfile(fpath):
-            continue
+    # 6. Recursively scan all CSV files under packet_dir; report skipped tabular files
+    csv_files, unscanned_tabular, skipped_dirs = _walk_packet_files(pdir)
+    stats["skipped_dirs"] = skipped_dirs
+    stats["skipped_tabular_files"] = len(unscanned_tabular)
+    stats["skipped_tsv_files"] = sum(1 for rel in unscanned_tabular if rel.lower().endswith(".tsv"))
+    stats["skipped_tabular_paths"] = unscanned_tabular[:20]
+    for rel in unscanned_tabular:
+        warnings.append({"code": "UNSCANNED_TABULAR", "file": rel,
+                         "detail": f"non-CSV tabular file is not scanned by lint-packet"})
+
+    for rel, fpath in csv_files:
         stats["csv_files"] += 1
         with open(fpath, newline="", encoding="utf-8", errors="replace") as fh:
-            rdr = csv.DictReader(fh)
-            cols = list(rdr.fieldnames or [])
+            rdr = csv.reader(fh)
+            cols = next(rdr, None)
             rows = list(rdr)
+        if os.path.getsize(fpath) == 0 or cols is None or not any(c.strip() for c in cols):
+            warnings.append({"code": "EMPTY_CSV", "file": rel,
+                             "detail": "CSV file is empty (no header row)"})
+            continue
         stats["csv_rows"] += len(rows)
 
         # PR size-cap notice for evidence or registry-link packet CSVs
         if len(rows) > 1000 and ("evidence_id" in cols or ("registry" in cols and "registry_id" in cols)):
-            warnings.append({"code": "PR_SIZE_CAP", "file": fname,
+            warnings.append({"code": "PR_SIZE_CAP", "file": rel,
                              "detail": f"{len(rows)} rows exceeds 1,000-row PR cap (AGENTS §2a rule 5; requires size waiver in DECISIONS.md)"})
 
         # VALUE_VERDICTS.csv verdict tokens
-        is_verdicts = fname == "VALUE_VERDICTS.csv"
+        is_verdicts = os.path.basename(rel) == "VALUE_VERDICTS.csv"
+        is_top_proof = rel == "BINDING_PROOF.csv"
+        hdr_len = len(cols)
 
-        for rno, r in enumerate(rows, 2):
+        for rno, cells in enumerate(rows, 2):
+            if len(cells) != hdr_len and not (is_top_proof and rno in proof_bad_width_rows):
+                errors.append({"code": "CSV_BAD_WIDTH", "file": f"{rel}:{rno}",
+                               "detail": f"{len(cells)} cells, expected {hdr_len} (header width mismatch)"})
+
+            aligned_len = min(hdr_len, len(cells))
+            r = {cols[i]: cells[i] for i in range(aligned_len) if cols[i]}
             if is_verdicts and "verdict" in r:
                 v = (r.get("verdict") or "").strip()
                 if v and v not in LINT_VALUE_VERDICTS:
-                    errors.append({"code": "BAD_VALUE_VERDICT", "file": f"{fname}:{rno}",
+                    errors.append({"code": "BAD_VALUE_VERDICT", "file": f"{rel}:{rno}",
                                    "detail": f"invalid VALUE_VERDICTS verdict {v!r}"})
 
             ring_val = (r.get("ring_primary") or "").strip()
             rec_table = (r.get("record_table") or "").strip()
+            action = (r.get("action") or "").strip().lower()
 
-            for col, raw_val in r.items():
+            # Scan header-aligned cells and any overflow cells from ragged rows.
+            cell_pairs = [(cols[i], cells[i], True) for i in range(aligned_len)]
+            cell_pairs.extend((f"<extra:{i + 1}>", cells[i], False) for i in range(hdr_len, len(cells)))
+
+            for col, raw_val, is_aligned in cell_pairs:
                 if not col or raw_val is None:
                     continue
                 val = raw_val.strip()
                 if not val:
                     continue
 
-                # Privacy: personal emails (AGENTS §6), personal account URLs (V-62), PIC CRM (V-50)
+                # Privacy: personal emails (AGENTS §6), V-62 account URLs (check_account_urls/people_url), PIC CRM (V-50), direct/mobile phones (§6)
                 for m in LINT_EMAIL_RE.finditer(val):
                     local, dom = m.group(1).lower(), m.group(2).lower()
                     if local not in LINT_ROLE_LOCAL:
-                        errors.append({"code": "PRIVACY_PERSONAL_EMAIL", "file": f"{fname}:{rno}",
+                        errors.append({"code": "PRIVACY_PERSONAL_EMAIL", "file": f"{rel}:{rno}",
                                        "detail": f"column {col!r} contains non-role email ({local[0]}***@{dom})"})
-                if LINT_ACCOUNT_URL_RE.search(val):
-                    errors.append({"code": "PRIVACY_ACCOUNT_URL", "file": f"{fname}:{rno}",
+                if _cell_has_account_url(val):
+                    errors.append({"code": "PRIVACY_ACCOUNT_URL", "file": f"{rel}:{rno}",
                                    "detail": f"column {col!r} contains personal-account URL pattern (V-62)"})
                 if LINT_CRM_RE.search(val):
-                    errors.append({"code": "PRIVACY_PIC_CRM", "file": f"{fname}:{rno}",
+                    errors.append({"code": "PRIVACY_PIC_CRM", "file": f"{rel}:{rno}",
                                    "detail": f"column {col!r} cites PIC CRM (V-50)"})
+                if LINT_DIRECT_PHONE_RE.search(val):
+                    errors.append({"code": "PRIVACY_DIRECT_PHONE", "file": f"{rel}:{rno}",
+                                   "detail": f"column {col!r} contains direct/mobile phone or extension (AGENTS §6)"})
+
+                if not is_aligned:
+                    continue
 
                 # Source-column guards (V-60 licensed sources, V-67 staging pointers)
                 if col in LINT_SOURCE_COLS:
                     if LINT_LICENSED_RE.search(val):
-                        errors.append({"code": "LICENSED_SOURCE_LEAK", "file": f"{fname}:{rno}",
+                        errors.append({"code": "LICENSED_SOURCE_LEAK", "file": f"{rel}:{rno}",
                                        "detail": f"column {col!r} cites licensed-only source domain (AGENTS §5, V-60)"})
                     if LINT_STAGING_RE.search(val):
-                        errors.append({"code": "STAGING_POINTER", "file": f"{fname}:{rno}",
+                        errors.append({"code": "STAGING_POINTER", "file": f"{rel}:{rno}",
                                        "detail": f"column {col!r} contains local/staging path pointer (V-67): {val[:80]!r}"})
 
                 # Controlled vocabularies (docs/schema/vocab.json)
@@ -989,17 +1132,28 @@ def lint_packet(packet_dir, tables=None, vocab_path=None, repo_root=None, strict
                         toks = [t.strip() for t in val.split(";") if t.strip()] if multi else [val]
                         bad_toks = [t for t in toks if t not in allowed]
                         if bad_toks:
-                            errors.append({"code": "INVALID_VOCAB", "file": f"{fname}:{rno}",
+                            errors.append({"code": "INVALID_VOCAB", "file": f"{rel}:{rno}",
                                            "detail": f"column {col!r} has off-vocab value(s) {bad_toks} (not in {vkey})"})
 
                 # Cross-reference held IDs when tables are loaded
-                if tables is not None and col in LINT_ID_COLS and LINT_ID_RE.match(val):
-                    action = (r.get("action") or "").strip().lower()
-                    if action not in ("create", "new", "org_create", "site_create"):
+                if tables is not None and col in LINT_ID_COLS and action not in ("create", "new", "org_create", "site_create"):
+                    id_match = LINT_ID_RE.match(val)
+                    if not id_match:
+                        continue
+                    target_tables = LINT_ID_COLS[col]
+                    if target_tables is None:
+                        prefix = id_match.group(1)
+                        if prefix not in prefix_tables:
+                            continue
                         stats["ids_checked"] += 1
-                        target_tables = LINT_ID_COLS[col]
+                        if val not in known_by_prefix.get(prefix, set()):
+                            tlabel = "/".join(sorted(prefix_tables[prefix]))
+                            warnings.append({"code": "UNKNOWN_RECORD_ID", "file": f"{rel}:{rno}",
+                                             "detail": f"{col}={val} not found in data/{tlabel}"})
+                    else:
+                        stats["ids_checked"] += 1
                         if not any(val in known_ids.get(t, set()) for t in target_tables):
-                            warnings.append({"code": "UNKNOWN_RECORD_ID", "file": f"{fname}:{rno}",
+                            warnings.append({"code": "UNKNOWN_RECORD_ID", "file": f"{rel}:{rno}",
                                              "detail": f"{col}={val} not found in data/{'/'.join(target_tables)}"})
 
     ok = (not errors) and (not strict or not warnings)
@@ -1016,6 +1170,13 @@ def cmd_lint_packet(a, tables):
         print(f"lint-packet {status}: {res['packet_dir']}")
         print(f"  files: {st['csv_files']} CSV ({st['csv_rows']} rows) | README={st['has_readme']} (Built-by={st['has_built_by']}) "
               f"| check.py={st['has_check_py']} | INPUTS.sha256={st['has_inputs_sha256']} | BINDING_PROOF={st['has_binding_proof']}")
+        scope_note = f"scope: recursive *.csv ({st['csv_files']} scanned)"
+        if st["skipped_tabular_files"]:
+            scope_note += f"; skipped {st['skipped_tabular_files']} non-CSV tabular ({st['skipped_tsv_files']} .tsv)"
+        if st["skipped_dirs"]:
+            scope_note += f"; skipped {st['skipped_dirs']} hidden/cache dir(s)"
+        scope_note += "; non-CSV prose (.md/.py) not content-scanned"
+        print(f"  {scope_note}")
         print(f"  checked: {st['vocab_cells_checked']} vocab cell(s), {st['ids_checked']} record ID(s) | "
               f"{len(res['errors'])} error(s), {len(res['warnings'])} warning(s)")
         for e in res["errors"][:30]:
