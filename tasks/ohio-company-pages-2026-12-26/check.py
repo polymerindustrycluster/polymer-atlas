@@ -20,28 +20,33 @@ import build as prior  # noqa: E402
 DAY, READ_DAY = "2026-12-26", "2026-12-24"
 LABEL = f"claude-code {HERE.name}"
 FOLDER = f"provenance/{HERE.name}/"
-FIRST_ID = 485821  # above the permit batch (#759), which ends at EVD-485815
+FIRST_ID = 485821  # above the permit batch (#759), which ends at EVD-485811
 ORGS, EVIDENCE = "data/organizations_OH.csv", "data/evidence_organizations_OH.csv"
 ARCHIVES, BASIS = "data/archive_links.csv", "data/value_basis.csv"
 LABELS = {"processes": "Processes", "materials": "Materials", "markets_served": "Markets served"}
 SETTLED = ("YES", "YES")
 CAND = "item org_id field value url capture capture_sha256 quote_offset live_date live_sha256 quote".split()
+KEY = ("org_id", "field", "value")
 READ = "item kind org_id company field value url quote openai openai_reason google google_reason".split()
 
 
-def reading_problem(cands, reads):
-    """Both readers accepted every value that goes in, on this page and sentence, and neither accepted two or more known wrong items."""
+def reading_problem(cands, reads, held):
+    """Every value that goes in was read once, accepted by both readers on this page and sentence, and is not held.
+    Neither reader accepted two or more known wrong items."""
     wrong = [r for r in reads if r["kind"] == "known wrong"]
     if (len(reads), len(wrong)) != (30, 5):
         return "reading count"
     if any(sum(r[who] == "YES" for r in wrong) >= 2 for who in ("openai", "google")):
         return "a reader accepted too many known wrong items"
-    by = {r["item"]: r for r in reads}
-    same = ("org_id", "field", "value", "url")
+    if len({r["org_id"] for r in reads}) != len({(r["org_id"], r["company"]) for r in reads}):
+        return "one company has two names"
+    key = lambda row: tuple(row[k] for k in KEY)  # noqa: E731
+    if both := {key(c) for c in cands} & {key(h) for h in held}:
+        return f"{both} is both added and held"
     for c in cands:
-        r = by[c["item"]]
-        if (r["kind"] != "value" or any(r[k] != c[k] for k in same) or gate.norm_space(r["quote"]) != c["quote"]
-                or (r["openai"], r["google"]) != SETTLED):
+        hit = [r for r in reads if key(r) == key(c)]
+        if (len(hit) != 1 or hit[0]["item"] != c["item"] or hit[0]["kind"] != "value" or hit[0]["url"] != c["url"]
+                or gate.norm_space(hit[0]["quote"]) != c["quote"] or (hit[0]["openai"], hit[0]["google"]) != SETTLED):
             return f"{c['org_id']} {c['value']} was not accepted by both readers"
     return ""
 
@@ -54,7 +59,8 @@ def page_problem(c, pages):
         return "the sentence is not once on both pages"
     if not (earlier.in_one_block(arch, q) and earlier.in_one_block(live, q)):
         return "the quote runs across two blocks"
-    if not (prior.in_body(arch, q) and prior.in_body(live, q) and prior.same_reading(arch, text, q, text.find(q))):
+    if not (prior.in_body(arch, q) and prior.in_body(live, q) and prior.same_reading(arch, text, q, text.find(q))
+            and prior.same_reading(live, now, q, now.find(q))):
         return "the sentence is a heading or is hidden"
     return "contact data in the quote" if prior.CONTACT.search(q) else ""
 
@@ -117,8 +123,9 @@ def main():
     a = p.parse_args()
     base = a.base or prior.git("merge-base", "origin/main", "HEAD").decode().strip()
     cands, reads = prior.read_csv(HERE / "CANDIDATES.csv", CAND), prior.read_csv(HERE / "READS.csv", READ)
+    held = prior.read_csv(HERE / "HELD.csv", ["org_id", "field", "value", "why_held"])
     pages = saved_pages(a.store, cands)
-    for problem in (reading_problem(cands, reads), *(page_problem(c, pages) for c in cands)):
+    for problem in (reading_problem(cands, reads, held), *(page_problem(c, pages) for c in cands)):
         require(not problem, problem)
     files, evidence, proofs, links = expected(cands, base)
     if a.write:
@@ -147,16 +154,26 @@ def main():
             planted += 1
 
     c = cands[0]
+    mine = next(r for r in reads if r["item"] == c["item"])
+    spare = next(r for r in reads if r["kind"] == "value" and r["org_id"] != c["org_id"])
+    wrong = {k: next(r for r in reads if r["kind"] == "known wrong")[k] for k in KEY}
+    live = lambda html: page_problem(c, pages | {c["live_sha256"]: html.encode()})  # noqa: E731
     split = "<body><p>{} </p><p>{}</p></body>".format(*c["quote"].split(" ", 1))
     tests = {
-        "a reader refused": "both readers" in reading_problem(cands, [r | dict(google="NO") if r["item"] == c["item"] else r for r in reads]),
-        "a value nobody read": "both readers" in reading_problem([c | dict(value="blow_molding")], reads),
-        "another company": "both readers" in reading_problem([c | dict(org_id="ORG-000001")], reads),
-        "another sentence": "both readers" in reading_problem([c | dict(quote="We make tires.")], reads),
-        "a careless reader": "too many" in reading_problem(cands, [r | dict(openai="YES") if r["kind"] == "known wrong" else r for r in reads]),
-        "a sentence gone from the live page": "not once" in page_problem(c, pages | {c["live_sha256"]: b"<html><body><p>Moved.</p></body></html>"}),
+        "a reader refused": "both readers" in reading_problem(cands, [r | dict(google="NO") if r is mine else r for r in reads], held),
+        "a known wrong value, relabelled": "both readers" in reading_problem([c | wrong, *cands[1:]], [r | wrong | dict(company=next(x["company"] for x in reads if x["org_id"] == wrong["org_id"])) if r is mine else r for r in reads], held),
+        "a refusal beside a yes": "both readers" in reading_problem(cands, [mine | dict(google="NO") if r is spare else r for r in reads], held),
+        "another company in the reading": "two names" in reading_problem(cands, [r | dict(company="Acme") if r is mine else r for r in reads], held),
+        "a value both added and held": "both added and held" in reading_problem(cands, reads, [*held, c]),
+        "a value nobody read": "both readers" in reading_problem([c | dict(value="blow_molding")], reads, held),
+        "another company": "both readers" in reading_problem([c | dict(org_id="ORG-000001")], reads, held),
+        "another sentence": "both readers" in reading_problem([c | dict(quote="We make tires.")], reads, held),
+        "a careless reader": "too many" in reading_problem(cands, [r | dict(openai="YES") if r["kind"] == "known wrong" else r for r in reads], held),
+        "a sentence gone from the live page": "not once" in live("<body><p>Moved.</p></body>"),
+        "a sentence struck out on the live page": "hidden" in live(f"<body><p>Before <del>{c['quote']}</del> after</p></body>"),
+        "a denial the first reading drops": "hidden" in live(f"<body><p><span aria-hidden='true'>We do not claim that</span> {c['quote']}</p></body>"),
         "a changed word": "not once" in page_problem(c | dict(quote=c["quote"][:-3] + "zzz"), pages),
-        "a sentence split over two paragraphs": "two blocks" in page_problem(c, pages | {c["live_sha256"]: split.encode()}),
+        "a sentence split over two paragraphs": "two blocks" in live(split),
     }
     missed = [n for n, ok in tests.items() if not ok]
     require(not missed, f"planted errors passed: {missed}")

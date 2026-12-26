@@ -1,5 +1,7 @@
 org_id,field,value,why_held
 ORG-000989,processes,assembly_secondary_ops,The readers did not both accept it.
+ORG-000989,processes,injection_molding,Both readers accepted it; the pull request review did not. The sentence says the company has the presses; another on the page says it sells molding.
+ORG-001003,processes,polymerization,Both readers accepted it; the pull request review did not. The sentence says the company makes resins and does not name the reaction.
 ORG-001547,markets_served,medical_device,The archived page is stored in a form the merge check cannot read.
 ORG-001564,markets_served,medical_healthcare_general,The merge check does not find the sentence in the body of the page.
 ORG-001608,processes,die_cutting_converting,"Left to task atlas-company-websites-1224, whose packet holds it as confirmed."
@@ -7,4 +9,6 @@ ORG-001663,markets_served,aerospace_defense,"The company's site has a self-signe
 ORG-001663,markets_served,general_industrial,"The company's site has a self-signed certificate, so I could not read the live page safely."
 ORG-001663,materials,coatings,"The company's site has a self-signed certificate, so I could not read the live page safely."
 ORG-001688,markets_served,toys_sporting_goods,The readers did not both accept it.
+ORG-001799,markets_served,packaging_consumer,Both readers accepted it; the pull request review did not. The sentence says consumer goods; another on the page says consumer packaging.
+ORG-001799,materials,films_flexible_packaging,Both readers accepted it; the pull request review did not. The sentence offers pouches and bags and does not name the material.
 ORG-001799,processes,thermoforming_unspecified,The readers did not both accept it.
