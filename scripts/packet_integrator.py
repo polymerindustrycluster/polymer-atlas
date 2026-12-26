@@ -16,7 +16,7 @@ any file under data/:
       * Wayback id_ archive validation (2-year window, timestamp match, non-id_ archive_links)
         or explicit --allow-live HTTPS mode
       * Exact capture_sha256 byte check and capture_text()[offset:offset+len] == quote
-      * >=20 char quote & strict privacy guard (AGENTS.md §6)
+      * >=20 char quote, privacy guard, and phone manual-review hold (AGENTS.md §6; DECISIONS.md 2026-12-26)
       * Cross-family builder != reader check (SCHEMA §4.13)
       * Zero duplicate keys within packet or already present on the target record
   - Atomic, V-36 ID-ascending, V-56 LF-terminated shard writes via scripts/shard_io.py.
@@ -167,6 +167,15 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
         if (cand.get(col) or "").strip() != (read.get(col) or "").strip():
             raise ValueError(f"{cid}: candidate and read disagree on {col!r}")
 
+    # Batch and claim digest binding (prevents cross-batch approval spoofing)
+    read_bid = (read.get("batch_id") or "").strip()
+    read_cd = (read.get("claim_digest") or "").strip()
+    if not read_bid or not read_cd:
+        raise ValueError(f"{cid}: READS.csv missing required batch_id or claim_digest binding")
+    expected_cd = be.claim_digest(table, rid, field, value, cand["capture_sha256"].strip(), cand["quote"].strip())
+    if read_cd != expected_cd:
+        raise ValueError(f"{cid}: claim_digest mismatch between candidate and read")
+
     url = cand["url"].strip()
     cap = cand["capture"].strip()
     cap_date_s = cand["capture_date"].strip()
@@ -217,7 +226,13 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
         raise ValueError(f"{cid}: quote shorter than 20 characters ({len(quote)})")
     pii = be.check_quote_privacy(quote)
     if pii:
+        if pii.startswith("manual_review_"):
+            raise ValueError(f"{cid} ({table}:{rid} {field}={value}): held for manual review ({pii})")
         raise ValueError(f"{cid}: privacy violation in quote ({pii})")
+    if field == "certifications":
+        cert_err = be.check_certification_edition(value, quote)
+        if cert_err:
+            raise ValueError(f"{cid}: SCHEMA R12/R3c certification edition violation ({cert_err})")
 
     raw = be.find_capture_bytes(captures_dir, cap_sha)
     text = ceb.capture_text(raw)
@@ -249,6 +264,24 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
 
     if not all_admitted:
         raise ValueError("ADMITTED.csv contains no rows")
+
+    # Verify batch_id matches the full admitted set consistently across all reads.
+    batch_ids = set()
+    for cand in all_admitted:
+        read = reads_by_cid.get(cand["candidate_id"])
+        if read:
+            bid = (read.get("batch_id") or "").strip()
+            if bid:
+                batch_ids.add(bid)
+    if len(batch_ids) != 1:
+        raise ValueError(f"READS.csv must carry one consistent batch_id (found {sorted(batch_ids)})")
+    sc_path = packet_dir / "SCORECARD.json"
+    if sc_path.is_file():
+        sc = json.loads(sc_path.read_text(encoding="utf-8"))
+        if sc.get("gate_status") != "PASS":
+            raise ValueError(f"SCORECARD.json gate_status must be PASS (got {sc.get('gate_status')!r})")
+        if sc.get("batch_id") and sc.get("batch_id") not in batch_ids:
+            raise ValueError(f"SCORECARD.json batch_id ({sc.get('batch_id')}) disagrees with READS.csv ({sorted(batch_ids)})")
 
     # Sort deterministically before chunking so multi-PR splits are reproducible
     all_admitted.sort(key=lambda r: (r["record_table"], r["record_id"], r["field"], r["value"], r["candidate_id"]))
@@ -380,6 +413,8 @@ def thin_check_py(task_folder: str) -> str:
 def apply_plan(plan: dict, packet_dir: Path, repo_root: Path = ROOT) -> Path:
     data_dir = repo_root / "data"
     task_dir = repo_root / "tasks" / plan["task_folder"]
+    if task_dir.exists() and any(task_dir.iterdir()):
+        raise FileExistsError(f"refusing to overwrite non-empty task directory: {task_dir}")
     task_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Update organization / site target shards atomically
@@ -565,13 +600,22 @@ def verify_task_dir(task_dir: Path, captures_dir: Path | None, repo_root: Path =
                 if val not in be.existing_field_tokens(rec, field):
                     errors.append(f"{at}: target {table}:{rid} missing {field}={val}")
 
-        # Quote length & privacy
+        # Quote length, privacy, and SCHEMA R12/R3c certification edition
         quote = ceb.norm_space(ev["claim_detail"].partition("quote:")[2])
         if len(quote) < 20:
             errors.append(f"{at}: quote under 20 chars")
         pii = be.check_quote_privacy(quote)
         if pii:
-            errors.append(f"{at}: privacy violation in quote ({pii})")
+            if pii.startswith("manual_review_"):
+                errors.append(f"{at}: {eid} ({ev['record_id']}): held for manual review ({pii})")
+            else:
+                errors.append(f"{at}: privacy violation in quote ({pii})")
+        if cl:
+            m_val = re.match(r"[^:]+:\s*([^\s(]+)", ev["claim_detail"])
+            if cl["field"] == "certifications" and m_val:
+                cert_err = be.check_certification_edition(m_val.group(1), quote)
+                if cert_err:
+                    errors.append(f"{at}: certification edition violation ({cert_err})")
 
         # Archive link parity for Wayback captures
         cap = pr["capture"]

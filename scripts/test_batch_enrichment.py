@@ -28,7 +28,7 @@ SAMPLE_HTML_ACME = (
     b"<h1>Acme Polymer Molding LLC</h1>"
     b"<p>Our Akron plant specializes in custom injection molding and blow molding of polypropylene parts "
     b"for automotive OEM and medical device customers across North America.</p>"
-    b"<p>We hold ISO 9001 quality certification at our manufacturing facility.</p>"
+    b"<p>We hold ISO 9001:2015 quality certification at our manufacturing facility.</p>"
     b"</main></body></html>"
 )
 
@@ -213,20 +213,23 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             ])
             self.assertEqual(rc, 0)
             self.assertTrue((work / "EXTRACT_BATCH.jsonl").is_file())
+            with (work / "EXTRACT_MANIFEST.csv").open(newline="", encoding="utf-8") as fh:
+                ext_cids = [r["custom_id"] for r in csv.DictReader(fh)]
+            self.assertEqual(len(ext_cids), 3)
 
             # Mock Family A (google) batch output containing valid claims + planted bad claims
             ext_out = work / "EXTRACT_OUT.jsonl"
             mock_ext = [
                 {
-                    "key": "EXT-000001-ORG-000001",
+                    "key": ext_cids[0],
                     "response": {"candidates": [{"content": {"parts": [{"text": json.dumps({"claims": [
                         # Valid process
                         {"field": "processes", "value": "injection_molding", "scope": "record",
                          "quote": "Our Akron plant specializes in custom injection molding and blow molding of polypropylene parts",
                          "reason": "explicit"},
-                        # Valid cert
+                        # Valid cert with SCHEMA R12 edition
                         {"field": "certifications", "value": "iso_9001", "scope": "record",
-                         "quote": "We hold ISO 9001 quality certification at our manufacturing facility.",
+                         "quote": "We hold ISO 9001:2015 quality certification at our manufacturing facility.",
                          "reason": "explicit"},
                         # Planted bad: Ring 3 process on Ring 1 org -> must drop!
                         {"field": "processes", "value": "testing_lab", "scope": "record",
@@ -246,7 +249,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                     ]})}]}}]},
                 },
                 {
-                    "key": "EXT-000002-ORG-000002",
+                    "key": ext_cids[1],
                     "response": {"candidates": [{"content": {"parts": [{"text": json.dumps({"claims": [
                         # Already held on ORG-000002 -> must drop!
                         {"field": "processes", "value": "compression_molding", "scope": "record",
@@ -259,7 +262,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                     ]})}]}}]},
                 },
                 {
-                    "key": "EXT-000003-ORG-000001",
+                    "key": ext_cids[2],
                     "response": {"candidates": [{"content": {"parts": [{"text": json.dumps({"claims": [
                         # Planted PII: personal email -> must drop!
                         {"field": "processes", "value": "blow_molding", "scope": "record",
@@ -296,7 +299,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertIn("quote_not_in_capture_text", drop_reasons)
             self.assertIn("already_held_on_record", drop_reasons)
             self.assertIn("quote_contains_individual_email", drop_reasons)
-            self.assertIn("quote_contains_direct_or_mobile_phone", drop_reasons)
+            self.assertIn("manual_review_phone_number_in_quote", drop_reasons)
 
             # Step 3a: prepare-verify MUST refuse same family (google == google)!
             with self.assertRaises(ValueError):
@@ -470,7 +473,10 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                     "builder_family": "google", "builder_model": "gemini-2.5-flash", "extract_reason": "ok",
                 }
                 read = {
-                    "candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001",
+                    "candidate_id": "CND-000001",
+                    "batch_id": be.batch_digest([cand]),
+                    "claim_digest": be.claim_digest("organizations", "ORG-000001", "processes", "injection_molding", sha_acme, quote),
+                    "record_table": "organizations", "record_id": "ORG-000001",
                     "field": "processes", "value": "injection_molding", "url": url, "capture": cap_url,
                     "capture_date": cap_date, "capture_sha256": sha_acme, "quote_offset": str(offset),
                     "quote": quote, "verdict": "VERIFIED", "raw_verdict": "STATED",
@@ -506,6 +512,549 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "chunk_size"):
                 pi.build_plan(work, captures, "t-cap", "antigravity t-cap", "2026-12-25", "google",
                               repo_root=repo, chunk_size=1001)
+
+    def test_blocker1_cross_batch_approval_spoofing_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo, captures = make_mini_repo(base)
+            html_a = b"<!doctype html><html><body><main><p>Our Akron plant specializes in custom injection molding of polypropylene parts.</p></main></body></html>"
+            html_b = b"<!doctype html><html><body><main><p>Our plant makes polypropylene parts by injection molding and serves automotive customers.</p></main></body></html>"
+            sha_a = write_capture(captures, html_a)
+            sha_b = write_capture(captures, html_b)
+            qa = "Our Akron plant specializes in custom injection molding of polypropylene parts."
+            qb = "Our plant makes polypropylene parts by injection molding and serves automotive customers."
+            wa, wb, sa, sb, sb_key_a = base / "ba", base / "bb", base / "sa", base / "sb", base / "sb_ka"
+            for d in (wa, wb, sa, sb, sb_key_a):
+                d.mkdir()
+            cands_a = [{
+                "candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001",
+                "org_id": "ORG-000001", "field": "processes", "value": "injection_molding", "scope": "record",
+                "url": "https://acmepolymer.com/a/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/a/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_a,
+                "quote_offset": str(ceb.capture_text(html_a).index(qa)), "quote": qa,
+                "builder_family": "google", "builder_model": "gemini-2.5-flash-lite", "extract_reason": "ok",
+            }]
+            cands_b = [{
+                "candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001",
+                "org_id": "ORG-000001", "field": "materials", "value": "pvc", "scope": "record",
+                "url": "https://acmepolymer.com/b/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/b/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_b,
+                "quote_offset": str(ceb.capture_text(html_b).index(qb)), "quote": qb,
+                "builder_family": "google", "builder_model": "gemini-2.5-flash-lite", "extract_reason": "false_pvc",
+            }]
+            pi.write_csv_atomic(wa / "CANDIDATES.csv", cands_a, be.CANDIDATE_COLS)
+            pi.write_csv_atomic(wb / "CANDIDATES.csv", cands_b, be.CANDIDATE_COLS)
+            # Same seed & same batch size must still get distinct batch IDs and item IDs.
+            be.main(["--repo-root", str(repo), "prepare-verify", "--candidates", str(wa / "CANDIDATES.csv"),
+                     "--captures", str(captures), "--provider", "openai", "--reader-family", "openai",
+                     "--model", "gpt-4o-mini", "--min-plants", "3", "--seed", "77", "--out-dir", str(wa)])
+            be.main(["--repo-root", str(repo), "prepare-verify", "--candidates", str(wb / "CANDIDATES.csv"),
+                     "--captures", str(captures), "--provider", "openai", "--reader-family", "openai",
+                     "--model", "gpt-4o-mini", "--min-plants", "3", "--seed", "77", "--out-dir", str(wb)])
+            with (wa / "PLANTS_KEY.csv").open(newline="", encoding="utf-8") as fh:
+                key_a = list(csv.DictReader(fh))
+            with (wb / "PLANTS_KEY.csv").open(newline="", encoding="utf-8") as fh:
+                key_b = list(csv.DictReader(fh))
+            self.assertNotEqual(key_a[0]["batch_id"], key_b[0]["batch_id"])
+            self.assertTrue(set(r["item_id"] for r in key_a).isdisjoint(r["item_id"] for r in key_b))
+
+            out_a = wa / "OUT_A.jsonl"
+            out_a.write_text("\n".join(json.dumps({
+                "custom_id": r["item_id"],
+                "response": {"status_code": 200, "body": {"choices": [{"message": {
+                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "reason": "ok"})
+                }}]}},
+            }) for r in key_a) + "\n", encoding="utf-8")
+
+            # Spoof 1a: Batch A output scored against Batch B key & claims (false PVC) -> HOLD_BATCH
+            rc_1a = be.main(["--repo-root", str(repo), "score-verify", "--candidates", str(wb / "CANDIDATES.csv"),
+                             "--plants-key", str(wb / "PLANTS_KEY.csv"), "--batch-output", str(out_a),
+                             "--captures", str(captures), "--reader-family", "openai",
+                             "--reader-model", "gpt-4o-mini", "--reader-date", "2026-12-25", "--out-dir", str(sb)])
+            self.assertEqual(rc_1a, 2)
+            self.assertFalse((sb / "ADMITTED.csv").exists())
+            sc_1a = json.loads((sb / "SCORECARD.json").read_text(encoding="utf-8"))
+            self.assertEqual(sc_1a["gate_status"], "HOLD_BATCH")
+            self.assertEqual(sc_1a["admitted_count"], 0)
+
+            # Spoof 1b: Batch B candidates scored with Batch A key -> HOLD_BATCH
+            rc_1b = be.main(["--repo-root", str(repo), "score-verify", "--candidates", str(wb / "CANDIDATES.csv"),
+                             "--plants-key", str(wa / "PLANTS_KEY.csv"), "--batch-output", str(out_a),
+                             "--captures", str(captures), "--reader-family", "openai",
+                             "--reader-model", "gpt-4o-mini", "--reader-date", "2026-12-25", "--out-dir", str(sb_key_a)])
+            self.assertEqual(rc_1b, 2)
+            self.assertFalse((sb_key_a / "ADMITTED.csv").exists())
+            sc_1b = json.loads((sb_key_a / "SCORECARD.json").read_text(encoding="utf-8"))
+            self.assertEqual(sc_1b["gate_status"], "HOLD_BATCH")
+            self.assertEqual(sc_1b["admitted_count"], 0)
+
+            # Passing control: Batch A output scored against Batch A key & candidates -> PASS
+            rc_ok = be.main(["--repo-root", str(repo), "score-verify", "--candidates", str(wa / "CANDIDATES.csv"),
+                             "--plants-key", str(wa / "PLANTS_KEY.csv"), "--batch-output", str(out_a),
+                             "--captures", str(captures), "--reader-family", "openai",
+                             "--reader-model", "gpt-4o-mini", "--reader-date", "2026-12-25", "--out-dir", str(sa)])
+            self.assertEqual(rc_ok, 0)
+            self.assertTrue((sa / "ADMITTED.csv").is_file())
+
+            # Integrator must also refuse tampered claim_digest in READS.csv
+            with (sa / "READS.csv").open(newline="", encoding="utf-8") as fh:
+                reads_a = list(csv.DictReader(fh))
+            reads_a[0]["claim_digest"] = "0" * 12
+            pi.write_csv_atomic(sa / "READS.csv", reads_a, be.READ_COLS)
+            with self.assertRaisesRegex(ValueError, "claim_digest mismatch"):
+                pi.build_plan(sa, captures, "t-bad-cd", "antigravity t-bad-cd", "2026-12-25", "google", repo_root=repo)
+
+    def test_blocker2_schema_r12_certification_edition(self):
+        # Unit checks: bare standards rejected, superseded rejected, current editions accepted
+        self.assertIn("cert_missing_edition_r12", be.check_certification_edition("iso_9001", "We hold ISO 9001 quality certification."))
+        self.assertIn("cert_superseded_edition_r3c", be.check_certification_edition("iso_9001", "Certified to ISO 9001:2008 standards."))
+        for val, good_q in [
+            ("iso_9001", "We hold ISO 9001:2015 quality certification."),
+            ("iso_14001", "Certified under ISO 14001:2015 environmental management."),
+            ("iso_13485", "Medical facility holds ISO 13485:2016 certification."),
+            ("iso_17025", "Accredited to ISO/IEC 17025:2017 testing standard."),
+            ("iso_45001", "Plant operates under ISO 45001:2018 safety."),
+            ("iatf_16949", "Automotive plant certified to IATF 16949:2016."),
+            ("as9100", "Aerospace supplier certified to AS9100D quality."),
+        ]:
+            self.assertEqual(be.check_certification_edition(val, good_q), "", (val, good_q))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo, captures = make_mini_repo(base)
+            bare_html = b"<!doctype html><html><body><main><p>We hold ISO 9001 quality certification at our manufacturing facility.</p></main></body></html>"
+            sha_bare = write_capture(captures, bare_html)
+            bare_quote = "We hold ISO 9001 quality certification at our manufacturing facility."
+            bare_off = ceb.capture_text(bare_html).index(bare_quote)
+            frame = base / "f.csv"
+            pi.write_csv_atomic(frame, [{
+                "record_table": "organizations", "record_id": "ORG-000001",
+                "url": "https://acmepolymer.com/cert/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/cert/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_bare,
+            }], ["record_table", "record_id", "url", "capture", "capture_date", "capture_sha256"])
+            we = base / "ext"
+            we.mkdir()
+            be.main(["--repo-root", str(repo), "prepare-extract", "--frame", str(frame),
+                     "--captures", str(captures), "--provider", "gemini", "--model", "gemini-2.5-flash-lite", "--out-dir", str(we)])
+            with (we / "EXTRACT_MANIFEST.csv").open(newline="", encoding="utf-8") as fh:
+                cid = list(csv.DictReader(fh))[0]["custom_id"]
+            (we / "EO.jsonl").write_text(json.dumps({
+                "key": cid,
+                "response": {"candidates": [{"content": {"parts": [{"text": json.dumps({"claims": [
+                    {"field": "certifications", "value": "iso_9001", "scope": "record", "quote": bare_quote, "reason": "bare"},
+                ]})}]}}]},
+            }) + "\n", encoding="utf-8")
+            be.main(["--repo-root", str(repo), "ingest-extract", "--manifest", str(we / "EXTRACT_MANIFEST.csv"),
+                     "--batch-output", str(we / "EO.jsonl"), "--captures", str(captures),
+                     "--builder-family", "google", "--builder-model", "gemini-2.5-flash-lite", "--out-dir", str(we)])
+            with (we / "CANDIDATES.csv").open(newline="", encoding="utf-8") as fh:
+                self.assertEqual(len(list(csv.DictReader(fh))), 0)
+            with (we / "DROPPED_EXTRACT.csv").open(newline="", encoding="utf-8") as fh:
+                drops = list(csv.DictReader(fh))
+            self.assertEqual(drops[0]["drop_reason"], "cert_missing_edition_r12:iso_9001")
+
+            # Also prove packet_integrator.build_plan (plan/apply) rejects bare ISO 9001 even if pre-filter bypassed
+            wp = base / "pkt"
+            wp.mkdir()
+            cand = {
+                "candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001",
+                "org_id": "ORG-000001", "field": "certifications", "value": "iso_9001", "scope": "record",
+                "url": "https://acmepolymer.com/cert/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/cert/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_bare,
+                "quote_offset": str(bare_off), "quote": bare_quote,
+                "builder_family": "google", "builder_model": "g", "extract_reason": "bare",
+            }
+            read = {
+                "candidate_id": "CND-000001",
+                "batch_id": be.batch_digest([cand]),
+                "claim_digest": be.claim_digest("organizations", "ORG-000001", "certifications", "iso_9001", sha_bare, bare_quote),
+                "record_table": "organizations", "record_id": "ORG-000001",
+                "field": "certifications", "value": "iso_9001",
+                "url": "https://acmepolymer.com/cert/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/cert/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_bare,
+                "quote_offset": str(bare_off), "quote": bare_quote,
+                "verdict": "VERIFIED", "raw_verdict": "STATED",
+                "reader_family": "openai", "reader_model": "o", "reader_date": "2026-12-25", "reader_reason": "ok",
+            }
+            pi.write_csv_atomic(wp / "ADMITTED.csv", [cand], be.CANDIDATE_COLS)
+            pi.write_csv_atomic(wp / "READS.csv", [read], be.READ_COLS)
+            with self.assertRaisesRegex(ValueError, "cert_missing_edition_r12:iso_9001"):
+                pi.build_plan(wp, captures, "t-r12", "antigravity t-r12", "2026-12-25", "google", repo_root=repo)
+
+    def test_blocker3_unanswered_planted_negatives_hold_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo, captures = make_mini_repo(base)
+            sha = write_capture(captures, SAMPLE_HTML_ACME)
+            q = "Our Akron plant specializes in custom injection molding and blow molding of polypropylene parts"
+            w, s_bad, s_ok = base / "w", base / "s_bad", base / "s_ok"
+            for d in (w, s_bad, s_ok):
+                d.mkdir()
+            cands = [{
+                "candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001",
+                "org_id": "ORG-000001", "field": "processes", "value": "injection_molding", "scope": "record",
+                "url": "https://acmepolymer.com/a/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/a/",
+                "capture_date": "2026-12-20", "capture_sha256": sha,
+                "quote_offset": str(ceb.capture_text(SAMPLE_HTML_ACME).index(q)), "quote": q,
+                "builder_family": "google", "builder_model": "g", "extract_reason": "ok",
+            }]
+            pi.write_csv_atomic(w / "CANDIDATES.csv", cands, be.CANDIDATE_COLS)
+            be.main(["--repo-root", str(repo), "prepare-verify", "--candidates", str(w / "CANDIDATES.csv"),
+                     "--captures", str(captures), "--provider", "openai", "--reader-family", "openai",
+                     "--model", "gpt-4o-mini", "--min-plants", "3", "--out-dir", str(w)])
+            with (w / "PLANTS_KEY.csv").open(newline="", encoding="utf-8") as fh:
+                key_rows = list(csv.DictReader(fh))
+            skip = {r["item_id"] for r in key_rows if r["is_plant"] == "true"}
+            skip = set(sorted(skip)[:2])
+            partial = [
+                {"custom_id": r["item_id"], "response": {"status_code": 200, "body": {"choices": [{"message": {
+                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "reason": "ok"})
+                }}]}}}
+                for r in key_rows if r["item_id"] not in skip
+            ]
+            (w / "PARTIAL.jsonl").write_text("\n".join(json.dumps(x) for x in partial) + "\n", encoding="utf-8")
+            rc_bad = be.main(["--repo-root", str(repo), "score-verify", "--candidates", str(w / "CANDIDATES.csv"),
+                              "--plants-key", str(w / "PLANTS_KEY.csv"), "--batch-output", str(w / "PARTIAL.jsonl"),
+                              "--captures", str(captures), "--reader-family", "openai",
+                              "--reader-model", "gpt-4o-mini", "--reader-date", "2026-12-25", "--out-dir", str(s_bad)])
+            self.assertEqual(rc_bad, 2)
+            self.assertFalse((s_bad / "ADMITTED.csv").exists())
+            sc = json.loads((s_bad / "SCORECARD.json").read_text(encoding="utf-8"))
+            self.assertEqual(sc["gate_status"], "HOLD_BATCH")
+            self.assertEqual(sc["plants_missing"], 2)
+            self.assertEqual(sc["admitted_count"], 0)
+
+            # Passing control: all 3 plants answered and rejected
+            full = [
+                {"custom_id": r["item_id"], "response": {"status_code": 200, "body": {"choices": [{"message": {
+                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "reason": "ok"})
+                }}]}}}
+                for r in key_rows
+            ]
+            (w / "FULL.jsonl").write_text("\n".join(json.dumps(x) for x in full) + "\n", encoding="utf-8")
+            rc_ok = be.main(["--repo-root", str(repo), "score-verify", "--candidates", str(w / "CANDIDATES.csv"),
+                             "--plants-key", str(w / "PLANTS_KEY.csv"), "--batch-output", str(w / "FULL.jsonl"),
+                             "--captures", str(captures), "--reader-family", "openai",
+                             "--reader-model", "gpt-4o-mini", "--reader-date", "2026-12-25", "--out-dir", str(s_ok)])
+            self.assertEqual(rc_ok, 0)
+            self.assertTrue((s_ok / "ADMITTED.csv").is_file())
+
+    def test_blocker4_privacy_guard_variants_and_controls(self):
+        phone_hold_samples = [
+            # R3 two-word and glued/punctuation label gaps
+            "For custom injection molding call Jane Doe, cell phone number: 330-555-0142",
+            "For custom injection molding call Jane Doe, mobile phone number 330-555-0142",
+            "For custom injection molding call Jane Doe, direct dial number: 330-555-0142",
+            "For custom injection molding call Jane Doe, direct phone number 330-555-0142",
+            "For custom injection molding call Jane Doe, direct line number: 330-555-0142",
+            "For custom injection molding call Jane Doe, cellphone 330-555-0142",
+            "For custom injection molding call Jane Doe, cell #: 330-555-0142",
+            # Prior R1/R2 forms
+            "Call Jane Doe at 330-555-0199 (cell) for injection molding",
+            "Call Jane Doe direct at 330-555-0199 for molding quotes",
+            "Call Jane Doe on her cellular 330-555-0142 for quotes",
+            "Call Bob at (330) 555-0199 mobile for quotes",
+            # Grouped, plain digits, slash, Unicode dashes, NBSP, switchboard, fax, toll-free, ext
+            "For custom injection molding call our main office at 330-555-0100.",
+            "Fax: 330-555-0101 for custom injection molding RFQs.",
+            "Call toll-free 1-800-555-0199 for polypropylene parts.",
+            "Reach our plant at +1 (330) 555-0142 for quotes.",
+            "Reach our plant at 330-5550142 for quotes.",
+            "Call 3305550142 for custom injection molding quotes.",
+            "Call 13305550142 for custom injection molding quotes.",
+            "Call 330/555/0142 for custom injection molding quotes.",
+            "Call 330\u2013555\u20130142 for custom injection molding quotes.",
+            "Call 330\u2014555\u20140142 for custom injection molding quotes.",
+            "Call 330\u2011555\u20110142 for custom injection molding quotes.",
+            "Call 330\u2212555\u22120142 for custom injection molding quotes.",
+            "Call 330\u00a0555\u00a00142 for custom injection molding quotes.",
+            "Call 330\u202f555\u202f0142 for custom injection molding quotes.",
+            "For custom injection molding call our line 330-555-0142 x441",
+            "For custom injection molding call our line 330-555-0142 ext. 441",
+        ]
+        for s in phone_hold_samples:
+            self.assertEqual(be.check_quote_privacy(s), "manual_review_phone_number_in_quote", f"Expected manual review hold for: {s!r}")
+            masked = be.mask_pii(s)
+            self.assertNotIn("0142", masked, masked)
+            self.assertNotIn("0100", masked, masked)
+            self.assertNotIn("0101", masked, masked)
+            self.assertNotIn("0199", masked, masked)
+            self.assertNotIn("x441", masked, masked)
+            self.assertIn("[redacted-phone]", masked, masked)
+
+        self.assertEqual(
+            be.check_quote_privacy("Reach our engineering desk at ext. 4412 for details"),
+            "manual_review_phone_extension_in_quote",
+        )
+        # Personal and disguised emails remain hard privacy rejections
+        for s in (
+            "Email jdoe (at) acme.com for polymer quotes",
+            "Email jdoe at acme dot com for polymer quotes",
+            "EMAIL JDOE (AT) ACME (DOT) COM for details",
+            "Contact jane.doe@acmepolymer.com for custom quotes",
+        ):
+            why = be.check_quote_privacy(s)
+            self.assertTrue(why and not why.startswith("manual_review_"), f"Expected privacy block for {s!r}, got {why!r}")
+
+        # Clean phone-free quotes, role mailbox, dimensions, 12-digit registry IDs, EIN, ZIP+4, dates pass
+        clean_quote = "Our Akron plant specializes in custom injection molding of polypropylene parts."
+        for s in (
+            clean_quote,
+            "Reach sales@acmepolymer.com for custom injection molding quotes.",
+            "Our press handles 400 x 600 mm molds at 330 tons.",
+            "EPA FRS registry ID 110000388633 at our Akron plant.",
+            "Registered under EIN 12-3456789 in Akron, OH 44308-1234.",
+            "Updated 2026-12-26 for ISO 9001:2015 molding operations.",
+            "Fuel cell housings and direct sales to automotive OEMs.",
+        ):
+            self.assertEqual(be.check_quote_privacy(s), "", f"Unexpected hold on clean quote: {s!r}")
+        self.assertIn("110000388633", be.mask_pii("EPA FRS registry ID 110000388633 at our Akron plant."))
+
+        # End-to-end pipeline enforcement: ingest-extract, score-verify, plan/apply, verify
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo, captures = make_mini_repo(base)
+            bad_quote_2w = "For custom injection molding of polypropylene parts call Jane Doe, cell phone number: 330-555-0142"
+            bad_quote_sw = "For custom injection molding of polypropylene parts call our main office at 330-555-0100."
+            bad_quote_ext = "For custom injection molding of polypropylene parts call our line 330-555-0142 x441"
+            bad_quote_nbsp = "For custom injection molding of polypropylene parts call 330\u00a0555\u20130143."
+            html = (
+                f"<!doctype html><html><body><main>"
+                f"<p>{bad_quote_2w}</p><p>{bad_quote_sw}</p><p>{bad_quote_ext}</p>"
+                f"<p>{bad_quote_nbsp}</p><p>{clean_quote}</p>"
+                f"</main></body></html>"
+            ).encode("utf-8")
+            sha = write_capture(captures, html)
+            page_text = ceb.capture_text(html)
+            frame = base / "f.csv"
+            pi.write_csv_atomic(frame, [{
+                "record_table": "organizations", "record_id": "ORG-000001",
+                "url": "https://acmepolymer.com/contact/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/contact/",
+                "capture_date": "2026-12-20", "capture_sha256": sha,
+            }], ["record_table", "record_id", "url", "capture", "capture_date", "capture_sha256"])
+
+            # 1. ingest-extract holds all four phone-shaped quotes with masked diagnostics + trace identity
+            we = base / "ext"
+            we.mkdir()
+            be.main(["--repo-root", str(repo), "prepare-extract", "--frame", str(frame),
+                     "--captures", str(captures), "--provider", "gemini", "--model", "gemini-2.5-flash-lite",
+                     "--out-dir", str(we)])
+            with (we / "EXTRACT_MANIFEST.csv").open(newline="", encoding="utf-8") as fh:
+                ext_cid = list(csv.DictReader(fh))[0]["custom_id"]
+            (we / "EO.jsonl").write_text(json.dumps({
+                "key": ext_cid,
+                "response": {"candidates": [{"content": {"parts": [{"text": json.dumps({"claims": [
+                    {"field": "processes", "value": "blow_molding", "scope": "record", "quote": bad_quote_2w, "reason": "2w"},
+                    {"field": "processes", "value": "extrusion_profile", "scope": "record", "quote": bad_quote_sw, "reason": "sw"},
+                    {"field": "processes", "value": "thermoforming_pressure", "scope": "record", "quote": bad_quote_ext, "reason": "ext"},
+                    {"field": "processes", "value": "compression_molding", "scope": "record", "quote": bad_quote_nbsp, "reason": "nbsp"},
+                    {"field": "processes", "value": "injection_molding", "scope": "record", "quote": clean_quote, "reason": "ok"},
+                ]})}]}}]},
+            }) + "\n", encoding="utf-8")
+            be.main(["--repo-root", str(repo), "ingest-extract", "--manifest", str(we / "EXTRACT_MANIFEST.csv"),
+                     "--batch-output", str(we / "EO.jsonl"), "--captures", str(captures),
+                     "--builder-family", "google", "--builder-model", "gemini-2.5-flash-lite", "--out-dir", str(we)])
+            with (we / "CANDIDATES.csv").open(newline="", encoding="utf-8") as fh:
+                cands = list(csv.DictReader(fh))
+            with (we / "DROPPED_EXTRACT.csv").open(newline="", encoding="utf-8") as fh:
+                drops = list(csv.DictReader(fh))
+            self.assertEqual([c["value"] for c in cands], ["injection_molding"])
+            self.assertEqual([d["drop_reason"] for d in drops], ["manual_review_phone_number_in_quote"] * 4)
+            self.assertTrue(all(d["custom_id"] == ext_cid and d["record_id"] == "ORG-000001" for d in drops))
+            dropped_raw = (we / "DROPPED_EXTRACT.csv").read_text(encoding="utf-8")
+            for leaked in ("0142", "0100", "0143", "x441"):
+                self.assertNotIn(leaked, dropped_raw)
+
+            # 2. score-verify holds bypassed phone quote as MANUAL_REVIEW (zero digits in HELD.csv/SCORECARD.json)
+            wb, sb = base / "wb", base / "sb"
+            wb.mkdir()
+            sb.mkdir()
+            bypass_cand = {
+                "candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001",
+                "org_id": "ORG-000001", "field": "processes", "value": "injection_molding", "scope": "record",
+                "url": "https://acmepolymer.com/contact/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/contact/",
+                "capture_date": "2026-12-20", "capture_sha256": sha,
+                "quote_offset": str(page_text.index(bad_quote_2w)), "quote": bad_quote_2w,
+                "builder_family": "google", "builder_model": "g", "extract_reason": "bypass",
+            }
+            pi.write_csv_atomic(wb / "CANDIDATES.csv", [bypass_cand], be.CANDIDATE_COLS)
+            be.main(["--repo-root", str(repo), "prepare-verify", "--candidates", str(wb / "CANDIDATES.csv"),
+                     "--captures", str(captures), "--provider", "openai", "--reader-family", "openai",
+                     "--model", "gpt-4o-mini", "--min-plants", "3", "--out-dir", str(wb)])
+            with (wb / "PLANTS_KEY.csv").open(newline="", encoding="utf-8") as fh:
+                key_rows = list(csv.DictReader(fh))
+            (wb / "OUT.jsonl").write_text("\n".join(json.dumps({
+                "custom_id": r["item_id"],
+                "response": {"status_code": 200, "body": {"choices": [{"message": {
+                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED",
+                                           "reason": "saw 330-555-0142"})
+                }}]}},
+            }) for r in key_rows) + "\n", encoding="utf-8")
+            be.main(["--repo-root", str(repo), "score-verify", "--candidates", str(wb / "CANDIDATES.csv"),
+                     "--plants-key", str(wb / "PLANTS_KEY.csv"), "--batch-output", str(wb / "OUT.jsonl"),
+                     "--captures", str(captures), "--reader-family", "openai",
+                     "--reader-model", "gpt-4o-mini", "--reader-date", "2026-12-25", "--out-dir", str(sb)])
+            sc = json.loads((sb / "SCORECARD.json").read_text(encoding="utf-8"))
+            self.assertEqual(sc["admitted_count"], 0)
+            self.assertEqual(sc["held_count"], 1)
+            with (sb / "HELD.csv").open(newline="", encoding="utf-8") as fh:
+                held_row = list(csv.DictReader(fh))[0]
+            self.assertEqual(held_row["verdict"], "MANUAL_REVIEW")
+            self.assertEqual(held_row["reason"], "manual_review_phone_number_in_quote")
+            self.assertEqual(held_row["candidate_id"], "CND-000001")
+            self.assertEqual(held_row["record_id"], "ORG-000001")
+            self.assertNotIn("330-555-0142", (sb / "HELD.csv").read_text(encoding="utf-8"))
+            self.assertNotIn("330-555-0142", (sb / "SCORECARD.json").read_text(encoding="utf-8"))
+
+            # 3. packet_integrator.build_plan (plan/apply) holds bypassed phone quote without leaking digits
+            wp = base / "pkt_bad"
+            wp.mkdir()
+            bypass_read = {
+                "candidate_id": "CND-000001", "batch_id": be.batch_digest([bypass_cand]),
+                "claim_digest": be.claim_digest("organizations", "ORG-000001", "processes", "injection_molding", sha, bad_quote_2w),
+                "record_table": "organizations", "record_id": "ORG-000001",
+                "field": "processes", "value": "injection_molding",
+                "url": "https://acmepolymer.com/contact/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/contact/",
+                "capture_date": "2026-12-20", "capture_sha256": sha,
+                "quote_offset": str(page_text.index(bad_quote_2w)), "quote": bad_quote_2w,
+                "verdict": "VERIFIED", "raw_verdict": "STATED",
+                "reader_family": "openai", "reader_model": "o", "reader_date": "2026-12-25", "reader_reason": "ok",
+            }
+            pi.write_csv_atomic(wp / "ADMITTED.csv", [bypass_cand], be.CANDIDATE_COLS)
+            pi.write_csv_atomic(wp / "READS.csv", [bypass_read], be.READ_COLS)
+            with self.assertRaises(ValueError) as ctx:
+                pi.build_plan(wp, captures, "t-phone", "antigravity t-phone", "2026-12-25", "google", repo_root=repo)
+            self.assertIn("held for manual review (manual_review_phone_number_in_quote)", str(ctx.exception))
+            self.assertIn("ORG-000001", str(ctx.exception))
+            self.assertNotIn("0142", str(ctx.exception))
+
+            # 4. Clean phone-free control passes plan/apply/verify; tampering quote to switchboard phone fails verify
+            w_ok = base / "pkt_ok"
+            w_ok.mkdir()
+            ok_cand = dict(bypass_cand, quote=clean_quote, quote_offset=str(page_text.index(clean_quote)), extract_reason="ok")
+            ok_read = dict(
+                bypass_read, batch_id=be.batch_digest([ok_cand]),
+                claim_digest=be.claim_digest("organizations", "ORG-000001", "processes", "injection_molding", sha, clean_quote),
+                quote=clean_quote, quote_offset=str(page_text.index(clean_quote)),
+            )
+            pi.write_csv_atomic(w_ok / "ADMITTED.csv", [ok_cand], be.CANDIDATE_COLS)
+            pi.write_csv_atomic(w_ok / "READS.csv", [ok_read], be.READ_COLS)
+            plan_ok = pi.build_plan(w_ok, captures, "t-ok", "antigravity t-ok", "2026-12-25", "google", repo_root=repo)
+            task_dir = pi.apply_plan(plan_ok, w_ok, repo_root=repo)
+            self.assertEqual(pi.verify_task_dir(task_dir, captures, repo_root=repo), [])
+            ev_path = repo / "data" / "evidence_organizations_OH.csv"
+            with ev_path.open(newline="", encoding="utf-8") as fh:
+                ev_rows = list(csv.DictReader(fh))
+            ev_rows[-1]["claim_detail"] = f"Processes: injection_molding (Wayback capture); quote: {bad_quote_sw}"
+            pi.write_csv_atomic(ev_path, ev_rows, pi.EVIDENCE_COLS)
+            verr = pi.verify_task_dir(task_dir, captures, repo_root=repo)
+            self.assertTrue(any("held for manual review (manual_review_phone_number_in_quote)" in e for e in verr), verr)
+            self.assertFalse(any("0100" in e for e in verr), verr)
+
+    def test_followups_mask_pii_truncation_and_overwrite_refusal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo, captures = make_mini_repo(base)
+
+            # FU1: DROPPED_EXTRACT.csv masks email and phone (and drop_reason omits email)
+            sha_pii = write_capture(captures, SAMPLE_HTML_PII)
+            pi.write_csv_atomic(base / "f_pii.csv", [{
+                "record_table": "organizations", "record_id": "ORG-000001",
+                "url": "https://acmepolymer.com/contact/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/contact/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_pii,
+            }], ["record_table", "record_id", "url", "capture", "capture_date", "capture_sha256"])
+            wp_dir = base / "pii"
+            wp_dir.mkdir()
+            be.main(["--repo-root", str(repo), "prepare-extract", "--frame", str(base / "f_pii.csv"),
+                     "--captures", str(captures), "--provider", "gemini", "--model", "gemini-2.5-flash-lite", "--out-dir", str(wp_dir)])
+            with (wp_dir / "EXTRACT_MANIFEST.csv").open(newline="", encoding="utf-8") as fh:
+                cid = list(csv.DictReader(fh))[0]["custom_id"]
+            (wp_dir / "EO.jsonl").write_text(json.dumps({
+                "key": cid,
+                "response": {"candidates": [{"content": {"parts": [{"text": json.dumps({"claims": [
+                    {"field": "processes", "value": "blow_molding", "scope": "record",
+                     "quote": "Contact john.smith@acmepolymer.com for custom injection molding quotes today.", "reason": "pii"},
+                    {"field": "processes", "value": "injection_molding", "scope": "record",
+                     "quote": "Call Mob: 330-555-0199 for blow molding engineering support right away.", "reason": "phone"},
+                ]})}]}}]},
+            }) + "\n", encoding="utf-8")
+            be.main(["--repo-root", str(repo), "ingest-extract", "--manifest", str(wp_dir / "EXTRACT_MANIFEST.csv"),
+                     "--batch-output", str(wp_dir / "EO.jsonl"), "--captures", str(captures),
+                     "--builder-family", "google", "--builder-model", "gemini-2.5-flash-lite", "--out-dir", str(wp_dir)])
+            dropped_raw = (wp_dir / "DROPPED_EXTRACT.csv").read_text(encoding="utf-8")
+            self.assertNotIn("john.smith@acmepolymer.com", dropped_raw)
+            self.assertNotIn("330-555-0199", dropped_raw)
+            self.assertIn("[redacted-email]", dropped_raw)
+            self.assertIn("[redacted-phone]", dropped_raw)
+
+            # FU2: Truncation metadata recorded when text > max_chars
+            long_html = b"<!doctype html><html><body><main><p>" + (b"polymer molding " * 1200) + b"</p></main></body></html>"
+            sha_long = write_capture(captures, long_html)
+            pi.write_csv_atomic(base / "f_long.csv", [{
+                "record_table": "organizations", "record_id": "ORG-000001",
+                "url": "https://acmepolymer.com/long/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/long/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_long,
+            }], ["record_table", "record_id", "url", "capture", "capture_date", "capture_sha256"])
+            wl = base / "long"
+            wl.mkdir()
+            be.main(["--repo-root", str(repo), "prepare-extract", "--frame", str(base / "f_long.csv"),
+                     "--captures", str(captures), "--provider", "gemini", "--model", "gemini-2.5-flash-lite", "--out-dir", str(wl)])
+            with (wl / "EXTRACT_MANIFEST.csv").open(newline="", encoding="utf-8") as fh:
+                mrow = list(csv.DictReader(fh))[0]
+            self.assertEqual(mrow["truncated"], "true")
+            self.assertGreater(int(mrow["original_chars"]), 16000)
+            self.assertEqual(int(mrow["sent_chars"]), 16000)
+
+            # FU3: apply_plan refuses already-populated task directory
+            html_a = b"<!doctype html><html><body><main><p>Our Akron plant specializes in custom injection molding of polypropylene parts.</p></main></body></html>"
+            sha_a = write_capture(captures, html_a)
+            qa = "Our Akron plant specializes in custom injection molding of polypropylene parts."
+            off_a = str(ceb.capture_text(html_a).index(qa))
+            pk = base / "pkt"
+            pk.mkdir()
+            c1 = {
+                "candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001",
+                "org_id": "ORG-000001", "field": "processes", "value": "injection_molding", "scope": "record",
+                "url": "https://acmepolymer.com/a/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/a/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_a, "quote_offset": off_a, "quote": qa,
+                "builder_family": "google", "builder_model": "g", "extract_reason": "ok",
+            }
+            r1 = {
+                "candidate_id": "CND-000001", "batch_id": be.batch_digest([c1]),
+                "claim_digest": be.claim_digest("organizations", "ORG-000001", "processes", "injection_molding", sha_a, qa),
+                "record_table": "organizations", "record_id": "ORG-000001",
+                "field": "processes", "value": "injection_molding", "url": "https://acmepolymer.com/a/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/a/",
+                "capture_date": "2026-12-20", "capture_sha256": sha_a, "quote_offset": off_a, "quote": qa,
+                "verdict": "VERIFIED", "raw_verdict": "STATED",
+                "reader_family": "openai", "reader_model": "o", "reader_date": "2026-12-25", "reader_reason": "ok",
+            }
+            pi.write_csv_atomic(pk / "ADMITTED.csv", [c1], be.CANDIDATE_COLS)
+            pi.write_csv_atomic(pk / "READS.csv", [r1], be.READ_COLS)
+            pi.apply_plan(pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo), pk, repo_root=repo)
+            orig_proof = (repo / "tasks" / "chunk-0" / "BINDING_PROOF.csv").read_bytes()
+            c2 = dict(c1, candidate_id="CND-000002", field="materials", value="polypropylene_pp")
+            r2 = dict(r1, candidate_id="CND-000002", batch_id=be.batch_digest([c2]),
+                      claim_digest=be.claim_digest("organizations", "ORG-000001", "materials", "polypropylene_pp", sha_a, qa),
+                      field="materials", value="polypropylene_pp")
+            pi.write_csv_atomic(pk / "ADMITTED.csv", [c2], be.CANDIDATE_COLS)
+            pi.write_csv_atomic(pk / "READS.csv", [r2], be.READ_COLS)
+            plan2 = pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
+            with self.assertRaisesRegex(FileExistsError, "non-empty task directory"):
+                pi.apply_plan(plan2, pk, repo_root=repo)
+            self.assertEqual((repo / "tasks" / "chunk-0" / "BINDING_PROOF.csv").read_bytes(), orig_proof)
 
 
 if __name__ == "__main__":

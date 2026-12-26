@@ -60,24 +60,53 @@ FIELD_TO_CLAIM_TYPE = {
     "certifications": "activity",
 }
 
-# Strict privacy guard (AGENTS.md §6): never admit individual emails, direct/mobile
-# phone lines, extensions, or redaction blocks in quotes. Generic switchboard/role
-# mailboxes are flagged as well unless explicitly allowed by an owner rule; cutting
-# quotes before contact blocks is always safer.
+# Strict contact guard (AGENTS.md §6 + DECISIONS.md 2026-12-26 tool-only ruling):
+# block individual/obfuscated emails and redaction blocks; hold ANY phone-shaped
+# number (including switchboard/toll-free/fax) or extension for manual review,
+# regardless of label, with phone digits masked from diagnostics.
 ROLE_LOCAL_PARTS = {
     "info", "sales", "contact", "support", "service", "customerservice",
     "hello", "inquiries", "inquiry", "general", "office", "quotes", "rfq",
     "orders", "help", "careers", "hr", "jobs", "media", "press", "webmaster",
     "admin", "billing", "accounting", "quality", "compliance", "marketing",
 }
+_PHONE_SEP = r"[\s\u00a0\u2007\u202f./\-\u2010-\u2015\u2212]"
+_PHONE_CORE = (
+    rf"(?:\+?1{_PHONE_SEP}*)?"
+    rf"(?:\(\d{{3}}\){_PHONE_SEP}*|\d{{3}}{_PHONE_SEP}+)(?:\d{{3}}{_PHONE_SEP}+\d{{4}}|\d{{7}})"
+    rf"|(?:\+?1{_PHONE_SEP}*)?\d{{10}}"
+)
+PHONE_NUM_PATTERN = rf"(?<!\d)(?:{_PHONE_CORE})(?!\d)"
+PHONE_NUM_RE = re.compile(PHONE_NUM_PATTERN)
 EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})(?![A-Za-z0-9._%+-])")
-OBFUSCATED_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+\s+\[at\]\s+[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", re.I)
-DIRECT_PHONE_RE = re.compile(
-    r"\b(?:mob(?:ile)?\.?|cell\.?|direct(?:\s+line)?|ext\.?|extension)\s*[:#]?\s*(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]*\d{3}[ .-]*\d{4}\b"
-    r"|\b(?:ext\.?|extension)\s*[:#]?\s*\d{2,6}\b",
+# Catches [at]/(at)/{at} with dot or [dot]/(dot)/., and bare "user at domain dot tld".
+OBFUSCATED_EMAIL_RE = re.compile(
+    r"\b[A-Za-z0-9._%+-]+\s*[\(\[\{]\s*at\s*[\)\]\}]\s*[A-Za-z0-9-]+(?:\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z0-9-]+)*\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z]{2,}\b"
+    r"|\b[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+(?:\s+(?:dot|[\(\[\{]\s*dot\s*[\)\]\}]|\.)\s*[A-Za-z0-9-]+)*\s+(?:dot|[\(\[\{]\s*dot\s*[\)\]\}]|\.)\s*(?:com|org|net|edu|gov|io|co|biz|info|us|uk|de|ca|eu|jp|mx|ch|nl|fr|it|es|au|nz)\b",
     re.I,
 )
+PHONE_EXT_RE = re.compile(
+    rf"{PHONE_NUM_PATTERN}\s*,?\s*(?:ext\.?|extension|x)\s*[:#.]?\s*\d{{1,6}}\b",
+    re.I,
+)
+BARE_EXT_RE = re.compile(r"\b(?:ext\.?|extension)\s*[:#.]?\s*\d{1,6}\b", re.I)
 HOME_ADDR_HINT_RE = re.compile(r"\b(?:apt\.?|apartment|home\s+address|residence)\b", re.I)
+
+# SCHEMA R3c / R12: versioned standards require a non-superseded edition in the quote.
+EDITIONED_CERT_RULES: dict[str, tuple[str, int | None, str | None]] = {
+    "iso_9001": (r"\bISO[\s/-]*9001(?:\s*[:/-]\s*|\s*\()((?:19|20)\d{2})(?:\)|\b)", 2015, None),
+    "iso_14001": (r"\bISO[\s/-]*14001(?:\s*[:/-]\s*|\s*\()((?:19|20)\d{2})(?:\)|\b)", 2015, None),
+    "iso_13485": (r"\bISO[\s/-]*13485(?:\s*[:/-]\s*|\s*\()((?:19|20)\d{2})(?:\)|\b)", 2016, None),
+    "iso_17025": (r"\bISO(?:/IEC)?[\s/-]*17025(?:\s*[:/-]\s*|\s*\()((?:19|20)\d{2})(?:\)|\b)", 2017, None),
+    "iso_45001": (r"\bISO[\s/-]*45001(?:\s*[:/-]\s*|\s*\()((?:19|20)\d{2})(?:\)|\b)", 2018, None),
+    "iatf_16949": (r"\bIATF[\s/-]*16949(?:\s*[:/-]\s*|\s*\()((?:19|20)\d{2})(?:\)|\b)", 2016, None),
+    "as9100": (r"\bAS[\s/-]*9100(?:(?:(?:\s+Rev\.?\s*)([A-Z]))\b|([A-Z])\b|(?:\s*[:/-]\s*|\s*\()((?:19|20)\d{2})(?:\)|\b))", 2016, "D"),
+}
+EXTRACT_MANIFEST_COLS = (
+    "custom_id", "batch_id", "row_digest", "record_table", "record_id", "org_id",
+    "url", "capture", "capture_date", "capture_sha256",
+    "truncated", "original_chars", "sent_chars",
+)
 
 # Illustrative Batch API list rates (USD per 1M tokens, input / output; 50% batch discount).
 # Callers can override with --input-rate / --output-rate for current provider pricing.
@@ -97,14 +126,18 @@ DROPPED_COLS = (
     "custom_id", "record_table", "record_id", "field", "value", "url", "quote", "drop_reason",
 )
 READ_COLS = (
-    "candidate_id", "record_table", "record_id", "field", "value",
+    "candidate_id", "batch_id", "claim_digest", "record_table", "record_id", "field", "value",
     "url", "capture", "capture_date", "capture_sha256", "quote_offset", "quote",
     "verdict", "raw_verdict", "reader_family", "reader_model", "reader_date", "reader_reason",
 )
 PLANTS_KEY_COLS = (
-    "item_id", "is_plant", "plant_kind", "candidate_id", "record_table", "record_id",
-    "field", "value", "source_candidate_id",
+    "item_id", "batch_id", "claim_digest", "is_plant", "plant_kind", "candidate_id",
+    "record_table", "record_id", "field", "value", "capture_sha256", "source_candidate_id",
+    "truncated", "original_chars",
 )
+VALID_VERDICTS = {"STATED", "IMPLIED", "NOT_STATED", "WRONG", "CANNOT_TELL"}
+VERIFY_ITEM_ID_RE = re.compile(r"^VRF-([0-9a-f]{12})-(\d{6})-([0-9a-f]{12})$")
+EXTRACT_CUSTOM_ID_RE = re.compile(r"^EXT-([0-9a-f]{12})-(\d{6})-([0-9a-f]{12})$")
 HELD_COLS = (
     "candidate_id", "record_table", "record_id", "field", "value", "url",
     "verdict", "reader_family", "reason",
@@ -135,8 +168,62 @@ def allowed_values(field: str, ring_primary: str, vocab: dict[str, set[str]]) ->
     return vals
 
 
+def claim_digest(record_table: str, record_id: str, field: str, value: str,
+                 capture_sha256: str, quote: str) -> str:
+    """Return a deterministic 12-hex digest binding a single claim to its exact source."""
+    payload = json.dumps([record_table, record_id, field, value, capture_sha256, quote],
+                         ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def batch_digest(candidates: list[dict]) -> str:
+    """Return a deterministic 12-hex digest over all candidate claims in a verify batch."""
+    items = sorted(
+        (
+            c.get("candidate_id", ""),
+            c.get("record_table", ""),
+            c.get("record_id", ""),
+            c.get("field", ""),
+            c.get("value", ""),
+            c.get("capture_sha256", ""),
+            c.get("quote", ""),
+        )
+        for c in candidates
+    )
+    payload = json.dumps(items, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def extract_row_digest(record_table: str, record_id: str, url: str, capture_sha256: str) -> str:
+    """Return a deterministic 12-hex digest binding one extract request to its record and capture."""
+    payload = json.dumps([record_table, record_id, url, capture_sha256],
+                         ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def extract_batch_digest(rows: list[dict]) -> str:
+    """Return a deterministic 12-hex digest over all frame rows in an extract batch."""
+    items = sorted(
+        (
+            (r.get("record_table") or "organizations").strip(),
+            (r.get("record_id") or "").strip(),
+            (r.get("url") or "").strip(),
+            (r.get("capture_sha256") or "").strip(),
+        )
+        for r in rows
+    )
+    payload = json.dumps(items, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
 def check_quote_privacy(quote: str) -> str:
-    """Return a non-empty reason if the quote carries barred personal/contact data (AGENTS.md §6)."""
+    """Return a non-empty reason to reject or hold a quote for contact/privacy review.
+
+    Individual/obfuscated emails and redaction/residence patterns are rejected under
+    AGENTS.md §6. Any phone-shaped number (including switchboard/fax/toll-free) or
+    extension is held for manual review under the 2026-12-26 tool-only ruling in
+    DECISIONS.md, regardless of label.
+    """
     if not quote or "\n" in quote or "\r" in quote:
         return "quote_empty_or_multiline"
     if "█" in quote:
@@ -146,12 +233,58 @@ def check_quote_privacy(quote: str) -> str:
     for m in EMAIL_RE.finditer(quote):
         local = m.group(1).lower()
         if local not in ROLE_LOCAL_PARTS:
-            return f"quote_contains_individual_email:{m.group(0)}"
-    if DIRECT_PHONE_RE.search(quote):
-        return "quote_contains_direct_or_mobile_phone"
+            return "quote_contains_individual_email"
+    if PHONE_EXT_RE.search(quote) or PHONE_NUM_RE.search(quote):
+        return "manual_review_phone_number_in_quote"
+    if BARE_EXT_RE.search(quote):
+        return "manual_review_phone_extension_in_quote"
     if HOME_ADDR_HINT_RE.search(quote):
         return "quote_contains_residence_hint"
     return ""
+
+
+def mask_pii(text: str) -> str:
+    """Mask personal emails, obfuscated emails, phones, and extensions before writing logs/CSVs."""
+    if not text:
+        return ""
+    out = OBFUSCATED_EMAIL_RE.sub("[redacted-email]", text)
+
+    def _mask_email(m: re.Match) -> str:
+        return m.group(0) if m.group(1).lower() in ROLE_LOCAL_PARTS else "[redacted-email]"
+
+    out = EMAIL_RE.sub(_mask_email, out)
+    out = PHONE_EXT_RE.sub("[redacted-phone]", out)
+    out = BARE_EXT_RE.sub("[redacted-ext]", out)
+    out = PHONE_NUM_RE.sub("[redacted-phone]", out)
+    return out
+
+
+def check_certification_edition(value: str, quote: str) -> str:
+    """Enforce SCHEMA R3c/R12: versioned standards require a non-superseded edition in quote."""
+    rule = EDITIONED_CERT_RULES.get(value)
+    if not rule:
+        return ""
+    pattern, min_year, min_rev = rule
+    matches = list(re.finditer(pattern, quote or "", re.I))
+    if not matches:
+        return f"cert_missing_edition_r12:{value}"
+    seen_superseded = []
+    for m in matches:
+        groups = m.groups()
+        if value == "as9100":
+            rev = (groups[0] or groups[1] or "").upper()
+            yr = int(groups[2]) if groups[2] else None
+            if rev and min_rev and rev >= min_rev:
+                return ""
+            if yr is not None and min_year is not None and yr >= min_year:
+                return ""
+            seen_superseded.append(rev or str(yr))
+        else:
+            yr = int(groups[0])
+            if min_year is None or yr >= min_year:
+                return ""
+            seen_superseded.append(str(yr))
+    return f"cert_superseded_edition_r3c:{value}:{seen_superseded[0]}"
 
 
 def load_atlas_records(data_dir: Path | None = None) -> tuple[dict[str, dict], dict[str, dict]]:
@@ -204,6 +337,7 @@ def extract_prompt(record_name: str, record_table: str, record_id: str, url: str
     )
     vocab_block = {f: vocab_by_field[f] for f in fields}
     clipped = page_text[:max_chars]
+    truncated = len(page_text) > max_chars
     user = json.dumps({
         "task": "extract_explicit_polymer_attributes",
         "target_record": {"table": record_table, "id": record_id, "name": record_name, "url": url},
@@ -211,10 +345,13 @@ def extract_prompt(record_name: str, record_table: str, record_id: str, url: str
             "Only include claims explicitly stated for this company/plant (not customers or parent group unless scope='group').",
             "Use ONLY tokens listed in allowed_vocabulary for each field.",
             "quote MUST be an exact contiguous substring of page_text, >=20 chars, <=320 chars, single line.",
-            "Never include individual emails, direct/mobile phones, or extensions in quote.",
+            "Never include individual emails, phone numbers, or extensions in quote.",
+            "SCHEMA R12: versioned certifications (ISO 9001, 14001, 13485, 17025, 45001, IATF 16949, AS9100) require an explicit current edition in quote; omit standards without an edition.",
             "If nothing is explicitly stated, return {\"claims\": []}.",
         ],
         "allowed_vocabulary": vocab_block,
+        "input_truncated": truncated,
+        "original_chars": len(page_text),
         "output_schema": {
             "claims": [
                 {"field": "one of fields", "value": "exact vocab token", "scope": "record|group",
@@ -232,14 +369,18 @@ def verify_prompt(record_name: str, record_table: str, record_id: str, field: st
         "You are an independent, skeptical verifier for the Polymer Industry Atlas. "
         "Judge whether PAGE_TEXT explicitly states that TARGET_RECORD has the claimed attribute. "
         "Reject claims that only appear in headlines without detail, describe a different company or "
-        "non-polymer material, confuse example end-uses with markets served, or are not supported by "
+        "non-polymer material, confuse example end-uses with markets served, name a versioned "
+        "certification without a current edition (SCHEMA R12/R3c), or are not supported by "
         "PAGE_TEXT. Return strict JSON only."
     )
     clipped = page_text[:max_chars]
+    truncated = len(page_text) > max_chars
     user = json.dumps({
         "task": "blind_verify_single_claim",
         "target_record": {"table": record_table, "id": record_id, "name": record_name, "url": url},
         "claim": {"field": field, "value": value, "quoted_passage": claimed_quote},
+        "input_truncated": truncated,
+        "original_chars": len(page_text),
         "verdict_definitions": {
             "STATED": "PAGE_TEXT explicitly and unambiguously states this attribute for TARGET_RECORD (polymer-relevant, not merely a heading or different firm).",
             "IMPLIED": "Suggested indirectly but not stated plainly.",
@@ -397,8 +538,10 @@ def cmd_prepare_extract(args) -> int:
     with Path(args.frame).open(newline="", encoding="utf-8") as fh:
         frame_rows = list(csv.DictReader(fh))
 
+    batch_id = extract_batch_digest(frame_rows)
     manifest_rows = []
     req_count = 0
+    truncated_count = 0
     total_chars = 0
     with jsonl_path.open("w", encoding="utf-8", newline="\n") as out_fh:
         for i, row in enumerate(frame_rows, 1):
@@ -417,10 +560,16 @@ def cmd_prepare_extract(args) -> int:
             text = ceb.capture_text(raw)
             if len(text) < 20:
                 continue
+            original_chars = len(text)
+            sent_chars = min(original_chars, args.max_chars)
+            truncated = original_chars > args.max_chars
+            if truncated:
+                truncated_count += 1
             ring = (rec.get("ring_primary") or org.get("ring_primary") or "").strip()
             vocab_by_field = {f: sorted(allowed_values(f, ring, vocab)) for f in fields}
             name = rec.get("legal_name") or rec.get("site_name") or org.get("legal_name") or rid
-            custom_id = f"EXT-{i:06d}-{rid}"
+            r_digest = extract_row_digest(table, rid, url, cap_sha)
+            custom_id = f"EXT-{batch_id}-{i:06d}-{r_digest}"
             system, user = extract_prompt(name, table, rid, url, fields, vocab_by_field, text, max_chars=args.max_chars)
             req = format_batch_request(args.provider, args.model, custom_id, system, user, max_tokens=args.max_tokens)
             out_fh.write(json.dumps(req, ensure_ascii=False) + "\n")
@@ -428,6 +577,8 @@ def cmd_prepare_extract(args) -> int:
             req_count += 1
             manifest_rows.append({
                 "custom_id": custom_id,
+                "batch_id": batch_id,
+                "row_digest": r_digest,
                 "record_table": table,
                 "record_id": rid,
                 "org_id": org["org_id"],
@@ -435,19 +586,22 @@ def cmd_prepare_extract(args) -> int:
                 "capture": (row.get("capture") or url).strip(),
                 "capture_date": (row.get("capture_date") or "").strip(),
                 "capture_sha256": cap_sha,
+                "truncated": "true" if truncated else "false",
+                "original_chars": str(original_chars),
+                "sent_chars": str(sent_chars),
             })
 
     with manifest_path.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=["custom_id", "record_table", "record_id", "org_id",
-                                           "url", "capture", "capture_date", "capture_sha256"],
-                           lineterminator="\n")
+        w = csv.DictWriter(fh, fieldnames=EXTRACT_MANIFEST_COLS, lineterminator="\n")
         w.writeheader()
         w.writerows(manifest_rows)
 
     est_in_tokens = total_chars // 4
     est_out_tokens = req_count * 220
-    print(f"Prepared {req_count} extract requests -> {jsonl_path}")
+    print(f"Prepared {req_count} extract requests (batch {batch_id}) -> {jsonl_path}")
     print(f"Manifest -> {manifest_path}")
+    if truncated_count:
+        print(f"WARNING: {truncated_count}/{req_count} capture(s) truncated at max_chars={args.max_chars} (marked truncated=true in manifest)")
     print(f"Estimated tokens: ~{est_in_tokens:,} input + ~{est_out_tokens:,} output")
     return 0
 
@@ -467,6 +621,7 @@ def cmd_ingest_extract(args) -> int:
     candidates, dropped = [], []
     seen_keys = set()
     text_cache: dict[str, str] = {}
+    truncated_manifest = sum(1 for r in manifest.values() if r.get("truncated") == "true")
 
     with Path(args.batch_output).open(encoding="utf-8") as fh:
         for line_no, line in enumerate(fh, 1):
@@ -479,6 +634,14 @@ def cmd_ingest_extract(args) -> int:
             if not meta:
                 dropped.append({"custom_id": cid or f"line:{line_no}", "record_table": "", "record_id": "",
                                 "field": "", "value": "", "url": "", "quote": "", "drop_reason": err or "unknown_custom_id"})
+                continue
+            m_ext = EXTRACT_CUSTOM_ID_RE.fullmatch(cid)
+            expected_bid = (meta.get("batch_id") or "").strip()
+            expected_rd = extract_row_digest(meta["record_table"], meta["record_id"], meta["url"], meta["capture_sha256"])
+            if not m_ext or (expected_bid and m_ext.group(1) != expected_bid) or m_ext.group(3) != expected_rd:
+                dropped.append({"custom_id": cid, "record_table": meta["record_table"], "record_id": meta["record_id"],
+                                "field": "", "value": "", "url": meta["url"], "quote": "",
+                                "drop_reason": "extract_id_digest_mismatch"})
                 continue
             if err or payload is None:
                 dropped.append({"custom_id": cid, "record_table": meta["record_table"], "record_id": meta["record_id"],
@@ -518,7 +681,7 @@ def cmd_ingest_extract(args) -> int:
                 def drop(why: str):
                     dropped.append({"custom_id": cid, "record_table": table, "record_id": rid,
                                     "field": field, "value": value, "url": meta["url"],
-                                    "quote": quote[:160], "drop_reason": why})
+                                    "quote": mask_pii(quote[:160]), "drop_reason": why})
 
                 if field not in SUPPORTED_FIELDS:
                     drop(f"unsupported_field:{field}")
@@ -548,6 +711,11 @@ def cmd_ingest_extract(args) -> int:
                 if pii:
                     drop(pii)
                     continue
+                if field == "certifications":
+                    cert_err = check_certification_edition(value, quote)
+                    if cert_err:
+                        drop(cert_err)
+                        continue
                 offset = page_text.find(quote)
                 if offset < 0:
                     drop("quote_not_in_capture_text")
@@ -595,6 +763,8 @@ def cmd_ingest_extract(args) -> int:
     reasons = Counter(r["drop_reason"].split(":")[0] for r in dropped)
     print(f"Ingested extract batch: {len(candidates)} deterministic candidates -> {cand_path}")
     print(f"Dropped {len(dropped)} claims -> {drop_path} | reasons: {dict(reasons)}")
+    if truncated_manifest:
+        print(f"WARNING: {truncated_manifest}/{len(manifest)} manifest capture(s) were truncated during extraction")
     return 0
 
 
@@ -681,9 +851,13 @@ def cmd_prepare_verify(args) -> int:
                 f"{c['candidate_id']}: builder family ({bf}) and reader family ({reader_family}) must differ"
             )
 
+    batch_id = batch_digest(candidates)
+    # Seed RNG from both --seed and batch_id so distinct batches never share plant/shuffle positions.
+    batch_seed = int(hashlib.sha256(f"{args.seed}:{batch_id}".encode("utf-8")).hexdigest()[:16], 16)
+
     plants = build_planted_negatives(
         candidates, vocab, orgs, sites,
-        plant_rate=args.plant_rate, min_plants=args.min_plants, seed=args.seed,
+        plant_rate=args.plant_rate, min_plants=args.min_plants, seed=batch_seed,
     )
 
     items = []
@@ -692,8 +866,8 @@ def cmd_prepare_verify(args) -> int:
     for p in plants:
         items.append({"is_plant": True, "candidate_id": "", **p})
 
-    # Blind shuffle so verifier cannot distinguish real candidates from planted negatives
-    rng = random.Random(args.seed + 17)
+    # Blind shuffle keyed to this batch so verifier cannot spot plants or reuse another batch's key
+    rng = random.Random(batch_seed + 17)
     rng.shuffle(items)
 
     out_dir = Path(args.out_dir)
@@ -703,16 +877,22 @@ def cmd_prepare_verify(args) -> int:
 
     text_cache: dict[str, str] = {}
     key_rows = []
+    truncated_count = 0
     total_chars = 0
 
     with jsonl_path.open("w", encoding="utf-8", newline="\n") as out_fh:
         for idx, it in enumerate(items, 1):
-            item_id = f"VRF-{idx:06d}"
             cap_sha = it["capture_sha256"]
             if cap_sha not in text_cache:
                 text_cache[cap_sha] = ceb.capture_text(find_capture_bytes(captures_dir, cap_sha))
             page_text = text_cache[cap_sha]
+            original_chars = len(page_text)
+            truncated = original_chars > args.max_chars
+            if truncated:
+                truncated_count += 1
             table, rid = it["record_table"], it["record_id"]
+            c_digest = claim_digest(table, rid, it["field"], it["value"], cap_sha, it["quote"])
+            item_id = f"VRF-{batch_id}-{idx:06d}-{c_digest}"
             rec = orgs.get(rid) if table == "organizations" else sites.get(rid)
             org = orgs.get(it["org_id"]) or {}
             name = (rec or {}).get("legal_name") or (rec or {}).get("site_name") or org.get("legal_name") or rid
@@ -724,6 +904,8 @@ def cmd_prepare_verify(args) -> int:
             total_chars += len(system) + len(user)
             key_rows.append({
                 "item_id": item_id,
+                "batch_id": batch_id,
+                "claim_digest": c_digest,
                 "is_plant": "true" if it["is_plant"] else "false",
                 "plant_kind": it["plant_kind"],
                 "candidate_id": it["candidate_id"],
@@ -731,7 +913,10 @@ def cmd_prepare_verify(args) -> int:
                 "record_id": rid,
                 "field": it["field"],
                 "value": it["value"],
+                "capture_sha256": cap_sha,
                 "source_candidate_id": it["source_candidate_id"],
+                "truncated": "true" if truncated else "false",
+                "original_chars": str(original_chars),
             })
 
     with key_path.open("w", newline="", encoding="utf-8") as fh:
@@ -739,9 +924,31 @@ def cmd_prepare_verify(args) -> int:
         w.writeheader()
         w.writerows(key_rows)
 
-    print(f"Prepared {len(items)} blind verify requests ({len(candidates)} real + {len(plants)} planted negatives) -> {jsonl_path}")
+    print(f"Prepared {len(items)} blind verify requests (batch {batch_id}: {len(candidates)} real + {len(plants)} planted negatives) -> {jsonl_path}")
+    if truncated_count:
+        print(f"WARNING: {truncated_count}/{len(items)} verify capture(s) truncated at max_chars={args.max_chars} (marked truncated=true in key)")
     print(f"Sealed key -> {key_path} | est input tokens ~{total_chars // 4:,}")
     return 0
+
+
+def _fail_closed_score_outputs(out_dir: Path, scorecard: dict, escalate: list[dict], held: list[dict]) -> int:
+    """Write HOLD_BATCH scorecard and clear any stale ADMITTED.csv / READS.csv."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "SCORECARD.json").write_text(json.dumps(scorecard, indent=2) + "\n", encoding="utf-8")
+    with (out_dir / "ESCALATE.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=HELD_COLS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(escalate)
+    with (out_dir / "HELD.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=HELD_COLS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(held)
+    for stale in ("ADMITTED.csv", "READS.csv"):
+        p = out_dir / stale
+        if p.exists():
+            p.unlink()
+    print(f"HOLD_BATCH: stop line tripped ({', '.join(scorecard['stop_reasons'])}) — ADMITTED.csv NOT written")
+    return 2
 
 
 def cmd_score_verify(args) -> int:
@@ -755,16 +962,97 @@ def cmd_score_verify(args) -> int:
     with Path(args.candidates).open(newline="", encoding="utf-8") as fh:
         candidates = {r["candidate_id"]: r for r in csv.DictReader(fh)}
     with Path(args.plants_key).open(newline="", encoding="utf-8") as fh:
-        key_map = {r["item_id"]: r for r in csv.DictReader(fh)}
+        key_rows = list(csv.DictReader(fh))
+    key_map = {r["item_id"]: r for r in key_rows}
+    out_dir = Path(args.out_dir)
+
+    expected_batch_id = batch_digest(list(candidates.values()))
+    binding_errors: list[str] = []
+    if len(key_map) != len(key_rows):
+        binding_errors.append("duplicate_item_id_in_plants_key")
+
+    seen_real_cids: set[str] = set()
+    for item_id, meta in sorted(key_map.items()):
+        m_id = VERIFY_ITEM_ID_RE.fullmatch(item_id)
+        if not m_id:
+            binding_errors.append(f"malformed_item_id:{item_id}")
+            continue
+        id_batch, _, id_claim = m_id.groups()
+        key_batch = (meta.get("batch_id") or "").strip()
+        key_claim = (meta.get("claim_digest") or "").strip()
+        if id_batch != expected_batch_id or key_batch != expected_batch_id:
+            binding_errors.append(f"batch_id_mismatch:{item_id}")
+            continue
+        if id_claim != key_claim:
+            binding_errors.append(f"item_claim_digest_mismatch:{item_id}")
+            continue
+        if meta["is_plant"] == "true":
+            continue
+        cid_key = meta["candidate_id"]
+        if cid_key in seen_real_cids:
+            binding_errors.append(f"duplicate_candidate_in_key:{cid_key}")
+            continue
+        seen_real_cids.add(cid_key)
+        cand = candidates.get(cid_key)
+        if not cand:
+            binding_errors.append(f"key_candidate_missing:{cid_key}")
+            continue
+        for col in ("record_table", "record_id", "field", "value", "capture_sha256"):
+            if (meta.get(col) or "").strip() != (cand.get(col) or "").strip():
+                binding_errors.append(f"key_candidate_mismatch:{cid_key}:{col}")
+                break
+        else:
+            expected_cd = claim_digest(
+                cand["record_table"], cand["record_id"], cand["field"],
+                cand["value"], cand["capture_sha256"], cand["quote"],
+            )
+            if key_claim != expected_cd:
+                binding_errors.append(f"claim_digest_mismatch:{cid_key}")
+
+    missing_cands = sorted(set(candidates.keys()) - seen_real_cids)
+    if missing_cands:
+        binding_errors.append(f"candidates_missing_from_key:{len(missing_cands)}")
 
     responses: dict[str, tuple[dict | None, str]] = {}
+    foreign_ids: list[str] = []
     with Path(args.batch_output).open(encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if not line:
                 continue
             cid, payload, err = parse_batch_response_line(json.loads(line))
-            responses[cid] = (payload, err)
+            if cid not in key_map:
+                foreign_ids.append(cid or "<empty>")
+            else:
+                responses[cid] = (payload, err)
+    if foreign_ids:
+        binding_errors.append(f"foreign_response_item_ids:{len(foreign_ids)}")
+
+    truncated_count = sum(1 for r in key_rows if r.get("truncated") == "true")
+
+    if binding_errors:
+        scorecard = {
+            "gate_status": "HOLD_BATCH",
+            "batch_id": expected_batch_id,
+            "stop_reasons": binding_errors[:20],
+            "reader_family": reader_family,
+            "reader_model": args.reader_model,
+            "reader_date": reader_date,
+            "candidates_total": len(candidates),
+            "admitted_count": 0,
+            "would_admit_if_passed": 0,
+            "escalate_count": 0,
+            "held_count": 0,
+            "plants_total": sum(1 for r in key_rows if r.get("is_plant") == "true"),
+            "plants_scored": 0,
+            "plants_missing": 0,
+            "plants_false_accept": 0,
+            "plant_false_accept_rate": 1.0,
+            "plant_far_wilson_95": [0.0, 1.0],
+            "plant_failures": [],
+            "truncated_items": truncated_count,
+        }
+        return _fail_closed_score_outputs(out_dir, scorecard, [], [])
 
     plants_total = 0
     plants_false_accept = 0
@@ -777,11 +1065,11 @@ def cmd_score_verify(args) -> int:
     for item_id, meta in sorted(key_map.items()):
         payload, err = responses.get(item_id, (None, "missing_response"))
         raw_verdict = str((payload or {}).get("verdict") or "").strip().upper() if payload else "ERROR"
-        reason = ceb.norm_space(str((payload or {}).get("reason") or err or ""))
+        reason = mask_pii(ceb.norm_space(str((payload or {}).get("reason") or err or "")))
 
         if meta["is_plant"] == "true":
             plants_total += 1
-            if payload is None:
+            if payload is None or err or raw_verdict not in VALID_VERDICTS:
                 plants_missing += 1
             elif raw_verdict == "STATED":
                 plants_false_accept += 1
@@ -797,7 +1085,7 @@ def cmd_score_verify(args) -> int:
         if bf == reader_family:
             raise ValueError(f"{cand['candidate_id']}: builder and reader family collision ({bf})")
 
-        if payload is None or err:
+        if payload is None or err or raw_verdict not in VALID_VERDICTS:
             held.append({
                 "candidate_id": cand["candidate_id"], "record_table": cand["record_table"],
                 "record_id": cand["record_id"], "field": cand["field"], "value": cand["value"],
@@ -806,25 +1094,38 @@ def cmd_score_verify(args) -> int:
             continue
 
         if raw_verdict == "STATED":
-            # Re-verify quote at exact capture offset; allow reader's quote if valid & >=20 chars, else candidate's
+            # Re-verify quote at exact capture offset, privacy guard, and SCHEMA R12 certification edition.
             cap_sha = cand["capture_sha256"]
             if cap_sha not in text_cache:
                 text_cache[cap_sha] = ceb.capture_text(find_capture_bytes(captures_dir, cap_sha))
             page_text = text_cache[cap_sha]
             quote = cand["quote"]
             offset = int(cand["quote_offset"])
-            if page_text[offset:offset + len(quote)] != quote or len(quote) < 20 or check_quote_privacy(quote):
+            cert_err = check_certification_edition(cand["value"], quote) if cand["field"] == "certifications" else ""
+            pii = check_quote_privacy(quote)
+            if pii:
+                held.append({
+                    "candidate_id": cand["candidate_id"], "record_table": cand["record_table"],
+                    "record_id": cand["record_id"], "field": cand["field"], "value": cand["value"],
+                    "url": cand["url"],
+                    "verdict": "MANUAL_REVIEW" if pii.startswith("manual_review_") else "REPLAY_FAILED",
+                    "reader_family": reader_family, "reason": pii,
+                })
+                continue
+            if page_text[offset:offset + len(quote)] != quote or len(quote) < 20 or cert_err:
                 held.append({
                     "candidate_id": cand["candidate_id"], "record_table": cand["record_table"],
                     "record_id": cand["record_id"], "field": cand["field"], "value": cand["value"],
                     "url": cand["url"], "verdict": "REPLAY_FAILED", "reader_family": reader_family,
-                    "reason": "quote_replay_or_privacy_failed",
+                    "reason": cert_err or "quote_replay_failed",
                 })
                 continue
 
             admitted.append(cand)
             reads.append({
                 "candidate_id": cand["candidate_id"],
+                "batch_id": expected_batch_id,
+                "claim_digest": meta["claim_digest"],
                 "record_table": cand["record_table"],
                 "record_id": cand["record_id"],
                 "field": cand["field"],
@@ -859,9 +1160,14 @@ def cmd_score_verify(args) -> int:
     plant_far = (plants_false_accept / plants_scored) if plants_scored > 0 else 1.0
     ci_lo, ci_hi = wilson_ci(plants_false_accept, plants_scored) if plants_scored > 0 else (0.0, 1.0)
 
+    min_required = plants_total if args.min_plants_scored is None else max(args.min_plants_scored, 0)
     stop_reasons = []
-    if plants_scored < args.min_plants_scored:
-        stop_reasons.append(f"too_few_plants_scored:{plants_scored}<{args.min_plants_scored}")
+    if plants_total == 0 and args.min_plants_scored is None:
+        stop_reasons.append("no_planted_negatives_present")
+    if plants_missing > args.max_plants_missing:
+        stop_reasons.append(f"plants_unanswered:{plants_missing}>{args.max_plants_missing}")
+    if plants_scored < min_required:
+        stop_reasons.append(f"too_few_plants_scored:{plants_scored}<{min_required}")
     if plants_false_accept > args.max_plant_false_accepts:
         stop_reasons.append(f"plant_false_accepts:{plants_false_accept}>{args.max_plant_false_accepts}")
     if plant_far > args.max_plant_far:
@@ -869,10 +1175,10 @@ def cmd_score_verify(args) -> int:
 
     gate_status = "HOLD_BATCH" if stop_reasons else "PASS"
 
-    out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     scorecard = {
         "gate_status": gate_status,
+        "batch_id": expected_batch_id,
         "stop_reasons": stop_reasons,
         "reader_family": reader_family,
         "reader_model": args.reader_model,
@@ -889,9 +1195,13 @@ def cmd_score_verify(args) -> int:
         "plant_false_accept_rate": round(plant_far, 4),
         "plant_far_wilson_95": [round(ci_lo, 4), round(ci_hi, 4)],
         "plant_failures": plant_failures,
+        "truncated_items": truncated_count,
     }
-    (out_dir / "SCORECARD.json").write_text(json.dumps(scorecard, indent=2) + "\n", encoding="utf-8")
 
+    if gate_status != "PASS":
+        return _fail_closed_score_outputs(out_dir, scorecard, escalate, held)
+
+    (out_dir / "SCORECARD.json").write_text(json.dumps(scorecard, indent=2) + "\n", encoding="utf-8")
     with (out_dir / "ESCALATE.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=HELD_COLS, lineterminator="\n")
         w.writeheader()
@@ -900,17 +1210,6 @@ def cmd_score_verify(args) -> int:
         w = csv.DictWriter(fh, fieldnames=HELD_COLS, lineterminator="\n")
         w.writeheader()
         w.writerows(held)
-
-    if gate_status != "PASS":
-        # Fail closed: remove any stale ADMITTED.csv / READS.csv so nothing can accidentally integrate
-        for stale in ("ADMITTED.csv", "READS.csv"):
-            p = out_dir / stale
-            if p.exists():
-                p.unlink()
-        print(f"HOLD_BATCH: stop line tripped ({', '.join(stop_reasons)}) — ADMITTED.csv NOT written")
-        print(f"Planted negatives: {plants_false_accept}/{plants_scored} false accepts (FAR {plant_far:.1%})")
-        return 2
-
     with (out_dir / "ADMITTED.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=CANDIDATE_COLS, lineterminator="\n")
         w.writeheader()
@@ -920,7 +1219,9 @@ def cmd_score_verify(args) -> int:
         w.writeheader()
         w.writerows(reads)
 
-    print(f"PASS: {len(admitted)}/{len(candidates)} candidates admitted -> {out_dir / 'ADMITTED.csv'}")
+    print(f"PASS (batch {expected_batch_id}): {len(admitted)}/{len(candidates)} candidates admitted -> {out_dir / 'ADMITTED.csv'}")
+    if truncated_count:
+        print(f"WARNING: {truncated_count}/{len(key_rows)} verify item(s) used truncated capture text")
     print(f"Escalated: {len(escalate)} | Held: {len(held)} | Planted false accepts: {plants_false_accept}/{plants_scored} (FAR {plant_far:.1%})")
     return 0
 
@@ -1028,7 +1329,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_sv.add_argument("--reader-family", required=True)
     p_sv.add_argument("--reader-model", required=True)
     p_sv.add_argument("--reader-date", default="")
-    p_sv.add_argument("--min-plants-scored", type=int, default=1)
+    p_sv.add_argument("--min-plants-scored", type=int, default=None,
+                      help="Minimum planted negatives scored (default: all planted negatives).")
+    p_sv.add_argument("--max-plants-missing", type=int, default=0,
+                      help="Maximum unanswered planted negatives allowed (default: 0).")
     p_sv.add_argument("--max-plant-false-accepts", type=int, default=1)
     p_sv.add_argument("--max-plant-far", type=float, default=0.05)
     p_sv.add_argument("--out-dir", required=True)
