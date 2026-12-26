@@ -1,0 +1,40 @@
+priority,lab,name,kind,website,street,city,state,target_table,target_shard,proposed_ring,matched_offers,ffs_matched_offers,not_stated_matched_offers,total_confirmed_offers,dedupe_status,dedupe_hits,weak_evidence_flag,unique_offer_urls
+1_HIGH_FFS,LAB-006,Applus+ DatapointLabs (DatapointLabs LLC),commercial,https://www.datapointlabs.com/,23 Dutch Mill Rd,Ithaca,NY,organizations,organizations_NY.csv,3,35,35,0,70,CLEAR_CREATE,,,23
+1_HIGH_FFS,LAB-018,Assured Testing Services,commercial,https://www.assuredtesting.com/,388 Servidea Drive,Ridgway,PA,organizations,organizations_PA.csv,3,35,35,0,69,CLEAR_CREATE,,,5
+1_HIGH_FFS,LAB-007,"CRT Laboratories, Inc.",commercial,https://crtlabs.com/,1680 North Main Street,Orange,CA,organizations,organizations_CA.csv,3,29,26,3,70,CLEAR_CREATE,,,6
+1_HIGH_FFS,LAB-019,"Cambridge Polymer Group, Inc.",commercial,https://www.campoly.com/,"100 TradeCenter Drive, Suite 200",Woburn,MA,organizations,organizations_MA.csv,3,29,29,0,69,CLEAR_CREATE,,,7
+1_HIGH_FFS,LAB-083,"DDL, Inc.",commercial,https://www.ddltesting.com/,"10200 Valley View Road, Suite 101",Eden Prairie,MN,organizations,organizations_MN.csv,3,29,29,0,60,CLEAR_CREATE,,,4
+1_HIGH_FFS,LAB-003,SGS Polymer Solutions Inc.,commercial,https://www.polymersolutions.com/,135 Technology Drive,Christiansburg,VA,organizations,organizations_VA.csv,3,27,5,22,49,CLEAR_CREATE,,,36
+1_HIGH_FFS,LAB-012,"Westmoreland Mechanical Testing & Research, Inc. (WMT&R)",commercial,https://www.wmtr.com/,221 Westmoreland Drive,Latrobe,PA,organizations,organizations_PA.csv,3,25,25,0,70,CLEAR_CREATE,,,1
+1_HIGH_FFS,LAB-010,"TRI Environmental, Inc.",commercial,https://tri-environmental.com/,9063 Bee Cave Road,Austin,TX,organizations,organizations_TX.csv,3,17,17,0,69,CLEAR_CREATE,,,2
+1_HIGH_FFS,LAB-014,IMR Test Labs,commercial,https://imrtest.com/,131 Woodsedge Drive,Lansing,NY,organizations,organizations_NY.csv,3,17,17,0,30,CLEAR_CREATE,,,8
+1_HIGH_FFS,LAB-015,Jordi Labs,commercial,https://jordilabs.com/,200 Gilbert Street,Mansfield,MA,organizations,organizations_MA.csv,3,14,14,0,42,CLEAR_CREATE,,,33
+1_HIGH_FFS,LAB-024,VTEC Laboratories Inc.,commercial,https://www.vteclabs.com/,212 Manida Street,Bronx,NY,organizations,organizations_NY.csv,3,14,14,0,38,CLEAR_CREATE,,,38
+1_HIGH_FFS,LAB-086,"Akina, Inc. (Akinalytics division)",commercial,https://www.akinainc.com/,3495 Kent Avenue,West Lafayette,IN,organizations,organizations_IN.csv,3,8,8,0,23,CLEAR_CREATE,,,2
+1_HIGH_FFS,LAB-021,Commercial Testing Company,commercial,https://commercialtesting.com/,1215 South Hamilton Street,Dalton,GA,organizations,organizations_GA.csv,3,6,6,0,39,CLEAR_CREATE,,,1
+1_HIGH_FFS,LAB-081,Aeroblaze Laboratory Inc.,commercial,https://www.aeroblazelab.com/,2825 S Burleson Blvd,Burleson,TX,organizations,organizations_TX.csv,3,3,3,0,58,CLEAR_CREATE,,,15
+1_HIGH_FFS,LAB-055,"Wisconsin Institute for Sustainable Technology (WIST), UW-Stevens Point",university,https://www.uwsp.edu/wisconsin-institute-for-sustainable-technology/compostability-testing/,2001 Fourth Avenue,Stevens Point,WI,ecosystem,ecosystem.csv,5,3,3,0,14,CLEAR_CREATE,,,2
+1_HIGH_FFS,LAB-067,"Polymer Core Facility, Washington University in St. Louis",university,https://chemistry.washu.edu/polymer-core-facility,1 Brookings Drive,St. Louis,MO,ecosystem,ecosystem.csv,5,3,3,0,4,CLEAR_CREATE,,,1
+1_HIGH_FFS,LAB-035,"Westpak, Inc.",commercial,https://westpak.com/,83 Great Oaks Boulevard,San Jose,CA,organizations,organizations_CA.csv,3,3,3,0,3,CLEAR_CREATE,,,1
+1_HIGH_FFS,LAB-030,"RJ Lee Group, Inc.",commercial,https://www.rjleegroup.com/,350 Hochberg Road,Monroeville,PA,organizations,organizations_PA.csv,3,2,2,0,4,CLEAR_CREATE,,,3
+1_HIGH_FFS,LAB-013,"Axel Products, Inc.",commercial,https://www.axelproducts.com/,2255 S. Industrial Hwy,Ann Arbor,MI,organizations,organizations_MI.csv,3,1,1,0,40,CLEAR_CREATE,,,7
+1_HIGH_FFS,LAB-031,"SGI Testing Services, LLC",commercial,https://www.sgilab.com/,4405 International Blvd NW B117,Norcross,GA,organizations,organizations_GA.csv,3,1,1,0,12,CLEAR_CREATE,,,1
+2_METHOD_MATCHED,LAB-001,Element Materials Technology,commercial,https://www.element.com/materials-testing-services/polymer-testing-services,,,,organizations,NEEDS_HQ_STATE,3,32,0,32,59,CLEAR_CREATE,,,13
+2_METHOD_MATCHED,LAB-020,"KTA-Tator, Inc.",commercial,https://kta.com/,145 Enterprise Drive,Pittsburgh,PA,organizations,organizations_PA.csv,3,25,0,25,67,CLEAR_CREATE,,,5
+2_METHOD_MATCHED,LAB-004,UL Solutions,commercial,https://www.ul.com/services/plastics-testing-and-certification,333 Pfingsten Road,Northbrook,IL,organizations,organizations_IL.csv,3,19,0,19,59,CLEAR_CREATE,,,10
+2_METHOD_MATCHED,LAB-011,"Touchstone Testing Lab, LLC",commercial,https://touchstonetesting.com/,1094 Middle Creek Road,Triadelphia,WV,organizations,organizations_WV.csv,3,15,0,15,46,CLEAR_CREATE,,,6
+2_METHOD_MATCHED,LAB-002,Eurofins EAG Laboratories,commercial,https://www.eag.com/,"4350 La Jolla Village Drive, Suite 320",San Diego,CA,organizations,organizations_CA.csv,3,11,0,11,29,CLEAR_CREATE,,,11
+2_METHOD_MATCHED,LAB-038,"Exponent, Inc.",commercial,https://www.exponent.com/,149 Commonwealth Drive,Menlo Park,CA,organizations,organizations_CA.csv,3,11,0,11,24,CLEAR_CREATE,,,7
+2_METHOD_MATCHED,LAB-022,QAI Laboratories,commercial,https://qai.org/,5271 Zenith Parkway,Loves Park,IL,organizations,organizations_IL.csv,3,8,0,8,8,CLEAR_CREATE,,,1
+2_METHOD_MATCHED,LAB-037,Engineering Systems Inc. (ESi),commercial,https://www.engsys.com/,4215 Campus Drive,Aurora,IL,organizations,organizations_IL.csv,3,4,0,4,10,CLEAR_CREATE,,,3
+2_METHOD_MATCHED,LAB-023,Southwest Research Institute,commercial,https://www.swri.org/,6220 Culebra Road,San Antonio,TX,organizations,organizations_TX.csv,3,3,0,3,58,CLEAR_CREATE,,,2
+3_WEAK_REVIEW_FIRST,LAB-009,"Associated Polymer Labs, Inc.",commercial,https://sites.google.com/a/plasticslab.com/plastics-lab/index,10 Maple Street,Hudson Falls,NY,organizations,organizations_NY.csv,3,26,26,0,70,CLEAR_CREATE,,undated Google Sites pages (Associated Polymer Labs),3
+3_WEAK_REVIEW_FIRST,LAB-073,GTI Energy Testing Laboratories,commercial,https://www.gti.energy/services-capabilities/technical-services/,1700 S Mount Prospect Rd.,Des Plaines,IL,organizations,organizations_IL.csv,3,13,0,13,37,CLEAR_CREATE,,2019 flyer (GTI Energy),2
+3_WEAK_REVIEW_FIRST,LAB-085,Eden Research Laboratory,commercial,https://edenresearchlab.com/ERL/Home.html,"2111 Menaul NE, Suite A",Albuquerque,NM,organizations,organizations_NM.csv,3,1,0,1,6,CLEAR_CREATE,,pages from 2013 (Eden Research),1
+3_WEAK_REVIEW_FIRST,LAB-008,TÜV Rheinland,commercial,https://tuv.com/us-en/chemicals-materials/industries/other-materials,,,,organizations,NEEDS_HQ_STATE,3,1,0,1,5,CLEAR_CREATE,,few details (TUV Rheinland),1
+3_WEAK_REVIEW_FIRST,LAB-087,Calspan (tire performance testing),commercial,https://calspan.com/automotive/tire-performance-testing,,,,organizations,NEEDS_HQ_STATE,3,0,0,0,3,CLEAR_CREATE,,few details (Calspan),2
+4_UNMAPPED_ONLY,LAB-080,AccuFleet Testing Services,commercial,https://accufleettesting.com/,1959 South Starpoint Drive,Houston,TX,organizations,organizations_TX.csv,3,0,0,0,10,CLEAR_CREATE,,,1
+4_UNMAPPED_ONLY,LAB-088,SGS Beta (Beta Analytic LLC),commercial,https://www.betalabservices.com/,4985 SW 74th Court,Miami,FL,organizations,organizations_FL.csv,3,0,0,0,5,CLEAR_CREATE,,,5
+4_UNMAPPED_ONLY,LAB-084,Control Laboratories,commercial,https://www.controllabs.com/,42 Hangar Way,Watsonville,CA,organizations,organizations_CA.csv,3,0,0,0,4,CLEAR_CREATE,,,1
+4_UNMAPPED_ONLY,LAB-033,"PRI Construction Materials Technologies, LLC",commercial,https://www.pri-group.com/,6412 Badger Drive,Tampa,FL,organizations,organizations_FL.csv,3,0,0,0,2,CLEAR_CREATE,,,2
+4_UNMAPPED_ONLY,LAB-016,Veryst Engineering,commercial,https://www.veryst.com/,47 Kearney Road,Needham Heights,MA,organizations,organizations_MA.csv,3,0,0,0,1,CLEAR_CREATE,,,1
