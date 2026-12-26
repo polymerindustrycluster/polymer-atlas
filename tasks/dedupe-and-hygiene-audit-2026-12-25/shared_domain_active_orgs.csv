@@ -1,0 +1,57 @@
+domain,org_count,relationship_hint,org_ids,legal_names,hq_states,tiers
+ace-laboratories.com,2,linked_parent_child,ORG-001480;ORG-001481,ACE Laboratories | ACE Innovations,OH;OH,A;B
+advcmp.com,2,linked_parent_child,ORG-000650;ORG-000740,"Advanced Composites, Inc. | Color & Composite Technologies, Inc.",OH;OH,A;B
+airboss.com,2,unlinked_split_lead,ORG-003437;ORG-007058,AirBoss Rubber Solutions | AirBoss Flexible Products LLC,ON;,B;C
+amcor.com,2,linked_parent_child,ORG-000665;ORG-002907,"Amcor Flexibles North America, Inc. | Amcor plc",OH;,B;A
+atkore.com,2,unlinked_split_lead,ORG-003210;ORG-007207,United Poly Systems | Atkore International,SC;IL,C;C
+barentz-na.com,2,linked_parent_child,ORG-000210;ORG-000242,Addipel | Barentz North America,OH;OH,A;B
+basf.com,2,unlinked_split_lead,ORG-000698;ORG-004037,BASF Corporation | BASF TotalEnergies Petrochemicals LLC,NJ;TX,A;A
+benvic.com,2,linked_parent_child,ORG-001167;ORG-003784,Benvic Trinity | Benvic USA,OH;NJ,B;B
+brightmark.com,2,linked_parent_child,ORG-003497;ORG-003853,Brightmark Plastics Ashley OpCo LLC | Brightmark LLC,IN;CA,B;B
+ccllabel.com,2,unlinked_split_lead,ORG-000265;ORG-003535,CCL Label | CCL Tube Inc.,OH;CA,U;B
+compositesone.com,2,linked_parent_child,ORG-000745;ORG-000859,Composites One LLC | GLS Corp.,OH;OH,B;B
+creativecompositesgroup.com,3,linked_parent_child,ORG-000762;ORG-000768;ORG-001173,"CPCA Manufacturing LLC | Creative Composites Group | United Fiberglass of America, Inc.",OH;OH;OH,B;B;B
+datwyler.com,2,unlinked_split_lead,ORG-000534;ORG-004822,"Quality Synthetic Rubber | Datwyler Pharma Packaging USA, Inc.",OH;DE,A;C
+dupont.com,5,unlinked_split_lead,ORG-000042;ORG-000313;ORG-000785;ORG-000805;ORG-000806,"Multibase, Inc. | DuPont — Valley View (Vespel) plant | DDP Specialty Electronic Materials US 5, LLC | DuPont (Circleville plant | DuPont Electronic Polymers",DE;OH;OH;DE;OH,U;B;A;B;B
+envalior.com,2,unlinked_split_lead,ORG-003153;ORG-003154,Envalior Engineering Materials Inc. | Envalior Performance Materials LLC,IN;NC,B;A
+evantic.com,3,unlinked_split_lead,ORG-007204;ORG-007212;ORG-007315,"Precision Fluorocarbon Inc | Altamira Material Solutions, LP | Plastic Distributors & Fabricators, LLC",;TX;,C;C;C
+flex-n-gate.com,2,linked_parent_child,ORG-001183;ORG-004272,Ventra (Flex-N-Gate) | Flex-N-Gate Corporation,OH;IL,B;B
+flextechnologies.com,2,linked_parent_child,ORG-000841;ORG-001040,Flex Technologies | Polyflex,OH;OH,A;B
+geminigroup.net,2,unlinked_split_lead,ORG-007009;ORG-007023,"Regency Plastics - Ubly, Inc. | Gemini Group, Inc.",;MI,C;C
+gerresheimer.com,2,unlinked_split_lead,ORG-000854;ORG-007505,"Gerresheimer Primary Packaging Plastics | Gerresheimer Peachtree City (USA), L.P.",OH;GA,B;C
+gvs.com,2,unlinked_split_lead,ORG-001613;ORG-004390,GVS Filtration Inc | GVS N.A.,OH;ME,B;B
+huntsman.com,2,linked_parent_child,ORG-000325;ORG-000372,Huntsman Advanced Materials Americas LLC | Huntsman Corporation,OH;TX,B;B
+indoramaventures.com,2,unlinked_split_lead,ORG-003946;ORG-004245,Auriga Polymers Inc | Indorama Ventures USA Holdings LP,NC;TX,B;B
+ineos.com,4,unlinked_split_lead,ORG-000894;ORG-004221;ORG-004240;ORG-004246,INEOS USA | INEOS Americas LLC | INEOS Oligomers USA LLC | INEOS Nitriles USA LLC,OH;TX;TX;TX,U;B;B;B
+lanxess.com,2,linked_parent_child,ORG-000547;ORG-003919,LANXESS Rhein Chemie | LANXESS Corporation,PA;PA,A;C
+liquibox.com,2,linked_parent_child,ORG-000934;ORG-001105,Liquibox | Liquibox,OH;OH,B;B
+lyondellbasell.com,2,linked_parent_child,ORG-000033;ORG-000735,LyondellBasell | LyondellBasell Advanced Polymers Inc.,;OH,C;B
+magna.com,2,unlinked_split_lead,ORG-004277;ORG-004285,LexaMar Corp. | Shelby Foam Systems,MI;MI,B;B
+mechanicalrubber.com,2,linked_parent_child,ORG-000119;ORG-007802,"Mechanical Rubber Ohio LLC | Mechanical Rubber Products Company, Inc.",OH;NY,B;C
+meridianadhesives.com,2,linked_parent_child,ORG-000828;ORG-003922,Evans Adhesive Corporation | Meridian Adhesives Group LLC,OH;TX,B;C
+miwindows.com,2,unlinked_split_lead,ORG-002367;ORG-002401,Mi Windows And Doors LLC - Gratz | Mi Windows & Doors Inc.,PA;PA,A;A
+mqplastics.com,2,unlinked_split_lead,ORG-002652;ORG-002752,M & Q Plastic Products Corporation | M&Q Packaging LLC,PA;PA,A;A
+nov.com,2,unlinked_split_lead,ORG-004263;ORG-004877,"Containment Solutions, Inc. | NOV Inc.",;TX,B;C
+oxychem.com,2,unlinked_split_lead,ORG-004330;ORG-004331,Oxy Vinyls LP | Occidental Chemical Corporation,TX;TX,B;B
+panniergraphics.com,2,unlinked_split_lead,ORG-002358;ORG-002359,Pannier Corp. | Pannier Graphic Div.,PA;PA,A;C
+plastikoserie.com,2,linked_parent_child,ORG-002316;ORG-003881,"Plastikos Medical LLC | Plastikos, Inc.",PA;PA,A;B
+ppcflex.com,2,unlinked_split_lead,ORG-001029;ORG-004209,"PPC Flex | PPC Flexible Packaging, LLC",OH;UT,U;C
+preformsealants.com,2,linked_parent_child,ORG-000408;ORG-000518,Kes Industries | Preform Sealants,OH;OH,B;B
+quanex.com,3,linked_parent_child,ORG-001060;ORG-001618;ORG-003939,Quanex Custom Mixing | Quanex IG Systems Inc | Quanex Building Products Corporation,OH;OH;TX,A;B;A
+rl-industries.com,2,linked_parent_child,ORG-001063;ORG-001064,R L Holdings | R L Industries,OH;OH,B;B
+robin-industries.com,2,linked_parent_child,ORG-000549;ORG-000814,"Robin Industries, Inc. | ELASTO-TEC INC.",OH;OH,A;B
+roechling.com,3,unlinked_split_lead,ORG-000550;ORG-000551;ORG-004176,"Röchling Automotive USA LLP | Roechling Industrial Cleveland, LP | Röchling Industrial Gastonia, LP",OH;OH;NC,A;A;B
+roppe.com,2,linked_parent_child,ORG-001087;ORG-001088,Roppe Corp. | Roppe Holding Company,OH;OH,A;B
+sbhpp.com,2,linked_parent_child,ORG-000809;ORG-004081,"Durez Corporation | Sumitomo Bakelite North America, Inc.",OH;CT,A;A
+sealedair.com,2,linked_parent_child,ORG-000237;ORG-000566,Sealed Air - Automated Packaging Systems | Sealed Air Corporation,OH;NC,A;B
+steris.com,2,linked_parent_child,ORG-001549;ORG-001550,"STERIS Corporation | United States Endoscopy Group, Inc. (STERIS Endoscopy)",OH;OH,B;B
+syensqo.com,2,unlinked_split_lead,ORG-001430;ORG-003947,"Solvay Specialty Polymers USA, LLC | Cytec Engineered Materials Inc.",;SC,U;B
+tenneco.com,2,unlinked_split_lead,ORG-001462;ORG-001582,Clevite Elastomers Technical Center (Tenneco) | Tenneco Inc,OH;OH,B;B
+thermofisher.com,2,unlinked_split_lead,ORG-001732;ORG-002918,Thermo Fisher Scientific (Asheville) LLC | Thermo Fisher Scientific Inc.,OH;MA,B;B
+trelleborg.com,2,unlinked_split_lead,ORG-000612;ORG-004243,Trelleborg Sealing Profiles U.S. Inc. | Trelleborg Corp,OH;NY,B;B
+us.sumiriko.com,2,unlinked_split_lead,ORG-001130;ORG-004039,"SumiRiko Ohio, Inc. | SumiRiko Tennessee, Inc.",OH;TN,B;B
+usplastic.com,2,linked_parent_child,ORG-001140;ORG-001176,Tamco Industries | United States Plastic Corp.,OH;OH,B;B
+westlakeplastics.com,2,unlinked_split_lead,ORG-002472;ORG-002473,Westlake Plastics Co. | Westlake Plastics Iwtp,PA;PA,A;B
+westlakeroyalbuildingproducts.com,2,unlinked_split_lead,ORG-000764;ORG-001091,Royal Building Products | Royal Building Products (Westlake Royal Building Products),OH;OH,B;B
+winpak.com,2,unlinked_split_lead,ORG-003507;ORG-003575,"Winpak Films Inc. | Winpak Portion Packaging, Inc.",GA;IL,B;B
+wppllc.com,2,unlinked_split_lead,ORG-007015;ORG-007066,"Wright Plastic Products Co., LLC | Wright Plastic Products Co. L.L.C.",MI;MI,C;C
