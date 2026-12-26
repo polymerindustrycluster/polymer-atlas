@@ -815,8 +815,15 @@ def find_lab_offerings(
     limit: int = 50,
 ) -> dict[str, Any]:
     """Search Lab Finder test offerings (`lab_test_offerings` joined to `test_methods`,
-    host organization/ecosystem, optional site/program, and live accreditation counts;
-    SCHEMA §4.25). Offerings are never inferred from accreditation scopes alone.
+    host organization/ecosystem, optional site/program, and non-withdrawn exact-site
+    accreditation scope counts; SCHEMA §4.25). Offerings are never inferred from
+    accreditation scopes alone. A scope match requires an explicit non-empty matching
+    `site_id` (owned by `host_org_id`) and exact `method_id`; blank, unknown, or
+    mismatched `site_id` yields `live_accreditation_count=0` and is excluded by
+    `accredited_only=True`. Scope restrictions and dates (`scope_date`, `valid_to`,
+    `observed_date`) stay separate on `lab_accreditations` / `accreditation_scope_methods`
+    (use `find_lab_accreditations` or `get_record("LAC-...")`); a match does not confirm
+    current accreditation status.
     `method` matches exact `TST-######` or normalized standard code substring (e.g.
     'ASTM D638' or 'D 638'); `query` searches method code, name, aliases, material,
     restrictions and host name; `family` matches method family; `state` filters
@@ -834,13 +841,18 @@ def find_lab_offerings(
         if accredited_only and not has_acc:
             raise AtlasError("lab_accreditations tables are not present in this database.")
 
+        # Require explicit non-empty exact site_id (owned by host_org_id) and method_id;
+        # never infer site accreditation from another site of the same host (SCHEMA §4.25).
         acc_expr = (
             "(SELECT count(DISTINCT a.accreditation_id) FROM lab_accreditations a "
             "JOIN accreditation_scope_methods sm ON sm.accreditation_id = a.accreditation_id "
             "JOIN sites asite ON asite.site_id = a.site_id "
-            "WHERE sm.method_id = l.method_id AND coalesce(a.withdrawn_date, '') = '' "
-            "AND ((coalesce(l.site_id, '') != '' AND a.site_id = l.site_id) "
-            "OR (coalesce(l.site_id, '') = '' AND asite.org_id = l.host_org_id)))"
+            "WHERE coalesce(trim(l.method_id), '') != '' "
+            "AND sm.method_id = l.method_id "
+            "AND coalesce(trim(a.withdrawn_date), '') = '' "
+            "AND coalesce(trim(l.site_id), '') != '' "
+            "AND a.site_id = l.site_id "
+            "AND asite.org_id = l.host_org_id)"
         ) if has_acc else "0"
 
         conds, params = [], []
@@ -896,6 +908,12 @@ def find_lab_offerings(
         )
     return _wrap(stamp, {
         "unit": "lab test offerings (host x method rows; distinct_hosts_matching counts hosts)",
+        "accreditation_note": (
+            "live_accreditation_count counts non-withdrawn certificate rows matched by "
+            "exact site_id (owned by host_org_id) and method_id only. Scope restrictions "
+            "and dates stay separate in find_lab_accreditations / get_record('LAC-...'), "
+            "and a match does not confirm current accreditation status (SCHEMA §4.25)."
+        ),
         "filters": {
             "query": q, "method": meth, "family": fam, "state": st,
             "access_mode": mode, "accredited_only": accredited_only,
@@ -995,10 +1013,12 @@ def find_lab_accreditations(
     """Search lab accreditation certificates (`lab_accreditations` joined to sites,
     operating orgs, and `accreditation_scope_methods`; SCHEMA §4.25). Accreditation
     scopes are independent from `lab_test_offerings`: a method on an accredited scope
-    is NOT automatically a stated outside-customer offering. `method` filters by
-    TST-###### or normalized standard code substring (e.g. 'ASTM D638'); `accreditor`
-    matches e.g. 'A2LA'; `state` filters site state; `commercial_code` filters A2LA
-    commercial code ('C1', 'C2', 'C3'). Unit = lab accreditation certificates."""
+    is NOT automatically a stated outside-customer offering, and certificate dates
+    (`scope_date`, `valid_to`, `observed_date`) do not confirm current accreditation
+    status. `method` filters by TST-###### or normalized standard code substring
+    (e.g. 'ASTM D638'); `accreditor` matches e.g. 'A2LA'; `state` filters site state;
+    `commercial_code` filters A2LA commercial code ('C1', 'C2', 'C3'). Unit = lab
+    accreditation certificates."""
     meth, accr, st, ccode = _s(method), _s(accreditor), _s(state), _s(commercial_code)
     limit = _limit(limit, 50)
     with _session() as (con, stamp):

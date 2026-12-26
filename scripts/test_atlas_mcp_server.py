@@ -821,6 +821,77 @@ class LabFinderToolsTests(unittest.TestCase):
         self.assertEqual(lac["scope_methods_total"], 2)
         self.assertEqual(lac["organization"]["org_id"], "ORG-000001")
 
+    def test_accreditation_requires_exact_site_and_keeps_scope_distinct(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "site_match.db"
+            shutil.copy2(self.db, db)
+            srv.configure(db)
+            self.addCleanup(srv.configure, self.db)
+
+            # Give offering and scope distinct restrictions to confirm separation
+            with contextlib.closing(sqlite3.connect(db)) as con:
+                con.execute(
+                    "UPDATE lab_test_offerings SET restrictions='Offer restriction only' "
+                    "WHERE offering_id='LTO-000001'"
+                )
+                con.execute(
+                    "UPDATE accreditation_scope_methods SET restrictions='Scope footnote 1' "
+                    "WHERE scope_method_id='LSM-000001'"
+                )
+                con.commit()
+
+            # (a) Blank / NULL / whitespace site_id on same host with live scope -> excluded
+            for bad_site in ("", None, "   ", "SITE-000005", "SITE-999999", "SITE-000004"):
+                with self.subTest(site_id=bad_site):
+                    with contextlib.closing(sqlite3.connect(db)) as con:
+                        con.execute(
+                            "UPDATE lab_test_offerings SET site_id=? WHERE offering_id='LTO-000001'",
+                            (bad_site,),
+                        )
+                        con.commit()
+                    r_acc = srv.find_lab_offerings(method="D638", accredited_only=True)
+                    self.assertEqual((r_acc["total_matching"], r_acc["rows"]), (0, []))
+                    r_all = srv.find_lab_offerings(method="D638")
+                    lto1 = next(x for x in r_all["rows"] if x["offering_id"] == "LTO-000001")
+                    self.assertEqual(lto1["live_accreditation_count"], 0)
+                    rec = srv.get_record("LTO-000001")
+                    self.assertNotIn("accreditations", rec)
+                    self.assertNotIn("scope_methods", rec)
+
+            # (b) Cross-org site_id (site belongs to ORG-000001, offering host is ORG-000002) -> excluded
+            with contextlib.closing(sqlite3.connect(db)) as con:
+                con.execute(
+                    "UPDATE lab_test_offerings SET site_id='SITE-000001', host_org_id='ORG-000002' "
+                    "WHERE offering_id='LTO-000001'"
+                )
+                con.commit()
+            self.assertEqual(srv.find_lab_offerings(method="D638", accredited_only=True)["total_matching"], 0)
+
+            # (c) Exact matching site_id (owned by host_org_id) + method -> passing control
+            with contextlib.closing(sqlite3.connect(db)) as con:
+                con.execute(
+                    "UPDATE lab_test_offerings SET site_id='SITE-000001', host_org_id='ORG-000001' "
+                    "WHERE offering_id='LTO-000001'"
+                )
+                con.commit()
+            r_ok = srv.find_lab_offerings(method="ASTM D 638", accredited_only=True)
+            self.assertEqual([x["offering_id"] for x in r_ok["rows"]], ["LTO-000001"])
+            row = r_ok["rows"][0]
+            self.assertEqual(row["live_accreditation_count"], 1)
+
+            # (d) Scope restrictions and certificate dates stay distinct from offering
+            self.assertEqual(row["restrictions"], "Offer restriction only")
+            self.assertNotIn("Scope footnote 1", str(row))
+            self.assertNotIn("scope_date", row)
+            self.assertNotIn("valid_to", row)
+            self.assertIn("does not confirm current accreditation status", r_ok["accreditation_note"])
+            lac = srv.get_record("LAC-000001")
+            self.assertEqual(lac["record"]["scope_date"], "2026-05-18")
+            self.assertEqual(lac["record"]["valid_to"], "2028-01-31")
+            self.assertEqual(lac["record"]["observed_date"], "2026-12-14")
+            sm1 = next(x for x in lac["scope_methods"] if x["scope_method_id"] == "LSM-000001")
+            self.assertEqual(sm1["restrictions"], "Scope footnote 1")
+
     def test_planted_missing_tables_in_legacy_db_fail_closed(self):
         with tempfile.TemporaryDirectory() as td:
             old_db = Path(td) / "legacy.db"
