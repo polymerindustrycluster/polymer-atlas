@@ -1,0 +1,4 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-020006,*record*,verified,EVD-485833
+sites,SITE-020006,street_address,verified,EVD-485834
+sites,SITE-020006,site_type,verified,EVD-485835
