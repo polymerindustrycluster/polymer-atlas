@@ -1,0 +1,12 @@
+org_id,display_name,shard,website,triage_status,candidate_lead,notes
+ORG-000047,Smithers,data/organizations_OH.csv,https://smithers.com,BOT_WALL_REVERIFY,https://www.smithers.com/news,HTTP 403 bot wall from VM egress; verified existing newsroom URL via search index — re-verify from residential egress before applying (AGENTS.md §2.8)
+ORG-000052,Harwick Standard,data/organizations_OH.csv,https://harwickstandard.com,DOMAIN_MIGRATION_LEAD,https://harwick.com/,Recorded website harwickstandard.com timed out; active site appears at harwick.com — queue website-update evidence check first before V-58 newsroom check
+ORG-000097,BioVerde,data/organizations_TX.csv,https://bioverde.us,DOMAIN_MIGRATION_LEAD,https://bioverdegroup.com/,bioverde.us forwards/references bioverdegroup.com (which has a NEWS nav item) — queue website-update evidence check first before V-58 newsroom check
+ORG-001843,Kumho Tire,data/organizations_OH.csv,https://kumhotire.com,LOCALE_SPA_NEWSROOM,https://www.kumhotire.com/en-ca/brd/press/list.do,US path redirects to /en/index.do; locale-routed JS press room needs residential browser check for US press path
+ORG-000682,Aries Science and Technology LLC,data/organizations_OH.csv,https://ariesst.com,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public /news /blog or RSS feed found within 6-fetch cap
+ORG-002068,Chemstress,data/organizations_OH.csv,https://www.chemstress.com,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; service-brochure site with no public newsroom or RSS feed found
+ORG-000349,Full Circle Technologies,data/organizations_OH.csv,https://fullcircle-tech.com,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
+ORG-000456,NFM Welding Engineers Inc.,data/organizations_OH.csv,https://www.nfm.net/,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
+ORG-001501,Polymer Valley Chemicals,data/organizations_OH.csv,https://polymervalleychemicals.com/,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
+ORG-000528,Promerus,data/organizations_OH.csv,https://www.promerus.com/,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; technical PDF library only, no public newsroom or RSS feed found
+ORG-002069,Summit Glove,data/organizations_OH.csv,https://www.summitglove.com,NO_PUBLIC_NEWSROOM_PAGE,,Homepage fetched cleanly; no public newsroom or RSS feed found within 6-fetch cap
