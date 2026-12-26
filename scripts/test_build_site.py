@@ -1003,7 +1003,7 @@ class DirectoryFixtureTest(unittest.TestCase):
                     r"(process|material) PDF (pp?\. [0-9]+(?: and [0-9]+)?), premises PDF p\. ([0-9]+)",
                     row["source_ref"]).groups()
                 label = kind.capitalize() + " in filing" + (" · Pilot unit only" if eid == "EVD-483452" else "")
-                url = "https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid=" + doc
+                url = "https://h14221.hylandcloudgov.com/publicportal/ViewDocument.aspx?docid=" + doc
                 out = render(row, sites[row["record_id"]])
                 self.assertEqual(re.findall(r'href="([^"]*)"', out), [url])
                 self.assertEqual(out, (
@@ -1026,7 +1026,7 @@ class DirectoryFixtureTest(unittest.TestCase):
             row = rows[eid]
             out = render(row, sites[row["record_id"]])
             self.assertIn(f"<td>{label}</td>", out)
-            self.assertIn(f'href="https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid={doc}"', out)
+            self.assertIn(f'href="https://h14221.hylandcloudgov.com/publicportal/ViewDocument.aspx?docid={doc}"', out)
             self.assertIn("Ohio EPA permit " + permit, out)
             self.assertIn("PDF " + pages, out)
             self.assertIn(row["observed_date"], out)

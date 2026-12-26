@@ -1,0 +1,2463 @@
+{
+  "manifest_version": 1,
+  "provenance": {
+    "source_commit": "d5988c7403b42de6ef2ea4a89c5ac5df5b19ec15",
+    "raw_api_response_saved": false,
+    "note": "Frozen from original 87-FEI packet CSVs at d5988c7403b42de6ef2ea4a89c5ac5df5b19ec15. No raw openFDA JSON response is retained in this repo; offline checks verify packet consistency only and confer no registry approval.",
+    "original_proposed_csv_sha256": "8ab57f0f55024aefcbf244872611887111b25554cdeba9c2980add3ca3e577dc",
+    "original_review_leads_csv_sha256": "9ea6e7c32d39783f1e78c5ec96933466f00bfafb1ea46118a251fdafb53db54b"
+  },
+  "reconciliation": {
+    "original_proposed_rows": 48,
+    "original_lead_rows": 45,
+    "original_unique_feis": 87,
+    "dropped_bindings": [
+      {
+        "org_id": "ORG-000869",
+        "site_id": "SITE-000937",
+        "fda_fei": "3016261131",
+        "reason": "exact legal-name rule preserves 'usa' token; 'Guardian Medical' no longer matches 'GUARDIAN MEDICAL USA, INC'"
+      }
+    ],
+    "retained_proposed_rows": 38,
+    "retained_lead_rows": 54,
+    "retained_unique_feis": 86,
+    "retained_unique_lead_feis": 48
+  },
+  "fda_records": {
+    "1000122527": {
+      "fda_fei": "1000122527",
+      "fda_reg_num": "1528440",
+      "fda_name": "FARETEC, INC.",
+      "fda_owner_operator": "FARETEC, INC.",
+      "fda_street": "1610 W. JACKSON ST. No. 6",
+      "fda_city": "Painesville",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Device in the United States for Export Only;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "BTQ;BYG;CAE;EWD;FMR;FPO;FPP;FQM",
+      "fda_sample_devices": "Gauze / Sponge,Nonresorbable For External Use | Airway, Oropharyngeal, Anesthesiology | Stretcher, Patient Restraint",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000122527&limit=1"
+    },
+    "1000122656": {
+      "fda_fei": "1000122656",
+      "fda_reg_num": "1528319",
+      "fda_name": "UNITED STATES ENDOSCOPY GROUP, INC.",
+      "fda_owner_operator": "STERIS Corporation",
+      "fda_street": "5976 Heisley Rd",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "BWN;EYK;FBK;FCG;FCH;FCL;FCX;FDF",
+      "fda_sample_devices": "Syringe, Balloon Inflation, Exempt | Container, Specimen, Sterile | Endoscope Channel Accessory",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000122656&limit=1"
+    },
+    "1000122772": {
+      "fda_fei": "1000122772",
+      "fda_reg_num": "1528142",
+      "fda_name": "VOLK OPTICAL INC.",
+      "fda_owner_operator": "VOLK OPTICAL INC.",
+      "fda_street": "7893 ENTERPRISE DR.",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "ERA;FSO;HJK;HJL;HKI;HKS;HLJ;HMG",
+      "fda_sample_devices": "Camera, Ophthalmic, Ac-Powered | Prism, Gonioscopic | Ring, Ophthalmic (Flieringa)",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000122772&limit=1"
+    },
+    "1000136230": {
+      "fda_fei": "1000136230",
+      "fda_reg_num": "1528710",
+      "fda_name": "PERMA LABORATORIES",
+      "fda_owner_operator": "PERMA LABORATORIES",
+      "fda_street": "120 Wakefield Run Blvd",
+      "fda_city": "Hinckley",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "EBO;EBP;EFT",
+      "fda_sample_devices": "Cleanser, Denture, Over The Counter | Denture Repair Kit | Reliner, Denture, Over The Counter",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000136230&limit=1"
+    },
+    "1000136245": {
+      "fda_fei": "1000136245",
+      "fda_reg_num": "1528695",
+      "fda_name": "CASCO MANUFACTURING SOLUTIONS, INC.",
+      "fda_owner_operator": "Casco Manufacturing Solutions, Inc",
+      "fda_street": "3107 SPRING GROVE AVE.",
+      "fda_city": "Cincinnati",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "CCX;FME;FMW;FNJ;FPP;FXP;FZM;HMD",
+      "fda_sample_devices": "Cover, Shoe, Operating-Room | Device, General Purpose, Microbiology, Diagnostic | Chair, Ophthalmic, Manual",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000136245&limit=1"
+    },
+    "1000149660": {
+      "fda_fei": "1000149660",
+      "fda_reg_num": "1529009",
+      "fda_name": "APS MATERIALS, INC.",
+      "fda_owner_operator": "APS Materials, Inc",
+      "fda_street": "4011 RIVERSIDE DR.",
+      "fda_city": "DAYTON",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Device in the United States for Export Only;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "HRY;HSB;HSD;JDC;JDI;JDL;JWH;KRO",
+      "fda_sample_devices": "Prosthesis, Hip, Semi-Constrained, Metal/Ceramic/Polymer, Cemented Or Non-Porous, Uncemented | Prosthesis, Hip, Constrained, Cemented Or Uncemented, Metal/Polymer | Prosthesis, Hip, Semi-Constrained, Metal/Polymer, Porous Uncemented",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000149660&limit=1"
+    },
+    "1000200989": {
+      "fda_fei": "1000200989",
+      "fda_reg_num": "1000200989",
+      "fda_name": "Paragon Medical - Dayton",
+      "fda_owner_operator": "Paragon Medical Inc.",
+      "fda_street": "4201 Little York Rd",
+      "fda_city": "Dayton",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "ETN;FZX;HBB;HSD;HSN;HSX;HSZ;HTQ",
+      "fda_sample_devices": "Stimulator, Nerve | Prosthesis, Knee, Femorotibial, Constrained, Cemented, Metal/Polymer | Appliance, Fixation, Spinal Interlaminal",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000200989&limit=1"
+    },
+    "1000515504": {
+      "fda_fei": "1000515504",
+      "fda_reg_num": "1530185",
+      "fda_name": "AMERIWATER LLC.",
+      "fda_owner_operator": "AMERIWATER LLC",
+      "fda_street": "3345 Stop 8 Rd",
+      "fda_city": "DAYTON",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device",
+      "fda_product_codes": "FIN;FIP",
+      "fda_sample_devices": "Subsystem, Water Purification | Tank, Holding, Dialysis",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1000515504&limit=1"
+    },
+    "1511629": {
+      "fda_fei": "1511629",
+      "fda_reg_num": "1511629",
+      "fda_name": "SURGICAL APPLIANCE INDUSTRIES, INC.",
+      "fda_owner_operator": "SURGICAL APPLIANCE INDUSTRIES, INC.",
+      "fda_street": "3960 ROSSLYN DR.",
+      "fda_city": "CINCINNATI",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "DWL;EXM;EXN;FQJ;FQL;FQM;FSD;HSR",
+      "fda_sample_devices": "Stocking, Medical Support (For General Medical Purposes) | Bandage, Elastic | Support, Hernia",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1511629&limit=1"
+    },
+    "1518293": {
+      "fda_fei": "1518293",
+      "fda_reg_num": "1518293",
+      "fda_name": "Liebel-Flarsheim Company LLC",
+      "fda_owner_operator": "Guerbet LLC / Liebel-Flarsheim Company LLC",
+      "fda_street": "2111 EAST GALBRAITH RD.",
+      "fda_city": "Cincinnati",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Remanufacture Medical Device",
+      "fda_product_codes": "DXT;FMF;FMG;FOX;IZQ",
+      "fda_sample_devices": "Injector And Syringe, Angiographic | Syringe, Piston | Stand, Infusion",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1518293&limit=1"
+    },
+    "1519132": {
+      "fda_fei": "1519132",
+      "fda_reg_num": "1519132",
+      "fda_name": "Nissha Medical Technologies (Ohio), Inc.",
+      "fda_owner_operator": "Nissha Medical Technologies",
+      "fda_street": "93 NORTH PLEASANT ST.",
+      "fda_city": "Norwalk",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "CCW;ETD;FAJ;FBK;FBO;FCL;FDC;FEO",
+      "fda_sample_devices": "Scissors, General, Surgical | Laparoscope, Gynecologic (And Accessories) | Hysteroscope (And Accessories)",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1519132&limit=1"
+    },
+    "1519375": {
+      "fda_fei": "1519375",
+      "fda_reg_num": "1519375",
+      "fda_name": "THE HYGENIC COMPANY, LLC",
+      "fda_owner_operator": "The Hygenic Company, LLC",
+      "fda_street": "1245 HOME AVE.",
+      "fda_city": "Akron",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "EIE;FAQ;FQM;GAX;HRW;IMD;IME;IOD",
+      "fda_sample_devices": "Pack, Hot Or Cold, Reusable | Components, Exercise | Joint, Ankle, External Brace",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1519375&limit=1"
+    },
+    "1522166": {
+      "fda_fei": "1522166",
+      "fda_reg_num": "1522166",
+      "fda_name": "WillowWood Global LLC",
+      "fda_owner_operator": "WillowWood Global LLC",
+      "fda_street": "15441 SCIOTO DARBY RD.",
+      "fda_city": "Mt Sterling",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "GXY;IPM;IQO;ISH;ISP;ISS;ISY",
+      "fda_sample_devices": "Prosthesis, Thigh Socket, External Component | Component, External, Limb, Ankle/Foot | Device, Prosthesis Alignment",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1522166&limit=1"
+    },
+    "1522875": {
+      "fda_fei": "1522875",
+      "fda_reg_num": "1522875",
+      "fda_name": "KAPP SURGICAL, INC.",
+      "fda_owner_operator": "KAPP SURGICAL, INC.",
+      "fda_street": "4919 Warrensville Center Rd",
+      "fda_city": "Cleveland",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device",
+      "fda_product_codes": "DWS;DXC;FFP;FZO;GAD;GDG;GDJ;GDZ",
+      "fda_sample_devices": "Reamer | Rasp | Awl",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1522875&limit=1"
+    },
+    "1523547": {
+      "fda_fei": "1523547",
+      "fda_reg_num": "1523547",
+      "fda_name": "P.C.P. CHAMPION",
+      "fda_owner_operator": "SURGICAL APPLIANCE INDUSTRIES, INC.",
+      "fda_street": "1311 S 2nd St",
+      "fda_city": "RIPLEY",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "FMP;FMW;FNP;FOB;FQJ;HSR;HSS;IKX",
+      "fda_sample_devices": "Aid, Transfer | Orthosis, Abdominal | Protector, Skin Pressure",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1523547&limit=1"
+    },
+    "1523560": {
+      "fda_fei": "1523560",
+      "fda_reg_num": "1523560",
+      "fda_name": "REMINGTON PRODUCTS COMPANY LLC",
+      "fda_owner_operator": "REMINGTON PRODUCTS COMPANY LLC",
+      "fda_street": "961 Seville Rd",
+      "fda_city": "WADSWORTH",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device",
+      "fda_product_codes": "IQI;ITW;NOC",
+      "fda_sample_devices": "Orthosis, Limb Brace | Joint, Ankle, External Brace | Splint, Extremity, Non-Inflatable, External, Non-Sterile",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1523560&limit=1"
+    },
+    "1523845": {
+      "fda_fei": "1523845",
+      "fda_reg_num": "1523845",
+      "fda_name": "THERMO FISHER SCIENTIFIC (ASHEVILLE) LLC",
+      "fda_owner_operator": "THERMO FISHER SCIENTIFIC INC.",
+      "fda_street": "401 MILLCREEK RD.",
+      "fda_city": "MARIETTA",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "JRM;JRQ;JTM;JTQ;KSE;LXG;MQG",
+      "fda_sample_devices": "Anaerobic Box Glove | Accessory, Assisted Reproduction | Shaker/Stirrer",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1523845&limit=1"
+    },
+    "1524213": {
+      "fda_fei": "1524213",
+      "fda_reg_num": "1524213",
+      "fda_name": "MERIDIAN BIOSCIENCE, INC.",
+      "fda_owner_operator": "MERIDIAN BIOSCIENCE, INC.",
+      "fda_street": "3471 River Hills Dr",
+      "fda_city": "Cincinnati",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "FMH;GMD;GMG;GMH;GMI;GMJ;GMK;GMZ",
+      "fda_sample_devices": "Enzyme Linked Immunosorbent Assay, Coccidioides Immitis | Enzyme Linked Immunoabsorbent Assay, Rotavirus | Formulations, Mercuric Chloride For Tissue",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1524213&limit=1"
+    },
+    "1525728": {
+      "fda_fei": "1525728",
+      "fda_reg_num": "1525728",
+      "fda_name": "ASHTON PUMPMATIC, INC.",
+      "fda_owner_operator": "ASHTON PUMPMATIC, INC.",
+      "fda_street": "7670 McEwen Rd",
+      "fda_city": "Dayton",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "GGY",
+      "fda_sample_devices": "Pipette, Diluting",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1525728&limit=1"
+    },
+    "1525838": {
+      "fda_fei": "1525838",
+      "fda_reg_num": "1525838",
+      "fda_name": "ABRASIVE TECHNOLOGY, LLC",
+      "fda_owner_operator": "ABRASIVE TECHNOLOGY, LLC",
+      "fda_street": "8400 Green Meadows Drive N.",
+      "fda_city": "LEWIS CENTER",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "DZA;DZP;EHJ;EHK;EHL;EHM;EJL;EJR",
+      "fda_sample_devices": "Point, Abrasive | Instrument, Diamond, Dental | Strip, Polishing Agent",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1525838&limit=1"
+    },
+    "1526012": {
+      "fda_fei": "1526012",
+      "fda_reg_num": "1526012",
+      "fda_name": "APPLIED MEDICAL TECHNOLOGY, INC.",
+      "fda_owner_operator": "APPLIED MEDICAL TECHNOLOGY, INC.",
+      "fda_street": "8006 Katherine Blvd",
+      "fda_city": "Brecksville",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Device in the United States for Export Only;Manufacture Medical Device",
+      "fda_product_codes": "CCK;EXD;FTY;GAD;GAT;GCJ;GCX;GEI",
+      "fda_sample_devices": "Tape, Measuring, Rulers And Calipers | Laparoscope, General & Plastic Surgery | Suture, Nonabsorbable, Synthetic, Polyethylene",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1526012&limit=1"
+    },
+    "1526072": {
+      "fda_fei": "1526072",
+      "fda_reg_num": "1526072",
+      "fda_name": "GOTTFRIED MEDICAL, INC.",
+      "fda_owner_operator": "GOTTFRIED MEDICAL, INC.",
+      "fda_street": "2920 Centennial Rd",
+      "fda_city": "Toledo",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "DWL;FQL;MDA",
+      "fda_sample_devices": "Stocking, Medical Support (To Prevent Pooling Of Blood In Legs) | Stocking, Medical Support (For General Medical Purposes) | Elastomer, Silicone, For Scar Management",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1526072&limit=1"
+    },
+    "1526350": {
+      "fda_fei": "1526350",
+      "fda_reg_num": "1526350",
+      "fda_name": "ZIMMER SURGICAL, INC.",
+      "fda_owner_operator": "ZIMMER, INC.",
+      "fda_street": "200 WEST OHIO AVE.",
+      "fda_city": "Dover",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Device in the United States for Export Only;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "FLH;FQH;FWZ;FXY;FYA;FZW;GCY;GFA",
+      "fda_sample_devices": "Sleeve, Limb, Compressible | Operating Room Accessories Table Tray | Apparatus, Suction, Ward Use, Portable, Ac-Powered",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1526350&limit=1"
+    },
+    "1526542": {
+      "fda_fei": "1526542",
+      "fda_reg_num": "1526542",
+      "fda_name": "So-Low Environmental Equip. Co.,Inc.",
+      "fda_owner_operator": "SO-LOW ENVIROMENTAL EQUIP CO., INC.",
+      "fda_street": "10310 Spartan Drive",
+      "fda_city": "Cincinnati",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "JRM",
+      "fda_sample_devices": "Freezer",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1526542&limit=1"
+    },
+    "1526605": {
+      "fda_fei": "1526605",
+      "fda_reg_num": "1526605",
+      "fda_name": "FRANTZ MEDICAL DEVELOPMENT, LTD.",
+      "fda_owner_operator": "FRANTZ MEDICAL DEVELOPMENT LTD.",
+      "fda_street": "7740 METRIC DR.",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "FOX;LKB;NBH",
+      "fda_sample_devices": "Pad, Alcohol, Device Disinfectant | Stand, Infusion | Accessories, Arthroscopic",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1526605&limit=1"
+    },
+    "1526854": {
+      "fda_fei": "1526854",
+      "fda_reg_num": "1526854",
+      "fda_name": "BIONIX, LLC",
+      "fda_owner_operator": "BIONIX, LLC",
+      "fda_street": "1670 Indianwood Circle",
+      "fda_city": "Maumee",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "EPY;FNY;FZT;ILC;JYG;JZF;KAE;KAK",
+      "fda_sample_devices": "Cutter, Surgical | Utensil, Eating | Tube, Ear Suction",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1526854&limit=1"
+    },
+    "1527181": {
+      "fda_fei": "1527181",
+      "fda_reg_num": "1527181",
+      "fda_name": "POLYMER CONCEPTS, INC.",
+      "fda_owner_operator": "Polymer Concepts Inc",
+      "fda_street": "7555 TYLER BLVD STE 1",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "FMP;IMP;LWG",
+      "fda_sample_devices": "Surgical Table Cushion | Cushion, Wheelchair | Protector, Skin Pressure",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1527181&limit=1"
+    },
+    "1527493": {
+      "fda_fei": "1527493",
+      "fda_reg_num": "1527493",
+      "fda_name": "KILTEX CORP.",
+      "fda_owner_operator": "KILTEX CORP.",
+      "fda_street": "2064 KILLIAN  ROAD",
+      "fda_city": "Akron",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "HKY;IYO",
+      "fda_sample_devices": "Tonometer, Manual | System, Imaging, Pulsed Echo, Ultrasonic",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1527493&limit=1"
+    },
+    "1527616": {
+      "fda_fei": "1527616",
+      "fda_reg_num": "1527616",
+      "fda_name": "SMITHERS MEDICAL PRODUCTS, INC.",
+      "fda_owner_operator": "SMITHERS MEDICAL PRO",
+      "fda_street": "4850 HOSSLER DRIVE NW",
+      "fda_city": "North Canton",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "CCX",
+      "fda_sample_devices": "Support, Patient Position",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1527616&limit=1"
+    },
+    "1527821": {
+      "fda_fei": "1527821",
+      "fda_reg_num": "1527821",
+      "fda_name": "STERIS CORPORATION",
+      "fda_owner_operator": "STERIS Corporation",
+      "fda_street": "5960 Heisley Road",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility",
+      "fda_product_codes": "FEB;MED;MLR;NIH",
+      "fda_sample_devices": "Sterilant, Medical Devices | Disinfectant, Subsystem, Water Purification | Sterilizer, Chemical",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1527821&limit=1"
+    },
+    "1527846": {
+      "fda_fei": "1527846",
+      "fda_reg_num": "1527846",
+      "fda_name": "JULIUS ZORN, INC.",
+      "fda_owner_operator": "JULIUS ZORN GMBH",
+      "fda_street": "3690 ZORN DRIVE",
+      "fda_city": "CUYAHOGA FALLS",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "FQL;FQM;IOY;IPM;IQO;JFC;KGX;MDR",
+      "fda_sample_devices": "Tape And Bandage, Adhesive | Stocking, Medical Support (For General Medical Purposes) | Binder, Medical, Therapeutic",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:1527846&limit=1"
+    },
+    "2416455": {
+      "fda_fei": "2416455",
+      "fda_reg_num": "2416455",
+      "fda_name": "COLTENE/WHALEDENT INC.",
+      "fda_owner_operator": "Coltene/Whaledent AG",
+      "fda_street": "235 Ascot Pkwy",
+      "fda_city": "CUYAHOGA FALLS",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Device in the United States for Export Only;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "DZA;DZM;DZN;DZP;EAT;EBL;EBZ;EEF",
+      "fda_sample_devices": "Agent, Polishing, Abrasive, Oral Cavity | Activator, Ultraviolet, For Polymerization | Cleanser, Root Canal",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:2416455&limit=1"
+    },
+    "3000206198": {
+      "fda_fei": "3000206198",
+      "fda_reg_num": "1530224",
+      "fda_name": "Beacon Biosignals - Cleveland Site",
+      "fda_owner_operator": "Beacon Biosignals, Inc.",
+      "fda_street": "4415 Euclid Ave Ste 400",
+      "fda_city": "CLEVELAND",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "GWQ;KGX;OLV;OUG",
+      "fda_sample_devices": "Standard Polysomnograph With Electroencephalograph | Full-Montage Standard Electroencephalograph | Medical Device Data System",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3000206198&limit=1"
+    },
+    "3000251274": {
+      "fda_fei": "3000251274",
+      "fda_reg_num": "3000251274",
+      "fda_name": "STERIS Corporation",
+      "fda_owner_operator": "STERIS Corporation",
+      "fda_street": "6515 HOPKINS RD.",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Device in the United States for Export Only;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "FEB;FRC;JOJ;MED;MNL;NZA;OWP;PUP",
+      "fda_sample_devices": "Sterilant, Medical Devices | Endoscope Maintenance System | Indicator, Biological Sterilization Process",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3000251274&limit=1"
+    },
+    "3000718985": {
+      "fda_fei": "3000718985",
+      "fda_reg_num": "1530530",
+      "fda_name": "TROY INNOVATIVE INSTRUMENTS CO LLC",
+      "fda_owner_operator": "TROY INNOVATIVE INSTRUMENTS CO LLC",
+      "fda_street": "15111 WHITE RD",
+      "fda_city": "MIDDLEFIELD",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "GFC;HAO;HTJ;HTO;HTW;HTZ;HWJ;HWR",
+      "fda_sample_devices": "Intervertebral Fusion Device With Bone Graft, Lumbar | Intervertebral Fusion Device With Bone Graft, Cervical | Bit, Drill",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3000718985&limit=1"
+    },
+    "3001236129": {
+      "fda_fei": "3001236129",
+      "fda_reg_num": "1530561",
+      "fda_name": "KLARITY MEDICAL PRODUCTS, LLC",
+      "fda_owner_operator": "KLARITY MEDICAL PRODUCTS, LLC",
+      "fda_street": "600 Industrial Pkwy",
+      "fda_city": "Heath",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "EBG;ELW;ILH;IWY;IYE",
+      "fda_sample_devices": "Splint, Hand, And Components | Accelerator, Linear, Medical | Material, Impression",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3001236129&limit=1"
+    },
+    "3002303166": {
+      "fda_fei": "3002303166",
+      "fda_reg_num": "3002303166",
+      "fda_name": "KENT ELASTOMER PRODUCTS, INC.",
+      "fda_owner_operator": "KENT ELASTOMER PRODUCTS, INC.",
+      "fda_street": "1500 Saint Clair Ave",
+      "fda_city": "KENT",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "GBW;PUI",
+      "fda_sample_devices": "Drape, Surgical, Exempt | Catheter, Peritoneal",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3002303166&limit=1"
+    },
+    "3002498892": {
+      "fda_fei": "3002498892",
+      "fda_reg_num": "3002498892",
+      "fda_name": "THEKEN COMPANIES, LLC",
+      "fda_owner_operator": "Theken Companies, LLC",
+      "fda_street": "1800 Triplett Blvd",
+      "fda_city": "Akron",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device",
+      "fda_product_codes": "FSM;FZX;FZY;GAD;GFI;HTD;HTJ;HTO",
+      "fda_sample_devices": "Instrument, Cutting, Orthopedic | Orthopedic Manual Surgical Instrument | Guide, Surgical, Instrument",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3002498892&limit=1"
+    },
+    "3002614024": {
+      "fda_fei": "3002614024",
+      "fda_reg_num": "1530951",
+      "fda_name": "MASS Rehab Inc.",
+      "fda_owner_operator": "MASS Rehab, Inc.",
+      "fda_street": "2301 Dryden Rd",
+      "fda_city": "Moraine",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "IOD",
+      "fda_sample_devices": "Components, Exercise",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3002614024&limit=1"
+    },
+    "3002754225": {
+      "fda_fei": "3002754225",
+      "fda_reg_num": "3002754225",
+      "fda_name": "Emergency Products & Research, Inc.",
+      "fda_owner_operator": "Emergency Products & Research, Inc.",
+      "fda_street": "890 WEST MAIN STREET",
+      "fda_city": "KENT",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "FMQ;FPP;HSP;IQF;NOC",
+      "fda_sample_devices": "Stretcher, Hand-Carried | Splint, Traction | Restraint, Protective",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3002754225&limit=1"
+    },
+    "3002768455": {
+      "fda_fei": "3002768455",
+      "fda_reg_num": "1531062",
+      "fda_name": "E-BEAM SERVICES, INC.",
+      "fda_owner_operator": "E-BEAM Services, Inc.",
+      "fda_street": "2775 HENKLE DR.",
+      "fda_city": "LEBANON",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Sterilize Medical Device for Another Party (Contract Sterilizer)",
+      "fda_product_codes": "DXC;FMH;FRO;GKT;HBL;HFW;JKA;KDT",
+      "fda_sample_devices": "Dressing, Wound, Drug | Hemostatic Wound Dressing With Thrombin Or Other Biologics | Dressing, Wound, Hydrophilic",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3002768455&limit=1"
+    },
+    "3002993297": {
+      "fda_fei": "3002993297",
+      "fda_reg_num": "1531174",
+      "fda_name": "NORWOOD MEDICAL LLC",
+      "fda_owner_operator": "Norwood Medical",
+      "fda_street": "2122 Winners Circle",
+      "fda_city": "Dayton",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "FZX;GAD;GAM;GAW;GCJ;GDW;GEA;HIF",
+      "fda_sample_devices": "System, Surgical, Computer Controlled Instrument | Insufflator, Laparoscopic | Prosthesis, Knee, Patellofemorotibial, Semi-Constrained, Cemented, Polymer/Metal/Polymer",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3002993297&limit=1"
+    },
+    "3003007759": {
+      "fda_fei": "3003007759",
+      "fda_reg_num": "3003007759",
+      "fda_name": "Health-Mor, Inc",
+      "fda_owner_operator": "Health-Mor, Inc.",
+      "fda_street": "1 American Way",
+      "fda_city": "Brooklyn",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "FRF",
+      "fda_sample_devices": "Cleaner, Air, Medical Recirculating",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3003007759&limit=1"
+    },
+    "3003653126": {
+      "fda_fei": "3003653126",
+      "fda_reg_num": "3003653126",
+      "fda_name": "MatPLUS, LTD",
+      "fda_owner_operator": "MatPLUS LTD",
+      "fda_street": "76 Burton St",
+      "fda_city": "Painesville",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "FXW;ITW;KNP;KYS",
+      "fda_sample_devices": "Shoes, Operating-Room | Joint, Ankle, External Brace | Orthosis, Corrective Shoe",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3003653126&limit=1"
+    },
+    "3003715548": {
+      "fda_fei": "3003715548",
+      "fda_reg_num": "3003715548",
+      "fda_name": "MERRYWEATHER FOAM , INC.",
+      "fda_owner_operator": "Merryweather Foam, Inc.",
+      "fda_street": "11 BROWN ST",
+      "fda_city": "Barberton",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "BRW;CCX;FMP",
+      "fda_sample_devices": "Support, Patient Position | Protector, Dental | Protector, Skin Pressure",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3003715548&limit=1"
+    },
+    "3003950207": {
+      "fda_fei": "3003950207",
+      "fda_reg_num": "3003950207",
+      "fda_name": "STERIS Corporation",
+      "fda_owner_operator": "STERIS Corporation",
+      "fda_street": "6100 Heisley Rd",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "FEB;FQO;JOJ;MED;MLR;NZA;PUP;SDC",
+      "fda_sample_devices": "Sterilizer, Chemical | Sterilant, Medical Devices | Indicator, Physical/Chemical Sterilization Process",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3003950207&limit=1"
+    },
+    "3004080920": {
+      "fda_fei": "3004080920",
+      "fda_reg_num": "3004080920",
+      "fda_name": "STERIS CORPORATION",
+      "fda_owner_operator": "STERIS Corporation",
+      "fda_street": "9325 Pinecone Drive",
+      "fda_city": "Mentor",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Device in the United States for Export Only;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "DXT;FRC;FRG;JOJ;JRG;KCT;MDM;MNL",
+      "fda_sample_devices": "Sterilization Wrap Containers, Trays, Cassettes & Other Accessories | Indicator, Biological Sterilization Process | Wrap, Sterilization",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3004080920&limit=1"
+    },
+    "3004995608": {
+      "fda_fei": "3004995608",
+      "fda_reg_num": "3004995608",
+      "fda_name": "KENT ELASTOMER PRODUCTS, INC",
+      "fda_owner_operator": "KENT ELASTOMER PRODUCTS, INC.",
+      "fda_street": "3890 MOGADORE INDUSTRIAL PRKWY",
+      "fda_city": "MOGADORE",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "GAX",
+      "fda_sample_devices": "Tourniquet, Nonpneumatic",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3004995608&limit=1"
+    },
+    "3005529799": {
+      "fda_fei": "3005529799",
+      "fda_reg_num": "3005529799",
+      "fda_name": "TOSOH BIOSCIENCE, INC.",
+      "fda_owner_operator": "TOSOH BIOSCIENCE",
+      "fda_street": "3600 Gantz Rd",
+      "fda_city": "Grove City",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "CDD;CDP;CDZ;CEC;CEP;CEW;CFL;CFP",
+      "fda_sample_devices": "Single (Specified) Analyte Controls (Assayed And Unassayed) | Test, Hiv Detection | Products, Red-Cell Lysing Products",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3005529799&limit=1"
+    },
+    "3005693266": {
+      "fda_fei": "3005693266",
+      "fda_reg_num": "3005693266",
+      "fda_name": "HOYA VISION CARE - CLEVELAND",
+      "fda_owner_operator": "Hoya Optical Labs of America, Inc.",
+      "fda_street": "94 PELRET INDUSTRIAL PKWY",
+      "fda_city": "BEREA",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "HQG",
+      "fda_sample_devices": "Lens, Spectacle, Non-Custom (Prescription)",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3005693266&limit=1"
+    },
+    "3005730446": {
+      "fda_fei": "3005730446",
+      "fda_reg_num": "3005730446",
+      "fda_name": "MEDICAL QUANT USA",
+      "fda_owner_operator": "Multi Radiance Medical",
+      "fda_street": "6521 Davis Industrial Pkwy",
+      "fda_city": "Solon",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "GEX;GZJ;ILO;ILY;IRP;ISA;NHN",
+      "fda_sample_devices": "Lamp, Infrared, Therapeutic Heating | Powered Laser Surgical Instrument | Powered Light Based Laser Non-Thermal Instrument With Non-Heating Effect For Adjunctive Use In Pain Therapy",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3005730446&limit=1"
+    },
+    "3005831263": {
+      "fda_fei": "3005831263",
+      "fda_reg_num": "3005831263",
+      "fda_name": "DICK MEDICAL SUPPLY",
+      "fda_owner_operator": "DICK MEDICAL SUPPLY, LLC",
+      "fda_street": "1946 Camaro Avenue",
+      "fda_city": "COLUMBUS",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "FMQ;FMR;GDO;LRS;NOC;OKU;PXG",
+      "fda_sample_devices": "Device, Transfer, Patient, Manual | Emergency Obstetrical Kit | Applier, Surgical, Clip",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3005831263&limit=1"
+    },
+    "3005868392": {
+      "fda_fei": "3005868392",
+      "fda_reg_num": "3005868392",
+      "fda_name": "SYNAPSE BIOMEDICAL INC.",
+      "fda_owner_operator": "Synapse Biomedical Inc.",
+      "fda_street": "300 Artino Street",
+      "fda_city": "Oberlin",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device",
+      "fda_product_codes": "GZI;IPF;KQX;OIR",
+      "fda_sample_devices": "Goniometer, Ac-Powered | Stimulator, Muscle, Powered | Stimulator, Neuromuscular, External Functional",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3005868392&limit=1"
+    },
+    "3007141164": {
+      "fda_fei": "3007141164",
+      "fda_reg_num": "3007141164",
+      "fda_name": "HEITCO, INC.",
+      "fda_owner_operator": "Dott Foam Products LLC",
+      "fda_street": "1273 Lear Industrial Pkwy",
+      "fda_city": "Avon",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "IMP;KME;NOC;NSB",
+      "fda_sample_devices": "Splint, Extremity, Non-Inflatable, External, Non-Sterile | Patient Personal Hygiene Kit | Cushion, Wheelchair",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3007141164&limit=1"
+    },
+    "3007428065": {
+      "fda_fei": "3007428065",
+      "fda_reg_num": "3007428065",
+      "fda_name": "DIMCOGRAY CORP. DBA DG MEDICAL",
+      "fda_owner_operator": "DimcoGray Corp. DBA DG Medical",
+      "fda_street": "900 Dimco Way",
+      "fda_city": "Centerville",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "PKP",
+      "fda_sample_devices": "Immunoglobulin G (Igg) Infusion System",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3007428065&limit=1"
+    },
+    "3007644779": {
+      "fda_fei": "3007644779",
+      "fda_reg_num": "3007644779",
+      "fda_name": "RHINOSYSTEMS, INC.",
+      "fda_owner_operator": "RhinoSystems, Inc.",
+      "fda_street": "1 American Road",
+      "fda_city": "Brooklyn",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility",
+      "fda_product_codes": "CCQ;KCJ;KCO;KDQ;KMA;KYZ",
+      "fda_sample_devices": "Irrigator, Powered Nasal | Bottle, Collection, Vacuum | Nebulizer, Medicinal, Non-Ventilatory (Atomizer)",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3007644779&limit=1"
+    },
+    "3008341245": {
+      "fda_fei": "3008341245",
+      "fda_reg_num": "3008341245",
+      "fda_name": "BAY CORPORATION",
+      "fda_owner_operator": "Bay Corporation",
+      "fda_street": "867 Canterbury Rd",
+      "fda_city": "Westlake",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "BYX;CAM",
+      "fda_sample_devices": "Tubing, Pressure And Accessories | Yoke Assembly, Medical Gas",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3008341245&limit=1"
+    },
+    "3009336009": {
+      "fda_fei": "3009336009",
+      "fda_reg_num": "3009336009",
+      "fda_name": "IMPACT PRINTING AND DESIGN",
+      "fda_owner_operator": "Impact Printing and Design",
+      "fda_street": "4670 Groves Rd",
+      "fda_city": "Columbus",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "HWT",
+      "fda_sample_devices": "Template",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3009336009&limit=1"
+    },
+    "3009474606": {
+      "fda_fei": "3009474606",
+      "fda_reg_num": "3009474606",
+      "fda_name": "AMPAC HOLDINGS, LLC",
+      "fda_owner_operator": "Proampac",
+      "fda_street": "12025 TRICON RD",
+      "fda_city": "Cincinnati",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198",
+      "fda_product_codes": "NNI",
+      "fda_sample_devices": "Container, Specimen, Non-Sterile",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3009474606&limit=1"
+    },
+    "3009522026": {
+      "fda_fei": "3009522026",
+      "fda_reg_num": "3009522026",
+      "fda_name": "MABEL DENTAL LAB",
+      "fda_owner_operator": "Mabel Dental Lab",
+      "fda_street": "891 Graham Rd Ste C",
+      "fda_city": "Cuyahoga Falls",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "EKO;NSJ;NSK;NSO;NSP;NSQ",
+      "fda_sample_devices": "Restoration, Porcelain-Fused-To-Metal | Restoration, Porcelain | Restoration, Base Metal",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3009522026&limit=1"
+    },
+    "3010197296": {
+      "fda_fei": "3010197296",
+      "fda_reg_num": "3010197296",
+      "fda_name": "VisionAir Solutions",
+      "fda_owner_operator": "Theken Companies, LLC",
+      "fda_street": "1800 Triplett Blvd",
+      "fda_city": "Akron",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device",
+      "fda_product_codes": "NWA",
+      "fda_sample_devices": "Prosthesis, Tracheal, Preformed/Molded",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3010197296&limit=1"
+    },
+    "3010819851": {
+      "fda_fei": "3010819851",
+      "fda_reg_num": "1526550",
+      "fda_name": "PRENTKE ROMICH COMPANY",
+      "fda_owner_operator": "Prentke Romich Company",
+      "fda_street": "1022 Heyl Rd",
+      "fda_city": "WOOSTER",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "ILQ;KNO",
+      "fda_sample_devices": "Accessories, Wheelchair | System, Communication, Powered",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3010819851&limit=1"
+    },
+    "3010862763": {
+      "fda_fei": "3010862763",
+      "fda_reg_num": "3010864832",
+      "fda_name": "3D DENTAL DESINGS AND DEVELOPMENT",
+      "fda_owner_operator": "3D Dental Designs and  Development LLC",
+      "fda_street": "16781 chagrin blvd",
+      "fda_city": "Shaker Heights",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer);Repack or Relabel Medical Device",
+      "fda_product_codes": "DYH;DYN;DZA;DZM;DZN;EAM;EAT;EAX",
+      "fda_sample_devices": "Hemostatic Wound Dressing Without Thrombin Or Other Biologics | Scaler, Ultrasonic | Unit, Operative Dental, Accessories",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3010862763&limit=1"
+    },
+    "3010943128": {
+      "fda_fei": "3010943128",
+      "fda_reg_num": "3010943128",
+      "fda_name": "XPERIENCE ROBOTICS INC. D/B/A UGEN",
+      "fda_owner_operator": "Xperience Robotics Inc. d/b/a UGen",
+      "fda_street": "2020 Front St Ste 109",
+      "fda_city": "Cuyahoga Falls",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device",
+      "fda_product_codes": "QKC",
+      "fda_sample_devices": "Interactive Rehabilitation Exercise Device, Prescription Use",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3010943128&limit=1"
+    },
+    "3010949612": {
+      "fda_fei": "3010949612",
+      "fda_reg_num": "3010949612",
+      "fda_name": "ALPHAMICRON, INC",
+      "fda_owner_operator": "AlphaMicron, Inc",
+      "fda_street": "1950 State Route 59",
+      "fda_city": "Kent",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "HQY;HQZ",
+      "fda_sample_devices": "Sunglasses (Non-Prescription Including Photosensitive) | Frame, Spectacle",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3010949612&limit=1"
+    },
+    "3011035812": {
+      "fda_fei": "3011035812",
+      "fda_reg_num": "3011035812",
+      "fda_name": "SPR THERAPEUTICS, INC",
+      "fda_owner_operator": "Medtronic, Inc.",
+      "fda_street": "22901 MILLCREEK BLVD STE 500",
+      "fda_city": "Cleveland",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "NHI;SCN",
+      "fda_sample_devices": "Temporarily Implanted Peripheral Nerve Stimulation System For Sustained Pain Relief | Stimulator, Nerve, Electrical, Percutaneous (Pens), For Pain Relief",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3011035812&limit=1"
+    },
+    "3011170410": {
+      "fda_fei": "3011170410",
+      "fda_reg_num": "3011170410",
+      "fda_name": "SURGTECH, INC.",
+      "fda_owner_operator": "SurgTech, Inc.",
+      "fda_street": "24600 Center Ridge Road, Suite 195",
+      "fda_city": "Westlake",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device",
+      "fda_product_codes": "HRS;HWC;JDI;JWH;KWP;KWY;LPH;LZO",
+      "fda_sample_devices": "Prosthesis, Knee, Patellofemorotibial, Semi-Constrained, Cemented, Polymer/Metal/Polymer | Intervertebral Fusion Device With Bone Graft, Lumbar | Appliance, Fixation, Spinal Interlaminal",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3011170410&limit=1"
+    },
+    "3011706110": {
+      "fda_fei": "3011706110",
+      "fda_reg_num": "3011706110",
+      "fda_name": "ATRICURE, INC.",
+      "fda_owner_operator": "ATRICURE, INC.",
+      "fda_street": "7555 Innovation Way",
+      "fda_city": "Mason",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Remanufacture Medical Device;Repack or Relabel Medical Device;Reprocess Single-Use Device",
+      "fda_product_codes": "DQX;DQY;DWS;FTD;FZP;FZT;FZX;GAT",
+      "fda_sample_devices": "Electrosurgical, Cutting & Coagulation & Accessories | Device, Surgical, Cryogenic | Surgical Device, For Cutting, Coagulation, And/Or Ablation Of Tissue, Including Cardiac Tissue",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3011706110&limit=1"
+    },
+    "3012484616": {
+      "fda_fei": "3012484616",
+      "fda_reg_num": "3012484616",
+      "fda_name": "ENABLE INJECTIONS INC",
+      "fda_owner_operator": "Enable Injections",
+      "fda_street": "2863 East Sharon Road",
+      "fda_city": "Cincinnati",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device",
+      "fda_product_codes": "QLF",
+      "fda_sample_devices": "On-Body Injector",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3012484616&limit=1"
+    },
+    "3012736230": {
+      "fda_fei": "3012736230",
+      "fda_reg_num": "3012736230",
+      "fda_name": "B&B MOLDED PRODUCTS",
+      "fda_owner_operator": "B&B Molded Products",
+      "fda_street": "1250 Ottawa Ave.",
+      "fda_city": "Defiance",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Repack or Relabel Medical Device",
+      "fda_product_codes": "HEB;HHD",
+      "fda_sample_devices": "Tampon, Menstrual, Unscented | Pad, Menstrual, Unscented",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3012736230&limit=1"
+    },
+    "3013012623": {
+      "fda_fei": "3013012623",
+      "fda_reg_num": "3013012623",
+      "fda_name": "Viscus Biologics, LLC.",
+      "fda_owner_operator": "Viscus Biologics LLC",
+      "fda_street": "26309 Miles Road",
+      "fda_city": "Cleveland",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "FRO;IYE;KGN;NEU",
+      "fda_sample_devices": "Wound Dressing With Animal-Derived Material(S) | Dressing, Wound, Drug | Accelerator, Linear, Medical",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3013012623&limit=1"
+    },
+    "3014107733": {
+      "fda_fei": "3014107733",
+      "fda_reg_num": "3014107733",
+      "fda_name": "BUCKEYE MEDICAL TECHNOLOGIES LLC",
+      "fda_owner_operator": "Buckeye Medical Technologies LLC",
+      "fda_street": "405 Niles Cortland Rd SE, Ste 202",
+      "fda_city": "Warren",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "NHA",
+      "fda_sample_devices": "Abutment, Implant, Dental, Endosseous",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3014107733&limit=1"
+    },
+    "3014527909": {
+      "fda_fei": "3014527909",
+      "fda_reg_num": "3014527909",
+      "fda_name": "EARTHWALK ORTHOTICS ACQUISITION COMPANY, LLC",
+      "fda_owner_operator": "Earthwalk Orthotics Acquisition Company, LLC",
+      "fda_street": "500 VISTA AVE SE",
+      "fda_city": "Massillon",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "KNP",
+      "fda_sample_devices": "Orthosis, Corrective Shoe",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3014527909&limit=1"
+    },
+    "3015491441": {
+      "fda_fei": "3015491441",
+      "fda_reg_num": "3015491441",
+      "fda_name": "Formlabs Ohio, Inc.",
+      "fda_owner_operator": "Formlabs Inc.",
+      "fda_street": "27800 Lemoyne Rd",
+      "fda_city": "Millbury",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device",
+      "fda_product_codes": "DYT;EBG;EBH;EBI;HNB;KMY;MQC;NDP",
+      "fda_sample_devices": "Resin, Denture, Relining, Repairing, Rebasing | Positioner, Tooth, Preformed | Mouthguard, Prescription",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3015491441&limit=1"
+    },
+    "3016261131": {
+      "fda_fei": "3016261131",
+      "fda_reg_num": "3016261131",
+      "fda_name": "GUARDIAN MEDICAL USA, INC",
+      "fda_owner_operator": "Guardian Medical USA, LLC",
+      "fda_street": "11360 S Airfield Rd",
+      "fda_city": "Swanton",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "HRS;HSB;HTN;HWC;KTT;KWP;KWQ;MAX",
+      "fda_sample_devices": "Screw, Fixation, Bone | Plate, Fixation, Bone | Rod, Fixation, Intramedullary And Accessories",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3016261131&limit=1"
+    },
+    "3016609920": {
+      "fda_fei": "3016609920",
+      "fda_reg_num": "3016609920",
+      "fda_name": "VALENSIL",
+      "fda_owner_operator": "Valensil",
+      "fda_street": "34910 Commerce Way",
+      "fda_city": "Avon",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "OHP",
+      "fda_sample_devices": "Expiratory Resistance Valve, Intranasal, For Obstructive Sleep Apnea",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3016609920&limit=1"
+    },
+    "3017524825": {
+      "fda_fei": "3017524825",
+      "fda_reg_num": "3017524825",
+      "fda_name": "TRUE INDICATING LLC",
+      "fda_owner_operator": "True Indicating LLC",
+      "fda_street": "946 Kane St",
+      "fda_city": "Toledo",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "FRC;JOJ;MTC;QVB",
+      "fda_sample_devices": "Indicator, Physical/Chemical Sterilization Process | Indicator, Biological Sterilization Process | Indicator, Chemical, Enzymatic, Sterilization Process",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3017524825&limit=1"
+    },
+    "3024755882": {
+      "fda_fei": "3024755882",
+      "fda_reg_num": "3024755882",
+      "fda_name": "AMERICAN NITRILE OPERATIONS LLC",
+      "fda_owner_operator": "American Nitrile Operations LLC",
+      "fda_street": "3500 Southwest Blvd",
+      "fda_city": "Grove City",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Manufacture Medical Device;Manufacture Medical Device for Another Party (Contract Manufacturer)",
+      "fda_product_codes": "LZA;LZC;QDO",
+      "fda_sample_devices": "Polymer Patient Examination Glove | Fentanyl And Other Opioid  Protection Glove | Medical Glove, Specialty",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3024755882&limit=1"
+    },
+    "3029444898": {
+      "fda_fei": "3029444898",
+      "fda_reg_num": "3029444898",
+      "fda_name": "ICHOR VASCULAR INC",
+      "fda_owner_operator": "ICHOR Vascular Inc",
+      "fda_street": "7005 South Edgerton Road",
+      "fda_city": "Brecksville",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device",
+      "fda_product_codes": "QEW",
+      "fda_sample_devices": "Peripheral Mechanical Thrombectomy With Aspiration",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3029444898&limit=1"
+    },
+    "3030271054": {
+      "fda_fei": "3030271054",
+      "fda_reg_num": "3030271054",
+      "fda_name": "AUXANO MEDICAL LLC",
+      "fda_owner_operator": "Auxano Medical LLC",
+      "fda_street": "8006 Katherine Boulevard",
+      "fda_city": "Brecksville",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "HWC;HWK;PLF",
+      "fda_sample_devices": "Trephine | Bone Wedge | Screw, Fixation, Bone",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3030271054&limit=1"
+    },
+    "3030708724": {
+      "fda_fei": "3030708724",
+      "fda_reg_num": "3030708724",
+      "fda_name": "PADCO HOLDING COMPANY, LLC",
+      "fda_owner_operator": "PADCO Holding Company, LLC dba DEM Medical dba Virtec Medica",
+      "fda_street": "10357 Kinsman Rd Unit D",
+      "fda_city": "Newbury",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device for Another Party (Contract Manufacturer);Remanufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "BZA;FAT;ILY;KNT",
+      "fda_sample_devices": "Lamp, Infrared, Therapeutic Heating | Tubes, Gastrointestinal (And Accessories) | Bougie, Esophageal, And Gastrointestinal, Gastro-Urology",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3030708724&limit=1"
+    },
+    "3030896107": {
+      "fda_fei": "3030896107",
+      "fda_reg_num": "3030896107",
+      "fda_name": "GUIDED SMILE",
+      "fda_owner_operator": "Guided Smile",
+      "fda_street": "7100 E. Pleasant Valley Rd",
+      "fda_city": "Independence",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device",
+      "fda_product_codes": "NDP",
+      "fda_sample_devices": "Accessories, Implant, Dental, Endosseous",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3030896107&limit=1"
+    },
+    "3033332675": {
+      "fda_fei": "3033332675",
+      "fda_reg_num": "3033332675",
+      "fda_name": "MERRYWEATHER MEDICAL, LLC",
+      "fda_owner_operator": "Merryweather Medical, LLC",
+      "fda_street": "11 Brown St",
+      "fda_city": "Barberton",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "CCX",
+      "fda_sample_devices": "Support, Patient Position",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3033332675&limit=1"
+    },
+    "3038790635": {
+      "fda_fei": "3038790635",
+      "fda_reg_num": "3038790635",
+      "fda_name": "OPTAIN HEALTH",
+      "fda_owner_operator": "Optain Health",
+      "fda_street": "526 S Main St Ste 211",
+      "fda_city": "Akron",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Develop Specifications But Do Not Manufacture At This Facility",
+      "fda_product_codes": "HKI",
+      "fda_sample_devices": "Camera, Ophthalmic, Ac-Powered",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3038790635&limit=1"
+    },
+    "3043739177": {
+      "fda_fei": "3043739177",
+      "fda_reg_num": "3043739177",
+      "fda_name": "US Paper Mill LLC",
+      "fda_owner_operator": "US Medical Glove Company",
+      "fda_street": "232 E 8th St",
+      "fda_city": "Chillicothe",
+      "fda_expiry_year": "2026",
+      "fda_est_types": "Complaint File Establishment per 21 CFR 820.198;Manufacture Medical Device",
+      "fda_product_codes": "LZA;LZC;OPJ",
+      "fda_sample_devices": "Polymer Patient Examination Glove | Medical Gloves With Chemotherapy Labeling Claims - Test For Use With Chemotherapy Drugs | Medical Glove, Specialty",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3043739177&limit=1"
+    },
+    "3045522020": {
+      "fda_fei": "3045522020",
+      "fda_reg_num": "3045522020",
+      "fda_name": "ENABLE INJECTIONS INC",
+      "fda_owner_operator": "Enable Injections",
+      "fda_street": "1110 Strategic Parkway",
+      "fda_city": "Cincinnati",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Manufacture Medical Device",
+      "fda_product_codes": "QLF",
+      "fda_sample_devices": "On-Body Injector",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3045522020&limit=1"
+    },
+    "3047840716": {
+      "fda_fei": "3047840716",
+      "fda_reg_num": "3047840716",
+      "fda_name": "HEALTH CARE LOGISTICS, INC.",
+      "fda_owner_operator": "Health Care Logistics, Inc.",
+      "fda_street": "156 E Circle Ln",
+      "fda_city": "Circleville",
+      "fda_expiry_year": "2027",
+      "fda_est_types": "Develop Specifications But Do Not Manufacture At This Facility;Manufacture Medical Device;Repack or Relabel Medical Device",
+      "fda_product_codes": "FOX;KYW;KYX;OHY",
+      "fda_sample_devices": "Dispenser, Liquid Medication | Pill Crusher/Cutter | Container, Liquid Medication, Graduated",
+      "api_url": "https://api.fda.gov/device/registrationlisting.json?search=registration.fei_number:3047840716&limit=1"
+    }
+  },
+  "original_bindings": [
+    {
+      "org_id": "ORG-001556",
+      "site_id": "SITE-001622",
+      "fda_fei": "1000122527",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_name_city_and_street_num",
+      "atlas_street": "1610 West Jackson St. Unit 6",
+      "atlas_city": "Painesville"
+    },
+    {
+      "org_id": "ORG-001550",
+      "site_id": "SITE-001616",
+      "fda_fei": "1000122656",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "5976 Heisley Road",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001551",
+      "site_id": "SITE-001617",
+      "fda_fei": "1000122772",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "7893 Enterprise Dr",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001538",
+      "site_id": "SITE-001603",
+      "fda_fei": "1000136230",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "120 Wakefield Run Blvd",
+      "atlas_city": "Hinckley"
+    },
+    {
+      "org_id": "ORG-001517",
+      "site_id": "SITE-001581",
+      "fda_fei": "1000136245",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "3107 Spring Grove Avenue",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-001530",
+      "site_id": "SITE-001595",
+      "fda_fei": "1000149660",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Dayton"
+    },
+    {
+      "org_id": "ORG-001575",
+      "site_id": "SITE-001642",
+      "fda_fei": "1000200989",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "4201 Little York Rd",
+      "atlas_city": "Dayton"
+    },
+    {
+      "org_id": "ORG-001529",
+      "site_id": "SITE-001594",
+      "fda_fei": "1000515504",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "3345 Stop 8 Road",
+      "atlas_city": "Dayton"
+    },
+    {
+      "org_id": "ORG-001510",
+      "site_id": "SITE-001574",
+      "fda_fei": "1511629",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-001519",
+      "site_id": "SITE-001584",
+      "fda_fei": "1518293",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-001731",
+      "site_id": "SITE-001807",
+      "fda_fei": "1519132",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "93 N. Pleasant Street",
+      "atlas_city": "Norwalk"
+    },
+    {
+      "org_id": "ORG-000027",
+      "site_id": "SITE-000026",
+      "fda_fei": "1519375",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Akron"
+    },
+    {
+      "org_id": "ORG-001554",
+      "site_id": "SITE-001620",
+      "fda_fei": "1522166",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "15441 Scioto-Darby Road",
+      "atlas_city": "Mt Sterling"
+    },
+    {
+      "org_id": "ORG-001524",
+      "site_id": "SITE-001589",
+      "fda_fei": "1522875",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "4919 Warrensville Center Rd",
+      "atlas_city": "Cleveland"
+    },
+    {
+      "org_id": "ORG-001510",
+      "site_id": "SITE-001625",
+      "fda_fei": "1523547",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Ripley"
+    },
+    {
+      "org_id": "ORG-000544",
+      "site_id": "SITE-000580",
+      "fda_fei": "1523560",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "961 SEVILLE RD",
+      "atlas_city": "Wadsworth"
+    },
+    {
+      "org_id": "ORG-001732",
+      "site_id": "SITE-001808",
+      "fda_fei": "1523845",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_name_city_and_street_num",
+      "atlas_street": "401 Mill Creek Rd",
+      "atlas_city": "Marietta"
+    },
+    {
+      "org_id": "ORG-001520",
+      "site_id": "SITE-001585",
+      "fda_fei": "1524213",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-001531",
+      "site_id": "SITE-001596",
+      "fda_fei": "1525728",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Dayton"
+    },
+    {
+      "org_id": "ORG-001542",
+      "site_id": "SITE-001607",
+      "fda_fei": "1525838",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Lewis Center"
+    },
+    {
+      "org_id": "ORG-000232",
+      "site_id": "SITE-000246",
+      "fda_fei": "1526012",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "8006 KATHERINE BLVD",
+      "atlas_city": "Brecksville"
+    },
+    {
+      "org_id": "ORG-001559",
+      "site_id": "SITE-001626",
+      "fda_fei": "1526072",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Toledo"
+    },
+    {
+      "org_id": "ORG-001534",
+      "site_id": "SITE-001599",
+      "fda_fei": "1526350",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "200 West Ohio Ave",
+      "atlas_city": "Dover"
+    },
+    {
+      "org_id": "ORG-001521",
+      "site_id": "SITE-001586",
+      "fda_fei": "1526542",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "10310 Spartan Dr.",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-001548",
+      "site_id": "SITE-001613",
+      "fda_fei": "1526605",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "7740 Metric Dr.",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001547",
+      "site_id": "SITE-001612",
+      "fda_fei": "1526854",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_name_city_and_street_num",
+      "atlas_street": "1670 INDIAN WOOD CIRCLE",
+      "atlas_city": "Maumee"
+    },
+    {
+      "org_id": "ORG-000231",
+      "site_id": "SITE-000245",
+      "fda_fei": "1527181",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "7555 Tyler Blvd, Unit 11",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-000410",
+      "site_id": "SITE-000439",
+      "fda_fei": "1527493",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "2064 KILLIAN RD",
+      "atlas_city": "Akron"
+    },
+    {
+      "org_id": "ORG-001398",
+      "site_id": "SITE-001441",
+      "fda_fei": "1527616",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "North Canton"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001614",
+      "fda_fei": "1527821",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001615",
+      "fda_fei": "1527821",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001514",
+      "site_id": "SITE-001578",
+      "fda_fei": "1527846",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "3690 Zorn Drive",
+      "atlas_city": "Cuyahoga Falls"
+    },
+    {
+      "org_id": "ORG-001513",
+      "site_id": "SITE-001577",
+      "fda_fei": "2416455",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "235 Ascot Pkwy",
+      "atlas_city": "Cuyahoga Falls"
+    },
+    {
+      "org_id": "ORG-001511",
+      "site_id": "SITE-001575",
+      "fda_fei": "3000206198",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Cleveland"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001614",
+      "fda_fei": "3000251274",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001615",
+      "fda_fei": "3000251274",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001544",
+      "site_id": "SITE-001609",
+      "fda_fei": "3000718985",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "15111 WHITE RD",
+      "atlas_city": "Middlefield"
+    },
+    {
+      "org_id": "ORG-000920",
+      "site_id": "SITE-000990",
+      "fda_fei": "3001236129",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Heath"
+    },
+    {
+      "org_id": "ORG-000176",
+      "site_id": "SITE-000183",
+      "fda_fei": "3002303166",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "1500 Saint Clair Ave",
+      "atlas_city": "Kent"
+    },
+    {
+      "org_id": "ORG-001504",
+      "site_id": "SITE-001568",
+      "fda_fei": "3002498892",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "1800 Triplett Boulevard",
+      "atlas_city": "Akron"
+    },
+    {
+      "org_id": "ORG-001553",
+      "site_id": "SITE-001619",
+      "fda_fei": "3002614024",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Moraine"
+    },
+    {
+      "org_id": "ORG-001540",
+      "site_id": "SITE-001605",
+      "fda_fei": "3002754225",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "890 W Main St",
+      "atlas_city": "Kent"
+    },
+    {
+      "org_id": "ORG-001339",
+      "site_id": "SITE-001330",
+      "fda_fei": "3002768455",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Lebanon"
+    },
+    {
+      "org_id": "ORG-001532",
+      "site_id": "SITE-001597",
+      "fda_fei": "3002993297",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "2122 Winners Circle",
+      "atlas_city": "Dayton"
+    },
+    {
+      "org_id": "ORG-001509",
+      "site_id": "SITE-001573",
+      "fda_fei": "3003007759",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_name_city_and_street_num",
+      "atlas_street": "1 American Road, Ste 1250",
+      "atlas_city": "Brooklyn"
+    },
+    {
+      "org_id": "ORG-001557",
+      "site_id": "SITE-001623",
+      "fda_fei": "3003653126",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "76 Burton Street",
+      "atlas_city": "Painesville"
+    },
+    {
+      "org_id": "ORG-000082",
+      "site_id": "SITE-000082",
+      "fda_fei": "3003715548",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "11 Brown St.",
+      "atlas_city": "Barberton"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001614",
+      "fda_fei": "3003950207",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001615",
+      "fda_fei": "3003950207",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001614",
+      "fda_fei": "3004080920",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-001549",
+      "site_id": "SITE-001615",
+      "fda_fei": "3004080920",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mentor"
+    },
+    {
+      "org_id": "ORG-000176",
+      "site_id": "SITE-001396",
+      "fda_fei": "3004995608",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_name_city_and_street_num",
+      "atlas_street": "3890 Mogadore Industrial Parkway",
+      "atlas_city": "Mogadore"
+    },
+    {
+      "org_id": "ORG-003142",
+      "site_id": "SITE-003583",
+      "fda_fei": "3005529799",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "3600 Gantz Road",
+      "atlas_city": "Grove City"
+    },
+    {
+      "org_id": "ORG-001507",
+      "site_id": "SITE-001571",
+      "fda_fei": "3005693266",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "94 Pelret Industrial Pkwy",
+      "atlas_city": "Berea"
+    },
+    {
+      "org_id": "ORG-000103",
+      "site_id": "SITE-000172",
+      "fda_fei": "3005730446",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "6521 Davis Industrial Parkway",
+      "atlas_city": "Solon"
+    },
+    {
+      "org_id": "ORG-001512",
+      "site_id": "SITE-001576",
+      "fda_fei": "3005831263",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Columbus"
+    },
+    {
+      "org_id": "ORG-001555",
+      "site_id": "SITE-001621",
+      "fda_fei": "3005868392",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "300 Artino St.",
+      "atlas_city": "Oberlin"
+    },
+    {
+      "org_id": "ORG-000308",
+      "site_id": "SITE-000327",
+      "fda_fei": "3007141164",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "1273 Lear Industrial Pkwy.",
+      "atlas_city": "Avon"
+    },
+    {
+      "org_id": "ORG-000794",
+      "site_id": "SITE-000858",
+      "fda_fei": "3007428065",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "900 DIMCO WAY",
+      "atlas_city": "Centerville"
+    },
+    {
+      "org_id": "ORG-000446",
+      "site_id": "SITE-000477",
+      "fda_fei": "3007644779",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "1 American Rd, Suite 950",
+      "atlas_city": "Brooklyn"
+    },
+    {
+      "org_id": "ORG-001509",
+      "site_id": "SITE-001573",
+      "fda_fei": "3007644779",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "1 American Road, Ste 1250",
+      "atlas_city": "Brooklyn"
+    },
+    {
+      "org_id": "ORG-001562",
+      "site_id": "SITE-001629",
+      "fda_fei": "3008341245",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "867 CANTERBURY ROAD",
+      "atlas_city": "Westlake"
+    },
+    {
+      "org_id": "ORG-001527",
+      "site_id": "SITE-001592",
+      "fda_fei": "3009336009",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Columbus"
+    },
+    {
+      "org_id": "ORG-000671",
+      "site_id": "SITE-000722",
+      "fda_fei": "3009474606",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "12025 TRICON RD",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-001528",
+      "site_id": "SITE-001593",
+      "fda_fei": "3009522026",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "891 Graham Rd, Ste C",
+      "atlas_city": "Cuyahoga Falls"
+    },
+    {
+      "org_id": "ORG-001504",
+      "site_id": "SITE-001568",
+      "fda_fei": "3010197296",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "1800 Triplett Boulevard",
+      "atlas_city": "Akron"
+    },
+    {
+      "org_id": "ORG-001573",
+      "site_id": "SITE-001640",
+      "fda_fei": "3010819851",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "1022 Heyl Rd",
+      "atlas_city": "Wooster"
+    },
+    {
+      "org_id": "ORG-001730",
+      "site_id": "SITE-001806",
+      "fda_fei": "3010862763",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Shaker Heights"
+    },
+    {
+      "org_id": "ORG-000057",
+      "site_id": "SITE-000057",
+      "fda_fei": "3010943128",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "2020 FRONT ST STE 301",
+      "atlas_city": "Cuyahoga Falls"
+    },
+    {
+      "org_id": "ORG-001541",
+      "site_id": "SITE-001606",
+      "fda_fei": "3010949612",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "1950 State Route 59",
+      "atlas_city": "Kent"
+    },
+    {
+      "org_id": "ORG-001525",
+      "site_id": "SITE-001590",
+      "fda_fei": "3011035812",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "22901 Millcreek Blvd, Suite 500",
+      "atlas_city": "Cleveland"
+    },
+    {
+      "org_id": "ORG-001563",
+      "site_id": "SITE-001630",
+      "fda_fei": "3011170410",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "24600 Center Ridge Road, Suite 195",
+      "atlas_city": "Westlake"
+    },
+    {
+      "org_id": "ORG-001545",
+      "site_id": "SITE-001610",
+      "fda_fei": "3011706110",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Mason"
+    },
+    {
+      "org_id": "ORG-001518",
+      "site_id": "SITE-001582",
+      "fda_fei": "3012484616",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-000693",
+      "site_id": "SITE-000751",
+      "fda_fei": "3012736230",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "1250 Ottawa Ave",
+      "atlas_city": "Defiance"
+    },
+    {
+      "org_id": "ORG-001526",
+      "site_id": "SITE-001591",
+      "fda_fei": "3013012623",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "26309 Miles Rd, Suite 1",
+      "atlas_city": "Cleveland"
+    },
+    {
+      "org_id": "ORG-001728",
+      "site_id": "SITE-001804",
+      "fda_fei": "3014107733",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "405 Niles-Cortland Rd. SE",
+      "atlas_city": "Warren"
+    },
+    {
+      "org_id": "ORG-001546",
+      "site_id": "SITE-001611",
+      "fda_fei": "3014527909",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "500 VISTA AVE SE",
+      "atlas_city": "Massillon"
+    },
+    {
+      "org_id": "ORG-001552",
+      "site_id": "SITE-001618",
+      "fda_fei": "3015491441",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Millbury"
+    },
+    {
+      "org_id": "ORG-000869",
+      "site_id": "SITE-000937",
+      "fda_fei": "3016261131",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Swanton"
+    },
+    {
+      "org_id": "ORG-001506",
+      "site_id": "SITE-001570",
+      "fda_fei": "3016609920",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "34910 Commerce Way",
+      "atlas_city": "Avon"
+    },
+    {
+      "org_id": "ORG-001560",
+      "site_id": "SITE-001627",
+      "fda_fei": "3017524825",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Toledo"
+    },
+    {
+      "org_id": "ORG-001537",
+      "site_id": "SITE-001602",
+      "fda_fei": "3024755882",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "3500 SOUTHWEST BLVD",
+      "atlas_city": "Grove City"
+    },
+    {
+      "org_id": "ORG-001508",
+      "site_id": "SITE-001572",
+      "fda_fei": "3029444898",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Brecksville"
+    },
+    {
+      "org_id": "ORG-000232",
+      "site_id": "SITE-000246",
+      "fda_fei": "3030271054",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "8006 KATHERINE BLVD",
+      "atlas_city": "Brecksville"
+    },
+    {
+      "org_id": "ORG-000301",
+      "site_id": "SITE-000320",
+      "fda_fei": "3030708724",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "10357 Kinsman Rd, Unit D",
+      "atlas_city": "Newbury"
+    },
+    {
+      "org_id": "ORG-001539",
+      "site_id": "SITE-001604",
+      "fda_fei": "3030896107",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "7100 E Pleasant Valley Rd, Suite 150",
+      "atlas_city": "Independence"
+    },
+    {
+      "org_id": "ORG-000082",
+      "site_id": "SITE-000082",
+      "fda_fei": "3033332675",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "11 Brown St.",
+      "atlas_city": "Barberton"
+    },
+    {
+      "org_id": "ORG-000023",
+      "site_id": "SITE-000022",
+      "fda_fei": "3038790635",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "526 S Main St, Suite 407",
+      "atlas_city": "Akron"
+    },
+    {
+      "org_id": "ORG-002150",
+      "site_id": "SITE-002107",
+      "fda_fei": "3038790635",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_street_city_name_review",
+      "atlas_street": "526 S Main St Ste 821",
+      "atlas_city": "Akron"
+    },
+    {
+      "org_id": "ORG-001516",
+      "site_id": "SITE-001580",
+      "fda_fei": "3043739177",
+      "original_bucket": "proposed",
+      "original_match_basis": "exact_street_city_and_name",
+      "atlas_street": "232 E 8TH ST",
+      "atlas_city": "Chillicothe"
+    },
+    {
+      "org_id": "ORG-001518",
+      "site_id": "SITE-001582",
+      "fda_fei": "3045522020",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Cincinnati"
+    },
+    {
+      "org_id": "ORG-001522",
+      "site_id": "SITE-001587",
+      "fda_fei": "3047840716",
+      "original_bucket": "lead",
+      "original_match_basis": "exact_name_city_needs_street_verify",
+      "atlas_street": "",
+      "atlas_city": "Circleville"
+    }
+  ],
+  "expected_proposed_keys": [
+    [
+      "ORG-000082",
+      "SITE-000082",
+      "3003715548"
+    ],
+    [
+      "ORG-000176",
+      "SITE-000183",
+      "3002303166"
+    ],
+    [
+      "ORG-000176",
+      "SITE-001396",
+      "3004995608"
+    ],
+    [
+      "ORG-000232",
+      "SITE-000246",
+      "1526012"
+    ],
+    [
+      "ORG-000671",
+      "SITE-000722",
+      "3009474606"
+    ],
+    [
+      "ORG-000693",
+      "SITE-000751",
+      "3012736230"
+    ],
+    [
+      "ORG-000794",
+      "SITE-000858",
+      "3007428065"
+    ],
+    [
+      "ORG-001504",
+      "SITE-001568",
+      "3002498892"
+    ],
+    [
+      "ORG-001504",
+      "SITE-001568",
+      "3010197296"
+    ],
+    [
+      "ORG-001507",
+      "SITE-001571",
+      "3005693266"
+    ],
+    [
+      "ORG-001513",
+      "SITE-001577",
+      "2416455"
+    ],
+    [
+      "ORG-001514",
+      "SITE-001578",
+      "1527846"
+    ],
+    [
+      "ORG-001516",
+      "SITE-001580",
+      "3043739177"
+    ],
+    [
+      "ORG-001517",
+      "SITE-001581",
+      "1000136245"
+    ],
+    [
+      "ORG-001524",
+      "SITE-001589",
+      "1522875"
+    ],
+    [
+      "ORG-001525",
+      "SITE-001590",
+      "3011035812"
+    ],
+    [
+      "ORG-001526",
+      "SITE-001591",
+      "3013012623"
+    ],
+    [
+      "ORG-001528",
+      "SITE-001593",
+      "3009522026"
+    ],
+    [
+      "ORG-001529",
+      "SITE-001594",
+      "1000515504"
+    ],
+    [
+      "ORG-001532",
+      "SITE-001597",
+      "3002993297"
+    ],
+    [
+      "ORG-001534",
+      "SITE-001599",
+      "1526350"
+    ],
+    [
+      "ORG-001537",
+      "SITE-001602",
+      "3024755882"
+    ],
+    [
+      "ORG-001538",
+      "SITE-001603",
+      "1000136230"
+    ],
+    [
+      "ORG-001540",
+      "SITE-001605",
+      "3002754225"
+    ],
+    [
+      "ORG-001541",
+      "SITE-001606",
+      "3010949612"
+    ],
+    [
+      "ORG-001544",
+      "SITE-001609",
+      "3000718985"
+    ],
+    [
+      "ORG-001546",
+      "SITE-001611",
+      "3014527909"
+    ],
+    [
+      "ORG-001548",
+      "SITE-001613",
+      "1526605"
+    ],
+    [
+      "ORG-001550",
+      "SITE-001616",
+      "1000122656"
+    ],
+    [
+      "ORG-001551",
+      "SITE-001617",
+      "1000122772"
+    ],
+    [
+      "ORG-001554",
+      "SITE-001620",
+      "1522166"
+    ],
+    [
+      "ORG-001555",
+      "SITE-001621",
+      "3005868392"
+    ],
+    [
+      "ORG-001557",
+      "SITE-001623",
+      "3003653126"
+    ],
+    [
+      "ORG-001562",
+      "SITE-001629",
+      "3008341245"
+    ],
+    [
+      "ORG-001563",
+      "SITE-001630",
+      "3011170410"
+    ],
+    [
+      "ORG-001573",
+      "SITE-001640",
+      "3010819851"
+    ],
+    [
+      "ORG-001728",
+      "SITE-001804",
+      "3014107733"
+    ],
+    [
+      "ORG-001731",
+      "SITE-001807",
+      "1519132"
+    ]
+  ],
+  "expected_lead_keys": [
+    [
+      "ORG-000023",
+      "SITE-000022",
+      "3038790635"
+    ],
+    [
+      "ORG-000027",
+      "SITE-000026",
+      "1519375"
+    ],
+    [
+      "ORG-000057",
+      "SITE-000057",
+      "3010943128"
+    ],
+    [
+      "ORG-000082",
+      "SITE-000082",
+      "3033332675"
+    ],
+    [
+      "ORG-000103",
+      "SITE-000172",
+      "3005730446"
+    ],
+    [
+      "ORG-000231",
+      "SITE-000245",
+      "1527181"
+    ],
+    [
+      "ORG-000232",
+      "SITE-000246",
+      "3030271054"
+    ],
+    [
+      "ORG-000301",
+      "SITE-000320",
+      "3030708724"
+    ],
+    [
+      "ORG-000308",
+      "SITE-000327",
+      "3007141164"
+    ],
+    [
+      "ORG-000410",
+      "SITE-000439",
+      "1527493"
+    ],
+    [
+      "ORG-000446",
+      "SITE-000477",
+      "3007644779"
+    ],
+    [
+      "ORG-000544",
+      "SITE-000580",
+      "1523560"
+    ],
+    [
+      "ORG-000920",
+      "SITE-000990",
+      "3001236129"
+    ],
+    [
+      "ORG-001339",
+      "SITE-001330",
+      "3002768455"
+    ],
+    [
+      "ORG-001398",
+      "SITE-001441",
+      "1527616"
+    ],
+    [
+      "ORG-001506",
+      "SITE-001570",
+      "3016609920"
+    ],
+    [
+      "ORG-001508",
+      "SITE-001572",
+      "3029444898"
+    ],
+    [
+      "ORG-001509",
+      "SITE-001573",
+      "3003007759"
+    ],
+    [
+      "ORG-001509",
+      "SITE-001573",
+      "3007644779"
+    ],
+    [
+      "ORG-001510",
+      "SITE-001574",
+      "1511629"
+    ],
+    [
+      "ORG-001510",
+      "SITE-001625",
+      "1523547"
+    ],
+    [
+      "ORG-001511",
+      "SITE-001575",
+      "3000206198"
+    ],
+    [
+      "ORG-001512",
+      "SITE-001576",
+      "3005831263"
+    ],
+    [
+      "ORG-001518",
+      "SITE-001582",
+      "3012484616"
+    ],
+    [
+      "ORG-001518",
+      "SITE-001582",
+      "3045522020"
+    ],
+    [
+      "ORG-001519",
+      "SITE-001584",
+      "1518293"
+    ],
+    [
+      "ORG-001520",
+      "SITE-001585",
+      "1524213"
+    ],
+    [
+      "ORG-001521",
+      "SITE-001586",
+      "1526542"
+    ],
+    [
+      "ORG-001522",
+      "SITE-001587",
+      "3047840716"
+    ],
+    [
+      "ORG-001527",
+      "SITE-001592",
+      "3009336009"
+    ],
+    [
+      "ORG-001530",
+      "SITE-001595",
+      "1000149660"
+    ],
+    [
+      "ORG-001531",
+      "SITE-001596",
+      "1525728"
+    ],
+    [
+      "ORG-001539",
+      "SITE-001604",
+      "3030896107"
+    ],
+    [
+      "ORG-001542",
+      "SITE-001607",
+      "1525838"
+    ],
+    [
+      "ORG-001545",
+      "SITE-001610",
+      "3011706110"
+    ],
+    [
+      "ORG-001547",
+      "SITE-001612",
+      "1526854"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001614",
+      "1527821"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001614",
+      "3000251274"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001614",
+      "3003950207"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001614",
+      "3004080920"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001615",
+      "1527821"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001615",
+      "3000251274"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001615",
+      "3003950207"
+    ],
+    [
+      "ORG-001549",
+      "SITE-001615",
+      "3004080920"
+    ],
+    [
+      "ORG-001552",
+      "SITE-001618",
+      "3015491441"
+    ],
+    [
+      "ORG-001553",
+      "SITE-001619",
+      "3002614024"
+    ],
+    [
+      "ORG-001556",
+      "SITE-001622",
+      "1000122527"
+    ],
+    [
+      "ORG-001559",
+      "SITE-001626",
+      "1526072"
+    ],
+    [
+      "ORG-001560",
+      "SITE-001627",
+      "3017524825"
+    ],
+    [
+      "ORG-001575",
+      "SITE-001642",
+      "1000200989"
+    ],
+    [
+      "ORG-001730",
+      "SITE-001806",
+      "3010862763"
+    ],
+    [
+      "ORG-001732",
+      "SITE-001808",
+      "1523845"
+    ],
+    [
+      "ORG-002150",
+      "SITE-002107",
+      "3038790635"
+    ],
+    [
+      "ORG-003142",
+      "SITE-003583",
+      "3005529799"
+    ]
+  ]
+}

@@ -5544,6 +5544,7 @@ sites,SITE-000854,markets_served,pharmaceutical_biotech,not_yet_checked,EVD-0178
 sites,SITE-000854,processes,plastics_machining_cnc,not_yet_checked,EVD-017831,
 sites,SITE-000855,markets_served,medical_device,not_yet_checked,EVD-017833,
 sites,SITE-000855,processes,assembly_secondary_ops,not_yet_checked,EVD-017834,
+sites,SITE-000857,processes,extrusion_unspecified,filing,EVD-485801,2019-08-08
 sites,SITE-000858,markets_served,industrial_machinery,not_yet_checked,EVD-017835,
 sites,SITE-000858,markets_served,lawn_garden_recreation,not_yet_checked,EVD-017836,
 sites,SITE-000859,markets_served,agriculture,not_yet_checked,EVD-017839,
@@ -5645,6 +5646,8 @@ sites,SITE-000916,markets_served,marine,not_yet_checked,EVD-017960,
 sites,SITE-000916,processes,assembly_secondary_ops,not_yet_checked,EVD-017961,
 sites,SITE-000916,processes,extrusion_pipe_tube,not_yet_checked,EVD-017962,
 sites,SITE-000916,processes,extrusion_profile,not_yet_checked,EVD-017963,
+sites,SITE-000921,processes,foam_fabrication,filing,EVD-485802,2023-01-17
+sites,SITE-000921,processes,foam_production_unspecified,filing,EVD-485803,2023-01-17
 sites,SITE-000923,markets_served,construction_building_products,not_yet_checked,EVD-017964,
 sites,SITE-000925,markets_served,construction_building_products,not_yet_checked,EVD-017967,
 sites,SITE-000925,processes,foam_fabrication,not_yet_checked,EVD-017970,
@@ -5880,6 +5883,8 @@ sites,SITE-001100,processes,machinery_equipment,not_yet_checked,,
 sites,SITE-001103,markets_served,chemical_mining_metals_processing,not_yet_checked,EVD-018272,
 sites,SITE-001103,markets_served,food_processing_foodservice,not_yet_checked,EVD-018273,
 sites,SITE-001103,markets_served,water_wastewater,not_yet_checked,EVD-018274,
+sites,SITE-001103,processes,composites_filament_winding,filing,EVD-485804,2022-09-15
+sites,SITE-001103,processes,composites_hand_layup,filing,EVD-485805,2022-09-15
 sites,SITE-001104,processes,assembly_secondary_ops,not_yet_checked,EVD-018277,
 sites,SITE-001104,processes,injection_molding,not_yet_checked,EVD-018278,
 sites,SITE-001104,processes,insert_overmolding,not_yet_checked,EVD-018279,
@@ -5972,6 +5977,7 @@ sites,SITE-001171,processes,plastics_fabrication_welding,not_yet_checked,EVD-018
 sites,SITE-001171,processes,plastics_machining_cnc,not_yet_checked,EVD-018405,
 sites,SITE-001175,markets_served,medical_healthcare_general,not_yet_checked,EVD-018406,
 sites,SITE-001177,markets_served,construction_building_products,not_yet_checked,EVD-018410,
+sites,SITE-001177,processes,coating_applying,filing,EVD-485806,2025-09-18
 sites,SITE-001180,processes,distribution,not_yet_checked,,
 sites,SITE-001181,processes,extrusion_sheet,not_yet_checked,EVD-018414,
 sites,SITE-001185,markets_served,automotive_aftermarket,not_yet_checked,EVD-018415,
@@ -5988,6 +5994,7 @@ sites,SITE-001194,processes,distribution,not_yet_checked,,
 sites,SITE-001197,processes,machinery_equipment,not_yet_checked,,
 sites,SITE-001198,processes,distribution,not_yet_checked,,
 sites,SITE-001199,processes,foam_molding_bead,not_yet_checked,EVD-018433,
+sites,SITE-001200,processes,composites_rtm_infusion,filing,EVD-485807,2025-07-01
 sites,SITE-001202,markets_served,electronics_electrical,not_yet_checked,EVD-018434,
 sites,SITE-001202,markets_served,food_processing_foodservice,not_yet_checked,EVD-018435,
 sites,SITE-001202,markets_served,industrial_machinery,not_yet_checked,EVD-018436,
@@ -6017,7 +6024,11 @@ sites,SITE-001216,processes,pigment_colorant_dispersion,not_yet_checked,EVD-0184
 sites,SITE-001217,markets_served,aerospace_defense,not_yet_checked,EVD-018475,
 sites,SITE-001218,markets_served,toys_sporting_goods,not_yet_checked,EVD-018476,
 sites,SITE-001218,processes,rotational_molding,not_yet_checked,EVD-018477,
+sites,SITE-001223,processes,coating_applying,filing,EVD-485808,2026-07-13
+sites,SITE-001223,processes,pulverizing_grinding_resin,filing,EVD-485809,2026-07-13
 sites,SITE-001224,markets_served,automotive_unspecified,not_yet_checked,EVD-018478,
+sites,SITE-001224,processes,coating_applying,filing,EVD-485810,2024-12-30
+sites,SITE-001224,processes,rubber_mixing_compounding,filing,EVD-485811,2024-12-30
 sites,SITE-001226,processes,distribution,not_yet_checked,,
 sites,SITE-001227,markets_served,appliances,not_yet_checked,EVD-018480,
 sites,SITE-001227,markets_served,automotive_unspecified,not_yet_checked,EVD-018481,
