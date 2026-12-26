@@ -1,0 +1,17 @@
+{
+  "confirmed_offers_total": 2243,
+  "missing_org_labs_total": 39,
+  "missing_org_labs_with_matched_methods": 33,
+  "missing_org_matched_offers": 470,
+  "missing_org_ffs_matched_offers": 302,
+  "missing_org_all_confirmed_offers": 1336,
+  "missing_org_clear_create": 39,
+  "missing_org_check_near_match": 0,
+  "missing_methods_distinct_codes": 615,
+  "missing_methods_likely_specs": 6,
+  "missing_methods_coded_offers": 854,
+  "not_stated_rule2_clean_queue": 102,
+  "not_stated_held": 43,
+  "blank_website_hosts": 7,
+  "blank_website_total_blocked_offers": 99
+}

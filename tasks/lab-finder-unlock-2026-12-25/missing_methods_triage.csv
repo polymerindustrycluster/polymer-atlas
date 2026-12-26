@@ -1,0 +1,616 @@
+norm_code,code_family,likely_spec_flag,total_confirmed_offers,distinct_labs,existing_org_offers,missing_org_offers,ffs_offers,sample_names,raw_variants
+ASTM E831,ASTM,no,10,10,4,6,5,Linear Thermal Expansion of Solid Materials by Thermomechanical Analysis | Thermal analysis (listed on the DSC page) | Thermal Expansion Coefficient by TMA,ASTM E 831; ASTM E831
+ASTM D3039,ASTM,no,8,8,4,4,3,Tensile testing | Tensile Properties of Polymer Matrix Composite Materials | Standard Test Method for Tensile Properties of Polymer Matrix Composite Materials,ASTM D 3039; ASTM D3039
+ASTM D732,ASTM,no,8,8,1,7,6,Shear Strength of Plastics by Punch Tool | Shear Strength | Shear Strength by Punch Tool,ASTM D 732; ASTM D732
+ASTM D2990,ASTM,no,7,7,2,5,7,Tensile Creep | Creep testing | Conventional Creep of Plastics,ASTM D 2990; ASTM D2990
+ASTM D7028,ASTM,no,7,7,3,4,4,Flexural Modulus vs. Temperature by DMA | Dynamic mechanical analysis | Standard Test Method for Glass Transition Temperature (DMA Tg) of Polymer Matrix Composites by Dynamic Mechanical Analysis (DMA),ASTM D7028
+ASTM D2344,ASTM,no,6,6,3,3,2,Composites testing | Standard Test Method for Short-Beam Strength of Polymer Matrix Composite Materials and Their Laminates | Mechanical Testing,ASTM D2344
+ASTM D4440,ASTM,no,6,6,1,5,4,Plastics: dynamic mechanical properties melt rheology | Oscillatory shearing of polymer melts | DMA Cone and Plate Dynamic Rheology (1 Temperature),ASTM D 4440; ASTM D4440
+ASTM D751,ASTM,no,6,5,1,5,6,Coated Fabrics | Hydrostatic Resistance | Bursting strength,ASTM D 751; ASTM D751
+ASTM D3171,ASTM,no,5,5,2,3,2,Composites testing | Content analysis for composite materials | Standard Test Method for Constituent Content for Composite Materials,ASTM D 3171; ASTM D3171
+ASTM D3518,ASTM,no,5,5,1,4,2,Composites testing | Shear test | Standard Test Method for In-Plane Shear Response of Polymer Matrix Composite Materials by Tensile Test of a ±45° Laminate,ASTM D 3518; ASTM D3518
+ASTM D6110,ASTM,no,5,5,1,4,2,Impact testing of polymers and composites | Charpy impact test | Charpy Pendulum Impact,ASTM D6110
+ASTM C297,ASTM,no,4,4,2,2,2,Standard Test Method for Flatwise Tensile Strength of Sandwich Constructions | Flatwise tensile | Flatwise Tensile Strength of Sandwich Constructions,ASTM C 297; ASTM C297
+ASTM D1505,ASTM,no,4,4,0,4,2,Density | Specific gravity and density testing | Density of Plastics by the Density-Gradient Technique,ASTM D1505
+ASTM D1621,ASTM,no,4,4,1,3,3,Compressive Properties of Rigid Cellular Plastics | Compression Properties | Standard Test Method for Compressive Properties Of Rigid Cellular Plastics,ASTM D 1621; ASTM D1621
+ASTM D1922,ASTM,no,4,4,1,3,3,"Propagation tear resistance of plastic film (Elmendorf) | Tear resistance, Elmendorf pendulum | Pendulum tear propagation of film and thin sheeting",ASTM D 1922; ASTM D1922
+ASTM D5026,ASTM,no,4,4,0,4,3,Tensile Modulus vs. Temperature by DMA | Dynamic mechanical analysis | Dynamic mechanical properties of plastics in tension,ASTM D5026
+ASTM D5229,ASTM,no,4,4,2,2,1,Moisture absorption properties and equilibrium conditioning | Standard Test Method for Moisture Absorption Properties and Equilibrium Conditioning of Polymer Matrix Composite Materials | Environmental Conditioning & Property Evaluation,ASTM D5229
+ASTM D5379,ASTM,no,4,4,1,3,2,Shear test | Standard Test Method for Shear Properties of Composite Materials by the V-Notched Beam Method | Iosipescu shear,ASTM D5379
+ASTM D6641,ASTM,no,4,4,2,2,1,Composites testing | Standard Test Method for Compressive Properties of Polymer Matrix Composite Materials Using a Combined Loading Compression (CLC) Test Fixture | Compression combined loading,ASTM D6641
+ASTM D7078,ASTM,no,4,4,1,3,2,Shear test | Standard Test Method for Shear Properties of Composite Materials by V-Notched Rail Shear Method | V-notched rail shear,ASTM D7078
+ASTM D7136,ASTM,no,4,4,2,2,1,Impact testing of polymers and composites | Standard Test Method for Measuring the Damage Resistance of a Fiber-Reinforced Polymer Matrix Composite to a Drop-Weight Impact Event | Impact & Damage Testing,ASTM D7136
+ASTM D7137,ASTM,no,4,4,3,1,1,Standard Test Method for Compressive Residual Strength Properties of Damaged Polymer Matrix Composite Plates | Impact & Damage Testing | Compression after impact,ASTM D7137
+ASTM D7264,ASTM,no,4,4,1,3,2,Flexural testing for composites | Flexural properties of matrix composites | Standard Test Method for Flexural Properties of Polymer Matrix Composite Materials,ASTM D 7264; ASTM D7264
+ASTM E1354,ASTM,no,4,4,1,3,1,Cone calorimeter | Heat and Visible Smoke Release Rates for Materials and Products Using an Oxygen Consumption Calorimeter (Cone Calorimeter) | Cone calorimetry,ASTM E1354
+ASTM C273,ASTM,no,3,3,1,2,1,Shear test | Standard Test Method for Shear Properties of Sandwich Core Materials | Shear Properties of Sandwich Core Materials,ASTM C273
+ASTM C365,ASTM,no,3,3,1,2,1,Compression test | Standard Test Method for Flatwise Compressive Properties of Sandwich Cores | Flatwise Compressive Properties of Sandwich Cores,ASTM C365
+ASTM C393,ASTM,no,3,3,2,1,1,Standard Test Method for Core Shear Properties of Sandwich Constructions by Beam Flexure | Beam Flexure (3pt and 4pt Bend) | Core Shear Properties of Sandwich Constructions by Beam Flexure,ASTM C393
+ASTM C518,ASTM,no,3,3,0,3,2,Thermal resistance | Steady-State Thermal Transmission Properties by Means of the Heat Flow Meter Apparatus | Thermal resistance by heat flow meter,ASTM C 518; ASTM C518
+ASTM D1603,ASTM,no,3,3,0,3,3,Carbon Black Content (%) | Carbon black content | Carbon Black Content,ASTM D 1603; ASTM D1603
+ASTM D1822,ASTM,no,3,3,0,3,1,Impact testing of polymers and composites | Tensile impact test | Tensile impact testing,ASTM D 1822; ASTM D1822
+ASTM D1929,ASTM,no,3,3,0,3,2,Ignition properties | Ignition Properties of Plastics | Ignition temperature of plastics,ASTM D 1929; ASTM D1929
+ASTM D2290,ASTM,no,3,3,0,3,3,Apparent Hoop Tensile Strength | Standard Test Method for Apparent Hoop Tensile Strength of Plastic or Reinforced Plastic Pipe | Apparent Hoop Tensile Strength of Plastic or Reinforced Plastic Pipe,ASTM D2290
+ASTM D2734,ASTM,no,3,3,1,2,2,Void Content of Reinforced Plastics | Standard Test Method for Void Content of Reinforced Plastics,ASTM D 2734; ASTM D2734
+ASTM D2765,ASTM,no,3,3,0,3,3,Gel Content | Gel content and swell ratio of crosslinked plastics | Determination of Gel Content and Swell Ratio of Crosslinked Ethylene Plastics,ASTM D 2765; ASTM D2765
+ASTM D2794,ASTM,no,3,3,0,3,1,Impact testing of polymers and composites | Impact resistance of coatings (ball impact) | Gardner impact,ASTM D2794
+ASTM D3163,ASTM,no,3,3,0,3,3,Standard Test Method for Determining Strength of Adhesively Bonded Rigid Plastic Lap-Shear Joints in Shear by Tension Loading | Determining Strength of Adhesively Bonded Rigid Plastic Lap-Shear Joints in Shear by Tension Loading | Tension-loaded lap shear for bonded rigid plastics,ASTM D3163
+ASTM D3410,ASTM,no,3,3,1,2,1,Composites testing | Standard Test Method for Compressive Properties of Polymer Matrix Composite Materials with Unsupported Gage Section by Shear Loading | Compressive Properties of PMC Materials,ASTM D3410
+ASTM D3479,ASTM,no,3,3,2,1,1,Standard Test Method for Tension-Tension Fatigue of Polymer Matrix Composite Materials | Mechanical Testing | Tension-Tension Fatigue of Polymer Matrix Composite Materials,ASTM D3479
+ASTM D3835,ASTM,no,3,3,0,3,3,Capillary Rheology (1 Temperature) | Capillary rheometry testing | Determination of Properties of Polymeric Materials by Means of a Capillary Rheometer,ASTM D 3835; ASTM D3835
+ASTM D3850,ASTM,no,3,3,2,1,1,Rapid Thermal Degradation of Solid Electrical Insulating Materials by Thermogravimetric Method (TGA) | Rapid Thermal Degradation of Solid Electrical Insulating Materials By Thermogravimetric Method (TGA) | Thermal testing by TGA,ASTM D3850
+ASTM D5024,ASTM,no,3,3,0,3,3,Compressive Modulus vs. Temperature by DMA | Dynamic mechanical properties of plastics in compression | Plastics: Dynamic Mechanical Properties: In Compression,ASTM D5024
+ASTM D5034,ASTM,no,3,3,2,1,3,Breaking Strength and Elongation of Textile Fabrics | Grab tensile | Fabric breaking strength and elongation by the grab method,ASTM D5034
+ASTM D5035,ASTM,no,3,3,2,1,3,Breaking Strength and Elongation of Textile Fabrics | Strip tensile | Fabric breaking strength and elongation by the strip method,ASTM D5035
+ASTM D5045,ASTM,no,3,3,1,2,1,Fracture testing | Standard Test Methods for Plane-Strain Fracture Toughness and Strain Energy Release Rate of Plastic Materials | Plane-Strain Fracture Toughness and Strain Energy Release Rate of Plastic Materials,ASTM D5045
+ASTM D5528,ASTM,no,3,3,1,2,1,Composites testing | Standard Test Method for Mode I Interlaminar Fracture Toughness of Unidirectional Fiber-Reinforced Polymer Matrix Composites | Mode I Fracture Toughness,ASTM D5528
+ASTM D5766,ASTM,no,3,3,2,1,1,Standard Test Method for Open-Hole Tensile Strength of Polymer Matrix Composite Laminates | Open Hole Tensile Strength of Polymer Matrix Composite Laminates | Open-Hole Tensile Strength of PMC Laminates,ASTM D5766
+ASTM D5868,ASTM,no,3,3,0,3,3,Standard Test Method for Lap Shear Adhesion for Fiber Reinforced Plastic (FRP) | Lap Shear Adhesion for Fiber Reinforced Plastic (FRP) Bonding | Lap shear adhesion for fiber-reinforced plastic bonds,ASTM D5868
+ASTM D6797,ASTM,no,3,3,2,1,3,"Bursting Strength of Fabrics, Constant-Rate-of-Extension (CRE) Ball Burst Test | Ball burst | Fabric ball-burst strength using a constant-rate-of-extension tester",ASTM D6797
+ASTM D6862,ASTM,no,3,3,0,3,2,Peel test | 90 Degree Peel Resistance of Adhesives | 90-degree peel resistance of adhesive bonds,ASTM D6862
+ASTM D7249,ASTM,no,3,3,2,1,1,Standard Test Method for Facing Properties of Sandwich Constructions by Long Beam Flexure | Beam Flexure (3pt and 4pt Bend) | Facing Properties of Sandwich Constructions by Long Beam Flexure,ASTM D7249
+ASTM D737,ASTM,no,3,3,3,0,3,Air Permeability of Textile Fabrics | Air permeability | Air permeability of textile fabrics,ASTM D737
+ASTM D953,ASTM,no,3,3,1,2,2,Bearing Strength | Standard Test Method for Bearing Strength of Plastics | Bearing Strength of Plastics,ASTM D953
+ASTM E162,ASTM,no,3,3,0,3,2,Radiant panel | Surface Flammability of Materials Using a Radiant Heat Energy Source | Surface flammability using a radiant heat energy source,ASTM E 162; ASTM E162
+ASTM E648,ASTM,no,3,3,0,3,2,"Radiant panel, critical radiant flux | Critical Radiant Flux of Floor Covering Systems Using a Radiant Heat Energy Source [NIST (NBS) Flooring Radiant Panel] | Critical radiant flux test",ASTM E 648; ASTM E648
+ASTM E662,ASTM,no,3,3,0,3,2,Smoke density | Specific Optical Density of Smoke Generated by Solid Materials (Smoke Chamber) | Smoke density test,ASTM E 662; ASTM E662
+ASTM E84,ASTM,no,3,3,0,3,2,Surface burning characteristics of building materials | Surface burning characteristics (tunnel test),ASTM E 84; ASTM E84
+ISO 1133,ISO,no,3,3,0,3,2,Melt mass flow rate and melt volume flow rate | Melt Flow Rate | Melt volume rate testing,ISO 1133
+ISO 20200,ISO,no,3,3,2,1,2,"Gravimetric disintegration | Quantitative Disintegration | Disintegration test, lab scale",ISO 20200
+NFPA 701,NFPA,no,3,3,0,3,2,"Flame propagation, Test 2 | Fire tests for flame-resistant textiles and films: large scale and small scale | Flame propagation of textiles and films",NFPA 701
+AATCC 127,AATCC,no,2,2,1,1,2,Waterproofness of coated fabrics | Penetration by water (hydrostatic head),AATCC 127
+ASTM D1042,ASTM,no,2,2,0,2,1,Dimensional change after water exposure | Dimensional Change under Accel. Cond.,ASTM D 1042; ASTM D1042
+ASTM D1388,ASTM,no,2,2,2,0,2,Stiffness of Fabrics | Bending stiffness,ASTM D1388
+ASTM D1623,ASTM,no,2,2,0,2,2,Tensile and Tensile Adhesion Properties of Rigid Cellular Plastics | Tensile properties of rigid cellular plastics,ASTM D1623
+ASTM D1683,ASTM,no,2,2,2,0,2,Failure in Sewn Seams of Woven Fabrics | Seam strength,ASTM D1683
+ASTM D1709,ASTM,no,2,2,0,2,2,Standard Test Methods for Impact Resistance of Plastic Film by the Free-Falling Dart Method | Free-falling dart impact of plastic film,ASTM D1709
+ASTM D1777,ASTM,no,2,2,2,0,2,Fabric Thickness | Thickness,ASTM D1777
+ASTM D1781,ASTM,no,2,2,0,2,1,Peel test | Standard Test Method for Climbing Drum Peel for Adhesives,ASTM D1781
+ASTM D1790,ASTM,no,2,2,0,2,2,Brittleness Temperature (°C) | Low Temperature Brittleness,ASTM D 1790; ASTM D1790
+ASTM D2261,ASTM,no,2,2,2,0,2,Tearing Strength of Fabrics by the Tongue (Single Rip) Procedure (Constant-Rate-of-Extension Tensile Testing Machine) | Tongue tear,ASTM D2261
+ASTM D2412,ASTM,no,2,2,0,2,2,"Linear Load using Parallel Plates | Pipe Deflection, Stiffness, and Flattening",ASTM D 2412; ASTM D2412
+ASTM D2444,ASTM,no,2,2,0,2,2,Drop Impact @ 0°C | Pipe Impact Brittleness Resistance,ASTM D 2444; ASTM D2444
+ASTM D2857,ASTM,no,2,2,0,2,2,Intrinsic viscosity | Dilute Solution Viscosity of Polymers,ASTM D 2857; ASTM D2857
+ASTM D2863,ASTM,no,2,2,0,2,1,Oxygen index | Standard Test Method for Measuring the Minimum Oxygen Concentration to Support Candle-Like Combustion of Plastics (Oxygen Index),ASTM D 2863; ASTM D2863
+ASTM D3039/D3039M,ASTM,no,2,2,1,1,2,"Tensile Stress-Strain, Strength, and Modulus for Composite Materials | Tensile Properties of Polymer Matrix Composite Materials",ASTM D3039/D3039M
+ASTM D3078,ASTM,no,2,2,1,1,1,Vacuum leak testing | Leak Test,ASTM D3078
+ASTM D3364,ASTM,no,2,2,0,2,2,Flow Rates for PVC | Melt flow rate testing service,ASTM D 3364
+ASTM D3530,ASTM,no,2,2,0,2,2,Volatiles content of composite prepreg | Standard Test Method for Volatiles Content of Composite Material Prepreg,ASTM D 3530; ASTM D3530
+ASTM D3532,ASTM,no,2,2,0,2,1,Gel time of carbon fiber epoxy prepreg | Gel time,ASTM D 3532; ASTM D3532
+ASTM D3675,ASTM,no,2,2,0,2,0,Flammability testing of plastics | ASTM Test for Surface Flammability of Materials Using a Radiant Energy Source,ASTM D3675
+ASTM D4169,ASTM,no,2,2,1,1,1,Unit load pre-shipment testing | Performance testing of shipping containers and systems,ASTM D4169
+ASTM D4226,ASTM,no,2,2,0,2,1,Impact testing of polymers and composites | Falling dart impact,ASTM D 4226; ASTM D4226
+ASTM D4355,ASTM,no,2,2,0,2,2,Deterioration of Geotextiles to UV Light | UV Resistance – Xenon Arc,ASTM D4355
+ASTM D4541,ASTM,no,2,2,0,2,1,Coating and paint adhesion testing | Pull-off strength of coatings,ASTM D4541
+ASTM D4585,ASTM,no,2,2,0,2,1,Cleveland Condensing Humidity | Accelerated weathering or corrosion exposure regime (page gives the code only),ASTM D4585
+ASTM D4595,ASTM,no,2,2,0,2,2,Wide Width Tensile | Tensile Properties – Wide-Width,ASTM D 4595; ASTM D4595
+ASTM D4833,ASTM,no,2,2,0,2,2,Puncture Strength | Puncture Resistance – Index,ASTM D 4833; ASTM D4833
+ASTM D5023,ASTM,no,2,2,0,2,2,Flexural Modulus vs. Temperature by DMA | Dynamic mechanical properties of plastics in flexure (three-point bending),ASTM D5023
+ASTM D5179,ASTM,no,2,2,1,1,0,Adhesion of coatings | Measuring Adhesion of Organic Coatings to Plastic Substrates by Direct Tensile Testing,ASTM D5179
+ASTM D5276,ASTM,no,2,2,2,0,0,Package free fall drop testing | Drop Test,ASTM D5276
+ASTM D5279,ASTM,no,2,2,0,2,2,Shear Modulus vs. Temperature by DMA | DMA of plastics in torsion,ASTM D5279
+ASTM D6484,ASTM,no,2,2,1,1,1,Standard Test Method for Open-Hole Compressive Strength of Polymer Matrix Composite Laminates | Open-Hole Copmressive Strength of PMC Laminates,ASTM D6484
+ASTM D6742,ASTM,no,2,2,1,1,1,Standard Practice for Filled-Hole Tension and Compression Testing of Polymer Matrix Composite Laminates | Filled-Hole Tension and Compression Testing of Polymer Matrix Composite Laminates,ASTM D6742
+ASTM D7004,ASTM,no,2,2,0,2,2,Tensile Properties – Index (Grab) for Reinforced Geomembranes | Grab Tensile Properties of Reinforced Geomembranes,ASTM D7004
+ASTM D7291,ASTM,no,2,2,1,1,1,Standard Test Method for Through-Thickness “Flatwise” Tensile Strength and Elastic Modulus of a Fiber-Reinforced Polymer Matrix Composite Material | Through-Thickness “Flatwise” Tensile Strength and Modulus of Composite Materials,ASTM D7291
+ASTM D7791,ASTM,no,2,2,1,1,2,Tensile Fatigue | Fatigue,ASTM D7791
+ASTM D7905,ASTM,no,2,2,1,1,1,Standard Test Method for Determination of the Mode II Interlaminar Fracture Toughness of Unidirectional Fiber-Reinforced Polymer Matrix Composites | Mode II Fracture Toughness,ASTM D7905
+ASTM D952,ASTM,no,2,2,1,1,1,Bond/Cohesion Strength | Adhesive Bond Strength,ASTM D 952; ASTM D952
+ASTM D968,ASTM,no,2,2,0,2,1,Erosion and wear (falling sand) | Falling Sand abrasion,ASTM D968
+ASTM E108,ASTM,no,2,2,0,2,1,Fire Tests of Roof Coverings | Fire tests of roof coverings,ASTM E108
+ASTM E1461,ASTM,no,2,2,0,2,1,Thermal diffusivity by NanoFlash | Thermal Diffusivity by Laser Flash (Scan),ASTM E1461
+ASTM E1740,ASTM,no,2,2,1,1,0,Determining the Heat Release Rate and Other Fire-Test-Response Characteristics of Wallcovering Composites Using a Cone Calorimeter | Cone calorimeter,ASTM E1740
+ASTM E1952,ASTM,no,2,2,0,2,2,Thermal conductivity by MDSC | Thermal Conductivity and Thermal Diffusivity by Modulated Temperature Differential Scanning Calorimetry,ASTM E1952
+ASTM E2768,ASTM,no,2,2,0,2,1,"Surface burning characteristics, 30-minute | Extended Duration Surface Burning Characteristics of Building Materials (30 min Tunnel Test)",ASTM E 2768; ASTM E2768
+ASTM F1249,ASTM,no,2,2,2,0,1,Water Vapor Transmission Rate (WVTR) | Moisture Vapor Transmission Rate (MVTR),ASTM F1249
+ASTM F1306,ASTM,no,2,2,1,1,1,Slow-rate penetration of flexible barrier films and laminates | Puncture Pointed Probe,ASTM F1306
+ASTM F2054,ASTM,no,2,2,1,1,1,Leak and seal strength testing | Burst of flexible package seals within restraining plates,ASTM F2054
+BOEING BSS 7238,OTHER,no,2,2,0,2,1,Smoke Test (Boeing) | Smoke density,BOEING BSS 7238; Boeing BSS 7238
+IEEE 1202,OTHER,no,2,2,0,2,1,Flame Testing of Cables for Use in Cable Trays | Flame testing of cables,IEEE 1202
+IEEE 383,OTHER,no,2,2,0,2,1,Wire/Cable Vertical Flame Test | Vertical flame test of electric cables,IEEE 383
+ISO 11443,ISO,no,2,2,0,2,1,Melt viscosity by capillary rheometer | Capillary Rheology (1 Temperature),ISO 11443
+ISO 527,ISO,no,2,2,0,2,2,"Determination of Tensile Properties | Tensile, Elongation",ISO 527
+ISO 5660,ISO,no,2,2,1,1,0,Rate of Heat Release from Building Products (Cone Calorimeter Method) | Cone calorimeter,ISO 5660
+ISO 604,ISO,no,2,2,0,2,2,"Compressive Stress-Strain, Strength and Modulus | Plastics - Determination of compressive",ISO 604
+ISO 6721-10,ISO,no,2,2,0,2,1,Oscillatory shearing of polymer melts | DMA Cone and Plate Dynamic Rheology (1 Temperature),ISO 6721-10
+ISO 8256,ISO,no,2,2,0,2,0,Tensile impact test | Impact test,ISO 8256
+NES 711,OTHER,no,2,2,0,2,1,Determination of Smoke Index of the Products of Combustion from Small Specimens of Materials | Smoke index of the products of combustion,NES 711
+NFPA 259,NFPA,no,2,2,0,2,1,Potential Heat of Building Materials | Potential heat of building materials,NFPA 259
+OECD 208,OTHER,no,2,2,1,1,2,Ecotoxicity | Ecotoxicity test (plant growth),OECD 208
+UL 1685,UL,no,2,2,0,2,1,Vertical Tray or FT4 CL2 | Vertical-tray fire-propagation and smoke-release test for cables,UL 1685
+FAR 25.853,OTHER,no,2,1,0,2,2,"FAA flame test, horizontal | FAA flame test, vertical",FAR 25.853
+FAR PART 25.853,OTHER,no,2,1,2,0,0,Horizontal Test | Vertical test,FAR Part 25.853
+"14 CFR 23, APPENDIX F, PART I(D)",OTHER,no,1,1,0,1,1,Vertical Bunsen burner test,"14 CFR 23, Appendix F, Part I(d)"
+"14 CFR 23, APPENDIX F, PART I(E)",OTHER,no,1,1,0,1,1,Horizontal Bunsen burner test,"14 CFR 23, Appendix F, Part I(e)"
+"14 CFR 23, APPENDIX F, PART I(F)",OTHER,no,1,1,0,1,1,45-degree Bunsen burner test,"14 CFR 23, Appendix F, Part I(f)"
+"14 CFR 23, APPENDIX F, PART I(G)",OTHER,no,1,1,0,1,1,60-degree Bunsen burner test,"14 CFR 23, Appendix F, Part I(g)"
+"14 CFR 23, APPENDIX F, PART II",OTHER,no,1,1,0,1,1,Insulation flame propagation (radiant panel),"14 CFR 23, Appendix F, Part II"
+"14 CFR 25, APPENDIX F, PART I(B)(4)",OTHER,no,1,1,0,1,1,Vertical Bunsen burner test,"14 CFR 25, Appendix F, Part I(b)(4)"
+"14 CFR 25, APPENDIX F, PART I(B)(5)",OTHER,no,1,1,0,1,1,Horizontal Bunsen burner test,"14 CFR 25, Appendix F, Part I(b)(5)"
+"14 CFR 25, APPENDIX F, PART I(B)(6)",OTHER,no,1,1,0,1,1,45-degree Bunsen burner test,"14 CFR 25, Appendix F, Part I(b)(6)"
+"14 CFR 25, APPENDIX F, PART I(B)(7)",OTHER,no,1,1,0,1,1,60-degree Bunsen burner test,"14 CFR 25, Appendix F, Part I(b)(7)"
+"14 CFR 25, APPENDIX F, PART II",OTHER,no,1,1,0,1,1,Oil burn for seat cushions (fireblock),"14 CFR 25, Appendix F, Part II"
+"14 CFR 25, APPENDIX F, PART III",OTHER,no,1,1,0,1,1,Oil burn for cargo liners,"14 CFR 25, Appendix F, Part III"
+"14 CFR 25, APPENDIX F, PART IV",OTHER,no,1,1,0,1,1,Heat release rate (OSU),"14 CFR 25, Appendix F, Part IV"
+"14 CFR 25, APPENDIX F, PART V",OTHER,no,1,1,0,1,1,Smoke density,"14 CFR 25, Appendix F, Part V"
+"14 CFR 25, APPENDIX F, PART VI",OTHER,no,1,1,0,1,1,Insulation flame propagation (radiant panel),"14 CFR 25, Appendix F, Part VI"
+"14 CFR 25, APPENDIX F, PART VII",OTHER,no,1,1,0,1,1,Insulation burnthrough,"14 CFR 25, Appendix F, Part VII"
+30 CFR PART 18.65,OTHER,no,1,1,0,1,1,MSHA burn test (printed with ASTM D 378),30 CFR Part 18.65
+"49 CFR 178, APPENDIX E",OTHER,no,1,1,0,1,1,Flame penetration resistance of hazardous packaging,"49 CFR 178, Appendix E"
+"49 CFR 238, APPENDIX B",OTHER,no,1,1,0,1,1,Smoke density,"49 CFR 238, Appendix B"
+AASHTO T341,OTHER,no,1,1,0,1,1,Stub Compression Test,AASHTO T341
+AATCC TEST METHOD 127,AATCC,no,1,1,1,0,1,Water resistance: hydrostatic pressure,AATCC Test Method 127
+AATCC TEST METHOD 42,AATCC,no,1,1,1,0,1,Water resistance: impact penetration,AATCC Test Method 42
+AATCC TM 22,AATCC,no,1,1,1,0,1,Water Repellency: Spray Test,AATCC TM 22
+AATCC TM 42,AATCC,no,1,1,1,0,1,Water Resistance: Impact Penetration Test,AATCC TM 42
+AATCC TM 93,AATCC,no,1,1,1,0,1,Abrasion Resistance of Fabrics (Accelerotor),AATCC TM 93
+AC174,OTHER,no,1,1,1,0,0,Acceptance criteria for deck board span ratings and guardrail systems,AC174
+AITM 2.0007,OTHER,no,1,1,0,1,0,Determination of the Specific Optical Smoke Density of Aircraft Interior materials,AITM 2.0007
+AITM 3.0005,OTHER,no,1,1,0,1,0,Determination of Specific Gas Components of Smoke Generated by Aircraft Interior Materials,AITM 3.0005
+ASTM 3763,ASTM,no,1,1,1,0,0,High Speed Puncture Properties of Plastics Using Load and Displacement Sensors,ASTM 3763
+ASTM 5103,ASTM,no,1,1,1,0,1,Length and Length Distribution of Manufactured Staple Fibers,ASTM 5103
+ASTM 595-15,ASTM,no,1,1,1,0,1,"Outgassing in vacuum (total mass loss, collected volatile condensable materials)",ASTM 595-15
+ASTM 6110,ASTM,no,1,1,1,0,0,Determining the Charpy Impact Resistance of Notched Specimens of Plastics,ASTM 6110
+ASTM C1135,ASTM,no,1,1,0,1,1,Determining Tensile Adhesion Properties of Structural Sealants,ASTM C1135
+ASTM C177,ASTM,no,1,1,0,1,1,Thermal conductivity by guarded hot plate,ASTM C177
+ASTM C364,ASTM,no,1,1,0,1,1,Standard Test Method for Edgewise Compressive Strength of Sandwich Constructions,ASTM C364
+ASTM C542,ASTM,no,1,1,0,1,1,Gasket burn test,ASTM C 542
+ASTM C868/NACE TM0174,ASTM,no,1,1,0,1,0,One-sided immersion testing in an Atlas Cell,ASTM C868/NACE TM0174
+ASTM D1044,ASTM,no,1,1,0,1,1,Taber Abrasion,ASTM D1044
+ASTM D1055,ASTM,no,1,1,0,1,1,Flexible Cellular Materials (latex foam),ASTM D 1055
+ASTM D1059,ASTM,no,1,1,1,0,1,Yarn Number Based on Short-Length Specimens,ASTM D1059
+ASTM D1117-95,ASTM,no,1,1,1,0,1,"Absorbency time, absorbency capacity and wicking rate",ASTM D1117-95
+ASTM D1243,ASTM,no,1,1,0,1,0,Dilute solution viscosity of vinyl chloride polymers,ASTM D1243
+ASTM D1308,ASTM,no,1,1,1,0,0,Effect of Household Chemicals on Clear and Pigmented Organic Finishes,ASTM D1308
+ASTM D1422,ASTM,no,1,1,1,0,1,Twist in Singles Yarn,ASTM D1422
+ASTM D1423,ASTM,no,1,1,1,0,1,Twist in Plied Yarn,ASTM D1423
+ASTM D1425,ASTM,no,1,1,1,0,1,Evenness of Textile Strands Using Capacitance Testing Equipment,ASTM D1425
+ASTM D1434,ASTM,no,1,1,0,1,0,Liquid and gas permeation testing,ASTM D1434
+ASTM D1456,ASTM,no,1,1,0,1,1,Elongation @ Specific Stress,ASTM D 1456
+ASTM D1460,ASTM,no,1,1,0,1,1,Change in Length,ASTM D 1460
+ASTM D1475,ASTM,no,1,1,0,1,0,Specific gravity and density testing,ASTM D1475
+ASTM D1577,ASTM,no,1,1,1,0,1,Linear density of fibers,ASTM D1577
+ASTM D1578,ASTM,no,1,1,1,0,1,Breaking Strength of Yarn in Skein Form,ASTM D1578
+ASTM D1598,ASTM,no,1,1,0,1,1,Sustained Pressure (23°C),ASTM D 1598
+ASTM D1599,ASTM,no,1,1,0,1,1,Hydrostatic Sustained and Quick Burst Pressure Testing for Pressure Pipe,ASTM D1599
+ASTM D1599 E1,ASTM,no,1,1,0,1,1,Hydrostatic Burst Pressure (23°C),ASTM D 1599 e1
+ASTM D1640,ASTM,no,1,1,0,1,1,"Drying, Curing, or Film Formation of Organic Coatings at Room Temperature",ASTM D1640
+ASTM D1784,ASTM,no,1,1,0,1,1,Cell Classification of PVC and CPVC Resins,ASTM D1784
+ASTM D1895,ASTM,no,1,1,0,1,1,Density/Bulk Factor,ASTM D 1895
+ASTM D1907,ASTM,no,1,1,1,0,1,Linear Density of Yarn (Yarn Number) by the Skein Method,ASTM D1907
+ASTM D1921,ASTM,no,1,1,0,1,1,Particle Size (sieve analysis) of Plastics,ASTM D 1921
+ASTM D2047,ASTM,no,1,1,0,1,1,Static coefficient of friction,ASTM D 2047
+ASTM D2115,ASTM,no,1,1,0,1,1,Oven Heat Stability of PVC Compounds,ASTM D 2115
+ASTM D2122,ASTM,no,1,1,0,1,1,Measurements; Dimensions,ASTM D2122
+ASTM D2235,ASTM,no,1,1,0,1,1,ABS Solvent,ASTM D 2235
+ASTM D2239,ASTM,no,1,1,0,1,1,Ring Tensile for PE & PP Pipes,ASTM D 2239
+ASTM D2256,ASTM,no,1,1,1,0,1,Tensile Properties of Yarns by the Single-Strand Method,ASTM D2256
+ASTM D2259,ASTM,no,1,1,1,0,1,Shrinkage of Yarns,ASTM D2259
+ASTM D2303,ASTM,no,1,1,0,1,1,"Liquid-contaminant, inclined-plane tracking and erosion of insulating materials",ASTM D2303
+ASTM D2304,ASTM,no,1,1,0,1,1,Thermal Endurance of Rigid Electrical Insulating Materials,ASTM D2304
+ASTM D2343,ASTM,no,1,1,0,1,1,"Tensile Properties of Glass Fiber Strands, Yarns and Rovings Used in Reinforced Plastics",ASTM D2343
+ASTM D2344/D2344M,ASTM,no,1,1,0,1,1,Short Beam Shear Strength for Composite Materials,ASTM D2344/D2344M
+ASTM D2369,ASTM,no,1,1,0,1,0,Volatile organic content (VOC),ASTM D2369
+ASTM D2457,ASTM,no,1,1,0,1,1,Gloss testing,ASTM D 2457
+ASTM D2463,ASTM,no,1,1,0,1,1,Drop impact resistance of blow-molded containers by static-height or staircase testing,ASTM D2463
+ASTM D2564,ASTM,no,1,1,0,1,1,PVC Solvent,ASTM D2564
+ASTM D2594,ASTM,no,1,1,1,0,1,Stretch Properties of Knitted Fabrics having Low Power,ASTM D2594
+ASTM D2612,ASTM,no,1,1,1,0,1,Fiber Cohesion in Sliver and Top (Static Tests),ASTM D2612
+ASTM D2653,ASTM,no,1,1,1,0,1,Tensile Properties of Elastomeric Yarns,ASTM D2653
+ASTM D2659,ASTM,no,1,1,0,1,1,Column crush resistance of blown thermoplastic containers,ASTM D2659
+ASTM D2731,ASTM,no,1,1,1,0,1,Elastic Properties of Elastomeric Yarns,ASTM D2731
+ASTM D2732,ASTM,no,1,1,1,0,0,Unrestrained Linear Thermal Shrinkage of Plastic Film and Sheeting,ASTM D2732
+ASTM D2837,ASTM,no,1,1,0,1,1,"Hydrostatic Design Basis, 5 baths, 98 Stations, up to 36” Pipe",ASTM D2837
+ASTM D2839,ASTM,no,1,1,0,1,1,Density from Melt Index Strand,ASTM D 2839
+ASTM D2863-17A,ASTM,no,1,1,0,1,0,Oxygen index testing,ASTM D2863-17a
+ASTM D2951,ASTM,no,1,1,0,1,1,Resistance of PE to Stress Cracking,ASTM D 2951
+ASTM D3014,ASTM,no,1,1,0,1,0,"Flame Height, Time of Burning, Mass Loss of Rigid Thermoset Cellular Plastics in a Vertical Position",ASTM D3014
+ASTM D3015,ASTM,no,1,1,0,1,1,Carbon Black Dispersion,ASTM D 3015
+ASTM D3029,ASTM,no,1,1,0,1,1,Gardner Impact,ASTM D 3029
+ASTM D3107,ASTM,no,1,1,1,0,1,Stretch Properties of Fabrics Woven from Stretch Yarns,ASTM D3107
+ASTM D3108,ASTM,no,1,1,1,0,1,"Coefficient of Friction, Yarn to Solid Material",ASTM D3108
+ASTM D3165,ASTM,no,1,1,1,0,0,Strength Properties of Adhesives in Shear,ASTM D3165
+ASTM D3170,ASTM,no,1,1,0,1,1,Gravelometer,ASTM D3170
+ASTM D3212,ASTM,no,1,1,0,1,1,Joint Integrity,ASTM D3212
+ASTM D3350,ASTM,no,1,1,0,1,1,Cell Classification of PE Resins,ASTM D3350
+ASTM D3363,ASTM,no,1,1,0,1,0,Change in hardness,ASTM D3363
+ASTM D3393,ASTM,no,1,1,0,1,1,Waterproofness of coated fabrics,ASTM D 3393
+ASTM D3412,ASTM,no,1,1,1,0,1,"Coefficient of Friction, Yarn to Yarn",ASTM D3412
+ASTM D3418 E1,ASTM,no,1,1,0,1,1,Crystallinity by DSC (as received),ASTM D 3418 e1
+ASTM D3420,ASTM,no,1,1,0,1,1,Pendulum impact of plastic film,ASTM D3420
+ASTM D3465,ASTM,no,1,1,0,1,1,Purity of Monomeric Plasticizers by Gas Chromatography,ASTM D3465
+ASTM D3511,ASTM,no,1,1,1,0,1,Pilling Resistance and Other Related Surface Changes: Brush Pilling Tester,ASTM D3511
+ASTM D3512/D3512M,ASTM,no,1,1,1,0,1,Pilling Resistance and Other Related Surface Changes of Textile Fabrics: Random Tumble Pilling Tester,ASTM D3512/D3512M
+ASTM D3518/D3518M,ASTM,no,1,1,0,1,1,"In-Plane Shear Stress-Strain, Strength and Modulus by Tensile test of a ±45° laminate",ASTM D3518/D3518M
+ASTM D3528,ASTM,no,1,1,0,1,1,Double lap shear,ASTM D 3528
+ASTM D3531,ASTM,no,1,1,0,1,0,Resin flow time,ASTM D3531
+ASTM D3567,ASTM,no,1,1,0,1,1,Measurements; Dimensions,ASTM D3567
+ASTM D3574,ASTM,no,1,1,0,1,1,Flexible polyurethane foam testing,ASTM D3574
+ASTM D3616,ASTM,no,1,1,0,1,1,"Gel, Swelling Index, and Dilute Solution Viscosity of Rubber",ASTM D3616
+ASTM D3638,ASTM,no,1,1,0,1,0,Comparative tracking index (CTI),ASTM D3638
+ASTM D374,ASTM,no,1,1,1,0,0,Thickness of Solid Electrical Insulation,ASTM D374
+ASTM D3759/D3759M,ASTM,no,1,1,0,1,1,Breaking Strength and Elongation of Pressure-Sensitive Tape,ASTM D3759/D3759M
+ASTM D3762,ASTM,no,1,1,0,1,0,Wedge test,ASTM D3762
+ASTM D3776,ASTM,no,1,1,1,0,1,Mass per unit area of conventional fabrics,ASTM D3776
+ASTM D3776/D3776M,ASTM,no,1,1,1,0,1,Mass Per Unit Area (weight) of Fabric,ASTM D3776/D3776M
+ASTM D378,ASTM,no,1,1,0,1,1,Rubber conveyor belting,ASTM D 378
+ASTM D3786,ASTM,no,1,1,1,0,1,Bursting Strength of Textile Fabrics (Diaphragm Bursting Strength Tester),ASTM D3786
+ASTM D3787,ASTM,no,1,1,0,1,1,Ball-burst strength of textiles,ASTM D3787
+ASTM D3822,ASTM,no,1,1,1,0,1,Tensile Properties of Single Textile Fibers,ASTM D3822
+ASTM D3826,ASTM,no,1,1,0,1,1,Assessing Degradation in Polyethylene and Polypropylene,ASTM D3826
+ASTM D3846,ASTM,no,1,1,1,0,0,In-Plane Shear Strength of Reinforced Plastics,ASTM D3846
+ASTM D3883,ASTM,no,1,1,1,0,1,Yarn Crimp and Yarn Take-up in Woven Fabrics,ASTM D3883
+ASTM D3885,ASTM,no,1,1,1,0,1,Flexing and Abrasion Tester,ASTM D3885
+ASTM D3886-92,ASTM,no,1,1,1,0,1,"Abrasion, inflated diaphragm",ASTM D3886-92
+ASTM D3895-14,ASTM,no,1,1,0,1,1,Oxidative induction time by DSC (DSC-OIT),ASTM D3895-14
+ASTM D3937,ASTM,no,1,1,1,0,1,Crimp Frequency of Manufactured Staple Fibers,ASTM D3937
+ASTM D3939,ASTM,no,1,1,1,0,1,Snagging Resistance of Fabrics,ASTM D3939
+ASTM D3985,ASTM,no,1,1,1,0,0,Oxygen Transmission Rate (OTR),ASTM D3985
+ASTM D4032,ASTM,no,1,1,1,0,1,Stiffness of Fabric by the Circular Bend Procedure,ASTM D4032
+ASTM D4039,ASTM,no,1,1,0,1,1,Gloss,ASTM D4039
+ASTM D413/CRT,ASTM,no,1,1,0,1,1,Adhesion Bond Strength,ASTM D 413/CRT
+ASTM D4157,ASTM,no,1,1,1,0,1,Abrasion Resistance of Textile Fabrics,ASTM D4157
+ASTM D4158,ASTM,no,1,1,1,0,1,Uniform abrasion,ASTM D4158
+ASTM D4214,ASTM,no,1,1,0,1,0,Chalking,ASTM D4214
+ASTM D4218,ASTM,no,1,1,0,1,1,Carbon Black Percentage,ASTM D4218
+ASTM D4275,ASTM,no,1,1,0,1,1,Determination of Butylated Hydroxy Toluene (BHT) in Polymers of Ethylene and Ethylene–Vinyl Acetate (EVA) Copolymers By Gas Chromatography,ASTM D4275
+ASTM D4287,ASTM,no,1,1,0,1,1,High-Shear Viscosity (Cone/Plate),ASTM D4287
+ASTM D4321,ASTM,no,1,1,1,0,0,Film Yield,ASTM D4321
+ASTM D434,ASTM,no,1,1,1,0,1,Resistance to Slippage of Yarns in Woven Fabrics using a Standard Seam,ASTM D434
+ASTM D4437,ASTM,no,1,1,0,1,1,Bonded Shear Strength,ASTM D 4437
+ASTM D4459,ASTM,no,1,1,0,1,1,Xenon-Arc – Plastics for Indoor Applications,ASTM D4459
+ASTM D4473,ASTM,no,1,1,0,1,1,Cure Kinetics by DMA-isothermal,ASTM D4473
+ASTM D4533,ASTM,no,1,1,0,1,1,Trapezoidal Tear Resistance,ASTM D4533
+ASTM D4603,ASTM,no,1,1,0,1,1,Inherent viscosity,ASTM D 4603
+ASTM D4632,ASTM,no,1,1,0,1,1,Tensile Properties – Grab,ASTM D4632
+ASTM D4728,ASTM,no,1,1,1,0,0,Package vibration testing,ASTM D4728
+ASTM D4804,ASTM,no,1,1,1,0,0,UL-94 VTM,ASTM D4804
+ASTM D4885,ASTM,no,1,1,0,1,1,Tensile Properties – Wide-Width,ASTM D4885
+ASTM D4966,ASTM,no,1,1,1,0,1,Abrasion Resistance,ASTM D4966
+ASTM D4970,ASTM,no,1,1,1,0,1,Resistance to Pilling,ASTM D4970
+ASTM D4974,ASTM,no,1,1,1,0,1,Hot Air Thermal Shrinkage of Yarn and Cord Using a Thermal Shrinkage Oven,ASTM D4974
+ASTM D4986,ASTM,no,1,1,1,0,0,UL-94 HBF,ASTM D4986
+ASTM D4991,ASTM,no,1,1,0,1,1,Vacuum leak testing,ASTM D4991
+ASTM D5048,ASTM,no,1,1,1,0,0,UL-94 5V,ASTM D5048
+ASTM D5083,ASTM,no,1,1,0,1,1,Tensile Properties of Reinforced Thermosetting Plastics Using Straight-Sided Specimens,ASTM D5083
+ASTM D5132-04,ASTM,no,1,1,0,1,1,Flammability of automotive interior materials,ASTM D5132-04
+ASTM D5178,ASTM,no,1,1,0,1,1,Mar Resistance,ASTM D5178
+ASTM D5199,ASTM,no,1,1,0,1,1,Thickness for Smooth Geomembranes,ASTM D5199
+ASTM D5262,ASTM,no,1,1,0,1,1,Creep and Stress Rupture,ASTM D5262
+ASTM D5265,ASTM,no,1,1,1,0,0,Package free fall drop testing,ASTM D5265
+ASTM D5271,ASTM,no,1,1,1,0,0,Respirometry testing,ASTM D5271
+ASTM D5296,ASTM,no,1,1,0,1,1,Molecular Weight Averages and Molecular Weight Distribution of Polystyrene by High Performance Size-Exclusion Chromatography,ASTM D5296
+ASTM D5323,ASTM,no,1,1,0,1,1,Modulus – 2% Secant,ASTM D5323
+ASTM D5332,ASTM,no,1,1,1,0,1,Fiber Length,ASTM D5332
+ASTM D5362,ASTM,no,1,1,1,0,1,Snagging Resistance of Fabrics,ASTM D5362
+ASTM D5379/D5379M,ASTM,no,1,1,0,1,1,Shear Stress-Strain for Composite Materials,ASTM D5379/D5379M
+ASTM D5397,ASTM,no,1,1,0,1,1,Stress Crack Resistance –Transition,ASTM D5397
+ASTM D5418,ASTM,no,1,1,1,0,0,Dynamic Mechanical Properties: In Flexure,ASTM D5418
+ASTM D543/CRT,ASTM,no,1,1,0,1,1,Chemical Resistance,ASTM D 543/CRT
+ASTM D5485,ASTM,no,1,1,0,1,0,Standard Test Method for Determining the Corrosive Effect of Combustion Products Using the Cone Corrosimeter,ASTM D5485
+ASTM D5487,ASTM,no,1,1,1,0,0,Shock testing,ASTM D5487
+ASTM D5508,ASTM,no,1,1,0,1,1,Determination of Residual Acrylonitrile Monomer in Styrene Acrylonitrile Copolymer Resins and Nitrile Butadiene Rubber by Headspace Capillary Gas Chromatography (HS CGC),ASTM D5508
+ASTM D5511-11,ASTM,no,1,1,0,1,0,Anaerobic Biodegradation of Plastic Materials Under High-Solids Anaerobic-Digestion Conditions Considering Gas Evolution,ASTM D5511-11
+ASTM D5587,ASTM,no,1,1,1,0,1,Tearing Strength of Fabrics by Trapezoid Procedure,ASTM D5587
+ASTM D5596,ASTM,no,1,1,0,1,1,Carbon Black Dispersion,ASTM D5596
+ASTM D5617,ASTM,no,1,1,0,1,1,Tensile Properties – Multi-Axial,ASTM D5617
+ASTM D5628,ASTM,no,1,1,0,1,1,"Falling-mass impact resistance of flat, rigid plastics",ASTM D5628
+ASTM D5656,ASTM,no,1,1,0,1,1,Thick adherend lap shear,ASTM D 5656
+ASTM D568,ASTM,no,1,1,0,1,0,Flammability of Flexible Plastics,ASTM D568
+ASTM D5721,ASTM,no,1,1,0,1,1,Oven Aging at 85 °C,ASTM D5721
+ASTM D5729,ASTM,no,1,1,1,0,1,Thickness of conventional nonwovens,ASTM D5729
+ASTM D5733,ASTM,no,1,1,1,0,1,Trapezoid tear,ASTM D5733
+ASTM D5734,ASTM,no,1,1,1,0,1,Elmendorf tear,ASTM D5734
+ASTM D5736,ASTM,no,1,1,1,0,1,Compression and recovery of highloft nonwovens,ASTM D5736
+ASTM D5885,ASTM,no,1,1,0,1,1,Oxidation Induction Time (OIT) and High Pressure OIT,ASTM D5885
+ASTM D5930,ASTM,no,1,1,0,1,1,Thermal Conductivity (Melt),ASTM D5930
+ASTM D5946,ASTM,no,1,1,0,1,1,Corona-Treated Polymer Films Using Water Contact Angle Measurements,ASTM D5946
+ASTM D5961,ASTM,no,1,1,0,1,1,Standard Test Method for Bearing Response of Polymer Matrix Composite Laminates,ASTM D5961
+ASTM D5988-03,ASTM,no,1,1,0,1,0,Aerobic Biodegradation in Soil of Plastic Materials or Residual Plastic Materials After Composting,ASTM D5988-03
+ASTM D5994,ASTM,no,1,1,0,1,1,Thickness (Core) for Textured Geomembranes,ASTM D5994
+ASTM D6042,ASTM,no,1,1,0,1,1,Antioxidants in polyethylene,ASTM D 6042
+ASTM D6068,ASTM,no,1,1,0,1,1,Determining J-R Curves of Plastic Materials,ASTM D6068
+ASTM D6113,ASTM,no,1,1,1,0,0,Cone calorimeter,ASTM D6113
+ASTM D621,ASTM,no,1,1,1,0,0,Deformation Under Load,ASTM D621
+ASTM D6214,ASTM,no,1,1,0,1,1,Peel and Shear Strength – Chemical Welds,ASTM D6214
+ASTM D6241,ASTM,no,1,1,0,1,1,Puncture Resistance – 50 mm probe (CBR),ASTM D6241
+ASTM D638/D 4595,ASTM,no,1,1,0,1,1,Wide Width Tension,ASTM D 638/D 4595
+ASTM D6392,ASTM,no,1,1,0,1,1,Peel and Shear Strength -non reinforced geomembrane,ASTM D6392
+ASTM D6413,ASTM,no,1,1,1,0,0,Vertical flammability test,ASTM D6413
+ASTM D642,ASTM,no,1,1,1,0,0,Package compression testing,ASTM D642
+ASTM D6474,ASTM,no,1,1,0,1,1,Determining Molecular Weight Distribution and Molecular Weight Averages of Polyolefins by High Temperature Gel Permeation Chromatography,ASTM D6474
+ASTM D6636,ASTM,no,1,1,0,1,1,Ply Adhesion,ASTM D6636
+ASTM D6637,ASTM,no,1,1,0,1,1,Tensile Properties – Single Rib,ASTM D6637
+ASTM D6641/D6641M,ASTM,no,1,1,0,1,1,Combined Loading Compression (CLC) for composite materials,ASTM D6641/D6641M
+ASTM D6645,ASTM,no,1,1,0,1,1,Methyl (Comonomer) Content in Polyethylene by Infrared Spectrophotometry,ASTM D6645
+ASTM D6671,ASTM,no,1,1,1,0,0,Mixed Mode Fracture Toughness,ASTM D6671
+ASTM D6693,ASTM,no,1,1,0,1,1,Tensile Properties – Index (Dog Bone),ASTM D6693
+ASTM D6701,ASTM,no,1,1,1,0,1,Water vapor permeability,ASTM D6701
+ASTM D6720,ASTM,no,1,1,1,0,1,Evaluation of Recoverable Stretch of Stretch Yarns (Skein Method),ASTM D6720
+ASTM D6866,ASTM,no,1,1,0,1,1,Biobased carbon content by radiocarbon analysis,ASTM D6866
+ASTM D6944,ASTM,no,1,1,0,1,0,Accelerated weathering or corrosion exposure regime (page gives the code only),ASTM D6944
+ASTM D6953,ASTM,no,1,1,0,1,1,Chemical Stabilizers in Polyethylene,ASTM D6953
+ASTM D696,ASTM,no,1,1,0,1,1,Coefficient of Linear Thermal Expansion,ASTM D696
+ASTM D6988,ASTM,no,1,1,1,0,0,Nominal Thickness / Caliper,ASTM D6988
+ASTM D6992,ASTM,no,1,1,0,1,1,Accelerated Creep Using Stepped Isothermal Method (SIM),ASTM D6992
+ASTM D7003,ASTM,no,1,1,0,1,1,Tensile Properties – Index (Strip) for Reinforced Geomembranes,ASTM D7003
+ASTM D7031,ASTM,no,1,1,1,0,0,Evaluating mechanical and physical properties of wood-plastic composite products,ASTM D7031
+ASTM D7032,ASTM,no,1,1,1,0,0,Performance ratings for wood-plastic composite deck boards and guardrail systems,ASTM D7032
+ASTM D7083,ASTM,no,1,1,0,1,1,Determination of Monomeric Plasticizers in Poly (Vinyl Chloride) (PVC) by Gas Chromatography,ASTM D7083
+ASTM D7192,ASTM,no,1,1,0,1,1,High speed puncture of plastic films,ASTM D7192
+ASTM D7205,ASTM,no,1,1,0,1,1,Standard Test Method for Tensile Properties of Fiber Reinforced Polymer Matrix Composite Bars,ASTM D7205
+ASTM D7238,ASTM,no,1,1,0,1,1,UV Resistance – Fluorescent,ASTM D7238
+ASTM D7264/D7264M,ASTM,no,1,1,0,1,1,"3 Point Flexural Stress-Strain, Strength and Modulus for Composite Materials",ASTM D7264/D7264M
+ASTM D7269,ASTM,no,1,1,1,0,1,Tensile Testing of Aramid Yarns,ASTM D7269
+ASTM D7271,ASTM,no,1,1,0,1,1,Viscoelastic Properties of Paste Ink Vehicle Using an Oscillatory Rheometer,ASTM D7271
+ASTM D7309,ASTM,no,1,1,1,0,0,Micro combustion calorimeter,ASTM D7309
+ASTM D7361,ASTM,no,1,1,0,1,1,Accelerated Compressive Creep of Geosynthetic Materials Based on Time-Temperature Superposition Using the Stepped Isothermal Method (SIM),ASTM D7361
+ASTM D7409,ASTM,no,1,1,0,1,1,Hydrolysis – Carboxyl End Group (CEG),ASTM D7409
+ASTM D747,ASTM,no,1,1,0,1,1,Bending modulus via cantilever beam,ASTM D747
+ASTM D7490,ASTM,no,1,1,0,1,1,Surface energy calculations using OWRK theory,ASTM D7490
+ASTM D7709,ASTM,no,1,1,1,0,0,Measuring Water Vapor Transmission Rate (WVTR) of Pharmaceutical Bottles and Blisters,ASTM D7709
+ASTM D789,ASTM,no,1,1,0,1,1,Relative Viscosity of Concentrated Polyamide Solutions,ASTM D789
+ASTM D7896,ASTM,no,1,1,1,0,1,Thermal conductivity by transient hot wire,ASTM D7896
+ASTM D817/CRT,ASTM,no,1,1,0,1,1,Ash Content,ASTM D 817/CRT
+ASTM D824,ASTM,no,1,1,1,0,0,Apparent Viscosity of Plastisols and Organosols at Low Shear Rates,ASTM D824
+ASTM D8410,ASTM,no,1,1,0,1,1,Compostability testing,ASTM D8410
+ASTM D897,ASTM,no,1,1,0,1,1,Tensile Properties of Adhesive Bonds,ASTM D897
+ASTM D999,ASTM,no,1,1,1,0,0,Package vibration testing,ASTM D999
+ASTM E-662,ASTM,no,1,1,0,1,1,Smoke density,ASTM E-662
+ASTM E1317,ASTM,no,1,1,0,1,0,Flammability of Marine Surface Finishes,ASTM E1317
+ASTM E1321,ASTM,no,1,1,0,1,0,Determining Material Ignition and Flame Spread Properties,ASTM E1321
+ASTM E1474,ASTM,no,1,1,1,0,0,Cone calorimeter,ASTM E1474
+ASTM E1530,ASTM,no,1,1,0,1,1,Thermal Conductivity by Guarded Heat Flow Meter (Single Point),ASTM E1530
+ASTM E1545,ASTM,no,1,1,1,0,0,Assignment of the Glass Transition Temperature by Thermomechanical Analysis,ASTM E1545
+ASTM E1641,ASTM,no,1,1,0,1,1,Decomposition Kinetics by TGA,ASTM E1641
+ASTM E179,ASTM,no,1,1,0,1,0,Color measurement,ASTM E179
+ASTM E1858,ASTM,no,1,1,0,1,0,Thermal analysis (listed on the DSC page),ASTM E1858
+ASTM E1995,ASTM,no,1,1,0,1,0,"Measurement of Smoke Obscuration Using a Conical Radiant Source in a Single Closed Chamber, With the Test Specimen Oriented Horizontally",ASTM E1995
+ASTM E2716,ASTM,no,1,1,0,1,1,Determining Specific Heat Capacity by Sinusoidal Modulated Temperature Differential Scanning Calorimetry,ASTM E2716
+ASTM E3088,ASTM,no,1,1,1,0,1,Thermal conductivity by transient plane source,ASTM E3088
+ASTM E3367,ASTM,no,1,1,1,0,0,Cone calorimeter,ASTM E3367
+ASTM E398,ASTM,no,1,1,1,0,0,Water vapor permeability testing,ASTM E398
+ASTM E659,ASTM,no,1,1,1,0,0,Autoignition temperature,ASTM E659
+ASTM E96/E96M,ASTM,no,1,1,1,0,0,Water Vapor Transmission of Materials,ASTM E96/E96M
+ASTM F1173,ASTM,no,1,1,0,1,0,Fire and Hydrostatic Tests of Composite Pipe. Similar to IMO A.753(18),ASTM F1173
+ASTM F137,ASTM,no,1,1,0,1,1,Flexibility,ASTM F 137
+ASTM F1412,ASTM,no,1,1,0,1,1,Apparent Tensile Strength,ASTM F 1412
+ASTM F1473,ASTM,no,1,1,0,1,1,PENT Stress Crack Growth Resistance,ASTM F1473
+ASTM F1868,ASTM,no,1,1,1,0,1,Thermal and evaporative resistance (sweating guarded hotplate),ASTM F1868
+ASTM F1886,ASTM,no,1,1,0,1,1,Visual inspection of package seals,ASTM F1886
+ASTM F1929,ASTM,no,1,1,0,1,1,Dye penetration seal leak test,ASTM F1929
+ASTM F1980,ASTM,no,1,1,0,1,1,Accelerated aging,ASTM F1980
+ASTM F2096,ASTM,no,1,1,0,1,1,Bubble leak testing,ASTM F2096
+ASTM F2136,ASTM,no,1,1,0,1,1,NCLS Stress Crack Growth Resistance,ASTM F2136
+ASTM F2199,ASTM,no,1,1,0,1,1,"Dimensional stability, heat",ASTM F 2199
+ASTM F2251,ASTM,no,1,1,1,0,0,Caliper,ASTM F2251
+ASTM F2252,ASTM,no,1,1,1,0,0,Ink/Coating Adhesion Test,ASTM F2252
+ASTM F2622,ASTM,no,1,1,1,0,0,Oxygen transmission rate of films and packages,ASTM F2622
+ASTM F2714,ASTM,no,1,1,1,0,0,Oxygen permeability testing,ASTM F2714
+ASTM F2824,ASTM,no,1,1,0,1,1,Seal strength of peelable lids on round cups and bowl containers,ASTM F2824
+ASTM F2825,ASTM,no,1,1,0,1,1,Environmental conditioning of packages,ASTM F2825
+ASTM F3039,ASTM,no,1,1,0,1,1,Dye leak testing,ASTM F3039
+ASTM F3059,ASTM,no,1,1,0,1,0,Testing and performance requirements for fiber-reinforced polymer (FRP) gratings used in marine construction and shipbuilding to ensure personnel safety,ASTM F3059
+ASTM F3183,ASTM,no,1,1,0,1,1,Side Bend Evaluation of Polyethylene Pipe Butt Fusion Joint,ASTM F3183
+ASTM F3299-18,ASTM,no,1,1,1,0,1,"Water vapor transmission rate, coulometric sensor",ASTM F3299-18
+ASTM F386,ASTM,no,1,1,0,1,1,Thickness,ASTM F 386
+ASTM F392,ASTM,no,1,1,1,0,1,Flex durability of flexible barrier materials (Gelbo flex),ASTM F392
+ASTM F493,ASTM,no,1,1,0,1,1,CPVC Solvent,ASTM F 493
+ASTM F656,ASTM,no,1,1,0,1,1,Primer Solvents,ASTM F 656
+ASTM F793,ASTM,no,1,1,0,1,1,Wall covering classifications,ASTM F 793
+ASTM F904,ASTM,no,1,1,1,0,0,Comparison of Bond Strength or Ply Adhesion of Similar Laminates Made from Flexible Materials,ASTM F904
+ASTM F925,ASTM,no,1,1,0,1,1,Resistance to chemicals,ASTM F 925
+ASTM F970,ASTM,no,1,1,0,1,1,Static load limit,ASTM F 970
+ASTM G210,ASTM,no,1,1,0,1,0,Severe Wastewater Analysis Testing (SWAT),ASTM G210
+ASTM G42,ASTM,no,1,1,0,1,0,Cathodic disbondment,ASTM G42
+ASTM G8,ASTM,no,1,1,0,1,0,Cathodic disbondment,ASTM G8
+ASTM-D2765,ASTM,no,1,1,0,1,1,"Crosslink density, gel content and swell ratio",ASTM-D2765
+ASTMD4649,OTHER,no,1,1,1,0,0,Unit load containment and stretch film evaluation,ASTMD4649
+BOEING BSS 7230-F1/F2,OTHER,no,1,1,0,1,1,Vertical Bunsen burner test,Boeing BSS 7230-F1/F2
+BOEING BSS 7230-F3/F4,OTHER,no,1,1,0,1,1,Horizontal Bunsen burner test,Boeing BSS 7230-F3/F4
+BOEING BSS 7230-F5,OTHER,no,1,1,0,1,1,45-degree Bunsen burner test,Boeing BSS 7230-F5
+BOEING BSS 7230-F6,OTHER,no,1,1,0,1,1,60-degree Bunsen burner test,Boeing BSS 7230-F6
+BOEING BSS 7239,OTHER,no,1,1,0,1,0,Toxicity Test (Boeing),BOEING BSS 7239
+BOEING BSS 7303,OTHER,no,1,1,0,1,1,Oil burn for seat cushions (fireblock),Boeing BSS 7303
+BOEING BSS 7304,OTHER,no,1,1,0,1,0,Determination of Surface Flammability of Materials Using a Radiant Energy Source,BOEING BSS 7304
+BOEING BSS 7322,OTHER,no,1,1,0,1,1,Heat release rate (OSU),Boeing BSS 7322
+BOEING BSS 7323,OTHER,no,1,1,0,1,1,Oil burn for cargo liners,Boeing BSS 7323
+BS EN 45545-2,OTHER,no,1,1,0,1,0,Railway Applications-Fire Protection on Railway Vehicles,BS EN 45545-2
+BSS 7238,OTHER,no,1,1,0,1,1,Smoke density test,BSS 7238
+BSS 7239,OTHER,no,1,1,0,1,1,Toxicity test,BSS 7239
+CA TECHNICAL BULLETIN 117,OTHER,no,1,1,0,1,0,Flame Retardance of Resilient Filling Materials Used in Upholstered Furniture,CA Technical Bulletin 117
+CALIFORNIA TECHNICAL BULLETIN 117,OTHER,no,1,1,0,1,1,CAL 117 flammability,California Technical Bulletin 117
+"CCC-T-191B, METHOD 5906",OTHER,no,1,1,0,1,1,Horizontal burn rate of cloth,"CCC-T-191b, Method 5906"
+CCT-1,OTHER,no,1,1,0,1,0,Accelerated weathering or corrosion exposure regime (page gives the code only),CCT-1
+CCT-4,OTHER,no,1,1,0,1,0,Accelerated weathering or corrosion exposure regime (page gives the code only),CCT-4
+CEI-IEC 60695-2,OTHER,no,1,1,0,1,0,Hot wire testing,CEI-IEC 60695-2
+CFR 177.1520,OTHER,no,1,1,0,1,1,Leachables and extractables in polymeric materials,CFR 177.1520
+CMVSS 302 (TSD-302),OTHER,no,1,1,0,1,1,Flammability of automotive interior materials,CMVSS 302 (TSD-302)
+D6484,OTHER,no,1,1,1,0,0,Compression properties (open hole),D6484
+DIN 5033,DIN,no,1,1,0,1,0,Color measurement,DIN 5033
+DIN EN 60695-11-10A,DIN,no,1,1,0,1,0,Horizontal burning,DIN EN 60695-11-10A
+DIN EN 60695-11-10B,DIN,no,1,1,0,1,0,"Vertical burning, 50 W, 20 mm",DIN EN 60695-11-10B
+DIN EN 60695-11-20,DIN,no,1,1,0,1,0,"Vertical burning, 500 W, 125 mm",DIN EN 60695-11-20
+DIN EN ISO 11358,DIN,no,1,1,0,1,0,Thermogravimetric analysis of polymers,DIN EN ISO 11358
+DIN EN ISO 1183-1,DIN,no,1,1,0,1,0,Density,DIN EN ISO 1183-1
+DIN EN ISO 15512,DIN,no,1,1,0,1,0,Water content by Karl Fischer,DIN EN ISO 15512
+DIN EN ISO 178,DIN,no,1,1,0,1,0,Determination of flexural characteristics,DIN EN ISO 178
+DIN EN ISO 22088-3,DIN,no,1,1,0,1,0,"Bent strip test, environmental stress cracking",DIN EN ISO 22088-3
+DIN EN ISO 527,DIN,no,1,1,0,1,0,Determination of tensile characteristics,DIN EN ISO 527
+DIN EN ISO 60,DIN,no,1,1,0,1,0,Apparent density,DIN EN ISO 60
+DOUGLAS DMS 1500,OTHER,no,1,1,0,1,1,Smoke density,Douglas DMS 1500
+DOUGLAS DMS 1501,OTHER,no,1,1,0,1,1,60-degree Bunsen burner test,Douglas DMS 1501
+DOUGLAS DMS 1505 & 1507,OTHER,no,1,1,0,1,1,Horizontal Bunsen burner test,Douglas DMS 1505 & 1507
+DOUGLAS DMS 1508,OTHER,no,1,1,0,1,1,45-degree Bunsen burner test,Douglas DMS 1508
+DOUGLAS DMS 1510 & 1511,OTHER,no,1,1,0,1,1,Vertical Bunsen burner test,Douglas DMS 1510 & 1511
+DOUGLAS DMS 2273,OTHER,no,1,1,0,1,1,Oil burn for cargo liners,Douglas DMS 2273
+DOUGLAS DMS 2274,OTHER,no,1,1,0,1,1,Oil burn for seat cushions (fireblock),Douglas DMS 2274
+DOUGLAS DMS 2277,OTHER,no,1,1,0,1,1,Heat release rate (OSU),Douglas DMS 2277
+E2092,OTHER,no,1,1,0,1,1,Heat deflection by TMA,E2092
+ECE R34,OTHER,no,1,1,0,1,0,"Annex 5, “Testing of Fuel Tanks Made of Plastic Material”",ECE R34
+EDANA 10.1.72,OTHER,no,1,1,1,0,1,"Absorbency time, absorbency capacity and wicking rate",EDANA 10.1.72
+EN 13432,EN,no,1,1,0,1,0,Compostable products testing to EN 13432,EN 13432
+EN 16640,EN,no,1,1,0,1,1,Biobased carbon content of bio-based products by the radiocarbon method,EN 16640
+EN 16785-1,EN,no,1,1,0,1,0,Bio-based content by radiocarbon and elemental analysis (radiocarbon part),EN 16785-1
+EN 45545,EN,no,1,1,0,1,1,Fire protection of railway vehicles,EN 45545
+EN ISO 11925-2,EN,no,1,1,0,1,0,Ignitability of building products subjected to direct impingement of flame -- Part 2: Single-flame source test,EN ISO 11925-2
+EN ISO 4599,EN,no,1,1,0,1,0,"Bent strip test, environmental stress cracking",EN ISO 4599
+EN ISO 7253,EN,no,1,1,0,1,0,Salt spray (fog) testing,EN ISO 7253
+EN ISO 9227,EN,no,1,1,0,1,0,Salt spray (fog) testing,EN ISO 9227
+EPA METHOD 24,EPA,no,1,1,0,1,0,Volatile organic content (VOC),EPA method 24
+"FAA FIRE TEST HANDBOOK, CHAPTER 1",OTHER,no,1,1,0,1,1,Vertical Bunsen burner test,"FAA Fire Test Handbook, Chapter 1"
+"FAA FIRE TEST HANDBOOK, CHAPTER 18",OTHER,no,1,1,0,1,1,Flammability of aircraft blankets,"FAA Fire Test Handbook, Chapter 18"
+"FAA FIRE TEST HANDBOOK, CHAPTER 2",OTHER,no,1,1,0,1,1,45-degree Bunsen burner test,"FAA Fire Test Handbook, Chapter 2"
+"FAA FIRE TEST HANDBOOK, CHAPTER 23",OTHER,no,1,1,0,1,1,Insulation flame propagation (radiant panel),"FAA Fire Test Handbook, Chapter 23"
+"FAA FIRE TEST HANDBOOK, CHAPTER 24",OTHER,no,1,1,0,1,1,Insulation burnthrough,"FAA Fire Test Handbook, Chapter 24"
+"FAA FIRE TEST HANDBOOK, CHAPTER 3",OTHER,no,1,1,0,1,1,Horizontal Bunsen burner test,"FAA Fire Test Handbook, Chapter 3"
+"FAA FIRE TEST HANDBOOK, CHAPTER 4",OTHER,no,1,1,0,1,1,60-degree Bunsen burner test,"FAA Fire Test Handbook, Chapter 4"
+"FAA FIRE TEST HANDBOOK, CHAPTER 5",OTHER,no,1,1,0,1,1,Heat release rate (OSU),"FAA Fire Test Handbook, Chapter 5"
+"FAA FIRE TEST HANDBOOK, CHAPTER 6",OTHER,no,1,1,0,1,1,Smoke density,"FAA Fire Test Handbook, Chapter 6"
+"FAA FIRE TEST HANDBOOK, CHAPTER 7",OTHER,no,1,1,0,1,1,Oil burn for seat cushions (fireblock),"FAA Fire Test Handbook, Chapter 7"
+"FAA FIRE TEST HANDBOOK, CHAPTER 8",OTHER,no,1,1,0,1,1,Oil burn for cargo liners,"FAA Fire Test Handbook, Chapter 8"
+FAR PART 23.853,OTHER,no,1,1,0,1,0,Vertical Bunsen Burner Test for Passenger and Crew Compartment Interiors,FAR Part 23.853
+"FED-STD-191, METHOD 5906",OTHER,no,1,1,0,1,1,Horizontal burn rate of cloth,"FED-STD-191, Method 5906"
+FM 4910,OTHER,no,1,1,0,1,0,Clean Room Tests,FM 4910
+FM 4995,OTHER,no,1,1,0,1,0,Commodity Classification of Idle Plastic Pallets,FM 4995
+GB/T 32064,OTHER,no,1,1,1,0,1,Thermal conductivity by transient plane source,GB/T 32064
+GM9540P,OTHER,no,1,1,0,1,0,Accelerated weathering or corrosion exposure regime (page gives the code only),GM9540P
+GRI GG8,OTHER,no,1,1,0,1,1,Molecular Weight of PET (Average Number),GRI GG8
+IEC 60112,IEC,no,1,1,0,1,0,Comparative tracking index (CTI),IEC 60112
+IEC 60243-1,IEC,no,1,1,0,1,0,Dielectric strength,IEC 60243-1
+IEC 60332-1-2,IEC,no,1,1,0,1,1,Vertical flame propagation of insulated cable,IEC 60332-1-2
+IEC 60332-3-23,IEC,no,1,1,0,1,0,"Vertical flame spread of vertically mounted bunched wires or cables, Category B",IEC 60332-3-23
+IEC 60332-3-24,IEC,no,1,1,0,1,0,"Vertical flame spread of vertically mounted bunched wires or cables, Category C",IEC 60332-3-24
+IEC 60587,IEC,no,1,1,0,1,1,Tracking and erosion of electrical insulating materials,IEC 60587
+IEC 60695-10-2,IEC,no,1,1,0,1,0,Ball pressure test,IEC 60695-10-2
+IEC 62631,IEC,no,1,1,0,1,0,Volume and surface resistivity,IEC 62631
+IMO A.753 (18),OTHER,no,1,1,0,1,0,Guidelines for the Application of Plastic Pipes on Ships. Similar to ASTM F 1173,IMO A.753 (18)
+ISO 105-A02,ISO,no,1,1,0,1,0,Gray scale determination,ISO 105-A02
+ISO 11092,ISO,no,1,1,1,0,1,Thermal and evaporative resistance (sweating guarded hotplate),ISO 11092
+ISO 11357,ISO,no,1,1,0,1,0,Thermal analysis (listed on the DSC page),ISO 11357
+ISO 11357-4,ISO,no,1,1,0,1,1,Specific Heat,ISO 11357-4
+ISO 11358,ISO,no,1,1,0,1,0,Thermal analysis (listed on the DSC page),ISO 11358
+ISO 11359,ISO,no,1,1,0,1,0,Thermal analysis (listed on the DSC page),ISO 11359
+ISO 11997-2,ISO,no,1,1,0,1,0,Accelerated weathering or corrosion exposure regime (page gives the code only),ISO 11997-2
+ISO 12048,ISO,no,1,1,1,0,0,Package compression testing,ISO 12048
+ISO 12944-6,ISO,no,1,1,0,1,0,Accelerated weathering or corrosion exposure regime (page gives the code only),ISO 12944-6
+ISO 13355,ISO,no,1,1,1,0,0,Package vibration testing,ISO 13355
+ISO 13468-2,ISO,no,1,1,0,1,0,Color measurement,ISO 13468-2
+ISO 14129,ISO,no,1,1,0,1,1,"Tensile Stress-Strain, Strength, and Modulus",ISO 14129
+ISO 14130,ISO,no,1,1,0,1,1,Fibre-reinforced plastic composites — Determination of apparent interlaminar shear strength by short-beam method,ISO 14130
+ISO 14692-2,ISO,no,1,1,0,1,0,Petroleum and Natural gas industries Glass-Reinforcer Plastics Piping,ISO 14692-2
+ISO 15106-1,ISO,no,1,1,1,0,0,Water vapor permeability testing,ISO 15106-1
+ISO 15106-2,ISO,no,1,1,1,0,1,Water Vapor Transmission Rate (WVTR),ISO 15106-2
+ISO 15106-3,ISO,no,1,1,1,0,1,"Water vapor transmission rate, coulometric sensor",ISO 15106-3
+ISO 1628,ISO,no,1,1,0,1,0,Viscosity number and limiting viscosity number,ISO 1628
+ISO 1628-1,ISO,no,1,1,0,1,0,Solution viscosity (viscosity number),ISO 1628-1
+ISO 1628-3,ISO,no,1,1,0,1,1,Plastics – Determination of the Viscosity of Polymers in Dilute Solution Using Capillary Viscometers – Part 3: Polyethylenes and Polypropylenes,ISO 1628-3
+ISO 1628-4,ISO,no,1,1,0,1,0,Solution viscosity (viscosity number),ISO 1628-4
+ISO 16620-2,ISO,no,1,1,0,1,1,Biobased carbon content of plastics,ISO 16620-2
+ISO 175,ISO,no,1,1,0,1,0,"Media aging, no load",ISO 175
+ISO 179-2,ISO,no,1,1,0,1,0,Charpy impact test,ISO 179-2
+ISO 1798,ISO,no,1,1,0,1,0,Tensile test,ISO 1798
+ISO 18553,ISO,no,1,1,0,1,0,"Pigment dispersion assessment in polyolefin pipes, fittings and compounds",ISO 18553
+ISO 1922,ISO,no,1,1,0,1,0,Shear test,ISO 1922
+ISO 19984-2,ISO,no,1,1,0,1,1,Biobased carbon content of rubber and rubber products,ISO 19984-2
+ISO 20340,ISO,no,1,1,0,1,0,Accelerated weathering or corrosion exposure regime (page gives the code only),ISO 20340
+ISO 22007-2,ISO,no,1,1,1,0,1,Thermal conductivity by transient plane source,ISO 22007-2
+ISO 22007-7,ISO,no,1,1,1,0,1,Thermal conductivity by transient plane source,ISO 22007-7
+ISO 2248,ISO,no,1,1,1,0,0,Package free fall drop testing,ISO 2248
+ISO 23936-1,ISO,no,1,1,0,1,0,High pressure high temperature testing of polymers,ISO 23936-1
+ISO 23936-2,ISO,no,1,1,0,1,0,High pressure high temperature testing of polymers,ISO 23936-2
+ISO 2556,ISO,no,1,1,0,1,0,Liquid and gas permeation testing,ISO 2556
+ISO 2796,ISO,no,1,1,0,1,0,Dimensional change after water exposure,ISO 2796
+ISO 307,ISO,no,1,1,0,1,1,Viscosity number testing,ISO 307
+ISO 3451,ISO,no,1,1,0,1,1,Plastics – Determination of Ash – Part 1: General Methods,ISO 3451
+ISO 4587,ISO,no,1,1,0,1,1,Lap shear,ISO 4587
+ISO 4624,ISO,no,1,1,0,1,0,Adhesion of coatings,ISO 4624
+ISO 4892,ISO,no,1,1,0,1,0,Accelerated weathering,ISO 4892
+ISO 527-2,ISO,no,1,1,0,1,0,Tensile test,ISO 527-2
+ISO 527-3,ISO,no,1,1,0,1,0,Tensile test,ISO 527-3
+ISO 527-5,ISO,no,1,1,0,1,1,"Tensile Stress-Strain, Strength, and Modulus for Composite Materials",ISO 527-5
+ISO 5659 PART 2,ISO,no,1,1,0,1,0,Optical Density Test,ISO 5659 Part 2
+ISO 5660-1,ISO,no,1,1,0,1,0,Cone calorimetry,ISO 5660-1
+ISO 6259,ISO,no,1,1,0,1,1,Thermoplastics Pipes: Determination of Tensile Properties,ISO 6259
+ISO 6383-2,ISO,no,1,1,0,1,1,Elmendorf tear resistance of plastic film and sheeting,ISO 6383-2
+ISO 6603-1,ISO,no,1,1,0,1,1,Falling Dart Uninstrumented Impact,ISO 6603-1
+ISO 6721-7,ISO,no,1,1,0,1,1,Shear Modulus vs. Temperature by DMA,ISO 6721-7
+ISO 75,ISO,no,1,1,0,1,1,Heat Deflection Temperature,ISO 75
+ISO 75-1/2,ISO,no,1,1,0,1,0,Heat distortion temperature (HDT),ISO 75-1/2
+ISO 7765-1,ISO,no,1,1,0,1,0,Impact testing of polymers and composites,ISO 7765-1
+ISO 811,ISO,no,1,1,0,1,1,Waterproofness of coated fabrics,ISO 811
+ISO 8318,ISO,no,1,1,1,0,0,Package vibration testing,ISO 8318
+ISO 8339,ISO,no,1,1,0,1,1,Building Construction – Sealants – Determination of Tensile Properties (Extension to Break),ISO 8339
+ISO 8340,ISO,no,1,1,0,1,1,Building Construction – Sealants – Determination of Tensile Properties at Maintained Extension,ISO 8340
+ISO 899-1,ISO,no,1,1,0,1,1,Tensile Creep,ISO 899-1
+ISO 899-2,ISO,no,1,1,0,1,1,Flexural Creep,ISO 899-2
+ISO 9080,ISO,no,1,1,0,1,1,"Hydrostatic Design Basis, 5 baths, 98 Stations, up to 36” Pipe",ISO 9080
+ISO 9237,ISO,no,1,1,1,0,1,Air Permeability,ISO 9237
+ISO 9865,ISO,no,1,1,1,0,1,Bundesmann Rain Shower Water Repellency,ISO 9865
+ISO-8296,ISO,no,1,1,0,1,1,Wetting tension of polyethylene and polypropylene films,ISO-8296
+IST 10.1,OTHER,no,1,1,1,0,1,"Absorbency time, absorbency capacity and wicking rate",IST 10.1
+IST 100.1,OTHER,no,1,1,1,0,1,Elmendorf tear,IST 100.1
+IST 100.2,OTHER,no,1,1,1,0,1,Trapezoid tear,IST 100.2
+IST 100.3,OTHER,no,1,1,1,0,1,Tongue tear,IST 100.3
+IST 110.1,OTHER,no,1,1,1,0,1,Grab tensile,IST 110.1
+IST 110.2,OTHER,no,1,1,1,0,1,Seam strength,IST 110.2
+IST 110.4,OTHER,no,1,1,1,0,1,Strip tensile,IST 110.4
+IST 120.2,OTHER,no,1,1,1,0,1,Compression and recovery of highloft nonwovens,IST 120.2
+IST 130.1,OTHER,no,1,1,1,0,1,Mass per unit area of conventional fabrics,IST 130.1
+IST 130.2,OTHER,no,1,1,1,0,1,Mass per unit area of nonwoven fabrics,IST 130.2
+IST 20.1,OTHER,no,1,1,1,0,1,"Abrasion, inflated diaphragm",IST 20.1
+IST 20.6,OTHER,no,1,1,1,0,1,Uniform abrasion,IST 20.6
+IST 30.1,OTHER,no,1,1,1,0,1,Diaphragm bursting,IST 30.1
+IST 70.1,OTHER,no,1,1,1,0,1,Air permeability,IST 70.1
+IST 80.4,OTHER,no,1,1,1,0,1,Penetration by water (hydrostatic head),IST 80.4
+ISTA 7D,OTHER,no,1,1,1,0,1,Temperature profile testing of packaged products in an environmental chamber,ISTA 7D
+ISTA 7E,OTHER,no,1,1,1,0,1,Temperature profile testing of packaged products in an environmental chamber,ISTA 7E
+JIS K7210,JIS,no,1,1,0,1,0,Melt mass flow rate and melt volume flow rate,JIS K7210
+"MIL-C-85052, SECTION 4.5.3.3",MIL,no,1,1,0,1,1,Vertical Bunsen burner test,"MIL-C-85052, Section 4.5.3.3"
+MIL-W-5044,MIL,no,1,1,0,1,1,Coefficient of sliding friction of aircraft flooring,MIL-W-5044
+MIL_STD 2031,OTHER,no,1,1,1,0,0,Cone calorimeter,MIL_STD 2031
+MODIFIED ASTM D5511-11,OTHER,no,1,1,0,1,0,Extended Test Method for Determining Anaerobic Biodegradation of Plastic Materials Under High-Solids Anaerobic-Digestion Conditions Considering Gas Evolution,Modified ASTM D5511-11
+"NEMA WC 3, SECTION 6.19.6",OTHER,no,1,1,0,1,1,NEMA flame test,"NEMA WC 3, Section 6.19.6"
+NES 713,OTHER,no,1,1,0,1,1,Toxicity index of the products of combustion,NES 713
+NES-713,OTHER,no,1,1,0,1,0,Bunsen Burner Flame Test with Draeger Tube Toxicity Determinations,NES-713
+NF T 51-800,OTHER,no,1,1,0,1,0,Home compostability,NF T 51-800
+NFPA 262,NFPA,no,1,1,0,1,0,Standard Method of Test for Flame Travel and Smoke of Wires and Cables for Use in Air-Handling Spaces,NFPA 262
+OECD/OCDE 208,OTHER,no,1,1,1,0,0,Germination and toxicity,OECD/OCDE 208
+"RTCA DO-160G, SECTION 26.6.2",OTHER,no,1,1,0,1,1,Vertical Bunsen burner test,"RTCA DO-160G, Section 26.6.2"
+"RTCA DO-160G, SECTION 26.6.3",OTHER,no,1,1,0,1,1,Horizontal Bunsen burner test,"RTCA DO-160G, Section 26.6.3"
+"RTCA DO-160G, SECTION 26.6.4",OTHER,no,1,1,0,1,1,60-degree Bunsen burner test,"RTCA DO-160G, Section 26.6.4"
+SACMA SRM 10R,OTHER,no,1,1,1,0,0,"Fiber Volume, Percent Resin Volume and Calculated Average Cured Ply Thickness of Pled Laminates",SACMA SRM 10R
+SACMA SRM 11R,OTHER,no,1,1,1,0,0,Environmental Conditioning of Composite Test Laminates,SACMA SRM 11R
+SACMA SRM 18R,OTHER,no,1,1,1,0,0,Glass Transition by Dynamic Mechanical Analyzer (DMA),SACMA SRM 18R
+SACMA SRM 1R,OTHER,no,1,1,1,0,0,Compression Properties,SACMA SRM 1R
+SACMA SRM 25R,OTHER,no,1,1,1,0,0,Onset Temperature and peak Temperature for Composite System Resins Using Differential Scanning Calorimetry (DSC),SACMA SRM 25R
+SACMA SRM 2R,OTHER,no,1,1,1,0,0,Compression after impact,SACMA SRM 2R
+SACMA SRM 4R,OTHER,no,1,1,1,0,0,Tensile Properties of Oriented Fiber-Resin Composites,SACMA SRM 4R
+SACMA SRM 6R,OTHER,no,1,1,1,0,0,Compression Properties,SACMA SRM 6R
+SACMA SRM 7R,OTHER,no,1,1,1,0,0,In-Plane Shear Stress-Strain Properties of Oriented Fiber-Resin Composites,SACMA SRM 7R
+SACMA SRM 8R,OTHER,no,1,1,1,0,0,Short Beam Strength,SACMA SRM 8R
+SACMA SRM 9R,OTHER,no,1,1,1,0,0,Tensile Properties of Oriented Cross-Plied Fiber-Resin Composites,SACMA SRM 9R
+SAE AS8993,SAE,no,1,1,0,1,1,Coefficient of sliding friction of aircraft flooring,SAE AS8993
+SMP 800-C,OTHER,no,1,1,0,1,0,Bombardier Toxicity Test,SMP 800-C
+TAPPI T-698,TAPPI,no,1,1,0,1,1,Wetting tension of polyethylene and polypropylene films,TAPPI T-698
+TAPPI T454,TAPPI,no,1,1,1,0,0,Turpentine test,Tappi T454
+TAPPI T523,TAPPI,no,1,1,1,0,0,Water vapor permeability testing,TAPPI T523
+TAPPI T557,TAPPI,no,1,1,1,0,1,Water Vapor Transmission Rate (WVTR),TAPPI T557
+TAPPI T559,TAPPI,no,1,1,1,0,0,3M Kit test (oil/grease resistance),Tappi T559
+TAPPI T804,TAPPI,no,1,1,1,0,0,Package compression testing,TAPPI T804
+UBC 26-3,OTHER,no,1,1,0,1,0,Room Fire Test for Interior of Foam Plastic Systems (formerly UBC 17-5),UBC 26-3
+UBC 26-6,OTHER,no,1,1,0,1,0,Ignition Properties of Plastics,UBC 26-6
+UBC 26-7,OTHER,no,1,1,0,1,0,Method of Test for Determining Classification of Approved Light-Transmitting Plastics,UBC 26-7
+UL 1684,UL,no,1,1,0,1,0,Reinforced Thermosetting Resin Conduit (RTRC) and Fittings,UL 1684
+UL 1975,UL,no,1,1,0,1,0,Fire Test of Foamed Plastics Used for Decorative Purposes,UL 1975
+UL 2024,UL,no,1,1,0,1,0,Standard for Test Method for Flame and Smoke Characteristics of Nonmetallic Raceway Used in Environmental Air-Handling Spaces,UL 2024
+UL 214,UL,no,1,1,0,1,0,Fire tests for flame-resistant textiles and films,UL 214
+UL 746A,UL,no,1,1,0,1,0,High-current arc ignition (HAI),UL 746A
+UL 746B,UL,no,1,1,0,1,0,Hot-air aging for relative temperature index (RTI),UL 746B
+UM 213,OTHER,no,1,1,0,1,1,Repulpability - TAPPI UM Method Only,UM 213
+ASTM D6400,ASTM,yes,4,4,2,2,3,In-Lab compostability test | Compostability testing | Compostability testing of plastic products,ASTM D6400
+ASTM D6868,ASTM,yes,4,4,2,2,2,Respirometry testing | Compostability testing | Compostability testing of paper products,ASTM D6868
+ABD 0031,OTHER,yes,1,1,0,1,0,Fire-Smoke-Toxicity (FST) Test Specification (Airbus Industries),ABD 0031
+ASTM D4101,ASTM,yes,1,1,0,1,1,Cell Classification of PP Resins,ASTM D4101
+ASTM F1303,ASTM,yes,1,1,0,1,1,Sheet vinyl floor covering with backing specification,ASTM F 1303
+ASTM F1700,ASTM,yes,1,1,0,1,1,Solid vinyl floor tile specification,ASTM F 1700
