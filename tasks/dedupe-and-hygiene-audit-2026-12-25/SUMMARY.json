@@ -1,0 +1,15 @@
+{
+  "orgs_scanned": 5026,
+  "sites_scanned": 7196,
+  "same_org_duplicate_site_clusters": 1,
+  "cross_org_shared_address_clusters": 40,
+  "cross_org_unlinked_address_clusters": 37,
+  "shared_domain_active_clusters": 56,
+  "shared_domain_unlinked_clusters": 30,
+  "site_vocab_whitespace_cells": 13,
+  "non_http_or_placeholder_websites": 198,
+  "placeholder_none_found_websites": 16,
+  "bare_domain_no_scheme_websites": 182,
+  "residual_organizations_US_total": 270,
+  "residual_organizations_US_single_state_leads": 250
+}

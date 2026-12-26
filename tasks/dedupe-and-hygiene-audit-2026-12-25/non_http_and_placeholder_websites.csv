@@ -1,0 +1,199 @@
+shard,org_id,legal_name,status,verification_tier,issue_type,website
+organizations_AR.csv,ORG-003673,"River Bend Molding, Inc.",active,B,bare_domain_no_scheme,rbmolding.com
+organizations_CA.csv,ORG-003664,"Pelican Products, Inc.",active,B,bare_domain_no_scheme,pelican.com
+organizations_CA.csv,ORG-004230,NuSil Technology LLC,active,C,bare_domain_no_scheme,avantor.com
+organizations_CA.csv,ORG-007418,"Steward Plastics, Inc.",active,C,bare_domain_no_scheme,smoothborplastics.com
+organizations_CT.csv,ORG-004002,Van Dyk Recycling Solutions,active,B,bare_domain_no_scheme,vdrs.com
+organizations_FL.csv,ORG-003987,Fiberglass Coatings LLC,active,B,bare_domain_no_scheme,fgci.com
+organizations_GA.csv,ORG-003992,J.M. Huber Corporation,active,B,bare_domain_no_scheme,huber.com
+organizations_GA.csv,ORG-003993,KRAIBURG TPE Corporation,active,B,bare_domain_no_scheme,kraiburg-tpe.com
+organizations_GA.csv,ORG-003996,ORAFOL Americas Inc.,active,B,bare_domain_no_scheme,orafol.com
+organizations_GA.csv,ORG-004219,SNF Holding Company,active,B,bare_domain_no_scheme,snf.com
+organizations_IL.csv,ORG-003870,"Ingersoll Machine Tools, Inc.",active,B,bare_domain_no_scheme,ingersoll.com
+organizations_IL.csv,ORG-003872,"K&S Tire Recycling, Inc.",active,B,bare_domain_no_scheme,kandstirerecycling.com
+organizations_IL.csv,ORG-003997,OXERRA Americas LLC,active,B,bare_domain_no_scheme,americas.oxerra.com
+organizations_IL.csv,ORG-003998,RAHN USA Corp.,active,B,bare_domain_no_scheme,rahn-group.com
+organizations_INTL.csv,ORG-003991,H.L. Blachford Ltd.,active,B,bare_domain_no_scheme,blachford.com
+organizations_KY.csv,ORG-004225,Riken Elastomers Corporation,active,B,bare_domain_no_scheme,rec-ky.com
+organizations_LA.csv,ORG-003141,Denka Performance Elastomer LLC,active,A,bare_domain_no_scheme,denka-pe.com
+organizations_MA.csv,ORG-004223,"Cold Chain Technologies, LLC",active,A,bare_domain_no_scheme,coldchaintech.com
+organizations_MA.csv,ORG-004231,OMG Building Products LLC,active,C,bare_domain_no_scheme,omgroofing.com
+organizations_MD.csv,ORG-004224,"Lifoam Industries, LLC",active,C,bare_domain_no_scheme,lifoam.com
+organizations_MI.csv,ORG-003873,Kingfa Sci. & Tech. (USA) Inc.,active,B,bare_domain_no_scheme,kingfa.com
+organizations_MI.csv,ORG-003874,Legacy Precision Molds Inc.,active,B,bare_domain_no_scheme,legacyprecisionmolds.com
+organizations_MI.csv,ORG-003877,Mesick Mold Co,active,B,bare_domain_no_scheme,mesickmold.com
+organizations_MI.csv,ORG-003879,"Plastic Flow, LLC",active,C,bare_domain_no_scheme,plasticflow.com
+organizations_MN.csv,ORG-003671,Revolv Manufacturing,active,B,bare_domain_no_scheme,revolvmanufacturing.com
+organizations_MO.csv,ORG-002146,"Altor Solutions, Inc.",active,A,bare_domain_no_scheme,altorsolutions.com
+organizations_NC.csv,ORG-003667,PlayPower Inc.,active,B,bare_domain_no_scheme,playpower.com
+organizations_NC.csv,ORG-004218,"Barnhardt Manufacturing Company, Inc.",active,B,bare_domain_no_scheme,ncfi.com
+organizations_NC.csv,ORG-004229,"Fiber Composites, LLC",active,A,bare_domain_no_scheme,fiberondecking.com
+organizations_NJ.csv,ORG-003866,"GDB International, Inc.",active,B,bare_domain_no_scheme,gdbinternational.com
+organizations_NJ.csv,ORG-003999,"Shamrock Technologies, Inc.",active,B,bare_domain_no_scheme,shamrocktechnologies.com
+organizations_NJ.csv,ORG-004003,Hosokawa Micron Powder Systems,active,B,bare_domain_no_scheme,hmicronpowder.com
+organizations_NJ.csv,ORG-004216,Benjamin Moore & Co.,active,B,bare_domain_no_scheme,benjaminmoore.com
+organizations_NY.csv,ORG-003995,Nagase America LLC,active,B,bare_domain_no_scheme,nagaseamerica.com
+organizations_OH.csv,ORG-001697,Nation Grinding Inc,active,C,bare_domain_no_scheme,nationgrinding.com
+organizations_OH.csv,ORG-001699,Aerocase Inc.,active,B,bare_domain_no_scheme,aerocaseinc.com
+organizations_OH.csv,ORG-001702,J T Adams Company,active,C,bare_domain_no_scheme,tensiletestinginc.com
+organizations_OH.csv,ORG-001703,"Premier Aerosol Packaging, Inc.",active,B,bare_domain_no_scheme,premieraerosol.com
+organizations_OH.csv,ORG-001704,Venus Product Development Corporation,active,A,bare_domain_no_scheme,vpdcorp.net
+organizations_OH.csv,ORG-001707,Dyna Flex Inc,active,B,bare_domain_no_scheme,dynaflexinc.com
+organizations_OH.csv,ORG-001708,ECM Performance Materials Corp,active,C,bare_domain_no_scheme,ecmpmc.com
+organizations_OH.csv,ORG-001709,Goodlevel Enterprises LLC dba The Maple City Rubber Company (TUFTEX Balloons),active,A,bare_domain_no_scheme,tuftexballoons.com
+organizations_OH.csv,ORG-001711,LRP Solutions Inc,active,B,bare_domain_no_scheme,rubbermats.com
+organizations_OH.csv,ORG-001713,Mon-Say Corp,active,B,bare_domain_no_scheme,ergocan.com
+organizations_OH.csv,ORG-001714,"AML Industries, Inc.",active,B,bare_domain_no_scheme,amlube.com
+organizations_OH.csv,ORG-001715,"Axion Labs, Inc.",active,B,bare_domain_no_scheme,axionlabs.co
+organizations_OH.csv,ORG-001717,"FlexLink, LLC",active,B,bare_domain_no_scheme,flexlinkllc.com
+organizations_OH.csv,ORG-001718,Kimberly-Clark Corporation,active,B,bare_domain_no_scheme,kimberly-clark.com
+organizations_OH.csv,ORG-001719,"Pyramid Plastics, Inc.",active,C,bare_domain_no_scheme,pyramidplasticsinc.com
+organizations_OH.csv,ORG-001720,"Sun Art Decals, Inc.",active,A,bare_domain_no_scheme,sunartdecals.com
+organizations_OH.csv,ORG-001722,"Kinzie Advanced Polymers, LLC dba Grove Bags",active,B,bare_domain_no_scheme,grovebags.com
+organizations_OH.csv,ORG-001949,Akron Steel Fabricators Co.,active,B,bare_domain_no_scheme,polinggroup.com
+organizations_OH.csv,ORG-001951,Castek Inc,active,B,bare_domain_no_scheme,castekusa.com
+organizations_OH.csv,ORG-001953,Clear Packaging LLC (Clear Packaging Laboratories),active,A,bare_domain_no_scheme,clear-packaging.com
+organizations_OH.csv,ORG-001954,Crum Manufacturing Inc,active,B,bare_domain_no_scheme,crummfg.com
+organizations_OH.csv,ORG-001963,M S B Machine,active,A,bare_domain_no_scheme,msbmachine.com
+organizations_OH.csv,ORG-001966,Metcut Research Associates Inc,active,A,bare_domain_no_scheme,metcut.com
+organizations_OH.csv,ORG-001967,Murrplastik Systems Inc,active,A,bare_domain_no_scheme,murrplastik.com
+organizations_OH.csv,ORG-001968,National Exposure Testing Inc,active,B,bare_domain_no_scheme,nationalexposuretesting.com
+organizations_OH.csv,ORG-001969,National Plastic Film Co Inc,active,B,bare_domain_no_scheme,nationalplasticfilm.com
+organizations_OH.csv,ORG-001973,"Pesco, Inc. dba Production Engineering",active,C,bare_domain_no_scheme,productionengineering.com
+organizations_OH.csv,ORG-001976,Rack Processing Company Inc,active,A,bare_domain_no_scheme,rackprocessing.com
+organizations_OH.csv,ORG-001978,"Sprayworks Equipment Group, LLC",active,A,bare_domain_no_scheme,sprayworksequipment.com
+organizations_OH.csv,ORG-001981,Tuckers Mold Polishing LLC,active,B,bare_domain_no_scheme,tuckersmoldpolishing.com
+organizations_OH.csv,ORG-001983,Ohio Taxidermy Supply Inc,active,A,bare_domain_no_scheme,ohiotaxidermysupply.com
+organizations_OH.csv,ORG-001984,Ohio Valley Ink LLC,active,A,bare_domain_no_scheme,ohiovalleyink.com
+organizations_OH.csv,ORG-001985,Operational Support Services LLC,active,B,bare_domain_no_scheme,operationalss.com
+organizations_OH.csv,ORG-001991,Powder Coating Plus LLC,active,A,bare_domain_no_scheme,powdercoatingplus.net
+organizations_OH.csv,ORG-001993,Precision Thermoplastic Components Inc,active,A,bare_domain_no_scheme,ptclima.com
+organizations_OH.csv,ORG-001994,"Premier Ink Systems, Inc.",active,A,bare_domain_no_scheme,premierink.com
+organizations_OH.csv,ORG-001995,"Proto Mold Products Co., Inc.",active,B,bare_domain_no_scheme,protomoldproducts.com
+organizations_OH.csv,ORG-001997,"Quikey Manufacturing Co, Inc.",active,B,bare_domain_no_scheme,quikey.com
+organizations_OH.csv,ORG-001998,R A M Plastics Co Inc,active,B,bare_domain_no_scheme,ram-plastics.com
+organizations_OH.csv,ORG-001999,"Raydar of Ohio, Inc.",active,B,bare_domain_no_scheme,raydarrubber.com
+organizations_OH.csv,ORG-002000,"Redox Coating Consultants, LLC",active,C,bare_domain_no_scheme,redoxcoatings.com
+organizations_OH.csv,ORG-002002,Rez-Tech Corporation,closed,B,bare_domain_no_scheme,rez-tech.com
+organizations_OH.csv,ORG-002005,Rosati's Window Co. LLC,active,A,bare_domain_no_scheme,rosatiwindows.com
+organizations_OH.csv,ORG-002006,Rose Layman Laminating & Mounting (current operator; formerly Rose Laminating & Mounting Company),active,C,bare_domain_no_scheme,roselaymanlaminating.com
+organizations_OH.csv,ORG-002010,Sherwood Advanced Composite Technologies Corp,active,B,bare_domain_no_scheme,sherwoodcorp.com
+organizations_OH.csv,ORG-002011,"Solutions in Polycarbonate, LLC",active,U,bare_domain_no_scheme,solutionsinpc.com
+organizations_OH.csv,ORG-002013,Southern Adhesives & Coatings Inc,active,B,bare_domain_no_scheme,southernadhesivesandcoatings.com
+organizations_OH.csv,ORG-002015,Tamarron Technology Inc,active,C,bare_domain_no_scheme,tamarrontechnology.com
+organizations_OH.csv,ORG-002017,"Techno Adhesives, Inc.",active,B,bare_domain_no_scheme,technoadhesives.com
+organizations_OH.csv,ORG-002018,Telar Corp.,active,A,bare_domain_no_scheme,telarcorp.com
+organizations_OH.csv,ORG-002019,"The Brown Company of Findlay, Ltd.",active,B,bare_domain_no_scheme,tbcfindlay.com
+organizations_OH.csv,ORG-002020,The Electro Prime Group LLC,active,B,bare_domain_no_scheme,electroprime.com
+organizations_OH.csv,ORG-002021,The Moldmakers Inc,active,B,bare_domain_no_scheme,moldmakersinc.com
+organizations_OH.csv,ORG-002022,The Simplay3 Co,active,A,bare_domain_no_scheme,simplay3.com
+organizations_OH.csv,ORG-002028,U.S. Foam Corporation of Indiana,active,C,bare_domain_no_scheme,usfoamcorporationofindiana.godaddysites.com
+organizations_OH.csv,ORG-002031,Vinyltech International LLC,active,B,bare_domain_no_scheme,vinyltechint.com
+organizations_OH.csv,ORG-002032,Vital Polymers L.L.C.,active,A,bare_domain_no_scheme,vitalpolymers.com
+organizations_OH.csv,ORG-002033,Wellston Aerosol Manufacturing Co. Inc.,active,A,bare_domain_no_scheme,wellstonaerosol.com
+organizations_OH.csv,ORG-002037,Zing-Pac Inc,active,B,bare_domain_no_scheme,zingpac.com
+organizations_OH.csv,ORG-002038,"Pinnacle Recycling, LLC",active,B,bare_domain_no_scheme,pinnaclerecyclingllc.com
+organizations_OH.csv,ORG-002051,"SEAWAY PATTERN MANUFACTURING, INC.",active,B,bare_domain_no_scheme,seawaypatterninc.com
+organizations_OH.csv,ORG-002052,"ProTech, LLC",active,B,bare_domain_no_scheme,protech-llc.com
+organizations_OH.csv,ORG-002053,STUCK LLC,active,C,bare_domain_no_scheme,stuckyourself.com
+organizations_OH.csv,ORG-002132,"International Converter, Inc.",active,B,bare_domain_no_scheme,i-convert.com
+organizations_OH.csv,ORG-002134,Pu1Tec Oh LLC,active,A,bare_domain_no_scheme,pu1tec.us
+organizations_OH.csv,ORG-002149,"Berry Global - Streetsboro, OH",merged,A,bare_domain_no_scheme,berryglobal.com
+organizations_OH.csv,ORG-002150,Biena Tech Llc,active,B,bare_domain_no_scheme,bienatech.com
+organizations_OH.csv,ORG-002153,Checkpoint Systems,active,A,bare_domain_no_scheme,alphaworld.com
+organizations_OH.csv,ORG-002161,EG INDUSTRIES,active,B,bare_domain_no_scheme,egindustries.com
+organizations_OH.csv,ORG-002171,ULTIMATE RB,active,B,bare_domain_no_scheme,ultimaterb.com
+organizations_OH.csv,ORG-003142,"Tosoh USA, Inc.",active,C,bare_domain_no_scheme,tosohusa.com
+organizations_PA.csv,ORG-002277,Eastern Machine & Conveyors Inc.,active,B,bare_domain_no_scheme,conveyorbeltusa.com
+organizations_PA.csv,ORG-002278,Proto-Cast LLC,active,B,bare_domain_no_scheme,proto-cast.com
+organizations_PA.csv,ORG-002289,"Ecopax, LLC",active,A,bare_domain_no_scheme,ecopaxinc.com
+organizations_PA.csv,ORG-002293,"Palmer Plastics, Inc.",active,B,bare_domain_no_scheme,palmerplastics.com
+organizations_PA.csv,ORG-002294,Polytek Development Corp,active,A,bare_domain_no_scheme,polytek.com
+organizations_PA.csv,ORG-002295,Unicast Inc,active,A,bare_domain_no_scheme,unicastinc.com
+organizations_PA.csv,ORG-002297,Plastrac Inc.,active,B,bare_domain_no_scheme,plastrac.com
+organizations_PA.csv,ORG-002299,Wolverine Plastics Inc.,active,A,bare_domain_no_scheme,wolverineww.com
+organizations_PA.csv,ORG-002303,"Amatech Polycel, LLC",active,A,bare_domain_no_scheme,amatechinc.com
+organizations_PA.csv,ORG-002305,Erie Industrial Plastics Inc.,active,A,bare_domain_no_scheme,erieindustrialplastics.com
+organizations_PA.csv,ORG-002306,"Erie Mill & Press Co., Inc.",active,B,bare_domain_no_scheme,eriemillandpress.com
+organizations_PA.csv,ORG-002308,Haysite Reinforced Plastics LLC,active,A,bare_domain_no_scheme,haysite.com
+organizations_PA.csv,ORG-002309,Insul Board,active,B,bare_domain_no_scheme,insulboard.com
+organizations_PA.csv,ORG-002310,"Lake Erie Rubber Works, Inc.",active,A,bare_domain_no_scheme,lakeerierubber.com
+organizations_PA.csv,ORG-002316,Plastikos Medical LLC,active,A,bare_domain_no_scheme,plastikoserie.com
+organizations_PA.csv,ORG-002317,Polymer Molding,active,A,bare_domain_no_scheme,polymermolding.com
+organizations_PA.csv,ORG-002320,Seaway Manufacturing Corp,active,B,bare_domain_no_scheme,seawaymfg.com
+organizations_PA.csv,ORG-002329,Boy Machines Inc.,active,B,bare_domain_no_scheme,boymachines.com
+organizations_PA.csv,ORG-002337,Ultra Pak Inc.,active,B,bare_domain_no_scheme,ultra-pak.net
+organizations_PA.csv,ORG-002338,"American Molding And Technologies, Inc.",active,A,bare_domain_no_scheme,americanmolding.us
+organizations_PA.csv,ORG-002343,Garrett Liners Inc.,active,A,bare_domain_no_scheme,garrettliners.com
+organizations_PA.csv,ORG-002347,Iris Ltd. Inc.,active,C,bare_domain_no_scheme,irisltd.com
+organizations_PA.csv,ORG-002357,C & E Plastics Inc.,active,B,bare_domain_no_scheme,ceplastics.com
+organizations_PA.csv,ORG-002360,Anderson Plastics Inc.,active,B,bare_domain_no_scheme,andersonplastics.com
+organizations_PA.csv,ORG-002364,La France Corp.,active,B,bare_domain_no_scheme,lafrancecorp.com
+organizations_PA.csv,ORG-002469,Abtrex Industries Inc.,active,A,bare_domain_no_scheme,rubberlinedtankexperts.com/contact-us
+organizations_PA.csv,ORG-002475,G & T Industries Of Pennsylvania Inc. Lancaster Div,active,B,bare_domain_no_scheme,gtindustries.com
+organizations_PA.csv,ORG-002481,"Culver Tool & Die, Inc.",active,A,bare_domain_no_scheme,culvertoolanddie.com/about
+organizations_PA.csv,ORG-002490,Smooth-On Inc.,active,A,bare_domain_no_scheme,smooth-on.com
+organizations_PA.csv,ORG-002497,The Murus Company,active,A,bare_domain_no_scheme,murus.com
+organizations_PA.csv,ORG-002499,Clarion Bathware,active,A,bare_domain_no_scheme,clarionbathware.com
+organizations_PA.csv,ORG-002512,Micro Plastics Inc.,active,B,bare_domain_no_scheme,microtool-plastic.com
+organizations_PA.csv,ORG-002513,Moldex Tool & Design Corporation,active,B,bare_domain_no_scheme,moldexcorp.com
+organizations_PA.csv,ORG-002515,"Qtd Plastics, Inc.",active,B,bare_domain_no_scheme,qualitytoolanddie.com
+organizations_PA.csv,ORG-002526,Concretevoids LLC,active,B,bare_domain_no_scheme,concretevoids.com
+organizations_PA.csv,ORG-002540,Matamatic Inc.,active,B,bare_domain_no_scheme,matamatic.com
+organizations_PA.csv,ORG-002551,Tarp America Inc.,active,C,bare_domain_no_scheme,tarpamerica.net
+organizations_PA.csv,ORG-002552,Metplas Inc.,active,B,bare_domain_no_scheme,metplas.com
+organizations_PA.csv,ORG-002554,Nazareth Industrial Corporation,active,B,bare_domain_no_scheme,nazcorp.com
+organizations_PA.csv,ORG-002557,Compositek LLC,active,B,bare_domain_no_scheme,compositek.net
+organizations_PA.csv,ORG-002561,"Key-Link Fencing & Railing, Inc.",active,B,bare_domain_no_scheme,keylinkonline.com
+organizations_PA.csv,ORG-002566,Nushield Inc.,active,B,bare_domain_no_scheme,nushield.com
+organizations_PA.csv,ORG-002567,"Pelmor Laboratories, Inc.",active,A,bare_domain_no_scheme,pelmor.com
+organizations_PA.csv,ORG-002573,"Nzk Plastics, LLC",active,A,bare_domain_no_scheme,nzkplastics.com
+organizations_PA.csv,ORG-002577,Insta-Mold Products Inc.,active,B,bare_domain_no_scheme,instamold.com
+organizations_PA.csv,ORG-002579,Kettle Creek Corporation,active,B,bare_domain_no_scheme,kettlecreek.com
+organizations_PA.csv,ORG-002584,C-Lec Plastics Inc.,active,B,bare_domain_no_scheme,rexolite.com
+organizations_PA.csv,ORG-002712,Fay L Wagner Inc.,active,B,bare_domain_no_scheme,faywagnertire.com
+organizations_PA.csv,ORG-003143,Valex Group LLC,active,C,bare_domain_no_scheme,valexgroup.com
+organizations_PA.csv,ORG-003691,"Acmos, Inc.",active,C,bare_domain_no_scheme,acmos.com
+organizations_PA.csv,ORG-003869,"HGI Lab, LLC",active,B,bare_domain_no_scheme,hgilab.com
+organizations_PA.csv,ORG-003881,"Plastikos, Inc.",active,B,bare_domain_no_scheme,plastikoserie.com
+organizations_PA.csv,ORG-003988,"Gehring Montgomery, Inc.",active,B,bare_domain_no_scheme,gehring-montgomery.com
+organizations_PA.csv,ORG-004004,NPX ONE LLC,active,B,bare_domain_no_scheme,npxone.com
+organizations_RI.csv,ORG-003880,The Plastics Group of America,active,B,bare_domain_no_scheme,plasticsgroup.com
+organizations_SC.csv,ORG-003663,"Peabody Engineering, LLC",active,A,bare_domain_no_scheme,4peabody.com
+organizations_SC.csv,ORG-003990,Gulbrandsen Inc.,active,B,bare_domain_no_scheme,gulbrandsen.com
+organizations_TN.csv,ORG-003666,"PlayCore, Inc.",active,B,bare_domain_no_scheme,playcore.com
+organizations_TN.csv,ORG-003876,"Magnum Venus Products, Inc.",active,B,bare_domain_no_scheme,mvpind.com
+organizations_TX.csv,ORG-003680,Scribner Plastics,active,B,bare_domain_no_scheme,scribnerplastics.com
+organizations_TX.csv,ORG-003868,Graco Supply Company dba GracoRoberts,active,B,bare_domain_no_scheme,gracoroberts.com
+organizations_TX.csv,ORG-003878,Packwell,active,B,bare_domain_no_scheme,packwell.com
+organizations_TX.csv,ORG-003994,Lamberti USA Inc.,active,B,bare_domain_no_scheme,lamberti.com
+organizations_TX.csv,ORG-004221,INEOS Americas LLC,active,B,bare_domain_no_scheme,ineos.com
+organizations_US.csv,ORG-004000,UBE Corporation America Inc.,active,B,bare_domain_no_scheme,ube.com
+organizations_US.csv,ORG-007414,"Holz Rubber Company, Inc.",active,C,bare_domain_no_scheme,holzrubber.com
+organizations_US.csv,ORG-007415,"Pacific Plastics, Inc.",active,C,bare_domain_no_scheme,pacificplastics.us
+organizations_US.csv,ORG-007416,Commex Corporation,active,C,bare_domain_no_scheme,commexcorp.com
+organizations_US.csv,ORG-007417,"Santa Fe Rubber Products, Inc.",active,C,bare_domain_no_scheme,santaferubber.com
+organizations_US.csv,ORG-007419,"JSN Industries, Inc.",active,C,bare_domain_no_scheme,jsn.com
+organizations_US.csv,ORG-007420,"Global Plastics, Inc.",active,C,bare_domain_no_scheme,globalpetinc.com
+organizations_US.csv,ORG-007421,"Al's Plastics, Inc.",active,C,bare_domain_no_scheme,alsplastics.com
+organizations_WA.csv,ORG-003989,General Plastics Manufacturing Company,active,B,bare_domain_no_scheme,generalplastics.com
+organizations_WI.csv,ORG-003875,The Madison Group,active,B,bare_domain_no_scheme,madisongroup.com
+organizations_WI.csv,ORG-004217,American Roller Company LLC,active,A,bare_domain_no_scheme,americanroller.com
+organizations_WI.csv,ORG-004228,"Dynatect Manufacturing, Inc.",active,A,bare_domain_no_scheme,dynatect.com
+organizations_WV.csv,ORG-004220,"Rex-Hide Industries, Inc.",active,B,bare_domain_no_scheme,rex-hide.com
+organizations_OH.csv,ORG-000014,"D & D Plastics, Inc.",active,C,placeholder_none_found,none_found
+organizations_OH.csv,ORG-000020,Rapid Mold Repair & Machine Co.,active,U,placeholder_none_found,none_found
+organizations_OH.csv,ORG-000032,"Acme Pattern Works, Inc.",active,C,placeholder_none_found,none_found
+organizations_OH.csv,ORG-000046,"Akron Surface Technologies, Inc.",acquired,U,placeholder_none_found,none_found
+organizations_OH.csv,ORG-000066,"Custom Plastic Extrusions, Ltd.",active,C,placeholder_none_found,none_found
+organizations_OH.csv,ORG-000143,Kennick Mold & Die,acquired,U,placeholder_none_found,none_found
+organizations_OH.csv,ORG-000170,Tahoma Rubber and Plastics Inc.,active,B,placeholder_none_found,none_found
+organizations_OH.csv,ORG-000187,GroundScape Technologies,unknown,U,placeholder_none_found,none_found
+organizations_OH.csv,ORG-001419,Pioneer Custom Molding Inc.,active,B,placeholder_none_found,none_found
+organizations_OH.csv,ORG-001689,MEP Manufacturing Inc,active,C,placeholder_none_found,none_found
+organizations_OH.csv,ORG-001692,Molding Technologies Ltd,active,C,placeholder_none_found,none_found
+organizations_OH.csv,ORG-001706,Complete Filter Media LLC,active,B,placeholder_none_found,none_found
+organizations_OH.csv,ORG-001710,Herbert USA Inc,active,B,placeholder_none_found,none_found
+organizations_OH.csv,ORG-001712,Mechanical Elastomerics Inc,active,C,placeholder_none_found,none_found
+organizations_US.csv,ORG-000125,Lamson & Sessions,acquired,U,placeholder_none_found,none_found
+organizations_US.csv,ORG-010800,J  M PLASTICS INC,unknown,C,placeholder_none_found,none_found

@@ -1,0 +1,14 @@
+shard,site_id,org_id,operating_status,column,raw_value,trimmed_value
+sites_AR.csv,SITE-004816,ORG-002216,active,materials, coatings,coatings
+sites_GA.csv,SITE-004366,ORG-003908,active,materials, coatings,coatings
+sites_GA.csv,SITE-004401,ORG-003632,active,processes, foam_fabrication; rotational_molding,foam_fabrication; rotational_molding
+sites_GA.csv,SITE-005936,ORG-004599,active,materials, coatings,coatings
+sites_IN.csv,SITE-004609,ORG-002294,active,materials, silicones,silicones
+sites_MA.csv,SITE-003549,ORG-003408,active,processes, distribution,distribution
+sites_NH.csv,SITE-004579,ORG-004033,active,materials, thermoplastics,thermoplastics
+sites_NY.csv,SITE-004593,ORG-002241,active,processes, laminating,laminating
+sites_OH.csv,SITE-003475,ORG-000132,active,materials, coatings,coatings
+sites_OH.csv,SITE-003476,ORG-000132,active,materials, coatings,coatings
+sites_OH.csv,SITE-003479,ORG-001147,active,processes, compression_molding,compression_molding
+sites_TX.csv,SITE-005569,ORG-004303,active,materials, epoxy,epoxy
+sites_WI.csv,SITE-005928,ORG-004592,active,processes, polymerization,polymerization
