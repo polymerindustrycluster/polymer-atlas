@@ -1,6 +1,7 @@
 site_id,process,docid,openai,google,reason
 SITE-000754,polymerization,3436856,UNSURE,UNSURE,The readers did not both accept it.
 SITE-000857,compounding_extrusion,1109756,NO,NO,The readers did not both accept it.
+SITE-001001,foam_production_unspecified,2094975,YES,YES,"The permit names ""Lear Corporation Hebron Plant"", which the record does not hold. It can go in once that name passes the filing name-variant rule."
 SITE-001082,coating_formulation,2050955,NO,YES,"The permit holder is Yenkin-Majestic Paint Corp., a name the plant record does not hold."
 SITE-001082,pigment_colorant_dispersion,2050955,YES,YES,"The permit holder is Yenkin-Majestic Paint Corp., a name the plant record does not hold."
 SITE-001200,composites_spray_up,3700706,NO,YES,The readers did not both accept it.

@@ -1,12 +1,11 @@
 # Processes at Ohio plants from current Ohio EPA air permits
 
-Eight active Ohio plants outside PIC-18 had no process on the plant or its owner. Their current air permits name 16.
+Seven active Ohio plants outside PIC-18 had no process on the plant or its owner. Their current air permits name 15.
 
 | Plant | Processes added | Permit | Expires |
 |---|---|---|---|
 | Dimex, Marietta (SITE-000857) | `extrusion_unspecified` | P0126331 | 2029-08-08 |
 | FXI, Spencerville (SITE-000921) | `foam_production_unspecified`, `foam_fabrication` | P0133356 | 2028-01-17 |
-| Lear, Hebron (SITE-001001) | `foam_production_unspecified` | P0132617 | 2027-11-03 |
 | Plas-Tanks, Hamilton (SITE-001103) | `composites_filament_winding`, `composites_hand_layup`, `composites_spray_up` | P0131364 | 2027-10-06 |
 | Roppe, Fostoria (SITE-001177) | `rubber_mixing_compounding`, `rubber_calendering`, `rubber_extrusion`, `coating_applying` | P0138309 | 2035-09-18 |
 | Shelter Works, Bucyrus (SITE-001200) | `composites_rtm_infusion` | P0138169 | 2028-05-31 |
@@ -32,7 +31,8 @@ Round 2 exists because Codex refused three Roppe values in round 1: the packet s
 says "6,600 lbs rubber processed/hr" and "pounds each of rubber milled, extruded, and cured". I showed both readers those sentences,
 and both then accepted. No other refused value was asked again.
 
-A value goes in only if both readers accepted it. `HELD.csv` lists the 8 that stay out. OPC Polymers (SITE-001082) is held because its permit names Yenkin-Majestic Paint Corp.
+A value goes in only if both readers accepted it. `HELD.csv` lists the 9 that stay out. Both readers accepted foam at Lear in Hebron (SITE-001001),
+but the merge check refused the row: its permit names "Lear Corporation Hebron Plant", which the record does not hold. OPC Polymers (SITE-001082) is held because its permit names Yenkin-Majestic Paint Corp.
 
 I also read the four letters that Ohio EPA filed after these permits, for Plas-Tanks and Shelter Works. All four are renewal reminders that
 name the same permits as current.
@@ -44,7 +44,7 @@ number. Rows in `data/` that print the old address are unchanged.
 
 ## Replay
 
-`python3 -B check.py --store STORE` rebuilds the data files from the base, reads the 8 permits from the store by checksum, runs the merge check on all 16 rows, and
+`python3 -B check.py --store STORE` rebuilds the data files from the base, reads the 7 permits from the store by checksum, runs the merge check on all 15 rows, and
 plants 17 errors that must each be refused. `values.csv` is the input.
 
 ## Not checked
