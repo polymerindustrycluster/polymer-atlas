@@ -8,6 +8,7 @@ import io
 import re
 import subprocess
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -52,14 +53,12 @@ def iso(us_date):
 def evidence(values):
     out = []
     for n, v in enumerate(values, FIRST_ID):
-        words = '" and "'.join(x for x in (v["excerpt"], v["excerpt_2"]) if x)
-        pages = f"pp. {v['page']} and {v['page_2']}" if v["page_2"] else f"p. {v['page']}"
         out.append(dict(
             evidence_id=f"EVD-{n}", record_table="sites", record_id=v["site_id"], claim_type="scope",
-            claim_detail=f'processes {v["process"]} named in site permit; process excerpt: "{words}"; quote: permittee: {v["holder"]}; address: {v["address"]}',
+            claim_detail=f'processes {v["process"]} named in site permit; process excerpt: "{v["excerpt"]}"; quote: permittee: {v["holder"]}; address: {v["address"]}',
             source_class="government_filing",
-            source_ref=f"Ohio EPA Air Services eDocument {v['docid']}, permit {v['permit']}, issued {v['issued']}, process PDF {pages}, premises PDF p. {v['premises_page']}",
-            observed_date=v["issued"], tier_effect="supports_C", created_by=LABEL, notes="", address_role=""))
+            source_ref=f"Ohio EPA Air Services eDocument {v['docid']}, permit {v['permit']}, issued {v['issued']}, process PDF p. {v['page']}, premises PDF p. {v['premises_page']}",
+            observed_date=v["issued"], tier_effect="supports_C", created_by=LABEL, notes=f"Retrieved {v['retrieved']}.", address_role=""))
     return out
 
 
@@ -91,8 +90,8 @@ def data_problem(want, base, get):
         return f"changed files: {changed}"
     if bad := [p for p in want if get(p) != want[p]]:
         return f"differs from the rebuild: {bad}"
-    before, after = set(git("show", f"{base}:{BASIS}").decode().splitlines()), set(get(BASIS).decode().splitlines())
-    mine = {f"sites,{e['record_id']},processes,{e['claim_detail'].split()[1]},filing,{e['evidence_id']},{e['observed_date']}" for e in records_of(want)}
+    before, after = Counter(git("show", f"{base}:{BASIS}").decode().splitlines()), Counter(get(BASIS).decode().splitlines())
+    mine = Counter(f"sites,{e['record_id']},processes,{e['claim_detail'].split()[1]},filing,{e['evidence_id']},{e['observed_date']}" for e in records_of(want))
     return "" if after - before == mine and not before - after else "value_basis.csv changed by other rows"
 
 
@@ -100,8 +99,10 @@ def records_of(want):
     return [r for r in records(want[EVIDENCE]) if r["created_by"] == LABEL]
 
 
-def permit_problem(pages, v, as_of=AS_OF):
-    """The premises page names holder, address, permit and dates; the excerpts stand on the cited pages."""
+def permit_problem(pages, v, receipt, as_of=AS_OF):
+    """The premises page names holder, address, permit and dates; the excerpt stands on the cited page; the receipt dates the download."""
+    if not all(v[k].isdecimal() and 1 <= int(v[k]) <= len(pages) for k in ("premises_page", "page")):
+        return "no such page"
     front = pages[int(v["premises_page"]) - 1]
     street, city, last = v["address"].rsplit(", ", 2)
     if f"{v['holder']} {street} {city}, {last}" not in front:
@@ -115,22 +116,23 @@ def permit_problem(pages, v, as_of=AS_OF):
         return "the permit has expired"
     if not re.search(r"Final (Title V Permit|Permit-to-Install and Operate)", front):
         return "the permit is not final"
-    for words, page in ((v["excerpt"], v["page"]), (v["excerpt_2"], v["page_2"])):
-        if words and words not in pages[int(page) - 1]:
-            return "an excerpt is not on its page"
+    if not v["excerpt"].strip() or v["excerpt"] not in pages[int(v["page"]) - 1]:
+        return "the excerpt is not on its page"
+    if receipt["fetched_utc"][:10] != v["retrieved"]:
+        return "the retrieval date differs from the receipt"
     return ""
 
 
 def reading_problem(reads, values):
-    """Both readers accepted every value that goes in, and neither accepted two or more known wrong items."""
+    """Both readers accepted every value that goes in, on these exact words, at every reading; neither accepted two or more known wrong items."""
     wrong = [r for r in reads if r["kind"] == "known wrong"]
     if len(wrong) != 11:
         return "known wrong items missing"
     if any(sum(r[who] == "YES" for r in wrong) >= 2 for who in ("openai", "google")):
         return "a reader accepted too many known wrong items"
     for v in values:
-        hit = [r for r in reads if r["kind"] == "value" and (r["site_id"], r["docid"], r["process"]) == (v["site_id"], v["docid"], v["process"]) and r["excerpt"] in v["excerpt"]]
-        if not hit or (hit[-1]["openai"], hit[-1]["google"]) != ("YES", "YES"):
+        hit = [r for r in reads if r["kind"] == "value" and (r["site_id"], r["docid"], r["process"]) == (v["site_id"], v["docid"], v["process"])]
+        if not hit or any((r["openai"], r["google"], r["excerpt"]) != ("YES", "YES", v["excerpt"]) for r in hit):
             return f"{v['site_id']} {v['process']} was not accepted by both readers"
     return ""
 
@@ -173,34 +175,51 @@ def main():
     listed = dict(reversed(x.split("  ")) for x in (HERE / "INPUTS.sha256").read_text().splitlines())
     pdf = {Path(f).stem.split("_")[1]: f for f in listed if f.endswith(".pdf")}
     require(set(pdf) == {v["docid"] for v in values}, "INPUTS.sha256 does not list exactly the cited permits")
-    pages = {}
-    for doc, f in pdf.items():
-        raw = (a.store / f).read_bytes()
+    stored = {f: (a.store / f).read_bytes() for f in listed}
+    for f, raw in stored.items():
         require(hashlib.sha256(raw).hexdigest() == listed[f], f"{f} changed in the store")
-        text = subprocess.run(["pdftotext", "-layout", "-", "-"], input=raw, check=True, capture_output=True).stdout.decode()
-        pages[doc] = [flat(x) for x in text.split("\f")]
+    log = [f for f in listed if f.endswith("/RECEIPT.csv")]
+    require(len(log) == 1 and len(listed) == len(pdf) + 1, "INPUTS.sha256 must list the permits and one RECEIPT.csv")
+    receipts = {r["file"]: r for r in records(stored[log[0]])}
+    pages, got = {}, {}
+    for doc, f in pdf.items():
+        got[doc] = receipts[Path(f).name]
+        require(got[doc]["sha256"] == listed[f] and got[doc]["url"].endswith(f"?docid={doc}"), f"the receipt for {f} differs")
+        text = subprocess.run(["pdftotext", "-layout", "-", "-"], input=stored[f], check=True, capture_output=True).stdout.decode()
+        pages[doc] = [flat(x) for x in text.removesuffix("\f").split("\f")]
     sites = records(head(SITES))
-    for problem in (data_problem(want, base, head), *(permit_problem(pages[v["docid"]], v) for v in values), reading_problem(reads, values), one_plant_problem(sites, values)):
+    for problem in (data_problem(want, base, head), *(permit_problem(pages[v["docid"]], v, got[v["docid"]]) for v in values), reading_problem(reads, values), one_plant_problem(sites, values)):
         require(not problem, problem)
     verdicts, extra = gate_verdicts(evs, base)
     require(verdicts == ["PASS"] * len(evs) and not extra, f"merge check: {list(zip([e['evidence_id'] for e in evs], verdicts))} {extra}")
 
     # Planted errors: each one must be refused, for the reason named.
     v, first = values[0], pages[values[0]["docid"]]
+    planted = lambda **change: permit_problem(first, v | change, got[v["docid"]])  # noqa: E731
+    reread = lambda **change: reading_problem([r | change if r["process"] == v["process"] else r for r in reads], values)  # noqa: E731
     lost = {SITES: b"".join(head(SITES).splitlines(keepends=True)[:-1])}
     basis = {BASIS: head(BASIS) + b"sites,SITE-000001,processes,calendering,filing,EVD-1,2026-01-01\n"}
+    twice = {BASIS: head(BASIS) + next(x for x in head(BASIS).splitlines(keepends=True) if evs[0]["evidence_id"].encode() in x)}
     tests = {
         "a neighbour row lost": "rebuild" in data_problem(want, base, lambda f: lost.get(f) or head(f)),
         "an extra basis row": "other rows" in data_problem(want, base, lambda f: basis.get(f) or head(f)),
-        "another holder": "holder" in permit_problem(first, v | dict(holder="Acme Plastics")),
-        "another street": "holder" in permit_problem(first, v | dict(address="1" + v["address"])),
-        "another permit number": "another permit" in permit_problem(first, v | dict(permit="P0000001")),
-        "another issue date": "issue date" in permit_problem(first, v | dict(issued="2001-01-01")),
-        "an expired permit": "expired" in permit_problem(first, v, date(2040, 1, 1)),
-        "a draft": "not final" in permit_problem([x.replace("Final", "Draft") for x in first], v),
-        "an excerpt on another page": "excerpt" in permit_problem(first, v | dict(page="1")),
-        "invented words": "excerpt" in permit_problem(first, v | dict(excerpt="rotational molding oven")),
-        "one reader refused": "both readers" in reading_problem([r | dict(google="NO") if r["process"] == v["process"] else r for r in reads], values),
+        "a basis row twice": "other rows" in data_problem(want, base, lambda f: twice.get(f) or head(f)),
+        "another holder": "holder" in planted(holder="Acme Plastics"),
+        "another street": "holder" in planted(address="1" + v["address"]),
+        "another permit number": "another permit" in planted(permit="P0000001"),
+        "another issue date": "issue date" in planted(issued="2001-01-01"),
+        "an expired permit": "expired" in permit_problem(first, v, got[v["docid"]], date(2040, 1, 1)),
+        "a draft": "not final" in permit_problem([x.replace("Final", "Draft") for x in first], v, got[v["docid"]]),
+        "an excerpt on another page": "excerpt" in planted(page="1"),
+        "a page past the end": "no such page" in planted(page="999"),
+        "a negative page": "no such page" in planted(page="-5"),
+        "a blank excerpt": "excerpt" in planted(excerpt=""),
+        "another retrieval date": "retrieval" in planted(retrieved="2026-12-26"),
+        "invented words": "excerpt" in planted(excerpt="rotational molding oven"),
+        "one reader refused": "both readers" in reread(google="NO"),
+        "a blank excerpt in the reading": "both readers" in reread(excerpt=""),
+        "words the readers did not see": "both readers" in reading_problem(reads, [v | dict(excerpt=v["excerpt"] + " No. 2")]),
+        "a value refused once, then accepted": "both readers" in reading_problem([next(r for r in reads if r["process"] == v["process"]) | dict(openai="NO"), *reads], values),
         "a value nobody read": "both readers" in reading_problem(reads, [v | dict(process="calendering")]),
         "a careless reader": "too many" in reading_problem([r | dict(google="YES") if r["kind"] == "known wrong" else r for r in reads], values),
         "a second plant at the street": "shares" in one_plant_problem([*sites, next(s for s in sites if s["site_id"] == v["site_id"]) | dict(site_id="SITE-X")], values),
