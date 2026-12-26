@@ -15,7 +15,7 @@
 | Ohio Total | Ohio site rows, `active`, tiers A–C (`1,330` unique owning org IDs) | 1,483 |
 | Outside Ohio | non-OH site rows, `active`, tiers A–C | 4,972 |
 | Ecosystem Institutions & Offices | `data/ecosystem.csv` rows (Ring 5, all statuses/tiers) | 408 |
-| Researchers (Faculty & Fed-Lab Staff) | `data/people.csv` active rows (`1,614` total incl. deceased) | 1,614 |
+| Researchers (Faculty & Fed-Lab Staff) | `data/people.csv` non-deceased rows (`1,614` total: `0` `status=active`, `1,614` blank `status`, `0` `status=deceased`) | 1,614 |
 | Academic & Workforce Programs | `data/programs.csv` rows | 253 |
 | Testing & Pilot Equipment | `data/equipment.csv` rows | 3,209 |
 | Lab Finder Test Offerings | `data/lab_test_offerings.csv` live rows across `491` cataloged methods & `16` live accreditations (`560` scope-method links) | 337 |
@@ -31,6 +31,8 @@
 | Ring 3 — Polymer Value Chain | 189 | 299 | 791 |
 | Ring 4 — Downstream OEMs & Heavy Users | 41 | 74 | 115 |
 | Ring 5 — Ecosystem | 7 | 7 | 15 |
+
+- **Ring inheritance (blank site `ring_primary`):** **18** of 877 PIC-18, **26** of 1,483 Ohio, and **181** of 6,455 all active tier A–C sites have no `ring_primary` of their own and inherit the owning organization's ring.
 
 ## 2. Northeast Ohio (PIC-18) County Profile & Official Benchmarks
 
@@ -57,6 +59,8 @@ Atlas counts below cover **active, tier A–C site rows** per PIC-18 county (bot
 | Richland | 7 | 4 | 6 | — | — |
 | Columbiana | 6 | 3 | 7 | 844 | $44,828 |
 | **PIC-18 Sum (published QCEW cells)** | **877** | **453** | **431** | **22,696** *(excl. 2 suppressed)* | — |
+
+- **NAICS source basis for the 453 PIC-18 `326*` sites (`AGENTS.md` §4):** **394 of 453** (87.0%) are `researcher_inferred` (237) or `directory_assigned` (157). Full breakdown: `researcher_inferred` 237, `directory_assigned` 157, `government_filing` 44, `company_disclosed` 15.
 
 ### Census CBP 2023 PIC-18 Context (Published County-Industry Cells)
 
@@ -112,7 +116,15 @@ Context benchmarks only — never used as record-level evidence.
 
 ## 5. Capabilities, Markets & Establishment Size Profile (Active Tier A–C Sites)
 
-| Top Processes (All Active A–C Sites) | Site Rows | Top Materials (All Active A–C Sites) | Site Rows | Top Markets (All Active A–C Sites) | Site Rows |
+Rankings below reflect **filled rows only**; blank/unknown rows are excluded from value tallies and never read as zero:
+
+| Field | All Active A–C Sites (Filled / Total; Blank) | PIC-18 Active A–C Sites (Filled / Total; Blank) |
+|---|---|---|
+| `processes` | 2,352 of 6,455 filled (36.4%); 4,103 blank | 385 of 877 filled (43.9%); 492 blank |
+| `materials` | 2,717 of 6,455 filled (42.1%); 3,738 blank | 309 of 877 filled (35.2%); 568 blank |
+| `markets_served` | 410 of 6,455 filled (6.4%); 6,045 blank | 182 of 877 filled (20.8%); 695 blank |
+
+| Top Processes (All; 2,352 of 6,455 filled; 4,103 blank) | Site Rows | Top Materials (All; 2,717 of 6,455 filled; 3,738 blank) | Site Rows | Top Markets (All; 410 of 6,455 filled; 6,045 blank) | Site Rows |
 |---|---:|---|---:|---|---:|
 | `injection_molding` | 417 | `polyethylene_pe` | 420 | `construction_building_products` | 103 |
 | `coating_formulation` | 172 | `thermoplastics` | 394 | `medical_healthcare_general` | 103 |
@@ -125,7 +137,14 @@ Context benchmarks only — never used as record-level evidence.
 | `thermoforming_unspecified` | 105 | `polypropylene_pp` | 204 | `consumer_goods_housewares` | 39 |
 | `die_cutting_converting` | 100 | `adhesives_sealants` | 156 | `medical_device` | 30 |
 
-- **Top 5 processes on PIC-18 active tier A–C sites:** `injection_molding` (65), `mold_tool_making` (44), `assembly_secondary_ops` (43), `die_cutting_converting` (33), `rubber_mixing_compounding` (29).
+| Top Processes (PIC-18; 385 of 877 filled; 492 blank) | Site Rows | Top Materials (PIC-18; 309 of 877 filled; 568 blank) | Site Rows | Top Markets (PIC-18; 182 of 877 filled; 695 blank) | Site Rows |
+|---|---:|---|---:|---|---:|
+| `injection_molding` | 65 | `elastomers_rubber` | 87 | `construction_building_products` | 52 |
+| `mold_tool_making` | 44 | `thermoplastics` | 53 | `automotive_unspecified` | 48 |
+| `assembly_secondary_ops` | 43 | `pvc` | 53 | `electronics_electrical` | 38 |
+| `die_cutting_converting` | 33 | `polyethylene_pe` | 47 | `medical_healthcare_general` | 37 |
+| `rubber_mixing_compounding` | 29 | `silicones` | 43 | `aerospace_defense` | 37 |
+
 - **Site employee-band fill (`employee_band_site`):** **469 / 877** (53.5%) on PIC-18 active A–C sites (`408` unknown/blank); **3,031 / 6,455** (47.0%) across all active A–C sites (`3,424` unknown/blank).
 
 | Site Employee Band (`employee_band_site`) | PIC-18 Active A–C Sites | All Active A–C Sites |
@@ -146,7 +165,7 @@ Context benchmarks only — never used as record-level evidence.
 
 - **Testing & pilot equipment (`data/equipment.csv`):** **3,209** instruments/lines at **107** host orgs — by `access_mode`: `fee_for_service` 1,750, `not_stated` 1,258, `collaboration` 191, `internal_only` 7, `member_access` 3.
 - **Lab Finder test offerings (`data/lab_test_offerings.csv`):** **337** live offerings at **31** hosts across **491** cataloged methods (`data/test_methods.csv`) and **16** live lab accreditations (`560` accredited scope-method links) — by `access_mode`: `fee_for_service` 181, `not_stated` 156.
-- **Academic & federal-lab layer:** **1,614** active researchers (`data/people.csv`), **253** named programs (`data/programs.csv`), and **343** IPEDS reference institutions (`10,486` completion rows; latest IPEDS year `2023` sum across 6 polymer/materials CIPs = `4,378` — reference floor, not census).
+- **Academic & federal-lab layer:** **1,614** non-deceased researcher rows (`data/people.csv`; `1,614` total: `0` `status=active`, `1,614` blank `status`, `0` `status=deceased`), **253** named programs (`data/programs.csv`), and **343** IPEDS reference institutions (`10,486` completion rows; latest IPEDS year `2023` sum across 6 polymer/materials CIPs = `4,378` — reference floor, not census).
 
 ## 7. Evidence, Archive & Provenance Health
 

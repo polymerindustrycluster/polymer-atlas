@@ -2969,6 +2969,10 @@ class LabFinderTest(unittest.TestCase):
         empty = "holds no testing services or dated scopes for this state yet"
         self.assertEqual([empty in r["status"] for r in run(build_site.LABS_JS, only_equipment + items[2:6], [{"state": "OH"}, {"state": "IN"}, {}])],
                          [False, True, False])
+        typed = [{**items[0], "data-k": "e", "data-s": f"PHI VersaProbe {c}"}   # the type is found by words its name lacks
+                 for c in ("xps", "contact_angle", "particle_size_analyzer", "uv_vis", "surface_area_porosity")]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, typed + items[1:6], [{"q": q, "kind": "e"} for q in (
+            "XPS", "contact angle", "particle size", "UV-Vis", "surface area", "porosity")])], [[0], [1], [2], [3], [4], [4]])
         items[0]["data-quote"] = "1"
         quotes = run(build_site.LABS_JS, items, [
             {"access": "quote", "q": q} for q in ("", "D638", "D638-14", "D6380", "D297")])
@@ -3086,6 +3090,44 @@ class LabFinderTest(unittest.TestCase):
         selective = js.replace("if (m && filtering) g.open = true;", "if (m && filtering && terms.length >= 3) g.open = true;")
         self.assertNotEqual(selective, js)
         self.assertTrue(group_faults(all_q, list(want.values()) + extra_shown, run(selective, items, all_q)))   # the committed expectations refuse a group that opens for some searches only
+
+
+class TestCorrectionLinks(unittest.TestCase):
+    parallel_safe = True
+
+    def test_issue_url_prefills_and_strips_embedded_email(self):
+        url = build_site.issue_url("https://github.com/polymerindustrycluster/polymer-atlas/",
+                                   "Correction: ORG-000001 (Acme jane@acme.com LLC)",
+                                   "Record ID: ORG-000001")
+        self.assertTrue(url.startswith("https://github.com/polymerindustrycluster/polymer-atlas/issues/new?"))
+        self.assertNotIn("jane@acme.com", url)
+        self.assertNotIn("%40", url)
+        self.assertIn("ORG-000001", url)
+
+    def test_record_feedback_and_lab_links_never_leak_notes_or_email(self):
+        class FakeCtx:
+            repo_url = "https://github.com/polymerindustrycluster/polymer-atlas"
+        rec = {
+            "org_id": "ORG-000042",
+            "legal_name": "Summit Molding Inc. owner@summit.example",
+            "notes": "SECRET_INTERNAL_NOTE_12345",
+        }
+        block = build_site.record_feedback_block(FakeCtx(), rec, "organization")
+        self.assertIn("issues/new?", block)
+        self.assertIn("ORG-000042", block)
+        self.assertIn("Suggest a correction or update", block)
+        self.assertIn('rel="noopener noreferrer"', block)
+        self.assertNotIn("SECRET_INTERNAL_NOTE_12345", block)
+        self.assertNotIn("owner@summit.example", block)
+        self.assertNotIn("%40", block)
+
+        lab_href = build_site.lab_submission_url(FakeCtx())
+        self.assertIn("issues/new?", lab_href)
+        self.assertIn("Lab+Finder", lab_href)
+
+        res_href = build_site.researcher_feedback_url(FakeCtx(), "ORG-000501", "University of Akron")
+        self.assertIn("issues/new?", res_href)
+        self.assertIn("ORG-000501", res_href)
 
 
 if __name__ == "__main__":

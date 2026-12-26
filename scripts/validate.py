@@ -1272,7 +1272,10 @@ EQUIPMENT_CLASSES = {"rheometer_rotational", "rheometer_capillary", "melt_flow_i
                      "dielectric_tester", "permeation_tester", "flammability_tester", "weathering_aging",
                      "rubber_mixer", "two_roll_mill", "twin_screw_compounder", "single_screw_extruder",
                      "film_line", "injection_molder", "blow_molder", "compression_press", "thermoformer",
-                     "additive_manufacturing_polymer", "other_specified_in_notes"}
+                     "additive_manufacturing_polymer",
+                     # [v1.24.7, owner ruling 2026-12-25]
+                     "xps", "contact_angle", "particle_size_analyzer", "uv_vis", "surface_area_porosity",
+                     "other_specified_in_notes"}
 ACCESS_MODES = {"fee_for_service", "collaboration", "member_access", "internal_only", "not_stated"}
 ENG_FIELDS = ["engagement_id", "person_id", "mode", "source_ref", "observed_date", "withdrawn_date",
               "created_by", "notes"]
