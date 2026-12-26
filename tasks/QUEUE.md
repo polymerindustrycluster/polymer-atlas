@@ -961,3 +961,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:atlas-sam-streets-1223 2026-12-23` **ATLAS-26 · Streets from SAM.gov, Ohio.** 14 streets where an OSHA or EPA record or the company's own page also places it there. [Replay](sam-street-fill-2026-12-23/README.md)
 
 - [ ] `claimed:atlas-late-review-fixes-1225 2026-12-25` **Corrections from the late second reading of #699 to #705.** Access on 162 Ohio instruments, one class, 24 reading dates, 27 notes, one trade name and 16 log lines. First user: a company checking whether an Ohio lab sells testing to outsiders. Check use on 2027-01-24. [Replay](late-review-fixes-2026-12-25/README.md)
+
+- [ ] `claimed:antigravity-mcp-lab-finder-1225 2026-12-25` **Read-only Lab Finder & equipment MCP tools (`scripts/atlas_mcp_server.py`).** Adds `find_lab_offerings`, `find_equipment`, and `find_lab_accreditations` plus `EQP-`/`TST-`/`LTO-`/`LAC-` support in `get_record`, unit/planted-defect tests, and `docs/AGENT_MCP.md` docs. First user: MCP-connected agent harnesses querying Lab Finder. Check use on 2027-01-25. [Replay](mcp-lab-finder-tools-2026-12-25/README.md)
