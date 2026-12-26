@@ -3088,5 +3088,43 @@ class LabFinderTest(unittest.TestCase):
         self.assertTrue(group_faults(all_q, list(want.values()) + extra_shown, run(selective, items, all_q)))   # the committed expectations refuse a group that opens for some searches only
 
 
+class TestCorrectionLinks(unittest.TestCase):
+    parallel_safe = True
+
+    def test_issue_url_prefills_and_strips_embedded_email(self):
+        url = build_site.issue_url("https://github.com/polymerindustrycluster/polymer-atlas/",
+                                   "Correction: ORG-000001 (Acme jane@acme.com LLC)",
+                                   "Record ID: ORG-000001")
+        self.assertTrue(url.startswith("https://github.com/polymerindustrycluster/polymer-atlas/issues/new?"))
+        self.assertNotIn("jane@acme.com", url)
+        self.assertNotIn("%40", url)
+        self.assertIn("ORG-000001", url)
+
+    def test_record_feedback_and_lab_links_never_leak_notes_or_email(self):
+        class FakeCtx:
+            repo_url = "https://github.com/polymerindustrycluster/polymer-atlas"
+        rec = {
+            "org_id": "ORG-000042",
+            "legal_name": "Summit Molding Inc. owner@summit.example",
+            "notes": "SECRET_INTERNAL_NOTE_12345",
+        }
+        block = build_site.record_feedback_block(FakeCtx(), rec, "organization")
+        self.assertIn("issues/new?", block)
+        self.assertIn("ORG-000042", block)
+        self.assertIn("Suggest a correction or update", block)
+        self.assertIn('rel="noopener noreferrer"', block)
+        self.assertNotIn("SECRET_INTERNAL_NOTE_12345", block)
+        self.assertNotIn("owner@summit.example", block)
+        self.assertNotIn("%40", block)
+
+        lab_href = build_site.lab_submission_url(FakeCtx())
+        self.assertIn("issues/new?", lab_href)
+        self.assertIn("Lab+Finder", lab_href)
+
+        res_href = build_site.researcher_feedback_url(FakeCtx(), "ORG-000501", "University of Akron")
+        self.assertIn("issues/new?", res_href)
+        self.assertIn("ORG-000501", res_href)
+
+
 if __name__ == "__main__":
     unittest.main()
