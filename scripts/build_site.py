@@ -4051,6 +4051,9 @@ def reviewed_address(site, rows):
     return None
 
 
+# Ohio EPA moved its document portal in 2026; the document numbers did not change. Evidence rows keep the address they cited.
+OLD_PORTAL, PORTAL = "https://edocpub.epa.ohio.gov/publicportal/", "https://h14221.hylandcloudgov.com/publicportal/"
+
 # Only reviewed Ohio EPA captures. Each site binds one owner, document, permit,
 # issue date, premises page and support tier. Witnesses pin the value and PDF pages.
 AIR_FILINGS = {
@@ -4143,7 +4146,7 @@ def air_filing(site, row):
         if (site_address(site) != "381 W WILBETH RD, Akron, OH 44301"
                 or hashlib.sha256(detail.encode()).hexdigest() != "61cf52bca0df043d68920f4b9e6c523cf379caf2925feb46468db97ec63a31b1"):
             return None
-    link = f'<a href="https://h14221.hylandcloudgov.com/publicportal/ViewDocument.aspx?docid={doc}" rel="noopener nofollow">'
+    link = f'<a href="{PORTAL}ViewDocument.aspx?docid={doc}" rel="noopener nofollow">'
     return f'{link}Ohio EPA permit {permit} · eDocument {doc}</a> · {page} · Premises p. {premises}'
 
 
@@ -4197,7 +4200,7 @@ def evidence_table(rows, caption, site=None, atlas=None):
                     f'<a href="{esc(ref)}" rel="noopener nofollow">Original page</a>')
         if r.get("evidence_id") in AIR_WITNESSES or "Ohio EPA Air Services eDocument" in ref:
             return filings.get(r.get("evidence_id")) or "&mdash;"
-        return url_links(evidence_urls(ref)) or "&mdash;"
+        return url_links(evidence_urls(ref.replace(OLD_PORTAL, PORTAL))) or "&mdash;"
 
     address = reviewed_address(site, rows) if site else None
     sizes = [r for r in rows if r.get("claim_type") == "size_band"]

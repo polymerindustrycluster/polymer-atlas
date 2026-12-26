@@ -33,7 +33,7 @@ Status values: `open` · `claimed:<agent-or-name> <YYYY-MM-DD>` · `in-pr:<link>
 
 - [x] `done 2026-12-01 (PR #588, merged)` **PIC-18 own-site materials.** Apply approved materials where the quote replays on Wayback and record the pilot and scale.
 
-- [ ] `claimed:atlas-validator-year-1223 2026-12-23` **Let the validator accept 2027 dates.** Five tables refuse any `observed_date` after 2026-12-31, and `year_founded` stops at 2026. Both limits now follow today's date. No data change. Must merge before January 1. First user: every agent that adds evidence.
+- [x] `claimed:atlas-validator-year-1223 2026-12-23` done 2026-12-23 (#693) **Let the validator accept 2027 dates.** Five tables refuse any `observed_date` after 2026-12-31, and `year_founded` stops at 2026. Both limits now follow today's date. No data change. Must merge before January 1. First user: every agent that adds evidence.
 
 ## Phase 0 — Foundations
 - [x] `done 2026-10-28` GEON parent ruling (OPEN_ISSUES item 1): John ruled GEON is its own company (ORG-000010, HQ Westlake, ultimate parent SK Capital Partners); docs/SCHEMA.md §5.2 updated, item resolved
@@ -914,15 +914,15 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-valensil-repair-1222 2026-12-22` **ATLAS-33 · Take one wrong process off the ValenSil Avon plant.** The audit of #690 found a second ValenSil plant in Avon Lake. The company record keeps the value. [Replay](pic18-plant-process-repair-2026-12-22/README.md)
 
-- [ ] `claimed:atlas-gate-sam-extract-1223 2026-12-23` **ATLAS-26 · Let the merge check read SAM.gov addresses.** A gate route for the public extract, with planted errors. No data change. [Route](gate-sam-extract-2026-12-23/README.md)
+- [x] `claimed:atlas-gate-sam-extract-1223 2026-12-23` done 2026-12-23 (#694) **ATLAS-26 · Let the merge check read SAM.gov addresses.** A gate route for the public extract, with planted errors. No data change. [Route](gate-sam-extract-2026-12-23/README.md)
 
-- [ ] `claimed:atlas-smithers-offers-1223 2026-12-23` **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
+- [x] `claimed:atlas-smithers-offers-1223 2026-12-23` done 2026-12-23 (#696) **ATLAS-41 · Smithers lab services and a Standards Testing correction.** 46 offers from Smithers' own pages; Standards Testing sold its indoor tire testing to Smithers in 2023. The Ravenna lab waits for an owner ruling. [Replay](smithers-offers-2026-12-23/README.md)
 
 - [ ] `claimed:atlas-inspection-sizes-1224 2026-12-24` **Plant sizes from OSHA inspections, outside PIC-18.** 146 sizes on active plants in 38 states, and one closed plant corrected (Viskase, Osceola). [Replay](national-inspection-sizes-2026-12-24/README.md)
 
-- [ ] `claimed:atlas-filing-process-1222 2026-12-23` **ATLAS-33 · Three process values on two plants, from one OSHA log and one Ohio EPA permit.** Little Tikes, Hudson: blow molding. Johns Manville, Milan: rubber calendering and extrusion. Five of the seven approved plants are held. [Replay](pic18-filing-process-2026-12-22/README.md)
+- [x] `claimed:atlas-filing-process-1222 2026-12-23` done 2026-12-23 (#695) **ATLAS-33 · Three process values on two plants, from one OSHA log and one Ohio EPA permit.** Little Tikes, Hudson: blow molding. Johns Manville, Milan: rubber calendering and extrusion. Five of the seven approved plants are held. [Replay](pic18-filing-process-2026-12-22/README.md)
 
-- [ ] `claimed:atlas-rest-ohio-streets-1223 2026-12-23` **ATLAS-26 · Streets from dated filings, all of Ohio.** 103 streets, 39 size bands and 85 activity dates by the November rule and the strict filing gate. [Replay](rest-ohio-street-fill-2026-12-23/README.md)
+- [x] `claimed:atlas-rest-ohio-streets-1223 2026-12-23` done 2026-12-23 (#697) **ATLAS-26 · Streets from dated filings, all of Ohio.** 103 streets, 39 size bands and 85 activity dates by the November rule and the strict filing gate. [Replay](rest-ohio-street-fill-2026-12-23/README.md)
 
 - [ ] `claimed:atlas-census-counties-1224 2026-12-24` **Blank counties, ZIPs and coordinates from the Census geocoder.** 204 counties, 18 ZIPs and 7 coordinates on 229 plants. [Replay](census-counties-2026-12-24/README.md)
 
@@ -958,7 +958,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:antigravity-prune-v68-baseline-1225 2026-12-25` **Prune 1 already-passing stale V-68 entry (`ORG-002056`) from `scripts/validate_debt_baseline.json`.** Shrinks the grandfathered V-68 list (`500` → `499`) and clears the validator's stale-baseline warning. First user: `scripts/validate.py` and PR reviewers. Check use on 2027-01-25. [Note](prune-stale-v68-baseline-2026-12-25/README.md)
 - [ ] `claimed:antigravity-site-correction-links-1225 2026-12-25` **1-click pre-filled correction, Lab Finder submission, and researcher removal issue links on the public site (IDEA E-07).** Updates `scripts/build_site.py` and `scripts/test_build_site.py`; zero `data/` edits. First user: companies, testing labs, and researchers visiting the live site; check use on 2027-01-25.
 
-- [ ] `claimed:atlas-sam-streets-1223 2026-12-23` **ATLAS-26 · Streets from SAM.gov, Ohio.** 14 streets where an OSHA or EPA record or the company's own page also places it there. [Replay](sam-street-fill-2026-12-23/README.md)
+- [x] `claimed:atlas-sam-streets-1223 2026-12-23` done 2026-12-26 (#698) **ATLAS-26 · Streets from SAM.gov, Ohio.** 14 streets where an OSHA or EPA record or the company's own page also places it there. [Replay](sam-street-fill-2026-12-23/README.md)
 
 - [ ] `claimed:atlas-late-review-fixes-1225 2026-12-25` **Corrections from the late second reading of #699 to #705.** Access on 162 Ohio instruments, one class, 24 reading dates, 27 notes, one trade name and 16 log lines. First user: a company checking whether an Ohio lab sells testing to outsiders. Check use on 2027-01-24. [Replay](late-review-fixes-2026-12-25/README.md)
 
@@ -985,6 +985,10 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - `ohio-fda-fei-crosswalk-2026-12-26` — Ohio Medical Polymer & Device openFDA FDA_FEI crosswalk review packet (38 proposed exact street+city+legal-name FEI links, 54 review leads; 86 retained unique FEIs reconciled from 87 in original capture, no raw API response retained, `scripts/scout_openfda_fei.py`, IDEAS B-12/E-05) — `claimed:antigravity 2026-12-26`
 
-- [ ] `claimed:atlas-ohio-permits-1226 2026-12-26` **ATLAS-26 · Eleven process values at seven Ohio plants, from current Ohio EPA air permits.** Also moves the plant pages' permit links to Ohio EPA's new portal address. First user: a PIC staff member searching Ohio plants by process. Check use on 2027-01-26. [Replay](ohio-permit-process-2026-12-26/README.md)
+- [x] `claimed:atlas-ohio-permits-1226 2026-12-26` done 2026-12-26 (#759) **ATLAS-26 · Eleven process values at seven Ohio plants, from current Ohio EPA air permits.** Also moves the plant pages' permit links to Ohio EPA's new portal address. First user: a PIC staff member searching Ohio plants by process. Check use on 2027-01-26. [Replay](ohio-permit-process-2026-12-26/README.md)
 
-- [ ] `claimed:atlas-ohio-company-pages-1226 2026-12-26` **ATLAS-26 · Twelve values at four Ohio companies, from their own pages.** Two processes and ten markets, each accepted by two readers. The website pilot behind them missed its stop line, so it does not scale. First user: a PIC staff member searching Ohio companies by process or market. Check use on 2027-01-26. [Replay](ohio-company-pages-2026-12-26/README.md)
+- [x] `claimed:atlas-ohio-company-pages-1226 2026-12-26` done 2026-12-26 (#760) **ATLAS-26 · Twelve values at four Ohio companies, from their own pages.** Two processes and ten markets, each accepted by two readers. The website pilot behind them missed its stop line, so it does not scale. First user: a PIC staff member searching Ohio companies by process or market. Check use on 2027-01-26. [Replay](ohio-company-pages-2026-12-26/README.md)
+
+- [ ] `claimed:atlas-owner-rulings-1226 2026-12-26` **ATLAS-26 · Two small fixes the owner chose.** Ohio EPA permit links move to the new portal address, and one trade name that held a person's name goes. First user: anyone who opens a permit from a plant page. Check use on 2027-01-26. [Record](owner-rulings-2026-12-26/README.md)
+
+- [ ] `claimed:atlas-a2la-certificate-route-1226 2026-12-26` **ATLAS-26 · Let an A2LA certificate prove what a lab tests.** SCHEMA v1.24.9 and a route in the merge check. No data row changes. First user: a PIC staff member looking for an Ohio test lab. Check use on 2027-01-26. [Record](a2la-certificate-route-2026-12-26/README.md)
