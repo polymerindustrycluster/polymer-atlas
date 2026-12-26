@@ -1,0 +1,8 @@
+host_org_id,host_name,host_table,labs,candidate_lab_websites,blocked_matched_ffs,blocked_matched_not_stated,blocked_unmapped,total_blocked_offers
+ORG-003723,"Troy Polymers, Inc.",organizations_MI.csv,LAB-095,https://www.troypolymers.com/,0,6,24,30
+ORG-001315,University of Dayton,ecosystem.csv,LAB-046,https://udri.udayton.edu/expertise/materials/material-and-manufacturing-research/advanced-materials-chemistry/fire-safety-science-and-materials-flammability.php,0,5,21,26
+ORG-001316,The University of Toledo,ecosystem.csv,LAB-100,https://www.utoledo.edu/engineering/cmsc/,6,1,6,13
+ORG-002780,Pennsylvania College of Technology,ecosystem.csv,LAB-050,https://www.pct.edu/business-industry/workforce-development/polymers/applied-research-development,0,4,6,10
+ORG-001314,University of Cincinnati,ecosystem.csv,LAB-099,https://www.ceas.uc.edu/research/centers-labs/advanced-materials-characterization-center.html,6,0,2,8
+ORG-001318,Walsh University,ecosystem.csv,LAB-096,https://www.walsh.edu/cse.html,6,0,2,8
+ORG-001284,The Ohio State University,ecosystem.csv,LAB-101,https://chemistry.osu.edu/polymer-synthesis-research-facility-psrf,0,3,1,4

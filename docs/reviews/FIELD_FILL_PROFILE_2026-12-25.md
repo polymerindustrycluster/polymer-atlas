@@ -11,7 +11,7 @@
 
 Derived mechanically from the numbers in this report, oriented to cluster / economic-development use.
 
-- **Markets served is nearly empty.** `markets_served` is filled on 494/7,196 (6.9%) site rows (all tiers, all statuses) and 385/2,010 (19.2%) Ohio site rows (191/1,041 (18.3%) PIC-12-county site rows); on organization rows it is 834/5,026 (16.6%). A cluster user cannot yet filter the base by end market.
+- **Markets served is nearly empty.** `markets_served` is filled on 494/7,196 (6.9%) site rows (all tiers, all statuses) and 385/2,010 (19.2%) Ohio site rows (213/1,136 (18.8%) PIC-18-county site rows); on organization rows it is 834/5,026 (16.6%). A cluster user cannot yet filter the base by end market.
 - **Employee size is largely missing.** `employee_band_site` is informative (non-empty, not `unknown`) on 3,190/7,196 (44.3%) site rows, 770/2,010 (38.3%) Ohio site rows; `employee_band_ohio` on 459/5,026 (9.1%) organization rows (all tiers, all statuses). Size-based targeting (e.g. 50+ employee plants) is not possible for most of the base.
 - **Capabilities (processes / materials) are thin outside the headline fields.** `processes` is filled on 2,573/7,196 (35.8%) site rows and `materials` on 2,815/7,196 (39.1%) (all tiers, all statuses); for Ohio site rows `processes` is 801/2,010 (39.9%) and `materials` 527/2,010 (26.2%), versus 1,772/5,186 (34.2%) and 2,288/5,186 (44.1%) on non-Ohio site rows. `site_capabilities.csv` has 565 live capability rows against 7,196 site rows. This profile excludes holds and withdrawals from the 606 stored capability rows.
 - **Coordinates and street addresses are partial.** `latitude` is filled on 5,393/7,196 (74.9%) site rows (precision of the geocoded rows: `address_interpolated`=5,393; rooftop/parcel-grade rows: 0); `street_address` on 6,007/7,196 (83.5%). Lowest-coverage states (>=50 site rows): MS 41.7% of 60, LA 47.1% of 70, UT 50.0% of 84. Ohio: latitude 1,710/2,010 (85.1%), street_address 1,085/2,010 (54.0%) (Ohio site rows).
@@ -448,13 +448,13 @@ Unit: site rows, all tiers, all statuses (n = 7,196). Top 15 states by site-row 
 | all other (38 states/values) | 1,796 | 95.6% | 67.1% | 77.7% | 77.6% | 45.8% | 56.7% | 0.0% | 47.8% | 96.4% | 94.3% |
 | ALL | 7,196 | 83.5% | 74.9% | 79.6% | 79.5% | 35.8% | 39.1% | 6.9% | 44.3% | 97.5% | 95.2% |
 
-### 2.1 Ohio and PIC-12 slice
+### 2.1 Ohio and PIC-18 slice
 
 | slice (site rows, all tiers, all statuses) | rows | street_address | latitude | naics_primary | naics_primary_source_type | processes | materials | markets_served | employee_band_site (non-empty and != unknown) | ring_primary | county |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Ohio site rows (state = OH) | 2,010 | 54.0% | 85.1% | 92.0% | 91.9% | 39.9% | 26.2% | 19.2% | 38.3% | 98.7% | 100.0% |
-| PIC-12-county site rows (Ohio, county in PIC-12) | 1,041 | 72.2% | 86.7% | 90.9% | 90.9% | 43.1% | 31.6% | 18.3% | 44.0% | 98.4% | 100.0% |
-| Ohio site rows outside PIC-12 (incl. blank county) | 969 | 34.4% | 83.3% | 93.2% | 93.1% | 36.3% | 20.4% | 20.0% | 32.2% | 99.0% | 100.0% |
+| PIC-18-county site rows (Ohio, county in PIC-18) | 1,136 | 72.7% | 86.6% | 91.1% | 91.1% | 43.0% | 31.2% | 18.8% | 44.7% | 98.3% | 100.0% |
+| Ohio site rows outside PIC-18 (incl. blank county) | 874 | 29.6% | 83.1% | 93.1% | 93.0% | 35.8% | 19.8% | 19.7% | 30.0% | 99.1% | 100.0% |
 
 ## 3. Organizations — key-field fill by HQ state
 
