@@ -48,4 +48,5 @@ other fact in the note stays. `notes.csv` holds each note before and after. All 
 The base must hold pull request 725, which put EQP-000252 under "other". On a base without it the check stops. `--write` writes `data/equipment.csv`, and refuses if that file is not the base table.
 
 The check also reads the table at `dfc834ff`, on `main` before pull request 725. Each of the 909 rows must still have the name and host it had there, and its note may only have been added to. A
-note that is cut must match exactly. The run lists any read row whose note has had text added.
+note that is cut must match exactly, and only the phrase edits listed in `check.py` are allowed. Each reading needs a valid type from both readers and a yes or no. Each held row must show the name and host in
+the base table. The run lists any read row whose note has had text added.
