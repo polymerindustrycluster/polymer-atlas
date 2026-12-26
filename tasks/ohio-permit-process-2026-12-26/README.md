@@ -46,7 +46,7 @@ number. Rows in `data/` that print the old address are unchanged.
 ## Replay
 
 `python3 -B check.py --store STORE` rebuilds the data files from the base, reads the 7 permits from the store by checksum, runs the merge check on all 11 rows, and
-plants 24 errors that must each be refused. `values.csv` is the input.
+plants 25 errors that must each be refused. `values.csv` is the input.
 
 ## Not checked
 
