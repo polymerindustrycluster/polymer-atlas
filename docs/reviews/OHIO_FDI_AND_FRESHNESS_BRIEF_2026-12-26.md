@@ -1,66 +1,88 @@
 # Ohio Foreign Direct Investment (FDI) View & 12-Month Staggered Re-Verification Schedule
 
-**Date:** 2026-12-26 | **Scope:** Active Atlas organizations (`status=active`, `4,894`) and active sites (`operating_status=active`, `6,843` US / `1,871` OH / `1,042` PIC-18). Addresses `IDEAS_AND_RESOURCES.md` **D-07** (Foreign Direct Investment view) and **C-01** (Staggered re-verification rotation).
+**Date:** 2026-12-26 | **Scope:** Active Atlas organizations (`status=active`, `4,894`) and active establishments (`operating_status=active`, `6,843` total = `6,835` US [`country=US`] + `8` non-US [7 `CA`, 1 `GB`]). Active US Ohio sites: **`1,871`** (`1,483` Tiers A–C [A:381, B:523, C:579] + `388` Tier U unverified). Active US PIC-18 sites: **`1,042`** (`877` Tiers A–C [A:238, B:318, C:321] + `165` Tier U unverified). Addresses `IDEAS_AND_RESOURCES.md` **D-07** (FDI view) and **C-01** (Staggered re-verification rotation).
 
-## 1. Foreign Direct Investment (FDI) in US & Ohio Polymer Manufacturing (IDEA D-07)
+## 1. Foreign Direct Investment (FDI) — Evidence-Only Attribution (IDEA D-07)
 
-- **Foreign-owned footprint detected:** **`406`** active organizations owning **`826`** active US sites, **`138`** active Ohio sites (`7.4%` of Ohio's `1,871` active sites), and **`83`** active PIC-18 sites.
-- **Structural data gap confirmed (`IDEA D-07`):** Only **`37`** active organizations currently have a non-US `hq_country`; the vast majority of foreign-owned US/Ohio plants are held under US subsidiary records whose foreign parent appears only in `ultimate_parent_name` or foreign exchange tickers (`basis_counts`: `{"known_multinational_parent": 171, "parent_org_hq_country": 8, "explicit_parent_country_tag": 66, "legal_suffix": 74, "known_multinational_subsidiary": 48, "direct_hq_country": 37, "foreign_exchange_ticker": 2}`). Minting dedicated `organizations_INTL.csv` parent rows with `parent_org_id` edges remains a high-ROI structural upgrade.
+Ownership is classified **strictly from canonical Atlas columns** (`hq_country`, `parent_org_id` chain, `ultimate_parent_name` explicit country tags / legal suffixes, and `stock_ticker` foreign-exchange tags). No external or hardcoded company-nationality list is used (AGENTS.md §4). Because most Ohio owners lack parent/ultimate-parent evidence in the Atlas, **no percentage share of Ohio sites is reported** — unknown ownership is never treated as domestic.
 
-### Active Polymer Establishments by Foreign Parent Country
+### Ownership Classification Coverage (Active Orgs, Ohio Owners, and Active Ohio Sites)
+
+| Ownership Class | Active Orgs (all) | Ohio Active-Site Owner Orgs | Active US Ohio Sites |
+| :--- | ---: | ---: | ---: |
+| Detected foreign-owned (`foreign_detected`) | 288 | 52 | 75 |
+| Stated domestic (`stated_domestic`, explicit trailing US parent tag) | 0 | 0 | 0 |
+| Joint venture (`joint_venture`) | 6 | 2 | 2 |
+| Ambiguous / unverified (`ambiguous_or_unverified`) | 17 | 6 | 6 |
+| Parent recorded, country unstated (`parent_unstated`) | 651 | 216 | 295 |
+| Unknown — no parent/foreign-HQ evidence (`unknown`) | 3,932 | 1,371 (82.2%) | 1,471 |
+| Owner org not `status=active` or missing from org shards | — | 21 | 22 |
+| **Total** | **4,894** | **1,668** | **1,871** |
+
+- **Detected foreign-owned minimum (Atlas-sourced only):** **`288`** active organizations owning **`510`** active US sites (`country=US`), **`75`** active US Ohio sites, and **`49`** active US PIC-18 sites.
+- **Missing-evidence floor:** Of **`1,668`** Ohio active-site owner IDs (`1,647` with `status=active` + `21` non-active or missing from org shards), **`1,372`** active owner IDs carry neither `ultimate_parent_name` nor `parent_org_id` (`1,371` with blank or `US` `hq_country`, plus `1` with non-US `hq_country`). Another `216` active Ohio owner IDs name a parent without an Atlas country tag, legal suffix, or foreign-exchange ticker.
+- **Structural data gap (`IDEA D-07`):** Only **`37`** active organizations currently have a non-US `hq_country`; `foreign_detected` attribution basis counts: `{"direct_hq_country": 37, "explicit_parent_country_tag": 64, "foreign_exchange_ticker": 8, "legal_suffix": 171, "parent_org_hq_country": 8}`. Minting sourced `organizations_INTL.csv` parent rows with `parent_org_id` edges remains the way to measure true FDI share.
+- **Legal domicile vs. operating HQ caveat:** Legal-form suffixes (`plc`, `S.A.`, `B.V.`, `N.V.`, `AG`, `GmbH`, `Co., Ltd.`) indicate foreign incorporation conventions only and do not establish operating headquarters or distinguish countries within a suffix group (for example, `STERIS plc` is matched by `plc` as `UK_IE_SUFFIX` while Atlas subsidiary records list Mentor, OH).
+
+### Active US Polymer Establishments by Detected Foreign Parent Country / Suffix Class
 
 | Country / Legal-Suffix Class | Active US Sites | Active Ohio Sites | Active PIC-18 Sites |
 | :--- | ---: | ---: | ---: |
-| Japan (`JP`) | 148 | 33 | 14 |
-| Germany (`DE`) | 117 | 20 | 14 |
-| United Kingdom (`GB`) | 98 | 15 | 9 |
-| France (`FR`) | 68 | 9 | 7 |
-| DACH (DE/AT/CH legal suffix) (`DACH_SUFFIX`) | 47 | 1 | 1 |
-| Canada (`CA`) | 45 | 3 | 1 |
-| Netherlands (`NL`) | 41 | 7 | 4 |
-| Switzerland (`CH`) | 31 | 4 | 2 |
-| Sweden (`SE`) | 23 | 10 | 10 |
-| Belgium (`BE`) | 23 | 4 | 2 |
-| East Asia (Co., Ltd. suffix) (`EAST_ASIA_SUFFIX`) | 20 | 4 | 0 |
-| Ireland (`IE`) | 19 | 5 | 5 |
-| South Korea (`KR`) | 18 | 3 | 2 |
-| UK/IE (plc legal suffix) (`UK_IE_SUFFIX`) | 17 | 2 | 1 |
-| Italy (`IT`) | 15 | 5 | 4 |
-| Austria (`AT`) | 10 | 1 | 0 |
-| China (`CN`) | 9 | 1 | 0 |
-| Mexico (`MX`) | 9 | 3 | 3 |
-| Denmark (`DK`) | 8 | 2 | 1 |
-| Finland (`FI`) | 8 | 1 | 0 |
+| DACH (DE/AT/CH legal suffix) (`DACH_SUFFIX`) | 106 | 5 | 4 |
+| East Asia (Co., Ltd. suffix) (`EAST_ASIA_SUFFIX`) | 74 | 13 | 7 |
+| United Kingdom (`GB`) | 59 | 8 | 4 |
+| UK/IE/Channel Islands (plc legal suffix) (`UK_IE_SUFFIX`) | 47 | 10 | 9 |
+| Japan (`JP`) | 33 | 5 | 0 |
+| Italy (`IT`) | 28 | 5 | 4 |
+| Germany (`DE`) | 26 | 6 | 5 |
+| Canada (`CA`) | 26 | 2 | 1 |
+| France (`FR`) | 23 | 0 | 0 |
+| Sweden (`SE`) | 19 | 7 | 7 |
+| EU/LatAm (S.A. suffix) (`EU_SA_SUFFIX`) | 17 | 3 | 2 |
+| Belgium (`BE`) | 9 | 2 | 0 |
+| Luxembourg (`LU`) | 5 | 1 | 0 |
+| Denmark (`DK`) | 4 | 1 | 1 |
+| Netherlands (`NL`) | 4 | 2 | 1 |
+| Turkey (`TR`) | 3 | 0 | 0 |
+| India (`IN`) | 3 | 1 | 1 |
+| Finland (`FI`) | 3 | 0 | 0 |
+| Taiwan (`TW`) | 3 | 0 | 0 |
+| Singapore (`SG`) | 3 | 0 | 0 |
 
-### Top Foreign Parent Investors Operating Active Ohio Polymer Sites
+### Top Detected Foreign Parent Groups Operating Active US Ohio Polymer Sites
 
-| Foreign Parent / Group | Country | Active Ohio Sites |
+| Parent / Group (from Atlas columns) | Country / Class | Active Ohio Sites |
 | :--- | :--- | ---: |
 | Amcor plc | United Kingdom (`GB`) | 8 |
 | HEXPOL AB | Sweden (`SE`) | 7 |
-| Compagnie de Saint-Gobain | France (`FR`) | 5 |
-| Mitsui Chemicals group | Japan (`JP`) | 5 |
-| Synthomer plc | United Kingdom (`GB`) | 4 |
-| Bridgestone Corporation | Japan (`JP`) | 3 |
-| Shin-Etsu Chemical Co., Ltd. | Japan (`JP`) | 3 |
-| AkzoNobel Coatings Inc. | Netherlands (`NL`) | 3 |
-| BASF Corporation | Germany (`DE`) | 3 |
-| DIC Group | Japan (`JP`) | 3 |
-| STERIS plc | Ireland (`IE`) | 3 |
-| Continental AG | Germany (`DE`) | 2 |
+| Synthomer plc | UK/IE/Channel Islands (plc legal suffix) (`UK_IE_SUFFIX`) | 4 |
+| Shin-Etsu Chemical Co., Ltd. | East Asia (Co., Ltd. suffix) (`EAST_ASIA_SUFFIX`) | 3 |
+| STERIS plc | UK/IE/Channel Islands (plc legal suffix) (`UK_IE_SUFFIX`) | 3 |
+| Continental AG | DACH (DE/AT/CH legal suffix) (`DACH_SUFFIX`) | 2 |
 | Spazzolplastica S.r.l. (Italy) | Italy (`IT`) | 2 |
-| Tarkett S.A. | France (`FR`) | 2 |
-| Orbia | Mexico (`MX`) | 2 |
-| Sumitomo Bakelite Co., Ltd. | Japan (`JP`) | 2 |
-| LANXESS Rhein Chemie | Germany (`DE`) | 2 |
-| Röchling Group | Germany (`DE`) | 2 |
-| INEOS USA | United Kingdom (`GB`) | 2 |
-| LyondellBasell | Netherlands (`NL`) | 2 |
+| Tarkett S.A. | EU/LatAm (S.A. suffix) (`EU_SA_SUFFIX`) | 2 |
+| Sumitomo Bakelite Co., Ltd. | East Asia (Co., Ltd. suffix) (`EAST_ASIA_SUFFIX`) | 2 |
+| ABC Technologies Inc. (Toronto, Canada) | Canada (`CA`) | 2 |
+| Sunstar Engineering (Japan) | Japan (`JP`) | 2 |
+| Schill + Seilacher "Struktol" GmbH | DACH (DE/AT/CH legal suffix) (`DACH_SUFFIX`) | 1 |
+| Ravizza Packaging Srl (Italy) | Italy (`IT`) | 1 |
+| MKV GmbH Kunststoffgranulate (Germany) | Germany (`DE`) | 1 |
+| G3 Mixing Technologies (Italy) | Italy (`IT`) | 1 |
+| Mewar Group (India) | India (`IN`) | 1 |
+| Eaton Corporation plc | UK/IE/Channel Islands (plc legal suffix) (`UK_IE_SUFFIX`) | 1 |
+| Hankook Tire & Technology Co., Ltd. | East Asia (Co., Ltd. suffix) (`EAST_ASIA_SUFFIX`) | 1 |
+| Dätwyler Holding AG | DACH (DE/AT/CH legal suffix) (`DACH_SUFFIX`) | 1 |
+| Yokohama Rubber Co., Ltd. | East Asia (Co., Ltd. suffix) (`EAST_ASIA_SUFFIX`) | 1 |
+
+### Joint Ventures & Ambiguous Ownership Excluded from Single-Country FDI
+
+`6` `joint_venture` and `17` `ambiguous_or_unverified` active organizations are excluded from single-country foreign counts (including 50/50 JVs, represented principals, spin-offs, pending acquisitions, and dual/multi-parent text).
 
 ## 2. Freshness Cliff Audit & 12-Month Staggered Re-Verification Schedule (IDEA C-01)
 
-- **The cliff:** **`3,887` of `4,894` active organizations (`79.4%`)** carry `last_verified` in **`2026-10`** (`5,569` of `6,843` active sites). Without a staggered cadence, nearly the entire Atlas ages past 12 months in October 2027 simultaneously.
-- **Staggered rotation design:** Every active organization is deterministically assigned to one of 12 balanced monthly batches (`2027-01` through `2027-12`, ~408 orgs/month = 1/12th of the corpus), ordered strictly by: `monitor_watch=true` → PIC Members → PIC-18 → Rest of Ohio → National, and within each cohort by `Tier A → B → C → U` and oldest `last_verified` first.
+- **The cliff (org vs. site denominators):** **`3,887` of `4,894` active organizations (`79.4%`)** carry `last_verified` in **`2026-10`**. At the **site** level, `5,561` of `6,835` active US sites (plus `8` non-US = `5,569` of `6,843` total active sites) carry `last_verified` in `2026-10`. Note that the rotation table schedules **organizations**, not sites.
+- **Rotation >12-month spillover gap:** Because the schedule orders by priority cohort before `last_verified`, **`519` active organizations** are scheduled more than 12 months after their `last_verified` month (132 checked `2026-10`, 387 checked `2026-11`). Re-sorting by `last_verified` month first would eliminate this spillover but would push some `WATCH_OR_MEMBER` and `PIC_18` records out of Q1 2027.
+- **Staggered rotation design:** Every active organization is deterministically assigned to one of 12 balanced monthly batches (`2027-01` through `2027-12`, 407–408 orgs/month = 1/12th of active orgs), ordered strictly by: `monitor_watch=true` → PIC Members → PIC-18 → Rest of Ohio → National, and within each cohort by `Tier A → B → C → U` and oldest `last_verified` first.
 
 | Rotation Month | Total Orgs | Watch / PIC Members | PIC-18 Non-Members | Other Ohio | National | Tier A Included |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -81,5 +103,5 @@
 
 ```bash
 python3 scripts/test_fdi_and_freshness.py
-python3 scripts/build_fdi_and_freshness_brief.py --repo-root . --out-md docs/reviews/OHIO_FDI_AND_FRESHNESS_BRIEF_2026-12-26.md
+python3 scripts/build_fdi_and_freshness_brief.py --repo-root . --out-md docs/reviews/OHIO_FDI_AND_FRESHNESS_BRIEF_2026-12-26.md --check
 ```
