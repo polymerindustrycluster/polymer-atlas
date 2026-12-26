@@ -66,7 +66,6 @@ ORG-000425,"M&M Industries, Inc.",data/organizations_OH.csv,https://www.mmcontai
 ORG-002039,"M. Argueso & Co., Inc.",data/organizations_OH.csv,https://www.paramelt.com,https://www.paramelt.com/news-events/news,,,https://www.paramelt.com/feed/,PASS,ok (10/10),10,2026-04-23,2026-12-26,READY_FEED_ADD,probed_rss2:10_items
 ORG-001528,Mabel Dental Lab,data/organizations_OH.csv,https://mabeldental.com/,https://mabeldental.com/blog,,,https://mabeldental.com/feed/,PASS,ok (10/10),10,2026-04-09,2026-12-26,READY_FEED_ADD,autodiscovered_rss2:10_items
 ORG-000433,McCann Plastics,data/organizations_OH.csv,https://mccannplastics.com/,,,,https://mccannplastics.com/feed/,PASS,ok (4/4),4,2025-11-07,2026-12-26,READY_FEED_ADD,autodiscovered_rss2:4_items
-ORG-000119,Mechanical Rubber Ohio LLC,data/organizations_OH.csv,https://mechanicalrubber.com/,,,,https://www.mechanicalrubber.com/feed/,PASS,ok (10/10),10,2026-10-27,2026-12-26,READY_FEED_ADD,autodiscovered_rss2:10_items
 ORG-000431,"Mercury Plastics, Inc.",data/organizations_OH.csv,https://mercury-plastics.com/,https://mercury-plastics.com/blog,,,https://mercury-plastics.com/feed/,PASS,ok (7/7),7,2026-02-05,2026-12-26,READY_FEED_ADD,autodiscovered_rss2:7_items
 ORG-000082,"Merryweather Foam, Inc.",data/organizations_OH.csv,https://merryweather.com,,,,https://www.merryweather.com/feed/,PASS,ok (10/10),10,2026-12-08,2026-12-26,READY_FEED_ADD,autodiscovered_rss2:10_items
 ORG-000454,"Montville Plastics & Rubber, LLC",data/organizations_OH.csv,https://www.montvilleplastics.com/,https://www.montvilleplastics.com/blog,,,https://www.montvilleplastics.com/feed/,PASS,ok (10/10),10,2019-01-07,2026-12-26,READY_FEED_ADD,autodiscovered_rss2:10_items
@@ -104,7 +103,6 @@ ORG-000641,"Zeiger Industries, Inc.",data/organizations_OH.csv,https://zeigerind
 ORG-000207,A.R.E. Accessories,data/organizations_OH.csv,https://realtruck.com/,,,https://realtruck.com/news/,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:15_items
 ORG-000214,"Advanced Poly-Packaging, Inc.",data/organizations_OH.csv,https://www.advancedpoly.com/,,,https://ecom.advancedpoly.com/en/News/Archive,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:11_items
 ORG-001630,AKRON BELTING & SUPPLY CO,data/organizations_OH.csv,https://www.akronbelting.com/,,,https://www.akronbelting.com/news,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
-ORG-000665,"Amcor Flexibles North America, Inc.",data/organizations_OH.csv,https://www.amcor.com/,,,https://www.amcor.com/news,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
 ORG-000684,ASK Chemicals LP,data/organizations_OH.csv,https://www.ask-chemicals.com/,,,https://www.ask-chemicals.com/company/news,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:1_items
 ORG-001578,Bright Idea Shops LLC,data/organizations_OH.csv,https://brightideashops.com/,,,https://www.brightideashops.com/informationcenter/categories/all-articles,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
 ORG-000005,Day-Glo Color Corp,data/organizations_OH.csv,https://www.dayglo.com,,,https://www.dayglo.com/blog,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:1_items
@@ -112,7 +110,6 @@ ORG-000306,Dinesol Plastics Inc,data/organizations_OH.csv,https://dinesol.com/,,
 ORG-000354,GMR Companies,data/organizations_OH.csv,https://www.gmrcompanies.com/,,,https://www.gmrcompanies.com/news,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
 ORG-000911,Johns Manville,data/organizations_CO.csv,https://www.jm.com/,,,https://www2.jm.com/JM-Insulation-News,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
 ORG-001586,Jos-Tech Inc,data/organizations_OH.csv,https://jos-tech.com/,,,https://jos-tech.com/news/,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
-ORG-000547,LANXESS Rhein Chemie,data/organizations_PA.csv,https://lanxess.com/,,,https://lanxess.com/en/media,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:1_items
 ORG-000955,Meteor Sealing Systems,data/organizations_OH.csv,https://meteor-sealingsystems.com/,,,https://meteor-sealingsystems.com/news/,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
 ORG-000009,Myers Industries Inc.,data/organizations_OH.csv,https://www.myersindustries.com,,,https://investor.myersindustries.com/news/default.aspx,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:0_items
 ORG-000496,Plastics R Unique,data/organizations_OH.csv,https://www.plasticsrunique.com/,,,https://plasticsrunique.com/news,,PASS,,,,2026-12-26,READY_NEWSROOM,verified_newsroom_page:4_items

@@ -196,3 +196,6 @@ ORG-000626,"Vinylume Products, Inc.",data/organizations_OH.csv,https://www.vinyl
 ORG-002034,Whip Guide Company,data/organizations_OH.csv,https://gizmowhipguide.com,NO_NEWSROOM_FOUND,,
 ORG-000638,Yokohama Industries Americas Ohio Inc.,data/organizations_OH.csv,https://www.yokohamaiaohio.com/,NO_NEWSROOM_FOUND,,
 ORG-001649,YOUNGSTOWN RUBBER PRODUCTS,data/organizations_OH.csv,https://www.midstate-sales.com/youngstown-rubber-products/rubber-products,NO_NEWSROOM_FOUND,,
+ORG-000119,Mechanical Rubber Ohio LLC,data/organizations_OH.csv,https://mechanicalrubber.com/,PARENT_NEWSROOM_HOLD,https://www.mechanicalrubber.com/feed/,"Held under SCHEMA §4.4 B-NEWS: parent_org_id=ORG-007802 (Mechanical Rubber Products Company, Inc.) owns mechanicalrubber.com"
+ORG-000665,"Amcor Flexibles North America, Inc.",data/organizations_OH.csv,https://www.amcor.com/,PARENT_NEWSROOM_HOLD,https://www.amcor.com/news,Held under SCHEMA §4.4 B-NEWS: parent_org_id=ORG-002907 (Amcor plc) owns amcor.com
+ORG-000547,LANXESS Rhein Chemie,data/organizations_PA.csv,https://lanxess.com/,PARENT_NEWSROOM_HOLD,https://lanxess.com/en/media,Held under SCHEMA §4.4 B-NEWS: parent_org_id=ORG-003919 (LANXESS Corporation) owns lanxess.com
