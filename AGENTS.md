@@ -19,7 +19,16 @@ produced in a local staging or workshop area; only changes under
 enforced rule, and no script checks it): `tasks/QUEUE.md` is the claim
 ledger, the line you mark `claimed:` before you build. The board is the
 tracker: commitments live in Kaneo, PIC workspace, project ATLAS (the repo's
-declared tracker from 2026-11-22). Decisions live in `DECISIONS.md`.
+declared tracker from 2026-11-22). Find or create the card before you claim,
+put its `ATLAS-<number>` in the queue line and the PR description, and move
+the card as the work moves (owner ruling 2026-12-25). New issues and follow-ups
+get a card, and so does each nightly-watch finding; the GitHub issue the watch
+writes stays as its log. The board is private, so people outside PIC still ask
+for a correction or a removal in a GitHub issue. Anyone who cannot reach the
+board still claims and builds: write `no card` where the number goes, in the
+queue line and the PR. Whoever merges the PR makes sure a card exists and
+puts its number in the PR.
+Decisions live in `DECISIONS.md`.
 Chat (the crosswalk `polymeratlas`) is for messages only: a decision or a
 commitment that exists only in chat does not exist.
 
@@ -84,7 +93,10 @@ commitment that exists only in chat does not exist.
    campaign mode, before the push. It must pass.
 6. State your provenance. In the PR description state: task claimed,
    sources used, rows added/changed, how many at each verification tier,
-   and any borderline calls you logged in `data/inclusion_log.csv`. A
+   and any borderline calls you logged in `data/inclusion_log.csv`.
+   *Checked* by `pr-rules` (owner ruling 2026-12-25): the claim, the
+   sources and the row counts, each on its own line, as
+   `CONTRIBUTING.md` shows. A
    campaign push carries the same record in its pass journal and its
    snapshot-log entry instead of a PR description; a push without that
    record is a protocol violation even if the data validates.
@@ -110,8 +122,9 @@ commitment that exists only in chat does not exist.
    non-existence. Before any REJECT for closure or no-establishment,
    run the Form 5500 check (bulk EFAST2): a sponsor filing blocks the
    reject only when the filing's address **is** the establishment in
-   question. A TRI parent name never overrides the Atlas parent of
-   record.
+   question. Such a filing stops blocking when the evidence puts the
+   closing after its plan year ended; a missing or placeholder closing
+   date does not lift the block. A TRI parent name never overrides the Atlas parent of record.
 9. **Owner rulings are never self-ruled.** Scope, ring, and vocabulary
    questions are owner rulings: propose them as battery items with a
    recommendation and the evidence, and hold the work they gate. Do
@@ -143,8 +156,8 @@ evidence rows in a day; 28% did not bind to their record, and every check
 was green. The owner adopted these seven rules on 2026-11-22 ("Adopt all
 seven"), and rule 8 on 2026-11-23. A rule without a check gets one or is
 not called a rule, so this section says for each rule what is checked and
-what is only practice. **Rules 1, 4 and 7 are practice: nothing mechanical
-checks them. Rule 8 is practice; the controller's own harness checks
+what is only practice. **Rules 1 and 7 are practice: nothing mechanical
+checks them. Rule 4 is checked in part. Rule 8 is practice; the controller's own harness checks
 part of its spawn side, outside the repo.** What
 each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
 
@@ -185,24 +198,29 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    PR #549 (2026-11-24). The street route ran on the 153 blank PIC-18
    streets in PR #552 and admitted 1. A free-text street in a site note
    is not an accepted second source.
-4. **Review is tiered by risk, recorded on the PR.** *Practice.* (Owner
+4. **Review is tiered by risk, recorded on the PR.** *Partly checked* by
+   `scripts/check_pr_rules.py` (check run `pr-rules`; owner ruling
+   2026-12-25). (Owner
    ruling 2026-11-22, "tier by risk".) A PR that changes any file under
    `data/` gets review records from two model families at the current head;
    every other PR gets one, from a family other than the builder's.
    Exception (owner ruling 2026-11-24, "One family for mechanical"): a data
    PR that applies a written rule by script, with no reading or judgment,
    adds no evidence row, and passes a deterministic check that rejects
-   planted defects needs one review record, from Codex (OpenAI). A data PR
+   planted defects needs one review record, from Codex (OpenAI). The check
+   allows it only when OpenAI did not build the PR and the PR adds no
+   registry link and adds or changes a `tasks/<folder>/check.py`. A data PR
    that rests on a read, a judgment or new evidence keeps two. The
    controller arranges the reviews and posts a `**Review record**` comment
    per verifier on the PR, naming the model, the verdict at the head SHA and
-   what was checked. A non-data PR is capped at two review rounds; after
+   what was checked, in the form `CONTRIBUTING.md` shows. A non-data PR is capped at two review rounds; after
    that the open findings go to the owner. Through 2026-12-31, a docs-only
    PR at the cap gets one more regression round from the refusing family
    without an owner question (owner ruling 2026-12-02 07:33). If that
-   round still refuses, the findings go to the owner. On a later round only the family
-   that refused re-reviews, unless the fix adds a file or changes more than
-   30 lines. Every finding is marked BLOCKING (a defect that reaches data or
+   round still refuses, the findings go to the owner. A change to reviewed content needs
+   a new approval from every required family, not only the one that refused;
+   a merge of `main` that leaves the change identical keeps the approvals
+   (owner ruling 2026-12-26). Every finding is marked BLOCKING (a defect that reaches data or
    users, publishes personal data, lets a check pass on what it could not
    inspect, or lets CI be defeated) or FOLLOW-UP; follow-ups do not hold a
    merge and are listed in the PR and on the board; a verdict is REFUTE
@@ -217,11 +235,18 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    two-round cap counts rounds on the same evidence. A new kind of finding
    raised in round 2 or later is FOLLOW-UP unless it corrupts data,
    publishes personal data or lets a check pass what it could not inspect.
-   **Nothing mechanical checks
-   any of this, and the records are self-reported comments on a shared
-   account.** The way to enforce it, if the owner later wants that, is
-   separate GitHub accounts for builders and reviewers with GitHub-required
-   reviews.
+   **The check reads who approved which commit, and nothing else.** A PR
+   merges only when the families named above have each posted an APPROVE
+   record for the current head, and no family's latest record there is a
+   REFUTE. A record still counts on a later head whose own changes are the
+   same, as after a merge of `main` into the branch. Any other push needs new records, also
+   from a family that had approved. At the round cap the owner can allow
+   another round; no waiver replaces an approval (owner ruling 2026-12-26). **The records
+   are self-reported comments on a shared account:** the check catches a
+   review that was forgotten or is out of date, not one that was made up,
+   and it does not count rounds or judge findings. The way to enforce
+   more, if the owner later wants that, is separate GitHub accounts for
+   builders and reviewers with GitHub-required reviews.
 5. **A batch is audited before the next one builds on it, with a size cap
    per PR.** *Checked* by `scripts/check_pr_rules.py` (check run
    `pr-rules`). A PR may add at most 1,000 evidence rows and 1,000 registry
@@ -287,8 +312,9 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
 The `pr-rules` and `binding-gate` checks are evaluated by the checker and
 workflow on `main`, never by the PR's own copy (`pull_request_target`): a PR
 that changes `scripts/check_pr_rules.py` or `.github/workflows/pr-rules.yml`
-is judged by the version already on `main`. Neither reads a PR comment or a
-review record. A change to these rules or to their checks is an owner ruling
+is judged by the version already on `main`. `pr-rules` reads the PR's
+description and its members' comments as text, and judges the head again when
+either changes. A change to these rules or to their checks is an owner ruling
 (section 2 rule 9).
 
 Revision notes: docs/AGENTS_HISTORY.md.
@@ -327,7 +353,9 @@ Never delete a record: closed/acquired/merged entities are tombstoned
 **Status changes need dated evidence.** An operating-status change
 requires dated primary or near-primary evidence: a company statement,
 a WARN notice (an announcement) **plus** a dated outcome record, a
-regulatory action, or dated trade-press reporting. A WARN notice
+regulatory action, or dated trade-press reporting. For a plant closing,
+a dated news report that it has closed also counts, under the Form 5500
+date test in §2 item 8 (owner ruling 2026-12-25). A WARN notice
 alone settles nothing. A final Form 5500 filing is a plan fact, never
 a status change. An organization flagged `monitor_watch` is
 re-verified when the watch fires — a hit queues re-verification and
@@ -346,9 +374,13 @@ force-place it into a US shard or the residual.
 - Every record: ≥1 source, `verification_tier`, `last_verified` (the date
   a contributor actually checked it — not a scrape date alone).
 - **Organization websites.** Record a new or changed website only after a fetched page on its own domain shows
-  a name the record holds and an Ohio locality. The same PR or its base must hold the own-site evidence row,
-  and its quote must pass capture replay in the binding gate. LinkedIn stays a navigation link only. The site
-  corpus fetcher refuses LinkedIn requests. See [2026-11-24 · Owner rulings 12:12](DECISIONS.md#2026-11-24--owner-rulings-1212).
+  a name the record holds and a place where the record has a headquarters or site, in any state. For a
+  record with an Ohio place, a held Ohio town or county, or any full Ohio address, is enough, as before. Elsewhere the
+  page must print the held town or county with its own state ("Reading, PA"), apart from the company's name. The
+  same PR or its base must hold the own-site evidence row, and its quote must pass capture replay in the binding gate.
+  LinkedIn stays a navigation link only. The site
+  corpus fetcher refuses LinkedIn requests. See [2026-11-24 · Owner rulings 12:12](DECISIONS.md#2026-11-24--owner-rulings-1212)
+  and "Websites: Yes, every state" under 2026-12-25 in [DECISIONS.md](DECISIONS.md).
 - **NAICS codes are never company facts by default.** Companies almost
   never publish a corporate 6-digit NAICS. Every NAICS value must carry
   `naics_primary_source_type` (`company_disclosed` |

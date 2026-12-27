@@ -1282,7 +1282,7 @@ class WebProofs(unittest.TestCase):
                       "Acme Polymer serves all of Ohio.", "Acme Polymer ships products to OH and PA."):
             with self.subTest(quote=quote):
                 self.website_fixture(quote)
-                self.assert_held("no held-name quote contains an Ohio locality")
+                self.assert_held("no held-name quote contains a held location")
                 self.fetch.assert_not_called()
 
     def test_website_fill_held_proof(self):
@@ -1301,10 +1301,74 @@ class WebProofs(unittest.TestCase):
         self.assertIn("no own-site witness passed capture replay", out)
         self.fetch.assert_not_called()
 
-    def test_website_fill_requires_ohio_footprint(self):
-        self.website_fixture(state="NY")
-        self.assert_held("no held Ohio headquarters or site")
-        self.fetch.assert_not_called()
+    def test_website_fill_needs_a_held_place(self):
+        for state in ("", "ON"):
+            with self.subTest(state=state):
+                self.website_fixture(state=state)
+                self.assert_held("no held U.S. headquarters or site")
+                self.fetch.assert_not_called()
+
+    def test_website_fill_outside_ohio(self):
+        # Owner ruling 2026-12-25, "Yes, every state": the record holds Akron, NY (and the plant named below).
+        plant = ("site_id,org_id,site_name,city,county,state,street_address\n"
+                 "SITE-T1,ORG-T1,Acme Polymer,Chester,Delaware,PA,400 Mill Road\n")
+        plant += "SITE-T2,ORG-T1,Acme Polymer,Salem,,NC,\nSITE-T3,ORG-T1,Acme Polymer,Pines,,MN,\nSITE-T4,ORG-T1,Acme Polymer,Middletown,,DE,\nSITE-T5,ORG-T1,Acme Polymer,Portland,,IN,\nSITE-T6,ORG-T1,Acme Polymer,Aurora,,CO,\nSITE-T7,ORG-T1,Acme Polymer,Fairfield,,CT,\n"
+        shown = ("in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron, NY 14001.", "in Akron New York.", "in Chester, PA 19013.", "in Delaware County, Pennsylvania.", "IN CHESTER, PA.",
+                 "at 400 Mill Road, Unit 5 Chester, PA.", "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.", "for you. Acme Polymer, Chester, PA 19013",
+                 "for you. Acme Polymer Inc. Chester, PA 19013", "at 9 Oak St. Suite 600. Chester, PA.", "at P.O. Box 742 Chester, PA.", "at 9 Oak St, Chester, PA.",
+                 "at 400 Mill Rd. #5 Chester, PA 19013.", "| Chester, PA | 19013", "in Middletown, Delaware.", "in Portland, IN 47371.", "in Salem, NC.", "in Aurora, CO 80012.", "in Aurora, Colorado.",
+                 "in Chester, PA, US.", "in Chester, PA, U.S.", "in Fairfield, CT.")
+        not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.", "all over NY.", "in Buffalo, NY.", "in Akron, ny or nearby.", "in Akron, West Virginia.",
+                     # A town with no state never counts, not even after the held street.
+                     "in Chester.", "at 400 Mill Rd., Chester.", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd Suite 5 Chester.", "at 400 Mill Rd., Reading, PA. We ship to Chester.",
+                     # Another state.
+                     "in Chester, VA.", "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester / VA 23831.", "at 400 Mill Rd., Chester. Virginia 23831.", "at 400 Mill Rd., Chester, Chesterfield County, VA 23831.",
+                     "in Chester, Pennsylvania County, Virginia.", "on Pennsylvania Avenue in Chester, Pennsylvania Avenue side.", "in Middletown, Delaware Co., NY.", "in Middletown, Delaware, NY.",
+                     "IN PORTLAND IN THE STATE OF OREGON.", "in Chester, PA, VA and NJ.", "in Chester, PA (VA).", "in Chester, PA \u2022 VA.",
+                     "ONLY IN PLANKINTON, AURORA CO. (SD) 57368.", "ONLY IN PLANKINTON, AURORA CO. 57368.", "ONLY IN PLANKINTON, AURORA CO 57368.", "ONLY IN PLANKINTON, AURORA CO57368.", "ONLY IN DENVER, COLORADO AT THE CORNER OF OAK ST AND FAIRFIELD CT.",
+                     "at 12 Rubber Lane Akron NY 14001.", "in Middletown, Delaware, N.Y. 12455.", "ONLY IN PLANKINTON, AURORA CO. \u2022 SD.",
+                     # A longer name that ends or starts with the held town.
+                     "in West Chester, PA.", "in W. Chester, PA.", "in Ft. Chester, PA.", "at Lk. Chester, PA.", "in St. Chester, PA.", "in marcus chester, PA.", "in Marcus Chester, PA.", "in King of Chester, PA.",
+                     "in Chester Springs, PA.", "in South Salem, NC.", "in Winston-Salem, NC.", "in Winston - Salem, NC 27101.", "in Winston \u2013 Salem, NC.", "in Winston\u2013Salem, NC.", "in Winston/Salem, NC.",
+                     "in Circle Pines, MN 55014.", "at 400 Mill Rd., W. Chester, PA.", "at 400 Mill Rd W Chester, PA.", "at 9 Fifth Ave. W. Chester, PA.", "at 400 Mill Rd Suite W. Chester, PA.",
+                     "at 400 Mill Rd Suite 5 W. Chester, PA.", "at 5 Canal Rd. | West Chester, PA.", "at 5 Canal Rd., (West Chester, PA 18042).", "at 9 Oak Rd. Center Chester, PA.", "at 9 Oak St. Chester, PA.",
+                     "at 400 Mill Rd., Ste. Chester, PA.", "at 400 Mill Rd NW Chester, PA.", "for you. Acme Polymer Chester, PA", "for you. Acme Polymer West Chester, PA")
+        for quote in shown + not_shown:
+            with self.subTest(quote=quote):
+                self.setUp()
+                (self.tree / "data/sites_OH.csv").write_text(plant)
+                self.website_fixture("Acme Polymer makes parts " + quote, state="NY")
+                if quote in shown:
+                    code, out = self.run_gate()
+                    self.assertEqual(code, 0, out)
+                    self.assertIn("1/1 website fills passed", out)
+                else:
+                    self.assert_held("no held-name quote contains a held location")
+
+    def test_a_held_name_and_a_held_place_are_two_things(self):
+        cases = (({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in West Chester, PA 19380.", False),
+                 ({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in St. Chester, PA.", False),
+                 ({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in Chester, PA.", True),
+                 ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates exclusively in Austin, TX.", False),
+                 ({"dallas, tx plastics", "dallas tx plastics"}, "Dallas", "TX", "Dallas, TX. Plastics operates exclusively in Austin, TX.", False),
+                 ({"acme tool and die dallas tx"}, "Dallas", "TX", "Acme Tool & Die (Dallas, TX) operates exclusively in Austin.", False),
+                 ({"acme tool and die dallas tx"}, "Dallas", "TX", "Acme Tool and Die (Dallas, TX) operates exclusively in Austin.", False),
+                 ({"parkway and york"}, "York", "PA", "Parkway & York operates at 20 Industrial Parkway, York, PA 17401.", True),
+                 ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates in Dallas, Texas.", True))
+        for names, city, state, quote, eligible in cases:
+            idx = types.SimpleNamespace(tables={}, sites={}, held_keys=lambda *a: names, own_texts=lambda oid: set())
+            org = {"org_id": "ORG-T1", "website": "https://acme.example/", "hq_city": city, "hq_state": state}
+            row = {"evidence_id": "EVD-1", "record_table": "organizations", "record_id": "ORG-T1", "source_class": "own_site",
+                   "source_ref": "https://acme.example/about", "claim_detail": f"legal name; quote: {quote}"}
+            self.assertEqual(bool(b.website_witnesses({"ORG-T1": org}, idx, [row])[0]), eligible, quote)
+
+    def test_ohio_town_does_not_lend_its_name_to_another_state(self):
+        # Ohio stays as it was: a bare town is enough there, and only there.
+        self.website_fixture("Acme Polymer operates in Akron.", state="NY")
+        self.assert_held("no held-name quote contains a held location")
+        self.website_fixture("Acme Polymer operates in Akron.")
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
 
     def test_website_fill_with_replayed_live_proof(self):
         self.website_fixture()
@@ -2346,6 +2410,151 @@ class SamExtractRoute(unittest.TestCase):
                dict(claim="scope")]
         self.assertTrue(all(self.verdict(**k)[0] != "PASS" for k in bad))
         with patch.object(b, "judge_sam", lambda ev, rec, quote: None):
+            self.assertEqual([self.verdict(**k) for k in bad], [("PASS", "")] * len(bad))
+
+
+class A2laCertificateRoute(unittest.TestCase):
+    """A2LA certificate rows (SCHEMA §4.13): what an accredited lab tests at one site. Synthetic only, judged as CI judges an added row.
+    Planted defects must not PASS; a correct row must."""
+    SRC = "A2LA certificate 0999.03, scope dated 2026-05-21, valid to 2028-03-31 (raw/lab-finder/2026-12-23-harbor/scope-0999-03.pdf)"
+    OK = ("accredited tests; quote: operator: HARBOR RUBBER; address: 1070 Evans Ave., Akron, OH 44305; "
+          "field: MECHANICAL; test: Tire Endurance")
+    CERT = dict(accreditation_id="L-S-ONE", site_id="S-ONE", accreditor="A2LA", certificate_number="0999.03", scope_date="2026-05-21", valid_to="2028-03-31",
+                withdrawn_date="")
+
+    def index(self, certs=None, extra=(), scopes=None, method={}, **cells):
+        certs = [dict(self.CERT, site_id=s, accreditation_id="L-" + s) for s in ("S-ONE", "S-SUB", "S-A")] if certs is None else certs
+        scopes = [dict(accreditation_id=c["accreditation_id"], method_id="M-1", page="1") for c in certs] if scopes is None else scopes
+        full = lambda table, header: [dict.fromkeys(header, "") | r for r in table]
+
+        def site(sid, oid, street, **k):
+            return dict(dict(site_id=sid, org_id=oid, site_name="Harbor Rubber - Evans Laboratory", city="Akron", state="OH", zip="44305",
+                             street_address=street, operating_status="active", country="US"), **k)
+        return b.Index([site("S-ONE", "O-ONE", "1070 Evans Ave", **cells), site("S-SUB", "O-SUB", "1500 Evans Ave"),
+                        site("S-A", "O-TWIN", "1600 Evans Ave"), site("S-B", "O-TWIN", "1600 Evans Ave"),
+                        *(site(**e) for e in extra)],
+                       [dict(org_id="O-ONE", legal_name="Harbor Rubber Products", trade_names="Harbor Rubber"),
+                        dict(org_id="O-INC", legal_name="Harbor Rubber Inc", trade_names=""),
+                        dict(org_id="O-TWIN", legal_name="Twin Tire", trade_names=""),
+                        dict(org_id="O-SUB", legal_name="Tamarack Tire", trade_names="", ultimate_parent_name="Kestrel Holdings")],
+                       labs=[*map(full, (certs, scopes, [dict(method_id="M-1", name="Tire Endurance") | method, dict(method_id="M-2", name="Tire Burst")]), b.LAB_HEADERS)])
+
+    def verdict(self, detail=None, src=None, rid="S-ONE", claim="scope", table="sites", cls="registry", idx=None, cells={}, observed_date="2026-12-26"):
+        row = dict.fromkeys(b.EVIDENCE_HEADER, "") | dict(ev(rid, src or self.SRC, "", claim=claim, table=table, cls=cls),
+                                                          claim_detail=detail or self.OK, observed_date=observed_date) | cells
+        with patch.object(b, "date", type("Day", (b.date,), {"today": classmethod(lambda c: b.date(2026, 12, 26))})):
+            out, = b.judge_all([row], idx or self.index(), strict_as_of=b.date(2026, 12, 26))
+        return out["verdict"], out["reason"]
+
+    def test_correct_rows_pass(self):
+        self.assertEqual(self.verdict(), ("PASS", ""))
+        self.assertEqual(self.verdict(self.OK.replace("Evans Ave.", "EVANS AVE")), ("PASS", ""))
+        self.assertEqual(self.verdict(self.OK.replace("Evans Ave.", "Evans Avenue")), ("HELD", "held_for_reading:a2la_street_not_held_as_printed"))
+        self.assertEqual(self.verdict(observed_date="2026-05-21"), ("PASS", ""))
+
+    def test_a_site_scope_only(self):
+        for claim in ("address", "existence", "activity", "liveness", "size_band", "code"):
+            self.assertEqual(self.verdict(claim=claim), ("UNINSPECTABLE", "a2la_claim_not_site_scope"))
+        self.assertEqual(self.verdict(rid="O-ONE", table="organizations"), ("UNINSPECTABLE", "a2la_claim_not_site_scope"))
+        for cls in ("government_filing", "directory", "own_site"):
+            self.assertEqual(self.verdict(cls=cls), ("UNINSPECTABLE", "a2la_claim_not_site_scope"))
+
+    def test_the_form_is_exact(self):
+        for old, new in (("; test: Tire Endurance", ""), ("field: MECHANICAL; ", ""), ("field: MECHANICAL", "field: CALIBRATION"),
+                         ("field: MECHANICAL", "field: DIMENSIONAL CALIBRATION"), ("field: MECHANICAL", "field: MECHANICAL - WITHDRAWN"),
+                         ("HARBOR RUBBER;", "HARBOR RUBBER; laboratory: another operator;"),
+                         ("operator: HARBOR RUBBER; ", ""), ("operator", "customer"), (" 44305", ""), ("Endurance", "Endurance; test: Rubber"),
+                         ("Endurance", "Endurance; suspended: yes"), ("Endurance", "Endurance: suspended"), ("HARBOR", "東京"),
+                         ("accredited tests; ", ""), ("accredited tests; ", "accredited tests; suspended; ")):
+            self.assertIn(old, self.OK)
+            self.assertEqual(self.verdict(self.OK.replace(old, new))[0], "UNINSPECTABLE", new)
+        for cells in (dict(notes="suspended"), dict(address_role="physical"), {None: ["withdrawn"]}, dict(tier_effect=None), dict(status="withdrawn")):
+            self.assertEqual(self.verdict(cells=cells), ("UNINSPECTABLE", "a2la_form"), cells)
+
+    def test_the_citation_has_every_part(self):
+        for old, new in (("0999.03", "999.03"), (", scope dated 2026-05-21", ""), (", valid to 2028-03-31", ""), (".pdf)", ".pdf) extra"),
+                         ("raw/lab-finder/", "raw/osha/"), ("2026-12-23-harbor/", "../"), (" (raw/lab-finder/2026-12-23-harbor/scope-0999-03.pdf)", "")):
+            self.assertIn(old, self.SRC)
+            self.assertEqual(self.verdict(src=self.SRC.replace(old, new)), ("UNINSPECTABLE", "a2la_form"), new)
+
+    def test_dates(self):
+        for src, day in ((self.SRC.replace("2026-05-21", "2026-13-21"), "2026-12-26"), (self.SRC.replace("2028-03-31", "2028-02-31"), "2026-12-26"),
+                         (self.SRC, "2026-05-20"), (self.SRC, "2026-12-27"), (self.SRC, "")):
+            self.assertEqual(self.verdict(src=src, observed_date=day), ("UNINSPECTABLE", "a2la_dates"), (src, day))
+        self.assertEqual(self.verdict(src=self.SRC.replace("2028-03-31", "2026-12-25")), ("FAIL", "a2la_expired_when_read"))
+        old = self.SRC.replace("2026-05-21", "2016-05-21")
+        self.assertEqual(self.verdict(src=old, idx=self.index([dict(self.CERT, scope_date="2016-05-21")])), ("FAIL", "strict:e:older_than_10y"))
+
+    def test_the_accreditation_table_must_agree(self):
+        why = ("HELD", "held_for_reading:a2la_no_matching_accreditation")
+        for change in (dict(site_id="S-SUB"), dict(accreditor="ANAB"), dict(certificate_number="0999.01"), dict(scope_date="2026-05-22"),
+                       dict(valid_to="2028-03-30"), dict(withdrawn_date="2026-12-01"), dict(withdrawn_date=None), {None: ["withdrawn"]}, dict(status="withdrawn")):
+            self.assertEqual(self.verdict(idx=self.index([self.CERT | change])), why, change)
+        self.assertEqual(self.verdict(idx=self.index([])), why)
+        self.assertEqual(self.verdict(idx=self.index(scopes=[])), why)
+        self.assertEqual(self.verdict(idx=self.index(scopes=[dict(accreditation_id="L-S-ONE", method_id="M-1", status="withdrawn")])), why)
+        self.assertEqual(self.verdict(idx=self.index(method=dict(status="withdrawn"))), why)
+        for table, header in zip(("lab_accreditations", "accreditation_scope_methods", "test_methods"), b.LAB_HEADERS):
+            with open(Path(__file__).resolve().parent.parent / "data" / f"{table}.csv", encoding="utf-8") as f:
+                self.assertEqual(f.readline().strip().split(","), list(header))
+        self.assertEqual(self.verdict(idx=self.index(scopes=[dict(accreditation_id="L-S-ONE", method_id="M-2", page="1")])), why)
+        for test in ("No tests accredited", "Tire Endurance (NOT ACCREDITED)", "Tire Endurance, call 330 555 0100", "Tire Burst"):
+            self.assertEqual(self.verdict(self.OK.replace("Tire Endurance", test)), why, test)
+
+    def test_name_street_and_place_still_bind(self):
+        name = ("HELD", "held_for_reading:a2la_operator_not_held_as_printed")
+        for old, new, want in (("HARBOR RUBBER;", "KESTREL MOLDING;", name), ("HARBOR RUBBER;", "HARBOR RUBBER INC;", name),
+                               ("HARBOR RUBBER;", "Evans Laboratory;", name),
+                               ("1070 Evans", "1090 Evans", ("FAIL", "street_differs")), ("Evans Ave.,", "Evans Ave. Suite 5,", ("FAIL", "street_differs")),
+                               ("Akron,", "Canton,", ("FAIL", "strict:b:city_differs")), ("44305", "44702", ("FAIL", "strict:b:zip_differs"))):
+            self.assertIn(old, self.OK)
+            self.assertEqual(self.verdict(self.OK.replace(old, new)), want, new)
+        parent = self.OK.replace("HARBOR RUBBER", "KESTREL HOLDINGS").replace("1070", "1500")
+        self.assertEqual(self.verdict(parent, rid="S-SUB"), name)
+        self.assertNotEqual(self.verdict(idx=self.index(street_address=""))[0], "PASS")
+
+    def test_the_street_must_be_held_as_printed(self):  # "Bay AV" and "Bay AVE" are two units
+        for held, quoted, want in (("Bay AVE", "Bay AV", "HELD"), ("Bay AVE", "Bay AVE", "PASS"), ("North", "N", "HELD"), ("Suite 5", "Suite 6", "FAIL")):
+            for street in ("St", "Way", "Pike", "Loop"):
+                idx = self.index(street_address=f"1070 Evans {street} {held}")
+                self.assertEqual(self.verdict(self.OK.replace("Evans Ave.", f"Evans {street} {quoted}"), idx=idx)[0], want, (street, held, quoted))
+
+    def test_the_zip_must_be_read_on_both_sides(self):
+        why = ("HELD", "held_for_reading:a2la_zip_not_read")
+        for held, quoted in (("", "44305"), ("44E305", "44305"), ("00000", "00000"), ("44305", "00000")):
+            self.assertEqual(self.verdict(self.OK.replace("44305", quoted), idx=self.index(zip=held)), why, (held, quoted))
+
+    def test_another_site_at_the_street_is_held(self):  # whoever runs it, with or without a certificate of its own
+        why = ("HELD", "held_for_reading:a2la_another_site_at_the_street")
+        self.assertEqual(self.verdict(self.OK.replace("HARBOR RUBBER", "TWIN TIRE").replace("1070", "1600"), rid="S-A"), why)
+        for cells in (dict(oid="O-INC"), dict(oid="O-SUB"), dict(oid="O-SUB", zip="")):
+            self.assertEqual(self.verdict(idx=self.index(extra=[dict(sid="S-NEW", street="1070 Evans Ave Suite 2", **cells)])), why, cells)
+        self.assertEqual(self.verdict(idx=self.index(extra=[dict(sid="S-NEW", oid="O-SUB", street="1070 Evans Ave", zip="45202")])), ("PASS", ""))
+
+    def test_another_name_does_not_carry_an_a2la_citation(self):
+        for prefix in ("FMCSA Company Census; ", "USAspending bulk; ", "Ohio EPA ", "FMCSA Company Census, source_"):
+            self.assertEqual(self.verdict(src=prefix + self.SRC), ("UNINSPECTABLE", "a2la_mixed_citation"))
+        variant = dict(ev("O-ONE", "OSHA inspection 123456; " + self.SRC, "", claim="existence", table="organizations", cls="government_filing"),
+                       claim_detail="trade_names + Harbor Works (OSHA filing name); quote: HARBOR WORKS, 1070 Evans Ave, Akron, OH 44305")
+        self.assertEqual(b.filing_variant_result(variant, self.index(), self.index(), {}, {("O-ONE", "Harbor Works (OSHA filing name)")}),
+                         ("FAIL", "filing_variant_claim_or_agency"))
+        self.assertEqual(self.verdict(src="ANAB " + self.SRC[5:]), ("UNINSPECTABLE", "unknown_source_family"))
+        for words in ("A2LA testing certificate 0999.03", "A2LA accreditation certificate 0999.03", "source_a2la 0999.03", "A2LAcertificate 0999.03",
+                      "American Association for Laboratory Accreditation certificate 0999.03", "certificate 0999.03 (raw/lab-finder/x/scope.pdf)"):
+            for agency in ("FMCSA Company Census", "USAspending bulk", "SAM.gov public extract 2026-11-01, UEI FQP4SFFNHFE5"):
+                self.assertEqual(self.verdict(src=f"{agency}; {words} (raw/echo/x/y.csv@7)"), ("UNINSPECTABLE", "a2la_mixed_citation"), (agency, words))
+            self.assertEqual(b.filing_variant_result(dict(variant, source_ref=f"OSHA inspection 123456; {words}"), self.index(), self.index(), {},
+                                                     {("O-ONE", "Harbor Works (OSHA filing name)")}), ("FAIL", "filing_variant_claim_or_agency"))
+        for uei in ("FGA2LA1234AB", "FGA2LACERTAB"):   # letters inside an identifier name no accreditor
+            self.assertFalse(b.names_a2la(f"SAM.gov public extract 2026-11-01, UEI {uei}, last updated 2025-12-24 (raw/sam/x/y.dat@7)"))
+
+    def test_judge_a2la_is_what_stops_its_defects(self):
+        bad = [dict(claim="existence"), dict(cells=dict(notes="suspended")), dict(observed_date="2026-05-20"),
+               dict(src=self.SRC.replace("2028-03-31", "2026-12-25")), dict(idx=self.index([])),
+               dict(detail=self.OK.replace("MECHANICAL", "CALIBRATION")), dict(detail=self.OK.replace("Tire Endurance", "No tests accredited")),
+               dict(idx=self.index(extra=[dict(sid="S-NEW", oid="O-SUB", street="1070 Evans Ave", site_name="Tamarack")])), dict(idx=self.index(zip=""))]
+        self.assertTrue(all(self.verdict(**k)[0] != "PASS" for k in bad))
+        with patch.object(b, "judge_a2la", lambda ev, rec, idx: None):
             self.assertEqual([self.verdict(**k) for k in bad], [("PASS", "")] * len(bad))
 
 

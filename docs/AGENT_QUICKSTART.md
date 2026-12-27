@@ -24,8 +24,12 @@ python3 scripts/atlas.py next-id --all   # every ID namespace and its next free 
 
 ## 2. The rules that cause real damage when broken
 
-1. **Claim first.** Mark a task in `tasks/QUEUE.md` (`claimed:<your-id> <date>`) on
-   your branch. One task = one branch = one PR. **Never push to `main`.** Campaign
+1. **Card, then claim.** Find or create the card on the Kaneo board (PIC workspace,
+   project ATLAS). Then mark the task in `tasks/QUEUE.md` (`claimed:<your-id> <date>`,
+   with the card's `ATLAS-<number>`) on your branch. Move the card as you go: In Progress
+   when you claim, In Review when the PR opens, Done when it merges. No access to the
+   board? Claim and build anyway: write `no card` where the number goes. Whoever merges the
+   PR makes sure a card exists. One task = one branch = one PR. **Never push to `main`.** Campaign
    mode was retired 2026-11-03 (AGENTS.md §2 rules 2–3); no harness pushes to `main`.
 2. **Lanes produce packets; one integrator writes `data/`.** Wave-scale research
    arrives as packet files (CSV + report under `tasks/…`), never as edits to
@@ -50,7 +54,8 @@ python3 scripts/atlas.py next-id --all   # every ID namespace and its next free 
    that ends at a held record). Spend at most ~6 primary fetches per organization.
    **A failed fetch (403, timeout, bot wall) is never evidence of anything.**
 9. **Status changes need dated evidence.** A WARN notice alone settles nothing. Run
-   the Form 5500 check before any closure REJECT. Never delete a record. Tombstone it.
+   the Form 5500 check before any closure REJECT: a filing from that address blocks it
+   unless the evidence puts the closing after its plan year ended. Never delete a record. Tombstone it.
 10. **Licensed sources** (Plastics News, Rubber News, D&B, Data Axle, ZoomInfo…)
     are discovery leads only. Nothing from them enters the repo. Cite the
     primary/public source you verified against.
@@ -87,7 +92,7 @@ python3 scripts/run_tests.py                       # all tests (parallel runner,
   - A create with no row in `data/evidence_*.csv` fails the validator. Records that had none on 2026-11-20 are
     baselined; adding a row to one only warns you to drop it from the baseline. See
     `tasks/evidence-presence-floor-2026-11-20/`.
-- **PR description:** state the task claimed, sources used, rows added or
+- **PR description:** state the board card (`ATLAS-<number>`), the task claimed, sources used, rows added or
   changed, the count at each tier, the dedupe searches you ran, and any
   `inclusion_log.csv` entries (AGENTS.md §2 rule 6).
 - **Check for overlap.** Look at open draft PRs first: they may hold claims. Some
