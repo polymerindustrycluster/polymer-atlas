@@ -17,7 +17,8 @@ First user: any contributor or orchestrator running low-cost cross-family enrich
 
 2. `scripts/packet_integrator.py` — one reusable, audited packet-to-PR integrator and verifier:
    - `plan` (dry-run default) and `apply`: enforces the 1,000-row PR size cap (`--chunk-size` / `--chunk-index`), allocates EVD IDs strictly above `max(data/evidence_*.csv, tasks/**/REMOVALS.csv)`, re-verifies every witness (Wayback `id_` 2-year window, SHA-256 bytes, exact `capture_text()` offset, cross-family check, ring-aware vocab, privacy guard, and phone manual-review hold), updates shards atomically with `scripts/shard_io.py` (V-36 ID-ascending, V-56 LF endings), and emits `BINDING_PROOF.csv`, `CLAIMS_CHECKED.csv`, `INPUTS.sha256`, `PACKET_SPEC.json`, `README.md`, and a thin `check.py`.
-   - `verify`: checks that the proof, the claims and the applied evidence are exactly the rows `ADMITTED.csv` declares, then checks them against `data/` and `INPUTS.sha256`. Only with `--captures` does it replay the page bytes.
+   - `plan`, `apply` and `verify` read every cell of `ADMITTED.csv`, `READS.csv`, `HELD.csv` and `SCORECARD.json`, because these files enter the repository. A cell that may hold a personal contact, a scope other than `record` or `group`, or a column the tool does not write stops the run. An "@" passes only in a role mailbox's address or standing alone ("@acme").
+   - `verify`: checks that the proof, the claims, the reads and the applied evidence are exactly the rows `ADMITTED.csv` declares, and that no evidence id stands twice, then checks them against `data/` and `INPUTS.sha256`. Only with `--captures` does it replay the page bytes.
    - A field the table has no column for is refused: a site has no `certifications`.
    - `apply` writes one file at a time. If it stops halfway, restore `data/` from git before trying again. It does not add `value_basis.csv` rows (V-69), and live captures need archive links (V-66); run `scripts/validate.py` after it.
 

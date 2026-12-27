@@ -255,6 +255,41 @@ def chunk_of(admitted: list[dict], chunk_index: int, chunk_size: int) -> list[di
     return rows[chunk_index * chunk_size:(chunk_index + 1) * chunk_size]
 
 
+PACKET_COLS = {"ADMITTED.csv": be.CANDIDATE_COLS, "READS.csv": be.READ_COLS, "HELD.csv": be.HELD_COLS}
+MACHINE_COLS = {"candidate_id", "batch_id", "claim_digest", "record_id", "org_id", "url", "capture", "capture_date", "capture_sha256", "quote_offset", "reader_date"}
+
+
+def packet_text_errors(folder: Path) -> list[str]:
+    """Every cell of the packet files goes into the repository, also the rows of other chunks, so every cell is read here. The
+    message names the cell and never quotes it."""
+    errors = []
+    for name, cols in PACKET_COLS.items():
+        if not (folder / name).is_file():
+            continue
+        with (folder / name).open(newline="", encoding="utf-8") as fh:
+            reader = csv.DictReader(fh)
+            if tuple(reader.fieldnames or ()) != tuple(cols):
+                errors.append(f"{name}: the columns are not the ones the tool writes")
+                continue
+            for n, row in enumerate(reader, 1):
+                if None in row or None in row.values():
+                    errors.append(f"{name} row {n}: wrong number of cells")
+                    continue
+                if name == "ADMITTED.csv" and row["scope"] not in be.SCOPES:
+                    errors.append(f"{name} row {n}: scope is not one of {be.SCOPES}")
+                for col, cell in row.items():
+                    if col == "quote":
+                        pii = be.check_quote_privacy(cell)
+                        why = f"held for manual review ({pii})" if pii.startswith("manual_review_") else f"privacy violation in quote ({pii})" if pii else ""
+                    else:
+                        why = f"{col} may hold a personal contact" if (be.has_personal_email(cell) if col in MACHINE_COLS else be.mask_pii(cell) != cell) else ""
+                    if why:
+                        errors.append(f"{name} row {n} ({row['record_table']}:{row['record_id']}): {why}")
+    if (folder / "SCORECARD.json").is_file() and be.has_personal_email((folder / "SCORECARD.json").read_text(encoding="utf-8")):
+        errors.append("SCORECARD.json may hold a personal contact")
+    return errors
+
+
 def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, claims: list[dict], evidence: list[dict]) -> list[str]:
     """The proof, the claims and the applied evidence are exactly the rows the packet declares. Without this, a proof file cut to
     its header passes, because every later check walks the proof rows."""
@@ -265,10 +300,19 @@ def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, 
         chosen = chunk_of(list(csv.DictReader(fh)), spec["chunk_index"], spec["chunk_size"])
     if not chosen or len(chosen) != spec["evidence_rows_added"]:
         errors.append(f"the packet declares {len(chosen)} rows, PACKET_SPEC.json {spec['evidence_rows_added']}")
-    want = {(c["record_table"], c["record_id"], c["field"], c["value"]): (c["capture"], c["capture_sha256"], c["quote_offset"], c["quote"])
-            for c in chosen}
+    with (task_dir / "READS.csv").open(newline="", encoding="utf-8") as fh:
+        reads = {r["candidate_id"]: r for r in csv.DictReader(fh) if r["verdict"] == "VERIFIED"}
+    if any(ceb.family_of_text(c["builder_family"]) != ceb.family_of_text(spec["builder_family"]) for c in chosen):
+        errors.append("ADMITTED.csv and PACKET_SPEC.json name different builders")
+    want = {}
+    for c in chosen:
+        read = reads.get(c["candidate_id"], {})
+        want[c["record_table"], c["record_id"], c["field"], c["value"]] = (
+            c["capture"], c["capture_sha256"], c["quote_offset"], c["quote"], read.get("reader_family"), read.get("reader_date"))
     applied = {r["evidence_id"]: r for r in evidence if r["created_by"] == spec["created_by"]}
     claimed = {c["evidence_id"]: c for c in claims}
+    if len(applied) != len(chosen):
+        errors.append(f"the packet declares {len(chosen)} rows, data/ holds {len(applied)} by {spec['created_by']!r}")
     for what, ids in (("BINDING_PROOF.csv", set(proofs)), ("CLAIMS_CHECKED.csv", set(claimed))):
         if ids != set(applied):
             errors.append(f"{what} covers {len(ids & set(applied))} of the {len(applied)} rows that {spec['created_by']!r} added to data/")
@@ -276,8 +320,11 @@ def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, 
     for eid in set(proofs) & set(applied) & set(claimed):
         pr, ev, cl = proofs[eid][1], applied[eid], claimed[eid]
         value = re.match(r"[^:]+:\s*([^\s(]+)", ev["claim_detail"])
+        if (cl["table"], cl["record_id"], cl["verdict"]) != (ev["record_table"], ev["record_id"], "corrected"):
+            errors.append(f"CLAIMS_CHECKED.csv: {eid} is not the row in data/")
         got[ev["record_table"], ev["record_id"], cl["field"], value[1] if value else ""] = (
-            pr["capture"], pr["capture_sha256"], pr["quote_offset"], ceb.norm_space(ev["claim_detail"].partition("quote:")[2]))
+            pr["capture"], pr["capture_sha256"], pr["quote_offset"], ceb.norm_space(ev["claim_detail"].partition("quote:")[2]),
+            pr["reader_family"], pr["reader_date"])
     if got != want:
         errors.append(f"{sum(got.get(k) != v for k, v in want.items())} of {len(want)} packet rows are not applied as declared, "
                       f"{len(got.keys() - want.keys())} applied rows are not in the packet")
@@ -296,6 +343,8 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
     if task_folder not in label:
         raise ValueError(f"created_by label {label!r} must include the task folder name {task_folder!r}")
 
+    if problems := packet_text_errors(packet_dir):
+        raise ValueError("; ".join(problems[:5]))
     vocab = be.load_vocab(vocab_path)
     orgs, sites = be.load_atlas_records(repo_root / "data")
 
@@ -592,7 +641,10 @@ def verify_task_dir(task_dir: Path, captures_dir: Path | None, repo_root: Path =
         with p.open(newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 if r["evidence_id"] in proofs_by_id or r["created_by"] == spec.get("created_by"):
+                    if r["evidence_id"] in ev_by_id:
+                        errors.append(f"{r['evidence_id']} stands twice in data/evidence_*.csv: only one of the rows can be replayed")
                     ev_by_id[r["evidence_id"]] = r
+    errors.extend(packet_text_errors(task_dir))
     errors.extend(coverage_errors(task_dir, spec, listed, proofs_by_id, claims, list(ev_by_id.values())))
 
     arch_by_id = {}
@@ -601,6 +653,8 @@ def verify_task_dir(task_dir: Path, captures_dir: Path | None, repo_root: Path =
         with arch_path.open(newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
                 if r["evidence_id"] in proofs_by_id:
+                    if r["evidence_id"] in arch_by_id:
+                        errors.append(f"{r['evidence_id']} stands twice in data/archive_links.csv")
                     arch_by_id[r["evidence_id"]] = r
 
     builder_family = ceb.family_of_text(spec.get("builder_family") or "")

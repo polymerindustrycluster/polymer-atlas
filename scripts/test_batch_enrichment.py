@@ -141,13 +141,40 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
 
     def test_an_email_is_caught_whatever_stands_around_it(self):
         for text in ("Write to jane.doe@acme.example.", "Write to jane.doe@acme.example, or call.", "(jane.doe@acme.example)", "<jane.doe@acme.example>;",
-                     "jane.doe@acme.example-", "jane.doe@acme.example_", "jane.doe @ acme.example", "jane.doe@localhost", "sales@acme.example. jane.doe@acme.example."):
+                     "jane.doe@acme.example-", "jane.doe@acme.example_", "jane.doe @ acme.example", "jane.doe@localhost", "sales@acme.example. jane.doe@acme.example.",
+                     "jane!@acme.example", "jane&sales@acme.example", "jane/sales@acme.example", '"jane doe"@acme.example', "jane(x)@acme.example", "jane'sales@acme.example",
+                     "jane  @  acme.example", "jane@[192.0.2.1]", "sales@acme.example@jane.example"):
             quote = "Custom injection molding of parts. " + text
             self.assertEqual(be.check_quote_privacy(quote), "quote_contains_individual_email", text)
             self.assertNotIn("jane", be.mask_pii(quote), text)
-        for text in ("Write to sales@acme.example.", "Follow us @acme for news", "Open 9 to 5 @ our plant"):
+        for text in ("Write to sales@acme.example.", "Email:info@acme.example, or (sales@acme.example)", "Follow us @acme for news", "Open 9 to 5 @ our plant"):
             self.assertEqual(be.check_quote_privacy("Custom injection molding of parts. " + text), "", text)
             self.assertEqual(be.mask_pii(text), text)
+
+    def test_a_personal_contact_in_any_packet_cell_stops_the_plan(self):
+        packet = {"ADMITTED.csv": (be.CANDIDATE_COLS, "scope", "builder_model", "extract_reason", "quote", "url"),
+                  "READS.csv": (be.READ_COLS, "raw_verdict", "reader_model", "reader_reason"), "HELD.csv": (be.HELD_COLS, "field", "reason")}
+        clean = {"record_table": "sites", "record_id": "SITE-000001", "scope": "record", "quote": "Custom injection molding of parts"}
+        with tempfile.TemporaryDirectory() as tmp:
+            def errors(name, **cells):
+                for n, (cols, *_) in packet.items():
+                    pi.write_csv_atomic(Path(tmp) / n, [{c: "" for c in cols} | {k: v for k, v in (clean | (cells if n == name else {})).items() if k in cols}], cols)
+                return pi.packet_text_errors(Path(tmp))
+            self.assertEqual(errors(""), [])
+            self.assertEqual(errors("ADMITTED.csv", scope="group"), [])
+            self.assertIn("scope is not one of", errors("ADMITTED.csv", scope="the whole plant")[0])
+            for name, (_, *cols) in packet.items():
+                for col in cols:
+                    got = errors(name, **{col: "ask jane.doe@acme.example"})
+                    self.assertTrue(got and "jane" not in str(got), (name, col, got))
+                    with self.assertRaisesRegex(ValueError, name):
+                        pi.build_plan(Path(tmp), Path(tmp), "t-pii", "antigravity t-pii", "2026-12-25", "google")
+            errors("")
+            with (Path(tmp) / "HELD.csv").open("a", encoding="utf-8") as fh:
+                fh.write("a,b,c,d,e,f,g,h,i,one cell too many\n")
+            self.assertIn("wrong number of cells", pi.packet_text_errors(Path(tmp))[0])
+            pi.write_csv_atomic(Path(tmp) / "HELD.csv", [], (*be.HELD_COLS, "contact"))
+            self.assertIn("columns are not", pi.packet_text_errors(Path(tmp))[0])
 
     def score(self, base, answers, field="processes", value="injection_molding"):
         """Score one candidate whose quote is the page's first sentence; answers(row) gives the reader's reply or replies."""
@@ -517,6 +544,32 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             orig_inputs = (task_dir / "INPUTS.sha256").read_bytes()
             (task_dir / "INPUTS.sha256").write_bytes(b"".join(ln for ln in orig_inputs.splitlines(True) if b"ADMITTED" not in ln))
             self.assertTrue(any("does not list ADMITTED.csv" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)))
+            (task_dir / "INPUTS.sha256").write_bytes(orig_inputs)
+            self.assertEqual(pi.verify_task_dir(task_dir, captures, repo_root=repo), [])
+
+            # 8e: a second row with a packet row's evidence id, before or after it, with other text -> caught
+            shard = repo / "data" / "evidence_organizations_OH.csv"
+            orig_shard = shard.read_bytes()
+            lines = orig_shard.splitlines(True)
+            at = next(i for i, ln in enumerate(lines) if ln.startswith(b"EVD-000501,"))
+            for spot in (at, at + 1):
+                shard.write_bytes(b"".join(lines[:spot] + [lines[at].replace(b"molding", b"casting")] + lines[spot:]))
+                self.assertTrue(any("stands twice" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)), spot)
+            shard.write_bytes(lines[0] + b"".join(lines[1:]) + lines[at].replace(b"EVD-000501", b"EVD-000777"))
+            self.assertTrue(any("data/ holds 3" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)))
+            shard.write_bytes(orig_shard)
+
+            # 8f: claims or reads that say something else than the packet -> caught
+            (task_dir / "CLAIMS_CHECKED.csv").write_bytes(orig_claims.replace(b"corrected", b""))
+            self.assertTrue(any("is not the row in data/" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)))
+            (task_dir / "CLAIMS_CHECKED.csv").write_bytes(orig_claims)
+            for name, change in (("READS.csv", lambda b: b.splitlines(True)[0]), ("ADMITTED.csv", lambda b: b.replace(b",google,", b",xai,"))):
+                before = (task_dir / name).read_bytes()
+                (task_dir / name).write_bytes(change(before))
+                (task_dir / "INPUTS.sha256").write_bytes(orig_inputs.replace(hashlib.sha256(before).hexdigest().encode(), hashlib.sha256(change(before)).hexdigest().encode()))
+                errs = pi.verify_task_dir(task_dir, captures, repo_root=repo)
+                self.assertTrue(errs and not any("digest" in e for e in errs), (name, errs))
+                (task_dir / name).write_bytes(before)
             (task_dir / "INPUTS.sha256").write_bytes(orig_inputs)
             self.assertEqual(pi.verify_task_dir(task_dir, captures, repo_root=repo), [])
 

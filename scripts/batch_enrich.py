@@ -84,8 +84,11 @@ PHONE_LABELLED_RE = re.compile(
     rf"\d(?:{_PHONE_GAP}\d){{6,14}}(?!\d)",
     re.I,
 )
-# Any "word@word" is an address, whatever stands before or after it; only a role mailbox at a real domain is let through.
-EMAIL_RE = re.compile(r"([\w.%+'\u2019-]+)(?:[@\uff20]|\s?[@\uff20]\s?(?=[\w-]+\.\w))(\w[\w-]*(?:\.\w[\w-]*)*)")
+# An "@" is refused unless it is a role mailbox's or stands alone, as in "@acme" or "9 to 5 @ our plant". What may stand in a personal
+# address is not described, because the list is long ("jane!", "j&sales", a name in quotes).
+ROLE_EMAIL_RE = re.compile(r"(?<![^\s,;:|<(\[\"])(?:" + "|".join(sorted(ROLE_LOCAL_PARTS)) + r")[@\uff20]\w[\w-]*(?:\.\w[\w-]*)+", re.I)
+PERSONAL_AT_RE = re.compile(r"(?<=\S)[@\uff20]|[@\uff20]\s*\[?[\w-]+\.\w")
+AROUND_AT_RE = re.compile(r"(?:\"[^\"\n]*\"|[^\s\"])*\s*[@\uff20]\s*\S*")
 # Catches [at]/(at)/{at} with dot or [dot]/(dot)/., and bare "user at domain dot tld".
 OBFUSCATED_EMAIL_RE = re.compile(
     r"\b[A-Za-z0-9._%+-]+\s*[\(\[\{]\s*at\s*[\)\]\}]\s*[A-Za-z0-9-]+(?:\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z0-9-]+)*\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z]{2,}\b"
@@ -142,6 +145,7 @@ PLANTS_KEY_COLS = (
     "record_table", "record_id", "field", "value", "capture_sha256", "source_candidate_id",
     "truncated", "original_chars",
 )
+SCOPES = ("record", "group")
 VALID_VERDICTS = {"STATED", "IMPLIED", "NOT_STATED", "WRONG", "CANNOT_TELL"}
 VERIFY_ITEM_ID_RE = re.compile(r"^VRF-([0-9a-f]{12})-(\d{6})-([0-9a-f]{12})$")
 EXTRACT_CUSTOM_ID_RE = re.compile(r"^EXT-([0-9a-f]{12})-(\d{6})-([0-9a-f]{12})$")
@@ -223,6 +227,10 @@ def extract_batch_digest(rows: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
+def has_personal_email(text: str) -> bool:
+    return bool(PERSONAL_AT_RE.search(ROLE_EMAIL_RE.sub("x", text)))
+
+
 def check_quote_privacy(quote: str) -> str:
     """Return a non-empty reason to reject or hold a quote for contact/privacy review.
 
@@ -237,10 +245,8 @@ def check_quote_privacy(quote: str) -> str:
         return "quote_contains_redaction_glyph"
     if OBFUSCATED_EMAIL_RE.search(quote):
         return "quote_contains_obfuscated_email"
-    for m in EMAIL_RE.finditer(quote):
-        local = m.group(1).lower()
-        if local not in ROLE_LOCAL_PARTS:
-            return "quote_contains_individual_email"
+    if has_personal_email(quote):
+        return "quote_contains_individual_email"
     if PHONE_EXT_RE.search(quote) or PHONE_NUM_RE.search(quote) or PHONE_LABELLED_RE.search(quote):
         return "manual_review_phone_number_in_quote"
     if BARE_EXT_RE.search(quote):
@@ -256,10 +262,10 @@ def mask_pii(text: str) -> str:
         return ""
     out = OBFUSCATED_EMAIL_RE.sub("[redacted-email]", text)
 
-    def _mask_email(m: re.Match) -> str:
-        return m.group(0) if m.group(1).lower() in ROLE_LOCAL_PARTS else "[redacted-email]"
-
-    out = EMAIL_RE.sub(_mask_email, out)
+    if has_personal_email(out):
+        out = AROUND_AT_RE.sub(lambda m: "[redacted-email]" if has_personal_email(m.group(0)) else m.group(0), out)
+        if has_personal_email(out):
+            return "[redacted-text]"
     out = PHONE_EXT_RE.sub("[redacted-phone]", out)
     out = BARE_EXT_RE.sub("[redacted-ext]", out)
     out = PHONE_NUM_RE.sub("[redacted-phone]", out)
@@ -708,6 +714,9 @@ def cmd_ingest_extract(args) -> int:
                     continue
                 if value not in allowed_values(field, ring, vocab):
                     drop(f"value_not_in_vocab_for_ring_{ring or 'unknown'}")
+                    continue
+                if scope not in SCOPES:  # the model wrote it, and it would reach the packet unread
+                    drop("scope_not_in_vocab")
                     continue
                 if scope == "group" and not args.allow_group_scope:
                     drop("group_scope_held")
