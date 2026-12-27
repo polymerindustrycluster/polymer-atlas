@@ -221,12 +221,19 @@ def extract_batch_digest(rows: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
-def readings(text: str) -> tuple[str, str, str]:
-    """The text with every layer of percent and HTML codes read; that text with "+" as the space it is in a query; and with each run of
-    other marks, breaks and spaces as one space. A contact is looked for in all three, so neither its coding nor its punctuation matters."""
+def decoded(text: str) -> str:
+    """The text with every layer of percent and HTML codes read."""
     while (plain := urllib.parse.unquote(html.unescape(text))) != text:
         text = plain
-    return text, text.replace("+", " "), " ".join(re.sub(r"[^\w+]+|_+", " ", text).split())
+    return text
+
+
+def readings(text: str) -> tuple[str, ...]:
+    """The text decoded; that with "+" as the space it is in a query; and with marks, breaks, spaces and the joint of a "camelCase"
+    word as one space, with and without "+". A contact is looked for in all of them, so its coding and punctuation do not matter."""
+    text = decoded(text)
+    words = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
+    return text, text.replace("+", " "), *(" ".join(re.sub(rf"[^\w{keep}]+|_+", " ", words).split()) for keep in ("+", ""))
 
 
 def check_quote_privacy(quote: str) -> str:
@@ -259,11 +266,10 @@ def mask_pii(text: str) -> str:
     """Mask emails, obfuscated emails, phones, and extensions before writing logs/CSVs."""
     if not text:
         return ""
-    out = _mask_as_written(text)
-    # Coded text is judged as it came in, because a cut in its codes can leave digits; plain text by what the cuts left.
-    if any(_mask_as_written(t) != t for t in readings(text if readings(text)[0] != text else out)):
+    if decoded(text) != text or re.search(r"\w=\S", text):  # codes and query strings can hide a contact in more ways than we can list
         return "[redacted-text]"
-    return out
+    out = _mask_as_written(text)
+    return "[redacted-text]" if any(_mask_as_written(t) != t for t in readings(out)) else out
 
 
 def _mask_as_written(text: str) -> str:
@@ -277,8 +283,9 @@ def _mask_as_written(text: str) -> str:
 
 
 def contact_in_url(url: str) -> bool:
+    """True when a person must read the address first: it may hold a contact, or it has a query, a fragment or a code."""
     url = re.sub(r"\Ahttps?://web\.archive\.org/web/\d{14}(?:id_)?/", "", url)  # the capture time is 14 digits
-    return mask_pii(url) != url
+    return bool(re.search(r"[?#&%+]", url)) or mask_pii(url) != url
 
 
 def check_certification_edition(value: str, quote: str) -> str:

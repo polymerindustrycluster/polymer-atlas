@@ -151,8 +151,10 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertNotIn("jane", be.mask_pii(quote), text)
         for text in ("Write to sales@acme.example.", "Email:info@acme.example, or (sales@acme.example)", "Follow us @acme for news", "Open 9 to 5 @ our plant"):
             self.assertEqual(be.check_quote_privacy("Custom injection molding of parts. " + text), "manual_review_at_sign_in_quote", text)
-        for text in ("Up to 50% off", "100%ABS & 30% glass", "R&amp;D of parts", "https://acme.example/a%20b?x=1&y=2"):
+        for text in ("Up to 50% off", "R&D of 30% glass, PA6+PA66", "see https://acme.example/a/b.html"):
             self.assertEqual(be.mask_pii(text), text)
+        for text in ("100%ABS & 30% glass", "R&amp;D of parts", "https://acme.example/a%20b", "https://acme.example/a?x=1&y=2"):  # could hide one
+            self.assertEqual(be.mask_pii(text), "[redacted-text]")
 
     def test_a_personal_contact_in_any_packet_cell_stops_the_plan(self):
         packet = {"ADMITTED.csv": be.CANDIDATE_COLS, "READS.csv": be.READ_COLS, "HELD.csv": be.HELD_COLS}
@@ -182,11 +184,14 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                          "?next=%2Fq%3Fm%3Dmobile%250D%250A555-0142", "?next=%2Fq%3Fpersonal_mobile_number%3D%28216+%29+555+0142", "?mobile_number=555_0142"):
                 self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + tail)), tail)
                 self.assertIn("capture may hold", str(errors("READS.csv", capture=clean["capture"] + tail)), tail)
-            for contact in ("+44 7700 900142", "+44:7700:900142", "(+44) 7700-900142", "jane [at] acme [dot] example", "jane (at) acme.example"):
+            for contact in ("+44 7700 900142", "+44:7700:900142", "(+44) 7700-900142", "jane [at] acme [dot] example", "jane (at) acme.example",
+                            "jane <at> acme <dot> example", "jane [[at]] acme [[dot]] example", "07700 900142"):
                 query = urllib.parse.urlencode({"personalMobile": contact})
                 for tail in (query, urllib.parse.urlencode({"next": "/q?" + query})):
                     self.assertIn("url may hold", str(errors("ADMITTED.csv", url=f"{page}?{tail}")), tail)
                     self.assertIn("reader_reason may hold", str(errors("READS.csv", reader_reason=f"see {page}?{tail}")), tail)
+            for tail in ("?id=1", "#top", "b%20c", "b+c", "personalMobile/07700/900142", "jane/at/acme/dot/com"):
+                self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + tail)), tail)
             for sep in ("&plus;", "%2B", "&#10;", " ) ", "%0D%0A"):
                 coded = f"see /q?m=216{sep}555{sep}0142 for parts"
                 for _ in range(5):
