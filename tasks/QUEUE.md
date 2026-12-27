@@ -1022,4 +1022,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `claimed:atlas-smithers-ravenna-lab-1226 2026-12-26` done 2026-12-26 (#763) **ATLAS-26 · Smithers' tire and wheel test lab in Ravenna.** One site and 81 accredited test and standard pairs, from its A2LA certificate and SAM.gov. First user: a PIC staff member asked who in Ohio can test a tire. Check use on 2027-01-26. [Replay](smithers-ravenna-lab-2026-12-26/README.md)
 
+- [ ] `claimed:atlas-merge-paperwork-1225 2026-12-25` **Merges wait for the paperwork.** `pr-rules` also checks the claim, the sources, the row counts and the review records of a pull request. First user: the controller who merges. Check use on 2027-01-25. [Rules and replay](merge-paperwork-2026-12-25/README.md)
+
 - [ ] `claimed:antigravity 2026-12-25` **Stateless Batch-API enrichment pipeline and reusable packet integrator.** `scripts/batch_enrich.py`, `scripts/packet_integrator.py`, and planted-defect tests in `scripts/test_batch_enrichment.py` (no `data/` changes). First user: any contributor or orchestrator running low-cost cross-family extraction/verification batches; check use on 2027-01-25. [Notes](batch-enrichment-pipeline-2026-12-25/README.md)

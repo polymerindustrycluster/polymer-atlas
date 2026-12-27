@@ -6,6 +6,7 @@ Run from repo root:
 """
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -209,14 +210,8 @@ class TestBuildHarnessScorecard(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             _make_fixture(root)
-            (root / "scripts" / "build_harness_scorecard.py").write_text(
-                (ROOT / "scripts" / "build_harness_scorecard.py").read_text(encoding="utf-8"),
-                encoding="utf-8",
-            )
-            (root / "scripts" / "check_pr_rules.py").write_text(
-                (ROOT / "scripts" / "check_pr_rules.py").read_text(encoding="utf-8"),
-                encoding="utf-8",
-            )
+            for module in (ROOT / "scripts").glob("*.py"):  # the scorecard imports check_pr_rules, which imports others
+                shutil.copy(module, root / "scripts")
             (root / "data" / "archive_links.csv").write_text(
                 "evidence_id,archive_ref,captured_at,created_by\n", encoding="utf-8"
             )
