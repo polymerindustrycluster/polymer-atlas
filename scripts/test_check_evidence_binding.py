@@ -1313,17 +1313,23 @@ class WebProofs(unittest.TestCase):
         plant = ("site_id,org_id,site_name,city,county,state,street_address\n"
                  "SITE-T1,ORG-T1,Acme Polymer,Chester,Delaware,PA,400 Mill Road\n")
         plant += "SITE-T2,ORG-T1,Acme Polymer,Clinton,,IA,86 Sixteenth Ave N\nSITE-T3,ORG-T1,Acme Polymer,Fairfield,,CT,70 West Lake Road Unit B\n"
+        plant += "SITE-T4,ORG-T1,Acme Polymer,Erie,,PA,2727 West 16th St\nSITE-T5,ORG-T1,Acme Polymer,Easton,,PA,5 Canal Road Suite W-2\n"
+        plant += "SITE-T6,ORG-T1,Acme Polymer,Monticello,,AR,1093 U S Hwy 278 E\n"
         shown = ("at 86 Sixteenth Avenue North Clinton, IA 52732.", "in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron NY 14001.", "in Chester, PA 19013.",
                  "in Delaware County, Pennsylvania.", "IN CHESTER, PA.", "at 400 Mill Rd Suite 5 Chester.", "at 400 Mill Rd Suite E, Chester.", "at 400 Mill Road, Unit B Chester, PA.", "at 86 Sixteenth Ave. N. Clinton, IA.",
                  "at 86 Sixteenth Ave Clinton.", "at 70 West Lake Rd Fairfield.", "at 70 W. Lake Rd., Unit B, Fairfield.", "at 70 W Lake Rd Unit B Fairfield, CT.",
                  "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.",
-                 "for you. Acme Polymer Chester, PA 19013", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd., Chester.", "at 9 Oak St Chester, PA.",
-                 "at 9 Oak St. Chester, PA.")
+                 "for you. Acme Polymer Chester, PA 19013", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd., Chester.", "at 9 Oak St, Chester, PA.",
+                 "at 2727 West 16th St. Erie, PA 16505.", "at 1093 U S Hwy 278 E Monticello, AR.", "at 400 Mill Rd. #B Chester, PA 19013.", "at 5 Canal Rd., Suite W-2, Easton, PA.")
         not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.",
                      "all over NY.", "in Chester.", "in Chester, VA.", "in West Chester, PA.", "in W. Chester, PA.", "in Ft. Chester, PA.", "at 9 Fifth Ave. W. Chester, PA.",
                      "in South Clinton, IA.", "in Chester Springs, PA.",
                      "at 400 Mill Rd., W. Chester, PA.", "at 400 Mill Rd., W. Chester.", "at 400 Mill Rd W Chester, PA.", "at 9 Fifth Ave W Chester, PA.", "at 400 Mill Rd Suite W. Chester, PA.", "at 400 Mill Rd Suite 5 W. Chester, PA.", "at 400 Mill Rd., Ft. Chester, PA.",
                      "at 70 West Lake Rd., West Fairfield, CT.", "at 70 West Lake Rd., W. Fairfield.", "at 70 West Lake Rd Lake Fairfield, CT.", "at 70 Lake Rd., West Fairfield, CT.",
+                     # A short word before the town belongs to the town, unless the whole held street ends in it.
+                     "at 5 Canal Rd., West Easton, PA 18042.", "at 5 Canal Rd., W. Easton, PA.", "at 5 Canal Rd Suite West Easton, PA.", "at 400 Mill Rd. St. Chester, PA.",
+                     "at 400 Mill Rd NW Chester, PA.", "at 9 Oak Rd Unit 5 St. Chester, PA.", "5 miles north of St. Chester, PA.", "at 9 Oak St. Chester, PA.",
+                     "at 1093 U S Hwy 278 E, E. Monticello, AR.", "at 400 Mill Rd., Chester (VA) 23831.",
                      "at 86 Sixteenth Ave N, S. Clinton, IA.", "at 86 Sixteenth Ave N, N Clinton, IA.", "at 400 Mill Rd., Ste. Chester, PA.", "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester, va.", "at 40 Mill Rd., Chester.", "at 400 Mill Rd., Reading.",
                      "in Buffalo, NY.", "in marcus chester, PA.", "at 400 Mill Rd., Chester Springs.",
                      "for you. Acme Polymer West Chester, PA", "in Marcus Chester, PA.", "in Chester, Pennsylvania County, Virginia.",

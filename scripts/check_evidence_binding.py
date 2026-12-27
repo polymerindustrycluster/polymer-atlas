@@ -2715,14 +2715,13 @@ def quoted_ohio_place(place, quote):
 # "Mississippi County" and "Virginia Avenue" are not states.
 STATE_AFTER = re.compile(r"[\s,]+(?:(?P<code>[A-Z]{2})|(?P<name>(?i:" + "|".join(STATE_NAMES) + r")))\b"
                          rf"(?!\s+(?i:county|parish|city|beach|township|{WEB_STREET_SUFFIX})\b)")
-TOWN_PREFIX = re.compile(r"\b(?:north|south|east|west|new|upper|lower|port|fort|mount|lake|glen|saint)[\s-]+$", re.I)
+# "West Chester", "W. Chester" and "St. Chester" are not Chester. One of these words right before the town belongs to the
+# town, also after a street: "Fifth Ave. W. Chester" reads both ways. Only the whole held street may end in one.
+TOWN_PREFIX = re.compile(r"(?<!\w)(?:n[ew]?|s[ew]?|e|w|no|so|ft|mt|pt|ste?|(?:north|south)(?:east|west)?|east|west|new|upper|lower|port|fort"
+                         r"|mount|lake|glen|saint)[.\s-]*$", re.I)
 WEB_STREET_START = rf"\b\d[\w-]*\s(?:[\w.'-]+\s){{1,6}}?(?i:{WEB_STREET_SUFFIX}|way|pike)\.?(?:\s(?i:ext|extension)\.?)?\s+"
 TOWN_START = re.compile(rf"(?:^\s*|[^\w\s-]\s*|\s[-\u2013\u2014]\s|\b(?i:in|at|of|from|near|to|the|and|our|is)\s+"
                         rf"|{WEB_STREET_START}|\b\d[\w-]*\s+)$")
-# "W. Chester" and "W Chester" are not Chester, not even after a street: "Fifth Ave. W. Chester" reads both ways, so it is refused.
-# Only "St." also ends a street line, as in "12 Main St. Reading".
-TOWN_SHORT_PREFIX = re.compile(r"(?<!\w)(?:(?i:n|s|e|w|no|so|ft|mt|pt|ste)|(?P<st>(?i:st)))\.?\s*$")
-STREET_END = re.compile(rf"{WEB_STREET_START}$")
 
 
 def street_before(street, lead):
@@ -2730,16 +2729,16 @@ def street_before(street, lead):
     parts = web_street_parts(street)
     if isinstance(parts, str):
         return False
-    words = street_tokens(lead)
+    held, words = street_tokens(street), street_tokens(lead.replace("#", " unit "))
+    if prefix := TOWN_PREFIX.search(lead):
+        return words[-len(held):] == held and not re.search(r"[,;]\s*$", lead[:prefix.start()])
     starts = [i for i, w in enumerate(words) if w == parts[0] and parts[1] in words[i + 1:i + 3]]
     if not starts or web_street_reason(street, " ".join(words[starts[-1]:])):
         return False
-    held, rest = street_tokens(street), words[starts[-1]:]
-    while rest and rest[0] in held:  # each held word once and in order: in "400 West Mill Rd., West Chester" the second "West" is the town's
+    rest = words[starts[-1]:]
+    while rest and rest[0] in held:  # each held word once and in order
         held = held[held.index(rest.pop(0)) + 1:]
-    if rest and (WEB_UNIT_RE.match(rest[-1]) or TOWN_SHORT_PREFIX.search(lead) and lead.rstrip().endswith(".")):
-        return False  # "Suite W. Chester" reads both ways
-    return all(WEB_UNIT_RE.match(w) or re.fullmatch(r"\d+[a-z]?", w) or len(w) == 1 and i and WEB_UNIT_RE.match(rest[i - 1]) for i, w in enumerate(rest))
+    return not (rest and WEB_UNIT_RE.match(rest[-1])) and all(WEB_UNIT_RE.match(w) or re.fullmatch(r"\d+[a-z]?", w) or len(w) == 1 and i and WEB_UNIT_RE.match(rest[i - 1]) for i, w in enumerate(rest))
 
 
 def quoted_place_elsewhere(place, state, street, quote):
@@ -2751,11 +2750,9 @@ def quoted_place_elsewhere(place, state, street, quote):
         on_street = bool(street) and street_before(street, lead)
         after = STATE_AFTER.match(tail)
         if after and state_code(after["code"] or after["name"]) == state:
-            short = TOWN_SHORT_PREFIX.search(lead)
-            short = short and not (short["st"] and STREET_END.search(lead))
-            if on_street or TOWN_START.search(lead) and not TOWN_PREFIX.search(lead) and not short:
+            if on_street or TOWN_START.search(lead) and not TOWN_PREFIX.search(lead):
                 return True
-        elif on_street and re.match(r"\s*(?:$|[^\w\s]|\d{5}\b)", tail) and not OTHER_STATE.match(tail):
+        elif on_street and re.match(r"\s*(?:$|[^\w\s(\[]|\d{5}\b)", tail) and not OTHER_STATE.match(tail):
             return True
     return False
 
