@@ -221,10 +221,12 @@ def extract_batch_digest(rows: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
-def plainer(text: str) -> list[str]:
-    """The text with one layer of percent and HTML codes read, and with "+" as the space it is in a query. Callers repeat both, so a
-    contact inside an address inside an address is seen."""
-    return [t for t in (urllib.parse.unquote(html.unescape(text)), text.replace("+", " ")) if t != text]
+def readings(text: str) -> tuple[str, str]:
+    """The text with every layer of percent and HTML codes read, and that text with each run of marks, breaks and spaces as one space. A
+    contact is looked for in both, so neither its coding nor its punctuation matters."""
+    while (plain := urllib.parse.unquote(html.unescape(text))) != text:
+        text = plain
+    return text, " ".join(re.sub(r"[\W_]+", " ", text).split())
 
 
 def check_quote_privacy(quote: str) -> str:
@@ -237,33 +239,41 @@ def check_quote_privacy(quote: str) -> str:
     """
     if not quote or "\n" in quote or "\r" in quote:
         return "quote_empty_or_multiline"
-    if "█" in quote:
-        return "quote_contains_redaction_glyph"
-    if OBFUSCATED_EMAIL_RE.search(quote):
-        return "quote_contains_obfuscated_email"
-    if AT_RE.search(quote):
-        return "manual_review_at_sign_in_quote"
-    if PHONE_EXT_RE.search(quote) or PHONE_NUM_RE.search(quote) or PHONE_LABELLED_RE.search(quote):
-        return "manual_review_phone_number_in_quote"
-    if BARE_EXT_RE.search(quote):
-        return "manual_review_phone_extension_in_quote"
-    if HOME_ADDR_HINT_RE.search(quote):
-        return "quote_contains_residence_hint"
-    return next(filter(None, (check_quote_privacy(" ".join(t.split())) for t in plainer(quote))), "")
+    for text in (quote, *readings(quote)):
+        if "█" in text:
+            return "quote_contains_redaction_glyph"
+        if OBFUSCATED_EMAIL_RE.search(text):
+            return "quote_contains_obfuscated_email"
+        if AT_RE.search(text):
+            return "manual_review_at_sign_in_quote"
+        if PHONE_EXT_RE.search(text) or PHONE_NUM_RE.search(text) or PHONE_LABELLED_RE.search(text):
+            return "manual_review_phone_number_in_quote"
+        if BARE_EXT_RE.search(text):
+            return "manual_review_phone_extension_in_quote"
+        if HOME_ADDR_HINT_RE.search(text):
+            return "quote_contains_residence_hint"
+    return ""
 
 
 def mask_pii(text: str) -> str:
     """Mask emails, obfuscated emails, phones, and extensions before writing logs/CSVs."""
     if not text:
         return ""
+    out = _mask_as_written(text)
+    # Coded text is judged as it came in, because a cut in its codes can leave digits; plain text by what the cuts left.
+    if any(_mask_as_written(t) != t for t in readings(text if readings(text)[0] != text else out)):
+        return "[redacted-text]"
+    return out
+
+
+def _mask_as_written(text: str) -> str:
     out = OBFUSCATED_EMAIL_RE.sub("[redacted-email]", text)
     if AT_RE.search(out):
         out = AROUND_AT_RE.sub("[redacted-email]", out)
     out = PHONE_EXT_RE.sub("[redacted-phone]", out)
     out = BARE_EXT_RE.sub("[redacted-ext]", out)
     out = PHONE_NUM_RE.sub("[redacted-phone]", out)
-    out = PHONE_LABELLED_RE.sub(r"\g<label>[redacted-phone]", out)
-    return "[redacted-text]" if any(mask_pii(t) != t for t in plainer(out)) else out
+    return PHONE_LABELLED_RE.sub(r"\g<label>[redacted-phone]", out)
 
 
 def contact_in_url(url: str) -> bool:

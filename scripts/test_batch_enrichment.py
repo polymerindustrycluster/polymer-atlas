@@ -13,6 +13,7 @@ import re
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -177,9 +178,16 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                         pi.build_plan(Path(tmp), Path(tmp), "t-pii", "antigravity t-pii", "2026-12-25", "google")
             for tail in ("?ask=jane.doe%40acme.example", "?ask=jane.doe%2540acme.example", "?m=2165550142", "?m=216%20555%200142", "?m=216+555+0142", "?cell=555-0142",
                          "216-555-0142/", "?m=%2B442079460958",
-                         "?next=%2Fquote%3Fm%3D216%2B555%2B0142", "?a=%252Fquote%253Fnext%253D%25252Fq%25253Fm%25253D216%25252B555%25252B0142"):
+                         "?next=%2Fquote%3Fm%3D216%2B555%2B0142", "?a=%252Fquote%253Fnext%253D%25252Fq%25253Fm%25253D216%25252B555%25252B0142",
+                         "?next=%2Fq%3Fm%3Dmobile%250D%250A555-0142", "?next=%2Fq%3Fpersonal_mobile_number%3D%28216+%29+555+0142", "?mobile_number=555_0142"):
                 self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + tail)), tail)
                 self.assertIn("capture may hold", str(errors("READS.csv", capture=clean["capture"] + tail)), tail)
+            for sep in ("&plus;", "%2B", "&#10;", " ) ", "%0D%0A"):
+                coded = f"see /q?m=216{sep}555{sep}0142 for parts"
+                for _ in range(5):
+                    masked = be.mask_pii(coded)
+                    self.assertFalse(any(d in masked for d in ("216", "555", "0142")), (sep, masked))
+                    coded = urllib.parse.quote(coded)
             for col in ("quote", "reader_reason"):
                 got = str(errors("READS.csv", **{col: "Custom injection molding of parts https://acme.example/q?m=216+555+0142"}))
                 self.assertTrue(col in got and "0142" not in got, got)
