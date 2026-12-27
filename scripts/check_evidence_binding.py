@@ -805,7 +805,7 @@ def ita_filing_year(ev):
 def ita_citation(ref):
     """What an older citation of OSHA's 300A files prints, ready for ita_prints: (text, its digits in one string, its years), or None for another
     source. An establishment_id is the plant's number over the years, not a filing's, so it is left out."""
-    if not re.search(r"(?<![a-z])ita(?![a-z])", ref, re.I):  # "ITA_record_id=" and "ita" too
+    if strict_family(ref) != "osha_ita" and not re.search(r"(?<![a-z])ita(?![a-z])", ref, re.I):  # "ITA_record_id=" and "ita" too
         return None
     text = re.sub(r"\d", lambda m: str(int(m[0])), re.sub(r"establishment[ _]*(?:id)?[ :=,#]*[0-9]+", " ", ref, flags=re.I))
     return text, "".join(re.findall(r"[0-9]", text)), set(FILE_YEAR.findall(text))
@@ -1432,8 +1432,8 @@ def strict_filing_date(ev, fk):
         return SAM_REF.fullmatch(ev["source_ref"])["updated"], "filing_date"
     if fk == "a2la":
         return A2LA_REF.fullmatch(ev["source_ref"])["scope"], "filing_date"
-    if fk == "osha_ita" and (year := ita_filing_year(ev)):
-        return f"{year}-12-31", "filing_date"  # not read from the quote, where a plant's label may print another year
+    if fk == "osha_ita" and any(form.fullmatch(ev["claim_detail"]) for form in (ITA_COMPANY_DETAIL, *ITA_ENTRY_DETAIL.values())) and (year := ita_filing_year(ev)):
+        return f"{year}-12-31", "filing_date"  # these fixed forms print a date nowhere but in the quote, where a plant's label may hold another year
     t = ev["claim_detail"] + " " + ev["source_ref"]
     d = dated_osha_or_ppp(ev) if fk in ("osha_ita", "osha_insp", "sba_ppp") else ""
     if d:

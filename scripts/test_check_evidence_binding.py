@@ -2836,7 +2836,7 @@ class ItaEntryRoute(unittest.TestCase):
             self.assertEqual(self.every(more=[now], base_sites=[other]), {("HELD", "ita_entry_address_already_held")}, now)
 
     def test_a_filing_cited_in_any_spelling_is_used(self):
-        for ref in ("OSHA ITA_record_id=3128984", "osha ita record id 3128984", "ita_300a 2025 id 3,128,984"):
+        for ref in ("OSHA Form 300A CY2025; record id 3128984; raw/osha/OSHAITA_300A_2025.csv!@12", "OSHA ITA_record_id=3128984", "osha ita record id 3128984", "ita_300a 2025 id 3,128,984"):
             row = dict(ev("S-OLD", ref, "q", cls="government_filing"))
             self.assertEqual(self.every(others=[row]), {("HELD", "ita_entry_filing_cited_for_another_plant")}, ref)
         self.assertEqual(self.every(others=[ev("S-OLD", "Capital Digital listing 3128984", "q")]), {self.BOUND})
@@ -2848,6 +2848,14 @@ class ItaEntryRoute(unittest.TestCase):
                 detail = f"{text}; OSHA ITA Form 300A, filing year 2015; quote: company_name: Harbor Rubber Products Inc; establishment_name: {plant}; address: {self.ADDR}"
                 verdict, reason = self.held_company(claim=claim, detail=detail, plant=plant, **old)
                 self.assertEqual((verdict, "e:" in reason), ("FAIL", True), (plant, reason))
+
+    def test_a_date_stated_before_the_quote_is_still_read(self):  # an older, plain-quote size row
+        for stated, good in (("2015-12-31", False), ("2025-13-01", False), ("2028-12-31", False), ("2025-12-31", True)):
+            row = ev("S-NEW", self.REF, "q", claim="size_band", cls="government_filing")
+            row.update(observed_date="2025-12-31", tier_effect="supports_B", claim_detail=f"employee_band_site=50-99; source date {stated}; quote: Alder Composites Inc, {self.ADDR}")
+            idx = b.Index([self.site()], [self.NEW])
+            got = b.strict_filing_verdict(row, idx, b.date(2026, 12, 25))
+            self.assertEqual(got is None, good, (stated, got))
 
     def test_a_zip_that_is_not_one_is_held(self):
         for held, filed in (("00000", "00000"), ("abcd16X501", "16501")):
