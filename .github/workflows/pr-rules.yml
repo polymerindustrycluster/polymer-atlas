@@ -1,11 +1,16 @@
-# The working rules of 2026-11-22 that a script can check (AGENTS.md section 2a): size cap, audit before the next
-# batch, INPUTS.sha256, and the evidence binding gate. Review (rules 1 and 4) is practice and is NOT read here: this
-# workflow reads no PR comment and no review record. Separate from validate.yml on purpose; docs/ci/README.md.
+# The working rules that a script can check (AGENTS.md section 2a): size cap, audit before the next batch, INPUTS.sha256,
+# the paperwork rules of 2026-12-25 (claim, source register, row counts, review records) and the evidence binding gate.
+# Separate from validate.yml on purpose; docs/ci/README.md.
 #
 # Independent control: this runs on pull_request_target, so GitHub always uses THIS file and the checker as they stand
 # on the base branch. The `evaluate` job checks out the base branch only and never executes anything from the PR: it
 # fetches the PR head as git objects to read them as data. A PR that changes this workflow or scripts/check_pr_rules.py
 # is therefore judged by the version already on main.
+#
+# The paperwork rules read the PR description and its comments, so `evaluate` also runs when either changes: `edited`
+# and issue_comment (which GitHub always runs from the default branch). Such a run replaces the pr-rules check run on
+# the current head. Only the PR number leaves the event; the checker reads the text through the API, as data. These runs
+# do not repeat the binding gate, which depends on the head alone.
 #
 # The result is published as a check run named `pr-rules` on the PR head, which the ruleset requires
 # (with strict mode) since 2026-11-22: see docs/ci/README.md.
@@ -22,7 +27,9 @@ on:
     # No ready_for_review: marking a PR ready does not change its head, and a second run on the same head can be
     # cancelled while queued. The check runs this workflow posts through the API were then filed under the cancelled
     # run's check suite, and the ruleset blocked the merge with every required check green (PR #492, 2026-11-23).
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
+  issue_comment:
+    types: [created, edited, deleted]
 
 permissions:
   contents: read
@@ -30,24 +37,32 @@ permissions:
   checks: write
 
 concurrency:
-  group: pr-rules-${{ github.event.pull_request.number }}
+  # One queue per PR for runs about a new head. A run about changed text gets a group of its own: in a shared queue it could
+  # cancel a waiting run about the head, which is what blocked PR #492.
+  group: pr-rules-${{ github.event.pull_request.number || github.event.issue.number }}-${{ contains(fromJSON('["opened","synchronize","reopened"]'), github.event.action) && 'head' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   evaluate:
+    # Comments count only from members of the repository, on an open PR.
+    if: >-
+      (github.event_name == 'pull_request_target' && (github.event.action != 'edited' || github.event.pull_request.state == 'open'))
+      || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.issue.state == 'open'
+      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # default ref for pull_request_target: the base branch
+          fetch-depth: 0  # default ref: the base branch (pull_request_target) or the default branch (issue_comment)
       - name: Check the PR against the working rules and publish pr-rules on its head
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
         run: python3 scripts/check_pr_rules.py --pr "$PR" --post
 
   gate-run:  # NOT named binding-gate: the required check of that name is the one publish-binding-gate posts
+    if: github.event_name == 'pull_request_target' && github.event.action != 'edited'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions: {}
