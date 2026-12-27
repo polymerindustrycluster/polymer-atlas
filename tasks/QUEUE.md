@@ -1014,3 +1014,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `claimed:atlas-owner-rulings-1226 2026-12-26` done 2026-12-26 (#761) **ATLAS-26 · Two small fixes the owner chose.** Ohio EPA permit links move to the new portal address, and one trade name that held a person's name goes. First user: anyone who opens a permit from a plant page. Check use on 2027-01-26. [Record](owner-rulings-2026-12-26/README.md)
 
 - [x] `claimed:atlas-a2la-certificate-route-1226 2026-12-26` done 2026-12-26 (#762) **ATLAS-26 · Let an A2LA certificate prove what a lab tests.** SCHEMA v1.24.9 and a route in the merge check. No data row changes. First user: a PIC staff member looking for an Ohio test lab. Check use on 2027-01-26. [Record](a2la-certificate-route-2026-12-26/README.md)
+
+- [x] `claimed:atlas-smithers-ravenna-lab-1226 2026-12-26` done 2026-12-26 (#763) **ATLAS-26 · Smithers' tire and wheel test lab in Ravenna.** One site and 81 accredited test and standard pairs, from its A2LA certificate and SAM.gov. First user: a PIC staff member asked who in Ohio can test a tire. Check use on 2027-01-26. [Replay](smithers-ravenna-lab-2026-12-26/README.md)
