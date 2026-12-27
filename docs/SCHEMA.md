@@ -5,6 +5,8 @@
 
 Previous: v1.24.7 — 2026-12-25 (§3.7 adds five equipment classes: XPS, contact angle, particle size, UV-visible, and surface area and porosity).
 
+Previous: v1.24.6 — 2026-12-25 (§4.13 lets a new plant, and a new company in any state, rest on the OSHA Form 300A filing).
+
 Previous: v1.24.5 — 2026-12-25 (§4.4 and §4.13 admit an organization website in any state under the same proof).
 
 Previous: v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
@@ -1034,7 +1036,7 @@ One record per ultimate controlling organization operating in scope. A Parent ma
 | `ring_primary` / `ring_secondary` | enum 1–5 / nullable | **MUST** | Per §1. Parent ring may differ from site rings |
 | `ring4_test` | string, e.g. "A+B" | MUST if Ring 4 | Which two prongs passed |
 | `diversified_conglomerate` | boolean | **MUST** | True for Parker-type parents; suppresses whole-co headcount rollups |
-| `hq_address` (street, city, state, ZIP) + `hq_county` + `hq_country` | structured | **MUST** | County is required — PIC reporting is county-based. Use Census county, not mailing-city assumption |
+| `hq_address` (street, city, state, ZIP) + `hq_county` + `hq_country` | structured | **MUST** | County is required — PIC reporting is county-based. Use Census county, not mailing-city assumption. **[v1.24.6]** Exception: a company that enters on the OSHA filing for its one plant (§4.13) starts with every `hq_` field blank, `hq_in_scope` included, until a source shows its head office |
 | `hq_in_scope` | enum | **MUST** | `ne_ohio` \| `ohio_other` \| `national_us` \| `international` — **[v1.19.2]** `ne_ohio` = the HQ county is in PIC-18, and Carroll and Holmes are not `ne_ohio` (owner ruling 2026-11-22, in session, "PIC-18 exactly"; the county set is `scripts/regions.py`, the one definition, AGENTS.md §8). The earlier text here, a list of 20 counties headed "PIC/GAC 19-county working definition — confirm once, then freeze in code", is superseded: it differed from PIC-18 only by Carroll and Holmes. Any other Ohio HQ county = `ohio_other` |
 | `naics_primary` + provenance block (§2.1) | string + object | **MUST** | Primary + provenance are one atomic unit; no naked NAICS |
 | `naics_secondary[]` + provenance | array | Nice | Strongly encouraged; required if a second code appears in any source |
@@ -2070,7 +2072,7 @@ it. The must-have claims, mirroring the §4.7 gate field-for-field, are
 the claims a record may not ship unverified:
 
 - **organizations:** `existence` (legal name), `address` (HQ address
-  + county), `scope` (Ring / primary activity under §§1–2), `code`
+  + county; none for a new company on a Form 300A filing, §4.13), `scope` (Ring / primary activity under §§1–2), `code`
   (NAICS primary with its §2.1 provenance) — plus `activity` **and**
   `liveness` whenever the verdict asserts or retains `status=active`
   (the activity check is a standing rule of the campaign: a registry
@@ -2449,14 +2451,31 @@ a quote with anything but plain ASCII text, and a field at the length where OSHA
 A contractor whose field shows none of these signs would pass. On 2026-12-24 a reviewer found 24 real contractor filings that an earlier version passed;
 this version holds 19 of them and passes 5 ("Dow Chemical TXO", for example). The gate also cannot see the other filings at the street, whether the plant is still open, or whether the headcount is
 right. The fill pass must hold a street with several establishments, a newer filing or inspection by someone else or in another band, and a headcount
-that does not fit the hours. No other claim, and no name, may rest on this route.
+that does not fit the hours. For a plant that the Atlas already holds, no other claim, and no name, may rest on this route.
+
+**New plants and companies on a Form 300A filing [v1.24.6]** (owner rulings 2026-12-25, "Yes, with address" and "Yes, any state"). The gate reads
+the base and the head revision, so these two routes serve only records that are new in the PR.
+*A new plant.* The company field may also prove a new plant, by four claims: `existence`, `address`, `code` and `liveness`. The row is the company row
+above, but `claim_detail` opens with one of these texts in place of the band: `plant at this street`, `physical site street`,
+`naics_primary <code>` (every code equals the record's, and a new company's equals its plant's) or `in operation during <filing year>`. The `address` row carries `address_role=physical`; the others leave it blank. The hold signs above apply unchanged. `scope`, `parent` and
+`activity` are not in the ruling for a plant and never rest on the company field.
+*A new company.* A company in any state may enter on the filing for its one plant. Its `existence`, `code` and `liveness` rows take the same form.
+Where the plant field also holds the company's own name, it may add `scope`, opening `NAICS <code> as filed, no capability inference`, and `activity`, opening
+`people worked at this plant in <filing year>`. The company field is always quoted, because some filings put one firm in the plant field and another in the company field. The
+company holds exactly one plant, and that plant is new and active in the United States. No `address` row passes: a plant is not a head office, so every `hq_` field is blank.
+A later PR may fill them from a source that shows the head office.
+*Both.* The quoted name is the operator's own legal, trade or former name, and no other Atlas company holds it. The street, city, state and ZIP equal the plant's, and the plant holds a ZIP. The new
+records are at tier C or U, and `tier_effect` is `supports_C` or `supports_U` to match. The gate HOLDS a plant at a street where the Atlas holds any other site, open or
+closed, and a filing that a row for another plant or company cites. In the base and in the PR, it looks for OSHA's record id, and for the row number beside the same year, in every older citation that says ITA, OSHA's name for these files, however the digits are grouped. It misses a citation that does not say ITA, such as a bare file name. The gate also HOLDS a filing with an "@", or seven digits with no letter between (a numbered street such as "5925 148th St" aside), in any quoted field, and a street with a web address, a post box or no plain civic number. A row of the company itself counts too, unless the company is new in the PR. The gate does not compare such a row's street with the plant's, so the reviews must. The new row's record id has two to nine digits and does not start with zero, and the plant's state is a two-letter code in capitals. An older row that gives only
+the plant's `establishment_id` names no filing, so only the street test covers it. The gate cannot see OSHA's other filings, so the batch must hold an address where another company files, a filing whose `establishment_id` a row for another record cites, and a company that files for more than one plant.
+A new company in Ohio with its own name in the plant field still passes by the older organization rule below, which has no tier or `hq_` test.
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
 `source_ref`, (b) a quoted city that matches the record and a stated ZIP5 that matches any ZIP5 the record holds, (c) a quoted
 operator name held as the owning organization's legal, trade or former name, (d) the source class allowed for that family, and
 (e) a readable filing date within the last ten years for every family. Organization-grain rows use the PPP rule for locality:
-the organization's one active Ohio site, with all its held sites in Ohio. Several active sites make the row HELD. For EPA ECHO,
+the organization's one active Ohio site, with all its held sites in Ohio, except for a new company on a Form 300A filing (above). Several active sites make the row HELD. For EPA ECHO,
 FRS and GLEIF records without a filing date, use the row's `observed_date` as the as-of date. The structured checks run after
 the existing match, including street and designators where applicable. The existing proof-replay, filing name-variant and
 map-listing admission routes retain their own checks. [Owner rulings](../DECISIONS.md#2026-12-01--strict-filing-gate-defaults).
@@ -4086,6 +4105,10 @@ unchanged.
 - **v1.24.5 — 2026-12-25 (owner ruling 2026-12-25, "Yes, every state").** §4.4 and §4.13 admit an organization website in any state. The
   page must show a held name and a held place in one quote, as before. Outside Ohio the place must be printed with its state. The Ohio
   test, the own-domain test, the evidence row and the capture replay do not change. No vocabulary or data change.
+
+- **v1.24.6 — 2026-12-25 (owner rulings 2026-12-25, "Yes, any state" and "Yes, with address").** §4.13 lets the filing's company field prove a new
+  plant's existence, address, code and liveness, and lets a new company in any state enter on the filing for its one plant, at tier C or U
+  with its head office blank. §4.4 notes the blank head office. No vocabulary or data change.
 
 - **v1.24.7 — 2026-12-25 (owner ruling 2026-12-25).** §3.7 adds five equipment classes, `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and
   `surface_area_porosity`, and says what each takes. A separate data change moves the instruments that now sit in `other_specified_in_notes`. No row changes here.
