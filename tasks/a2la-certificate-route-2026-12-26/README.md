@@ -31,6 +31,9 @@ now be one the accreditation tables list, and the operator must match word for w
 A cell under an extra named column went unread, so the evidence row and the three accreditation tables must have exactly their own columns. Two follow-ups are fixed as well: the filing
 name test now uses the real marker, and a SAM.gov identifier that happens to contain "A2LA" is judged as before.
 
+**Review round 3 (Codex, deep, December 26; the owner allowed it): REFUTE at `699df24e`.** Both gaps are closed, but the SAM.gov change let "A2LA testing certificate" pass behind another
+agency's name. The letters A2LA now stop such a citation wherever they stand, except inside a SAM.gov identifier. The missed wordings are planted tests.
+
 Follow-ups, not fixed: a second site recorded as "123 Main St Bay 2" does not hold a certificate for "123 Main St"; the read-date limit uses today's date, so a replay set to an earlier date can accept a later read. The SAM.gov route shares older checks,
 so it can still pass an unreadable site ZIP and "Bay AV" against "Bay AVE", and a filing name variant can still carry a SAM.gov citation.
 

@@ -2475,7 +2475,13 @@ class A2laCertificateRoute(unittest.TestCase):
         self.assertEqual(b.filing_variant_result(variant, self.index(), self.index(), {}, {("O-ONE", "Harbor Works (OSHA filing name)")}),
                          ("FAIL", "filing_variant_claim_or_agency"))
         self.assertEqual(self.verdict(src="ANAB " + self.SRC[5:]), ("UNINSPECTABLE", "unknown_source_family"))
-        self.assertIsNone(b.A2LA_ANYWHERE.search("SAM.gov public extract 2026-11-01, UEI FGA2LA1234AB, last updated 2025-12-24 (raw/sam/x/y.dat@7)"))
+        for words in ("A2LA testing certificate 0999.03", "A2LA accreditation certificate 0999.03", "source_a2la 0999.03", "A2LAcertificate 0999.03"):
+            for agency in ("FMCSA Company Census", "USAspending bulk", "SAM.gov public extract 2026-11-01, UEI FQP4SFFNHFE5"):
+                self.assertEqual(self.verdict(src=f"{agency}; {words} (raw/echo/x/y.csv@7)"), ("UNINSPECTABLE", "a2la_mixed_citation"), (agency, words))
+            self.assertEqual(b.filing_variant_result(dict(variant, source_ref=f"OSHA inspection 123456; {words}"), self.index(), self.index(), {},
+                                                     {("O-ONE", "Harbor Works (OSHA filing name)")}), ("FAIL", "filing_variant_claim_or_agency"))
+        for uei in ("FGA2LA1234AB", "FGA2LACERTAB"):   # letters inside an identifier name no accreditor
+            self.assertFalse(b.names_a2la(f"SAM.gov public extract 2026-11-01, UEI {uei}, last updated 2025-12-24 (raw/sam/x/y.dat@7)"))
 
     def test_judge_a2la_is_what_stops_its_defects(self):
         bad = [dict(claim="existence"), dict(cells=dict(notes="suspended")), dict(observed_date="2026-05-20"),

@@ -723,7 +723,11 @@ A2LA_REF = re.compile(r"A2LA certificate (?P<number>[0-9]{4}\.[0-9]{2}), scope d
 A2LA_DETAIL = re.compile(r"accredited tests; quote: operator: (?P<operator>[A-Za-z0-9][A-Za-z0-9 .,&'()/#+-]*); "
                          r"address: (?P<street>[A-Za-z0-9][A-Za-z0-9 .&'()/#+-]*), [A-Za-z][A-Za-z .'-]*, [A-Z]{2} (?P<zip>[0-9]{5}); "
                          r"field: (?:MECHANICAL|CHEMICAL|THERMAL|ELECTRICAL); test: (?P<test>[^;:]+)")
-A2LA_ANYWHERE = re.compile(r"a2la\W*cert|raw/lab-finder/", re.I)  # not the bare letters: a SAM.gov UEI can hold them
+
+
+def names_a2la(src):
+    """True when a citation holds the letters A2LA anywhere but inside a SAM.gov UEI, which may hold them by chance."""
+    return "a2la" in re.sub(r"\bUEI [A-Z0-9]{12}\b", "", src).lower()
 
 
 def judge_a2la(ev, rec, idx):
@@ -1046,7 +1050,7 @@ def judge(ev, idx, _alone=False, final=False):
         return "UNINSPECTABLE", "unknown_source_family", {}
     if SAM_ANYWHERE.search(src) and not src.startswith(SAM_PREFIX):  # another agency's name would carry it past judge_sam
         return "UNINSPECTABLE", "sam_mixed_citation", {}
-    if A2LA_ANYWHERE.search(src) and not src.startswith(A2LA_PREFIX):  # the same for judge_a2la
+    if names_a2la(src) and not src.startswith(A2LA_PREFIX):  # the same for judge_a2la
         return "UNINSPECTABLE", "a2la_mixed_citation", {}
     quote = detail[i + 6:].strip()
     if src.startswith(PPP_PREFIX):
@@ -2928,7 +2932,7 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
     if (not sep or not name or (rid, marker) not in additions or ev["source_class"] != "government_filing"
             or (ev["record_table"], ev["claim_type"]) != ("organizations", "existence")
             or name[2] != filing_agency(ev["source_ref"]) or not FILING_LOCATOR.search(ev["source_ref"])
-            or (ev.get("address_role") or "") not in PHYSICAL_ROLES or A2LA_ANYWHERE.search(ev["source_ref"])):
+            or (ev.get("address_role") or "") not in PHYSICAL_ROLES or names_a2la(ev["source_ref"])):
         return "FAIL", "filing_variant_claim_or_agency"
     if not base_idx.record("organizations", rid):
         return "HELD", "filing_variant_org_not_held"
