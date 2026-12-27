@@ -1669,7 +1669,28 @@ Asked as multiple choice. The text after each quoted answer is a summary.
 
 **Decided by:** the repo owner, in session, 2026-12-27.
 
-## 2026-12-27 · Owner rulings: what a new plant makes, and trade names in show lists
+## 2026-12-26 · Tool-only rule: hold any phone-shaped quote for manual review in batch importer
+
+- **Decision:** the automated batch enrichment pipeline (`scripts/batch_enrich.py`) and packet integrator
+  (`scripts/packet_integrator.py`) hold for manual review any quote containing a phone-shaped number (including
+  switchboard, toll-free, and fax numbers) or an extension, regardless of label, across `ingest-extract`,
+  `score-verify`, `plan`, `apply`, and `verify`. Phone digits are masked from held/dropped rows and diagnostic output.
+- **Why:** label-based regexes missed two-word labels, alternate separators, and unlabeled personal lines after three
+  review rounds on PR #734. Holding every phone-shaped quote removes the label gap without rewriting `data/`.
+- **Scope:** tool-only. Existing `data/` rows and the general `AGENTS.md` §6 policy stay unchanged (a company's main
+  number may still stay in a quote after human review; a held row is marked for manual review, not labeled prohibited
+  PII).
+- **Decided by:** the repo owner, in session, 2026-12-26 (PR #734 round 4).
+
+## 2026-12-27 · Batch enrichment tool: one last check, then only real gaps stop it
+
+- **Decision:** "One last check, then merge (Recommended)". OpenAI checks the last privacy fix of PR #734. From then on, only a hidden contact found on a real page or in
+  Atlas data stops it. A disguise that a reviewer makes up goes on the board. For this tool, this ends the exception for made-up personal-data cases in the ruling
+  "Only real gaps block" of the same day.
+- **The risk the owner was told:** an odd disguise could get past the filter, and the person who reads the quotes would have to catch it.
+- **Decided by:** the repo owner, in session, 2026-12-27.
+
+## 2026-12-27 · Owner rulings: what a new plant makes, trade names in show lists, and the refactor
 
 Asked as multiple choice. The text after each quoted answer is a summary.
 
@@ -1679,5 +1700,8 @@ Asked as multiple choice. The text after each quoted answer is a summary.
 2. **Trade names in show lists: "Yes, if only one matches (Recommended)".** A listing may be linked to a company when the listed name is exactly a trade name stored on its record and no other company in the Atlas uses that
    name. EVP-000479, "Momentive Performance Materials" at the 2026 ASC show, stays linked to MPM Silicones LLC. This settles the first of the two calls in "Two calls Claude made before the owner answered". The owner was
    told the risk: a stored trade name could itself be wrong.
+3. **Making the Atlas easier to update: "After the first plants (Recommended)".** Once the first batch of OSHA plants is in, three steps follow in order: one shared tool that adds rows and checks them, a small claim
+   file for each task in place of `tasks/QUEUE.md`, and short how-to guides with the schema's revision history in its own file. The work stops after the first step if it does not save effort on the next three batches.
+   The CSV files stay the source. The working rule on `tasks/QUEUE.md` changes only when the pull request for the second step merges.
 
 **Decided by:** the repo owner, in session, 2026-12-27.
