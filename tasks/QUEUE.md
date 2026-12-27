@@ -1036,4 +1036,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:antigravity 2026-12-25` **Stateless Batch-API enrichment pipeline and reusable packet integrator.** `scripts/batch_enrich.py`, `scripts/packet_integrator.py`, and planted-defect tests in `scripts/test_batch_enrichment.py` (no `data/` changes). First user: any contributor or orchestrator running low-cost cross-family extraction/verification batches; check use on 2027-01-25. [Notes](batch-enrichment-pipeline-2026-12-25/README.md)
 
-- [ ] `claimed:claude-code 2026-12-27` **Let the filed industry code state what a new plant makes (ATLAS-80).** The check changes first, with no data rows. The plants follow in their own pull requests. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+- [x] `done 2026-12-27 (PR #764, merged)` **Let the filed industry code state what a new plant makes (ATLAS-80).** The check changes first, with no data rows. The plants follow in their own pull requests. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Add the first 128 plants from OSHA filings (ATLAS-54).** 102 companies in 37 states, `tasks/osha-plants-1-2026-12-27/`. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.

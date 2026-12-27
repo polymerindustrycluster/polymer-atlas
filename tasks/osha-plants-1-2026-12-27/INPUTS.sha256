@@ -1,0 +1,15 @@
+25da8bc426db219a7a5fe872e73830afebdfac87c460f8cf6561658e7103b487  raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2023.zip
+4cbce7ea32dd4060f442a528670936e552d1b731925f320d9d25a168f9b60b1d  raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2024.zip
+9ea2ee5d7265cddf753d22633af17d4aaba4ab81629341462a8c9912d19a99fc  raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2025_partial.csv
+c40440acf953e92a091285ff7818e4a6593525764894bc56c9e1057348303da7  raw/company-websites/2026-12-27-osha-plants-1/SHA256SUMS
+ef9f8b9832fc0a65f81d97143b8b8112b954928a8464e5953e30f34e8a5eea7e  raw/company-websites/2026-12-27-osha-plants-1b/SHA256SUMS
+39da48fb2b99ca4abc63d330c887b81286cdba1874a61ad2e5fb2c0c48cf1816  tasks/osha-plants-1-2026-12-27/checked.csv
+4b0c3f7f86aafabeba4f685c04018f81b8f7c02b07976d87291725eb8905caca  tasks/osha-plants-1-2026-12-27/filings.csv
+c5bbe48c199fa392a15b861b26fd101398fb526eba9921bd70783b1bad6cd67e  tasks/osha-plants-1-2026-12-27/filers.csv
+8d0be0bc089c99ad8e946d68943e17d04d662d88d608e8593cfa1b0a6e419a39  tasks/osha-plants-1-2026-12-27/queued.csv
+fd9c202a0a78d54ae5c23535d53daf40ef559d77e8ea45792aa2e6aea2096762  tasks/osha-plants-1-2026-12-27/geo_request.csv
+273e5cc457091582f30bc983a38848e44515d6b105ece15c49fdbac34fa5ef63  tasks/osha-plants-1-2026-12-27/geo_response.csv
+e28a31c7d8453ea429a67a5f6a94c24a3fb06f8897914f3a5c1ae8359aa9c62d  tasks/osha-plants-1-2026-12-27/reread.csv
+8ca7b4ebe0d5ae04683943bdf4a388668ae4f989952c2c111f3b704a57b1f6cd  tasks/osha-plants-1-2026-12-27/sources.csv
+0eec12cb68c25b2d0dec71f1b5d7e6739b3bbe2b515ec4e0a0b5fde45130669f  tasks/osha-spine-2026-11-01/establishments.csv
+9f6e5f6eb6ac2f5e9a36d5fd01dec77991bddc75118f748a069441a4782970d6  tasks/census-geocode-2026-11-16/counties.txt
