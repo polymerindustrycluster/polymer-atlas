@@ -2753,6 +2753,19 @@ class ItaEntryRoute(unittest.TestCase):
             for cells in (dict(operating_status="closed"), dict(country="CA")):
                 self.assertNotEqual(asked(site=self.site(oid=oid, **cells))[0], "PASS", cells)
 
+    def test_a_contact_typed_into_the_filing_is_held(self):  # 528 of OSHA's filings for 2016 to 2025 have an email address in the street field
+        held = ("HELD", "ita_entry_contact_or_unusual_street")
+        for street in ("plant88@example.com", "88 plant@example.com", "88 plant.gmail.com", "88 Quillfeather Ave 555-010-0199", "88 Quillfeather Ave (555) 010-0199", "88 Quillfeather Ave 5550100199", "PO Box 88"):
+            for asked, oid in ((self.held_company, "O-HELD"), (self.new_company, "O-NEW"), (self.gate, "O-NEW")):
+                for claim in ("existence", "code", "liveness"):
+                    got = asked(claim=claim, addr=f"{street}, Erie, PA 16501", site=self.site(oid=oid, street_address=street))
+                    self.assertNotEqual(got[0], "PASS", (street, claim))
+        self.assertEqual(self.held_company(claim="address", addr="plant88@example.com, Erie, PA 16501", site=self.site(oid="O-HELD", street_address="plant88@example.com")), held)
+        for name in ("Alder @ Erie", "Alder Composites 555-010-0199"):
+            org = dict(self.NEW, legal_name=name, trade_names=name)
+            self.assertEqual(self.gate(company=name, org=org), held, name)
+            self.assertEqual(self.gate(company=name, org=org, table="organizations"), held, name)
+
     def test_a_filing_that_may_name_another_company_is_held(self):
         for plant in ("Kestrel Akron", "Sundry Molding LLC", "Sundry Staffing", "Pinecrest Group"):
             self.assertEqual(self.held_company(plant=plant), ("HELD", "held_for_reading:ita_establishment_names_another_company"), plant)

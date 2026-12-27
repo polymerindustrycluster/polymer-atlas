@@ -1664,7 +1664,7 @@ Asked as multiple choice. The text after each quoted answer is a summary.
 1. **Made-up cases in #726, #731 and #734: "Only real gaps block (Recommended)".** In these three pull requests a refusal counts only if real Atlas data, a held capture or a real page shows the
    gap, or if personal data could get out. Other cases that a reviewer builds go on the board. The owner was told the risk: an odd wrong case could pass the automatic check, and the two reviews of
    each later row would have to catch it. AGENTS.md section 2a rule 4 is unchanged for every other pull request.
-2. **Public membership: "Make it public (Recommended)".** `pr-rules` counts a review record only from a member of the organization, and GitHub hides a private membership from the check. The account
+2. **Public membership: "Make it public (Recommended)".** `pr-rules` counts a review record only from an owner, a member or a collaborator, and GitHub hides a private membership from the check. The account
    that posts the records is now a public member. If it goes private again, no pull request can pass.
 
 **Decided by:** the repo owner, in session, 2026-12-27.

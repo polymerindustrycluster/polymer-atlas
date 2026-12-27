@@ -854,6 +854,10 @@ def judge_ita_company(ev, idx, entry=False):
 ITA_ENTRY_WAITS = "ita_entry_needs_base"
 
 
+FILED_CONTACT = re.compile(r"@|(?<!\d)\(?\d{3}\)?\s?[-. /]?\s?\d{3}\s?[-. ]?\s?\d{4}(?!\d)")  # some filers type an email or a phone into the name or street field
+WEB_WORD = re.compile(r"\b(?:gmail|yahoo|hotmail|outlook|aol)\b|\.(?:com|net|org|edu)\b", re.I)
+
+
 def ita_entry_result(ev, base_idx, idx, as_of=None):
     """(verdict, reason) for a row that brings in a new plant or a new company on its OSHA Form 300A filing (SCHEMA §4.13, v1.24.6; owner rulings
     2026-12-25). Every such row quotes company_name: a plant field that holds the company's name can sit on another firm's filing. The gate sees the
@@ -891,6 +895,8 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
     if verdict != "PASS":
         return verdict, reason
     names, addr = strict_quote_parts(ev)
+    if FILED_CONTACT.search(ev["claim_detail"]) or any(not physical_street(s) or FILED_CONTACT.search(s) or WEB_WORD.search(s) for s in (quote_street(addr), site["street_address"])):
+        return "HELD", "ita_entry_contact_or_unusual_street"
     form = ITA_ENTRY_DETAIL[claim].fullmatch(ev["claim_detail"])
     if (code := form.groupdict().get("code")) and {code} != {rec.get("naics_primary"), site.get("naics_primary")}:  # one filing states one code
         return "FAIL", "ita_entry_code_differs"
