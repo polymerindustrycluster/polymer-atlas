@@ -22,7 +22,7 @@ DOCUMENT = ("https://customer.a2la.org/index.cfm?event=directory.getDocument&acc
             "&documentPID=DEB68BB9-98EB-4846-B50C-47C511AA5F84")
 DIRECTORY = "https://customer.a2la.org/index.cfm?event=directory.detail&labPID=5204F2E7-2DFF-472E-B0D7-E4790A1D7E40"
 FILES = {"sites": "data/sites_OH.csv", "evidence": "data/evidence_sites_OH.csv", "accreditations": "data/lab_accreditations.csv",
-         "methods": "data/test_methods.csv", "scopes": "data/accreditation_scope_methods.csv"}
+         "methods": "data/test_methods.csv", "scopes": "data/accreditation_scope_methods.csv", "basis": "data/value_basis.csv"}
 LISTED = 81  # test and method pairs counted by eye on the certificate: 56 on page 1, 25 on page 2
 PREFIX = re.compile(r"(ASTM|CMVSS|FMVSS|NOM|ECE Regulation|SAE|ABNT NBR|SFI|ISO|Ford CETP|GMW)[ -]*")
 
@@ -33,7 +33,7 @@ def require(ok, why):
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, check=True).stdout.decode()  # line endings kept as they are
 
 
 def rows(text):
@@ -50,7 +50,9 @@ def standards(cell):
             if m := PREFIX.match(part):
                 name, part = m[1], part[m.end():]
             require(name, f"no standard named: {part!r}")
-            m = re.fullmatch(r"-?R?([A-Z0-9][A-Za-z0-9.-]*)(?: (Annex \d+)| \((.+)\))?", part)
+            if name == "ECE Regulation":
+                part = re.sub(r"^(-?)R(?=\d)", r"\1", part)  # R106 is Regulation 106
+            m = re.fullmatch(r"-?([A-Z0-9][A-Za-z0-9.-]*)(?: (Annex \d+)| \((.+)\))?", part)
             require(m, f"standard not read: {part!r}")
             out.append((name + ("" if name == "GMW" else " ") + m[1], m[2] or m[3] or ""))
     return out
@@ -62,7 +64,8 @@ def certificate(text):
     require(head, "certificate header not read")
     dates = re.search(r"\n\s*([A-Z]+)\s*\n\s*Valid To: (\w+ \d+, \d{4})\s+Certificate Number: (\d{4}\.\d{2})", text)
     foot = set(re.findall(r"\(A2LA Cert\. No\. (\S+)\) (\d\d/\d\d/\d{4})", text))
-    require(dates and len(foot) == 1, "certificate dates not read")
+    covers = re.search(r"\n\s*this laboratory to perform the following tests on (\S.*):\n", text)
+    require(dates and len(foot) == 1 and covers, "certificate dates or limit not read")
     (number, scope), = foot
     require(number == dates[3], "two certificate numbers")
     tests = []
@@ -81,7 +84,8 @@ def certificate(text):
             tests += [(str(page), " ".join(left), *s) for s in standards(" ".join(right))] if left else []
     iso = lambda s, f: datetime.strptime(s, f).date().isoformat()
     return dict(standard=head[1], operator=head[2].strip(), laboratory=head[3].strip(), street=head[4].strip(), city=head[5], state=head[6],
-                zip=head[7], field=dates[1], valid=iso(dates[2], "%B %d, %Y"), number=number, scope=iso(scope, "%m/%d/%Y"), tests=tests)
+                zip=head[7], field=dates[1], valid=iso(dates[2], "%B %d, %Y"), number=number, scope=iso(scope, "%m/%d/%Y"),
+                covers=covers[1][0].upper() + covers[1][1:], tests=tests)
 
 
 def build(base, cert, sam):
@@ -104,13 +108,13 @@ def build(base, cert, sam):
     sam_quote = (f"SAM.gov physical address; quote: legal_name: {sam[11]}; physical_address: {sam[15]}, {sam[17]}, {sam[18]} {sam[19]}; "
                  "sam_extract_code: A; evs_source: E&Y")
     a2la_ref = f"A2LA certificate {cert['number']}, scope dated {cert['scope']}, valid to {cert['valid']} ({PDF})"
-    a2la_quote = (f"accredited tests; quote: operator: {cert['operator']}; laboratory: {cert['laboratory']}; address: {cert['street']}, "
+    a2la_quote = (f"accredited tests; quote: operator: {cert['operator']}; address: {cert['street']}, "
                   f"{cert['city']}, {cert['state']} {cert['zip']}; field: {cert['field']}; test: {cert['tests'][0][1]}")
     new = {k: [] for k in FILES}
     new["sites"] = [dict(
         site_id=site, org_id="ORG-000047", site_name="Smithers — Ravenna", site_type="lab_testing", city="Ravenna", state="OH", zip="44266",
-        county="Portage", ring_primary="3", naics_primary="541380", naics_primary_source_type="researcher_inferred", naics_confidence="medium",
-        operating_status="active", verification_tier="C", last_verified=READ, created_by=LABEL,
+        county="Portage", ring_primary="3", processes="testing_lab", naics_primary="541380", naics_primary_source_type="researcher_inferred", naics_confidence="medium",
+        operating_status="unknown", verification_tier="C", last_verified=READ, created_by=LABEL,
         sources=f"A2LA certificate {cert['number']} ({DOCUMENT}); SAM.gov public extract 2026-11-01, UEI {sam[0]}",
         notes=f"Tire and wheel test lab. A2LA certificate {cert['number']}, scope dated {cert['scope']}, valid to {cert['valid']}, lists its tests. "
               f"County from the Census geocoder, exact match on the street, {READ}.",
@@ -133,8 +137,9 @@ def build(base, cert, sam):
             new["methods"].append(dict(method_id=held[code, name], standard_code=code, name=name, family="Tire and wheel", source_ref=DOCUMENT,
                                        observed_date=READ, created_by=LABEL))
         lsm += 1
-        new["scopes"].append(dict(scope_method_id=f"LSM-{lsm:06d}", accreditation_id=lac, method_id=held[code, name], restrictions=restriction,
-                                  page=page, created_by=LABEL))
+        new["scopes"].append(dict(scope_method_id=f"LSM-{lsm:06d}", accreditation_id=lac, method_id=held[code, name], material=cert["covers"],
+                                  restrictions=restriction, page=page, created_by=LABEL))
+    new["basis"] = [dict(record_table="sites", record_id=site, field="processes", value="testing_lab", basis="not_yet_checked")]
     require(len(cert["tests"]) == len(new["scopes"]) == LISTED, f"{len(cert['tests'])} test and method pairs read, not {LISTED}")
     return new
 
@@ -151,9 +156,14 @@ def compare(base, head, new):
         require(head[table] == appended(base[table], new[table]), f"{FILES[table]} differs from a rebuild")
 
 
+def manifest(text):
+    out = [line.partition("  ")[::2] for line in text.splitlines()]
+    require([path for _, path in out] == [PDF, SAM], "INPUTS.sha256 must list the certificate and the SAM.gov extract, once each")
+    return out
+
+
 def stored(store):
-    for line in (HERE / "INPUTS.sha256").read_text().splitlines():
-        want, _, path = line.partition("  ")
+    for want, path in manifest((HERE / "INPUTS.sha256").read_text()):
         with (store / path).open("rb") as f:
             require(hashlib.file_digest(f, "sha256").hexdigest() == want, path + " does not match its checksum")
     text = subprocess.run(["pdftotext", "-layout", str(store / PDF), "-"], capture_output=True, text=True, check=True).stdout
@@ -172,7 +182,13 @@ def plants(base, head, text, sam):
     def source(old, new):
         require(old in text, f"the planted error changes nothing: {old!r}")
         return lambda: compare(base, head, build(base, certificate(text.replace(old, new)), sam))
+    sums = (HERE / "INPUTS.sha256").read_text().splitlines(keepends=True)
     cases = [
+        lambda: manifest(""), lambda: manifest(sums[0]), lambda: manifest(sums[1]), lambda: manifest("".join(sums + sums[:1])),
+        altered("sites", "operating_status", "active"), altered("sites", "processes", ""), altered("basis", "basis", "stated"),
+        altered("scopes", "material", ""), source("vehicles and automotive components and systems", "vehicles"),
+        source("ASTM F551", "ASTM RF551"), source("GMW14996", "GMWR14996"),
+        lambda: compare(base, head | {"scopes": head["scopes"].replace("\n", "\r\n")}, good),
         altered("sites", "county", "Summit"), altered("sites", "street_address", "1300 North Freedom Street"), altered("evidence", "claim_detail", "x"),
         altered("accreditations", "valid_to", "2029-03-31"), altered("methods", "standard_code", "GMW15000"), altered("scopes", "page", "1"),
         source("1150 North Freedom", "1300 North Freedom"), source("March 31, 2028", "March 31, 2027"), source("05/21/2026", "05/21/2025"),
@@ -207,7 +223,7 @@ def main():
     new = build(base, certificate(text), sam)
     if a.apply:
         for table, path in FILES.items():
-            (ROOT / path).write_text(appended(base[table], new[table]), encoding="utf-8")
+            (ROOT / path).write_bytes(appended(base[table], new[table]).encode())
         return print({k: len(v) for k, v in new.items()})
     head = {k: show("HEAD", p) for k, p in FILES.items()}
     compare(base, head, new)

@@ -5290,19 +5290,20 @@ LABS_JS = r"""(function () {
   var params = new URLSearchParams(location.search), host = params.get('host') || '';
   // "D 638", "D-638", "D638" and "ASTMD638" are one code. A standard is read only from an entry's own typed attributes: data-m is its
   // method code and data-c its certificate standard. No name, alias, restriction or certificate number can supply one.
-  var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /\b(D\d+)\/\1M\b(?![-:]\d)|[A-Z0-9]+(?:\.\d+)?(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME|PSTC|FTM|FMVSS|GMW|UL)(?=[\s-]?[A-Z]{0,2}[\s-]?\d)/g, timer = null, FILLER = Object.create(null);
+  var PRE = /\b([A-Z]{1,2})[\s-]+(?=\d)/g, TOK = /\b(D\d+)\/\1M\b(?![-:]\d)|\b\d\d\.\d\d-[A-Z]\d+|[A-Z0-9]+(?:\.\d+)?(?:-\d+[A-Z]?)*(?::\d{4})?/g, GLUE = /\b(ASTM|ISO|IEC|DIN|SAE|ANSI|JIS|AATCC|ASME|PSTC|FTM|FMVSS|CMVSS|ECE|NOM|SFI|ABNT|NBR|CETP|GMW|UL)(?=[\s-]?[A-Z]{0,2}[\s-]?\d)/g, timer = null, FILLER = Object.create(null);
   var NOJOIN = Object.create(null);   // question words are never method prefixes: Do any labs do 37 testing? keeps 37 apart
   'DO IN AT IS TO OF AN AS BY IF IT NO ON OR SO UP US WE BE UL'.split(' ').forEach(function (w) { NOJOIN[w] = 1; });
-  var CODE = /^(?:(D\d+)\/\1M|[A-Z]{0,2}\d+M?(?:-\d+[A-Z]?)*(?::\d{4})?)$/, AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1, PSTC: 1, FTM: 1, FMVSS: 1, GMW: 1, UL: 1};
+  var CODE = /^(?:(D\d+)\/\1M|[A-Z]{0,2}\d+M?(?:-\d+[A-Z]?)*(?::\d{4})?|\d\d\.\d\d-[A-Z]\d+)$/, DOT = /^\d+\.\d+$/, DOTTED = {FMVSS: 1, SFI: 1}, AUTH = {ASTM: 1, ISO: 1, IEC: 1, DIN: 1, SAE: 1, ANSI: 1, JIS: 1, AATCC: 1, ASME: 1, PSTC: 1, FTM: 1, FMVSS: 1, CMVSS: 1, ECE: 1, NOM: 1, SFI: 1, ABNT: 1, NBR: 1, CETP: 1, GMW: 1, UL: 1};
   var QUAL = {TYPE: 1, TYPES: 1, PART: 1, PARTS: 1, SECTION: 1, SECTIONS: 1, CLASS: 1, GRADE: 1, PROCEDURE: 1, NUMBER: 1, NO: 1};
   // Question words and connectors are dropped when a real term remains. Method letters and qualifiers are never filler.
   'WHO WHAT WHERE WHICH DOES CAN GET FIND NEED FOR OF THE AND IN AT TO IS ARE WITH ANY TEST TESTS TESTING TESTED LAB LABS LABORATORY LABORATORIES'.split(' ').forEach(function (w) { FILLER[w] = 1; });
-  function toks(s) { return String(s).toUpperCase().replace(GLUE, '$1 ').replace(PRE, function (m, p) { return NOJOIN[p] ? p + ' ' : p; }).replace(/\s*\/\s*/g, '/').match(TOK) || []; }
+  function toks(s) { return String(s).toUpperCase().replace(/\bFORD\s+(?=CETP\b)/g, '').replace(GLUE, '$1 ').replace(PRE, function (m, p) { return NOJOIN[p] ? p + ' ' : p; }).replace(/\s*\/\s*/g, '/').match(TOK) || []; }
   function ident(s) {   // "ISO/IEC 17025:2017" -> authorities ISO and IEC, held code 17025:2017, searchable also as 17025 (search only)
     var a = {}, c = '';
-    toks(s || '').forEach(function (t) { if (c) return; if (AUTH[t]) a[t] = 1; else if (CODE.test(t)) c = t; });
+    toks(s || '').forEach(function (t) { if (c) return; if (AUTH[t]) a[t] = 1; else if (CODE.test(t) || DOT.test(t)) c = t; });
     if (!c) return null;
     var k = {}; k[c] = 1; k[c.replace(/:\d{4}$/, '')] = 1;
+    if (a.ECE) k['R' + c] = 1;   // ECE Regulation 117 is also written R117
     return {a: a, k: k, f: c};
   }
   items.forEach(function (it) {
@@ -5318,7 +5319,7 @@ LABS_JS = r"""(function () {
     ts.forEach(function (t) {
       if (AUTH[t]) { run.push(t); return; }
       var m = {t: t, a: [], q: qual};
-      if (CODE.test(t)) { m.a = run; run = []; last = m; }
+      if (CODE.test(t) || (DOT.test(t) && run.some(function (a) { return DOTTED[a]; }))) { m.a = run; run = []; last = m; }
       out.push(m); qual = !!QUAL[t];
     });
     if (run.length) { if (last) last.a = last.a.concat(run); else run.forEach(function (a) { out.push({t: a, auth: true}); }); }
@@ -5335,7 +5336,7 @@ LABS_JS = r"""(function () {
     var t = m.t;
     if (m.auth) return it._auth[t] === 1;
     if (!/\d/.test(t)) return t.length < 3 ? it._set[t] === 1 : it._t.some(function (x) { return x.indexOf(t) === 0; });
-    if (!CODE.test(t)) return it._set[t] === 1;   // a certificate number or an accreditor such as A2LA
+    if (!CODE.test(t) && !m.a.length) return it._set[t] === 1 || holds(it, t, []);   // a certificate number, an accreditor such as A2LA, or a dotted method such as 575.104
     return holds(it, t, m.a) || (m.q && !m.a.length && /^\d+$/.test(t) && it._set[t] === 1);   // a plain number after Section or Part is a qualifier. A code is never read from text
   }
   var near = form.elements.near, miles = form.elements.miles, material = form.elements.material, state = form.elements.state;
@@ -5395,9 +5396,9 @@ LABS_JS = r"""(function () {
   function apply() {
     var qs = toks(qIn.value), acc = accSel.value, kind = kindSel.value, n = {o: 0, s: 0, e: 0}, hosts = {}, filtering = qs.length > 0 || !!host || !!kind || !!acc || extra.some(function (s) { return s.value; });
     // DO is a durometer type (D2240 Type DO) and a helping verb (Do any labs do DSC testing?). It is filler only while nothing but
-    // filler precedes it. METHOD and STANDARD are connectors unless a one-character qualifier follows (Method B, Method 2). Method 37 is a code.
+    // filler precedes it. METHOD, STANDARD and REGULATION are connectors unless a one-character qualifier follows (Method B, Method 2). Method 37 is a code.
     var lead = true, core = qs.filter(function (t, i) {
-      var drop = FILLER[t] || (t === 'DO' && lead), conn = (t === 'METHOD' || t === 'METHODS' || t === 'STANDARD' || t === 'STANDARDS') && !/^(?:[A-Z0-9]|[A-Z]\d)$/.test(qs[i + 1] || '');
+      var drop = FILLER[t] || (t === 'DO' && lead), conn = (t === 'METHOD' || t === 'METHODS' || t === 'STANDARD' || t === 'STANDARDS' || t === 'REGULATION' || t === 'REGULATIONS') && !/^(?:[A-Z0-9]|[A-Z]\d)$/.test(qs[i + 1] || '');
       if (!drop && !conn) lead = false;
       return !drop && !conn;
     });
