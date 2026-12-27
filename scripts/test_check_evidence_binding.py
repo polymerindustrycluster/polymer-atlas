@@ -2745,10 +2745,11 @@ class ItaEntryRoute(unittest.TestCase):
             row = dict(ev("O-HELD", ref, "q", table="organizations", cls="government_filing"), claim_detail=said)
             return self.held_company(**({"base_evs": [row]} if base else {"others": [row]}))
         apart = ("HELD", "ita_entry_filing_cited_for_another_plant")
-        for said in ("quote: Harbor Rubber Products Inc, 5 Elm St, Akron, OH 44305", "naics_primary 326199", "quote: Harbor Rubber Products Inc, 188 Quillfeather Ave, Erie, PA 16501"):
+        for said in ("quote: Harbor Rubber Products Inc, 5 Elm St, Akron, OH 44305", "naics_primary 326199", f"quote: Harbor Rubber Products Inc, {self.ADDR}",
+                     f"at {self.ADDR}; quote: Harbor Rubber Products Inc, 5 Elm St, Akron, OH 44305"):
             self.assertEqual(beside(said), apart, said)
             self.assertEqual(beside(said, base=True), apart, said)  # also when the PR edits that citation or takes it out
-        self.assertEqual(beside(f"quote: Harbor Rubber Products Inc, {self.ADDR}"), self.BOUND)
+        self.assertEqual(self.gate(others=[dict(ev("O-NEW", self.REF, "q", table="organizations", cls="government_filing"), claim_detail="naics_primary 326199")]), self.BOUND)  # a new company's own row
         self.assertEqual(beside("naics_primary 326199", ref=self.REF.replace("3128984", "3128985").replace("333696", "333697")), self.BOUND)
 
     def test_the_record_starts_at_a_low_grade(self):

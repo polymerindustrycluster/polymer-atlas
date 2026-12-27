@@ -3068,9 +3068,9 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
     for site in base_idx.sites.values():
         base_sites[site["org_id"]].append(site)
     evidence = {ev["evidence_id"]: ev for ev in base_evs}
-    filed = []  # (record, its claim, what its citation of OSHA's files prints); the base too, so an edited citation hides nothing
+    filed = []  # (record, what its citation of OSHA's files prints); the base too, so an edited citation hides nothing
     if any(result["reason"] == ITA_ENTRY_WAITS for result in results):
-        filed = [((ev["record_table"], ev["record_id"]), squash(ev["claim_detail"]), cited) for ev in [*base_evs, *head_evs] if (cited := ita_citation(ev["source_ref"]))]
+        filed = [((ev["record_table"], ev["record_id"]), cited) for ev in [*base_evs, *head_evs] if (cited := ita_citation(ev["source_ref"]))]
     matched = Counter()
     for result in results:
         ev = evs[result["evidence_id"]]
@@ -3086,12 +3086,12 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
         elif result["reason"] == ITA_ENTRY_WAITS:
             verdict, reason = ita_entry_result(ev, base_idx, idx, as_of)
             form = ITA_COMPANY_REF.fullmatch(ev["source_ref"])
-            place = squash(strict_quote_parts(ev)[1])
             owner = idx.sites[ev["record_id"]].get("org_id") if ev["record_table"] == "sites" else ev["record_id"]
             plant = {ev["record_id"]} if ev["record_table"] == "sites" else {s for s, r in idx.sites.items() if r.get("org_id") == owner}
-            mine = {("sites", s) for s in plant}  # one filing is one plant of one company; the company's own row counts as this plant's where it quotes the address
-            if verdict == "PASS" and any(record not in mine and not (record == ("organizations", owner) and f" {place} " in f" {claim} ") and ita_prints(text, form["record"], form["row"], form["year"])
-                                         for record, claim, text in filed):
+            mine = {("sites", s) for s in plant}  # one filing is one plant of one company
+            if not base_idx.record("organizations", owner):
+                mine.add(("organizations", owner))  # a new company has this one plant; a held company's own row may rest on another plant's filing
+            if verdict == "PASS" and any(record not in mine and ita_prints(text, form["record"], form["row"], form["year"]) for record, text in filed):
                 verdict, reason = "HELD", "ita_entry_filing_cited_for_another_plant"
         else:
             continue
