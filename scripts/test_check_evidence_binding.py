@@ -2753,9 +2753,10 @@ class ItaEntryRoute(unittest.TestCase):
             for cells in (dict(operating_status="closed"), dict(country="CA")):
                 self.assertNotEqual(asked(site=self.site(oid=oid, **cells))[0], "PASS", cells)
 
-    def test_a_contact_typed_into_the_filing_is_held(self):  # 528 of OSHA's filings for 2016 to 2025 have an email address in the street field
+    def test_a_contact_typed_into_the_filing_is_held(self):  # 528 of OSHA's filings for 2016 to 2025 have an "@" in the street field, most in an email address
         held = ("HELD", "ita_entry_contact_or_unusual_street")
-        for street in ("plant88@example.com", "88 plant@example.com", "88 plant.gmail.com", "88 Quillfeather Ave 555-010-0199", "88 Quillfeather Ave (555) 010-0199", "88 Quillfeather Ave 5550100199", "PO Box 88"):
+        for street in ("plant88@example.com", "88 plant@example.com", "88 plant.gmail.com", "88 Quillfeather Ave 555-010-0199", "88 Quillfeather Ave (555) 010-0199", "88 Quillfeather Ave 5550100199", "88 Quillfeather Ave +15550100199", "88 Quillfeather Ave mobile 15550100199",
+                       "88 Quillfeather Ave 555_010_0199", "88 Quillfeather Ave 010-0199", "PO Box 88"):
             for asked, oid in ((self.held_company, "O-HELD"), (self.new_company, "O-NEW"), (self.gate, "O-NEW")):
                 for claim in ("existence", "code", "liveness"):
                     got = asked(claim=claim, addr=f"{street}, Erie, PA 16501", site=self.site(oid=oid, street_address=street))
@@ -2765,6 +2766,8 @@ class ItaEntryRoute(unittest.TestCase):
             org = dict(self.NEW, legal_name=name, trade_names=name)
             self.assertEqual(self.gate(company=name, org=org), held, name)
             self.assertEqual(self.gate(company=name, org=org, table="organizations"), held, name)
+        self.assertEqual(self.gate(addr="88 plant.com Ave, Erie, PA 16501", site=self.site(street_address="88 plant com Ave")), held)  # the plant's street lost its dot
+        self.assertEqual(self.gate(addr="5925 148th St, Erie, PA 16501", site=self.site(street_address="5925 148th Street")), self.BOUND)
 
     def test_a_filing_that_may_name_another_company_is_held(self):
         for plant in ("Kestrel Akron", "Sundry Molding LLC", "Sundry Staffing", "Pinecrest Group"):
