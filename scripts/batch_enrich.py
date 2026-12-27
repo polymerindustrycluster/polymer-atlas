@@ -89,6 +89,10 @@ OBFUSCATED_EMAIL_RE = re.compile(
     r"|\b[A-Za-z0-9._%+-]+\s+at\s+[A-Za-z0-9-]+(?:\s+(?:dot|[\(\[\{]\s*dot\s*[\)\]\}]|\.)\s*[A-Za-z0-9-]+)*\s+(?:dot|[\(\[\{]\s*dot\s*[\)\]\}]|\.)\s*(?:com|org|net|edu|gov|io|co|biz|info|us|uk|de|ca|eu|jp|mx|ch|nl|fr|it|es|au|nz)\b",
     re.I,
 )
+# An "at" set off by marks ("jane [[at]] acme"), or one with a spelled "dot" or a common ending within five words. No quote on main has either.
+SPELLED_AT_RE = re.compile(r"[^\w\s]\s*at\s*[^\w\s]|\bat\s(?:\w+\s){1,4}?(?:dot\s\w+|com|net|org|edu|gov|io|co|biz|info)\b", re.I)
+# Codes and query strings can hide a contact in more ways than we can list, so text that has them is never passed.
+QUERY_RE = re.compile(r"\w=\S")
 PHONE_EXT_RE = re.compile(
     rf"{PHONE_NUM_PATTERN}\s*,?\s*(?:ext\.?|extension|x)\s*[:#.]?\s*\d{{1,6}}\b",
     re.I,
@@ -230,10 +234,10 @@ def decoded(text: str) -> str:
 
 def readings(text: str) -> tuple[str, ...]:
     """The text decoded; that with "+" as the space it is in a query; and with marks, breaks, spaces and the joint of a "camelCase"
-    word as one space, with and without "+". A contact is looked for in all of them, so its coding and punctuation do not matter."""
+    word as one space, with and without "+" and that joint. A contact is looked for in all of them, so its coding and punctuation do not matter."""
     text = decoded(text)
-    words = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
-    return text, text.replace("+", " "), *(" ".join(re.sub(rf"[^\w{keep}]+|_+", " ", words).split()) for keep in ("+", ""))
+    split = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
+    return text, text.replace("+", " "), *(" ".join(re.sub(rf"[^\w{keep}]+|_+", " ", words).split()) for words in (text, split) for keep in ("+", ""))
 
 
 def check_quote_privacy(quote: str) -> str:
@@ -249,7 +253,7 @@ def check_quote_privacy(quote: str) -> str:
     for text in (quote, *readings(quote)):
         if "█" in text:
             return "quote_contains_redaction_glyph"
-        if OBFUSCATED_EMAIL_RE.search(text):
+        if OBFUSCATED_EMAIL_RE.search(text) or SPELLED_AT_RE.search(text):
             return "quote_contains_obfuscated_email"
         if AT_RE.search(text):
             return "manual_review_at_sign_in_quote"
@@ -259,14 +263,14 @@ def check_quote_privacy(quote: str) -> str:
             return "manual_review_phone_extension_in_quote"
         if HOME_ADDR_HINT_RE.search(text):
             return "quote_contains_residence_hint"
-    return ""
+    return "manual_review_code_in_quote" if decoded(quote) != quote or QUERY_RE.search(quote) else ""
 
 
 def mask_pii(text: str) -> str:
     """Mask emails, obfuscated emails, phones, and extensions before writing logs/CSVs."""
     if not text:
         return ""
-    if decoded(text) != text or re.search(r"\w=\S", text):  # codes and query strings can hide a contact in more ways than we can list
+    if decoded(text) != text or QUERY_RE.search(text) or any(SPELLED_AT_RE.search(t) for t in readings(text)):
         return "[redacted-text]"
     out = _mask_as_written(text)
     return "[redacted-text]" if any(_mask_as_written(t) != t for t in readings(out)) else out

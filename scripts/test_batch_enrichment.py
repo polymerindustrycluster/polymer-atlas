@@ -190,6 +190,14 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                 for tail in (query, urllib.parse.urlencode({"next": "/q?" + query})):
                     self.assertIn("url may hold", str(errors("ADMITTED.csv", url=f"{page}?{tail}")), tail)
                     self.assertIn("reader_reason may hold", str(errors("READS.csv", reader_reason=f"see {page}?{tail}")), tail)
+            for contact in ("jane [[at]] acMe.com", "jane <at> acMe [dot] com", "jane [[at]] acme.example", "jane -at- acme.com", "jane_at_acme.com", "jane/[[at]]/acMe/com",
+                            "jane at acme sales dot com"):
+                for text in (contact, f"see /q?m={contact}", *(f"see {page}?{urllib.parse.urlencode({'next': '/q?' + urllib.parse.urlencode({'m': contact})})}",)):
+                    for col in ("quote", "reader_reason"):
+                        got = str(errors("READS.csv", **{col: "Custom injection molding of parts " + text}))
+                        self.assertTrue(col in got and "jane" not in got, (col, text, got))
+                    self.assertNotIn("jane", be.mask_pii(text), text)
+                self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + contact)), contact)
             for tail in ("?id=1", "#top", "b%20c", "b+c", "personalMobile/07700/900142", "jane/at/acme/dot/com"):
                 self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + tail)), tail)
             for sep in ("&plus;", "%2B", "&#10;", " ) ", "%0D%0A"):
