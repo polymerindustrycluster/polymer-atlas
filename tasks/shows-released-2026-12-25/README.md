@@ -53,7 +53,7 @@ A name that matches only a stored trade name stays held even where the street ma
 - Rumford and Ohio University are printed with a second name after a slash.
 - Stanford University is listed at JEC with no booth.
 - The three Forum sponsors are named only in the text behind their logos. Of the other seven, five carry no name, and Elsewedy and SML are not in the Atlas.
-- All of these are lists published before the show. They prove a listing on December 24, 2026, not attendance.
+- All of these are lists published before the show. They prove a listing on December 27, 2026, not attendance.
 - The AMPP floor plan page loads its list separately, so opening the list's own address in a browser may show nothing.
 
 ## Not decided here
@@ -67,9 +67,9 @@ A name that matches only a stored trade name stays held even where the street ma
 
 ## Sources and captures
 
-`trade-show-exhibitor-lists` in the source register, which now carries the ruling. [sources.csv](sources.csv) lists the 16 saved pages with checksums. Fourteen were
-saved on December 24. Two pages at executive-conference.com were read on December 25, once each, with a generic client name. No page that refused a
-request was asked again. The pages are in the delivery bundle, not yet in the shared store.
+`trade-show-exhibitor-lists` in the source register, which now carries the ruling. [sources.csv](sources.csv) lists the 16 saved pages with checksums. All were read on
+December 27, once each, with a generic client name, and are in the shared store. The first copies, read December 24 and 25, never reached the store. Every quote was still
+there. The AMPP list came back byte for byte the same; its page asks for it with a form, so the reader sent that form. No page refused a request.
 
 No public archive copy is needed. SCHEMA 4.22 covers the evidence tables; a participation row and a series row carry their own source.
 
