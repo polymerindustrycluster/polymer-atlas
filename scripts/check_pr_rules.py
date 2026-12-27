@@ -320,9 +320,13 @@ def covered(base_ref, head, shas):
     again and must get the head's files. Every PR appends to the queue, so its merges conflict; there the PR's own lines
     must be the same."""
     out, main = [], git("merge-base", base_ref, head).strip()
+    history = git("rev-list", head).split() if shas else []  # a failed read raises here; a failed ancestry test would look like "not an ancestor"
     for sha in shas:
-        if _git("merge-base", "--is-ancestor", sha, head).returncode:
-            continue  # not in this PR's history, unknown, or an ambiguous short form
+        named = [c for c in history if c.startswith(sha)]
+        if len(named) > 1:
+            raise InspectionError(f"a review record names {sha}, the start of more than one commit: write the full commit")
+        if not named:
+            continue  # not in this PR's history
         r = _git("merge-tree", "--write-tree", "--no-messages", sha, main)
         if r.returncode not in (0, 1):
             raise InspectionError(f"could not repeat the merge of main into {sha[:12]}")
@@ -388,7 +392,7 @@ def text_changed(f):
     """Read the text again; True when the verdict may no longer hold. Two runs on one head can overlap, and the slower one
     may have posted a verdict on older text."""
     failed = "reading the description or the comments again failed"
-    state = lambda: (f.get("body"), f.get("comments"), list(f["uninspectable"]))
+    state = lambda: (f.get("body"), f.get("comments"), f.get("covered"), list(f["uninspectable"]))
     old = state()
     f["uninspectable"] = [x for x in f["uninspectable"] if x != failed]
     try:

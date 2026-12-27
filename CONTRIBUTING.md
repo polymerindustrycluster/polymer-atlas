@@ -11,7 +11,7 @@ request's description. The last two are only for a pull request that changes
 
 ```
 Claim: `atlas-my-task`
-Sources: `osha-ita`; `company-websites`
+Sources: `osha-ita-300a`; `company-websites`
 Rows: evidence +153 ~0 -0; sites +0 ~153 -0
 ```
 
@@ -33,8 +33,8 @@ Verdict: APPROVE
 
 Then say what was checked. The verdict is `APPROVE` or `REFUTE`. A pull request
 that changes `data/` needs two model families, or OpenAI alone with the line
-`Review: mechanical` when OpenAI did not build it and it adds no evidence row and
-no registry link (AGENTS.md section 2a, rule 4). Any other needs one family that
+`Review: mechanical` when OpenAI did not build it, it adds no evidence row and no
+registry link, and it adds or changes a `tasks/<folder>/check.py` (AGENTS.md section 2a, rule 4). Any other needs one family that
 did not build it. After a change to what was reviewed, every required family
 posts again; a clean merge of `main` keeps the records. The branch name `agent/<harness>/<task>` says who built
 it; on another branch, add `Built by: <model> (<company>)`.

@@ -197,7 +197,9 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    Exception (owner ruling 2026-11-24, "One family for mechanical"): a data
    PR that applies a written rule by script, with no reading or judgment,
    adds no evidence row, and passes a deterministic check that rejects
-   planted defects needs one review record, from Codex (OpenAI). A data PR
+   planted defects needs one review record, from Codex (OpenAI). The check
+   allows it only when OpenAI did not build the PR and the PR adds no
+   registry link and adds or changes a `tasks/<folder>/check.py`. A data PR
    that rests on a read, a judgment or new evidence keeps two. The
    controller arranges the reviews and posts a `**Review record**` comment
    per verifier on the PR, naming the model, the verdict at the head SHA and

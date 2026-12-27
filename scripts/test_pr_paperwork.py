@@ -108,6 +108,7 @@ class TestSources(Case):
         self.assertEqual(p.unregistered(added, known, ["epa echo; https://list.example/m; iowa dnr"]), [])
         self.assertEqual(p.unregistered([("registry", "SAM.gov public extract 1")], set(), ["sam-gov sam.gov entity data (api + public extract)"]), [])
         self.assertEqual(p.unregistered([("registry", "12345")], set(), ["anything"]), [""])
+        self.assertEqual(p.unregistered([("registry", "A2LA certificate 1234.01"), ("registry", "OSHA CY2025 file")], set(), ["a2la accreditation certificate pages", "osha cy files"]), [])
 
     def test_only_a_pulled_and_listed_entry_covers_a_citation(self):
         reg = "source_id,source_name,status,url\na,A,pulled,https://a.gov\nb,B,candidate,https://b.gov\nc,C,pulled,https://c.gov\n"
@@ -173,6 +174,7 @@ class TestReviews(Case):
         bodies = ("**Review record**\nModel: GPT-6\nHead now: `" + NOW + "`. The model last read `dfb71d33`. **Result: APPROVE.**",
                   "**Review record**\nModel: GPT-6\nHead: `" + NOW + "`, which it has not read\nVerdict: APPROVE",
                   "**Review record**\nModel: GPT-6\nHead: " + NOW + "\nHead: " + OLD + "\nVerdict: APPROVE",
+                  "**Review record**\nModel: GPT-6\nHead: " + NOW + "\nVerdict: APPROVE at " + OLD,
                   "**Review record**\nModel: GPT-6\nHead: " + NOW + "\nVerdict: FIX_FIRST",
                   "**Review record**\nModel: GPT-6\nI cannot APPROVE at " + NOW + "; the finding is open.",
                   "**Review record**\nModel: GPT-6\nHead: " + NOW + "\nVerdict: not APPROVE",
@@ -196,6 +198,7 @@ class TestReviews(Case):
                      f"**Review record** — Codex GPT-6.3 Astra (deep) • APPROVE at `{NOW}` against `{OLD}`.",
                      f"**Review record** (1 of 2, OpenAI)\n- Model: Codex GPT-6\n- Verdict: APPROVE at `{NOW}`. Builder: Claude Code.",
                      f"**Review record**\n\nVerifier: Codex (OpenAI), round 3. Builder: Claude Code.\n\nVerdict at `{NOW}`: **APPROVE**, no BLOCKING finding.",
+                     f"**Review record**\nModel: GPT-6\nHead: {NOW}\nVerdict: APPROVE at `{NOW}` against `{OLD}`",
                      f"**Review record**\nReviewer: GPT-6 (OpenAI). Builder: Claude (Anthropic)\nHead: {NOW}\nVerdict: APPROVE"):
             self.ok(p.check_reviews, docs(comments=[note(body=body)]))
         self.fails(p.check_reviews, docs(comments=[note(body=f"**Review record** · Codex · **REFUTE** at `{NOW}`")]), "openai refused")
@@ -205,6 +208,7 @@ class TestReviews(Case):
         self.ok(p.check_reviews, data(body=body, comments=[note()], added_evidence_rows=0))
         self.fails(p.check_reviews, data(body=body, comments=[CLAUDE], added_evidence_rows=0), "one APPROVE from OpenAI")
         self.fails(p.check_reviews, data(body=body, comments=[note()]), "adds no evidence row")
+        self.fails(p.check_reviews, data(body="Review: mechanically assisted, judgment required", comments=[note()], added_evidence_rows=0), "two model families")
         self.fails(p.check_reviews, data(body=body, comments=[note()], added_evidence_rows=0, replay_scripts=[]), "check.py")
         self.fails(p.check_reviews, data(body=body, comments=[note()], added_evidence_rows=0, added_registry_links=1), "no registry link")
         self.fails(p.check_reviews, data(body=body, comments=[note()], added_evidence_rows=0, pr={"branch": "agent/codex/x"}), "OpenAI built this PR")
@@ -326,6 +330,30 @@ class TestCollected(unittest.TestCase):
         self.main_moves()
         elsewhere = self.g("rev-parse", "main")
         self.assertEqual(self.collect(self.both(elsewhere) + self.both("c" * 40) + self.both(self.first))["covered"], [self.first])
+
+    def test_a_failed_git_read_never_drops_a_refusal(self):
+        real = c._git
+
+        def broken(*a):
+            return subprocess.CompletedProcess(a, 128, "", "fatal") if a[0] == "rev-list" or a[:2] == ("merge-base", "--is-ancestor") else real(*a)
+        said = [*self.both(self.first), note(head=self.first, verdict="refute", at="2026-12-25T09")]
+        with mock.patch.object(c, "_git", broken):
+            f = self.collect(said)
+        self.assertTrue(f["uninspectable"])
+        self.assertEqual(c.run(f, lambda s: None), 1)
+
+    def test_commits_that_count_on_the_second_read_only_change_the_verdict(self):
+        f = self.collect(self.both(self.first))
+
+        def later(x):
+            x["covered"] = []
+        with mock.patch.object(c, "read_text", later):
+            self.assertTrue(c.text_changed(f))
+
+    def test_a_short_commit_that_names_two_is_not_read_past(self):
+        with mock.patch.object(c, "git", side_effect=lambda *a: "abcdef1" + "0" * 33 + "\n" + "abcdef1" + "1" * 33 if a[0] == "rev-list" else "x"):
+            with self.assertRaises(c.InspectionError):
+                c.covered("main", NOW, ["abcdef1"])
 
     def test_an_unregistered_source_and_a_wrong_count_are_found_in_git(self):
         self.rows("E1", "E2", "E3", ref="https://new.example/list")

@@ -4,7 +4,7 @@ scripts/check_pr_rules.py collects the facts and runs these rules inside the req
 says three things in its description, each on its own line, and each reviewer posts one comment:
 
     Claim: `atlas-my-task`
-    Sources: `osha-ita`; `company-websites`
+    Sources: `osha-ita-300a`; `company-websites`
     Rows: evidence +153 ~0 -0; sites +0 ~153 -0
 
     **Review record**
@@ -85,7 +85,7 @@ def keyed(path, header, rows):
 def source_names(ref):
     """What a source_ref is known by: the hosts it links to, or the first two words of a named source."""
     hosts = [h.lower().rstrip(".").removeprefix("www.") for h in re.findall(r"https?://([^/:\s),;>\]\"]+)", ref)]
-    return hosts or [" ".join(re.findall(r"[a-z&.-]+", ref.lower())[:2])]
+    return hosts or [" ".join(re.findall(r"[a-z&.-]+(?:[0-9]+[a-z&.-]+)*", ref.lower())[:2])]
 
 
 def unregistered(added, known, entries):
@@ -125,7 +125,8 @@ def record(body):
     read = []
     if heads:
         shas = {m[1] for h in heads if (m := re.fullmatch(r"([0-9a-f]{7,40})\W*", h))}
-        words = {m[1].upper() for v in verdicts if (m := re.match(VERDICT + r"\b", v))}
+        words = {m[1].upper() for v in verdicts if (m := re.match(VERDICT + r"\b(?: at ([0-9a-f]{7,40})\b)?", v))
+                 and (not m[2] or any(h.startswith(m[2]) or m[2].startswith(h) for h in shas))}  # "APPROVE at <another commit>" is not about this head
         if len(heads) == len(shas) == 1 and len(verdicts) == len(words) == 1:
             read = [(shas.pop(), words.pop())]
     else:
@@ -280,7 +281,7 @@ def check_reviews(f, out):
     refused = sorted(k for k, (_, word) in latest.items() if word == "REFUTE")
     if refused:
         return [f"{', '.join(refused)} refused the current head; its next record must approve, with readable Head: and Verdict: lines"], []
-    if touches_data(f) and any(v.lower().startswith("mechanical") for v in field(f["body"], "Review")):
+    if touches_data(f) and any(re.fullmatch(r"mechanical\W*", v, re.I) for v in field(f["body"], "Review")):
         if f["added_evidence_rows"] or f["added_registry_links"] or not f["replay_scripts"]:
             return ["`Review: mechanical` needs a PR that adds no evidence row and no registry link and carries a tasks/<folder>/check.py"], []
         if builder == "openai":
