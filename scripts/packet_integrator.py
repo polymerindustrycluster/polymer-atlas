@@ -330,6 +330,11 @@ def batch_errors(folder: Path, admitted: list[dict], reads: list[dict]) -> list[
     errors = []
     if {r["candidate_id"] for r in reads} != {c["candidate_id"] for c in admitted}:
         errors.append("READS.csv does not hold exactly the rows of ADMITTED.csv")
+    by_id = {r["candidate_id"]: r for r in reads}
+    for n, c in enumerate(admitted, 1):  # the rows of other chunks too
+        read = by_id.get(c["candidate_id"], {})
+        if why := read_problem(c, read) or ("the verdict is not VERIFIED" if read["verdict"] != "VERIFIED" else ""):
+            errors.append(f"READS.csv holds no read of the claim in ADMITTED.csv row {n}: {why}")
     batches = {r["batch_id"].strip() for r in reads}
     if len(batches) != 1 or batches == {""}:
         errors.append(f"READS.csv must carry one consistent batch_id (found {len(batches)})")
@@ -337,7 +342,7 @@ def batch_errors(folder: Path, admitted: list[dict], reads: list[dict]) -> list[
         card = json.loads((folder / "SCORECARD.json").read_text(encoding="utf-8"))
         if card.get("gate_status") != "PASS":
             errors.append("SCORECARD.json gate_status must be PASS")
-        if card.get("batch_id") and card["batch_id"] not in batches:
+        if card.get("batch_id") not in batches:
             errors.append("SCORECARD.json batch_id disagrees with READS.csv")
     return errors
 
@@ -361,8 +366,6 @@ def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, 
     want = {}
     for c in chosen:
         read = reads.get(c["candidate_id"], {})
-        if read.get("verdict") != "VERIFIED" or read_problem(c, read):
-            errors.append(f"READS.csv holds no VERIFIED read of the claim in chunk row {len(want) + 1}")
         want[c["record_table"], c["record_id"], c["field"], c["value"]] = (
             c["url"], c["capture"], c["capture_date"], c["capture_sha256"], c["quote_offset"], c["quote"], read.get("reader_family"), read.get("reader_date"))
     applied = {r["evidence_id"]: r for r in evidence if r["created_by"] == spec["created_by"]}

@@ -182,6 +182,11 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                          "?next=%2Fq%3Fm%3Dmobile%250D%250A555-0142", "?next=%2Fq%3Fpersonal_mobile_number%3D%28216+%29+555+0142", "?mobile_number=555_0142"):
                 self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + tail)), tail)
                 self.assertIn("capture may hold", str(errors("READS.csv", capture=clean["capture"] + tail)), tail)
+            for contact in ("+44 7700 900142", "+44:7700:900142", "(+44) 7700-900142", "jane [at] acme [dot] example", "jane (at) acme.example"):
+                query = urllib.parse.urlencode({"personalMobile": contact})
+                for tail in (query, urllib.parse.urlencode({"next": "/q?" + query})):
+                    self.assertIn("url may hold", str(errors("ADMITTED.csv", url=f"{page}?{tail}")), tail)
+                    self.assertIn("reader_reason may hold", str(errors("READS.csv", reader_reason=f"see {page}?{tail}")), tail)
             for sep in ("&plus;", "%2B", "&#10;", " ) ", "%0D%0A"):
                 coded = f"see /q?m=216{sep}555{sep}0142 for parts"
                 for _ in range(5):

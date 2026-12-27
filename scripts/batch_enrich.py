@@ -66,7 +66,7 @@ FIELD_TO_CLAIM_TYPE = {
 # block obfuscated emails and redaction blocks; hold ANY "@" and ANY phone-shaped
 # number (including switchboard/toll-free/fax) or extension for manual review,
 # regardless of label, with phone digits masked from diagnostics.
-_PHONE_SEP = r"[\s\u00a0\u2007\u202f./\-\u2010-\u2015\u2212\u00b7\u2022|_\u200b-\u200f\u2060\ufeff]"
+_PHONE_SEP = r"[\s+\u00a0\u2007\u202f./\-\u2010-\u2015\u2212\u00b7\u2022|_\u200b-\u200f\u2060\ufeff]"
 _PHONE_GAP = rf"(?:{_PHONE_SEP}|[()\[\]])*"
 _PHONE_CORE = (
     rf"\+{_PHONE_GAP}\d(?:{_PHONE_GAP}\d){{6,14}}"  # any country: "+" and 7 to 15 digits
@@ -221,12 +221,12 @@ def extract_batch_digest(rows: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
-def readings(text: str) -> tuple[str, str]:
-    """The text with every layer of percent and HTML codes read, and that text with each run of marks, breaks and spaces as one space. A
-    contact is looked for in both, so neither its coding nor its punctuation matters."""
+def readings(text: str) -> tuple[str, str, str]:
+    """The text with every layer of percent and HTML codes read; that text with "+" as the space it is in a query; and with each run of
+    other marks, breaks and spaces as one space. A contact is looked for in all three, so neither its coding nor its punctuation matters."""
     while (plain := urllib.parse.unquote(html.unescape(text))) != text:
         text = plain
-    return text, " ".join(re.sub(r"[\W_]+", " ", text).split())
+    return text, text.replace("+", " "), " ".join(re.sub(r"[^\w+]+|_+", " ", text).split())
 
 
 def check_quote_privacy(quote: str) -> str:
