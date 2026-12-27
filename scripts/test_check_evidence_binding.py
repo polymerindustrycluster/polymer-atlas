@@ -2631,7 +2631,7 @@ class ItaEntryRoute(unittest.TestCase):
         return dict(dict(site_id=sid, org_id=oid, site_name="Erie plant", city="Erie", state="PA", zip="16501", street_address="88 Quillfeather Avenue", operating_status="active",
                          country="US", verification_tier="C", naics_primary="326199"), **cells)
 
-    def gate(self, claim="existence", table="sites", company="Alder Composites Inc", plant="Clearwater", addr=None, text=None, site=None, more=(), org=None, base_orgs=(), base_sites=(), detail=None, others=(), as_of=(2026, 12, 25), **cells):
+    def gate(self, claim="existence", table="sites", company="Alder Composites Inc", plant="Clearwater", addr=None, text=None, site=None, more=(), org=None, base_orgs=(), base_sites=(), detail=None, others=(), base_evs=(), as_of=(2026, 12, 25), **cells):
         """company=None quotes the establishment name alone, in the older form. others: evidence rows beside this one."""
         named = f"company_name: {company}; establishment_name: {plant}; address: {addr or self.ADDR}" if company else f"{plant}, {addr or self.ADDR}"
         site, org = site or self.site(), self.NEW if org is None else org
@@ -2642,7 +2642,7 @@ class ItaEntryRoute(unittest.TestCase):
         base = b.Index([self.site("S-OLD", "O-HELD", street_address="5 Elm St", city="Akron", state="OH", zip="44305"), *base_sites], [self.HELD, self.OTHER, *base_orgs])
         idx = b.Index([*base.sites.values(), site, *more], [self.HELD, self.OTHER, org])
         results = b.judge_all([row], idx, strict_as_of=b.date(2026, 12, 25))
-        b.check_address_routes(results, {row["evidence_id"]: row}, idx, base, [], None, [row, *others], as_of=b.date(*as_of))
+        b.check_address_routes(results, {row["evidence_id"]: row}, idx, base, base_evs, None, [row, *others], as_of=b.date(*as_of))
         return results[0]["verdict"], results[0]["reason"]
 
     def held_company(self, **kw):  # a new plant of a company the Atlas holds, at any tier and with a head office
@@ -2734,11 +2734,22 @@ class ItaEntryRoute(unittest.TestCase):
                           "https://www.osha.gov/sites/default/largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv; id=3128984", "OSHA ITA Form 300A CY2025, ITA record id, 3128984",
                           "OSHA ITA Form 300A CY2025 establishment 77 (Acme); filing no. 3128984", "OSHA ITA Form 300A, filing year 2025, line 333696",
                           self.REF.replace("3128984", "03128984").replace("333696", "7"), self.REF.replace("333696", "0333696").replace("3128984", "77"),
-                          "OSHA ITA Form 300A, filing no. 3,128,984", "OSHA ITA Form 300A CY2025, row 333,696", self.REF.replace("333696", "333 696").replace("3128984", "77"),
+                          self.REF.replace("333696", "333    696").replace("3128984", "77"), "OSHA ITA Form 300A, record 31 ...... 28984", "OSHA ITA Form 300A, filing no. 3,128,984", "OSHA ITA Form 300A CY2025, row 333,696", self.REF.replace("333696", "333 696").replace("3128984", "77"),
                           self.REF.replace("333696", "333\u202f696").replace("3128984", "77"), "OSHA ITA Form 300A, record 3 128 984", "OSHA ITA Form 300A, record 312-8984"):
                 self.assertEqual(asked(others=[dict(row, record_id="S-OLD", source_ref=older)]), ("HELD", "ita_entry_filing_cited_for_another_plant"), older)
             for apart in ("OSHA ITA Form 300A CY2025, establishment_id 3128984 (https://www.osha.gov/)", "OSHA ITA Form 300A; raw/osha/snap/raw/ita/ITA_2024.csv@333696", "EPA ECHO record id 3128984"):
                 self.assertEqual(asked(others=[dict(row, record_id="S-OLD", source_ref=apart)]), self.BOUND, apart)
+
+    def test_the_companys_own_row_may_cite_another_plants_filing(self):
+        def beside(said, base=False, ref=self.REF):
+            row = dict(ev("O-HELD", ref, "q", table="organizations", cls="government_filing"), claim_detail=said)
+            return self.held_company(**({"base_evs": [row]} if base else {"others": [row]}))
+        apart = ("HELD", "ita_entry_filing_cited_for_another_plant")
+        for said in ("quote: Harbor Rubber Products Inc, 5 Elm St, Akron, OH 44305", "naics_primary 326199", "quote: Harbor Rubber Products Inc, 188 Quillfeather Ave, Erie, PA 16501"):
+            self.assertEqual(beside(said), apart, said)
+            self.assertEqual(beside(said, base=True), apart, said)  # also when the PR edits that citation or takes it out
+        self.assertEqual(beside(f"quote: Harbor Rubber Products Inc, {self.ADDR}"), self.BOUND)
+        self.assertEqual(beside("naics_primary 326199", ref=self.REF.replace("3128984", "3128985").replace("333696", "333697")), self.BOUND)
 
     def test_the_record_starts_at_a_low_grade(self):
         for tier in ("A", "B", ""):

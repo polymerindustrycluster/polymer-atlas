@@ -812,10 +812,10 @@ def ita_citation(ref):
 
 
 def ita_prints(cited, record, row, year):
-    """Whether an older citation prints a new row's record id, or its row in a file of the same year. The wording and the spelling are not read: up to
-    three marks or spaces may stand between two digits, and zeros before them, so "012459", "12,459" and "12 459" are 12459. This can only hold more."""
+    """Whether an older citation prints a new row's record id, or its row in a file of the same year. The wording and the spelling are not read: any
+    marks or spaces may stand between two digits, and zeros before them, so "012459", "12,459" and "12 459" are 12459. This can only hold more."""
     text, digits, years = cited
-    return any(number in digits and re.search(r"(?<![0-9])(?:0[\W_]{0,3})*" + r"[\W_]{0,3}".join(number) + "(?![0-9])", text)
+    return any(number in digits and re.search(r"(?<![0-9])(?:0[\W_]*)*" + r"[\W_]*".join(number) + "(?![0-9])", text)
                for number in (record, *([row] if year in years else [])))
 
 
@@ -3068,9 +3068,9 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
     for site in base_idx.sites.values():
         base_sites[site["org_id"]].append(site)
     evidence = {ev["evidence_id"]: ev for ev in base_evs}
-    filed = []  # (record, what its citation of OSHA's files prints)
+    filed = []  # (record, its claim, what its citation of OSHA's files prints); the base too, so an edited citation hides nothing
     if any(result["reason"] == ITA_ENTRY_WAITS for result in results):
-        filed = [((ev["record_table"], ev["record_id"]), cited) for ev in head_evs if (cited := ita_citation(ev["source_ref"]))]
+        filed = [((ev["record_table"], ev["record_id"]), squash(ev["claim_detail"]), cited) for ev in [*base_evs, *head_evs] if (cited := ita_citation(ev["source_ref"]))]
     matched = Counter()
     for result in results:
         ev = evs[result["evidence_id"]]
@@ -3086,10 +3086,12 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
         elif result["reason"] == ITA_ENTRY_WAITS:
             verdict, reason = ita_entry_result(ev, base_idx, idx, as_of)
             form = ITA_COMPANY_REF.fullmatch(ev["source_ref"])
-            cited = {record for record, text in filed if ita_prints(text, form["record"], form["row"], form["year"])} if form else set()
+            place = squash(strict_quote_parts(ev)[1])
             owner = idx.sites[ev["record_id"]].get("org_id") if ev["record_table"] == "sites" else ev["record_id"]
             plant = {ev["record_id"]} if ev["record_table"] == "sites" else {s for s, r in idx.sites.items() if r.get("org_id") == owner}
-            if verdict == "PASS" and cited - {("organizations", owner)} - {("sites", s) for s in plant}:  # one filing is one plant of one company
+            mine = {("sites", s) for s in plant}  # one filing is one plant of one company; the company's own row counts as this plant's where it quotes the address
+            if verdict == "PASS" and any(record not in mine and not (record == ("organizations", owner) and f" {place} " in f" {claim} ") and ita_prints(text, form["record"], form["row"], form["year"])
+                                         for record, claim, text in filed):
                 verdict, reason = "HELD", "ita_entry_filing_cited_for_another_plant"
         else:
             continue
