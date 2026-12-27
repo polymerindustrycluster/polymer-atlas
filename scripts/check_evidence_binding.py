@@ -739,6 +739,15 @@ def ita_filing_year(ev):
     return ref["year"]
 
 
+def ita_filings(ref):
+    """What a citation of OSHA's 300A files says about which filing it is, in any wording: OSHA's record id, and the file and row it was read at.
+    An establishment_id is the plant's number over the years, not a filing's, so it is not compared."""
+    if strict_family(ref) != "osha_ita":
+        return set()
+    rows = {(name.strip().lower(), row) for names, row in re.findall(r"([^/;,@]+\.(?:csv|zip)[^/;,@]*?)(?:@| row )([0-9]+)", ref, re.I) for name in names.split("!") if name.strip()}
+    return rows | set(re.findall(r"\brecord[ _]id[ :=#]*([0-9]{2,9})\b", ref, re.I))
+
+
 def judge_ita_company(ev, idx, entry=False):
     """OSHA Form 300A rows quoting company_name, establishment_name and address (SCHEMA §4.13): a site's size_band, or the rows of a new plant or
     company, which wait for ita_entry_result (entry: it is asking). The establishment
@@ -2977,6 +2986,11 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
     for site in base_idx.sites.values():
         base_sites[site["org_id"]].append(site)
     evidence = {ev["evidence_id"]: ev for ev in base_evs}
+    filed = defaultdict(set)  # OSHA filing -> the records whose rows cite it
+    if any(result["reason"] == ITA_ENTRY_WAITS for result in results):
+        for ev in head_evs:
+            for filing in ita_filings(ev["source_ref"]):
+                filed[filing].add((ev["record_table"], ev["record_id"]))
     matched = Counter()
     for result in results:
         ev = evs[result["evidence_id"]]
@@ -2991,8 +3005,7 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
                 matched[(ev["record_id"], alias)] += 1
         elif result["reason"] == ITA_ENTRY_WAITS:
             verdict, reason = ita_entry_result(ev, base_idx, idx, as_of)
-            filing = "; ".join(ev["source_ref"].split("; ")[:2]) + ";"  # the year and OSHA's record id
-            cited = {(e["record_table"], e["record_id"]) for e in head_evs if e["source_ref"].startswith(filing)}
+            cited = set().union(*(filed[filing] for filing in ita_filings(ev["source_ref"])))
             owner = idx.sites[ev["record_id"]].get("org_id") if ev["record_table"] == "sites" else ev["record_id"]
             plant = {ev["record_id"]} if ev["record_table"] == "sites" else {s for s, r in idx.sites.items() if r.get("org_id") == owner}
             if verdict == "PASS" and cited - {("organizations", owner)} - {("sites", s) for s in plant}:  # one filing is one plant of one company
