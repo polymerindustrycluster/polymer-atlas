@@ -1041,3 +1041,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `done 2026-12-27 (PR #765, merged)` **Add the first 128 plants from OSHA filings (ATLAS-54).** 102 companies in 37 states, `tasks/osha-plants-1-2026-12-27/`. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
 
 - [ ] `claimed:claude-code 2026-12-27` **Write down the four rulings of December 27, and let a new company bring several plants (ATLAS-57, ATLAS-60).** The check changes first, with no data rows. The plants follow in their own pull requests. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Two repairs to the add-records tool (ATLAS-82).** New values go after those a record already lists, and a toll-free number spelled in letters waits for a person. No data rows. First user: the agent that adds the next batch from company websites. Check use on 2027-01-31.
