@@ -27,7 +27,11 @@ field name, text that contradicts the claim inside a field, another company with
 "Bay AVE", an unreadable ZIP, an A2LA citation behind an underscore or in a filing name variant, and a row with a cell too many or too few. The test must
 now be one the accreditation tables list, and the operator must match word for word.
 
-Follow-ups, not fixed: the read-date limit uses today's date, so a replay set to an earlier date can accept a later read. The SAM.gov route shares older checks,
+**Review round 2 (Codex, deep, December 26): REFUTE at `056cc330`, two gaps left.** "Way Bay AV" still passed against "Way Bay AVE", so the street must now match word for word.
+A cell under an extra named column went unread, so the evidence row and the three accreditation tables must have exactly their own columns. Two follow-ups are fixed as well: the filing
+name test now uses the real marker, and a SAM.gov identifier that happens to contain "A2LA" is judged as before.
+
+Follow-ups, not fixed: a second site recorded as "123 Main St Bay 2" does not hold a certificate for "123 Main St"; the read-date limit uses today's date, so a replay set to an earlier date can accept a later read. The SAM.gov route shares older checks,
 so it can still pass an unreadable site ZIP and "Bay AV" against "Bay AVE", and a filing name variant can still carry a SAM.gov citation.
 
 ## What it cannot see

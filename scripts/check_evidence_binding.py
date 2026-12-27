@@ -180,6 +180,12 @@ PROGRAM_ECOSYSTEM_TABLES = {"ecosystem", "programs"}
 PROGRAM_ECOSYSTEM_CLAIMS = {"existence", "scope", "address"}
 
 
+LAB_HEADERS = (("accreditation_id", "site_id", "accreditor", "certificate_number", "standard", "scope_date", "valid_to", "source_ref", "observed_date",
+                "withdrawn_date", "created_by", "commercial_code", "commercial_source", "commercial_observed_date"),
+               ("scope_method_id", "accreditation_id", "method_id", "material", "restrictions", "page", "created_by"),
+               ("method_id", "standard_code", "name", "family", "aliases", "source_ref", "observed_date", "created_by"))  # SCHEMA §4.25
+
+
 class Index:
     """Index records by their declared table, with a shared organization index for foreign keys."""
 
@@ -194,8 +200,8 @@ class Index:
         for link in links:
             if link["registry"] == "SEC_CIK" and not link.get("site_id"):
                 self.sec_ciks[link["org_id"]].add(link["registry_id"])
-        whole = lambda table: [r for r in table if None not in r and None not in r.values()]  # a short or long row is not read
-        accreditations, scopes, methods = map(whole, labs)
+        accreditations, scopes, methods = ([r for r in table if set(r) - {"_at"} == set(header) and None not in r.values()]  # no cell more or less than the header
+                                           for table, header in zip(labs, LAB_HEADERS))
         names, tests = {m["method_id"]: m["name"] for m in methods}, defaultdict(set)
         for s in scopes:
             tests[s["accreditation_id"]].add(names.get(s["method_id"]))
@@ -717,14 +723,7 @@ A2LA_REF = re.compile(r"A2LA certificate (?P<number>[0-9]{4}\.[0-9]{2}), scope d
 A2LA_DETAIL = re.compile(r"accredited tests; quote: operator: (?P<operator>[A-Za-z0-9][A-Za-z0-9 .,&'()/#+-]*); "
                          r"address: (?P<street>[A-Za-z0-9][A-Za-z0-9 .&'()/#+-]*), [A-Za-z][A-Za-z .'-]*, [A-Z]{2} (?P<zip>[0-9]{5}); "
                          r"field: (?:MECHANICAL|CHEMICAL|THERMAL|ELECTRICAL); test: (?P<test>[^;:]+)")
-A2LA_ANYWHERE = re.compile(r"a2la", re.I)
-
-
-def after_street(s):
-    """The words after a line's street suffix ("123 Main St Bay AV" -> bay av). street_spelling reads a suffix word there as a street's."""
-    words = [w.strip(".,") for w in fold(s).split()]
-    kinds = ({*SUFFIX} | {*SUFFIX.values()}) - DIRECTIONS - {k for k, v in SUFFIX.items() if v in DIRECTIONS}
-    return next((words[i + 1:] for i, w in enumerate(words) if i > 1 and w in kinds), words)
+A2LA_ANYWHERE = re.compile(r"a2la\W*cert|raw/lab-finder/", re.I)  # not the bare letters: a SAM.gov UEI can hold them
 
 
 def judge_a2la(ev, rec, idx):
@@ -734,7 +733,8 @@ def judge_a2la(ev, rec, idx):
     if (ev["record_table"], ev["claim_type"], ev["source_class"]) != ("sites", "scope", "registry"):
         return "UNINSPECTABLE", "a2la_claim_not_site_scope", {}
     ref, form = A2LA_REF.fullmatch(ev["source_ref"]), A2LA_DETAIL.fullmatch(ev["claim_detail"])
-    if not ref or not form or ev.get("notes") or ev.get("address_role") or None in ev or None in ev.values():  # free text could contradict the quote unread
+    if (set(ev) - {"_at"} != set(EVIDENCE_HEADER) or None in ev.values()  # a cell more or less than the header, or free text, could contradict the quote unread
+            or not ref or not form or ev["notes"] or ev["address_role"]):
         return "UNINSPECTABLE", "a2la_form", {}
     scope, valid, read = _iso_date(ref["scope"]), _iso_date(ref["valid"]), _iso_date(ev.get("observed_date") or "")
     if not scope or not valid or not read or not scope <= read <= date.today():  # observed_date: the day the certificate was read
@@ -749,8 +749,8 @@ def judge_a2la(ev, rec, idx):
     street = rec.get("street_address")
     if street and street_spelling(form["street"]) != street_spelling(street):
         return "FAIL", "street_differs", {}  # the whole street, unit included
-    if after_street(form["street"]) != after_street(street):
-        return "HELD", "held_for_reading:a2la_words_after_street_differ", {}
+    if re.findall(r"[^\s.,]+", fold(form["street"])) != re.findall(r"[^\s.,]+", fold(street)):
+        return "HELD", "held_for_reading:a2la_street_not_held_as_printed", {}  # street_spelling reads "Bay AV" and "Bay AVE" alike
     if not record_zip5(rec.get("zip")) or not record_zip5(form["zip"]):
         return "HELD", "held_for_reading:a2la_zip_not_read", {}
     if any((s.get("state"), record_zip5(s.get("zip"))) in ((rec.get("state"), z) for z in (record_zip5(rec["zip"]), ""))

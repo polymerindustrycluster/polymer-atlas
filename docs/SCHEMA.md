@@ -2424,7 +2424,7 @@ as the certificate prints them, with no ";" or ":" inside a value. `operator` is
 `accreditation_scope_methods` (§4.25) holds the full list.
 The binding gate passes a row only if the form is exact, the certificate had not expired when read, and the number, both dates and the test's name
 equal an accreditation of the same site in the §4.25 tables that is not withdrawn. The operator must be a name the company holds, word for word,
-corporate ending included. The whole street must equal the site's, and any words after the street name must be the same words. Both ZIPs must be
+corporate ending included. The whole street must equal the site's word for word too ("Ave" for "Avenue" is HELD). Both ZIPs must be
 readable and equal. The row is HELD if another site stands at the same street in the same ZIP, or in the same state with no ZIP. The strict filing checks below also
 apply. A citation that names A2LA behind another agency's name never passes. The accreditation match is a consistency check, because one change can
 write both rows. The gate cannot read the PDF: the task's `check.py` finds the operator, street, dates, field and test in the stored file, named by
