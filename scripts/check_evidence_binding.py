@@ -726,8 +726,8 @@ A2LA_DETAIL = re.compile(r"accredited tests; quote: operator: (?P<operator>[A-Za
 
 
 def names_a2la(src):
-    """True when a citation holds the letters A2LA anywhere but inside a SAM.gov UEI, which may hold them by chance."""
-    return "a2la" in re.sub(r"\bUEI [A-Z0-9]{12}\b", "", src).lower()
+    """True when a citation names A2LA, by its letters, its full name or the folder of its PDFs. A SAM.gov UEI may hold the letters by chance."""
+    return bool(re.search(r"a2la|laborator\w*\W+accredit|raw/lab-finder/", re.sub(r"\bUEI [A-Z0-9]{12}\b", "", src), re.I))
 
 
 def judge_a2la(ev, rec, idx):

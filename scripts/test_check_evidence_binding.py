@@ -2475,7 +2475,8 @@ class A2laCertificateRoute(unittest.TestCase):
         self.assertEqual(b.filing_variant_result(variant, self.index(), self.index(), {}, {("O-ONE", "Harbor Works (OSHA filing name)")}),
                          ("FAIL", "filing_variant_claim_or_agency"))
         self.assertEqual(self.verdict(src="ANAB " + self.SRC[5:]), ("UNINSPECTABLE", "unknown_source_family"))
-        for words in ("A2LA testing certificate 0999.03", "A2LA accreditation certificate 0999.03", "source_a2la 0999.03", "A2LAcertificate 0999.03"):
+        for words in ("A2LA testing certificate 0999.03", "A2LA accreditation certificate 0999.03", "source_a2la 0999.03", "A2LAcertificate 0999.03",
+                      "American Association for Laboratory Accreditation certificate 0999.03", "certificate 0999.03 (raw/lab-finder/x/scope.pdf)"):
             for agency in ("FMCSA Company Census", "USAspending bulk", "SAM.gov public extract 2026-11-01, UEI FQP4SFFNHFE5"):
                 self.assertEqual(self.verdict(src=f"{agency}; {words} (raw/echo/x/y.csv@7)"), ("UNINSPECTABLE", "a2la_mixed_citation"), (agency, words))
             self.assertEqual(b.filing_variant_result(dict(variant, source_ref=f"OSHA inspection 123456; {words}"), self.index(), self.index(), {},

@@ -32,7 +32,10 @@ A cell under an extra named column went unread, so the evidence row and the thre
 name test now uses the real marker, and a SAM.gov identifier that happens to contain "A2LA" is judged as before.
 
 **Review round 3 (Codex, deep, December 26; the owner allowed it): REFUTE at `699df24e`.** Both gaps are closed, but the SAM.gov change let "A2LA testing certificate" pass behind another
-agency's name. The letters A2LA now stop such a citation wherever they stand, except inside a SAM.gov identifier. The missed wordings are planted tests.
+agency's name. The missed wordings are planted tests.
+
+**Review round 4 (Codex, deep): REFUTE at `2a3cf966`.** The repair had dropped the check on the PDF's folder. Another agency's citation is now refused if it holds the letters A2LA
+(outside a SAM.gov identifier), the accreditor's full name, or the folder `raw/lab-finder/`. A SAM.gov file name that holds the letters by chance is refused too: it fails safe.
 
 Follow-ups, not fixed: a second site recorded as "123 Main St Bay 2" does not hold a certificate for "123 Main St"; the read-date limit uses today's date, so a replay set to an earlier date can accept a later read. The SAM.gov route shares older checks,
 so it can still pass an unreadable site ZIP and "Bay AV" against "Bay AVE", and a filing name variant can still carry a SAM.gov citation.
