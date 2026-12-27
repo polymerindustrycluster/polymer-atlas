@@ -769,7 +769,7 @@ def judge_a2la(ev, rec, idx):
 # OSHA Form 300A size_band rows that bind on the filing's company field (SCHEMA §4.13, v1.24.4; owner ruling 2026-12-24).
 ITA_COMPANY_PREFIX = "OSHA ITA Form 300A CY"
 ITA_COMPANY_FAMILY = (ITA_COMPANY_PREFIX, "labelled", ("company_name",), "address", "facility")  # only judge_ita_company reaches it
-ITA_COMPANY_REF = re.compile(r"OSHA ITA Form 300A CY(?P<year>20[0-9]{2}); ITA record id (?P<record>[0-9]{2,9}); filing year (?P=year); "
+ITA_COMPANY_REF = re.compile(r"OSHA ITA Form 300A CY(?P<year>20[0-9]{2}); ITA record id (?P<record>[1-9][0-9]{1,8}); filing year (?P=year); "
                              r"raw/osha/(?=[^@]*(?P=year))(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:csv!|zip![A-Za-z0-9._ -]+\.csv)@(?P<row>[1-9][0-9]*)")
 FILE_YEAR = re.compile(r"(?<![0-9])20[0-9]{2}(?![0-9])")  # the first year in OSHA's file names is the filing year: "..._2024_through_12-31-2025.csv"
 ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" or ":" inside a value, so nothing can sit unread beside a checked field
@@ -808,7 +808,8 @@ def ita_numbers(ref):
     the plant's number over the years, not a filing's, so it is left out."""
     if strict_family(ref) != "osha_ita":
         return set()
-    numbers = set(re.findall(r"[0-9]+", re.sub(r"establishment[ _]*(?:id)?[ :=,#]*[0-9]+", " ", ref, flags=re.I)))
+    text = re.sub(r"establishment[ _]*(?:id)?[ :=,#]*[0-9]+", " ", ref, flags=re.I)
+    numbers = {str(int(n)) for n in re.findall(r"\d+", text) + re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d)", "", text))}  # "012459" and "12,459" are 12459
     return numbers | {(year, n) for year in FILE_YEAR.findall(ref) for n in numbers}
 
 

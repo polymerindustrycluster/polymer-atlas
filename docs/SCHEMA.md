@@ -2455,7 +2455,7 @@ that does not fit the hours. For a plant that the Atlas already holds, no other 
 the base and the head revision, so these two routes serve only records that are new in the PR.
 *A new plant.* The company field may also prove a new plant, by four claims: `existence`, `address`, `code` and `liveness`. The row is the company row
 above, but `claim_detail` opens with one of these texts in place of the band: `plant at this street`, `physical site street`,
-`naics_primary <code>` (every code equals the record's, and a new company's equals its plant's) or `in operation during <filing year>`. The hold signs above apply unchanged. `scope`, `parent` and
+`naics_primary <code>` (every code equals the record's, and a new company's equals its plant's) or `in operation during <filing year>`. The `address` row carries `address_role=physical`; the others leave it blank. The hold signs above apply unchanged. `scope`, `parent` and
 `activity` are not in the ruling for a plant and never rest on the company field.
 *A new company.* A company in any state may enter on the filing for its one plant. Its `existence`, `code` and `liveness` rows take the same form.
 Where the plant field also holds the company's own name, it may add `scope`, opening `NAICS <code> as filed, no capability inference`, and `activity`, opening
@@ -2464,7 +2464,7 @@ company holds exactly one plant, and that plant is new and active in the United 
 A later PR may fill them from a source that shows the head office.
 *Both.* The quoted name is the operator's own legal, trade or former name, and no other Atlas company holds it. The street, city, state and ZIP equal the plant's, and the plant holds a ZIP. The new
 records are at tier C or U, and `tier_effect` is `supports_C` or `supports_U` to match. The gate HOLDS a plant at a street where the Atlas holds any other site, open or
-closed, and a filing that a row for another plant or company cites, in any wording: it looks for OSHA's record id, and for the row number beside the same year, anywhere in an older OSHA citation. An older row that gives only
+closed, and a filing that a row for another plant or company cites, in any wording: it looks for OSHA's record id, and for the row number beside the same year, anywhere in an older citation of OSHA's 300A files, leading zeros and commas aside. An older row that gives only
 the plant's `establishment_id` names no filing, so only the street test covers it. The gate cannot see OSHA's other filings, so the batch must hold an address where another company files, a filing whose `establishment_id` a row for another record cites, and a company that files for more than one plant.
 A new company in Ohio with its own name in the plant field still passes by the older organization rule below, which has no tier or `hq_` test.
 
