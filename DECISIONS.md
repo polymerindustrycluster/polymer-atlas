@@ -1669,3 +1669,11 @@ Asked as multiple choice, in two sessions. The text after each quoted answer is 
   number may still stay in a quote after human review; a held row is marked for manual review, not labeled prohibited
   PII).
 - **Decided by:** the repo owner, in session, 2026-12-26 (PR #734 round 4).
+
+## 2026-12-27 · Batch enrichment tool: one last check, then only real gaps stop it
+
+- **Decision:** "One last check, then merge (Recommended)". OpenAI checks the last privacy fix of PR #734. From then on, only a hidden contact found on a real page or in
+  Atlas data stops it. A disguise that a reviewer makes up goes on the board. For this tool, this ends the exception for made-up personal-data cases in the ruling
+  "Only real gaps block" of the same day.
+- **The risk the owner was told:** an odd disguise could get past the filter, and the person who reads the quotes would have to catch it.
+- **Decided by:** the repo owner, in session, 2026-12-27.
