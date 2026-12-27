@@ -70,14 +70,20 @@ ROLE_LOCAL_PARTS = {
     "orders", "help", "careers", "hr", "jobs", "media", "press", "webmaster",
     "admin", "billing", "accounting", "quality", "compliance", "marketing",
 }
-_PHONE_SEP = r"[\s\u00a0\u2007\u202f./\-\u2010-\u2015\u2212]"
+_PHONE_SEP = r"[\s\u00a0\u2007\u202f./\-\u2010-\u2015\u2212\u00b7\u2022|_\u200b-\u200f\u2060\ufeff]"
+_PHONE_GAP = rf"(?:{_PHONE_SEP}|[()\[\]])*"
 _PHONE_CORE = (
-    rf"(?:\+?1{_PHONE_SEP}*)?"
-    rf"(?:\(\d{{3}}\){_PHONE_SEP}*|\d{{3}}{_PHONE_SEP}+)(?:\d{{3}}{_PHONE_SEP}+\d{{4}}|\d{{7}})"
-    rf"|(?:\+?1{_PHONE_SEP}*)?\d{{10}}"
+    rf"\+{_PHONE_GAP}\d(?:{_PHONE_GAP}\d){{6,14}}"  # any country: "+" and 7 to 15 digits
+    rf"|(?:\+?1{_PHONE_SEP}*)?\(?\d{{3}}\)?{_PHONE_SEP}*\d{{3}}{_PHONE_SEP}*\d{{4}}"
 )
 PHONE_NUM_PATTERN = rf"(?<!\d)(?:{_PHONE_CORE})(?!\d)"
 PHONE_NUM_RE = re.compile(PHONE_NUM_PATTERN)
+# A local or foreign number without "+": 7 to 15 digits soon after a word that introduces one ("cell phone: 555-0142").
+PHONE_LABELLED_RE = re.compile(
+    rf"(?P<label>\b(?:(?:tele|cell|mobile)?phones?|tel|cell(?:ular)?|mob(?:ile)?|direct|dial|calls?|text|fax|home|office|whatsapp)\b[^\d\n]{{0,20}}?)"
+    rf"\d(?:{_PHONE_GAP}\d){{6,14}}(?!\d)",
+    re.I,
+)
 EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})(?![A-Za-z0-9._%+-])")
 # Catches [at]/(at)/{at} with dot or [dot]/(dot)/., and bare "user at domain dot tld".
 OBFUSCATED_EMAIL_RE = re.compile(
@@ -234,7 +240,7 @@ def check_quote_privacy(quote: str) -> str:
         local = m.group(1).lower()
         if local not in ROLE_LOCAL_PARTS:
             return "quote_contains_individual_email"
-    if PHONE_EXT_RE.search(quote) or PHONE_NUM_RE.search(quote):
+    if PHONE_EXT_RE.search(quote) or PHONE_NUM_RE.search(quote) or PHONE_LABELLED_RE.search(quote):
         return "manual_review_phone_number_in_quote"
     if BARE_EXT_RE.search(quote):
         return "manual_review_phone_extension_in_quote"
@@ -256,6 +262,7 @@ def mask_pii(text: str) -> str:
     out = PHONE_EXT_RE.sub("[redacted-phone]", out)
     out = BARE_EXT_RE.sub("[redacted-ext]", out)
     out = PHONE_NUM_RE.sub("[redacted-phone]", out)
+    out = PHONE_LABELLED_RE.sub(r"\g<label>[redacted-phone]", out)
     return out
 
 
@@ -679,9 +686,10 @@ def cmd_ingest_extract(args) -> int:
                 reason = ceb.norm_space(str(claim.get("reason") or ""))
 
                 def drop(why: str):
+                    # Mask, then cut: a number that crosses the cut must not leave its first digits.
                     dropped.append({"custom_id": cid, "record_table": table, "record_id": rid,
-                                    "field": field, "value": value, "url": meta["url"],
-                                    "quote": mask_pii(quote[:160]), "drop_reason": why})
+                                    "field": mask_pii(field), "value": mask_pii(value), "url": meta["url"],
+                                    "quote": mask_pii(quote)[:160], "drop_reason": mask_pii(why)})
 
                 if field not in SUPPORTED_FIELDS:
                     drop(f"unsupported_field:{field}")
@@ -744,7 +752,7 @@ def cmd_ingest_extract(args) -> int:
                     "quote": quote,
                     "builder_family": builder_family,
                     "builder_model": args.builder_model,
-                    "extract_reason": reason,
+                    "extract_reason": mask_pii(reason),
                 })
 
     out_dir = Path(args.out_dir)

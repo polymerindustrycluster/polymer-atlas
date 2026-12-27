@@ -777,6 +777,24 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             "Call 330\u202f555\u202f0142 for custom injection molding quotes.",
             "For custom injection molding call our line 330-555-0142 x441",
             "For custom injection molding call our line 330-555-0142 ext. 441",
+            # Other countries, and local numbers with no area code
+            "Call Jane Doe, mobile: +44 7700 900142 for quotes",
+            "Call Jane Doe, mobile: +49 171 5550142 for quotes",
+            "Reach our plant at +44 (0)20 7946 0142 for quotes.",
+            "Reach our plant at +33 1 99 00 01 42 or online.",
+            "Reach our plant at +86-21-5550-0142 for quotes.",
+            "Call Jane Doe, cell phone: 555-0142",
+            "Call Jane Doe, mobile: 555 0142",
+            "Direct line for quotes 555.0142",
+            "Mobile 07700 900142 for quotes",
+            # A missing bracket, a missing first separator, and unusual separators
+            "Call (330 555-0142 for custom injection molding quotes.",
+            "Call 330) 555-0142 for custom injection molding quotes.",
+            "Call 330555-0142 for custom injection molding quotes.",
+            "Reach us: 330\u00b7555\u00b70142",
+            "Reach us: 330 \u2022 555 \u2022 0142",
+            "Reach us: 330|555|0142 or 330_555_0142",
+            "Reach us: 330\u200b-555\u200b-0142",
         ]
         for s in phone_hold_samples:
             self.assertEqual(be.check_quote_privacy(s), "manual_review_phone_number_in_quote", f"Expected manual review hold for: {s!r}")
@@ -812,6 +830,10 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             "Registered under EIN 12-3456789 in Akron, OH 44308-1234.",
             "Updated 2026-12-26 for ISO 9001:2015 molding operations.",
             "Fuel cell housings and direct sales to automotive OEMs.",
+            "Our office opened in 1987 with 42 people and 12 presses.",
+            "Direct extrusion of 3 to 48 inch pipe at +/- 0.005 in.",
+            "Cell cast acrylic sheet, 48 x 96 in, 0.118 to 4.000 thick.",
+            "Call for quotes on 1,000 to 250,000 parts a year.",
         ):
             self.assertEqual(be.check_quote_privacy(s), "", f"Unexpected hold on clean quote: {s!r}")
         self.assertIn("110000388633", be.mask_pii("EPA FRS registry ID 110000388633 at our Akron plant."))
@@ -986,6 +1008,9 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                      "quote": "Contact john.smith@acmepolymer.com for custom injection molding quotes today.", "reason": "pii"},
                     {"field": "processes", "value": "injection_molding", "scope": "record",
                      "quote": "Call Mob: 330-555-0199 for blow molding engineering support right away.", "reason": "phone"},
+                    # A number that crosses the 160-character cut, and one in a value that is not in the vocabulary
+                    {"field": "processes", "value": "call +44 7700 900142", "scope": "record",
+                     "quote": "x" * 146 + " Call 330-555-0142 now", "reason": "cut"},
                 ]})}]}}]},
             }) + "\n", encoding="utf-8")
             be.main(["--repo-root", str(repo), "ingest-extract", "--manifest", str(wp_dir / "EXTRACT_MANIFEST.csv"),
@@ -994,6 +1019,8 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             dropped_raw = (wp_dir / "DROPPED_EXTRACT.csv").read_text(encoding="utf-8")
             self.assertNotIn("john.smith@acmepolymer.com", dropped_raw)
             self.assertNotIn("330-555-0199", dropped_raw)
+            self.assertNotIn("330-555", dropped_raw)
+            self.assertNotIn("7700", dropped_raw)
             self.assertIn("[redacted-email]", dropped_raw)
             self.assertIn("[redacted-phone]", dropped_raw)
 
