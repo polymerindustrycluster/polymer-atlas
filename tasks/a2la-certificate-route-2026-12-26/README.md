@@ -9,8 +9,8 @@ for one, so no such row could pass. This adds the route. No evidence row or data
 
 | File | Change |
 |---|---|
-| `scripts/check_evidence_binding.py` | One source family and `judge_a2la`; the filing checks learn its number and date; `Index` loads `lab_accreditations` |
-| `scripts/test_check_evidence_binding.py` | `A2laCertificateRoute`, 9 tests |
+| `scripts/check_evidence_binding.py` | One source family and `judge_a2la`; the filing checks learn its number and date; `Index` loads the accreditation tables; a filing name variant refuses an A2LA citation |
+| `scripts/test_check_evidence_binding.py` | `A2laCertificateRoute`, 12 tests |
 | `docs/SCHEMA.md` | v1.24.9, §4.13: the row format and rules |
 | `DECISIONS.md` | Ruling 1 of December 26 is in force |
 
@@ -18,9 +18,17 @@ for one, so no such row could pass. This adds the route. No evidence row or data
 
 Each is a planted test: a claim other than a site's scope, another source class, a calibration scope, free text beside the quote, a missing or
 extra field, a citation with a part missing or altered, an A2LA citation behind another agency's name, a read date before the scope or in the
-future, a certificate that had expired when read, a scope older than ten years, and a certificate whose number, dates or site differ from
-`lab_accreditations` or that is withdrawn there. A wrong name, street, unit, city or ZIP, a parent's name, a lab label in place of the operator, and
-an address that fits two sites also fail. One test switches `judge_a2la` off and shows that the defects it owns then pass.
+future, a certificate that had expired when read, a scope older than ten years, and a certificate whose number, dates, test or site differ from
+the accreditation tables or that is withdrawn there. A wrong name, street, unit, city or ZIP, a parent's name, a lab label in place of the operator, and
+a street with a second site on it do not pass either. One test switches `judge_a2la` off and shows that the defects it owns then pass.
+
+**Review round 1 (Codex, deep, December 26): REFUTE at `d86e85f7`, seven false passes.** All seven are now planted tests: a calibration scope under a longer
+field name, text that contradicts the claim inside a field, another company with the same name but a different ending at the same street, "Bay AV" against
+"Bay AVE", an unreadable ZIP, an A2LA citation behind an underscore or in a filing name variant, and a row with a cell too many or too few. The test must
+now be one the accreditation tables list, and the operator must match word for word.
+
+Follow-ups, not fixed: the read-date limit uses today's date, so a replay set to an earlier date can accept a later read. The SAM.gov route shares older checks,
+so it can still pass an unreadable site ZIP and "Bay AV" against "Bay AVE", and a filing name variant can still carry a SAM.gov citation.
 
 ## What it cannot see
 

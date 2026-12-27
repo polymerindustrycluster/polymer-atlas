@@ -183,7 +183,7 @@ PROGRAM_ECOSYSTEM_CLAIMS = {"existence", "scope", "address"}
 class Index:
     """Index records by their declared table, with a shared organization index for foreign keys."""
 
-    def __init__(self, sites, orgs, ecosystem=(), programs=(), links=(), accreditations=()):
+    def __init__(self, sites, orgs, ecosystem=(), programs=(), links=(), labs=((), (), ())):
         self.sites = {s["site_id"]: s for s in sites}
         self.tables = {"sites": self.sites, "organizations": {o["org_id"]: o for o in orgs},
                        "ecosystem": {o["org_id"]: o for o in ecosystem},
@@ -194,14 +194,19 @@ class Index:
         for link in links:
             if link["registry"] == "SEC_CIK" and not link.get("site_id"):
                 self.sec_ciks[link["org_id"]].add(link["registry_id"])
-        self.accreditations = {tuple(a[k] for k in ("site_id", "accreditor", "certificate_number", "scope_date", "valid_to"))
-                               for a in accreditations if not a["withdrawn_date"]}
+        whole = lambda table: [r for r in table if None not in r and None not in r.values()]  # a short or long row is not read
+        accreditations, scopes, methods = map(whole, labs)
+        names, tests = {m["method_id"]: m["name"] for m in methods}, defaultdict(set)
+        for s in scopes:
+            tests[s["accreditation_id"]].add(names.get(s["method_id"]))
+        self.accreditations = {tuple(a[k] for k in ("site_id", "accreditor", "certificate_number", "scope_date", "valid_to")): tests[a["accreditation_id"]]
+                               for a in accreditations if not a["withdrawn_date"]}  # -> the names of its tests
 
     @classmethod
     def load(cls, ref=None):
         return cls(rows(ref, "sites_*.csv"), rows(ref, "organizations_*.csv"),
                    rows(ref, "ecosystem.csv"), rows(ref, "programs.csv"), rows(ref, "registry_links.csv"),
-                   rows(ref, "lab_accreditations.csv"))
+                   [rows(ref, f"{t}.csv") for t in ("lab_accreditations", "accreditation_scope_methods", "test_methods")])
 
     def record(self, table, rid):
         return self.tables.get(table, {}).get(rid)
@@ -708,31 +713,49 @@ def judge_sam(ev, rec, quote):
 A2LA_PREFIX = "A2LA certificate "
 A2LA_REF = re.compile(r"A2LA certificate (?P<number>[0-9]{4}\.[0-9]{2}), scope dated (?P<scope>[0-9]{4}-[0-9]{2}-[0-9]{2}), valid to "
                       r"(?P<valid>[0-9]{4}-[0-9]{2}-[0-9]{2}) \(raw/lab-finder/(?:[A-Za-z0-9_-]+/)+[A-Za-z0-9_-]+\.pdf\)")
-# The whole claim in one form, no ";" or ":" inside a value. A calibration scope states no test of a material or a product.
-A2LA_DETAIL = re.compile(r"accredited tests; quote: operator: [A-Za-z0-9][A-Za-z0-9 .,&'()/#+-]*; (?:laboratory: [A-Za-z0-9][A-Za-z0-9 .,&'()/#+-]*; )?"
-                         r"address: (?P<street>[A-Za-z0-9][A-Za-z0-9 .&'()/#+-]*), [A-Za-z][A-Za-z .'-]*, [A-Z]{2} [0-9]{5}; "
-                         r"field: (?!CALIBRATION)[A-Z][A-Z &/-]*; test: [A-Za-z][A-Za-z0-9 .,&'()/#+-]*")
-A2LA_ANYWHERE = re.compile(r"\ba2la\b", re.I)
+# The whole claim in one form, no ";" or ":" inside a value. Four testing fields: a calibration scope states no test of a material or a product.
+A2LA_DETAIL = re.compile(r"accredited tests; quote: operator: (?P<operator>[A-Za-z0-9][A-Za-z0-9 .,&'()/#+-]*); "
+                         r"address: (?P<street>[A-Za-z0-9][A-Za-z0-9 .&'()/#+-]*), [A-Za-z][A-Za-z .'-]*, [A-Z]{2} (?P<zip>[0-9]{5}); "
+                         r"field: (?:MECHANICAL|CHEMICAL|THERMAL|ELECTRICAL); test: (?P<test>[^;:]+)")
+A2LA_ANYWHERE = re.compile(r"a2la", re.I)
+
+
+def after_street(s):
+    """The words after a line's street suffix ("123 Main St Bay AV" -> bay av). street_spelling reads a suffix word there as a street's."""
+    words = [w.strip(".,") for w in fold(s).split()]
+    kinds = ({*SUFFIX} | {*SUFFIX.values()}) - DIRECTIONS - {k for k, v in SUFFIX.items() if v in DIRECTIONS}
+    return next((words[i + 1:] for i, w in enumerate(words) if i > 1 and w in kinds), words)
 
 
 def judge_a2la(ev, rec, idx):
-    """A2LA certificate rows, `accredited tests; quote: operator: X; laboratory: Y; address: STREET, CITY, ST ZIP; field: MECHANICAL; test: Z`
-    (SCHEMA §4.13). A site's scope only. `laboratory` is the lab's own label, optional and never the operator. The number and dates must
-    equal a live lab_accreditations row at the same site. Returns a verdict, or None for the name, street and locality legs to judge."""
+    """A2LA certificate rows, `accredited tests; quote: operator: X; address: STREET, CITY, ST ZIP; field: MECHANICAL; test: Z`
+    (SCHEMA §4.13). A site's scope only. The number, dates and test must equal a live accreditation at the same site (§4.25). Returns a verdict,
+    or None for the name, street and locality legs to judge."""
     if (ev["record_table"], ev["claim_type"], ev["source_class"]) != ("sites", "scope", "registry"):
         return "UNINSPECTABLE", "a2la_claim_not_site_scope", {}
     ref, form = A2LA_REF.fullmatch(ev["source_ref"]), A2LA_DETAIL.fullmatch(ev["claim_detail"])
-    if not ref or not form or ev.get("notes") or ev.get("address_role"):  # free text could contradict the quote unread
+    if not ref or not form or ev.get("notes") or ev.get("address_role") or None in ev or None in ev.values():  # free text could contradict the quote unread
         return "UNINSPECTABLE", "a2la_form", {}
     scope, valid, read = _iso_date(ref["scope"]), _iso_date(ref["valid"]), _iso_date(ev.get("observed_date") or "")
     if not scope or not valid or not read or not scope <= read <= date.today():  # observed_date: the day the certificate was read
         return "UNINSPECTABLE", "a2la_dates", {}
     if valid < read:
         return "FAIL", "a2la_expired_when_read", {}
-    if (ev["record_id"], "A2LA", ref["number"], ref["scope"], ref["valid"]) not in idx.accreditations:
+    tests = idx.accreditations.get((ev["record_id"], "A2LA", ref["number"], ref["scope"], ref["valid"]), ())
+    if form["test"] not in tests:
         return "HELD", "held_for_reading:a2la_no_matching_accreditation", {}
-    if rec.get("street_address") and street_spelling(form["street"]) != street_spelling(rec["street_address"]):
+    if squash(form["operator"]) not in idx.own_texts(rec.get("org_id")):
+        return "HELD", "held_for_reading:a2la_operator_not_held_as_printed", {}  # "Acme Inc" and "Acme LLC" can share a street
+    street = rec.get("street_address")
+    if street and street_spelling(form["street"]) != street_spelling(street):
         return "FAIL", "street_differs", {}  # the whole street, unit included
+    if after_street(form["street"]) != after_street(street):
+        return "HELD", "held_for_reading:a2la_words_after_street_differ", {}
+    if not record_zip5(rec.get("zip")) or not record_zip5(form["zip"]):
+        return "HELD", "held_for_reading:a2la_zip_not_read", {}
+    if any((s.get("state"), record_zip5(s.get("zip"))) in ((rec.get("state"), z) for z in (record_zip5(rec["zip"]), ""))
+           for s in (idx.sites[i] for i in idx.street_sites(quote_street(form["street"])) - {ev["record_id"]})):
+        return "HELD", "held_for_reading:a2la_another_site_at_the_street", {}  # the certificate does not say which one
     return None
 
 
@@ -2905,7 +2928,7 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
     if (not sep or not name or (rid, marker) not in additions or ev["source_class"] != "government_filing"
             or (ev["record_table"], ev["claim_type"]) != ("organizations", "existence")
             or name[2] != filing_agency(ev["source_ref"]) or not FILING_LOCATOR.search(ev["source_ref"])
-            or (ev.get("address_role") or "") not in PHYSICAL_ROLES):
+            or (ev.get("address_role") or "") not in PHYSICAL_ROLES or A2LA_ANYWHERE.search(ev["source_ref"])):
         return "FAIL", "filing_variant_claim_or_agency"
     if not base_idx.record("organizations", rid):
         return "HELD", "filing_variant_org_not_held"
