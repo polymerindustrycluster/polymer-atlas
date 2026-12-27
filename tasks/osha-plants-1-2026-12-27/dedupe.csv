@@ -1,0 +1,421 @@
+id,query_domain,query_name,query_street,query_city,query_state,query_zip,stop_at_step,hits
+ITA-0009,https://www.valleyviewind.com/,Valley View Industries,13834 Kostner Avenue,Crestwood,IL,60418,none,
+ITA-0011,https://www.northern-coatings.com/,Northern Coatings & Chemical Co.,705 6th Avenue,Menominee,MI,49858,none,
+ITA-0014,http://www.reliablerubbersales.com/,"Reliable Products, Inc.",65 River Drive,Lobelville,TN,37097,none,
+ITA-0027,https://www.bostik.com/,"Bostik, Inc.",1132 W. Watertown Plank Road,Wauwatosa,WI,53226,1,step 1: ORG-000683; step 2: ORG-000683; step 5: SITE-004751; step 5: SITE-004750; step 5: SITE-001532; step 5: SITE-004472
+ITA-0028,https://www.bostik.com/,"Bostik, Inc.",7401 Intermodal Drive,Louisville,KY,40258,1,step 1: ORG-000683; step 2: ORG-000683; step 5: SITE-004751; step 5: SITE-004750; step 5: SITE-001532; step 5: SITE-004472
+ITA-0029,https://www.bostik.com/,"Bostik, Inc.",2000 Nolte Drive,Paulsboro,NJ,08066,1,step 1: ORG-000683; step 2: ORG-000683; step 5: SITE-004751; step 5: SITE-004750; step 5: SITE-001532; step 5: SITE-004472
+ITA-0036,https://pfccases.com/,The Plastic Forming Company,20 South Bradley Road,Woodbridge,CT,06525,1,step 1: ORG-000487; step 2: ORG-000487
+ITA-0037,https://www.americanfilmandprinting.com/,"American Film & Printing, Ltd.",502 E. Shelton St.,Alvarado,TX,76009,none,
+ITA-0043,https://merryweather.com,Merryweather Foam,1212 Wynette Rd,Sylacauga,AL,35151,1,step 1: ORG-000082; step 2: ORG-000082; step 5: SITE-000082
+ITA-0044,https://merryweather.com,Merryweather Foam,2590 Anthony Dr,Anthony,NM,88021,1,step 1: ORG-000082; step 2: ORG-000082; step 5: SITE-000082
+ITA-0048,https://www.craftedplastics.com/,Crafted Plastics Inc.,1822 Martin Ave,Sheboygan,WI,53083,none,
+ITA-0065,https://www.plastipak.com/,"Plastipak Packaging, Inc.",12325 S Laramie Ave,Alsip,IL,60803,1,step 1: ORG-001033; step 2: ORG-001033; step 5: SITE-016003; step 5: SITE-008181; step 5: SITE-012511; step 5: SITE-018001; step 5: SITE-001116; step 5: SITE-015407
+ITA-0066,https://www.plastipak.com/,"Plastipak Packaging, Inc.",3201 Miller Park North,Garland,TX,75042,1,step 1: ORG-001033; step 2: ORG-001033; step 5: SITE-016003; step 5: SITE-008181; step 5: SITE-012511; step 5: SITE-018001; step 5: SITE-001116; step 5: SITE-015407
+ITA-0072,https://www.spartech.com/,Spartech,360 Rangeline Road,Kohler,WI,53044,1,step 1: ORG-001119; step 2: ORG-001119; step 4: ORG-006160; step 5: SITE-004896; step 5: SITE-016511; step 5: SITE-004895; step 5: SITE-012148; step 5: SITE-001210
+ITA-0074,https://petroextrusion.com/,"Petro Extrusion Technologies, Inc.","205 Hallock Avenue, Suite B",Middlesex,NJ,08846,none,
+ITA-0083,https://firstplastics.com,First Plastics Corporation,22 Jytek Rd,Leominster,MA,01453,none,
+ITA-0087,https://cresline.com/,Cresline Plastic Pipe Company Inc.,2030 Cresline Drive,Henderson,KY,42420,1,step 1: ORG-002517; step 2: ORG-002517; step 5: SITE-006320; step 5: SITE-002505
+ITA-0088,https://cresline.com/,Cresline Plastic Pipe Company Inc.,3801 East Highway 31,Corsicana,TX,75109,1,step 1: ORG-002517; step 2: ORG-002517; step 5: SITE-006320; step 5: SITE-002505
+ITA-0090,https://www.orbiscorporation.com/,ORBIS Corporation,705 Wilson Parkway,Bardstown,KY,40004,1,step 1: ORG-000474; step 2: ORG-000474; step 4: ORG-007010; step 5: SITE-006339; step 5: SITE-000506; step 5: SITE-015009
+ITA-0091,https://www.orbiscorporation.com/,ORBIS Corporation,120 Commerce Court,Georgetown,KY,40324,1,step 1: ORG-000474; step 2: ORG-000474; step 4: ORG-007010; step 5: SITE-006339; step 5: SITE-000506; step 5: SITE-015009
+ITA-0094,https://www.plasticdesign.com/,"Plastic Design International, Inc.",111 Industrial Park Rd.,Middletown,CT,06457,none,
+ITA-0135,https://www.cellofoam.com/,Cellofoam North America Inc.,400 East Houser Ave,Sallisaw,OK,74955,1,step 1: ORG-003632; step 2: ORG-003632
+ITA-0151,https://www.smcltd.com/,SMC Ltd.,330 SMC Drive,Somerset,WI,54025,1,step 1: ORG-000574; step 2: ORG-000574; step 4: ORG-003294; step 4: ORG-003199; step 4: ORG-003315; step 4: ORG-000354; step 4: ORG-000756; step 4: ORG-000916; step 4: ORG-001147; step 4: ORG-001327; step 4: ORG-007126; step 5: SITE-000613
+ITA-0152,https://www.smcltd.com/,SMC Ltd.,9000 Griffin Street East,Amery,WI,54001,1,step 1: ORG-000574; step 2: ORG-000574; step 4: ORG-003294; step 4: ORG-003199; step 4: ORG-003315; step 4: ORG-000354; step 4: ORG-000756; step 4: ORG-000916; step 4: ORG-001147; step 4: ORG-001327; step 4: ORG-007126; step 5: SITE-000613
+ITA-0153,https://www.sonoco.com,Sonoco Products Company,87 Center St,Chatham,NY,12037,1,step 1: ORG-003930; step 2: ORG-003930; step 4: ORG-002380; step 4: ORG-004041
+ITA-0154,https://packaging.toppan.com/,TOPPAN Packaging Americas,451 Corporate Dr,Chillicothe,MO,64601,1,step 1: ORG-001117; step 2: ORG-001117; step 4: ORG-003930; step 5: SITE-005269; step 5: SITE-008184
+ITA-0155,https://packaging.toppan.com/,TOPPAN Packaging Americas,6502 S Hwy 31,Edinburgh,IN,46124,1,step 1: ORG-001117; step 2: ORG-001117; step 4: ORG-003930; step 5: SITE-005269; step 5: SITE-008184
+ITA-0156,https://packaging.toppan.com/,TOPPAN Packaging Americas,5701 Superior Dr,Morristown,TN,37814,1,step 1: ORG-001117; step 2: ORG-001117; step 4: ORG-003930; step 5: SITE-005269; step 5: SITE-008184
+ITA-0157,https://www.sonoco.com,Sonoco Products Company,242 Sonoco Rd,Union,SC,29379,1,step 1: ORG-003930; step 2: ORG-003930; step 4: ORG-002380; step 4: ORG-004041
+ITA-0158,https://packaging.toppan.com/,TOPPAN Packaging Americas,340 Howell Mill Road,Waynesville,NC,28786,1,step 1: ORG-001117; step 2: ORG-001117; step 4: ORG-003930; step 5: SITE-005269; step 5: SITE-008184
+ITA-0168,http://www.faithplastics.com/,Faith Plastics LLC,239 E. Main St.,Marcellus,MI,49067,none,
+ITA-0186,https://www.plastipak.com/,"Plastipak Packaging, Inc.",108 Industrial Drive,East Longmeadow,MA,01028,1,step 1: ORG-001033; step 2: ORG-001033; step 5: SITE-016003; step 5: SITE-008181; step 5: SITE-012511; step 5: SITE-018001; step 5: SITE-001116; step 5: SITE-015407
+ITA-0199,https://www.pregis.com,"Pregis LLC (Protective Films & Coatings, PolyMask)",800 Thornburg Drive SE,Conover,NC,28613,1,step 1: ORG-002935
+ITA-0201,https://www.prd-inc.com/,"PRD, Inc.",747 Washboard Rd,Springville,IN,47462,none,
+ITA-0205,https://looseplastics.com/,"Loose Plastics, Inc.",1016 E. First Street,Gladwin,MI,48624,none,
+ITA-0210,https://tessy.com/,Tessy Plastics,488 State Rt 5 West,Elbridge,NY,13060,1,step 1: ORG-007804; step 2: ORG-007804; step 5: SITE-011154
+ITA-0211,https://www.geka-world.com/en/,GEKA Manufacturing Corporation,1670 Cambridge Drive,Elgin,IL,60123,none,
+ITA-0213,https://niscoseals.com/,Nishikawa Cooper LLC (NISCO),2785 Persistence Drive and 5120 Investment Drive,Fort Wayne,IN,46808,1,step 1: ORG-004461
+ITA-0232,https://modaldesignworks.com/,Modal Design Works,129 South Smith Road Suite 104,Tempe,AZ,85281,none,
+ITA-0233,https://www.cascaderubber.com/,"Cascade Rubber Products, Inc.",1828 NW Quimby St.,Portland,OR,97209,none,
+ITA-0235,https://www.reelcore.com/,"Reel Core, Inc.",904 3rd Ave Southwest,Waukon,IA,52172,none,
+ITA-0236,https://dymotek.com/,Dymotek,24 Scitico Road,Somers,CT,06071,2,step 2: ORG-004988; step 5: SITE-006263
+ITA-0237,https://www.plasticproductsco.com,"Plastic Products Co., Inc.",4610 44TH street,Moline,IL,61265,1,step 1: ORG-007732; step 2: ORG-007732; step 4: ORG-003594; step 4: ORG-006128; step 4: ORG-003650; step 4: ORG-003662; step 4: ORG-005017; step 4: ORG-002918; step 4: ORG-007015; step 4: ORG-007066; step 4: ORG-003619; step 4: ORG-006169; step 4: ORG-000468; step 4: ORG-000781; step 4: ORG-000819; step 4: ORG-000966; step 4: ORG-001018; step 4: ORG-001171; step 4: ORG-001379; step 4: ORG-001424; step 4: ORG-001568; step 4: ORG-001736; step 5: SITE-011032; step 5: SITE-012668
+ITA-0240,https://www.plasticproductsco.com,"Plastic Products Co., Inc.",630 Metts Drive,Lebanon,KY,40033,1,step 1: ORG-007732; step 2: ORG-007732; step 4: ORG-003594; step 4: ORG-006128; step 4: ORG-003650; step 4: ORG-003662; step 4: ORG-005017; step 4: ORG-002918; step 4: ORG-007015; step 4: ORG-007066; step 4: ORG-003619; step 4: ORG-006169; step 4: ORG-000468; step 4: ORG-000781; step 4: ORG-000819; step 4: ORG-000966; step 4: ORG-001018; step 4: ORG-001171; step 4: ORG-001379; step 4: ORG-001424; step 4: ORG-001568; step 4: ORG-001736; step 5: SITE-011032; step 5: SITE-012668
+ITA-0241,https://www.plasticproductsco.com,"Plastic Products Co., Inc.",239 Parker Drive,Greenfield,TN,38230,1,step 1: ORG-007732; step 2: ORG-007732; step 4: ORG-003594; step 4: ORG-006128; step 4: ORG-003650; step 4: ORG-003662; step 4: ORG-005017; step 4: ORG-002918; step 4: ORG-007015; step 4: ORG-007066; step 4: ORG-003619; step 4: ORG-006169; step 4: ORG-000468; step 4: ORG-000781; step 4: ORG-000819; step 4: ORG-000966; step 4: ORG-001018; step 4: ORG-001171; step 4: ORG-001379; step 4: ORG-001424; step 4: ORG-001568; step 4: ORG-001736; step 5: SITE-011032; step 5: SITE-012668
+ITA-0243,https://www.plasticproductsco.com,"Plastic Products Co., Inc.",105 Industrial Drive,Greenville,KY,42345,1,step 1: ORG-007732; step 2: ORG-007732; step 4: ORG-003594; step 4: ORG-006128; step 4: ORG-003650; step 4: ORG-003662; step 4: ORG-005017; step 4: ORG-002918; step 4: ORG-007015; step 4: ORG-007066; step 4: ORG-003619; step 4: ORG-006169; step 4: ORG-000468; step 4: ORG-000781; step 4: ORG-000819; step 4: ORG-000966; step 4: ORG-001018; step 4: ORG-001171; step 4: ORG-001379; step 4: ORG-001424; step 4: ORG-001568; step 4: ORG-001736; step 5: SITE-011032; step 5: SITE-012668
+ITA-0246,https://marianinc.com,"Marian, Inc.",2787 South Freeman Road,Monticello,IN,47960,1,step 1: ORG-005114; step 2: ORG-005114; step 5: SITE-019016
+ITA-0247,https://polymerscience.com/,"Polymer Science, Inc.",2577 South Freeman Road,Monticello,IN,47960,4,step 4: ORG-002102; step 4: ORG-002127; step 4: ORG-002175; step 4: ORG-002775; step 4: ORG-002776
+ITA-0251,https://www.goplastics.com/,"Go Plastics, LLC",120 WES WALKER MEMORIAL DR,BALL GROUND,GA,30107,none,
+ITA-0258,https://hinspergers.com/,Hinspergers Poly Industries,430 west Oak Orchard Street,Medina,NY,14103,none,
+ITA-0263,https://www.nationalvinyl.com/,National Vinyl,7 Coburn Street,Chicopee,MA,01013,none,
+ITA-0271,https://www.filmtechllc.com/,Film Tech LLC,799 N Broadway Street,Stanley,WI,54768,none,
+ITA-0272,https://www.polyprocessing.com/,"Poly Processing Company, LLC",161 McGhee Road,Winchester,VA,22603,1,step 1: ORG-007432; step 2: ORG-007432; step 5: SITE-012503
+ITA-0273,https://www.sauereisen.com/,"Sauereisen, Inc.",160 Gamma Drive,Pittsburgh,PA,15238,none,
+ITA-0278,https://www.jcwhitlam.com/,J.C. Whitlam Manufacturing Company,200 West Walnut St.,Wadsworth,OH,44281,1,step 1: ORG-001834; step 2: ORG-001834
+ITA-0280,https://www.moncoproducts.com/,"Monco Products, Inc.",7562 Acacia Ave.,Garden Grove,CA,92841,none,
+ITA-0285,https://soilind.com/,"Soileau Industries, Inc.",800 N.W. Railroad Ave.,Ville Platte,LA,70586,none,
+ITA-0286,https://www.formex.com/,"Formex Manufacturing, Inc.",601 Hurricane Shoals Road NW,Lawrenceville,GA,30046,none,
+ITA-0291,https://terhorstmfg.com/,Terhorst Manufacturing,615 E. Burdick Expressway,Minot,ND,58701,none,
+ITA-0292,https://www.plastipak.com/,"Plastipak Packaging, Inc.",4324 Leckron Rd.,Modesto,CA,95357,1,step 1: ORG-001033; step 2: ORG-001033; step 5: SITE-016003; step 5: SITE-008181; step 5: SITE-012511; step 5: SITE-018001; step 5: SITE-001116; step 5: SITE-015407
+ITA-0293,https://www.plastipak.com/,"Plastipak Packaging, Inc.",13415 Sabre Blvd.,Victorville,CA,92394,1,step 1: ORG-001033; step 2: ORG-001033; step 5: SITE-016003; step 5: SITE-008181; step 5: SITE-012511; step 5: SITE-018001; step 5: SITE-001116; step 5: SITE-015407
+ITA-0301,https://www.pandel.com/,"Pandel, Inc.",21 River Drive,Cartersville,GA,30120,none,
+ITA-0308,https://www.masterduct.com/,"Masterduct, Inc.",5235 Ted Street,Houston,TX,77040,none,
+ITA-0315,https://indianabottle.com/tennessee-bottle/,"Tennessee Bottle Company, Inc.",1226 Belmont Drive,McMinnville,TN,37110,none,
+ITA-0326,https://magnoliametal.com/,"Magnolia Metal & Plastic Products, Inc.",101 County Lane,Vicksburg,MS,39183,none,
+ITA-0331,https://polymerindustries.com/,Polymer Industries,25 Wann Circle,Pisgah,AL,35765,1,step 1: ORG-005061; step 2: ORG-005061; step 5: SITE-006387
+ITA-0356,https://jettechinc.com/,"Jet Technologies, Inc.",53893 N Park Ave,Elkhart,IN,46514,none,
+ITA-0364,https://www.hometimewindows.com/,Hometime Windows & Doors,1081 W 9TH ST,Upland,CA,91786,none,
+ITA-0366,https://miworldwide.com,Monoflo International,1550 N DAVIS AVENUE,OTTAWA,KS,66067,1,step 1: ORG-008301; step 2: ORG-008301; step 5: SITE-011901
+ITA-0369,https://altira.com/,Altira Inc.,3225 N.W. 112th Street,Miami,FL,33167,none,
+ITA-0378,https://www.plasticproductsco.com,"Plastic Products Co., Inc.",199 Keowee Business Parkway,Seneca,SC,29678,1,step 1: ORG-007732; step 2: ORG-007732; step 4: ORG-003594; step 4: ORG-006128; step 4: ORG-003650; step 4: ORG-003662; step 4: ORG-005017; step 4: ORG-002918; step 4: ORG-007015; step 4: ORG-007066; step 4: ORG-003619; step 4: ORG-006169; step 4: ORG-000468; step 4: ORG-000781; step 4: ORG-000819; step 4: ORG-000966; step 4: ORG-001018; step 4: ORG-001171; step 4: ORG-001379; step 4: ORG-001424; step 4: ORG-001568; step 4: ORG-001736; step 5: SITE-011032; step 5: SITE-012668
+ITA-0394,https://www.clearwatercomposites.com/,"Clearwater Composites, LLC",4728 Rice Lake Road,Duluth,MN,55803,none,
+ITA-0395,https://packageconcepts.com/,Package Concepts & Materials,1023 Thousand Oaks Blvd,GREENVILLE,SC,29607,none,
+ITA-0405,https://visionplastics.com/,"Vision Plastics, Inc.",26000 SW Parkway Center Drive,Wilsonville,OR,97070,none,
+ITA-0419,https://www.royercorp.com/,Royer Corporation,805 East Street,Madison,IN,47250,none,
+ITA-0432,https://injectec.com/,Injectec,451 N Dekora Woods blvd,Saukville,WI,53080,none,
+ITA-0436,https://www.bostik.com/,"Bostik, Inc.",1320 Garlington Rd,Greenville,SC,29615,1,step 1: ORG-000683; step 2: ORG-000683; step 5: SITE-004751; step 5: SITE-004750; step 5: SITE-001532; step 5: SITE-004472
+ITA-0437,http://www.worthenind.com/,"Worthen Industries, Inc.",4105 Castlewood,richmond,VA,23234,1,step 1: ORG-003938; step 2: ORG-003938
+ITA-0438,https://www.orbiscorporation.com/,ORBIS Corporation,609 Burton Blvd,Deforest,WI,53532,1,step 1: ORG-000474; step 2: ORG-000474; step 4: ORG-007010; step 5: SITE-006339; step 5: SITE-000506; step 5: SITE-015009
+ITA-0449,https://coastalwindows.com/,"Coastal Windows, Inc.",94-533 Puahi Street,Waipahu,HI,96797,none,
+ITA-0452,https://www.schaferrs.com/,Schafer Systems (2018) Inc.,1000 Flag Road,Adair,IA,50002,none,
+ITA-0457,https://www.excelinjection.com/,"Excel Injection Molding, Inc.",977 SULLIVAN Dr,HATTIESBURG,MS,39401,none,
+ITA-0466,https://www.conferplastics.com,Confer Plastics,97 Witmer Rd.,North Tonawanda,NY,14120,none,
+ITA-0471,https://creativefoam.com/,Creative Foam Corporation,5117 S. Dort Hwy.,Flint,MI,48507,1,step 1: ORG-000769; step 2: ORG-000769; step 4: ORG-004938; step 5: SITE-010079; step 5: SITE-000832
+ITA-0477,http://www.centroinc.com/,Centro Inc.,2725 Kelly Blvd,Claremont,NC,28610,1,step 1: ORG-003634; step 2: ORG-003634
+ITA-0489,https://www.plitek.com/,PLITEK,35 Piper Lane,Prospect Hts,IL,60070,none,
+ITA-0491,https://www.dpcpipe.com/,Diamond Plastics Corporation,1086 N Thornton Rd,Casa Grande,NV,85122,1,step 1: ORG-004865; step 1: ORG-005115; step 2: ORG-004865; step 2: ORG-005115; step 4: ORG-002923; step 5: SITE-006047; step 5: SITE-010324
+ITA-0492,https://www.dpcpipe.com/,Diamond Plastics Corporation,59005 John Britton Pkwy,Plaquemine,LA,70764,1,step 1: ORG-004865; step 1: ORG-005115; step 2: ORG-004865; step 2: ORG-005115; step 4: ORG-002923; step 5: SITE-006047; step 5: SITE-010324
+ITA-0499,https://artek-inc.com/,"Artek, Inc.",3311 Enterprise Road,Fort Wayne,IN,46808,none,
+ITA-0509,https://www.spherotech.com/,"Spherotech, Inc.",27845 Irma Lee Circle,Lake Forest,IL,60045,none,
+ITA-0515,https://evc.ctc.com/,Enterprise Ventures Corporation,128 Industrial Park Road,Johnstown,PA,15904,none,
+ITA-0523,https://edgewaterdoor.com/,Edgewater Door,175 N. Western Ave.,Neenah,WI,54956,none,
+ITA-0536,https://tessy.com/,Tessy Plastics,7474 State Fair Blvd,Baldwinsville,NY,13027,1,step 1: ORG-007804; step 2: ORG-007804; step 5: SITE-011154
+ITA-0545,https://www.sorbothane.com/,"Sorbothane, Inc.",2144 State Route 59,Kent,OH,44240,1,step 1: ORG-001898; step 2: ORG-001898
+ITA-0552,https://www.preformsolutions.com/,"Preform Solutions, Inc.",3801 N. 4th Ave.,Sioux Falls,SD,57104,none,
+ITA-0555,https://www.foam-industries.com/,Foam Industries Inc.,12424 Ironwood Circle #101,Rogers,MN,55374,none,
+ITA-0556,https://www.andersenwindows.com/,Andersen Corporation,4395 S Cotton Lane,Goodyear,AZ,85338,1,step 1: ORG-004305; step 2: ORG-004305
+ITA-0589,https://alphamedbottles.com/,AlphaMed Bottles Inc.,300 S. Technology Drive,Central Islip,NY,11722,none,
+ITA-0590,https://reschcor.com,Reschcor,2123 Blakesley Parkway,Bristol,IN,46507,none,
+ITA-0630,https://www.northernprecisionplastics.com/,Northern Precision Plastics,6553 Revlon,Belvidere,IL,61008,none,
+ITA-0633,https://www.kaso.com/,KASO Plastics,5720 NE 121st Ave #110,Vancouver,WA,98682,none,
+ITA-0637,https://creativefoam.com/,RAM Technologies (Creative Foam),4605 116th St SW,Mukilteo,WA,98275,1,step 1: ORG-000769
+ITA-0638,https://www.efppackaging.com/,"EFP, LLC",1102 Brooks Street SE,Decatur,AL,35602,1,step 1: ORG-005107; step 2: ORG-005107; step 5: SITE-006409; step 5: SITE-016512
+ITA-0656,https://www.chemiflex.com/,Chemi-Flex,1040 N. Ridge Ave.,Lombard,IL,60148,none,
+ITA-0661,https://www.itape.com/,Intertape Polymer Group,760 West 1000 North,Tremonton,UT,84337,1,step 1: ORG-000901; step 2: ORG-000901; step 5: SITE-000970; step 5: SITE-005005
+ITA-0666,https://www.americanpolyfilm.com,"American Polyfilm, Inc.",15 Baldwin Drive,Branford,CT,06405,none,
+ITA-0668,https://www.aero-plastics.com/,"Aero-Plastics, Inc.",903 Houser Way N,Renton,WA,98057,4,step 4: ORG-002422
+ITA-0708,https://tekni-plex.com/,TekniPlex,150 Homer Street,Ashland,MA,01721,1,step 1: ORG-001148; step 2: ORG-001148; step 4: ORG-006171; step 5: SITE-016201
+ITA-0712,https://nobleplastics.com/,Noble Plastics,318 Burleigh Lane,Grand Coteau,LA,70541,none,
+ITA-0716,https://www.bdiky.com/,"Blue Diamond Industries, LLC",804 23rd Street,Middlesboro,KY,40965,1,step 1: ORG-003215; step 2: ORG-003215; step 4: ORG-006244; step 5: SITE-015417
+ITA-0751,https://www.wardleyfilm.com/,"Wardley Industrial, Inc.",907 STOKES AVENUE,STOCKTON,CA,95215,none,
+ITA-0752,https://metroparts.com/,"Metro Moulded Parts, Inc.",11610 Jay Street NW,Coon Rapids,MN,55448,none,
+ITA-0763,https://www.spinproducts.com/,"Spin Products, Inc.",13878 Yorba Ave.,Chino,CA,91710,none,
+ITA-0776,https://www.pexco.com,Pexco LLC,2971 Taylor Drive,Asheboro,NC,27203,1,step 1: ORG-000484; step 2: ORG-002534; step 4: ORG-000484; step 4: ORG-001752; step 4: ORG-002203; step 4: ORG-007124; step 5: SITE-010489; step 5: SITE-005995; step 5: SITE-005022
+ITA-0785,https://www.surfkoat.com/,"Surface Koatings, Inc.",134 Davis St,PORTLAND,TN,37148,none,
+ITA-0790,https://www.apcunderground.com/,American Polymer Company (APC),167 Old Pearsall Road,Jourdanton,TX,78026,1,step 1: ORG-004345
+ITA-0801,https://www.dimatic.com/,Dimatic Die and Tool Company,9520 North 48th Steet,Omaha,NE,68152,none,
+ITA-0827,https://www.pmdcustominjectionmolding.com/,"Perry Machine & Die, Inc.",27124 Hwy J,Perry,MO,63462,none,
+ITA-0831,https://www.duraline.com/,Dura-Line,1299 INDUSTRIAL PARK RD,MOUNTAIN GROVE,MO,65711,1,step 1: ORG-000315; step 2: ORG-000315; step 5: SITE-000335; step 5: SITE-010322; step 5: SITE-008303; step 5: SITE-008308
+ITA-0848,https://miraplastics.com/,"Mira Plastics Co., Inc.",123 Fredon Springdale Road,Newton,NJ,07860,none,
+ITA-0865,https://ringcontainer.com/,Ring Container Technologies,10887 U.S. Highway 212,Belle Fourche,SD,57717,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0866,https://ringcontainer.com/,Ring Container Technologies,1220 Armory Road,Chester,SC,29706,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0868,https://ringcontainer.com/,Ring Container Technologies,2454 Hubbard Ave,Decatur,IL,62526,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0869,https://ringcontainer.com/,Ring Container Technologies,8275 Alameria Ave,Fontana,CA,92335,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0870,https://ringcontainer.com/,Ring Container Technologies,841 Railhead Road,Fort Worth,TX,76106,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0871,https://ringcontainer.com/,Ring Container Technologies,16522 Hunters Green Parkway,Hagerstown,MD,21740,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0872,https://ringcontainer.com/,Ring Container Technologies,351 Church Street,Hanover,PA,17331,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0873,https://ringcontainer.com/,Ring Container Technologies,335 Jackson Concourse Road,Pendergrass,GA,30567,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0874,https://ringcontainer.com/,Ring Container Technologies,1825 American Way,Kankakee,IL,60901,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0878,https://ringcontainer.com/,Ring Container Technologies,5808 Johnsontown Road,Louisville,KY,40272,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0879,https://ringcontainer.com/,Ring Container Technologies,3643 Finch Road,Modesto,CA,92335,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0880,https://ringcontainer.com/,Ring Container Technologies,4689 Assembly Drive,Rockford,IL,61109,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0881,https://ringcontainer.com/,Ring Container Technologies,1 Ring Drive,St Joseph,MO,64503,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0882,https://ringcontainer.com/,Ring Container Technologies,1699 Clay Road,Valdosta,GA,31601,1,step 1: ORG-001082; step 2: ORG-001082; step 5: SITE-012881; step 5: SITE-001170
+ITA-0900,https://www.silganplastics.com/,Silgan Plastics,40 Powell Lane,Penn Yan,NY,14527,1,step 1: ORG-001115; step 2: ORG-001115; step 4: ORG-004153; step 4: ORG-004170; step 4: ORG-004161; step 4: ORG-004169; step 4: ORG-003569; step 4: ORG-004176; step 4: ORG-004174; step 4: ORG-004152; step 4: ORG-004155; step 4: ORG-003989; step 5: SITE-001206; step 5: SITE-010329; step 5: SITE-006077
+ITA-0914,https://corvaccomposites.com/,Corvac Composites,223 Industrial Dr S,Morgantown,KY,42261,1,step 1: ORG-000760; step 2: ORG-000760; step 5: SITE-000823; step 5: SITE-010323
+ITA-0976,https://americanstep.com/,"American Step Company, Inc.",830 East Broadway,Griffin,GA,30223,none,
+ITA-0977,https://www.dpcpipe.com/,Diamond Plastics Corporation,7614 Industrial Hwy,Macon,GA,31216,1,step 1: ORG-004865; step 1: ORG-005115; step 2: ORG-004865; step 2: ORG-005115; step 4: ORG-002923; step 5: SITE-006047; step 5: SITE-010324
+ITA-0978,https://www.dpcpipe.com/,Diamond Plastics Corporation,1000 Eden Valley Rd,Golconda,NV,89414,1,step 1: ORG-004865; step 1: ORG-005115; step 2: ORG-004865; step 2: ORG-005115; step 4: ORG-002923; step 5: SITE-006047; step 5: SITE-010324
+ITA-0981,https://maplevalleyplastics.com/,"Maple Valley Plastics, LLC",4119 E. MAIN STREET,BROWN CITY,MI,48416,none,
+ITA-0990,https://www.vpicorp.com/,VPI Corporation,3123 North 9th Street,Sheboygan,WI,53082,none,
+ITA-0994,https://www.custom-pak.com/,"Custom-Pak, Inc.",160 South Miller Drive,Walnut Ridge,AR,72476,2,step 2: ORG-005032; step 5: SITE-006327; step 5: SITE-006338
+ITA-1012,https://piranhahose.com/,"Piranha Hose Products, Inc.",2500 Weigel St,Cadillac,MI,49601,none,
+ITA-1017,https://humanemfg.com/,"Humane Manufacturing Company, LLC",1350 Venture Drive,Janesville,WI,53546,none,
+ITA-1027,https://epiplastics.com/,"Extrutech Plastics, Inc.",5902 W Custer St,Manitowoc,WI,54220,none,
+ITA-1056,https://plasticrecycling.us/,"Plastic Recycling of Iowa Falls, Inc.",10252 HIGHWAY 65,IOWA FALLS,IA,50126,none,
+ITA-1062,https://www.plasticproductsco.com/,Plastic Products Co. Inc.,5525 W Latham St Ste #1,Phoenix,AZ,85043,1,step 1: ORG-007732; step 2: ORG-007732; step 4: ORG-003594; step 4: ORG-006128; step 4: ORG-003650; step 4: ORG-003662; step 4: ORG-005017; step 4: ORG-002918; step 4: ORG-007015; step 4: ORG-007066; step 4: ORG-003619; step 4: ORG-006169; step 4: ORG-000468; step 4: ORG-000781; step 4: ORG-000819; step 4: ORG-000966; step 4: ORG-001018; step 4: ORG-001171; step 4: ORG-001379; step 4: ORG-001424; step 4: ORG-001568; step 4: ORG-001736; step 5: SITE-011032; step 5: SITE-012668
+ITA-1064,https://www.centrotherm.us.com/,Centrotherm Eco Systems LLC,428 Hudson River Rd,Waterford,NY,12188,none,
+ITA-1077,https://www.orafol.com/,ORAFOL Americas Inc. (Advanced TPU Films),12 Merrigan Way,S. Deerfield,MA,01373,1,step 1: ORG-003996
+ITA-1078,https://www.idealwindow.com/,Ideal Window Manufacturing Inc.,100 W 7th Street,Bayonne,NJ,07002,none,
+ITA-1083,https://www.inplexllc.com/,Inplex Custom Extruders,1657 Frontenac Rd,Naperville,IL,60563,none,
+ITA-1084,https://www.silganplastics.com/,Silgan Plastics,2 Industrial Park,Flora,IL,62839,1,step 1: ORG-001115; step 2: ORG-001115; step 4: ORG-004153; step 4: ORG-004170; step 4: ORG-004161; step 4: ORG-004169; step 4: ORG-003569; step 4: ORG-004176; step 4: ORG-004174; step 4: ORG-004152; step 4: ORG-004155; step 4: ORG-003989; step 5: SITE-001206; step 5: SITE-010329; step 5: SITE-006077
+ITA-1087,https://letourneauplastics.net/,"LeTourneau Plastics, Inc.",160 Charles Street,Oconto,WI,54153,none,
+ITA-1088,https://www.plascene.com/,Plascene Inc.,1600 Pacific Avenue,Oxnard,CA,93033,none,
+ITA-1100,https://uniphaseinc.com/,Uniphase,425 S. 38th Ave.,St. Charles,IL,60174,none,
+ITA-1125,https://www.itape.com/,Intertape Polymer Group,1522 Twin Bridges Road,Everetts,NC,27825,1,step 1: ORG-000901; step 2: ORG-000901; step 5: SITE-000970; step 5: SITE-005005
+ITA-1126,https://grassworxllc.com/,"GrassWorx, LLC",2381 Centerline Industrial Drive,Maryland Heights,MO,63146,none,
+ITA-1129,https://www.danamolded.com/,Dana Molded Products,810 Commerce Parkway,Carpentersville,IL,60110,none,
+ITA-1159,https://www.barbourcorp.com/,Barbour Plastics (Barbour Corporation),"5350, Bucknell Dr SW",Atlanta,GA,30336,1,step 1: ORG-007317
+ITA-1162,https://www.tenaxus.com/,Tenax Corporation,4800 East Monument St,Baltimore,MD,21205,4,step 4: ORG-003005
+ITA-1166,https://plasticpartsinc.com/,"Plastic Parts, Inc.",1300 Industrial Park Dr,Union Grove,WI,53182,4,step 4: ORG-007505; step 4: ORG-000311; step 4: ORG-000464; step 4: ORG-000490; step 4: ORG-000553; step 4: ORG-000965; step 4: ORG-000985; step 4: ORG-001069; step 4: ORG-001083; step 4: ORG-001567; step 4: ORG-001848; step 4: ORG-001998; step 4: ORG-002226; step 4: ORG-002386; step 4: ORG-002420; step 4: ORG-002452; step 4: ORG-002512; step 4: ORG-002526; step 4: ORG-002627; step 4: ORG-002716
+ITA-1177,http://www.wlplastics.com/,WL Plastics,2151 West Park Road,Elizabethtown,KY,42701,1,step 1: ORG-003282; step 2: ORG-003282; step 4: ORG-002674; step 5: SITE-006041; step 5: SITE-005968
+ITA-1178,http://www.wlplastics.com/,WL Plastics,10209 North Fir Avenue,Lubbock,TX,79403,1,step 1: ORG-003282; step 2: ORG-003282; step 4: ORG-002674; step 5: SITE-006041; step 5: SITE-005968
+ITA-1179,http://www.wlplastics.com/,WL Plastics,2075 Pyrite Road,Mills,WY,82604,1,step 1: ORG-003282; step 2: ORG-003282; step 4: ORG-002674; step 5: SITE-006041; step 5: SITE-005968
+ITA-1181,http://www.wlplastics.com/,WL Plastics,2160 South Business Highway 84,Snyder,TX,79549,1,step 1: ORG-003282; step 2: ORG-003282; step 4: ORG-002674; step 5: SITE-006041; step 5: SITE-005968
+ITA-1182,http://www.wlplastics.com/,WL Plastics,703 Gateway Blvd,Statesboro,GA,30458,1,step 1: ORG-003282; step 2: ORG-003282; step 4: ORG-002674; step 5: SITE-006041; step 5: SITE-005968
+ITA-1205,http://www.centroinc.com/,Centro Inc.,1235 Imperial Rd.,Hampton,IA,50441,1,step 1: ORG-003634; step 2: ORG-003634
+ITA-1209,http://www.centroinc.com/,Centro Inc.,555 22nd St. South,Benson,MN,56215,1,step 1: ORG-003634; step 2: ORG-003634
+ITA-1217,https://www.atlasmoldedproducts.com/,Atlas Molded Products (Atlas Roofing Corporation),4555 N Olympic Way,Kingman,AZ,86401,none,
+ITA-1225,https://fxi.com/,"FXI, Inc.",2626 Murphy Road,Portage,WI,53952,1,step 1: ORG-000853; step 2: ORG-000853; step 5: SITE-004722; step 5: SITE-016006; step 5: SITE-004726; step 5: SITE-004712; step 5: SITE-004719; step 5: SITE-004713; step 5: SITE-004714; step 5: SITE-004717; step 5: SITE-004725; step 5: SITE-004718; step 5: SITE-004720; step 5: SITE-006054; step 5: SITE-004723; step 5: SITE-000921; step 5: SITE-006234; step 5: SITE-002727; step 5: SITE-002735; step 5: SITE-004716; step 5: SITE-004715; step 5: SITE-004724
+ITA-1229,https://ictfabricators.com/,ICT Fabricators,11237 E Riggs Rd,Chandler,AZ,85249,none,
+ITA-1235,https://kicksplosion.com/,Kicksplosion,15 Dart Rd,Newnan,GA,30265,none,
+ITA-1261,https://www.efppackaging.com/,"EFP, LLC",313 Salyers Drive,La Vergne,TN,37086,1,step 1: ORG-005107; step 2: ORG-005107; step 5: SITE-006409; step 5: SITE-016512
+ITA-1263,https://www.atlasmoldedproducts.com/,Atlas Molded Products (Atlas Roofing Corporation),90 Trowbridge Drive,Fond du Lac,WI,54937,none,
+ITA-1264,https://jifram.com/,Jifram Extrusions Inc.,"320 Forest Ave, Sheboygan Falls, WI 53085, USA",SHEBOYGANFALLS,WI,53085,none,
+ITA-1266,https://homelandvinyl.com/,Homeland Vinyl Products,140 Industrial Dr.,Surgoinsville,TN,37873,1,step 1: ORG-005044; step 2: ORG-005044; step 4: ORG-006237; step 5: SITE-006352; step 5: SITE-012861
+ITA-1273,https://provientindustrial.com/,Provient Industrial,4866 FACTORY DR,FAIRFIELD,OH,45014,1,step 1: ORG-000723; step 2: ORG-000723
+ITA-1278,https://www.futurefoam.com,Future Foam,25 Almeida Ave,East Providence,RI,02914,1,step 1: ORG-002336; step 2: ORG-002336; step 4: ORG-006245; step 5: SITE-004648; step 5: SITE-006162; step 5: SITE-004644; step 5: SITE-004645; step 5: SITE-004650; step 5: SITE-004651; step 5: SITE-004642; step 5: SITE-004649; step 5: SITE-004643; step 5: SITE-002314; step 5: SITE-004647; step 5: SITE-004652; step 5: SITE-004646; step 5: SITE-016409
+ITA-1279,https://www.intech-ind.com/,"In'Tech Industries, Inc.",7180 Sunwood Drive NW,"RAMSEY, MN",MN,55303,none,
+ITA-1292,https://spencerindustries.com/,Spencer Industries Incorporated,831 Elm Street East,Hampton,SC,29924,1,step 1: ORG-000582; step 2: ORG-000582; step 5: SITE-006346; step 5: SITE-016521; step 5: SITE-000621
+ITA-1312,https://daviesimperial.com/,"Davies Imperial Coatings, Inc.",1275 State Street,Hammond,IN,46320,none,
+ITA-1329,https://silganspecialty.com/,Silgan Specialty Packaging,"5650 W. County Line Rd. Mequon, WI 53209",Mequon,WI,53092,none,
+ITA-1343,https://creekplastics.com/,Creek Plastics LLC,1601 E Monroe,Tecumseh,MI,49286,4,step 4: ORG-002761
+ITA-1350,https://homelandvinyl.com/,Homeland Vinyl Products,9001 Navarro Road,Corsicana,TX,75109,1,step 1: ORG-005044; step 2: ORG-005044; step 4: ORG-006237; step 5: SITE-006352; step 5: SITE-012861
+ITA-1353,https://www.oxfordpm.com/,"Oxford Performance Materials, Inc.",30 S Satellite Rd,South Windsor,CT,06074,none,
+ITA-1363,https://www.fabricationspecialties.com/,"Fabrication Specialties, Inc.",8301 South 77th Ave,Bridgeview,IL,60455,none,
+ITA-1378,https://www.kokoku-intech.com/,Kokoku Rubber Inc.,120 Hanger Circle,Richmond,KY,40475,none,
+ITA-1383,https://libertytire.com/,Liberty Tire Recycling,315 Tolle Ln.,Godfrey,IL,62035,1,step 1: ORG-000933; step 2: ORG-000933; step 4: ORG-006246
+ITA-1385,https://www.techflex.com,Techflex,104 Demarest Road,Sparta,NJ,07871,none,
+ITA-1386,https://www.chiorino.com/en/,Chiorino America,255 Satellite Blvd #100,Suwanee,GA,30024,none,
+ITA-1409,https://www.aeromatplastics.com/,"Aeromat Plastics, Inc.",801 E Cliff Rd Suite 104,Burnsville,MN,55337,none,
+ITA-1412,https://greenbridge.com/,Greenbridge (Polychem LLC),5925 Thurston Ave.,Virginia Beach,VA,23455,1,step 1: ORG-000506; step 4: ORG-000506
+ITA-1421,https://lacerta.com/,Lacerta Group,20650 Prairie Street,Chatsworth,CA,20650,1,step 1: ORG-007301; step 2: ORG-007301; step 5: SITE-010451
+ITA-1422,https://lacerta.com/,Lacerta Group,3000 Boeck Road,Portage,WI,53901,1,step 1: ORG-007301; step 2: ORG-007301; step 5: SITE-010451
+ITA-1434,https://qycellfoam.com/,Qycell Corporation,600 S. Etiwanda Ave,Ontario,CA,91761,none,
+ITA-1441,https://penncompression.com/,Penn Compression Moulding,309 Components Drive,Smithfield,NC,27577,1,step 1: ORG-002762; step 2: ORG-002762; step 5: SITE-002839
+ITA-1462,https://eastjordanplastics.com,"East Jordan Plastics, Inc.",128 Kingston Drive,Lyons,GA,30436,1,step 1: ORG-007011; step 2: ORG-007011; step 5: SITE-010011; step 5: SITE-010037; step 5: SITE-018014
+ITA-1474,https://tamarackindustries.com/,Tamarack Industries,1111 N. 20th Ave.,Yakima,WA,98902,none,
+ITA-1485,https://www.advancedextrusion.com/,"Advanced Extrusion, Inc.",22101 Industrial Boulevard,Rogers,MN,55374,4,step 4: ORG-001969
+ITA-1490,https://www.jadeplastics.com/,"Jade Engineered Plastics, Inc.",15 New Industrial Way,Warren,RI,02885,none,
+ITA-1493,https://www.mohrengineering.com,MOHR Engineering,1351 RICKETT RD,BRIGHTON,MI,48116,none,
+ITA-1494,https://www.centralsales-service.com/,"Central Sales & Service, Inc.",110 Industrial Court,Waverly,TN,37185,none,
+ITA-1524,https://www.racingshields.com/,Form/Tec Plastics (SHIELDS Windshields),1000 Industrial Dr,Martinsville,IN,46151,none,
+ITA-1528,https://www.arkal-automotive.com/,Arkal Automotive USA Inc.,2490 Innovation Drive,Auburn,AL,36832,none,
+ITA-1532,https://www.atlasmoldedproducts.com/,Atlas Molded Products (Atlas Roofing Corporation),911 Industrial Drive,Perryville,MO,63775,none,
+ITA-1535,https://colonialengineering.com/,"Colonial Engineering, Inc.",6400 Corporate Dr,Portage,MI,49002,none,
+ITA-1537,https://tntplasticmolding.com/,"TNT Plastic Molding, Inc.",725 E. HARRISON STREET,CORONA,CA,92879,none,
+ITA-1541,https://www.bedford.com/,"Bedford Industries, Inc.",1659 Rowe Ave,Worthington,MN,56187,none,
+ITA-1585,https://pmcsmartsolutions.com/,"PMC SMART Solutions, LLC",1451 S. Miller Ave,Shelbyville,IN,46176,1,step 1: ORG-001034; step 2: ORG-001034; step 5: SITE-001117
+ITA-1588,https://www.lyonsindustries.com/,"Lyons Industries, Inc.",30000 M 62 West,Dowagiac,MI,49047,none,
+ITA-1590,https://www.nxlite.com/,NxLite Inc.,41600 Haggerty Cir S,Canton,MI,48188,none,
+ITA-1627,https://www.orbiscorporation.com/,ORBIS Corporation,200 Northpointe Dr,Lake Orion,MI,48359,1,step 1: ORG-000474; step 2: ORG-000474; step 4: ORG-007010; step 5: SITE-006339; step 5: SITE-000506; step 5: SITE-015009
+ITA-1628,https://www.efppackaging.com/,"EFP, LLC",227 Browntown Rd.,Bishopville,SC,29010,1,step 1: ORG-005107; step 2: ORG-005107; step 5: SITE-006409; step 5: SITE-016512
+ITA-1643,https://www.imaflex.com/,"Imaflex USA, Inc.",1201 Unity St.,Thomasville,NC,27360,none,
+ITA-1644,https://reflexmedical.com/,Reflex Medical,2480 7th Ave East,North St. Paul,MN,55109,none,
+ITA-1653,https://cabka.com/,"Cabka North America, Inc.",105 Byassee Drive,Hazelwood,MO,63042,none,
+ITA-1655,https://tekni-plex.com/,TekniPlex,6161 N 64th St,Milwaukee,WI,53218,1,step 1: ORG-001148; step 2: ORG-001148; step 4: ORG-006171; step 5: SITE-016201
+ITA-1680,https://www.milwaukeecomposites.com/,Milwaukee Composites Inc.,6055 S. Pennsylvania Ave.,Cudahy,WI,53110,none,
+ITA-1697,https://www.redi-bag.com/,Redi-Bag,17100 West Valley Highway,Tukwilla,WA,98188,none,
+ITA-1712,https://natechplastics.com/,"Natech Plastics, Inc.",85 Remington Blvd,Ronkonkoma,NY,11779,none,
+ITA-1720,https://americanflooring.us/,American Flooring,160-180 Independence Drivee,Pittston,PA,18640,4,step 4: ORG-004072
+ITA-1739,http://www.wlplastics.com/,WL Plastics,10207 N Ivory,Lubbock,TX,79403,1,step 1: ORG-003282; step 2: ORG-003282; step 4: ORG-002674; step 5: SITE-006041; step 5: SITE-005968
+ITA-1747,https://www.duraline.com/,Dura-Line,6790 Sante Fe Circle,Evansville,WY,82636,1,step 1: ORG-000315; step 2: ORG-000315; step 5: SITE-000335; step 5: SITE-010322; step 5: SITE-008303; step 5: SITE-008308
+ITA-1760,https://www.viwinco.com/,"Viwinco, Inc.",851 Hemlock Rd,Morgantown,PA,19543,none,
+ITA-1761,https://www.ufpt.com,"UFP Technologies, Inc.",300 Burnett Rd,"Chicopee   Ma,     01020",MA,01020,1,step 1: ORG-007316; step 2: ORG-007316; step 5: SITE-010466; step 5: SITE-015416
+ITA-1774,https://www.protecsecurecard.com/,Protec Secure Card,80 Corbett Way,Eatontown,NJ,07724,none,
+ITA-1777,https://nylacarb.com/,Nylacarb Corporation,1725 98th Ave,Vero Beach,FL,32966,none,
+ITA-1778,https://crownusa.com/,"Crown USA, Inc.",20180 Safety Ln,Foley,AL,36536,1,step 1: ORG-007510; step 2: ORG-007510; step 5: SITE-010760; step 5: SITE-016119
+ITA-1782,https://packaging.toppan.com/,TOPPAN Packaging Americas,1401 Pleasant Street,DeKalb,IL,60115,1,step 1: ORG-001117; step 2: ORG-001117; step 4: ORG-003930; step 5: SITE-005269; step 5: SITE-008184
+ITA-1783,https://packaging.toppan.com/,TOPPAN Packaging Americas,201 W. Lanford Street,Spartanburg,SC,29302,1,step 1: ORG-001117; step 2: ORG-001117; step 4: ORG-003930; step 5: SITE-005269; step 5: SITE-008184
+ITA-1788,https://www.primaryautomation.com/,"Primary Automation Systems, Inc.",13361 Aberdeen Street NE,Ham Lake,MN,55304,none,
+ITA-1789,https://www.bbftechnologies.com/,BBF Technologies,10159 SW Commerce Circle,Wilsonville,OR,97070,none,
+ITA-1812,https://piccocoatings.com/,Picco Coatings Co.,20738 Stokes Road,Waller,TX,77484,none,
+ITA-1814,https://corvaccomposites.com/,Corvac Composites,390 Industrial Dr N,Morgantown,KY,42261,1,step 1: ORG-000760; step 2: ORG-000760; step 5: SITE-000823; step 5: SITE-010323
+ITA-1815,https://www.duraline.com/,Dura-Line,80 East Union Avenue,North Salt Lake,UT,84054,1,step 1: ORG-000315; step 2: ORG-000315; step 5: SITE-000335; step 5: SITE-010322; step 5: SITE-008303; step 5: SITE-008308
+ITA-1823,https://www.lpsind.com,"LPS Industries, LLC",10 Caesar Place,Moonachie,NJ,07074,none,
+ITA-1843,https://www.polyengprod.com/,"Polymer Engineered Products, Inc.",23 Moonlanding,Rochester,NY,14624,none,
+ITA-1847,https://paratech.com/,"Paratech, Inc.",1025 Lambrecht Drive,Frankfort,IL,60423,none,
+ITA-1851,https://prismplastics.com/,PRISM Plastics,2901 N. Expressway 77,Harlingen,TX,78550,1,step 1: ORG-002765; step 2: ORG-002765; step 5: SITE-018018; step 5: SITE-018019; step 5: SITE-002842
+ITA-1860,https://everkemproducts.com/,Everkem Diversified Products,120 Regent Drive,Winston-Salem,NC,27103,none,
+ITA-1863,https://www.amtllc.net/,Applied Molding Technologies,509 Wisconsin Avenue South,Frederic,WI,54837,none,
+ITA-1879,https://resinsystems.com/,Resin Systems Corporation,62 RT 101-A,AMHERST,NH,03031,4,step 4: ORG-003294; step 4: ORG-003344; step 4: ORG-007913; step 4: ORG-001919; step 4: ORG-002496; step 4: ORG-007105
+ITA-1888,https://www.lexplastics.com/,LexPlastics,1086 Brentwood Court,Lexington,KY,40511,none,
+ITA-1890,https://pactecinc.com/,"PacTec, Inc.",12365 Haynes Street,Clinton,LA,70722,none,
+ITA-1893,https://reedrubberproducts.com/,Reed Rubber Products,"3901 Union Blvd., Suite 106",St. Louis,MO,63115,none,
+ITA-1898,https://www.eckco.com/,EckCo Plastics,56599 Twin Branch Dr,Mishawaka,IN,46545,none,
+ITA-1905,https://reliablecaps.com/,"Reliable Caps, LLC",1001 w Highway 56,Olathe,KS,66061,none,
+ITA-1914,https://www.ponderosaplastics.com/,"Ponderosa Precision Plastics, Inc.",106 N 15TH ST,LA PORTE,TX,77571,none,
+ITA-1918,https://www.revolutioncompany.com/,Revolution Sustainable Solutions,720 Norflex Dr.,Hudon,WI,54016,2,step 2: ORG-003819; step 5: SITE-012682
+ITA-1921,https://www.foamdesign.com/,"Foam Design, Inc.",444 Transport Ct.,Lexington,KY,40511,4,step 4: ORG-001044
+ITA-1930,https://www.kongsbergautomotive.com,Kongsberg Automotive,1 Firestone Drive,Suffield,CT,06078,1,step 1: ORG-002136; step 2: ORG-002136; step 5: SITE-002092
+ITA-1943,https://www.inteplast.com,Inteplast Group,5125 E Madison St.,Phoenix,AZ,85034,1,step 1: ORG-003476; step 2: ORG-003476; step 4: ORG-004229; step 4: ORG-002483; step 4: ORG-007217; step 5: SITE-016309; step 5: SITE-015000
+ITA-1964,https://cushioneer.com/,"Cushioneer, Inc.",1651 PLEASANT ST,Dekalb,IL,60115,none,
+ITA-1990,https://www.epcmfg.com,Engineered Plastic Components,2 E. Tower Circle,Ormand,FL,32174,1,step 1: ORG-001197; step 2: ORG-001197; step 4: ORG-003943; step 4: ORG-002437; step 5: SITE-006315; step 5: SITE-010082; step 5: SITE-001914
+ITA-2028,https://senvias.com/,Senvias Inc.,373 Market St,Warren,RI,02885,none,
+ITA-2035,https://www.flambeau.com/facility-locations/,"Flambeau, Inc.",4325 Middle Road,Columbus,IN,47203,1,step 1: ORG-000340; step 2: ORG-000340; step 5: SITE-000361; step 5: SITE-010179
+ITA-2064,https://avcplastics.com/,American Vinyl Company (AVC),600 W 83rd St,Hialeah,FL,33014,1,step 1: ORG-007606
+ITA-2070,https://www.pretiumpkg.com/,Pretium Packaging,705 Industrial Drive,Cleveland,TN,37311,1,step 1: ORG-000523; step 2: ORG-000523; step 4: ORG-002219; step 5: SITE-006361; step 5: SITE-008187; step 5: SITE-019015; step 5: SITE-016303; step 5: SITE-012862; step 5: SITE-000559; step 5: SITE-015411
+ITA-2072,https://www.pretiumpkg.com/,Pretium Packaging,4444 Hollerich Blvd.,Peru,IL,61354,1,step 1: ORG-000523; step 2: ORG-000523; step 4: ORG-002219; step 5: SITE-006361; step 5: SITE-008187; step 5: SITE-019015; step 5: SITE-016303; step 5: SITE-012862; step 5: SITE-000559; step 5: SITE-015411
+ITA-2074,https://www.pretiumpkg.com/,Pretium Packaging,95 N. 17th Street,Saint Charles,IL,60174,1,step 1: ORG-000523; step 2: ORG-000523; step 4: ORG-002219; step 5: SITE-006361; step 5: SITE-008187; step 5: SITE-019015; step 5: SITE-016303; step 5: SITE-012862; step 5: SITE-000559; step 5: SITE-015411
+ITA-2111,https://nationalmolding.com/,National Molding,14427 NW 60th Ave,Miami Lakes,FL,33014,none,
+ITA-2125,https://www.efppackaging.com/,"EFP, LLC",1341 S Sunland Gin Rd,Casa Grande,AZ,85193,1,step 1: ORG-005107; step 2: ORG-005107; step 5: SITE-006409; step 5: SITE-016512
+ITA-2135,https://www.jeans-extrusions.com/,"Jeans Extrusions, Inc.",201 Jeans Drive,Salem,IN,47167,none,
+ITA-2159,https://www.abiwindows.com,ABI Windows,718 Polaris Drive,Abilene,TX,79603,none,
+ITA-2204,https://www.montrosemolders.com/,Montrose Molders Corp.,25 Howard Street,Piscataway,NJ,08854,none,
+ITA-2206,https://westfalltechnik.com,Westfall Technik (Delta Yimin),33170 Central Ave,Union City,CA,94587,1,step 1: ORG-003420
+ITA-2216,https://www.silganplastics.com/,Silgan Plastics,80 Loomis St,North East,PA,16428,1,step 1: ORG-001115; step 2: ORG-001115; step 4: ORG-004153; step 4: ORG-004170; step 4: ORG-004161; step 4: ORG-004169; step 4: ORG-003569; step 4: ORG-004176; step 4: ORG-004174; step 4: ORG-004152; step 4: ORG-004155; step 4: ORG-003989; step 5: SITE-001206; step 5: SITE-010329; step 5: SITE-006077
+ITA-2218,https://www.silganplastics.com/,Silgan Plastics,38 Bridge St,Deep River,CT,06417,1,step 1: ORG-001115; step 2: ORG-001115; step 4: ORG-004153; step 4: ORG-004170; step 4: ORG-004161; step 4: ORG-004169; step 4: ORG-003569; step 4: ORG-004176; step 4: ORG-004174; step 4: ORG-004152; step 4: ORG-004155; step 4: ORG-003989; step 5: SITE-001206; step 5: SITE-010329; step 5: SITE-006077
+ITA-2224,https://lcsplastics.com/,LCS Precision Molding,119 2nd St,Waterville,MN,56096,none,
+ITA-2248,https://www.eliteplasticproducts.com/,"Elite Plastic Products, Inc.",51354 Filomena Dr,Shelby Township,MI,48315,none,
+ITA-2250,https://www.arminip.com/,ARMIN Innovative Products,1424 Somerset Ave,Dighton,MA,02715,none,
+ITA-2255,https://www.futurefoam.com,Future Foam,3803 Comanche Dr,Archdale,NC,27263,1,step 1: ORG-002336; step 2: ORG-002336; step 4: ORG-006245; step 5: SITE-004648; step 5: SITE-006162; step 5: SITE-004644; step 5: SITE-004645; step 5: SITE-004650; step 5: SITE-004651; step 5: SITE-004642; step 5: SITE-004649; step 5: SITE-004643; step 5: SITE-002314; step 5: SITE-004647; step 5: SITE-004652; step 5: SITE-004646; step 5: SITE-016409
+ITA-2258,https://www.airspeedllc.com/,Airspeed LLC,1413 S THIRD STREET EXT,Mebane,NC,27302,none,
+ITA-2261,https://www.vpiqualitywindows.com/,VPI Quality Windows (JELD-WEN),3420 E. Ferry Ave,Spokane,WA,99202,none,
+ITA-2262,https://axiumpackaging.com/,Axium Packaging Inc,5701 Clark St.,Ontario,CA,91761,1,step 1: ORG-000690; step 2: ORG-000690; step 5: SITE-016114; step 5: SITE-000741
+ITA-2264,https://axiumpackaging.com/,Axium Packaging Inc,1015 Republic Dr.,Addison,IL,60101,1,step 1: ORG-000690; step 2: ORG-000690; step 5: SITE-016114; step 5: SITE-000741
+ITA-2265,https://axiumpackaging.com/,Axium Packaging Inc,3300 NW 32nd Ave,Vancouver,WA,98660,1,step 1: ORG-000690; step 2: ORG-000690; step 5: SITE-016114; step 5: SITE-000741
+ITA-2266,https://axiumpackaging.com/,Axium Packaging Inc,905 Eden Terrace,Archdale,NC,27263,1,step 1: ORG-000690; step 2: ORG-000690; step 5: SITE-016114; step 5: SITE-000741
+ITA-2267,https://axiumpackaging.com/,Axium Packaging Inc,355 N. Shamrock Rd.,Jefferson City,MO,65101,1,step 1: ORG-000690; step 2: ORG-000690; step 5: SITE-016114; step 5: SITE-000741
+ITA-2268,https://axiumpackaging.com/,Axium Packaging Inc,1411 Brewster Creek Blvd.,Bartlett,IL,60103,1,step 1: ORG-000690; step 2: ORG-000690; step 5: SITE-016114; step 5: SITE-000741
+ITA-2286,https://extechinc.com/,"EXTECH/Exterior Technologies, Inc.",200 Bridge Street,Pittsburgh,PA,15223,none,
+ITA-2307,https://peninsulaplastics.com/,Peninsula Plastics,1200 Auburn Avenue,Pontiac,MI,48342,none,
+ITA-2343,https://dicausa.com/,DICA,4101 120th St.,Urbandale,IA,50323,none,
+ITA-2374,https://www.bruss-group.com/en/,BRUSS North America Inc.,600 Progress Drive,Russell Springs,KY,42642,none,
+ITA-2378,https://www.oatey.com/,Oatey Co. (Keeney),75 Plumb Pak Drive,Winchester,NH,03470,1,step 1: ORG-000133
+ITA-2379,https://www.daubertchemical.com/,Daubert Chemical Company,4700 S Central Ave,Forest View,IL,60638,none,
+ITA-2380,https://www.marmonfasteners.com/tenn-tex/,"Tenn-Tex Plastics, Inc.",8011 National Service Road,Colfax,NC,27235,none,
+ITA-2415,https://chromascape.com/,ChromaScape,1927 Elrod Rd,Piedmont,SC,29673,1,step 1: ORG-001475; step 2: ORG-001475; step 4: ORG-003912; step 5: SITE-001539; step 5: SITE-001540
+ITA-2418,https://chromascape.com/,ChromaScape,4430 Santa Fe Dr.,Kingman,AZ,86401,1,step 1: ORG-001475; step 2: ORG-001475; step 4: ORG-003912; step 5: SITE-001539; step 5: SITE-001540
+ITA-2425,https://www.airtech.com,"Airtech International, Inc.",210 Evergreen Drive,Springfield,TN,37172,1,step 1: ORG-003838; step 2: ORG-003838
+ITA-2450,https://www.charlottepipe.com/,Charlotte Pipe and Foundry,4149 Cr 124A,Wildwood,TX,34785,2,step 2: ORG-002549; step 5: SITE-002537; step 5: SITE-015412; step 5: SITE-005967
+ITA-2460,https://www.sonoco.com,Sonoco Products Company,1330 Enterprise Dr,Winchester,KY,40391,1,step 1: ORG-003930; step 2: ORG-003930; step 4: ORG-002380; step 4: ORG-004041
+ITA-2472,https://matexhose.com/,MaTex Hose,116 kingswood dr,dothan,AL,36303,none,
+ITA-2510,https://rogerswindows.com/,"Rogers Windows, Inc.",500 Blue Sky Parkway,Lexington,KY,40509,none,
+ITA-2511,https://www.seymourpaint.com/,Seymour of Sycamore,917 Crosby Ave,Sycamore,IL,60178,none,
+ITA-2520,https://www.habasit.com/,Habasit America,4333 S Minnewawa Ave,Fresno,CA,93725,1,step 1: ORG-004392; step 2: ORG-004392; step 5: SITE-005739; step 5: SITE-016110; step 5: SITE-016202
+ITA-2522,https://wincup.com/,WinCup,313 E 15th St,Higginsville,MO,64037,1,step 1: ORG-000984; step 2: ORG-000984; step 5: SITE-005044; step 5: SITE-010914; step 5: SITE-016101; step 5: SITE-008179
+ITA-2524,https://wincup.com/,WinCup,400 Minton Rd,Saginaw,TX,76179,1,step 1: ORG-000984; step 2: ORG-000984; step 5: SITE-005044; step 5: SITE-010914; step 5: SITE-016101; step 5: SITE-008179
+ITA-2533,https://wincup.com/,WinCup,190 Liberty St,Metuchen,NJ,08840,1,step 1: ORG-000984; step 2: ORG-000984; step 5: SITE-005044; step 5: SITE-010914; step 5: SITE-016101; step 5: SITE-008179
+ITA-2549,https://www.placon.com,Placon Corporation,9900 13th Ave N,Plymouth,MN,55441,1,step 1: ORG-007101; step 2: ORG-007101; step 5: SITE-010483; step 5: SITE-010151
+ITA-2551,https://www.vonco.com/,"Vonco Products, LLC",10826 250th Avenue,Trevor,WI,53179,none,
+ITA-2581,https://www.maind.com/,"M.A. Industries, Inc.",303 Dividend Drive,Peachtree City,GA,30269,none,
+ITA-2603,https://www.inteplast.com,Inteplast Group,8300 Tewantin Dr,houston,TX,77061,1,step 1: ORG-003476; step 2: ORG-003476; step 4: ORG-004229; step 4: ORG-002483; step 4: ORG-007217; step 5: SITE-016309; step 5: SITE-015000
+ITA-2604,https://www.sfrindustries.com/,SFR Industries,652 TOWER DRIVE,CADOTT,WI,54727,none,
+ITA-2606,https://seagateplastics.com,SeaGate Plastics,320 S Steer St.,Addison,MI,49220,1,step 1: ORG-001893; step 2: ORG-001893; step 5: SITE-001901
+ITA-2610,https://www.nordicfiberglass.com/,Oldcastle Infrastructure,11 2nd Street Northeast,Devils Lake,ND,58301,2,step 2: ORG-000473; step 4: ORG-001747; step 4: ORG-002575; step 5: SITE-005113; step 5: SITE-005114; step 5: SITE-005112; step 5: SITE-005115
+ITA-2624,https://revolvmfg.com/,Revolv Manufacturing,5520 Colby Lake Rd,Hoyt Lakes,MN,55750,2,step 2: ORG-003671; step 5: SITE-004094
+ITA-2625,https://revolvmfg.com/,Revolv Manufacturing,1757 Halgren Rd,Maple Plain,MN,55359,2,step 2: ORG-003671; step 5: SITE-004094
+ITA-2638,https://shippbelting.com/,Shipp Belting Company,123 S  INDUSTRIAL DRIVE,WACO,TX,76710,none,
+ITA-2647,https://www.hladvantage.com/,H&L Advantage,3500 Busch Dr SW,Grandville,MI,49418,none,
+ITA-2660,https://manchestermolding.com/,"Manchester Molding & Mfg. Co., Inc.",96 SHELDON ROAD,MANCHESTER,CT,06042,none,
+ITA-2666,https://www.blackswanmfg.com/,Black Swan Manufacturing Co.,4540 W. THOMAS,CHICAGO,IL,60651,none,
+ITA-2680,https://www.fimor.com/,FIMOR North America,50 Grandview Court,Cheshire,CT,06410,none,
+ITA-2685,https://www.imperialfoam.net/,Imperial Foam & Insulation Manufacturing,2360 Old Tomoka Road W,Ormond Beach,FL,32174,none,
+ITA-2688,https://miraplastics.com/,"Mira Plastics Co., Inc.",123 Fredon Springdale Road,Newton,NJ,07860,none,
+ITA-2693,https://www.nationalvinyl.com/,National Vinyl,7 Coburn Street,Chicopee,MA,01013,none,
+ITA-2711,https://www.bostik.com/,"Bostik, Inc.",2000 Nolte Drive,Paulsboro,NJ,08066,1,step 1: ORG-000683; step 2: ORG-000683; step 5: SITE-004751; step 5: SITE-004750; step 5: SITE-001532; step 5: SITE-004472
+ITA-2716,https://www.prinsco.com/,"Prinsco, Inc.",108 W Hwy 7,Prinsburg,MN,56281,1,step 1: ORG-003261; step 2: ORG-003261; step 5: SITE-006330
+ITA-2722,https://www.prinsco.com/,"Prinsco, Inc.",6401 Miller Road,Hubbard,OR,97032,1,step 1: ORG-003261; step 2: ORG-003261; step 5: SITE-006330
+ITA-2724,https://www.prinsco.com/,"Prinsco, Inc.",5645 W HUNT RD,Valdosta,GA,31601,1,step 1: ORG-003261; step 2: ORG-003261; step 5: SITE-006330
+ITA-2729,https://bayheadproducts.com/,Bayhead Products Corp,173 Crosby Rd,Dover,NH,03820,none,
+ITA-2734,https://www.bixbyintl.com/,Bixby International,1 Preble Road,Newburyport,MA,01950,none,
+ITA-2744,https://www.traffixdevices.com/,"TrafFix Devices, Inc.",2303 West Jackson Avenue,Fairfield,IA,52556,1,step 1: ORG-003690; step 2: ORG-003690; step 5: SITE-004113
+ITA-2753,https://solidifymfg.com/,Solidify Manufacturing,20600 County Road 81,Rogers,MN,55374,none,
+ITA-2781,https://agruamerica.com,AGRU America,3537 County Line Rd,Andrews,SC,29510,1,step 1: ORG-003204; step 2: ORG-003204; step 5: SITE-008251
+ITA-2794,https://www.newprocess.com/,"New Process Fibre Company, Inc.",12655 N. First Street,Greenwood,DE,19950,none,
+ITA-2805,https://meridianadhesives.com/epoxy-technology/,"Epoxy Technology, Inc.",14 FORTUNE DRIVE,BILLERICA,MA,01821,1,step 1: ORG-000828; step 1: ORG-003922
+ITA-2823,https://www.admoinc.com/,"ADMO, Inc.",2550 Decade Court,Elgin,IL,60124,none,
+ITA-2835,https://continentalplastic.com/,Continental Plastic Corp.,540 S second Street,Delavan,WI,53115,4,step 4: ORG-004906
+ITA-2836,https://www.oxfordpm.com/,"Oxford Performance Materials, Inc.",30 S Satellite Rd,South Windsor,CT,06074,none,
+ITA-2839,https://www.silganplastics.com/,Silgan Plastics,38 Bridge St,Deep River,CT,06417,1,step 1: ORG-001115; step 2: ORG-001115; step 4: ORG-004153; step 4: ORG-004170; step 4: ORG-004161; step 4: ORG-004169; step 4: ORG-003569; step 4: ORG-004176; step 4: ORG-004174; step 4: ORG-004152; step 4: ORG-004155; step 4: ORG-003989; step 5: SITE-001206; step 5: SITE-010329; step 5: SITE-006077
+ITA-2840,https://www.foamproductsoftyler.com/,"Foam Products of Tyler, Inc.",2901 N. Industrial Ave.,Tyler,TX,75708,none,
+ITA-2842,https://pfccases.com/,The Plastic Forming Company,20 South Bradley Road,Woodbridge,CT,06525,1,step 1: ORG-000487; step 2: ORG-000487
+ITA-2850,https://www.efppackaging.com/,"EFP, LLC",1102 Brooks Street SE,Decatur,AL,35650,1,step 1: ORG-005107; step 2: ORG-005107; step 5: SITE-006409; step 5: SITE-016512
+ITA-2871,http://www.mohawkwestern.com/,"Mohawk Western Plastics, Inc.",1496 Arrow Hwy,La Verne,CA,91750,none,
+ITA-2872,https://www.oatey.com/,Oatey Co. (Keeney),75 Plumb Pak Drive,Winchester,NH,03470,1,step 1: ORG-000133
+ITA-2874,https://appliedplasticsinc.com,"Applied Plastics Company, Inc.",7320 S 6th Street,Oak Creek,WI,53154,none,
+ITA-2894,https://www.838coatings.com/,838 Coatings,12800 Hwy 13 South  Suite 400,Savage,MN,55378,none,
+ITA-2900,https://www.mmcontainer.com/,"M&M Industries, Inc.",4739 W. Jefferson Ave,Phoenix,AZ,85015,1,step 1: ORG-000425; step 2: ORG-000425
+ITA-2908,https://www.qapinc.com/,"Quality Assured Plastics, Inc.",1200 Crandall Pkwy,Lawrence,MI,49064,none,
+ITA-2913,https://cplas.com/,Cavallero Plastics Inc.,1250 North St.,Pittsfield,MA,01201,none,
+ITA-2915,https://www.aimprocessing.com/,AIM Processing,4226 Sable Avenue,Longmont,CO,80504,none,
+ITA-2934,https://www.transworldplasticfilms.com/,TransWorld Plastic Films Inc.,150 N 15th St,Rochelle,IL,61068,none,
+ITA-2944,https://www.alpla.com/,ALPLA,215 Technology Way,Bowling Green,KY,42101,1,step 1: ORG-000664; step 2: ORG-000664; step 4: ORG-003501; step 5: SITE-000712; step 5: SITE-008321
+ITA-3000,https://primera-inc.com/,"Primera Plastics, Inc.",3424 Production Court,Zeeland,MI,49464,none,
+ITA-3005,https://vantageassoc.com/,Vantage Plane Plastics,3161 College Blvd,Alva,OK,73717,none,
+ITA-3014,https://www.bardesplastics.com/,"Bardes Plastics, Inc.",5225 W Clinton Ave,Milwaukee,WI,53223,none,
+ITA-3017,https://voltplastics.com/,Volt Industrial Plastics,700 Hwy. 202 W,Yellville,AR,72687,none,
+ITA-3031,https://www.plastipak.com/,"Plastipak Packaging, Inc.",108 Industrial Drive,East Longmeadow,MA,01028,1,step 1: ORG-001033; step 2: ORG-001033; step 5: SITE-016003; step 5: SITE-008181; step 5: SITE-012511; step 5: SITE-018001; step 5: SITE-001116; step 5: SITE-015407
+ITA-3035,https://www.ggproductsllc.com/,"G & G Products, LLC",70 Twine Mill rd,KENNEBUNK,ME,04043,none,
+ITA-3051,https://envicor.com/,EnviCor Enterprises,207 Computer Drive,Smithfield,NC,27577,none,
+ITA-3052,https://www.nudura.com/,Tremco CPG Inc. (Nudura),4551 Cargo Dr.,Columbus,GA,31907,none,
+ITA-3058,https://www.quantummold.com/,Quantum Mold & Engineering,6300 Sterling Drive North,Sterling Heights,MI,48312,none,
+ITA-3063,https://abcorp.com/,ABCorp,225 Rivermoor St,Boston,MA,02132,none,
+ITA-3096,https://www.futurefoam.com,Future Foam,25 Almeida Ave,East Providence,RI,02914,1,step 1: ORG-002336; step 2: ORG-002336; step 4: ORG-006245; step 5: SITE-004648; step 5: SITE-006162; step 5: SITE-004644; step 5: SITE-004645; step 5: SITE-004650; step 5: SITE-004651; step 5: SITE-004642; step 5: SITE-004649; step 5: SITE-004643; step 5: SITE-002314; step 5: SITE-004647; step 5: SITE-004652; step 5: SITE-004646; step 5: SITE-016409
+ITA-3123,https://www.ensingerplastics.com/en-us,Ensinger Inc,1 Main Street,Grenloch,NJ,08032,1,step 1: ORG-002729; step 2: ORG-002729; step 5: SITE-002804
+ITA-3126,https://midwaywindows.com/,"Midway Windows and Doors, Inc.",6750 South Belt Circle,Chicago,IL,60638,none,
+ITA-3133,https://www.forbo.com/movement/en-us/,Forbo Siegling LLC,"12201 Vanstory Dr,",Huntersville,NC,28078,none,
+ITA-3167,https://www.techflex.com,Techflex,104 Demarest Road,Sparta,NJ,07871,none,
+ITA-3171,https://dkplastics.com/,DK Plastics Inc.,5238 370th St,Archer,IA,51231,none,
+ITA-3175,https://www.ufpt.com,"UFP Technologies, Inc.",300 Burnett Rd,"Chicopee   Ma,     01020",MA,01020,1,step 1: ORG-007316; step 2: ORG-007316; step 5: SITE-010466; step 5: SITE-015416
+ITA-3181,https://burnhamcs.com/,"Burnham Composite Structures, Inc.",6262 West 34th Street South,Wichita,KS,67215,none,
+ITA-3195,https://packaging.toppan.com/,TOPPAN Packaging Americas,1420 Gordon Food Service Drive,Plant City,FL,33563,1,step 1: ORG-001117; step 2: ORG-001117; step 4: ORG-003930; step 5: SITE-005269; step 5: SITE-008184
+ITA-3254,https://www.indianapowdercoatings.com/,"Indiana Powder Coatings, Inc.",9413 N County Rd 50 E,Brazil,IN,47834,none,
+ITA-3261,https://www.iconinjectionmolding.com/,ICON Injection Molding,23034 N. 17th Drive,Phoenix,AZ,85027,none,
+ITA-3265,https://www.tri-clor.com/,"Tri-Clor, Inc.",1012 Enterprise Dr,Hastings,MI,49058,none,
+ITA-3266,https://www.designoctaves.com/,Design Octaves,2701 Research Park Drive,Soquel,CA,95073,none,
+ITA-3268,https://www.americanpolyfilm.com,"American Polyfilm, Inc.",15 Baldwin Drive,Branford,CT,06405,none,
+ITA-3300,https://www.rehrigpacific.com/,Rehrig Pacific Company,2823 S. Turner Rd.,Buckeye,AZ,85326,2,step 2: ORG-002318; step 4: ORG-002319; step 5: SITE-006298; step 5: SITE-002296
+ITA-3333,https://wincup.com/,WinCup,190 Liberty St,Metuchen,NJ,08840,1,step 1: ORG-000984; step 2: ORG-000984; step 5: SITE-005044; step 5: SITE-010914; step 5: SITE-016101; step 5: SITE-008179
+ITA-3347,https://indexpackaging.com/,"Index Packaging, Inc.",1055 WHITE MOUNTAIN HWY,MILTON,ME,03820,2,step 2: ORG-006157
+ITA-3348,https://www.lpsind.com,"LPS Industries, LLC",10 Caesar Place,Moonachie,NJ,07074,none,
+ITA-3386,https://reillyfoam.com,Reilly Foam Corporation,16 Britton Drive,Bloomfield,CT,06002,1,step 1: ORG-002284; step 2: ORG-002284; step 4: ORG-002431; step 5: SITE-002255
+ITA-3387,https://reillyfoam.com,Reilly Foam Corporation,920 Frontenac Rd,Naperville,IL,60563,1,step 1: ORG-002284; step 2: ORG-002284; step 4: ORG-002431; step 5: SITE-002255
+ITA-3388,https://reillyfoam.com,Reilly Foam Corporation,3896 Westroads Drive,West Palm Beach,FL,33407,1,step 1: ORG-002284; step 2: ORG-002284; step 4: ORG-002431; step 5: SITE-002255
+ITA-3391,https://www.smicomposites.com/,"SMI Composites, LLC",45 Madico Drive,Comer,GA,30629,none,
+ITA-3401,https://lane-enterprises.com/,Lane Enterprises,34 Strohm Road,Shippensburg,PA,17257,2,step 2: ORG-002252; step 5: SITE-002221
+ITA-3404,https://www.freelin-wade.com/,Freelin-Wade Co.,1730 NE Miller St,McMinnville,OR,97128,none,
+ITA-3405,https://kincaidplastics.com/,Kincaid Plastics Inc.,2400 Corporate Blvd.,Brooksville,FL,34604,none,
+ITA-3407,https://www.lakoneco.com/,The Lakone Company,1003 Aucutt Rd,Montgomery,IL,60538,none,
+ITA-3416,https://compositetechnologies.com/,Composite Technologies International,1500 Charles A. Daugherty Drive,Anniston,AL,36207,none,
+ITA-3419,http://www.mack.com/,Mack Molding Co.,149 Watertank Road,Statesville,NC,28677,1,step 1: ORG-003198; step 2: ORG-003198; step 5: SITE-004466; step 5: SITE-003625; step 5: SITE-006024
+ITA-3421,https://www.kgbag.com/,"KG Marketing and Bag Co., Inc.",1203 S GRANDVIEW BLVD,WAUKESHA,WI,53188,none,
+ITA-3426,https://westfalltechnik.com,Westfall Technik (Carolina Precision Plastics),111 CPP Global Dr,Mocksville,NC,27028,1,step 1: ORG-003420
+ITA-3443,https://valtechcorp.com/,Valtech Corporation,2113 Sanatoga Station Road,Pottstown,PA,19464,none,
+ITA-3449,https://hawkeyemolding.com/,"Hawkeye Molding Company, Inc.",109 Progressive Ave,Roland,IA,50236,none,
+ITA-3467,https://www.idealwindow.com/,Ideal Window Manufacturing Inc.,100 W 7th Street,Bayonne,NJ,07002,none,
+ITA-3472,https://www.davisfrost.com/,"Davis Frost, Inc.",3416 Candlers Mountain Road,Lynchburg,VA,24502,none,
+ITA-3477,https://kobacorp.com/,KOBA Corp,60 Baekeland Ave,Middlesex,NJ,08846,none,
+ITA-3484,https://arkpoly.com/,"Arkansas Poly & Printing, LLC",1248 South 28th Street,Van Buren,AR,72956,none,
+ITA-3485,https://accurateelastomer.com/,"Accurate Elastomer Products, Inc.",769 N Hwy 95,Bastrop,TX,78602,none,
+ITA-3487,https://www.protecsecurecard.com/,Protec Secure Card,80 Corbett Way,Eatontown,NJ,07724,none,
+ITA-3499,https://allwire.com/,"Allwire, Inc.",16395 avenue 24 and a half,chowchilla,CA,93610,none,
+ITA-3501,https://www.jimdiplastics.com/,Jimdi Plastics,5375 EDGEWAY DR,ALLENDALE,MI,49401,none,
+ITA-3510,https://www.apiplastics.com/,"Available Plastics, Inc.",5020 Beechmont Dr. NE,Huntsville,AL,35811,none,
+ITA-3512,https://www.nichirin.co.jp/,Nichirin Tennessee Inc.,1620 Old Belfast Rd,Lewisburg,TN,37091,none,
+ITA-3514,https://www.leeplastics.com/,"Lee Plastics, Inc.",102 Pratts Junction Road,Sterling,MA,01564,none,
+ITA-3520,https://www.kongsbergautomotive.com,Kongsberg Automotive,1 Firestone Drive,Suffield,CT,06078,1,step 1: ORG-002136; step 2: ORG-002136; step 5: SITE-002092
+ITA-3521,https://www.classicpackaging.com/,Classic Packaging Company,5570 Bethania Rd,Pfafftown,NC,27040,none,
+ITA-3525,https://pmcplastics.com/,"Plastic Molded Concepts, Inc.",111 Murphy Dr,Eagle,WI,53119,none,
+ITA-3597,https://www.bixbyintl.com/,Bixby International,1 Preble Road,Newburyport,MA,01950,none,
+ITA-3605,https://bayheadproducts.com/,Bayhead Products Corp,173 Crosby Rd,Dover,NH,03820,none,
+ITA-3840,https://meridianadhesives.com/epoxy-technology/,"Epoxy Technology, Inc.",14 FORTUNE DRIVE,BILLERICA,MA,01821,1,step 1: ORG-000828; step 1: ORG-003922
+ITA-3909,https://reillyfoam.com,Reilly Foam Corporation,16 Britton Drive,Bloomfield,CT,06002,1,step 1: ORG-002284; step 2: ORG-002284; step 4: ORG-002431; step 5: SITE-002255
+ITA-4317,https://polydeck.com/,Polydeck Screen Corporation,1790 Dewberry Rd,Spartanburg,SC,29307,none,
+ITA-4323,https://www.printpack.com,Printpack Inc.,3500 HIGHWAY 17 N,RHINELANDER,WI,54501,1,step 1: ORG-003146; step 2: ORG-003146; step 5: SITE-006108; step 5: SITE-016501; step 5: SITE-016300; step 5: SITE-005027; step 5: SITE-011911
+ITA-4340,https://www.polycoatusa.com/,Polycoat Products,3001 E. Pioneer Parkway,Arlington,TX,76010,1,step 1: ORG-004238; step 2: ORG-004238; step 5: SITE-005387; step 5: SITE-005389; step 5: SITE-005388
+ITA-4342,https://www.printpack.com,Printpack Inc.,727 ANGLIN LANE,JACKSON,TN,38301,1,step 1: ORG-003146; step 2: ORG-003146; step 5: SITE-006108; step 5: SITE-016501; step 5: SITE-016300; step 5: SITE-005027; step 5: SITE-011911
+ITA-4347,https://www.centroinc.com/,Centro Inc.,1404 Spring Street,Beaver Dam,WI,53916,1,step 1: ORG-003634; step 2: ORG-003634
+ITA-4352,http://www.centroinc.com/,Centro Incorporated,1924 Comenitz Dr,Davenport,IA,52802,1,step 1: ORG-003634; step 2: ORG-003634
+ITA-4353,https://www.colonialbag.com,Colonial Bag Corporation,205 E Fullerton Ave,Carol Stream,IL,60188,none,
+ITA-4360,https://www.itape.com/,Intertape Polymer Group,300 Spencer Mattingly Lane,Bardstown,KY,40004,1,step 1: ORG-000901; step 2: ORG-000901; step 5: SITE-000970; step 5: SITE-005005
+ITA-4371,https://www.silganplastics.com/,Silgan Plastics,715 Orange Street,Franklin,KY,42134,1,step 1: ORG-001115; step 2: ORG-001115; step 4: ORG-004153; step 4: ORG-004170; step 4: ORG-004161; step 4: ORG-004169; step 4: ORG-003569; step 4: ORG-004176; step 4: ORG-004174; step 4: ORG-004152; step 4: ORG-004155; step 4: ORG-003989; step 5: SITE-001206; step 5: SITE-010329; step 5: SITE-006077
+ITA-4372,https://www.itape.com/,Intertape Polymer Group,808 E 113th street,Chicago,IL,60628,1,step 1: ORG-000901; step 2: ORG-000901; step 5: SITE-000970; step 5: SITE-005005
+ITA-4389,https://tekni-plex.com/,TekniPlex,4101 Lien Road,Madison,WI,53704,1,step 1: ORG-001148; step 2: ORG-001148; step 4: ORG-006171; step 5: SITE-016201
+ITA-4406,https://www.itape.com/,Intertape Polymer Group,1692 Jenks Drive,Corona,CA,92878,1,step 1: ORG-000901; step 2: ORG-000901; step 5: SITE-000970; step 5: SITE-005005
+ITA-4407,https://lane-enterprises.com/,Lane Enterprises,510 Kents Lane,Wytheville,VA,24382,2,step 2: ORG-002252; step 5: SITE-002221
+ITA-4424,https://www.itape.com/,Intertape Polymer Group,495 Meadow Lane,Carlstadt,NJ,07072,1,step 1: ORG-000901; step 2: ORG-000901; step 5: SITE-000970; step 5: SITE-005005
+ITA-4430,https://www.itape.com/,Intertape Polymer Group,495 Meadow Lane,Carlstadt,NJ,07072,1,step 1: ORG-000901; step 2: ORG-000901; step 5: SITE-000970; step 5: SITE-005005
+ITA-4470,https://www.gsfplastics.com/,G.S.F. Plastics Corporation,12035 Proctor Rd,Houston,TX,77038,none,

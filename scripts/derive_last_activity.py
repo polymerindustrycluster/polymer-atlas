@@ -64,16 +64,19 @@ INSPECTION = INPUTS / "witness_extract_sites_inspection.csv"
 ITA = INPUTS / "witness_extract_sites_ita.csv"
 SUPPLEMENT = ROOT / "tasks/pic18-activity-supplement-2026-12-12"
 SIZED = ROOT / "tasks/sized-plant-activity-2026-12-25"
+NEW_PLANTS = ROOT / "tasks/osha-plants-1-2026-12-27"
 DEFAULTS = {
     "inspection": (
         (INSPECTION, "b0539e3ffe75d70c63b7050f86de01e61ac4bcede4ef8236ec528b170ca4acbf"),
         (SUPPLEMENT / "supplement_inspection.csv", "11791a922df3c663ae8fc7c0dc92c7aebdbf33a452c226fefa75b7842b8fef44"),
         (SIZED / "supplement_inspection.csv", "8d84edcb1b3fbdc9ce648314e2b9402f2acba70cf6f7ff7428491ad4d5a41ff5"),
+        (NEW_PLANTS / "supplement_inspection.csv", "c9ecb094141f315af443064751d99a75609444651e00c1e325a64d8b8a4302f1"),
     ),
     "ita": (
         (ITA, "12329ea6f4c6b963f328c1d6db2aa2328ba1e9ee9aaaa7f5c51fffbf6c1e7ecc"),
         (SUPPLEMENT / "supplement_ita.csv", "32c20316071f3fa1e3efe0ec317dfb9212fa5349eec640374f4f21fbe34a98bb"),
         (SIZED / "supplement_ita.csv", "2639b7eef94961bf7367181bc675324c893f5839090168bcb232984f0bd29b9d"),
+        (NEW_PLANTS / "supplement_ita.csv", "b441829a206c2a96e9edab7f1e14d18fb0cf42386fd8acc8069f4e43812be603"),
     ),
 }
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")

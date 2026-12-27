@@ -1705,3 +1705,12 @@ Asked as multiple choice. The text after each quoted answer is a summary.
    The CSV files stay the source. The working rule on `tasks/QUEUE.md` changes only when the pull request for the second step merges.
 
 **Decided by:** the repo owner, in session, 2026-12-27.
+
+## 2026-12-27 · First OSHA plants: only real gaps stop the last check
+
+- **Decision:** "Only real gaps block (Recommended)". For the pull request that adds the first 128 plants from OSHA filings, a refusal of its last check counts only if a real plant, filing or page is wrong, or if
+  personal data could get out. A case that a reviewer makes by altering the saved input files goes on the board. The two latest such cases are fixed first. AGENTS.md section 2a rule 4 is unchanged for every other
+  pull request.
+- **Why:** OpenAI had found all 128 plants right twice, and still refused over altered inputs that no real plant shows.
+- **The risk the owner was told:** an odd case could slip past the batch's checking script in a later batch, though each batch still gets its own two reviews.
+- **Decided by:** the repo owner, in session, 2026-12-27.
