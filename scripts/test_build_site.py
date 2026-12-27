@@ -1003,7 +1003,7 @@ class DirectoryFixtureTest(unittest.TestCase):
                     r"(process|material) PDF (pp?\. [0-9]+(?: and [0-9]+)?), premises PDF p\. ([0-9]+)",
                     row["source_ref"]).groups()
                 label = kind.capitalize() + " in filing" + (" · Pilot unit only" if eid == "EVD-483452" else "")
-                url = "https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid=" + doc
+                url = "https://h14221.hylandcloudgov.com/publicportal/ViewDocument.aspx?docid=" + doc
                 out = render(row, sites[row["record_id"]])
                 self.assertEqual(re.findall(r'href="([^"]*)"', out), [url])
                 self.assertEqual(out, (
@@ -1026,7 +1026,7 @@ class DirectoryFixtureTest(unittest.TestCase):
             row = rows[eid]
             out = render(row, sites[row["record_id"]])
             self.assertIn(f"<td>{label}</td>", out)
-            self.assertIn(f'href="https://edocpub.epa.ohio.gov/publicportal/ViewDocument.aspx?docid={doc}"', out)
+            self.assertIn(f'href="https://h14221.hylandcloudgov.com/publicportal/ViewDocument.aspx?docid={doc}"', out)
             self.assertIn("Ohio EPA permit " + permit, out)
             self.assertIn("PDF " + pages, out)
             self.assertIn(row["observed_date"], out)
@@ -1621,6 +1621,9 @@ class RealDataHeadlineTest(unittest.TestCase):
                     self.assertNotIn(r["claim_detail"], csv_text)
 
     def test_evidence_tables_print_urls_not_citation_prose(self):
+        moved = build_site.evidence_table([dict(claim_type="scope", source_ref=build_site.OLD_PORTAL + "ViewDocument.aspx?docid=1201698")], "x")
+        self.assertEqual(re.findall(r'href="([^"]*)"', moved), [build_site.PORTAL + "ViewDocument.aspx?docid=1201698"])
+        self.assertNotIn("edocpub.epa.ohio.gov", moved)
         shown = 0
         for table, recs in (("organizations", self.atlas.orgs), ("ecosystem", self.atlas.eco)):
             for rec in recs.values():
@@ -2866,6 +2869,18 @@ class LabFinderTest(unittest.TestCase):
         self.assertIn("Confirm location", html)
         self.assertNotIn("#SITE-000001", html)
 
+    def test_every_held_code_finds_its_own_entry(self):
+        with open(Path(__file__).resolve().parent.parent / "data" / "test_methods.csv", newline="", encoding="utf-8") as f:
+            codes = sorted({r["standard_code"] for r in csv.DictReader(f) if r["standard_code"]})
+        self.assertGreater(len(codes), 300)
+        held = [{"data-k": "s", "data-s": "", "data-h": "H", "data-hn": "H", "data-m": c} for c in codes] + [{"data-k": "e", "data-s": "", "data-h": "H"}] * 6
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node is required to test the Lab Finder search script")
+        r = subprocess.run([node, "-e", LABS_NODE], capture_output=True, text=True, timeout=60,
+                           input=json.dumps({"items": held, "queries": [{"q": c} for c in codes], "js": build_site.LABS_JS}))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([c for i, (c, a) in enumerate(zip(codes, json.loads(r.stdout), strict=True)) if i not in a["shown"]], [])
+
     def test_the_search_script_keeps_codes_exact(self):
         node = shutil.which("node")
         self.assertIsNotNone(node, "node is required to test the Lab Finder search script")
@@ -2969,6 +2984,10 @@ class LabFinderTest(unittest.TestCase):
         empty = "holds no testing services or dated scopes for this state yet"
         self.assertEqual([empty in r["status"] for r in run(build_site.LABS_JS, only_equipment + items[2:6], [{"state": "OH"}, {"state": "IN"}, {}])],
                          [False, True, False])
+        typed = [{**items[0], "data-k": "e", "data-s": f"PHI VersaProbe {c}"}   # the type is found by words its name lacks
+                 for c in ("xps", "contact_angle", "particle_size_analyzer", "uv_vis", "surface_area_porosity")]
+        self.assertEqual([r["shown"] for r in run(build_site.LABS_JS, typed + items[1:6], [{"q": q, "kind": "e"} for q in (
+            "XPS", "contact angle", "particle size", "UV-Vis", "surface area", "porosity")])], [[0], [1], [2], [3], [4], [4]])
         items[0]["data-quote"] = "1"
         quotes = run(build_site.LABS_JS, items, [
             {"access": "quote", "q": q} for q in ("", "D638", "D638-14", "D6380", "D297")])
@@ -2997,6 +3016,21 @@ class LabFinderTest(unittest.TestCase):
         answers = run(build_site.LABS_JS, items + tapes, [{"q": q} for q in queries])
         self.assertEqual([r["shown"] for r in answers],
                          [[13], [14], [15], [13, 14], [13, 14], [], [], [], [], [], [13, 14]])
+        road = [dict(items[3], **{"data-m": code, "data-s": "Tire"}) for code in (
+            "CMVSS 109", "FMVSS 109", "ECE Regulation 109", "ECE Regulation 117", "NOM 016", "SFI 15.1", "SFI 15.2",
+            "ABNT NBR 6750", "FMVSS 575.104", "Ford CETP 04.04-L-414")]
+        road.append(dict(items[0], **{"data-m": "ASTM D2000", "data-s": "NBR rubber hose"}))   # nitrile rubber, not the Brazilian standard
+        road.append(dict(items[3], **{"data-m": "FMVSS 302"}))   # its certificate number is words, beside a dotted standard's name too
+        wanted = {"CMVSS 109": [13], "cmvss-109": [13], "FMVSS 109": [14], "ECE Regulation 109": [15], "109": [13, 14, 15],
+                  "ECE Regulation 117": [16], "ECE R117": [16], "ECE R 117": [16], "R117": [16], "R11": [], "FMVSS R117": [],
+                  "NOM 016": [17], "NOM-016": [17], "SFI 15.1": [18], "15.2": [19], "SFI 15.3": [], "FMVSS 15.1": [],
+                  "NBR 6750": [20], "ABNT NBR 6750": [20], "FMVSS 575.104": [21], "575.104": [21], "FMVSS 575": [],
+                  "ABNT 6750": [20], "NBR6750": [20], "ISO 575.104": [], "CMVSS 575.104": [], "ECE 15.1": [], "NBR": [23], "NBR rubber": [23], "NBR 70": [], "nbr hose": [23],
+                  "Ford CETP 04.04-L-414": [22], "CETP 04.04-L-414": [22], "04.04-L-414": [22], "Ford CETP 04.04-L-415": [],
+                  "0255.01": [3, 4, 5, 9, 24], "ISO A2LA 0255.01": [3, 4, 5, 9, 24],
+                  "FMVSS A2LA 0255.01": [24], "FMVSS 0255.01": [24], "A2LA 0255.01 FMVSS": [24]}
+        answers = run(build_site.LABS_JS, items + road, [{"q": q} for q in wanted])
+        self.assertEqual({q: r["shown"] for q, r in zip(wanted, answers)}, wanted)
         sample[3]["data-field"] = "1"
         field = run(build_site.LABS_JS, sample, [{"q": "D412", "access": "C1"},
                                                  {"q": "D412", "access": "C1", "near": "A"}])
@@ -3086,6 +3120,44 @@ class LabFinderTest(unittest.TestCase):
         selective = js.replace("if (m && filtering) g.open = true;", "if (m && filtering && terms.length >= 3) g.open = true;")
         self.assertNotEqual(selective, js)
         self.assertTrue(group_faults(all_q, list(want.values()) + extra_shown, run(selective, items, all_q)))   # the committed expectations refuse a group that opens for some searches only
+
+
+class TestCorrectionLinks(unittest.TestCase):
+    parallel_safe = True
+
+    def test_issue_url_prefills_and_strips_embedded_email(self):
+        url = build_site.issue_url("https://github.com/polymerindustrycluster/polymer-atlas/",
+                                   "Correction: ORG-000001 (Acme jane@acme.com LLC)",
+                                   "Record ID: ORG-000001")
+        self.assertTrue(url.startswith("https://github.com/polymerindustrycluster/polymer-atlas/issues/new?"))
+        self.assertNotIn("jane@acme.com", url)
+        self.assertNotIn("%40", url)
+        self.assertIn("ORG-000001", url)
+
+    def test_record_feedback_and_lab_links_never_leak_notes_or_email(self):
+        class FakeCtx:
+            repo_url = "https://github.com/polymerindustrycluster/polymer-atlas"
+        rec = {
+            "org_id": "ORG-000042",
+            "legal_name": "Summit Molding Inc. owner@summit.example",
+            "notes": "SECRET_INTERNAL_NOTE_12345",
+        }
+        block = build_site.record_feedback_block(FakeCtx(), rec, "organization")
+        self.assertIn("issues/new?", block)
+        self.assertIn("ORG-000042", block)
+        self.assertIn("Suggest a correction or update", block)
+        self.assertIn('rel="noopener noreferrer"', block)
+        self.assertNotIn("SECRET_INTERNAL_NOTE_12345", block)
+        self.assertNotIn("owner@summit.example", block)
+        self.assertNotIn("%40", block)
+
+        lab_href = build_site.lab_submission_url(FakeCtx())
+        self.assertIn("issues/new?", lab_href)
+        self.assertIn("Lab+Finder", lab_href)
+
+        res_href = build_site.researcher_feedback_url(FakeCtx(), "ORG-000501", "University of Akron")
+        self.assertIn("issues/new?", res_href)
+        self.assertIn("ORG-000501", res_href)
 
 
 if __name__ == "__main__":
