@@ -247,7 +247,9 @@ def readings(text: str) -> tuple[str, ...]:
 
 
 def has_domain(text: str) -> bool:
-    return any(DOMAIN_RE.search(HOST_RE.sub(" ", t)) for t in readings(text))
+    seen = [HOST_RE.sub(" ", t) for t in readings(text)]
+    seen += [re.sub(r"\s*[(\[{<]+\s*\.\s*[)\]}>]+\s*", ".", t).replace("_", " ") for t in seen]  # "acme[.]ca", "_acme.ca_"
+    return any(DOMAIN_RE.search(t) for t in seen)
 
 
 def check_quote_privacy(quote: str) -> str:
