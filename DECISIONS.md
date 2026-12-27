@@ -1645,3 +1645,14 @@ Asked as multiple choice, in two sessions. The text after each quoted answer is 
    #464, #488, #542, #543, #638, #675, #676, #686, #687, #740, #741, #745, #750, #752, #755 and #756.
 
 **Decided by:** the repo owner, in session, 2026-12-26.
+
+## 2026-12-25 · Owner ruling: Kaneo is the project tracker
+
+- **Decision:** the owner wrote "i want us to use kaneo for project management of this project. issues, etc." The board is Kaneo, PIC workspace,
+  project ATLAS. It holds every commitment, issue and follow-up.
+- **Replaces:** the tracker half of "2026-11-17: QUEUE.md stays the single tracker". The board was named the tracker on 2026-11-22 (`AGENTS.md`, "Start
+  here"; `tasks/owner-rulings-2026-11-22/README.md`, E1), but this ledger never said so. The squash-merge half of the 2026-11-17 entry stands.
+- **Unchanged:** `tasks/QUEUE.md` is still the claim ledger, so two agents do not build the same thing. Decisions stay in this file.
+- **How it works:** the card comes first, its number goes in the queue line and the pull request, and it moves as the work moves. Each nightly-watch
+  finding gets a card. The board is private, so people outside PIC still use GitHub issues for corrections and removals. No script checks any of this.
+- **Decided by:** the repo owner, in session, 2026-12-25. The owner approved the steps under "How it works" the same day ("Write the update").
