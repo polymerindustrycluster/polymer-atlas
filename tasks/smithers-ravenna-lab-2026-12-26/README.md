@@ -33,9 +33,8 @@ Smithers-Oasis and Smithers Medical Products are other companies. Site name sear
 ## Choices
 
 - **Tier C.** A new site starts at U or C. Its sources could support more after a second look.
-- **Standards.** The certificate prints numbers in groups ("CMVSS -109, -119"). Each gets its own row with its series name: `CMVSS 109`, `ECE Regulation 106`, printed as
-  R106. "Annex 6" and "Temperature
-  Resistance" are kept as restrictions. A standard listed under two tests is two methods.
+- **Standards.** The certificate prints numbers in groups ("CMVSS -109, -119"). Each gets its own row with its series name: `CMVSS 109`, `ECE Regulation 106`, printed as R106.
+  "Annex 6" and "Temperature Resistance" are kept as restrictions. A standard listed under two tests is two methods.
 - **Operating status is `unknown`.** An active status needs a dated witness that the lab is running. An accreditation in force and a SAM.gov row do not give one, and Smithers' website refuses
   automated reads. The Lab Finder still lists the lab; county totals of active sites do not count it.
 - **No `parent` or `code` evidence row.** SCHEMA §4.13 asks for both on a new site. The binding gate has no route that passes either from these sources. The link to ORG-000047 rests on the
