@@ -103,11 +103,14 @@ def write_csv_atomic(path: Path, rows: list[dict], fieldnames: tuple[str, ...] |
 
 
 def update_shard_cells_atomic(shard_path: Path, id_col: str, updates: dict[str, dict[str, list[str]]]) -> None:
-    """Merge new semicolon-delimited tokens into existing target rows, sorted and LF-terminated."""
+    """Add new semicolon-delimited tokens after those a target row already lists, which stay as they are. LF-terminated."""
     raw = shard_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
     rdr = csv.DictReader(io.StringIO(raw, newline=""))
     fieldnames = list(rdr.fieldnames or [])
     rows = list(rdr)
+    absent = sorted({f for fields in updates.values() for f in fields} - set(fieldnames))
+    if absent:
+        raise ValueError(f"{shard_path.name}: no column for {absent}")
     found = set()
     for row in rows:
         rid = row[id_col]
@@ -116,14 +119,10 @@ def update_shard_cells_atomic(shard_path: Path, id_col: str, updates: dict[str, 
         found.add(rid)
         for field, add_vals in updates[rid].items():
             existing = be.existing_field_tokens(row, field)
-            merged = sorted(existing | set(add_vals))
-            row[field] = ";".join(merged)
+            row[field] = ";".join([row[field].rstrip("; ")] * bool(existing) + sorted(set(add_vals) - existing))
     missing = sorted(set(updates) - found)
     if missing:
         raise ValueError(f"{shard_path.name}: target id(s) not found: {missing[:5]}")
-    absent = sorted({f for fields in updates.values() for f in fields} - set(fieldnames))
-    if absent:
-        raise ValueError(f"{shard_path.name}: no column for {absent}")
     write_csv_atomic(shard_path, rows, fieldnames)
 
 

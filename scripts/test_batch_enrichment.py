@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 import unittest
 import urllib.parse
 from pathlib import Path
@@ -277,6 +278,26 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no column for"):
                 pi.update_shard_cells_atomic(shard, "site_id", {"SITE-000001": {"certifications": ["iso_9001"]}})
             self.assertEqual(shard.read_bytes(), before)
+
+    def test_new_values_go_after_the_held_ones_and_reorder_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shard = Path(tmp) / "sites_OH.csv"
+            rows = [{"site_id": f"SITE-00000{n}", "materials": held} for n, held in enumerate(("pvc;abs;", "", "Unknown", "pvc;abs"), 1)]
+            pi.write_csv_atomic(shard, rows, list(rows[0]))
+            pi.update_shard_cells_atomic(shard, "site_id", {f"SITE-00000{n}": {"materials": ["tpe", "nylon", "pvc"]} for n in (1, 2, 3)})
+            self.assertEqual([ln.split(",")[1] for ln in shard.read_text().splitlines()[1:]],
+                             ["pvc;abs;nylon;tpe", "nylon;pvc;tpe", "nylon;pvc;tpe", "pvc;abs"])
+
+    def test_words_after_800_are_not_a_phone_number(self):
+        for quote in ("We run over 800 molded polypropylene parts a day.", "Our 800-series presses mold polypropylene parts.", "More than 1 800 tons of polypropylene each year.", "An 800 TON press molds polypropylene parts.", "An 800-ton press molds polypropylene parts.", "Presses of 500/800 tons mold polypropylene parts.", "File 3f2a-877-a38e69fed6f3 lists polypropylene parts.",
+                      "Injection molding plant at 800 MANOR PARK DR in Columbus.", "Injection molding plant at 1800 E NEWLANDS DR in Fernley."):
+            self.assertEqual(be.check_quote_privacy(quote), "", quote)
+
+    def test_a_long_run_of_marks_is_read_quickly(self):
+        start = time.monotonic()
+        for text in ("1-800" + "-" * 50000, "1" + "-" * 50000 + "800-PLASTIC", "800-" * 12000, "1 (800) " * 6000):
+            be.PHONE_NUM_RE.search(text)
+        self.assertLess(time.monotonic() - start, 5)
 
     def test_ring3_process_vocab_enforced(self):
         vocab = be.load_vocab()
@@ -987,6 +1008,18 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             "For custom injection molding call our main office at 330-555-0100.",
             "Fax: 330-555-0101 for custom injection molding RFQs.",
             "Call toll-free 1-800-555-0199 for polypropylene parts.",
+            # Toll-free numbers spelled in letters (made up)
+            "Call 1-800-PLASTIC for polypropylene parts.",
+            "Call 1-800-plastic for polypropylene parts.",
+            "Call 1.888.Go.Resin today for polypropylene parts.",
+            "Call 1 (800) 555-MOLD for polypropylene parts.",
+            "Call 1 800 PLASTICS for polypropylene parts.",
+            "Polypropylene parts: 877-4-RESINS",
+            "Polypropylene parts: (866) MOLD-PRO",
+            *(f"Polypropylene parts: {n}" for n in (
+                "800-Plastic", "800-plastic", "877-4-Resins", "(866) Mold-Pro", "(800) 555-mold", "888-Resinco", "1-800-Fast Mix",
+                "1-800-fast mix", "1 800 plastic", "1 (800) Fast Mix", "1800-PLASTIC", "1800-plastic", "1800PLASTIC", "1800-555-MOLD",
+                "800 - PLASTIC", "(800) - PLASTIC", "800- PLASTIC", "800/PLASTIC", "1-800-(PLASTIC)", "1-800-Go/Resin")),
             "Reach our plant at +1 (330) 555-0142 for quotes.",
             "Reach our plant at 330-5550142 for quotes.",
             "Call 3305550142 for custom injection molding quotes.",

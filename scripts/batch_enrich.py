@@ -69,9 +69,20 @@ FIELD_TO_CLAIM_TYPE = {
 # regardless of label, with phone digits masked from diagnostics.
 _PHONE_SEP = r"[\s+\u00a0\u2007\u202f./\-\u2010-\u2015\u2212\u00b7\u2022|_\u200b-\u200f\u2060\ufeff]"
 _PHONE_GAP = rf"(?:{_PHONE_SEP}|[()\[\]])*"
+_MARK = r"[.\-/\u2010-\u2015\u2212\u2022]"
+_TOLL_FREE = r"\(?8(?:00|33|44|55|66|77|88)\)?"
+_LETTER_SOON = r"\(?(?=[\d\W_]{0,9}[A-Za-z])"
+# Toll-free numbers spelled in letters. "800 MANOR PARK DR" is a street and "over 800 molded parts" a count, so a mark must follow the 800 or a "1" stand before it.
+# Small letters may hold a space only after "1-800", or every "800-ton press" would wait for a person. shortcut: toll-free only; add area codes if a page shows one in letters.
+_SPELLED = (
+    rf"(?:1{_PHONE_SEP}{{1,3}}{_TOLL_FREE}{_PHONE_SEP}{{0,3}}|1?{_TOLL_FREE}(?:(?<=\))\s{{0,3}}|\s{{0,2}}{_MARK}\s{{0,2}})|1{_TOLL_FREE}(?=[A-Za-z])){_LETTER_SOON}"
+    rf"(?:[A-Z\d](?:{_PHONE_SEP}?[A-Z\d]){{6,14}}|[A-Za-z\d](?:{_MARK}?[A-Za-z\d]){{6,14}})"
+    rf"|1(?:{_MARK}|\s{{0,3}}(?=\()){_TOLL_FREE}{_PHONE_SEP}{{0,3}}{_LETTER_SOON}[A-Za-z\d](?:{_PHONE_SEP}?[A-Za-z\d]){{6,14}}"
+)
 _PHONE_CORE = (
     rf"\+{_PHONE_GAP}\d(?:{_PHONE_GAP}\d){{6,14}}"  # any country: "+" and 7 to 15 digits
     rf"|(?:\+?1{_PHONE_SEP}*)?\(?\d{{3}}\)?{_PHONE_SEP}*\d{{3}}{_PHONE_SEP}*\d{{4}}"
+    rf"|(?<!\w)(?<![0-9a-f]{{4}}-)(?:{_SPELLED})"  # not the middle of a hash or an id
 )
 PHONE_NUM_PATTERN = rf"(?<!\d)(?:{_PHONE_CORE})(?!\d)"
 PHONE_NUM_RE = re.compile(PHONE_NUM_PATTERN)
