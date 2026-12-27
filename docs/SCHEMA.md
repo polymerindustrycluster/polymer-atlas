@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.9 — 2026-12-26 (§4.13 lets an A2LA certificate state what an accredited lab tests).
+**Version:** v1.24.10 — 2026-12-27 (§4.13 lets the industry code on a new plant's OSHA Form 300A filing state its scope).
+
+Previous: v1.24.9 — 2026-12-26 (§4.13 lets an A2LA certificate state what an accredited lab tests).
 
 Previous: v1.24.7 — 2026-12-25 (§3.7 adds five equipment classes: XPS, contact angle, particle size, UV-visible, and surface area and porosity).
 
@@ -2453,20 +2455,26 @@ this version holds 19 of them and passes 5 ("Dow Chemical TXO", for example). Th
 right. The fill pass must hold a street with several establishments, a newer filing or inspection by someone else or in another band, and a headcount
 that does not fit the hours. For a plant that the Atlas already holds, no other claim, and no name, may rest on this route.
 
-**New plants and companies on a Form 300A filing [v1.24.6]** (owner rulings 2026-12-25, "Yes, with address" and "Yes, any state"). The gate reads
+**New plants and companies on a Form 300A filing [v1.24.6, scope v1.24.10]** (owner rulings 2026-12-25, "Yes, with address" and "Yes, any state", and
+2026-12-27, "Yes, lowest grade"). The gate reads
 the base and the head revision, so these two routes serve only records that are new in the PR.
-*A new plant.* The company field may also prove a new plant, by four claims: `existence`, `address`, `code` and `liveness`. The row is the company row
+*A new plant.* The company field may also prove a new plant, by five claims: `existence`, `address`, `code`, `liveness` and `scope`. The row is the company row
 above, but `claim_detail` opens with one of these texts in place of the band: `plant at this street`, `physical site street`,
-`naics_primary <code>` (every code equals the record's, and a new company's equals its plant's) or `in operation during <filing year>`. The `address` row carries `address_role=physical`; the others leave it blank. The hold signs above apply unchanged. `scope`, `parent` and
-`activity` are not in the ruling for a plant and never rest on the company field.
-*A new company.* A company in any state may enter on the filing for its one plant. Its `existence`, `code` and `liveness` rows take the same form.
-Where the plant field also holds the company's own name, it may add `scope`, opening `NAICS <code> as filed, no capability inference`, and `activity`, opening
+`naics_primary <code>` (every code equals the record's, and a new company's equals its plant's), `in operation during <filing year>` or `NAICS <code> as filed, no capability inference`. The `address` row carries `address_role=physical`; the others leave it blank. The hold signs above apply unchanged. `parent` and
+`activity` are not in the rulings for a plant and never rest on the company field.
+*Scope.* The filing's industry code may state what a new plant or company makes, whatever the plant field holds. It proves the code as filed and nothing else: no process, material or market. The batch
+loads such a plant only where two model families read the company's own website, both find that it runs a factory there and makes mainly polymer products, and the ring they read is the ring of the filed code.
+The gate sees none of those readings, so the batch keeps them and its reviews check them.
+*A new company.* A company in any state may enter on the filing for its one plant. Its `existence`, `code`, `liveness` and `scope` rows take the same form.
+Where the plant field also holds the company's own name, it may add `activity`, opening
 `people worked at this plant in <filing year>`. The company field is always quoted, because some filings put one firm in the plant field and another in the company field. The
 company holds exactly one plant, and that plant is new and active in the United States. No `address` row passes: a plant is not a head office, so every `hq_` field is blank.
 A later PR may fill them from a source that shows the head office.
-*Both.* The quoted name is the operator's own legal, trade or former name, and no other Atlas company holds it. The street, city, state and ZIP equal the plant's, and the plant holds a ZIP. The new
+*Both.* The quoted name is the operator's own legal, trade or former name, and no other Atlas company holds it. The street, city, state and ZIP equal the plant's, and the plant holds a valid ZIP. The whole
+street line matches, suite included, apart from capitals, periods and the short form of a street word. The plant's `site_type` is `manufacturing_plant` or `hq_and_plant`. The row carries no free text: `notes` is blank
+or `Read <date>.`. The filing's age is read from its filing year, never from the quote. The new
 records are at tier C or U, and `tier_effect` is `supports_C` or `supports_U` to match. The gate HOLDS a plant at a street where the Atlas holds any other site, open or
-closed, and a filing that a row for another plant or company cites. In the base and in the PR, it looks for OSHA's record id, and for the row number beside the same year, in every older citation that says ITA, OSHA's name for these files, however the digits are grouped. It misses a citation that does not say ITA, such as a bare file name. The gate also HOLDS a filing with an "@", or seven digits with no letter between (a numbered street such as "5925 148th St" aside), in any quoted field, and a street with a web address, a post box or no plain civic number. A row of the company itself counts too, unless the company is new in the PR. The gate does not compare such a row's street with the plant's, so the reviews must. The new row's record id has two to nine digits and does not start with zero, and the plant's state is a two-letter code in capitals. An older row that gives only
+closed, in the base or in the PR, and a filing that a row for another plant or company cites. In the base and in the PR, it looks for OSHA's record id, and for the row number beside the same year, in every older citation that says ITA, OSHA's name for these files, in capitals or not, however the digits are grouped. It misses a citation that does not say ITA, such as a bare file name. The gate also HOLDS a filing with an "@", or seven digits with no letter between (a numbered street such as "5925 148th St" aside), in any quoted field, and a street with a web address, a post box or no plain civic number. A row of the company itself counts too, unless the company is new in the PR. The gate does not compare such a row's street with the plant's, so the reviews must. The new row's record id has two to nine digits and does not start with zero, and the plant's state is a two-letter code in capitals. An older row that gives only
 the plant's `establishment_id` names no filing, so only the street test covers it. The gate cannot see OSHA's other filings, so the batch must hold an address where another company files, a filing whose `establishment_id` a row for another record cites, and a company that files for more than one plant.
 A new company in Ohio with its own name in the plant field still passes by the older organization rule below, which has no tier or `hq_` test.
 
@@ -4115,3 +4123,6 @@ unchanged.
 
 - **v1.24.9 — 2026-12-26 (owner ruling 2026-12-26).** §4.13 adds the A2LA certificate route for a site's scope. No vocabulary, column or
   data row changes. v1.24.6 and v1.24.8 are held by open branches.
+
+- **v1.24.10 — 2026-12-27 (owner ruling 2026-12-27, "Yes, lowest grade").** §4.13 lets the industry code on a new plant's or company's OSHA Form 300A filing
+  state its scope when only the company field names the company. No vocabulary, column or data row changes.

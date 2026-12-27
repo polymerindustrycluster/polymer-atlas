@@ -1689,3 +1689,19 @@ Asked as multiple choice. The text after each quoted answer is a summary.
   "Only real gaps block" of the same day.
 - **The risk the owner was told:** an odd disguise could get past the filter, and the person who reads the quotes would have to catch it.
 - **Decided by:** the repo owner, in session, 2026-12-27.
+
+## 2026-12-27 · Owner rulings: what a new plant makes, trade names in show lists, and the refactor
+
+Asked as multiple choice. The text after each quoted answer is a summary.
+
+1. **The industry code as proof of scope: "Yes, lowest grade (Recommended)".** On many OSHA filings the plant field holds only a label and a separate field names the company. Ruling 10 of December 25 let that company
+   field prove that a new plant exists, but not what it makes, so 251 confirmed plants waited. The industry code on the same filing may now prove it, at grade C, worded as the code as filed, and only where the code
+   agrees with what the readers of the company's website saw. No process or material is claimed. The owner was told the risk: companies pick their own code, so a few could be slightly off. SCHEMA v1.24.10.
+2. **Trade names in show lists: "Yes, if only one matches (Recommended)".** A listing may be linked to a company when the listed name is exactly a trade name stored on its record and no other company in the Atlas uses that
+   name. EVP-000479, "Momentive Performance Materials" at the 2026 ASC show, stays linked to MPM Silicones LLC. This settles the first of the two calls in "Two calls Claude made before the owner answered". The owner was
+   told the risk: a stored trade name could itself be wrong.
+3. **Making the Atlas easier to update: "After the first plants (Recommended)".** Once the first batch of OSHA plants is in, three steps follow in order: one shared tool that adds rows and checks them, a small claim
+   file for each task in place of `tasks/QUEUE.md`, and short how-to guides with the schema's revision history in its own file. The work stops after the first step if it does not save effort on the next three batches.
+   The CSV files stay the source. The working rule on `tasks/QUEUE.md` changes only when the pull request for the second step merges.
+
+**Decided by:** the repo owner, in session, 2026-12-27.

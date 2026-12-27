@@ -46,9 +46,9 @@ legs on the BASE and the head revision. Each quoted value must equal a value the
 operator names, street, city, state, ZIP5 or tier, or fills a non-blank band, is HELD (never FAIL); one locator fills one site.
 OSHA Form 300A company rows (SCHEMA §4.13, v1.24.4): `size_band` on `employee_band_site` only, quote `company_name; establishment_name; address`.
 judge_ita_company checks the form and holds a row whose establishment field may name another firm; the operator binds on `company_name`.
-New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6): ita_entry_result reads the base and the head revision. A plant new in
-the PR may rest on `company_name` for existence, address, code and liveness; a company new in the PR may rest on the same field of the filing for
-its one plant, in any state, at tier C or U with every hq_ field blank.
+New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6, v1.24.10): ita_entry_result reads the base and the head revision. A plant new in
+the PR may rest on `company_name` for existence, address, code, liveness and scope (the industry code as filed); a company new in the PR may rest on the same field of the filing for
+its one plant, in any state, at tier C or U with every hq_ field blank. Scope also needs readings of the company's website, which the gate cannot see: the batch keeps them.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -775,10 +775,10 @@ FILE_YEAR = re.compile(r"(?<![0-9])20[0-9]{2}(?![0-9])")  # the first year in OS
 ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" or ":" inside a value, so nothing can sit unread beside a checked field
     r"employee_band_site=(?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+); OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); "
     r"quote: company_name: (?P<company>[^;:]+); establishment_name: (?P<establishment>[^;:]+); address: (?P<street>[^;:]+), [^;:,]+, [A-Z]{2} [0-9]{5}")
-# The rows a new plant or company may rest on (SCHEMA §4.13, v1.24.6; owner rulings 2026-12-25), and the one text each site or company row may open with.
+# The rows a new plant or company may rest on (SCHEMA §4.13, v1.24.6 and v1.24.10; owner rulings 2026-12-25 and 2026-12-27), and the one text each site or company row may open with.
 ITA_ENTRY_TEXT = {"existence": "plant at this street", "address": "physical site street", "code": r"naics_primary (?P<code>[0-9]{6})", "liveness": r"in operation during (?P=year)",
                   "scope": r"NAICS (?P<code>[0-9]{6}) as filed, no capability inference", "activity": r"people worked at this plant in (?P=year)"}
-ITA_ENTRY_CLAIMS = {"sites": ("existence", "address", "code", "liveness"), "organizations": ("existence", "code", "liveness", "scope", "activity")}  # no company `address`: a plant is not a head office
+ITA_ENTRY_CLAIMS = {"sites": ("existence", "address", "code", "liveness", "scope"), "organizations": ("existence", "code", "liveness", "scope", "activity")}  # no company `address`: a plant is not a head office
 ITA_ENTRY_DETAIL = {claim: re.compile(  # the filing year is read first, so the opening text can be held to it
     r"(?=.*; OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); )" + text + r"; OSHA ITA Form 300A, filing year (?P=year); " + ITA_COMPANY_DETAIL.pattern.partition("filing year (?P<year>20[0-9]{2}); ")[2])
     for claim, text in ITA_ENTRY_TEXT.items()}
@@ -805,7 +805,7 @@ def ita_filing_year(ev):
 def ita_citation(ref):
     """What an older citation of OSHA's 300A files prints, ready for ita_prints: (text, its digits in one string, its years), or None for another
     source. An establishment_id is the plant's number over the years, not a filing's, so it is left out."""
-    if strict_family(ref) != "osha_ita":
+    if strict_family(ref) != "osha_ita" and not re.search(r"(?<![a-z])ita(?![a-z])", ref, re.I):  # "ITA_record_id=" and "ita" too
         return None
     text = re.sub(r"\d", lambda m: str(int(m[0])), re.sub(r"establishment[ _]*(?:id)?[ :=,#]*[0-9]+", " ", ref, flags=re.I))
     return text, "".join(re.findall(r"[0-9]", text)), set(FILE_YEAR.findall(text))
@@ -855,14 +855,21 @@ ITA_ENTRY_WAITS = "ita_entry_needs_base"
 
 
 FILED_CONTACT = re.compile(r"@|\d(?:[\W_]*\d){6}(?!\d*(?:st|nd|rd|th)\b)", re.I)  # some filers type an email or a phone into a name or street field: any "@", or seven digits with no letter between, unless they end a numbered street ("5925 148th St")
+ITA_ENTRY_NOTES = re.compile(r"(?:Read (?P<read>[0-9]{4}-[0-9]{2}-[0-9]{2})\.)?")
+ITA_ENTRY_SITES = ("manufacturing_plant", "hq_and_plant")
 WEB_WORD = re.compile(r"\b(?:gmail|yahoo|hotmail|outlook|aol)\b|\.(?:com|net|org|edu)\b", re.I)
 
 
 def ita_entry_result(ev, base_idx, idx, as_of=None):
     """(verdict, reason) for a row that brings in a new plant or a new company on its OSHA Form 300A filing (SCHEMA §4.13, v1.24.6; owner rulings
     2026-12-25). Every such row quotes company_name: a plant field that holds the company's name can sit on another firm's filing. The gate sees the
-    Atlas and the row, not OSHA's file: the batch still holds an address where another company files."""
+    Atlas and the row, not OSHA's file or the website readings behind a scope row: the batch still holds an address where another company files."""
     table, rid, claim = ev["record_table"], ev["record_id"], ev["claim_type"]
+    if None in ev or None in ev.values() or set(ev) - {"_at"} - set(EVIDENCE_HEADER):
+        return "UNINSPECTABLE", "ita_entry_row_width"
+    note = ITA_ENTRY_NOTES.fullmatch(ev.get("notes") or "")
+    if not note or note["read"] and not _iso_date(note["read"]):  # the row carries no free text: nothing would check it
+        return "UNINSPECTABLE", "ita_entry_notes"
     if table == "organizations":
         if base_idx.record(table, rid):
             return "HELD", "ita_entry_company_not_new"
@@ -877,7 +884,9 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
         return "HELD", "ita_entry_plant_not_new"
     if site.get("operating_status") != "active" or (site.get("country") or "") not in ("", "US", "USA"):
         return "HELD", "ita_entry_plant_not_active_in_us"
-    if not zip5(site.get("zip")):
+    if site.get("site_type") not in ITA_ENTRY_SITES:
+        return "HELD", "ita_entry_site_is_not_a_plant"
+    if not record_zip5(site.get("zip")):
         return "HELD", "ita_entry_plant_zip_missing"  # the filing's ZIP must match one the record holds
     if not re.fullmatch("[A-Z]{2}", site.get("state") or ""):
         return "FAIL", "ita_entry_plant_state_not_a_code"
@@ -899,15 +908,17 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
     if (FILED_CONTACT.search(ev["claim_detail"]) or FILED_CONTACT.search(street) or WEB_WORD.search(addr) or WEB_WORD.search(street)
             or not physical_street(quote_street(addr)) or not physical_street(street)):
         return "HELD", "ita_entry_contact_or_unusual_street"
+    if street_spelling(addr.rsplit(",", 2)[0]) != street_spelling(street):  # the whole line, so another suite or added words never ride on a matching number and street
+        return "HELD", "ita_entry_street_line_differs"
     form = ITA_ENTRY_DETAIL[claim].fullmatch(ev["claim_detail"])
     if (code := form.groupdict().get("code")) and {code} != {rec.get("naics_primary"), site.get("naics_primary")}:  # one filing states one code
         return "FAIL", "ita_entry_code_differs"
-    if claim in ("scope", "activity") and name_key(form["establishment"]) not in idx.org_keys(oid):
+    if claim == "activity" and name_key(form["establishment"]) not in idx.org_keys(oid):
         return "HELD", "ita_entry_plant_field_is_a_label"
     if any(other_holders(idx, k, oid) for k in name_keys(names)):
         return "HELD", "ita_entry_name_held_by_another_company"
     if any(state_code(s.get("state")) == site["state"] and (squash(s.get("city")) == squash(site.get("city")) or zip5(s.get("zip")) in ("", zip5(site.get("zip"))))
-           for s in (idx.sites[other] for other in idx.street_sites(quote_street(addr)) - {sid})):
+           for i in (base_idx, idx) for s in (i.sites[other] for other in i.street_sites(quote_street(addr)) - {sid})):  # the base too: an edit to the other plant frees no street
         return "HELD", "ita_entry_address_already_held"
     return "PASS", "ita_entry_bound"
 
@@ -1421,6 +1432,8 @@ def strict_filing_date(ev, fk):
         return SAM_REF.fullmatch(ev["source_ref"])["updated"], "filing_date"
     if fk == "a2la":
         return A2LA_REF.fullmatch(ev["source_ref"])["scope"], "filing_date"
+    if fk == "osha_ita" and any(form.fullmatch(ev["claim_detail"]) for form in (ITA_COMPANY_DETAIL, *ITA_ENTRY_DETAIL.values())) and (year := ita_filing_year(ev)):
+        return f"{year}-12-31", "filing_date"  # these fixed forms print a date nowhere but in the quote, where a plant's label may hold another year
     t = ev["claim_detail"] + " " + ev["source_ref"]
     d = dated_osha_or_ppp(ev) if fk in ("osha_ita", "osha_insp", "sba_ppp") else ""
     if d:
