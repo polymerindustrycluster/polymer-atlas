@@ -1,0 +1,14 @@
+table,record_id,field,verdict,evidence_id
+sites,SITE-000857,processes,corrected,EVD-485801
+sites,SITE-000921,processes,corrected,EVD-485802
+sites,SITE-001103,processes,corrected,EVD-485804
+sites,SITE-001177,processes,corrected,EVD-485806
+sites,SITE-001200,processes,corrected,EVD-485807
+sites,SITE-001223,processes,corrected,EVD-485808
+sites,SITE-001224,processes,corrected,EVD-485810
+sites,SITE-000754,processes,held,
+sites,SITE-001001,processes,held,
+sites,SITE-001082,processes,held,
+sites,SITE-001205,processes,held,
+sites,SITE-001301,processes,held,
+sites,SITE-001495,processes,held,

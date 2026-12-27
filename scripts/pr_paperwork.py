@@ -26,7 +26,7 @@ from check_row_loss import row_key
 
 MEMBERS = {"OWNER", "MEMBER", "COLLABORATOR"}  # the repository is public: a stranger's comment is not a record
 RECORD = re.compile(r"\s*\*\*Review record\*\*", re.I)
-VERDICT = r"(APPROVE|REFUTE)"
+VERDICT = r"(APPROVE|(?i:REFUTE))"  # a refusal counts in any case; an approval is written as shown
 USED = {"pulled", "lost_raw"}  # register statuses of a source that was really pulled
 PAGE_CLASSES = {"own_site", "press"}  # one register row covers every site of the kind
 LOG_TABLES = {"inclusion_log"}
@@ -84,7 +84,7 @@ def keyed(path, header, rows):
 
 def source_names(ref):
     """What a source_ref is known by: the hosts it links to, or the first two words of a named source."""
-    hosts = [h.lower().removeprefix("www.") for h in re.findall(r"https?://([^/:\s)]+)", ref)]
+    hosts = [h.lower().rstrip(".").removeprefix("www.") for h in re.findall(r"https?://([^/:\s),;>\]\"]+)", ref)]
     return hosts or [" ".join(re.findall(r"[a-z&.-]+", ref.lower())[:2])]
 
 
@@ -125,12 +125,12 @@ def record(body):
     read = []
     if heads:
         shas = {m[1] for h in heads if (m := re.fullmatch(r"([0-9a-f]{7,40})\W*", h))}
-        words = {m[1] for v in verdicts if (m := re.match(VERDICT + r"\b", v))}
+        words = {m[1].upper() for v in verdicts if (m := re.match(VERDICT + r"\b", v))}
         if len(heads) == len(shas) == 1 and len(verdicts) == len(words) == 1:
             read = [(shas.pop(), words.pop())]
     else:
         flat = re.sub(r"\*\*|`+", "", text)
-        read = [(m[2] or m[3], m[1] or m[4]) for m in
+        read = [(m[2] or m[3], (m[1] or m[4]).upper()) for m in
                 re.finditer(rf"(?m)(?:^|[·•:.,] )\W*{VERDICT} (?:at )?([0-9a-f]{{40}})\b|^\W*Verdict at ([0-9a-f]{{40}}): {VERDICT}\b", flat)]
         if len(dict(read)) < len(set(read)):
             read = []  # both verdicts for one commit
@@ -245,9 +245,10 @@ def check_rows(f, out):
 
 
 def check_reviews(f, out):
-    """Rule 4: a data PR needs APPROVE from two model families at the current head; any other PR, from one that did not build it."""
-    if blind := lacks(f, "body", "pr", "changed_files", "comments", "covered", "added_decisions_lines", "added_evidence_rows",
-                      "replay_scripts"):
+    """Rule 4: a data PR needs APPROVE from two model families at the current head; any other PR, from one that did not build it.
+    Nothing releases a PR from this, the review cap included (owner ruling 2026-12-26)."""
+    if blind := lacks(f, "body", "pr", "changed_files", "comments", "covered", "added_evidence_rows",
+                      "added_registry_links", "replay_scripts"):
         return [], blind
     branch = f["pr"].get("branch", "")
     m = re.match(r"(?:agent/)?([^/]+)/", branch)
@@ -265,7 +266,7 @@ def check_reviews(f, out):
             why = "is not from a member of the repository"
         if why:
             out.append(f"  record {n} of {len(f['comments'])} comments ({family or 'no family'}) not counted: it {why}")
-            if c["association"] in MEMBERS and family and "REFUTE" in c["body"]:
+            if c["association"] in MEMBERS and family and re.search("refute", c["body"], re.I):
                 latest[family] = ("commit unclear", "REFUTE")  # never read past what may be a refusal
             continue
         here = [(sha, word) for sha, word in read if sha in f["covered"]]
@@ -276,17 +277,14 @@ def check_reviews(f, out):
     yes = sorted(k for k, (_, word) in latest.items() if word == "APPROVE")
     out.append(f"inspected: built by {builder}; at the current head: "
                + (", ".join(f"{k} {word} ({sha[:8]})" for k, (sha, word) in sorted(latest.items())) or "no record"))
-    waiver = [ln for ln in f["added_decisions_lines"] if branch and re.search(r"review waiver", ln, re.I)
-              and branch in re.findall(r"\bbranch=(\S+)", ln)]
-    if waiver:
-        out.append(f"  owner's review waiver added to DECISIONS.md with branch={branch}")
-        return [], []
     refused = sorted(k for k, (_, word) in latest.items() if word == "REFUTE")
     if refused:
         return [f"{', '.join(refused)} refused the current head; its next record must approve, with readable Head: and Verdict: lines"], []
     if touches_data(f) and any(v.lower().startswith("mechanical") for v in field(f["body"], "Review")):
-        if f["added_evidence_rows"] or not f["replay_scripts"]:
-            return ["`Review: mechanical` needs a PR that adds no evidence row and carries a tasks/<folder>/check.py"], []
+        if f["added_evidence_rows"] or f["added_registry_links"] or not f["replay_scripts"]:
+            return ["`Review: mechanical` needs a PR that adds no evidence row and no registry link and carries a tasks/<folder>/check.py"], []
+        if builder == "openai":
+            return ["`Review: mechanical` rests on OpenAI's review alone, and OpenAI built this PR: take the line out and get two families"], []
         return ([] if "openai" in yes else ["a mechanical data PR needs one APPROVE from OpenAI at the current head"]), []
     if touches_data(f):
         return ([] if len(yes) >= 2 else [f"a PR that changes data/ needs APPROVE from two model families at the current head, "

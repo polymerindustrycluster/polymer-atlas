@@ -47,11 +47,9 @@ were judged with the comments they had when they merged.
 
 - **Whether a record is true.** All harnesses post from one GitHub account, so a builder can write any record, its own family's
   included. Only separate accounts with GitHub-required reviews stop that, and only the owner can set them up.
-- **Who wrote a waiver.** The check finds the "review waiver" line in `DECISIONS.md`. Whoever merges must see that the owner
-  gave it, as with the size waiver.
 - **Sources outside evidence rows.** A company's own site and a news site each count under one register entry, so a new one
   raises nothing. In other tables the check relies on the `Sources:` line, and it cannot tell that a line omits a source that is registered.
 - **Rows outside tables.** Data files that are not CSV tables in `data/` are listed and not counted.
-- **Review rounds and findings.** It reads the verdict, not the reasoning. `Review: mechanical` is checked only for no added
-  evidence rows and a `check.py`.
+- **Review rounds and findings.** It reads the verdict, not the reasoning. `Review: mechanical` is checked only for a
+  builder other than OpenAI, no added evidence rows or registry links, and a `check.py`.
 - **Its own first comment run.** GitHub runs comment events from `main`, so that path runs for the first time after the merge.

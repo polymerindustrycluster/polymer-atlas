@@ -27,7 +27,7 @@ DATA = {
     "queue": "- [ ] `claimed:atlas-sizes-1225 2026-12-25` **Sizes.**\n- [x] `done 2026-12-01` `atlas-old-1201`\n", "queue_added": "",
     "table_rows": {"evidence": [1200, 0, 0], "sites": [0, 3, 0]},
     "register": {"osha-ita": ("pulled", True), "epa-frs": ("lost_raw", True), "idea": ("candidate", True), "half": ("pulled", False)},
-    "unregistered": [], "added_evidence_rows": 1200, "added_decisions_lines": [], "replay_scripts": ["tasks/x/check.py"],
+    "unregistered": [], "added_evidence_rows": 1200, "added_registry_links": 0, "added_decisions_lines": [], "replay_scripts": ["tasks/x/check.py"],
     "comments": [CLAUDE, note()], "covered": [NOW],
 }
 
@@ -206,11 +206,19 @@ class TestReviews(Case):
         self.fails(p.check_reviews, data(body=body, comments=[CLAUDE], added_evidence_rows=0), "one APPROVE from OpenAI")
         self.fails(p.check_reviews, data(body=body, comments=[note()]), "adds no evidence row")
         self.fails(p.check_reviews, data(body=body, comments=[note()], added_evidence_rows=0, replay_scripts=[]), "check.py")
+        self.fails(p.check_reviews, data(body=body, comments=[note()], added_evidence_rows=0, added_registry_links=1), "no registry link")
+        self.fails(p.check_reviews, data(body=body, comments=[note()], added_evidence_rows=0, pr={"branch": "agent/codex/x"}), "OpenAI built this PR")
 
-    def test_the_owners_waiver_names_the_whole_branch(self):
-        line = "- Owner ruling: review waiver for the open round 2 finding, branch="
-        self.ok(p.check_reviews, data(comments=[note(verdict="REFUTE")], added_decisions_lines=[line + "agent/claude-code/sizes"]))
-        self.fails(p.check_reviews, data(comments=[], added_decisions_lines=[line + "agent/claude-code/sizes-2"]), "has 0")
+    def test_no_line_in_decisions_releases_a_pr(self):
+        line = ["- Owner ruling: review waiver for the open round 2 finding, branch=agent/claude-code/sizes"]
+        self.fails(p.check_reviews, data(comments=[note(verdict="REFUTE")], added_decisions_lines=line), "openai refused")
+        self.fails(p.check_reviews, data(comments=[], added_decisions_lines=line), "has 0")
+        self.fails(p.check_reviews, docs(comments=[], added_decisions_lines=line), "needs APPROVE at the current head")
+
+    def test_a_refusal_counts_in_any_case(self):
+        for body in (f"**Review record**\nModel: GPT-6\nHead: {NOW}\nVerdict: refute", f"**Review record** · Codex · refute at {NOW}",
+                     f"**Review record**\nModel: GPT-6\nHead: {NOW}\nVerdict: Refuted", "**Review record** · Codex · round 2: Refute"):
+            self.fails(p.check_reviews, data(comments=[CLAUDE, note("Gemini 4"), note(), note(body=body, at="2026-12-25T02")]), "openai refused")
 
 
 class TestCollected(unittest.TestCase):

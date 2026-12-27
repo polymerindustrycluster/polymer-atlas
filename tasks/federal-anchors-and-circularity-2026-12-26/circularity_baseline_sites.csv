@@ -1,0 +1,141 @@
+site_id,org_id,org_name,city,county,state,ring_primary,site_type,matched_circularity_terms,processes,materials,employee_band_site,verification_tier,website
+SITE-001693,ORG-001622,ABSOLUTE POLYMERS INC,Salem,Columbiana,OH,1,manufacturing_plant,pelletiz;recycl;regrind,custom_compounding;recycling_mechanical;regrind_pelletizing,abs;pet_petg;polycarbonate_pc,unknown,A,http://www.absolutepolymers.com/
+SITE-000017,ORG-000018,Ace Rubber Products,Akron,Summit,OH,1,manufacturing_plant,pcr;recycl,die_cutting_converting;rubber_mixing_compounding;rubber_molding_compression,elastomers_rubber;epdm;neoprene_cr;nitrile_nbr;recycled_content_pcr_pir;sbr,unknown,A,https://theacerubber.com
+SITE-001697,ORG-001625,AERO-BLAST PRODUCTS INC,Sharonville,Hamilton,OH,1,manufacturing_plant,pcr;recycl,,recycled_content_pcr_pir;thermosets,unknown,A,https://www.aeroblast.com/
+SITE-000043,ORG-000043,Alterra Energy,Akron,Summit,OH,3,recycling_facility,pyrolysis;recycl,recycling_chemical_pyrolysis,,10-49,B,https://alterra360.com/
+SITE-001917,ORG-001923,"Artemis Polymer Processing, Inc.",Akron,Summit,OH,2,manufacturing_plant,pcr;recycl,additive_dry_blending;custom_compounding,elastomers_rubber;inks_colorants_masterbatch;recycled_content_pcr_pir;thermoplastic_elastomers_tpe_tpu;thermoplastics,unknown,B,https://artemispolymerprocessing.com
+SITE-002053,ORG-002054,Associated Paper Stock Inc,North Lima,Mahoning,OH,3,recycling_facility,recycl,,,unknown,C,https://associatedpaper.com
+SITE-000741,ORG-000690,Axium Packaging Inc,New Albany,Licking,OH,1,manufacturing_plant,pcr;recycl,blow_molding_extrusion;blow_molding_injection;extrusion_pipe_tube;injection_molding;printing_decorating_plastics,recycled_content_pcr_pir,250-499,A,https://axiumpackaging.com/
+SITE-001345,ORG-000690,Axium Packaging Inc,New Albany,Licking,OH,1,manufacturing_plant,pcr;pelletiz;recycl;regrind,recycling_mechanical;regrind_pelletizing,recycled_content_pcr_pir,unknown,A,https://axiumpackaging.com/
+SITE-001919,ORG-001925,Bata Plastics Inc (Toledo plant),Toledo,Lucas,OH,1,manufacturing_plant,pcr;pelletiz;recycl;regrind,recycling_mechanical;regrind_pelletizing,recycled_content_pcr_pir,10-49,A,https://bataplastics.com
+SITE-002108,ORG-002151,Black Bounce Rubber & Tire LLC,Millersburg,Holmes,OH,3,recycling_facility,recycl,,,unknown,B,
+SITE-000766,ORG-000708,"Boomerang Rubber, Inc.",Botkins,Shelby,OH,1,manufacturing_plant,pcr;recycl,recycling_mechanical;rubber_molding_compression,elastomers_rubber;recycled_content_pcr_pir,100-249,A,https://www.boomerangrubber.com/
+SITE-001649,ORG-001578,Bright Idea Shops LLC,Akron,Summit,OH,1,manufacturing_plant,pcr;recycl,,polyethylene_pe;recycled_content_pcr_pir,1-9,A,https://brightideashops.com/
+SITE-000776,ORG-000718,C & M Rubber Co.,Dayton,Montgomery,OH,3,recycling_facility,recycl,recycling_recovery,,10-49,C,https://www.cmrubber.com/
+SITE-000278,ORG-000261,Carbon Polymers Company,Lodi,Medina,OH,2,manufacturing_plant,pcr;recycl,custom_compounding,polyethylene_pe;polypropylene_pp;recycled_content_pcr_pir;thermoplastic_elastomers_tpe_tpu,10-49,C,https://carbonpolymersco.com/
+SITE-000781,ORG-000722,Centor,Berlin (Millersburg area),Holmes,OH,1,manufacturing_plant,pcr;recycl,,pet_petg;recycled_content_pcr_pir,unknown,C,https://www.centorrx.com/
+SITE-000805,ORG-000744,"Composite Technologies Co., LLC",Dayton,Montgomery,OH,2,manufacturing_plant,pcr;recycl,compression_molding,abs;polyethylene_pe;polypropylene_pp;recycled_content_pcr_pir,10-49,A,https://ctcplastics.com/
+SITE-001744,ORG-001668,Durable Corporation,Norwalk,Huron,OH,1,manufacturing_plant,pcr;recycl,,elastomers_rubber;recycled_content_pcr_pir,10-49,A,https://durablecorp.com/
+SITE-001708,ORG-001635,EAGLE PLASTICS GROUP,Green,Summit,OH,1,manufacturing_plant,pcr;recycl,additive_manufacturing_polymer;injection_molding,recycled_content_pcr_pir,unknown,A,http://www.eagleplasticsgroup.com/
+SITE-001126,ORG-001043,Epsilyte LLC,Piqua,Miami,OH,1,manufacturing_plant,pcr;recycl,compounding_extrusion;recycling_mechanical,polystyrene_ps_hips;recycled_content_pcr_pir,50-99,C,https://epsilyte.com/
+SITE-000373,ORG-000349,Full Circle Technologies,Barberton,Summit,OH,2,hq_only,recycl,recycling_unspecified,elastomers_rubber,unknown,C,https://fullcircle-tech.com
+SITE-001668,ORG-001596,Gateway Products Recycling Inc,Cleveland,Cuyahoga,OH,3,recycling_facility,recycl,,,50-99,A,https://gatewayrecycle.com/
+SITE-002048,ORG-001596,Gateway Products Recycling Inc,Toledo,Lucas,OH,3,recycling_facility,recycl,,,unknown,A,https://gatewayrecycle.com/
+SITE-000203,ORG-000196,Goldsmith & Eggleton,Wadsworth,Medina,OH,3,recycling_facility,recycl,recycling_mechanical,elastomers_rubber,unknown,B,https://www.goldsmith-eggleton.com/
+SITE-001656,ORG-001584,Green Innovations LLC,Solon,Cuyahoga,OH,3,recycling_facility,recycl,,,unknown,B,https://green-innovate.com/
+SITE-001922,ORG-001928,Green Processing Company Inc,Burton,Geauga,OH,3,recycling_facility,recycl,,,unknown,A,https://green-processing.com
+SITE-000885,ORG-000819,Haviland Plastic Products Co.,Haviland,Paulding,OH,1,manufacturing_plant,pcr;recycl,blow_molding,recycled_content_pcr_pir,10-49,A,https://www.havilandplastics.com/
+SITE-000960,ORG-000892,Industrial Recyclers,Sidney,Shelby,OH,3,recycling_facility,recycl,recycling_recovery,,50-99,C,https://industrial-recyclers.com
+SITE-000425,ORG-000396,JK Plastics,Middlefield,Geauga,OH,1,manufacturing_plant,pcr;recycl,assembly_secondary_ops;printing_decorating_plastics,nylon_pa;polycarbonate_pc;polypropylene_pp;recycled_content_pcr_pir,unknown,C,https://jkplasticsllc.com/
+SITE-000996,ORG-000926,Krom International,Celina,Mercer,OH,1,manufacturing_plant,pcr;pelletiz;recycl;regrind,recycling_mechanical;regrind_pelletizing;rubber_mixing_compounding;rubber_molding_compression;transfer_molding,elastomers_rubber;polyethylene_pe;polypropylene_pp;recycled_content_pcr_pir,10-49,C,https://kromintl.com/
+SITE-001956,ORG-001962,"Lasttic, LLC",Holmesville,Holmes,OH,3,recycling_facility,recycl,,,unknown,C,
+SITE-002086,ORG-000717,Mauser Packaging Solutions,Gahanna,Franklin,OH,1,recycling_facility,recycl,,,50-99,B,https://mauserpackaging.com/
+SITE-001831,ORG-001755,Medina Recycling Inc.,Medina,Medina,OH,3,hq_only,recycl,recycling_unspecified,,10-49,A,http://www.medinarecycling.com/
+SITE-000083,ORG-000083,"Michael Day Enterprises, LLC",Norton,Summit,OH,1,manufacturing_plant,pcr;recycl,compounding_extrusion;custom_compounding;plastics_machining_cnc,abs;acetal_pom;nylon_pa;pet_petg;polycarbonate_pc;polyethylene_pe;recycled_content_pcr_pir,unknown,A,https://mdayinc.com
+SITE-001043,ORG-000966,"Mondo Polymer Technologies, Inc.",Reno,Washington,OH,1,manufacturing_plant,pcr;recycl,assembly_secondary_ops;injection_molding;plastics_fabrication_welding;rotational_molding,polyethylene_pe;pvc;recycled_content_pcr_pir,unknown,C,https://mondopolymer.com/
+SITE-001061,ORG-000983,"New Tech Plastics, LLC",Covington,Miami,OH,1,manufacturing_plant,pcr;recycl,extrusion_film_blown,films_flexible_packaging;polyethylene_pe;recycled_content_pcr_pir,50-99,C,https://newtechplastics.com/
+SITE-001063,ORG-000985,"Newact, Inc.",Batavia,Clermont,OH,3,recycling_facility,recycl,recycling_recovery,,unknown,C,https://newactinc.com/
+SITE-000041,ORG-000041,Next Generation Plastics,Fairlawn,Summit,OH,3,recycling_facility,pcr;recycl,recycling_mechanical,recycled_content_pcr_pir,1-9,C,https://nextgenplastics.com
+SITE-001964,ORG-001970,Northcoast Inc Recycling Specialists,Wickliffe,Lake,OH,3,recycling_facility,recycl,,,unknown,B,
+SITE-001068,ORG-000990,"Northwestern Ohio Foam Packaging, Inc.",Wauseon,Fulton,OH,1,manufacturing_plant,pcr;recycl,foam_molding_bead;laminating,foams_polymeric;recycled_content_pcr_pir,10-49,C,https://www.nofp.com/
+SITE-000521,ORG-000486,PET Processors LLC,Painesville,Lake,OH,2,manufacturing_plant,pcr;recycl,color_masterbatch;compounding_extrusion;custom_compounding;polymerization;recycling_mechanical,abs;nylon_pa;pet_petg;polycarbonate_pc;polyethylene_pe;polypropylene_pp;polystyrene_ps_hips;recycled_content_pcr_pir;thermoplastic_elastomers_tpe_tpu;thermoplastics,50-99,C,https://petus.com/
+SITE-001096,ORG-001016,Phoenix Recycling,Columbus,Franklin,OH,3,recycling_facility,recycl,recycling_recovery,,unknown,C,https://www.plasticscrap.us
+SITE-002132,ORG-001863,Phoenix Technologies International LLC,Bowling Green,Wood,OH,2,recycling_facility,pcr;pelletiz;recycl;regrind,compounding_extrusion;recycling_mechanical;regrind_pelletizing,pet_petg;recycled_content_pcr_pir,50-99,B,https://phoenixtechnologies.net
+SITE-002032,ORG-002038,"Pinnacle Recycling, LLC",Akron,Summit,OH,3,recycling_facility,recycl,,,unknown,B,pinnaclerecyclingllc.com
+SITE-001108,ORG-001026,"Plastic Compounders, Inc.",Cambridge,Guernsey,OH,1,manufacturing_plant,pcr;recycl,compounding_extrusion;custom_compounding;recycling_mechanical,recycled_content_pcr_pir,10-49,C,https://www.plastic-compounders.com/
+SITE-001112,ORG-001030,"Plastic Recycling Technology, Inc.",Piqua,Miami,OH,3,recycling_facility,recycl,recycling_recovery,,unknown,C,https://plasticrecyclingtech.com
+SITE-001969,ORG-001975,"Plastic Regrinders, Inc",Glenford,Perry,OH,3,recycling_facility,recycl,,,unknown,A,https://plasticregrinders.com/
+SITE-000531,ORG-000496,Plastics R Unique,Wadsworth,Medina,OH,1,manufacturing_plant,pcr;recycl,injection_molding,polyethylene_pe;recycled_content_pcr_pir,10-49,C,https://www.plasticsrunique.com/
+SITE-000537,ORG-000505,Poly Source LLC,Brunswick,Medina,OH,3,recycling_facility,recycl,recycling_recovery,,1-9,C,https://www.poly-source.com/
+SITE-001440,ORG-001397,PolyKinetix,Massillon,Stark,OH,3,recycling_facility,recycl,,,unknown,B,https://polykinetix.com
+SITE-001125,ORG-001042,Polynew,Baltic,Tuscarawas,OH,3,recycling_facility,pelletiz;recycl;regrind,recycling_recovery;regrind_pelletizing,,unknown,A,https://polynew.com/
+SITE-000546,ORG-000512,"PolyStamp, LLC",Youngstown,Mahoning,OH,1,manufacturing_plant,pcr;recycl,recycling_unspecified,recycled_content_pcr_pir,unknown,A,https://poly-stamp.com/
+SITE-000562,ORG-000526,Profile Rubber Corp.,Wadsworth,Medina,OH,3,recycling_facility,recycl,recycling_recovery;rubber_molding_compression;rubber_molding_transfer,elastomers_rubber,unknown,C,https://profilerubber.com/
+SITE-002133,ORG-002173,"PureCycle Technologies, Inc.",Ironton,Lawrence,OH,2,manufacturing_plant,pcr;recycl,,polypropylene_pp;recycled_content_pcr_pir,50-99,B,https://www.purecycle.com
+SITE-001971,ORG-001977,Recycling Group Ltd,Cincinnati,Hamilton,OH,3,recycling_facility,recycl,,,unknown,C,http://www.recyclinggroup.net/
+SITE-001855,ORG-001776,S. Slesnick Company,Alliance,Stark,OH,3,recycling_facility,recycl,,,unknown,B,https://slesnick.com
+SITE-000618,ORG-000579,"Sparton Enterprises, Inc.",Barberton,Summit,OH,3,recycling_facility,recycl,recycling_recovery;recycling_unspecified,elastomers_rubber;epdm;sbr,unknown,C,https://www.spartonenterprises.com/
+SITE-002126,ORG-002169,SPECIALTY PROCESSING LLC,Wadsworth,Medina,OH,3,recycling_facility,recycl,,,10-49,B,
+SITE-001933,ORG-001939,Synesis LLC,Creston,Wayne,OH,2,manufacturing_plant,pcr;recycl,,recycled_content_pcr_pir;thermoplastic_elastomers_tpe_tpu,10-49,B,https://ecoflexrtpv.com
+SITE-002070,ORG-002070,Systech Environmental Corporation,Paulding,Paulding,OH,3,recycling_facility,recycl,,,unknown,B,https://www.go2systech.com
+SITE-001542,ORG-000170,Tahoma Rubber and Plastics Inc.,Barberton,Summit,OH,3,recycling_facility,recycl,,,unknown,C,none_found
+SITE-000658,ORG-000617,Tymex Plastics,Cleveland,Cuyahoga,OH,1,manufacturing_plant,pelletiz;recycl;regrind,additive_dry_blending;custom_compounding;pulverizing_grinding_resin;recycling_mechanical;regrind_pelletizing,polyethylene_pe;thermoplastic_elastomers_tpe_tpu,50-99,C,https://tymexplastics.com/
+SITE-001400,ORG-000188,Universal Polymer & Rubber,Tallmadge,Summit,OH,3,manufacturing_plant,recycl,recycling_recovery,,unknown,A,https://universalpolymer.com
+SITE-001287,ORG-001188,USA Vinyl,Groveport,Franklin,OH,1,manufacturing_plant,pcr;recycl,,pvc;recycled_content_pcr_pir,unknown,C,https://weatherables.com/
+SITE-002072,ORG-002072,Vexor Technology Inc (TRI variant name: Reworld Medina LLC),Medina,Medina,OH,3,recycling_facility,recycl,,,unknown,C,http://www.vexortechnology.com
+SITE-006378,ORG-005055,"Circulus Holdings, LLC",Arab,Marshall,AL,1,manufacturing_plant,pcr;recycl,recycling_mechanical,polyethylene_pe;recycled_content_pcr_pir,unknown,C,
+SITE-006360,ORG-002442,Ecore Intl Inc.,Ozark,Dale,AL,1,manufacturing_plant,pcr;recycl,rubber_molding_unspecified,elastomers_rubber;recycled_content_pcr_pir,unknown,C,
+SITE-006365,ORG-004245,Indorama Ventures USA Holdings LP,Athens,Limestone,AL,1,manufacturing_plant,pcr;recycl,recycling_mechanical,pet_petg;recycled_content_pcr_pir,unknown,C,https://www.indoramaventures.com/
+SITE-006357,ORG-003189,KW Plastics,Troy,Pike,AL,1,manufacturing_plant,pcr;recycl,injection_molding,polyethylene_pe;recycled_content_pcr_pir,unknown,C,https://www.kwplastics.com/
+SITE-010621,ORG-007421,"Al's Plastics, Inc.",Pomona,Los Angeles,CA,1,manufacturing_plant,recycl,recycling_unspecified,polyethylene_pe,10-49,C,alsplastics.com
+SITE-010624,ORG-007424,Emerald Packaging,Union City,Alameda,CA,1,manufacturing_plant,pcr;recycl,printing_decorating_plastics;laminating,films_flexible_packaging;recycled_content_pcr_pir,unknown,C,https://empack.com
+SITE-010620,ORG-007420,"Global Plastics, Inc.",Perris,Riverside,CA,2,manufacturing_plant,pcr;recycl,recycling_unspecified,pet_petg;recycled_content_pcr_pir,unknown,C,globalpetinc.com
+SITE-010645,ORG-004245,Indorama Ventures USA Holdings LP,Fontana,San Bernardino,CA,2,manufacturing_plant,pcr;recycl,recycling_unspecified,pet_petg;recycled_content_pcr_pir,unknown,B,https://www.indoramaventures.com/
+SITE-010630,ORG-007430,Orion Plastics Corporation,Compton,Los Angeles,CA,1,manufacturing_plant,recycl,extrusion_film_blown;recycling_unspecified,polyethylene_pe;films_flexible_packaging,50-99,C,https://orionplastics.net
+SITE-010622,ORG-007422,"Poly-Tainer, Inc.",Simi Valley,Ventura,CA,1,manufacturing_plant,pcr;recycl,blow_molding_stretch;blow_molding_extrusion,pet_petg;polyethylene_pe;recycled_content_pcr_pir,unknown,C,https://www.polytainer.com
+SITE-010638,ORG-007438,"Verdeco Recycling, Inc.",South Gate,Los Angeles,CA,2,manufacturing_plant,pcr;pelletiz;recycl;regrind,recycling_mechanical;regrind_pelletizing,pet_petg;recycled_content_pcr_pir,10-49,C,https://verdecorecycling.com
+SITE-020001,ORG-000278,Silgan Dispensing,Thomaston,Litchfield,CT,1,manufacturing_plant,pcr;recycl,,recycled_content_pcr_pir,100-249,C,https://www.silgandispensing.com/
+SITE-004275,ORG-003828,Tradepro Inc.,North Miami,Miami-Dade,FL,3,hq_only,pcr;recycl,recycling_unspecified,recycled_content_pcr_pir,unknown,C,https://www.tradepro.com
+SITE-003953,ORG-003529,"Advanced Polymer Recycling, LLC",Peachtree City,Fayette,GA,3,hq_only,recycl,recycling_unspecified,polyethylene_pe;polypropylene_pp;pvc,unknown,B,https://www.adv-polymers.com/
+SITE-005707,ORG-004387,DiversiTech Corporation,Conyers,Rockdale,GA,2,manufacturing_plant,pcr;recycl,,recycled_content_pcr_pir,unknown,C,https://www.diversitech.com/
+SITE-010764,ORG-007514,"Polytech Fibers, LLC",Chatsworth,,GA,2,manufacturing_plant,pcr;recycl,,recycled_content_pcr_pir,unknown,C,https://www.polytechfibers.com
+SITE-005985,ORG-004229,"Fiber Composites, LLC",Meridian,Ada,ID,1,manufacturing_plant,pcr;recycl,extrusion_profile,composites_thermoplastic;polyethylene_pe;pvc;recycled_content_pcr_pir,unknown,B,fiberondecking.com
+SITE-003044,ORG-002877,The AZEK Company Inc.,Boise,Ada,ID,1,manufacturing_plant,pcr;recycl,extrusion_profile,thermoplastics;polyethylene_pe;recycled_content_pcr_pir,100-249,A,https://www.azekco.com
+SITE-003938,ORG-003514,Channeled Resources Group,Chicago,Cook,IL,1,hq_only,recycl,die_cutting_converting;recycling_unspecified,,unknown,B,https://www.channeledresources.com
+SITE-006406,ORG-003470,"D&W Fine Pack, LLC",Fort Wayne,Allen,IN,1,manufacturing_plant,pcr;recycl,,pet_petg;recycled_content_pcr_pir,250-499,B,https://www.dwfinepack.com
+SITE-006401,ORG-005101,"Hoehn Plastics, Inc.",Poseyville,Posey,IN,2,manufacturing_plant,pcr;recycl,compounding_unspecified;extrusion_unspecified,recycled_content_pcr_pir,unknown,C,https://www.hoehnplastics.com
+SITE-004001,ORG-003559,Plastic Recycling Inc,Indianapolis,Marion,IN,2,hq_and_plant,recycl,recycling_unspecified;compounding_unspecified,,unknown,B,https://www.plastic-recycling.net/
+SITE-006429,ORG-004562,"Polywood, Inc.",Syracuse,Kosciusko,IN,2,manufacturing_plant,pcr;recycl,,polyethylene_pe;recycled_content_pcr_pir,unknown,C,https://www.polywood.com/
+SITE-005904,ORG-002961,"Sirmax North America, Inc.",Anderson,Madison,IN,2,manufacturing_plant,pcr;recycl,recycling_unspecified,recycled_content_pcr_pir,50-99,B,https://www.sirmax.com
+SITE-002915,ORG-000651,"Advanced Drainage Systems, Inc.",Winchester,Clark,KY,1,manufacturing_plant,pcr;recycl,injection_molding;compression_molding,polypropylene_pp;recycled_content_pcr_pir,unknown,B,https://www.adspipe.com/
+SITE-011770,ORG-001477,Aurora Material Solutions,Louisville,Jefferson,KY,1,manufacturing_plant,pcr;recycl,pulverizing_grinding_resin;recycling_unspecified,pvc;recycled_content_pcr_pir,unknown,B,https://www.auroramaterialsolutions.com/
+SITE-004549,ORG-004008,Aaron Industries Corp.,Leominster,Worcester,MA,2,manufacturing_plant,recycl,recycling_unspecified;compounding_unspecified;extrusion_unspecified,polystyrene_ps_hips;polyethylene_pe,50-99,A,https://aaroninc.com
+SITE-004247,ORG-003803,Matium Inc,Millersville,Anne Arundel,MD,3,hq_only,pcr;recycl,,recycled_content_pcr_pir,unknown,C,http://matium.com/
+SITE-010037,ORG-007011,"East Jordan Plastics, Inc.",East Jordan,Charlevoix,MI,1,manufacturing_plant,pcr;recycl,injection_molding,polystyrene_ps_hips;polypropylene_pp;polyethylene_pe;recycled_content_pcr_pir,100-249,C,https://eastjordanplastics.com
+SITE-010063,ORG-007060,Vantage Plastics,Standish,Arenac,MI,1,manufacturing_plant,recycl,injection_molding;extrusion_sheet;thermoforming_unspecified;recycling_unspecified,thermoplastics,100-249,C,https://www.vantageplastics.com/
+SITE-011021,ORG-007721,"Avon Plastics, Inc.",Paynesville,Stearns,MN,1,manufacturing_plant,pcr;recycl,injection_molding;recycling_mechanical,polyethylene_pe;recycled_content_pcr_pir,50-99,B,https://avonplastics.com/
+SITE-004232,ORG-003789,"Commercial Plastics Recycling, Inc.",Bay Saint Louis,Hancock,MS,1,manufacturing_plant,recycl,recycling_unspecified,pet_petg,unknown,B,https://www.cprinc.net
+SITE-003306,ORG-002993,"Custom Polymers, Inc.",Charlotte,Mecklenburg,NC,1,hq_only,pcr;recycl,,recycled_content_pcr_pir;pet_petg,unknown,C,https://custompolymers.com/
+SITE-011452,ORG-008002,"Darnel, Inc.",Monroe,Union,NC,1,manufacturing_plant,pcr;recycl,,recycled_content_pcr_pir,100-249,C,https://darnelgroup.com
+SITE-004235,ORG-003792,"eFACTOR3, LLC",Charlotte,Mecklenburg,NC,3,hq_only,pcr;recycl,,recycled_content_pcr_pir,unknown,B,https://www.efactor3.com
+SITE-011461,ORG-008011,New River Tire Recycling LLC,Pilot Mountain,Surry,NC,1,manufacturing_plant,recycl,recycling_unspecified;rubber_mixing_compounding,elastomers_rubber,50-99,C,https://rubberlogix.com
+SITE-011455,ORG-008005,"Premiere Fibers, LLC",Ansonville,Anson,NC,2,manufacturing_plant,pcr;recycl,,nylon_pa;polypropylene_pp;thermoplastic_elastomers_tpe_tpu;recycled_content_pcr_pir,100-249,C,https://www.premierefibers.com
+SITE-006046,ORG-004864,Plastilite Corporation,Omaha,Douglas,NE,1,hq_and_plant,pcr;recycl,foam_molding_bead,polystyrene_ps_hips;foams_polymeric;recycled_content_pcr_pir,unknown,C,https://www.plastilite.com/
+SITE-004245,ORG-003801,L&S Plastics Inc,Bayonne,Hudson,NJ,1,manufacturing_plant,recycl,recycling_unspecified,pet_petg;nylon_pa,unknown,B,https://nj9562.wixsite.com/lsplasticsinc
+SITE-006006,ORG-004840,"Poly-West, Inc.",Henderson,Clark,NV,1,hq_and_plant,recycl,extrusion_film_blown;recycling_mechanical,polyethylene_pe;films_flexible_packaging,500-999,C,https://www.poly-west.com/
+SITE-004516,ORG-003978,"Republic Services, Inc.",Las Vegas,Clark,NV,3,recycling_facility,recycl,,pet_petg;polyethylene_pe;polypropylene_pp,unknown,B,https://www.republicservices.com
+SITE-011167,ORG-007817,"CJK Manufacturing, LLC",ROCHESTER,Monroe,NY,1,manufacturing_plant,pcr;recycl,thermoforming_vacuum,thermoplastics;pet_petg;polyethylene_pe;pvc;polypropylene_pp;polystyrene_ps_hips;polycarbonate_pc;abs;recycled_content_pcr_pir,10-49,B,https://cjkpackaging.com
+SITE-011153,ORG-007803,Poly Craft Industries,Middletown,Orange,NY,1,manufacturing_plant,pcr;recycl,printing_decorating_plastics;laminating,recycled_content_pcr_pir,100-249,C,https://polycraftind.com/
+SITE-004443,ORG-003797,Kal-Polymers,Mississauga,,ON,1,hq_and_plant,recycl,recycling_unspecified;compounding_unspecified,polypropylene_pp;polyethylene_pe;pet_petg;thermoplastic_elastomers_tpe_tpu;thermoplastic_olefin_tpo,unknown,C,https://www.kalpolymers.com
+SITE-006235,ORG-002171,ULTIMATE RB,Mcminnville,Yamhill,OR,1,manufacturing_plant,pcr;recycl,recycling_mechanical;rubber_molding_unspecified,elastomers_rubber;recycled_content_pcr_pir,unknown,C,ultimaterb.com
+SITE-006236,ORG-002171,ULTIMATE RB,Portland,Multnomah,OR,1,manufacturing_plant,pcr;recycl,recycling_mechanical,elastomers_rubber;recycled_content_pcr_pir,unknown,C,ultimaterb.com
+SITE-006237,ORG-004969,Visions Recycling Inc.,Portland,Multnomah,OR,2,manufacturing_plant,pcr;recycl,coating_formulation,coatings;recycled_content_pcr_pir,unknown,C,
+SITE-002786,ORG-000651,"Advanced Drainage Systems, Inc.",Shippenville,Clarion,PA,2,recycling_facility,pcr;pelletiz;recycl;regrind,recycling_mechanical;regrind_pelletizing,polyethylene_pe;polypropylene_pp;recycled_content_pcr_pir,unknown,B,https://www.adspipe.com/
+SITE-002448,ORG-002629,Brentwood Industries Spg 621,Lebanon,Lebanon,PA,1,manufacturing_plant,recycl,calendering;recycling_mechanical,,10-49,A,https://www.brentwoodindustries.com
+SITE-002424,ORG-002441,Dart Container Corporation,Lancaster,Lancaster,PA,1,recycling_facility,recycl,,,100-249,B,
+SITE-002373,ORG-002393,Efs Plastics,Hazle Township,Luzerne,PA,1,recycling_facility,pcr;recycl,recycling_mechanical,polyethylene_pe;recycled_content_pcr_pir,10-49,A,https://efs-plastics.ca/about-us
+SITE-002277,ORG-002304,Engineered Plastics LLC,Erie,Erie,PA,1,recycling_facility,recycl,,,unknown,C,https://engineeredplastics.com/
+SITE-002799,ORG-001403,Graham Packaging Company,York,York,PA,1,recycling_facility,pcr;recycl,recycling_mechanical,polyethylene_pe;recycled_content_pcr_pir,10-49,B,https://www.grahampackaging.com/
+SITE-002258,ORG-002287,Iridium Industries,East Stroudsburg,Monroe,PA,1,manufacturing_plant,pcr;recycl,extrusion_pipe_tube;printing_decorating_plastics,bioplastics_biobased;polyethylene_pe;recycled_content_pcr_pir,100-249,B,https://www.artube.net/
+SITE-002567,ORG-002579,Kettle Creek Corporation,Ottsville,Bucks,PA,1,recycling_facility,recycl,,,unknown,B,kettlecreek.com
+SITE-002474,ORG-002487,Mahantango Enterprises Inc.,Liverpool,Perry,PA,1,recycling_facility,recycl,,,10-49,B,https://mahantango.com/
+SITE-002833,ORG-002756,Munot Plastics Inc.,Erie,Erie,PA,1,manufacturing_plant,pcr;recycl,mold_tool_making;thermoforming_unspecified,abs;pet_petg;polyethylene_pe;polypropylene_pp;polystyrene_ps_hips;pvc;recycled_content_pcr_pir,10-49,A,https://www.munotplastics.com/
+SITE-002264,ORG-002293,"Palmer Plastics, Inc.",Easton,Northampton,PA,1,recycling_facility,recycl,,,10-49,B,palmerplastics.com
+SITE-002383,ORG-002403,Penn Turf Inc.,Hollidaysburg,Blair,PA,2,recycling_facility,recycl,,,unknown,B,https://pennturftire.com/
+SITE-002658,ORG-002667,"Polymics, Ltd.",State College,Centre,PA,1,manufacturing_plant,pelletiz;regrind,compounding_extrusion;compression_molding;injection_molding;insert_overmolding;plastics_machining_cnc;regrind_pelletizing;two_shot_molding,peek_high_performance,10-49,A,https://www.polymics.com/
+SITE-002672,ORG-002681,Raybob Packaging,Tullytown,Bucks,PA,1,recycling_facility,recycl,,,unknown,B,
+SITE-002583,ORG-002594,Recycledelphia Inc.,Philadelphia,Philadelphia,PA,1,recycling_facility,recycl,,,unknown,C,
+SITE-002692,ORG-002699,Regenex Corporation,West Middlesex,Mercer,PA,1,recycling_facility,recycl,,,50-99,B,
+SITE-002548,ORG-002560,S & J Recycling Inc.,New Columbia,Union,PA,1,recycling_facility,recycl,,,unknown,B,
+SITE-002504,ORG-002516,Tamarack Packaging Limited,Meadville,Crawford,PA,1,manufacturing_plant,pcr;recycl,assembly_secondary_ops;die_cutting_converting;printing_decorating_plastics;thermoforming_unspecified,pet_petg;polyethylene_pe;pvc;recycled_content_pcr_pir,10-49,A,https://tamarackpackaging.com/
+SITE-002667,ORG-002676,"Timi Plastics, Inc.",Towanda,Bradford,PA,1,recycling_facility,recycl,,,unknown,B,
+SITE-002553,ORG-002565,Trigon Plastics LLC,Newmanstown,Lebanon,PA,1,recycling_facility,recycl,,,unknown,B,
+SITE-002182,ORG-002619,Ultra Poly Corp. - Portland,Berwick,Columbia,PA,1,recycling_facility,recycl,,,unknown,B,https://ultrapoly.com/
+SITE-002451,ORG-002466,Vs Rubber,Lebanon,Lebanon,PA,1,recycling_facility,recycl,,,unknown,B,https://www.vsrubber.nl/en/produits/rubber-buffers/
+SITE-004165,ORG-003733,"Carbon Fiber Recycling, LLC",Tazewell,Claiborne,TN,3,hq_and_plant,recycl,recycling_unspecified,,unknown,B,https://carbonfiberrecycling.com
+SITE-003205,ORG-002915,Eastman Chemical Company,Kingsport,Sullivan,TN,1,hq_and_plant,recycl,polymerization;recycling_chemical_solvolysis,thermoplastics;pet_petg;bioplastics_biobased,5000+,A,https://www.eastman.com
+SITE-005898,ORG-003977,"Ravago Holdings America, Inc.",Manchester,Coffee,TN,2,manufacturing_plant,recycl,recycling_unspecified,,100-249,B,https://www.ravago.com
+SITE-010308,ORG-007208,North West Rubber USA Inc.,Houston,Harris,TX,1,manufacturing_plant,pcr;recycl,,elastomers_rubber;recycled_content_pcr_pir,50-99,C,
+SITE-011901,ORG-008301,"Monoflo International, Inc.",Winchester,Frederick,VA,1,manufacturing_plant,recycl,injection_molding;recycling_unspecified,polyethylene_pe,100-249,C,https://miworldwide.com
+SITE-010151,ORG-007101,Placon Corporation,Madison,Dane,WI,1,manufacturing_plant,pcr;recycl,thermoforming_unspecified;extrusion_unspecified,pet_petg;recycled_content_pcr_pir,250-499,C,https://www.placon.com
+SITE-010159,ORG-007109,"Wisconsin Film & Bag, Inc.",Shawano,Shawano,WI,1,manufacturing_plant,pelletiz;regrind,extrusion_film_blown;regrind_pelletizing,polyethylene_pe,unknown,C,https://novolex.com

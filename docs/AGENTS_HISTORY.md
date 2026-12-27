@@ -189,3 +189,9 @@ From §2a:
 the row counts and the review records at the current head. This replaces item 4
 of the 2026-11-22 ruling, which kept review as practice. No data file is changed
 by this revision.*
+
+*Revision note — 2026-12-26 (owner rulings, multiple choice): §2a rule 4. "Require
+approvals even at the cap": no waiver releases a pull request. "Yes, refresh every
+required approval": a change to reviewed content needs a new approval from every
+required family. This replaces the sentence that sent a later round only to the
+family that refused, unless the fix added a file or changed more than 30 lines.*

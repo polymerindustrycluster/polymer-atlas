@@ -33,8 +33,10 @@ Verdict: APPROVE
 
 Then say what was checked. The verdict is `APPROVE` or `REFUTE`. A pull request
 that changes `data/` needs two model families, or OpenAI alone with the line
-`Review: mechanical` (AGENTS.md section 2a, rule 4). Any other needs one family
-that did not build it. The branch name `agent/<harness>/<task>` says who built
+`Review: mechanical` when OpenAI did not build it and it adds no evidence row and
+no registry link (AGENTS.md section 2a, rule 4). Any other needs one family that
+did not build it. After a change to what was reviewed, every required family
+posts again; a clean merge of `main` keeps the records. The branch name `agent/<harness>/<task>` says who built
 it; on another branch, add `Built by: <model> (<company>)`.
 
 Data license: CC BY-NC 4.0 for original compiled content (from the commit that adds it to main; owner ruling 2026-12-05); code/scripts MIT.

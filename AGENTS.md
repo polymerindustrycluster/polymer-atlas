@@ -205,9 +205,10 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    that the open findings go to the owner. Through 2026-12-31, a docs-only
    PR at the cap gets one more regression round from the refusing family
    without an owner question (owner ruling 2026-12-02 07:33). If that
-   round still refuses, the findings go to the owner. On a later round only the family
-   that refused re-reviews, unless the fix adds a file or changes more than
-   30 lines. Every finding is marked BLOCKING (a defect that reaches data or
+   round still refuses, the findings go to the owner. A change to reviewed content needs
+   a new approval from every required family, not only the one that refused;
+   a merge of `main` that leaves the change identical keeps the approvals
+   (owner ruling 2026-12-26). Every finding is marked BLOCKING (a defect that reaches data or
    users, publishes personal data, lets a check pass on what it could not
    inspect, or lets CI be defeated) or FOLLOW-UP; follow-ups do not hold a
    merge and are listed in the PR and on the board; a verdict is REFUTE
@@ -227,9 +228,8 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    record for the current head, and no family's latest record there is a
    REFUTE. A record still counts on a later head whose own changes are the
    same, as after a merge of `main` into the branch. Any other push needs new records, also
-   from a family that had approved. The owner can release a PR held at the
-   round cap: it adds a line to `DECISIONS.md` that contains the words
-   "review waiver" and `branch=<its complete branch name>`. **The records
+   from a family that had approved. At the round cap the owner can allow
+   another round; no waiver replaces an approval (owner ruling 2026-12-26). **The records
    are self-reported comments on a shared account:** the check catches a
    review that was forgotten or is out of date, not one that was made up,
    and it does not count rounds or judge findings. The way to enforce
