@@ -46,8 +46,8 @@ legs on the BASE and the head revision. Each quoted value must equal a value the
 operator names, street, city, state, ZIP5 or tier, or fills a non-blank band, is HELD (never FAIL); one locator fills one site.
 OSHA Form 300A company rows (SCHEMA §4.13, v1.24.4): `size_band` on `employee_band_site` only, quote `company_name; establishment_name; address`.
 judge_ita_company checks the form and holds a row whose establishment field may name another firm; the operator binds on `company_name`.
-New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6): ita_entry_result reads the base and the head revision. A plant new in
-the PR may rest on `company_name` for existence, address, code and liveness; a company new in the PR may rest on the same field of the filing for
+New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6, v1.24.10): ita_entry_result reads the base and the head revision. A plant new in
+the PR may rest on `company_name` for existence, address, code, liveness and scope (the industry code as filed); a company new in the PR may rest on the same field of the filing for
 its one plant, in any state, at tier C or U with every hq_ field blank.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
@@ -775,10 +775,10 @@ FILE_YEAR = re.compile(r"(?<![0-9])20[0-9]{2}(?![0-9])")  # the first year in OS
 ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" or ":" inside a value, so nothing can sit unread beside a checked field
     r"employee_band_site=(?:1-9|10-49|50-99|100-249|250-499|500-999|1000-4999|5000\+); OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); "
     r"quote: company_name: (?P<company>[^;:]+); establishment_name: (?P<establishment>[^;:]+); address: (?P<street>[^;:]+), [^;:,]+, [A-Z]{2} [0-9]{5}")
-# The rows a new plant or company may rest on (SCHEMA §4.13, v1.24.6; owner rulings 2026-12-25), and the one text each site or company row may open with.
+# The rows a new plant or company may rest on (SCHEMA §4.13, v1.24.6 and v1.24.10; owner rulings 2026-12-25 and 2026-12-27), and the one text each site or company row may open with.
 ITA_ENTRY_TEXT = {"existence": "plant at this street", "address": "physical site street", "code": r"naics_primary (?P<code>[0-9]{6})", "liveness": r"in operation during (?P=year)",
                   "scope": r"NAICS (?P<code>[0-9]{6}) as filed, no capability inference", "activity": r"people worked at this plant in (?P=year)"}
-ITA_ENTRY_CLAIMS = {"sites": ("existence", "address", "code", "liveness"), "organizations": ("existence", "code", "liveness", "scope", "activity")}  # no company `address`: a plant is not a head office
+ITA_ENTRY_CLAIMS = {"sites": ("existence", "address", "code", "liveness", "scope"), "organizations": ("existence", "code", "liveness", "scope", "activity")}  # no company `address`: a plant is not a head office
 ITA_ENTRY_DETAIL = {claim: re.compile(  # the filing year is read first, so the opening text can be held to it
     r"(?=.*; OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); )" + text + r"; OSHA ITA Form 300A, filing year (?P=year); " + ITA_COMPANY_DETAIL.pattern.partition("filing year (?P<year>20[0-9]{2}); ")[2])
     for claim, text in ITA_ENTRY_TEXT.items()}
@@ -902,7 +902,7 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
     form = ITA_ENTRY_DETAIL[claim].fullmatch(ev["claim_detail"])
     if (code := form.groupdict().get("code")) and {code} != {rec.get("naics_primary"), site.get("naics_primary")}:  # one filing states one code
         return "FAIL", "ita_entry_code_differs"
-    if claim in ("scope", "activity") and name_key(form["establishment"]) not in idx.org_keys(oid):
+    if claim == "activity" and name_key(form["establishment"]) not in idx.org_keys(oid):
         return "HELD", "ita_entry_plant_field_is_a_label"
     if any(other_holders(idx, k, oid) for k in name_keys(names)):
         return "HELD", "ita_entry_name_held_by_another_company"

@@ -2634,10 +2634,10 @@ class ItaCompanyRoute(unittest.TestCase):
         self.assertEqual(self.verdict(sites=[self.site(), self.site("S-TWO")]), ("HELD", "held_for_reading:passes_on_two_records"))
 
     def test_only_a_site_size_in_the_one_form(self):
-        for kw in (dict(claim="scope"), dict(claim="parent"), dict(claim="activity"), dict(cls="registry"), dict(table="organizations", rid="O-ONE"),
+        for kw in (dict(claim="parent"), dict(claim="activity"), dict(cls="registry"), dict(table="organizations", rid="O-ONE"),
                    dict(table="organizations", rid="O-ONE", claim="address"), dict(claim="existence", cls="registry")):
             self.assertEqual(self.verdict(**kw), ("UNINSPECTABLE", "ita_company_claim_not_admitted"), kw)
-        for claim in ("existence", "address", "code", "liveness"):  # a new plant's rows wait for the base revision (ItaEntryRoute)
+        for claim in ("existence", "address", "code", "liveness", "scope"):  # a new plant's rows wait for the base revision (ItaEntryRoute)
             self.assertEqual(self.verdict(claim=claim), ("HELD", "ita_entry_needs_base"), claim)
         good = "employee_band_site=50-99; OSHA ITA Form 300A, filing year 2025; quote: company_name: Harbor Rubber Products Inc; "
         for detail in (good + f"address: {self.ADDR}", good + f"establishment_name: A; address: {self.ADDR}; county: Summit",
@@ -2688,7 +2688,7 @@ class ItaEntryRoute(unittest.TestCase):
     OTHER = dict(org_id="O-OTHER", legal_name="Kestrel Molding LLC", trade_names="Kestrel")
     NEW = dict(org_id="O-NEW", legal_name="Alder Composites Inc", trade_names="Alder Composites", verification_tier="C", hq_city="", hq_state="", hq_county="", hq_country="", hq_in_scope="", naics_primary="326199")
     TEXT = dict(existence="plant at this street", address="physical site street", code="naics_primary 326199", liveness="in operation during 2025", scope="NAICS 326199 as filed, no capability inference", activity="people worked at this plant in 2025", parent="held company")
-    CLAIMS = ("existence", "address", "code", "liveness")
+    CLAIMS = ("existence", "address", "code", "liveness", "scope")
 
     @staticmethod
     def site(sid="S-NEW", oid="O-NEW", **cells):
@@ -2727,20 +2727,28 @@ class ItaEntryRoute(unittest.TestCase):
     def test_a_new_company_enters_on_its_one_plant_in_any_state(self):
         for claim in ("existence", "scope", "code", "activity", "liveness"):
             self.assertEqual(self.new_company(claim=claim), self.BOUND, claim)
-        for claim in ("existence", "code", "liveness"):
+        for claim in ("existence", "code", "liveness", "scope"):  # with a label in the plant field (scope: owner ruling 2026-12-27)
             self.assertEqual(self.gate(claim=claim, table="organizations"), self.BOUND, claim)
         ohio = dict(site=self.site(city="Akron", state="OH", zip="44305"), addr="88 Quillfeather Ave, Akron, OH 44305")
         self.assertEqual(self.new_company(company=None, **ohio), ("PASS", ""))  # the older Ohio route is as it was
         self.assertEqual(self.gate(table="organizations", **ohio), self.BOUND)
 
     def test_other_claims_never_pass(self):
-        for claim in ("scope", "activity", "parent"):
+        for claim in ("activity", "parent"):
             self.assertEqual(self.held_company(claim=claim), ("UNINSPECTABLE", "ita_company_claim_not_admitted"), claim)
         self.assertEqual(self.gate(claim="address", table="organizations"), ("UNINSPECTABLE", "ita_company_claim_not_admitted"))
         for claim in ("address", "size_band", "parent"):  # a plant's street is not a head office
             self.assertEqual(self.new_company(claim=claim, text="x"), ("UNINSPECTABLE", "ita_company_claim_not_admitted"), claim)
-        for claim in ("scope", "activity"):  # only where the plant field holds the company's own name
-            self.assertEqual(self.gate(claim=claim, table="organizations"), ("HELD", "ita_entry_plant_field_is_a_label"), claim)
+        self.assertEqual(self.gate(claim="activity", table="organizations"), ("HELD", "ita_entry_plant_field_is_a_label"))  # only where the plant field holds the company's own name
+
+    def test_a_plants_scope_is_the_code_as_filed_and_nothing_more(self):  # owner ruling 2026-12-27
+        for asked in (self.held_company, self.gate):
+            self.assertEqual(asked(claim="scope", text=self.TEXT["scope"].replace("326199", "326220")), ("FAIL", "ita_entry_code_differs"))
+            for text in ("NAICS 326199", "injection molding", "NAICS 326199 as filed", self.TEXT["scope"] + "; makes polypropylene parts", "NAICS 326199: All Other Plastics Product Manufacturing"):
+                self.assertEqual(asked(claim="scope", text=text), ("UNINSPECTABLE", "ita_company_form"), text)
+            self.assertEqual(asked(claim="scope", tier_effect="supports_B"), ("FAIL", "ita_entry_tier_effect_or_address_role"))
+        self.assertEqual(self.held_company(claim="scope", site=self.site(oid="O-HELD", verification_tier="B")), ("FAIL", "ita_entry_tier_above_c"))
+        self.assertEqual(self.held_company(claim="scope", base_sites=[self.site(oid="O-HELD")]), ("HELD", "ita_entry_plant_not_new"))  # a plant the Atlas holds gains no scope this way
 
     def test_place_must_match(self):
         for addr, why in (("88 Quillfeather Ave, Erie, OH 16501", "state_differs"), ("88 Quillfeather Ave, Erie, PA 16502", "zip_differs"), ("88 Quillfeather Ave, Corry, PA 16501", "city_differs"),

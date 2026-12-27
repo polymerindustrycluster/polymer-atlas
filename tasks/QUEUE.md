@@ -1033,3 +1033,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:claude-code 2026-12-25` **Show rows the owner released (`atlas-shows-released-1225`).** 47 exhibitor and sponsor rows at three 2027 shows, one new series (Global FilmTech Forum) with two old ones merged into it, and the LSR Conference marked closed. 13 released listings stay held for other rules. First user: a PIC member choosing 2027 shows. Check use on 2027-01-25. [Replay](shows-released-2026-12-25/README.md)
 
 - [ ] `claimed:atlas-osha-new-plant-rules-1225 2026-12-25` **Let a new plant or company rest on its OSHA filing.** The check changes first, with no data rows; the plants follow in their own pull request. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-25.
+
+- [ ] `claimed:claude-code 2026-12-27` **Let the filed industry code state what a new plant makes (ATLAS-57).** The check changes first, with no data rows. The plants follow in their own pull requests. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
