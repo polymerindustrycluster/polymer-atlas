@@ -1312,32 +1312,24 @@ class WebProofs(unittest.TestCase):
         # Owner ruling 2026-12-25, "Yes, every state": the record holds Akron, NY (and the plant named below).
         plant = ("site_id,org_id,site_name,city,county,state,street_address\n"
                  "SITE-T1,ORG-T1,Acme Polymer,Chester,Delaware,PA,400 Mill Road\n")
-        plant += "SITE-T2,ORG-T1,Acme Polymer,Clinton,,IA,86 Sixteenth Ave N\nSITE-T3,ORG-T1,Acme Polymer,Fairfield,,CT,70 West Lake Road Unit B\n"
-        plant += "SITE-T4,ORG-T1,Acme Polymer,Erie,,PA,2727 West 16th St\nSITE-T5,ORG-T1,Acme Polymer,Easton,,PA,5 Canal Road Suite W-2\n"
-        plant += "SITE-T6,ORG-T1,Acme Polymer,Monticello,,AR,1093 U S Hwy 278 E\n"
-        shown = ("at 86 Sixteenth Avenue North, Clinton, IA 52732.", "in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron NY 14001.", "in Chester, PA 19013.",
-                 "in Delaware County, Pennsylvania.", "IN CHESTER, PA.", "at 400 Mill Rd Suite 5 Chester.", "at 400 Mill Rd Suite E, Chester.", "at 400 Mill Road, Unit B Chester, PA.", "at 86 Sixteenth Ave. N., Clinton, IA.",
-                 "at 86 Sixteenth Ave N, Clinton.", "at 70 West Lake Rd Fairfield.", "at 70 W. Lake Rd., Unit B, Fairfield.", "at 70 W Lake Rd Unit B Fairfield, CT.",
-                 "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.",
-                 "for you. Acme Polymer, Chester, PA 19013", "for you. Acme Polymer Inc. Chester, PA 19013", "at 12 Rubber Circle Chester, PA.", "at 9 Oak St. Suite 600. Chester, PA.", "at P.O. Box 742 Chester, PA.", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd., Chester.", "at 9 Oak St, Chester, PA.",
-                 "at 2727 West 16th St., Erie, PA 16505.", "at 2727 W. 16th St., Erie.", "at 1093 U S Hwy 278 E, Monticello, AR.", "at 400 Mill Rd. #B Chester, PA 19013.", "at 5 Canal Rd., Suite W-2, Easton, PA.")
-        not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.",
-                     "all over NY.", "in Chester.", "in Chester, VA.", "in West Chester, PA.", "in W. Chester, PA.", "in Ft. Chester, PA.", "at 9 Fifth Ave. W. Chester, PA.",
-                     "in South Clinton, IA.", "in Chester Springs, PA.",
-                     "at 400 Mill Rd., W. Chester, PA.", "at 400 Mill Rd., W. Chester.", "at 400 Mill Rd W Chester, PA.", "at 9 Fifth Ave W Chester, PA.", "at 400 Mill Rd Suite W. Chester, PA.", "at 400 Mill Rd Suite 5 W. Chester, PA.", "at 400 Mill Rd., Ft. Chester, PA.",
-                     "at 70 West Lake Rd., West Fairfield, CT.", "at 70 West Lake Rd., W. Fairfield.", "at 70 West Lake Rd Lake Fairfield, CT.", "at 70 Lake Rd., West Fairfield, CT.",
-                     # Only a clear mark or word may stand before the town. These read both ways, or name another town.
-                     "at 86 Sixteenth Avenue North Clinton, IA.", "at 2727 West 16th St. Erie, PA.", "at 1093 U S Hwy 278 E Monticello, AR.", "at 86 Sixteenth Ave, Clinton.", "for you. Acme Polymer Chester, PA",
-                     "at 5 Canal Rd. | West Easton, PA.", "at 5 Canal Rd., (West Easton, PA 18042).", "at 9 Oak Rd. Center Chester, PA.", "at Lk. Chester, PA.", "in Winston\u2013Chester, PA.", "in King of Chester, PA.",
-                     "at 400 Mill Rd., Chester / VA 23831.", "at 400 Mill Rd., Chester. Virginia 23831.", "at 400 Mill Creek Rd., Chester.", "at 5 Canal Rd., Suite W-3, Easton.",
-                     "at 5 Canal Rd., West Easton, PA 18042.", "at 5 Canal Rd., W. Easton, PA.", "at 5 Canal Rd Suite West Easton, PA.", "at 400 Mill Rd. St. Chester, PA.",
-                     "at 400 Mill Rd NW Chester, PA.", "at 9 Oak Rd Unit 5 St. Chester, PA.", "5 miles north of St. Chester, PA.", "at 9 Oak St. Chester, PA.",
-                     "at 1093 U S Hwy 278 E, E. Monticello, AR.", "at 400 Mill Rd., Chester (VA) 23831.",
-                     "at 86 Sixteenth Ave N, S. Clinton, IA.", "at 86 Sixteenth Ave N, N Clinton, IA.", "at 400 Mill Rd., Ste. Chester, PA.", "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester, va.", "at 40 Mill Rd., Chester.", "at 400 Mill Rd., Reading.",
-                     "in Buffalo, NY.", "in marcus chester, PA.", "at 400 Mill Rd., Chester Springs.",
-                     "for you. Acme Polymer West Chester, PA", "in Marcus Chester, PA.", "in Chester, Pennsylvania County, Virginia.",
-                     "at 400 Mill Rd., Reading, PA. We ship to Chester.", "at 400 Mill Rd., Reading, and in Chester.",
-                     "on Pennsylvania Avenue in Chester, Pennsylvania Avenue side.", "in Akron, ny or nearby.", "in Akron, West Virginia.")
+        plant += "SITE-T2,ORG-T1,Acme Polymer,Salem,,NC,\nSITE-T3,ORG-T1,Acme Polymer,Pines,,MN,\nSITE-T4,ORG-T1,Acme Polymer,Middletown,,DE,\nSITE-T5,ORG-T1,Acme Polymer,Portland,,IN,\n"
+        shown = ("in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron NY 14001.", "in Chester, PA 19013.", "in Delaware County, Pennsylvania.", "IN CHESTER, PA.",
+                 "at 400 Mill Road, Unit 5 Chester, PA.", "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.", "for you. Acme Polymer, Chester, PA 19013",
+                 "for you. Acme Polymer Inc. Chester, PA 19013", "at 9 Oak St. Suite 600. Chester, PA.", "at P.O. Box 742 Chester, PA.", "at 9 Oak St, Chester, PA.",
+                 "at 400 Mill Rd. #5 Chester, PA 19013.", "| Chester, PA | 19013", "in Middletown, Delaware.", "in Portland, IN 47371.", "in Salem, NC.")
+        not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.", "all over NY.", "in Buffalo, NY.", "in Akron, ny or nearby.", "in Akron, West Virginia.",
+                     # A town with no state never counts, not even after the held street.
+                     "in Chester.", "at 400 Mill Rd., Chester.", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd Suite 5 Chester.", "at 400 Mill Rd., Reading, PA. We ship to Chester.",
+                     # Another state.
+                     "in Chester, VA.", "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester / VA 23831.", "at 400 Mill Rd., Chester. Virginia 23831.", "at 400 Mill Rd., Chester, Chesterfield County, VA 23831.",
+                     "in Chester, Pennsylvania County, Virginia.", "on Pennsylvania Avenue in Chester, Pennsylvania Avenue side.", "in Middletown, Delaware Co., NY.", "in Middletown, Delaware, NY.",
+                     "IN PORTLAND IN THE STATE OF OREGON.", "in Chester, PA, VA and NJ.",
+                     # A longer name that ends or starts with the held town.
+                     "in West Chester, PA.", "in W. Chester, PA.", "in Ft. Chester, PA.", "at Lk. Chester, PA.", "in St. Chester, PA.", "in marcus chester, PA.", "in Marcus Chester, PA.", "in King of Chester, PA.",
+                     "in Chester Springs, PA.", "in South Salem, NC.", "in Winston-Salem, NC.", "in Winston - Salem, NC 27101.", "in Winston \u2013 Salem, NC.", "in Winston\u2013Salem, NC.", "in Winston/Salem, NC.",
+                     "in Circle Pines, MN 55014.", "at 400 Mill Rd., W. Chester, PA.", "at 400 Mill Rd W Chester, PA.", "at 9 Fifth Ave. W. Chester, PA.", "at 400 Mill Rd Suite W. Chester, PA.",
+                     "at 400 Mill Rd Suite 5 W. Chester, PA.", "at 5 Canal Rd. | West Chester, PA.", "at 5 Canal Rd., (West Chester, PA 18042).", "at 9 Oak Rd. Center Chester, PA.", "at 9 Oak St. Chester, PA.",
+                     "at 400 Mill Rd., Ste. Chester, PA.", "at 400 Mill Rd NW Chester, PA.", "for you. Acme Polymer Chester, PA", "for you. Acme Polymer West Chester, PA")
         for quote in shown + not_shown:
             with self.subTest(quote=quote):
                 self.setUp()
@@ -1350,13 +1342,19 @@ class WebProofs(unittest.TestCase):
                 else:
                     self.assert_held("no held-name quote contains a held location")
 
-    def test_a_company_name_never_hides_the_first_word_of_a_town(self):
-        idx, org = types.SimpleNamespace(tables={}, sites={}, held_keys=lambda *a: {"acme polymer", "west", "st"}, own_texts=lambda oid: set()), {
-            "org_id": "ORG-T1", "website": "https://acme.example/", "hq_city": "Chester", "hq_state": "PA"}
-        for place, eligible in (("West Chester, PA 19380", False), ("St. Chester, PA", False), ("Chester, PA", True)):
+    def test_a_held_name_and_a_held_place_are_two_things(self):
+        cases = (({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in West Chester, PA 19380.", False),
+                 ({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in St. Chester, PA.", False),
+                 ({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in Chester, PA.", True),
+                 ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates exclusively in Austin, TX.", False),
+                 ({"dallas, tx plastics", "dallas tx plastics"}, "Dallas", "TX", "Dallas, TX. Plastics operates exclusively in Austin, TX.", False),
+                 ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates in Dallas, Texas.", True))
+        for names, city, state, quote, eligible in cases:
+            idx = types.SimpleNamespace(tables={}, sites={}, held_keys=lambda *a: names, own_texts=lambda oid: set())
+            org = {"org_id": "ORG-T1", "website": "https://acme.example/", "hq_city": city, "hq_state": state}
             row = {"evidence_id": "EVD-1", "record_table": "organizations", "record_id": "ORG-T1", "source_class": "own_site",
-                   "source_ref": "https://acme.example/about", "claim_detail": f"legal name; quote: Acme Polymer operates in {place}."}
-            self.assertEqual(bool(b.website_witnesses({"ORG-T1": org}, idx, [row])[0]), eligible, place)
+                   "source_ref": "https://acme.example/about", "claim_detail": f"legal name; quote: {quote}"}
+            self.assertEqual(bool(b.website_witnesses({"ORG-T1": org}, idx, [row])[0]), eligible, quote)
 
     def test_ohio_town_does_not_lend_its_name_to_another_state(self):
         # Ohio stays as it was: a bare town is enough there, and only there.

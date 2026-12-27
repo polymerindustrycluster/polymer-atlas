@@ -2637,16 +2637,16 @@ def website_domain_matches(source, website):
 def website_witnesses(fills, idx, evidence):
     """Return eligible witness IDs by organization and the reason where no witness reaches replay."""
     public_suffix_rules()
-    places, elsewhere = defaultdict(set), defaultdict(set)  # held Ohio towns and counties; other states' with their street
-    held = [(oid, org.get("hq_city"), org.get("hq_county"), org.get("hq_state"), "") for oid, org in fills.items()]
-    held += [(site["org_id"], site.get("city"), site.get("county"), site.get("state"), site.get("street_address"))
+    places, elsewhere = defaultdict(set), defaultdict(set)  # held Ohio towns and counties; other states'
+    held = [(oid, org.get("hq_city"), org.get("hq_county"), org.get("hq_state")) for oid, org in fills.items()]
+    held += [(site["org_id"], site.get("city"), site.get("county"), site.get("state"))
              for site in idx.sites.values() if site.get("org_id") in fills]
-    for oid, city, county, state, street in held:
+    for oid, city, county, state in held:
         state, county = state_code(state), f"{county} County" if county else ""
         if state == "OH":
             places[oid].update((city or "", county))
         elif state:
-            elsewhere[oid].update({(city or "", state, street or ""), (county, state, "")} - {("", state, ""), ("", state, street or "")})
+            elsewhere[oid].update((place, state) for place in (city, county) if place)
 
     own = defaultdict(list)
     for ev in evidence:
@@ -2685,13 +2685,16 @@ def website_witnesses(fills, idx, evidence):
                 continue
             stage = max(stage, 3)
             # A city word inside a company name is not a locality assertion.
-            locality_text = quote
+            locality_text, spoken = quote, []
             for name in sorted(names, key=len, reverse=True):
                 pattern = r"\b" + r"[\W_]+".join(map(re.escape, name.split())) + r"\b"
                 locality_text = re.sub(pattern, " ", locality_text, flags=re.I)
+                spoken += [m.span() for m in re.finditer(pattern, quote, re.I)]
             in_ohio = oid in places and (OHIO_POSTAL.search(locality_text) or OHIO_ADDRESS.search(locality_text)
                                          or any(quoted_ohio_place(place, locality_text) for place in places[oid]))
-            if in_ohio or any(quoted_place_elsewhere(*place, quote) for place in elsewhere[oid]):
+            # Outside Ohio the place may not touch a held name, and a held name must still stand when the place is cut out.
+            if in_ohio or any(not any(a < end and start < b for a, b in spoken) and any(f" {name} " in f" {squash(quote[:start] + ' ; ' + quote[end:])} " for name in names)
+                              for place in elsewhere[oid] for start, end in quoted_place_elsewhere(*place, quote)):
                 candidates[oid].add(ev["evidence_id"])
                 stage = 4
         reasons[oid] = ("no own-site evidence", "no same-domain own-site evidence",
@@ -2711,42 +2714,20 @@ def quoted_ohio_place(place, quote):
     return False
 
 
-# "Mississippi County" and "Virginia Avenue" are not states.
-STATE_AFTER = re.compile(r"[\s,]+(?:(?P<code>[A-Z]{2})|(?P<name>(?i:" + "|".join(STATE_NAMES) + r")))\b"
-                         rf"(?!\s+(?i:county|parish|city|beach|township|{WEB_STREET_SUFFIX})\b)")
-# What may stand right before a town outside Ohio. Everything else may be the first word of another town ("West Chester", "St. Chester",
-# "Center Point"), so it is refused: a mark, a small word, a street word no town starts with, a company form, or a numbered unit or road.
-WEB_UNIT = r"(?:suite|ste|unit|apt|apartment|room|rm|building|bldg)\b\.?\s*#?\s*|#\s*"
-TOWN_START = re.compile(rf"(?:^|[,;:|()\[\]/\u2022]|\s[-\u2013\u2014\u00b7])\s*$|(?<![\w-])(?:in|at|from|near|to|and|our|is"
-                        rf"|road|rd|avenue|ave|boulevard|blvd|circle|drive|dr|lane|ln|street|parkway|pkwy|inc|llc|corp|ltd)\b\.?\s+$"
-                        rf"|(?<![\w-])(?:(?:{WEB_UNIT})(?:[a-z]-?)?\d[\w-]*|(?:{WEB_UNIT})[a-df-mo-rt-vx-z]|(?:highway|hwy|route|rte|road|rd|box)\b\.?\s+\d+)\.?\s+$", re.I)
-STATE_NEXT = re.compile(r"\W*(?P<state>[a-z]{2}|" + "|".join(STATE_NAMES) + r")\b", re.I)
+# What may stand before a town outside Ohio and after its state. Everything else may belong to another name ("West Chester", "St. Chester",
+# "Circle Pines", "Winston - Salem", "Delaware Co."), so it is refused: a rule that listed such names missed one in every review.
+TOWN_START = re.compile(r"(?:^|[,;:|(\[\u2022\u00b7])\s*$|(?<![\w-])(?:in|at|from|near|to|and|our|is|road|rd|avenue|ave|boulevard|blvd|drive|dr|lane|ln|street"
+                        r"|parkway|pkwy|inc|llc|corp|ltd|(?:suite|ste|unit|room|rm|building|bldg|highway|hwy|route|rte|road|rd|box)\b\.?\s*#?\s*\d[\w-]*|#\s*\d[\w-]*)\b\.?\s+$", re.I)
+STATE_NAME = "(?i:" + "|".join(STATE_NAMES) + ")"
+STATE_AFTER = re.compile(rf"(?:\s*,\s*|\s+)(?P<state>[A-Z]{{2}}|{STATE_NAME})(?=\s*(?:$|[,.;:|)\]\u2022\u00b7]|\d{{5}}(?!\d)))"
+                         rf"(?![\s,.;:|)\]]*(?:[A-Z]{{2}}|{STATE_NAME})\b)")
 
 
-def street_before(street, lead):
-    """The text in front of a town ends with the whole held street, word for word, and at most a unit after it."""
-    if isinstance(web_street_parts(street), str) or web_street_reason(street, lead):
-        return False
-    held, words = (street_tokens(re.sub(rf"\b(?:{WEB_UNIT})[\w-]+|#\s*[\w-]+", " ", s, flags=re.I)) for s in (street, lead))
-    return words[-len(held):] == held
-
-
-def quoted_place_elsewhere(place, state, street, quote):
-    """A held town or county outside Ohio, printed with its own state ("Reading, PA") or, for a town, right after the held
-    street and with no other state. A bare town never counts: the same name stands in many states. The town must be the whole
-    name, so "Virginia Beach, VA" is not Beach. A code must be in capitals, because "in", "or" and "me" are also words."""
-    for found in re.finditer(r"(?<![\w-])" + re.escape(place) + r"(?![\w-])", quote, re.I):
-        lead, tail = quote[:found.start()], quote[found.end():]
-        if not TOWN_START.search(lead):
-            continue
-        after = STATE_AFTER.match(tail)
-        if after and state_code(after["code"] or after["name"]) == state:
-            return True
-        other = STATE_NEXT.match(tail)
-        if (street and re.match(r"\s*(?:$|[.,;]|\d{5}\b)", tail) and not (other and state_code(other["state"]))
-                and street_before(street, lead)):
-            return True
-    return False
+def quoted_place_elsewhere(place, state, quote):
+    """Where the quote prints a held town or county outside Ohio with its own state ("Reading, PA"): (start, end) pairs. A bare town never
+    counts: the same name stands in many states. A code must be in capitals, because "in", "or" and "me" are also words."""
+    return [(found.start(), found.end() + after.end()) for found in re.finditer(r"(?<![\w-])" + re.escape(place) + r"(?![\w-])", quote, re.I)
+            if TOWN_START.search(quote[:found.start()]) and (after := STATE_AFTER.match(quote[found.end():])) and state_code(after["state"]) == state]
 
 
 # These routes need the base tree. The head can contain the very street or name being proposed.
