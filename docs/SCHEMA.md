@@ -2464,7 +2464,7 @@ company holds exactly one plant, and that plant is new and active in the United 
 A later PR may fill them from a source that shows the head office.
 *Both.* The quoted name is the operator's own legal, trade or former name, and no other Atlas company holds it. The street, city, state and ZIP equal the plant's, and the plant holds a ZIP. The new
 records are at tier C or U, and `tier_effect` is `supports_C` or `supports_U` to match. The gate HOLDS a plant at a street where the Atlas holds any other site, open or
-closed, and a filing that a row for another plant or company cites, in any wording: it compares OSHA's record id, and the file and row. An older row that gives only
+closed, and a filing that a row for another plant or company cites, in any wording: it looks for OSHA's record id, and for the row number beside the same year, anywhere in an older OSHA citation. An older row that gives only
 the plant's `establishment_id` names no filing, so only the street test covers it. The gate cannot see OSHA's other filings, so the batch must hold an address where another company files, a filing whose `establishment_id` a row for another record cites, and a company that files for more than one plant.
 A new company in Ohio with its own name in the plant field still passes by the older organization rule below, which has no tier or `hq_` test.
 

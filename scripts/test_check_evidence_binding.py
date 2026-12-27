@@ -2724,7 +2724,9 @@ class ItaEntryRoute(unittest.TestCase):
             self.assertEqual(asked(others=[dict(row, record_table="organizations", record_id="O-OTHER")]), ("HELD", "ita_entry_filing_cited_for_another_plant"))  # another company's row alone
             self.assertEqual(asked(more=[second], others=[dict(row, source_ref=self.REF.replace("3128984", "3128985").replace("333696", "333697")), dict(row, record_id="S-NEW")]), self.BOUND)
             for older in (self.REF.replace(" CY2025", ""), "OSHA ITA Form 300A establishment filing, ITA record id 3128984", "OSHA ITA Form 300A; raw/osha/snap/raw/ita/ITA_2025.csv@333696",
-                          "OSHA ITA Form 300A CY2025, record id 3128984, ITA_300A_Summary_Data_2025_partial.csv row 206173 (https://www.osha.gov/)", "OSHA ITA Form 300A CY2025, ITA_2025.csv row 333696"):
+                          "OSHA ITA Form 300A CY2025, record id 3128984, ITA_300A_Summary_Data_2025_partial.csv row 206173 (https://www.osha.gov/)", "OSHA ITA Form 300A CY2025, ITA_2025.csv row 333696",
+                          "https://www.osha.gov/sites/default/largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv; id=3128984", "OSHA ITA Form 300A CY2025, ITA record id, 3128984",
+                          "OSHA ITA Form 300A CY2025 establishment 77 (Acme); filing no. 3128984", "OSHA ITA Form 300A, filing year 2025, line 333696"):
                 self.assertEqual(asked(others=[dict(row, record_id="S-OLD", source_ref=older)]), ("HELD", "ita_entry_filing_cited_for_another_plant"), older)
             for apart in ("OSHA ITA Form 300A CY2025, establishment_id 3128984 (https://www.osha.gov/)", "OSHA ITA Form 300A; raw/osha/snap/raw/ita/ITA_2024.csv@333696", "EPA ECHO record id 3128984"):
                 self.assertEqual(asked(others=[dict(row, record_id="S-OLD", source_ref=apart)]), self.BOUND, apart)
