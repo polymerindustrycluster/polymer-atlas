@@ -1,7 +1,11 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.5 — 2026-12-25 (§4.4 and §4.13 admit an organization website in any state under the same proof).
+**Version:** v1.24.9 — 2026-12-26 (§4.13 lets an A2LA certificate state what an accredited lab tests).
+
+Previous: v1.24.7 — 2026-12-25 (§3.7 adds five equipment classes: XPS, contact angle, particle size, UV-visible, and surface area and porosity).
+
+Previous: v1.24.5 — 2026-12-25 (§4.4 and §4.13 admit an organization website in any state under the same proof).
 
 Previous: v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
 
@@ -970,11 +974,22 @@ with the instrument named in `notes`, and flag it for a vocabulary revision.
 |---|---|
 | Rheology and flow | `rheometer_rotational` · `rheometer_capillary` · `melt_flow_indexer` · `moving_die_rheometer` · `mooney_viscometer` |
 | Thermal analysis | `dsc` · `tga` · `dma` · `tma` |
-| Spectroscopy and molecular weight | `ftir` · `raman` · `nmr` · `gpc_sec` · `mass_spectrometry` |
+| Spectroscopy and molecular weight | `ftir` · `raman` · `nmr` · `gpc_sec` · `mass_spectrometry` · `uv_vis` **[v1.24.7]** |
+| Surfaces and particles **[v1.24.7]** | `xps` · `contact_angle` · `particle_size_analyzer` · `surface_area_porosity` |
 | Structure and imaging | `xrd` · `saxs_waxs` · `sem` · `tem` · `afm` · `optical_microscopy` |
 | Mechanical and physical testing | `universal_tester` · `impact_tester` · `hardness_tester` · `fatigue_tester` · `dielectric_tester` · `permeation_tester` · `flammability_tester` · `weathering_aging` |
 | Processing (pilot scale) | `rubber_mixer` · `two_roll_mill` · `twin_screw_compounder` · `single_screw_extruder` · `film_line` · `injection_molder` · `blow_molder` · `compression_press` · `thermoformer` · `additive_manufacturing_polymer` |
 | Escape | `other_specified_in_notes` (requires a note) |
+
+**What the five v1.24.7 classes take** (owner ruling 2026-12-25). The host's page, or the instrument's own name, must show the use.
+
+| Class | Takes | Does not take |
+|---|---|---|
+| `xps` | X-ray photoelectron spectroscopy (also called ESCA), alone or combined with UPS or Auger | Auger alone, ion scattering, X-ray fluorescence |
+| `contact_angle` | Contact angle goniometers and drop shape analyzers, and tensiometers used for contact angle or the surface energy of a solid | Tensiometers listed only for the surface tension of a liquid; a "goniometer" with no stated use |
+| `particle_size_analyzer` | Dynamic light scattering (with or without zeta potential), laser diffraction, particle tracking, acoustic and aerodynamic sizing, particle image analysis | Static or multi-angle light scattering listed for molecular weight, or listed with no stated use (laser diffraction for particle size belongs here whatever a page calls it); zeta potential of solid surfaces |
+| `uv_vis` | Ultraviolet-visible and UV-Vis-NIR spectrophotometers, for absorbance, transmittance or reflectance | Fluorometers, ellipsometers, color meters, near-infrared alone, and UV detectors on a chromatograph |
+| `surface_area_porosity` | Gas sorption (BET) surface area and pore size, mercury porosimetry, capillary flow porometry | Gas pycnometers, which give density or open-cell content |
 
 ## 4. Record Schema Organizations and sites are stored as per-state shard files under the placement function in Appendix C; all field rules in this section apply to the union of a table’s shards.
 
@@ -2399,6 +2414,24 @@ equals the site's, unit included. A citation that names SAM.gov or `raw/sam/` be
 who supplied the address. The mailing address is never quoted. The gate cannot tell a person's home from a plant: a batch holds back
 a registrant that may be a person. SAM.gov API responses stay under R-SAM. A registration states where an entity is, not what it does
 there: it never supports a scope, activity or size claim.
+
+**A2LA certificate rows [v1.24.9]** ([owner ruling 2026-12-26](../DECISIONS.md#2026-12-26--owner-rulings-lab-certificates-a-trade-name-and-old-permit-links)).
+A current A2LA testing certificate states what a lab does at one street. A row is `record_table=sites`, `claim_type=scope`,
+`source_class=registry` (the certificate number is the key), `observed_date` the day the certificate was read, `notes` and `address_role`
+empty, and `source_ref` `A2LA certificate <number>, scope dated <yyyy-mm-dd>, valid to <yyyy-mm-dd> (raw/lab-finder/<path>.pdf)`.
+The number is four digits, a point and two digits, and the PDF sits in a folder below `raw/lab-finder/`.
+`claim_detail` is exactly `accredited tests; quote: operator: <name>; address: <street>, <city>, <state> <zip5>; field: <FIELD>; test: <test>`,
+as the certificate prints them, with no ";" or ":" inside a value. `operator` is the name on its first line. A lab label below it is left out.
+`field` is MECHANICAL, CHEMICAL, THERMAL or ELECTRICAL: a calibration scope does not qualify. One listed test is enough:
+`accreditation_scope_methods` (§4.25) holds the full list.
+The binding gate passes a row only if the form is exact, the certificate had not expired when read, and the number, both dates and the test's name
+equal an accreditation of the same site in the §4.25 tables that is not withdrawn. The operator must be a name the company holds, word for word,
+corporate ending included. The whole street must equal the site's word for word too ("Ave" for "Avenue" is HELD). Both ZIPs must be
+readable and equal. The row is HELD if another site stands at the same street in the same ZIP, or in the same state with no ZIP. The strict filing checks below also
+apply. A citation that names A2LA behind another agency's name never passes. The accreditation match is a consistency check, because one change can
+write both rows. The gate cannot read the PDF: the task's `check.py` finds the operator, street, dates, field and test in the stored file, named by
+its SHA-256, and a reviewer reruns it.
+A certificate supports no address, existence, activity or size claim. It names people: never quote one.
 
 **OSHA Form 300A company rows [v1.24.4]** ([owner ruling 2026-12-24](../DECISIONS.md#2026-12-24--owner-ruling-osha-size-rows-may-bind-on-the-company-field)).
 A Form 300A filing names the plant twice: `establishment_name`, often only a label such as "Clearwater", and `company_name`, the company
@@ -4053,3 +4086,9 @@ unchanged.
 - **v1.24.5 — 2026-12-25 (owner ruling 2026-12-25, "Yes, every state").** §4.4 and §4.13 admit an organization website in any state. The
   page must show a held name and a held place in one quote, as before. Outside Ohio the place must be printed with its state or with the held street. The Ohio
   test, the own-domain test, the evidence row and the capture replay do not change. No vocabulary or data change.
+
+- **v1.24.7 — 2026-12-25 (owner ruling 2026-12-25).** §3.7 adds five equipment classes, `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and
+  `surface_area_porosity`, and says what each takes. A separate data change moves the instruments that now sit in `other_specified_in_notes`. No row changes here.
+
+- **v1.24.9 — 2026-12-26 (owner ruling 2026-12-26).** §4.13 adds the A2LA certificate route for a site's scope. No vocabulary, column or
+  data row changes. v1.24.6 and v1.24.8 are held by open branches.
