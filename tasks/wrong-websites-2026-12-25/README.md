@@ -24,13 +24,16 @@ Three descriptions rested on these sites, so they change too. Words that were wr
   led to another business, Legacy Mobile Auto Spa. The description now gives both dates.
 - ORG-002526: it said that concretevoids.com was the company's own site. That clause is gone.
 
-**One tier drops.** ORG-002170 and its plant, SITE-002127, go from tier A to C. SCHEMA section 4.1 sets a tier by the weakest required field, and with
+**Two tiers drop.** ORG-002170 goes from tier A to C, and its plant, SITE-002127, from A to U. SCHEMA section 4.1 sets a tier by the weakest required field, and with
 the website gone nothing first-hand says what the company makes. The plant's NAICS confidence drops to low as well. What remains is the
-company's own benefits plan filings (Form 5500-SF, plan years 2024 and 2025) from 4333 Lisa Drive, under the general code for plastics
+company's own benefits plan filings (Form 5500-SF, plan years 2024 and 2025), under the general code for plastics
 products. Both notes withdraw the
 older text that described the Massachusetts company, and cite those filings by ACK_ID. Two older evidence rows, EVD-022274 and
 EVD-020676, already cite the 2024 filing for size only. No row is added for the 2025 filing, because the binding gate does not read Form 5500
-filings yet and refuses it. At tier C both records meet the evidence rule V-65, so they leave its list of old violations (1,300 to 1,298).
+filings yet and refuses it. Both records leave the list of old violations of the evidence rule V-65 (1,297 to 1,295), which covers tiers A and B.
+
+The filings give only a mailing address, and the owner ruled on 2026-11-22 that a mailing address "proves EXISTENCE AND CITY ONLY". So they support the company, not the plant. No OSHA
+size filing for 2016 to 2025 and no OSHA inspection in the store names it, and SCHEMA section 4.1 gives tier U to an unconfirmed address.
 
 The other four companies keep their tier. ORG-001660 and ORG-003229 are already C, ORG-002526 is B on a trade journal, and
 ORG-002208 is A on the October 29 reading of its own page. No status, address or last-verified date changes, and none of this says that a
@@ -54,6 +57,7 @@ model did not agree: two share the company's name and one is at the company's ow
 ## Follow-ups, not done here
 
 - ORG-002170 needs a source for what it makes. The filings' code is self-reported and general.
+- SITE-002127 keeps the street it had. Nothing held confirms it, which its tier U now says.
 - `sources` still lists the old addresses, because that is where the records came from. Evidence row EVD-004109 names polyfab.com in its
   wording, and its source is a trademark page.
 

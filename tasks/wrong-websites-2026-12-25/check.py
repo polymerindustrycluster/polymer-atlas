@@ -42,6 +42,8 @@ def problems(base, changes, held, sources, current, pages=None):
             bad.append(c["org_id"] + ": not confirmed by both readers")
     if {c["org_id"] for c in changes if c["description_after"]} != DESCRIBED:
         bad.append("the descriptions that change are not the three in the notes")
+    if any(len(c["description_after"]) > 180 for c in changes):  # SCHEMA 4.4
+        bad.append("a description is over 180 characters")
     if any(c["description_after"] and c["description_after"] == c["description_before"] for c in changes):
         bad.append("a description is listed as corrected but is unchanged")
     for h in held:
@@ -103,6 +105,7 @@ def main():
     fourth = alter(changes, description_before="Plastic molding and machine shop.", description_after="Molds plastic toys.")
     emptied = alter(changes, tech, description_after="")
     unchanged = alter(changes, tech, description_after=changes[tech]["description_before"])
+    long = alter(changes, tech, description_after=changes[tech]["description_after"] + " More words." * 8)
     unread = alter(changes, openai_reader="wrong")
     # label: (changes, held, sources, data files, the words of the rule that must refuse it)
     cases = {
@@ -113,20 +116,21 @@ def main():
         "a fourth description": (fourth, held, sources, rebuilt(fourth), "not the three"),
         "an emptied description": (emptied, held, sources, rebuilt(emptied), "not the three"),
         "an uncorrected description": (unchanged, held, sources, rebuilt(unchanged), "but is unchanged"),
+        "a long description": (long, held, sources, rebuilt(long), "over 180"),
         "a held company": (changes, alter(held, org_id=changes[0]["org_id"], website=changes[0]["website_removed"]), sources, current, "also changed"),
         "another held website": (changes, alter(held, website="https://example.com/"), sources, current, "from the held website"),
         "a company listed twice": (changes + changes[-1:], held, sources, current, "listed twice"),
         "a quote with no words": (changes, held, alter(sources, second, quote="..."), current, "no quote"),
         "a page from another address": (changes, held, alter(sources, url="https://example.com/"), current, "another address"),
         "one more edited cell": (changes, held, sources, lambda p: current(p).replace("active", "closed", 1), "differs from the rebuild"),
-        "a missing tier note": (changes, held, sources, lambda p: current(p).replace(build.TIER_NOTE, ""), "differs from the rebuild"),
+        "a missing tier note": (changes, held, sources, lambda p: current(p).replace("confirm no plant or street", ""), "differs from the rebuild"),
     }
     if pages is not None:
         off_page = alter(sources, second, quote="We mold plastics in Lewisburg")
         cases["a quote that is not on the page"] = (changes, held, off_page, current, "not on its saved page")
     for label, (c, h, s, read, rule) in cases.items():
         found = problems(a.base, c, h, s, read, pages)
-        if len(found) != 1 and label not in ("one more edited cell", "a missing tier note") or not any(rule in f for f in found):
+        if len(found) != 1 and label not in ("one more edited cell", "a missing tier note", "an uncorrected description") or not any(rule in f for f in found):
             sys.exit(f"planted error not refused by its own rule: {label}: {found}")
     print(f"PASS {len(changes)} websites cleared, {len(held)} held, {len(sources)} pages "
           f"{'hashed and quoted' if a.store else 'listed (no --store, so quotes were not replayed)'}, {len(cases)} planted errors refused")
