@@ -1024,4 +1024,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-merge-paperwork-1225 2026-12-25` **Merges wait for the paperwork.** `pr-rules` also checks the claim, the sources, the row counts and the review records of a pull request. First user: the controller who merges. Check use on 2027-01-25. [Rules and replay](merge-paperwork-2026-12-25/README.md)
 
+- [ ] `claimed:atlas-websites-every-state-1225 2026-12-25` **Company websites in every state.** Owner ruling 2026-12-25: a website may be recorded outside Ohio under the same proof. Rule text, binding gate and tests; no data rows. First user: whoever lands the 54 websites on archive list 11. Check use on 2027-01-25.
+
 - [ ] `claimed:atlas-osha-new-plant-rules-1225 2026-12-25` **Let a new plant or company rest on its OSHA filing.** The check changes first, with no data rows; the plants follow in their own pull request. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-25.
