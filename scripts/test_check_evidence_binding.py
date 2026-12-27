@@ -2693,7 +2693,7 @@ class ItaEntryRoute(unittest.TestCase):
     @staticmethod
     def site(sid="S-NEW", oid="O-NEW", **cells):
         return dict(dict(site_id=sid, org_id=oid, site_name="Erie plant", city="Erie", state="PA", zip="16501", street_address="88 Quillfeather Avenue", operating_status="active",
-                         country="US", verification_tier="C", naics_primary="326199"), **cells)
+                         country="US", verification_tier="C", naics_primary="326199", site_type="manufacturing_plant"), **cells)
 
     def gate(self, claim="existence", table="sites", company="Alder Composites Inc", plant="Clearwater", addr=None, text=None, site=None, more=(), org=None, base_orgs=(), base_sites=(), detail=None, others=(), base_evs=(), as_of=(2026, 12, 25), **cells):
         """company=None quotes the establishment name alone, in the older form. others: evidence rows beside this one."""
@@ -2809,6 +2809,54 @@ class ItaEntryRoute(unittest.TestCase):
             self.assertEqual(self.new_company(base_orgs=[self.NEW], **kw), ("HELD", "ita_entry_company_not_new"))
             self.assertEqual(self.new_company(base_sites=[self.site(oid="O-OTHER")], **kw), ("HELD", "ita_entry_plant_not_new"))
         self.assertEqual(self.held_company(base_sites=[self.site(oid="O-HELD")]), ("HELD", "ita_entry_plant_not_new"))
+
+    def every(self, **kw):
+        """The verdicts of a held company's plant, a new company's plant and the new company itself, for the claims all three make."""
+        site = kw.pop("cells", {})
+        return {asked(claim=claim, site=self.site(oid="O-HELD" if asked == self.held_company else "O-NEW", **site), **kw)
+                for asked in (self.held_company, self.gate, self.new_company) for claim in ("existence", "code", "liveness", "scope")}
+
+    # The next seven plant what OpenAI got past the gate on 2026-12-27.
+    def test_a_row_carries_no_unread_text(self):
+        self.assertEqual(self.every(notes="Read 2026-12-25."), {self.BOUND})
+        for notes in ("Makes polypropylene parts; plant88@example.com", "Read 2026-12-25. Makes polypropylene parts.", "Read 2026-13-45.", " "):
+            self.assertEqual(self.every(notes=notes), {("UNINSPECTABLE", "ita_entry_notes")}, notes)
+        self.assertEqual(self.every(**{"material": "polypropylene"}), {("UNINSPECTABLE", "ita_entry_row_width")})
+        self.assertEqual(self.every(notes=None), {("UNINSPECTABLE", "ita_entry_row_width")})
+
+    def test_the_whole_street_line_must_match(self):
+        for held, filed in (("88 Quillfeather Ave Suite 5/A", "88 Quillfeather Ave Suite 5/B"), ("88 Quillfeather Ave Suite 5", "88 Quillfeather Ave Suite 5 makes polypropylene parts"), ("88 Quillfeather Ave", "88 Quillfeather Ave Suite 5")):
+            got = self.every(cells=dict(street_address=held), addr=filed + ", Erie, PA 16501")
+            self.assertNotIn("PASS", {verdict for verdict, _ in got}, filed)
+        self.assertEqual(self.every(cells=dict(street_address="88 Quillfeather Avenue Suite 5/A"), addr="88 Quillfeather Ave. suite 5/A, Erie, PA 16501"), {self.BOUND})
+
+    def test_an_edit_to_the_other_plant_frees_no_street(self):
+        other = self.site("S-OLD2", "O-OTHER")
+        for now in (dict(other, street_address=""), dict(other, street_address="12 Birch Rd"), dict(other, city="Corry", zip="16407")):
+            self.assertEqual(self.every(more=[now], base_sites=[other]), {("HELD", "ita_entry_address_already_held")}, now)
+
+    def test_a_filing_cited_in_any_spelling_is_used(self):
+        for ref in ("OSHA ITA_record_id=3128984", "osha ita record id 3128984", "ita_300a 2025 id 3,128,984"):
+            row = dict(ev("S-OLD", ref, "q", cls="government_filing"))
+            self.assertEqual(self.every(others=[row]), {("HELD", "ita_entry_filing_cited_for_another_plant")}, ref)
+        self.assertEqual(self.every(others=[ev("S-OLD", "Capital Digital listing 3128984", "q")]), {self.BOUND})
+
+    def test_a_label_cannot_date_the_filing(self):
+        old = dict(source_ref=self.REF.replace("2025", "2015"), observed_date="2015-12-31")
+        for plant in ("Clearwater", "Clearwater ITA CY2025"):
+            for claim, text in (("existence", "plant at this street"), ("scope", self.TEXT["scope"])):
+                detail = f"{text}; OSHA ITA Form 300A, filing year 2015; quote: company_name: Harbor Rubber Products Inc; establishment_name: {plant}; address: {self.ADDR}"
+                verdict, reason = self.held_company(claim=claim, detail=detail, plant=plant, **old)
+                self.assertEqual((verdict, "e:" in reason), ("FAIL", True), (plant, reason))
+
+    def test_a_zip_that_is_not_one_is_held(self):
+        for held, filed in (("00000", "00000"), ("abcd16X501", "16501")):
+            self.assertEqual(self.every(cells=dict(zip=held), addr=f"88 Quillfeather Ave, Erie, PA {filed}"), {("HELD", "ita_entry_plant_zip_missing")}, held)
+
+    def test_only_a_plant_makes_things(self):
+        for kind in ("hq_only", "warehouse_distribution", "sales_office", "rd_center", ""):
+            self.assertEqual(self.every(cells=dict(site_type=kind)), {("HELD", "ita_entry_site_is_not_a_plant")}, kind)
+        self.assertEqual(self.every(cells=dict(site_type="hq_and_plant")), {self.BOUND})
 
     def test_one_filing_is_one_plant(self):
         second = self.site("S-TWO", "O-HELD", street_address="12 Birch Rd")
