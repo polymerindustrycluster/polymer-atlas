@@ -2724,7 +2724,7 @@ class ItaEntryRoute(unittest.TestCase):
         self.assertEqual(self.held_company(company="Lakeside Rubber Works"), self.BOUND)
         self.assertEqual(self.gate(site=self.site(verification_tier="U"), org=dict(self.NEW, verification_tier="U"), tier_effect="supports_U"), self.BOUND)
 
-    def test_a_new_company_enters_on_its_one_plant_in_any_state(self):
+    def test_a_new_company_enters_on_its_plant_in_any_state(self):
         for claim in ("existence", "scope", "code", "activity", "liveness"):
             self.assertEqual(self.new_company(claim=claim), self.BOUND, claim)
         for claim in ("existence", "code", "liveness", "scope"):  # with a label in the plant field (scope: owner ruling 2026-12-27)
@@ -2801,14 +2801,47 @@ class ItaEntryRoute(unittest.TestCase):
             self.assertEqual(self.held_company(more=[other], base_sites=[other]), ("HELD", "ita_entry_address_already_held"), state)
         self.assertEqual(self.held_company(more=[self.site("S-FAR", "O-OTHER", city="Pittsburgh", zip="15201")]), self.BOUND)
 
-    def test_only_a_new_company_with_one_plant(self):
+    def test_everything_a_new_company_brings_is_new(self):
         second = self.site("S-TWO", street_address="12 Birch Rd")
         for kw in (dict(), dict(plant="Clearwater")):
-            self.assertEqual(self.new_company(more=[second], **kw), ("HELD", "ita_entry_company_not_one_plant"))
-            self.assertEqual(self.new_company(more=[dict(second, operating_status="closed")], **kw), ("HELD", "ita_entry_company_not_one_plant"))
             self.assertEqual(self.new_company(base_orgs=[self.NEW], **kw), ("HELD", "ita_entry_company_not_new"))
             self.assertEqual(self.new_company(base_sites=[self.site(oid="O-OTHER")], **kw), ("HELD", "ita_entry_plant_not_new"))
+            for bad, why in ((dict(operating_status="closed"), "plant_not_active_in_us"), (dict(country="CA"), "plant_not_active_in_us"), (dict(site_type="sales_office"), "site_is_not_a_plant")):
+                self.assertEqual(self.new_company(more=[dict(second, **bad)], **kw), ("HELD", f"ita_entry_{why}"), bad)  # its other plant counts too
+            self.assertEqual(self.new_company(more=[second], base_sites=[dict(second, org_id="O-OTHER")], **kw), ("HELD", "ita_entry_plant_not_new"))
         self.assertEqual(self.held_company(base_sites=[self.site(oid="O-HELD")]), ("HELD", "ita_entry_plant_not_new"))
+
+    def test_a_new_company_may_bring_several_plants(self):  # owner ruling 2026-12-27
+        second = self.site("S-TWO", street_address="12 Birch Rd", city="Corry", zip="16407", naics_primary="326220")
+        birch, filing_two = "12 Birch Road, Corry, PA 16407", self.REF.replace("3128984", "3128985").replace("333696", "333697")
+        rows = [ev("S-NEW", self.REF, "q", cls="government_filing"), ev("S-TWO", filing_two, "q", cls="government_filing")]  # each plant's own row
+        for claim in ("existence", "code", "liveness", "scope"):
+            self.assertEqual(self.new_company(claim=claim, more=[second], others=rows), self.BOUND, claim)
+            self.assertEqual(self.gate(claim=claim, more=[second], others=rows), self.BOUND, claim)  # each plant's rows are judged as before
+        for cells in (dict(addr="14 Birch Rd, Corry, PA 16407"), dict(addr="12 Birch Rd, Corry, PA 16501")):  # an address of neither plant
+            self.assertEqual(self.new_company(more=[second], others=rows, **cells), ("HELD", "ita_entry_filing_fits_no_one_plant"), cells)
+        self.assertEqual(self.new_company(more=[self.site("S-TWO")], others=rows), ("HELD", "ita_entry_filing_fits_no_one_plant"))  # two records of one plant
+        self.assertEqual(self.new_company(more=[second], addr=birch, source_ref=filing_two, others=rows), self.BOUND)
+        for claim in ("code", "scope"):  # the company's code is the code of the plant whose filing it quotes
+            self.assertEqual(self.new_company(claim=claim, more=[second], addr=birch, source_ref=filing_two, others=rows), ("FAIL", "ita_entry_code_differs"), claim)
+        third = self.site("S-THREE", street_address="7 Cedar St", city="Warren", zip="16365")
+        self.assertEqual(self.new_company(more=[second, third], others=rows), self.BOUND)
+        self.assertEqual(self.new_company(more=[second, dict(third, operating_status="closed")], others=rows), ("HELD", "ita_entry_plant_not_active_in_us"))
+
+    def test_each_of_several_plants_has_its_own_filing(self):
+        second = self.site("S-TWO", street_address="12 Birch Rd", city="Corry", zip="16407")
+        birch, filing_two = "12 Birch Road, Corry, PA 16407", self.REF.replace("3128984", "3128985").replace("333696", "333697")
+        one, two = ev("S-NEW", self.REF, "q", cls="government_filing"), ev("S-TWO", filing_two, "q", cls="government_filing")
+        for asked in (self.new_company, self.gate):
+            self.assertEqual(asked(more=[second], others=[one, dict(two, source_ref=self.REF)]), ("HELD", "ita_entry_filing_cited_for_another_plant"))  # the second plant's row cites the first plant's filing
+            self.assertEqual(asked(more=[second], others=[one, two]), self.BOUND)
+        # The next three plant what OpenAI got past the gate on 2026-12-27: a company's row quotes one plant and cites another filing.
+        other = ("HELD", "ita_entry_filing_is_not_the_plants_own")
+        for claim in ("existence", "code", "liveness", "scope"):
+            self.assertEqual(self.new_company(claim=claim, more=[second], addr=birch, others=[one, two]), other, claim)  # the first plant's filing, the second plant's address
+            self.assertEqual(self.new_company(claim=claim, more=[second], source_ref=filing_two, others=[one, two]), other, claim)
+            self.assertEqual(self.new_company(claim=claim, more=[second], source_ref=self.REF.replace("3128984", "2505026"), others=[one, two]), other, claim)  # a filing that no plant cites
+        self.assertEqual(self.new_company(more=[second], others=[two]), other)  # its plant cites no filing at all
 
     def every(self, **kw):
         """The verdicts of a held company's plant, a new company's plant and the new company itself, for the claims all three make."""

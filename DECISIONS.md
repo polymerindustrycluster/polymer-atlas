@@ -1714,3 +1714,17 @@ Asked as multiple choice. The text after each quoted answer is a summary.
 - **Why:** OpenAI had found all 128 plants right twice, and still refused over altered inputs that no real plant shows.
 - **The risk the owner was told:** an odd case could slip past the batch's checking script in a later batch, though each batch still gets its own two reviews.
 - **Decided by:** the repo owner, in session, 2026-12-27.
+
+## 2026-12-27 · Owner rulings: companies with several addresses, coaters, four plants and lab fees
+
+Asked as multiple choice. The text after each quoted answer is a summary.
+
+1. **New companies that file from several addresses: "Yes, head office blank (Recommended)".** 118 confirmed plants of 77 new companies waited, because a new company could enter only on the filing for its one plant. Each
+   company now enters once with its confirmed plants, at the lowest grade. The head office stays blank until a source shows it, and the record notes the other addresses as unchecked. SCHEMA v1.24.11.
+2. **Contract coaters: "Yes, if cured on site (Recommended)".** A plant that coats other companies' parts is in Ring 1 when the coating is a polymer and the plant cures it there. Plants that only plate metal or apply
+   other coatings stay out. Four confirmed plants waited on this.
+3. **Four borderline plants: "My picks (Recommended)".** Electro-Coatings is in, for its rubber rolls. Pure Asphalt is out. Airbus in Kinston is in Ring 4 and DarkMoth in Sarasota is in Ring 1.
+4. **Lab fees: "Yes, if it sells testing (Recommended)".** A commercial lab whose own page offers testing to customers counts as fee for service, even where the page shows no price. Universities still need a stated fee, rate
+   or quote. The question put the change at 105 rows at eight labs. The rows change in their own pull request.
+
+**Decided by:** the repo owner, in session, 2026-12-27.
