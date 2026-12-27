@@ -9,6 +9,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -175,15 +176,19 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, name):
                         pi.build_plan(Path(tmp), Path(tmp), "t-pii", "antigravity t-pii", "2026-12-25", "google")
             for tail in ("?ask=jane.doe%40acme.example", "?ask=jane.doe%2540acme.example", "?m=2165550142", "?m=216%20555%200142", "?m=216+555+0142", "?cell=555-0142",
-                         "216-555-0142/", "?m=%2B442079460958"):
+                         "216-555-0142/", "?m=%2B442079460958",
+                         "?next=%2Fquote%3Fm%3D216%2B555%2B0142", "?a=%252Fquote%253Fnext%253D%25252Fq%25253Fm%25253D216%25252B555%25252B0142"):
                 self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + tail)), tail)
                 self.assertIn("capture may hold", str(errors("READS.csv", capture=clean["capture"] + tail)), tail)
+            for col in ("quote", "reader_reason"):
+                got = str(errors("READS.csv", **{col: "Custom injection molding of parts https://acme.example/q?m=216+555+0142"}))
+                self.assertTrue(col in got and "0142" not in got, got)
             errors("")
             card = Path(tmp) / "SCORECARD.json"
             card.write_text(json.dumps({"gate_status": "PASS", "batch_id": "2165550142ab", "plant_far_wilson_95": [0.0, 0.5615], "plant_failures": [
                 {"item_id": "VRF-2165550142ab-000001-0123456789ab", "field": "processes", "reason": "It says so."}]}), encoding="utf-8")
             self.assertEqual(pi.packet_text_errors(Path(tmp)), [])
-            for text in ('{"reason": "cell 216-555-0142"}', '{"reason": "jane\\u0040acme.example"}', '{"reason": 2165550142}', '{"jane@acme.example": 1}',
+            for text in ('{"reason": "cell 216-555-0142"}', '{"reason": "https://acme.example/q?m=216+555+0142"}', '{"reason": "jane\\u0040acme.example"}', '{"reason": 2165550142}', '{"jane@acme.example": 1}',
                          '{"reason": "jane@acme.example", "reason": ""}', '[["jane@acme.example"]]', '{"batch_id": "jane@acme.example"}', '{} jane@acme.example'):
                 card.write_text(text, encoding="utf-8")
                 got = str(pi.packet_text_errors(Path(tmp)))
@@ -595,13 +600,38 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                 w.writeheader()
                 w.writerows(rows)
                 return out.getvalue().encode("utf-8")
-            for name, change in (("READS.csv", lambda b: b.splitlines(True)[0]), ("READS.csv", other_claim), ("ADMITTED.csv", lambda b: b.replace(b",google,", b",xai,"))):
+            def cells(change):  # rewrite each parsed row
+                def rewrite(raw):
+                    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8"))))
+                    cols = list(rows[0])
+                    out = io.StringIO()
+                    w = csv.DictWriter(out, cols, lineterminator="\n")
+                    w.writeheader()
+                    w.writerows(change(rows))
+                    return out.getvalue().encode("utf-8")
+                return rewrite
+            for name, change in (("READS.csv", lambda b: b.splitlines(True)[0]), ("READS.csv", other_claim), ("ADMITTED.csv", lambda b: b.replace(b",google,", b",xai,")),
+                                 ("READS.csv", cells(lambda rows: rows + [dict(rows[0], candidate_id="CND-000099")])),
+                                 ("READS.csv", cells(lambda rows: [dict(rows[0], batch_id="0" * 12), *rows[1:]])),
+                                 ("SCORECARD.json", lambda b: b.replace(b'"PASS"', b'"HOLD_BATCH"')),
+                                 ("SCORECARD.json", lambda b: re.sub(rb'"batch_id": "[0-9a-f]{12}"', b'"batch_id": "000000000000"', b))):
                 before = (task_dir / name).read_bytes()
                 (task_dir / name).write_bytes(change(before))
                 (task_dir / "INPUTS.sha256").write_bytes(orig_inputs.replace(hashlib.sha256(before).hexdigest().encode(), hashlib.sha256(change(before)).hexdigest().encode()))
                 errs = pi.verify_task_dir(task_dir, captures, repo_root=repo)
                 self.assertTrue(errs and not any("digest" in e for e in errs), (name, errs))
                 (task_dir / name).write_bytes(before)
+            for swap in ((b"/capabilities/", b"/elsewhere/"), (b",2026-12-20,", b",2026-12-19,")):  # the same change in the packet and in the reads
+                before = {name: (task_dir / name).read_bytes() for name in ("ADMITTED.csv", "READS.csv")}
+                sums = orig_inputs
+                for name, raw in before.items():
+                    self.assertIn(swap[0], raw)
+                    (task_dir / name).write_bytes(raw.replace(*swap))
+                    sums = sums.replace(hashlib.sha256(raw).hexdigest().encode(), hashlib.sha256(raw.replace(*swap)).hexdigest().encode())
+                (task_dir / "INPUTS.sha256").write_bytes(sums)
+                self.assertIn("are not applied as declared", str(pi.verify_task_dir(task_dir, captures, repo_root=repo)), swap)
+                for name, raw in before.items():
+                    (task_dir / name).write_bytes(raw)
             (task_dir / "INPUTS.sha256").write_bytes(orig_inputs)
             self.assertEqual(pi.verify_task_dir(task_dir, captures, repo_root=repo), [])
 

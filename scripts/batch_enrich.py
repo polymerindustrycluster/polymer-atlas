@@ -221,9 +221,10 @@ def extract_batch_digest(rows: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
-def decoded(text: str) -> str:
-    """The text with one layer of percent and HTML codes read, so "%40" and "&#64;" are an at-sign. Callers repeat it."""
-    return urllib.parse.unquote(html.unescape(text))
+def plainer(text: str) -> list[str]:
+    """The text with one layer of percent and HTML codes read, and with "+" as the space it is in a query. Callers repeat both, so a
+    contact inside an address inside an address is seen."""
+    return [t for t in (urllib.parse.unquote(html.unescape(text)), text.replace("+", " ")) if t != text]
 
 
 def check_quote_privacy(quote: str) -> str:
@@ -248,9 +249,7 @@ def check_quote_privacy(quote: str) -> str:
         return "manual_review_phone_extension_in_quote"
     if HOME_ADDR_HINT_RE.search(quote):
         return "quote_contains_residence_hint"
-    if (plain := decoded(quote)) != quote:
-        return check_quote_privacy(" ".join(plain.split()))
-    return ""
+    return next(filter(None, (check_quote_privacy(" ".join(t.split())) for t in plainer(quote))), "")
 
 
 def mask_pii(text: str) -> str:
@@ -264,14 +263,12 @@ def mask_pii(text: str) -> str:
     out = BARE_EXT_RE.sub("[redacted-ext]", out)
     out = PHONE_NUM_RE.sub("[redacted-phone]", out)
     out = PHONE_LABELLED_RE.sub(r"\g<label>[redacted-phone]", out)
-    if (plain := decoded(out)) != out and mask_pii(plain) != plain:
-        return "[redacted-text]"
-    return out
+    return "[redacted-text]" if any(mask_pii(t) != t for t in plainer(out)) else out
 
 
 def contact_in_url(url: str) -> bool:
     url = re.sub(r"\Ahttps?://web\.archive\.org/web/\d{14}(?:id_)?/", "", url)  # the capture time is 14 digits
-    return any(mask_pii(text) != text for text in (url, url.replace("+", " ")))  # a "+" in an address is a space
+    return mask_pii(url) != url
 
 
 def check_certification_edition(value: str, quote: str) -> str:
@@ -663,12 +660,12 @@ def cmd_ingest_extract(args) -> int:
             expected_rd = extract_row_digest(meta["record_table"], meta["record_id"], meta["url"], meta["capture_sha256"])
             if not m_ext or (expected_bid and m_ext.group(1) != expected_bid) or m_ext.group(3) != expected_rd:
                 dropped.append({"custom_id": cid, "record_table": meta["record_table"], "record_id": meta["record_id"],
-                                "field": "", "value": "", "url": meta["url"], "quote": "",
+                                "field": "", "value": "", "url": mask_pii(meta["url"]), "quote": "",
                                 "drop_reason": "extract_id_digest_mismatch"})
                 continue
             if err or payload is None:
                 dropped.append({"custom_id": cid, "record_table": meta["record_table"], "record_id": meta["record_id"],
-                                "field": "", "value": "", "url": meta["url"], "quote": "", "drop_reason": err or "empty_payload"})
+                                "field": "", "value": "", "url": mask_pii(meta["url"]), "quote": "", "drop_reason": err or "empty_payload"})
                 continue
 
             table, rid, oid = meta["record_table"], meta["record_id"], meta["org_id"]
@@ -676,7 +673,7 @@ def cmd_ingest_extract(args) -> int:
             org = orgs.get(oid)
             if not rec or not org:
                 dropped.append({"custom_id": cid, "record_table": table, "record_id": rid, "field": "",
-                                "value": "", "url": meta["url"], "quote": "", "drop_reason": "record_not_found"})
+                                "value": "", "url": mask_pii(meta["url"]), "quote": "", "drop_reason": "record_not_found"})
                 continue
 
             cap_sha = meta["capture_sha256"]
@@ -689,7 +686,7 @@ def cmd_ingest_extract(args) -> int:
             claims = payload.get("claims")
             if not isinstance(claims, list):
                 dropped.append({"custom_id": cid, "record_table": table, "record_id": rid, "field": "",
-                                "value": "", "url": meta["url"], "quote": "", "drop_reason": "claims_not_list"})
+                                "value": "", "url": mask_pii(meta["url"]), "quote": "", "drop_reason": "claims_not_list"})
                 continue
 
             for claim in claims:
@@ -704,7 +701,7 @@ def cmd_ingest_extract(args) -> int:
                 def drop(why: str):
                     # Mask, then cut: a number that crosses the cut must not leave its first digits.
                     dropped.append({"custom_id": cid, "record_table": table, "record_id": rid,
-                                    "field": mask_pii(field), "value": mask_pii(value), "url": meta["url"],
+                                    "field": mask_pii(field), "value": mask_pii(value), "url": mask_pii(meta["url"]),
                                     "quote": mask_pii(quote)[:160], "drop_reason": mask_pii(why)})
 
                 if field not in SUPPORTED_FIELDS:

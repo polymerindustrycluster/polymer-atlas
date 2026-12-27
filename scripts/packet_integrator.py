@@ -325,6 +325,23 @@ def packet_text_errors(folder: Path) -> list[str]:
     return errors
 
 
+def batch_errors(folder: Path, admitted: list[dict], reads: list[dict]) -> list[str]:
+    """The reads are those of the admitted rows, all of one batch, and the batch passed."""
+    errors = []
+    if {r["candidate_id"] for r in reads} != {c["candidate_id"] for c in admitted}:
+        errors.append("READS.csv does not hold exactly the rows of ADMITTED.csv")
+    batches = {r["batch_id"].strip() for r in reads}
+    if len(batches) != 1 or batches == {""}:
+        errors.append(f"READS.csv must carry one consistent batch_id (found {len(batches)})")
+    if (folder / "SCORECARD.json").is_file():
+        card = json.loads((folder / "SCORECARD.json").read_text(encoding="utf-8"))
+        if card.get("gate_status") != "PASS":
+            errors.append("SCORECARD.json gate_status must be PASS")
+        if card.get("batch_id") and card["batch_id"] not in batches:
+            errors.append("SCORECARD.json batch_id disagrees with READS.csv")
+    return errors
+
+
 def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, claims: list[dict], evidence: list[dict]) -> list[str]:
     """The proof, the claims and the applied evidence are exactly the rows the packet declares. Without this, a proof file cut to
     its header passes, because every later check walks the proof rows."""
@@ -332,20 +349,22 @@ def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, 
     if errors or not (task_dir / "ADMITTED.csv").is_file():
         return errors or ["missing ADMITTED.csv"]
     with (task_dir / "ADMITTED.csv").open(newline="", encoding="utf-8") as fh:
-        chosen = chunk_of(list(csv.DictReader(fh)), spec["chunk_index"], spec["chunk_size"])
+        admitted = list(csv.DictReader(fh))
+    chosen = chunk_of(admitted, spec["chunk_index"], spec["chunk_size"])
     if not chosen or len(chosen) != spec["evidence_rows_added"]:
         errors.append(f"the packet declares {len(chosen)} rows, PACKET_SPEC.json {spec['evidence_rows_added']}")
     with (task_dir / "READS.csv").open(newline="", encoding="utf-8") as fh:
         reads = {r["candidate_id"]: r for r in csv.DictReader(fh)}
+    errors += batch_errors(task_dir, admitted, list(reads.values()))
     if any(ceb.family_of_text(c["builder_family"]) != ceb.family_of_text(spec["builder_family"]) for c in chosen):
         errors.append("ADMITTED.csv and PACKET_SPEC.json name different builders")
     want = {}
     for c in chosen:
         read = reads.get(c["candidate_id"], {})
         if read.get("verdict") != "VERIFIED" or read_problem(c, read):
-            errors.append(f"{c['candidate_id']}: READS.csv holds no VERIFIED read of this claim")
+            errors.append(f"READS.csv holds no VERIFIED read of the claim in chunk row {len(want) + 1}")
         want[c["record_table"], c["record_id"], c["field"], c["value"]] = (
-            c["capture"], c["capture_sha256"], c["quote_offset"], c["quote"], read.get("reader_family"), read.get("reader_date"))
+            c["url"], c["capture"], c["capture_date"], c["capture_sha256"], c["quote_offset"], c["quote"], read.get("reader_family"), read.get("reader_date"))
     applied = {r["evidence_id"]: r for r in evidence if r["created_by"] == spec["created_by"]}
     claimed = {c["evidence_id"]: c for c in claims}
     if len(applied) != len(chosen):
@@ -360,7 +379,7 @@ def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, 
         if (cl["table"], cl["record_id"], cl["verdict"]) != (ev["record_table"], ev["record_id"], "corrected"):
             errors.append(f"CLAIMS_CHECKED.csv: {eid} is not the row in data/")
         got[ev["record_table"], ev["record_id"], cl["field"], value[1] if value else ""] = (
-            pr["capture"], pr["capture_sha256"], pr["quote_offset"], ceb.norm_space(ev["claim_detail"].partition("quote:")[2]),
+            ev["source_ref"], pr["capture"], pr["capture_date"], pr["capture_sha256"], pr["quote_offset"], ceb.norm_space(ev["claim_detail"].partition("quote:")[2]),
             pr["reader_family"], pr["reader_date"])
     if got != want:
         errors.append(f"{sum(got.get(k) != v for k, v in want.items())} of {len(want)} packet rows are not applied as declared, "
@@ -395,23 +414,8 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
     if not all_admitted:
         raise ValueError("ADMITTED.csv contains no rows")
 
-    # Verify batch_id matches the full admitted set consistently across all reads.
-    batch_ids = set()
-    for cand in all_admitted:
-        read = reads_by_cid.get(cand["candidate_id"])
-        if read:
-            bid = (read.get("batch_id") or "").strip()
-            if bid:
-                batch_ids.add(bid)
-    if len(batch_ids) != 1:
-        raise ValueError(f"READS.csv must carry one consistent batch_id (found {sorted(batch_ids)})")
-    sc_path = packet_dir / "SCORECARD.json"
-    if sc_path.is_file():
-        sc = json.loads(sc_path.read_text(encoding="utf-8"))
-        if sc.get("gate_status") != "PASS":
-            raise ValueError(f"SCORECARD.json gate_status must be PASS (got {sc.get('gate_status')!r})")
-        if sc.get("batch_id") and sc.get("batch_id") not in batch_ids:
-            raise ValueError(f"SCORECARD.json batch_id ({sc.get('batch_id')}) disagrees with READS.csv ({sorted(batch_ids)})")
+    if problems := batch_errors(packet_dir, all_admitted, list(reads_by_cid.values())):
+        raise ValueError("; ".join(problems))
 
     # Sort deterministically before chunking so multi-PR splits are reproducible
     selected = chunk_of(all_admitted, chunk_index, chunk_size)
