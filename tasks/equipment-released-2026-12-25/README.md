@@ -18,7 +18,7 @@ readers to stay out. The owner released them. Every other rule of that batch sti
 |---|---:|---:|---:|---:|
 | University of North Carolina at Chapel Hill | 12 | 0 | 12 | 14 |
 | University of Massachusetts Amherst | 9 | 0 | 9 | 0 |
-| Purdue University | 7 | 7 | 0 | 0 |
+| Purdue University | 7 | 4 | 3 | 0 |
 
 North Carolina had no instruments in the table before. Massachusetts now has 40, the limit for one host, and Purdue has 39.
 
@@ -33,14 +33,14 @@ It did not ask again. The copies read on December 24 are in the delivery bundle;
 
 ## Weakest evidence
 
-- Purdue prints two outside rates at 500 MHz and does not say which one covers which of its three 500 MHz instruments. The notes say so.
+- Purdue prints two outside rates at 500 MHz, automated and cryoprobe, and does not say whether they cover its three 500 MHz instruments. Those three are "not stated", and the notes say why.
 - The Massachusetts pages are a booking system that lists names only. They do not say who may book.
 - The North Carolina CHANL laboratory has a user fees page. It answered with a bot check on December 24, so it was not read, and the rows say "not stated".
 - No page proves a machine is running today.
 
 ## Sources and captures
 
-`lab-equipment-pages` in the source register, which now carries the ruling. [sources.csv](sources.csv) lists the 7 pages with checksums. All were read on December 27, 2026, once
+`lab-equipment-pages` in the source register, which now carries the ruling. [sources.csv](sources.csv) lists the 6 pages with checksums. All were read on December 27, 2026, once
 each, and are in the shared store. The first copies, read December 24, never reached the store.
 
 No public archive copy is needed. SCHEMA 4.22 covers the evidence tables; an equipment row carries its own `source_ref` (SCHEMA 4.19).
