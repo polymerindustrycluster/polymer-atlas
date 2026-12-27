@@ -84,7 +84,8 @@ PHONE_LABELLED_RE = re.compile(
     rf"\d(?:{_PHONE_GAP}\d){{6,14}}(?!\d)",
     re.I,
 )
-EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})(?![A-Za-z0-9._%+-])")
+# Any "word@word" is an address, whatever stands before or after it; only a role mailbox at a real domain is let through.
+EMAIL_RE = re.compile(r"([\w.%+'\u2019-]+)(?:[@\uff20]|\s?[@\uff20]\s?(?=[\w-]+\.\w))(\w[\w-]*(?:\.\w[\w-]*)*)")
 # Catches [at]/(at)/{at} with dot or [dot]/(dot)/., and bare "user at domain dot tld".
 OBFUSCATED_EMAIL_RE = re.compile(
     r"\b[A-Za-z0-9._%+-]+\s*[\(\[\{]\s*at\s*[\)\]\}]\s*[A-Za-z0-9-]+(?:\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z0-9-]+)*\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z]{2,}\b"
@@ -389,7 +390,7 @@ def verify_prompt(record_name: str, record_table: str, record_id: str, field: st
         "input_truncated": truncated,
         "original_chars": len(page_text),
         "verdict_definitions": {
-            "STATED": "PAGE_TEXT explicitly and unambiguously states this attribute for TARGET_RECORD (polymer-relevant, not merely a heading or different firm).",
+            "STATED": "The claim's quoted_passage, read in PAGE_TEXT, explicitly and unambiguously states this attribute for TARGET_RECORD (polymer-relevant, not merely a heading or different firm). If only another passage states it, answer IMPLIED.",
             "IMPLIED": "Suggested indirectly but not stated plainly.",
             "NOT_STATED": "Not supported by PAGE_TEXT.",
             "WRONG": "Contradicted by PAGE_TEXT or attributes another company/non-polymer work.",
@@ -397,7 +398,7 @@ def verify_prompt(record_name: str, record_table: str, record_id: str, field: st
         },
         "output_schema": {
             "verdict": "STATED|IMPLIED|NOT_STATED|WRONG|CANNOT_TELL",
-            "quote": "exact verbatim substring (>=20 chars) from page_text supporting STATED, else empty",
+            "quote": "the exact words (>=20 chars) inside quoted_passage that support STATED, else empty",
             "reason": "concise factual explanation",
         },
         "page_text": clipped,
@@ -510,6 +511,11 @@ def parse_batch_response_line(obj: dict) -> tuple[str, dict | None, str]:
     return custom_id, payload, ""
 
 
+def table_fields(record: dict) -> list[str]:
+    """The enrichable fields this record's table has a column for: a site has no certifications."""
+    return [f for f in SUPPORTED_FIELDS if f in record]
+
+
 def existing_field_tokens(record: dict, field: str) -> set[str]:
     raw = (record.get(field) or "").strip()
     if not raw or raw.lower() == "unknown":
@@ -573,11 +579,14 @@ def cmd_prepare_extract(args) -> int:
             if truncated:
                 truncated_count += 1
             ring = (rec.get("ring_primary") or org.get("ring_primary") or "").strip()
-            vocab_by_field = {f: sorted(allowed_values(f, ring, vocab)) for f in fields}
+            row_fields = [f for f in fields if f in table_fields(rec)]
+            if not row_fields:
+                raise ValueError(f"frame row {i}: {table} records have no column for {', '.join(fields)}")
+            vocab_by_field = {f: sorted(allowed_values(f, ring, vocab)) for f in row_fields}
             name = rec.get("legal_name") or rec.get("site_name") or org.get("legal_name") or rid
             r_digest = extract_row_digest(table, rid, url, cap_sha)
             custom_id = f"EXT-{batch_id}-{i:06d}-{r_digest}"
-            system, user = extract_prompt(name, table, rid, url, fields, vocab_by_field, text, max_chars=args.max_chars)
+            system, user = extract_prompt(name, table, rid, url, row_fields, vocab_by_field, text, max_chars=args.max_chars)
             req = format_batch_request(args.provider, args.model, custom_id, system, user, max_tokens=args.max_tokens)
             out_fh.write(json.dumps(req, ensure_ascii=False) + "\n")
             total_chars += len(system) + len(user)
@@ -693,6 +702,9 @@ def cmd_ingest_extract(args) -> int:
 
                 if field not in SUPPORTED_FIELDS:
                     drop(f"unsupported_field:{field}")
+                    continue
+                if field not in table_fields(rec):
+                    drop(f"no_column_on_{table}:{field}")
                     continue
                 if value not in allowed_values(field, ring, vocab):
                     drop(f"value_not_in_vocab_for_ring_{ring or 'unknown'}")
@@ -1031,6 +1043,8 @@ def cmd_score_verify(args) -> int:
             cid, payload, err = parse_batch_response_line(json.loads(line))
             if cid not in key_map:
                 foreign_ids.append(cid or "<empty>")
+            elif cid in responses:
+                binding_errors.append(f"duplicate_response:{cid}")  # a second answer must not replace a planted false acceptance
             else:
                 responses[cid] = (payload, err)
     if foreign_ids:
@@ -1118,6 +1132,16 @@ def cmd_score_verify(args) -> int:
                     "url": cand["url"],
                     "verdict": "MANUAL_REVIEW" if pii.startswith("manual_review_") else "REPLAY_FAILED",
                     "reader_family": reader_family, "reason": pii,
+                })
+                continue
+            # The evidence row prints the builder's quote, so the reader must have rested on words inside it.
+            reader_quote = ceb.norm_space(str(payload.get("quote") or ""))
+            if len(reader_quote) < 20 or reader_quote not in quote:
+                escalate.append({
+                    "candidate_id": cand["candidate_id"], "record_table": cand["record_table"],
+                    "record_id": cand["record_id"], "field": cand["field"], "value": cand["value"],
+                    "url": cand["url"], "verdict": "OTHER_PASSAGE" if reader_quote else "NO_READER_QUOTE",
+                    "reader_family": reader_family, "reason": reason,
                 })
                 continue
             if page_text[offset:offset + len(quote)] != quote or len(quote) < 20 or cert_err:

@@ -1,6 +1,6 @@
 # Stateless Batch-API Enrichment Pipeline & Reusable Packet Integrator
 
-Built by: Antigravity (Google). Phone rule and masking repaired by Claude Code (Anthropic), 2026-12-26.
+Built by: Antigravity (Google). Phone and email rules, masking, replay coverage and the reader's quote repaired by Claude Code (Anthropic), 2026-12-26.
 Branch: `agent/antigravity/batch-enrichment-pipeline-2026-12-25`
 First user: any contributor or orchestrator running low-cost cross-family enrichment batches. Check use on 2027-01-25.
 
@@ -13,13 +13,15 @@ First user: any contributor or orchestrator running low-cost cross-family enrich
    - `prepare-extract`: builds provider-native Batch API JSONL (`openai`, `anthropic`, `gemini`, `generic`) over exact `check_evidence_binding.capture_text()` main text and live controlled vocabularies (`docs/schema/vocab.json`, enforcing `RING3_PROCESSES` only on Ring 3).
    - `ingest-extract`: parses Family A batch output and deterministically filters out invented tokens, wrong-ring processes, quotes under 20 characters, off-domain URLs, personal/obfuscated emails (AGENTS.md §6), phone-shaped numbers and extensions (held for manual review regardless of label, DECISIONS.md 2026-12-26, with digits masked from diagnostics), already-held values, duplicates, and quotes that do not replay verbatim in `capture_text()` — before spending a verifier token.
    - `prepare-verify`: enforces cross-family separation (`builder_family != reader_family`), injects deterministic seeded planted negatives (`wrong_vocab_claim` and `other_company_quote`), and emits blind Batch API JSONL + sealed `PLANTS_KEY.csv`.
-   - `score-verify`: scores Family B output against the sealed plant key; enforces the stop line (fails closed with `HOLD_BATCH` and writes no `ADMITTED.csv` if planted false accepts exceed threshold); emits `ADMITTED.csv`, `READS.csv`, `ESCALATE.csv`, `HELD.csv`, and `SCORECARD.json`.
+   - `score-verify`: scores Family B output against the sealed plant key; enforces the stop line (fails closed with `HOLD_BATCH` and writes no `ADMITTED.csv` if planted false accepts exceed threshold); emits `ADMITTED.csv`, `READS.csv`, `ESCALATE.csv`, `HELD.csv`, and `SCORECARD.json`. A claim is admitted only when the reader's own quote lies inside the builder's quote; any other goes to `ESCALATE.csv`. A second answer to one item holds the batch.
 
 2. `scripts/packet_integrator.py` — one reusable, audited packet-to-PR integrator and verifier:
    - `plan` (dry-run default) and `apply`: enforces the 1,000-row PR size cap (`--chunk-size` / `--chunk-index`), allocates EVD IDs strictly above `max(data/evidence_*.csv, tasks/**/REMOVALS.csv)`, re-verifies every witness (Wayback `id_` 2-year window, SHA-256 bytes, exact `capture_text()` offset, cross-family check, ring-aware vocab, privacy guard, and phone manual-review hold), updates shards atomically with `scripts/shard_io.py` (V-36 ID-ascending, V-56 LF endings), and emits `BINDING_PROOF.csv`, `CLAIMS_CHECKED.csv`, `INPUTS.sha256`, `PACKET_SPEC.json`, `README.md`, and a thin `check.py`.
-   - `verify`: independently verifies any integrated task folder against `data/`, `INPUTS.sha256`, and optional `--captures` byte/offset replay.
+   - `verify`: checks that the proof, the claims and the applied evidence are exactly the rows `ADMITTED.csv` declares, then checks them against `data/` and `INPUTS.sha256`. Only with `--captures` does it replay the page bytes.
+   - A field the table has no column for is refused: a site has no `certifications`.
+   - `apply` writes one file at a time. If it stops halfway, restore `data/` from git before trying again. It does not add `value_basis.csv` rows (V-69), and live captures need archive links (V-66); run `scripts/validate.py` after it.
 
-3. `scripts/test_batch_enrichment.py` — unit and planted-defect tests (`parallel_safe = True`):
+3. `scripts/test_batch_enrichment.py` — unit and planted-defect tests (`parallel_safe = True`). The privacy filter is a first guard, not a proof: a person still reads each quote before a merge.
    - Plants and verifies rejection/hold of: capture cache inside repo, individual/obfuscated emails, phone-shaped numbers (grouped, plain digits, slash, Unicode dash, NBSP, switchboard, fax, toll-free, extensions, any country's number after "+", and seven or more digits soon after a word such as phone, mobile or office) held for manual review with masked diagnostics while 12-digit registry IDs and mold dimensions pass, redaction glyphs, Ring 3 process on Ring 1 record, out-of-vocabulary token, quote under 20 chars, hallucinated quote, duplicate/already-held value, same-family builder/reader collision, rubber-stamping verifier exceeding planted-negative stop line, Wayback capture older than 2 years, Wayback capture missing `id_`, non-Wayback capture without `--allow-live`, off-domain URL, over-cap batch (>1,000 rows), tampered `quote_offset`, tampered `INPUTS.sha256` target, and tampered `reader_family`.
    - Runs a full end-to-end synthetic round-trip and verifies the resulting `BINDING_PROOF.csv` directly against `scripts/check_evidence_binding.py`'s `proof_problem()`.
 

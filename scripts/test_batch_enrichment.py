@@ -139,6 +139,63 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
         self.assertEqual(be.check_quote_privacy("Reach sales@acmepolymer.com for custom injection molding quotes"), "")
         self.assertEqual(be.check_quote_privacy("Our Akron plant specializes in custom injection molding"), "")
 
+    def test_an_email_is_caught_whatever_stands_around_it(self):
+        for text in ("Write to jane.doe@acme.example.", "Write to jane.doe@acme.example, or call.", "(jane.doe@acme.example)", "<jane.doe@acme.example>;",
+                     "jane.doe@acme.example-", "jane.doe@acme.example_", "jane.doe @ acme.example", "jane.doe@localhost", "sales@acme.example. jane.doe@acme.example."):
+            quote = "Custom injection molding of parts. " + text
+            self.assertEqual(be.check_quote_privacy(quote), "quote_contains_individual_email", text)
+            self.assertNotIn("jane", be.mask_pii(quote), text)
+        for text in ("Write to sales@acme.example.", "Follow us @acme for news", "Open 9 to 5 @ our plant"):
+            self.assertEqual(be.check_quote_privacy("Custom injection molding of parts. " + text), "", text)
+            self.assertEqual(be.mask_pii(text), text)
+
+    def score(self, base, answers, field="processes", value="injection_molding"):
+        """Score one candidate whose quote is the page's first sentence; answers(row) gives the reader's reply or replies."""
+        repo, captures = make_mini_repo(base)
+        quote = "Our Akron plant specializes in custom injection molding and blow molding of polypropylene parts"
+        cand = {"candidate_id": "CND-000001", "record_table": "organizations", "record_id": "ORG-000001", "org_id": "ORG-000001",
+                "field": field, "value": value, "scope": "record", "url": "https://acmepolymer.com/a/",
+                "capture": "https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/a/", "capture_date": "2026-12-20",
+                "capture_sha256": write_capture(captures, SAMPLE_HTML_ACME), "quote_offset": str(ceb.capture_text(SAMPLE_HTML_ACME).index(quote)),
+                "quote": quote, "builder_family": "google", "builder_model": "g", "extract_reason": "ok"}
+        pi.write_csv_atomic(base / "CANDIDATES.csv", [cand], be.CANDIDATE_COLS)
+        be.main(["--repo-root", str(repo), "prepare-verify", "--candidates", str(base / "CANDIDATES.csv"), "--captures", str(captures),
+                 "--provider", "openai", "--reader-family", "openai", "--model", "o", "--min-plants", "3", "--seed", "7", "--out-dir", str(base)])
+        with (base / "PLANTS_KEY.csv").open(newline="", encoding="utf-8") as fh:
+            replies = [(r["item_id"], a) for r in csv.DictReader(fh) for a in answers(r)]
+        (base / "OUT.jsonl").write_text("".join(json.dumps({"custom_id": i, "output": a}) + "\n" for i, a in replies), encoding="utf-8")
+        rc = be.main(["--repo-root", str(repo), "score-verify", "--candidates", str(base / "CANDIDATES.csv"), "--plants-key", str(base / "PLANTS_KEY.csv"),
+                      "--batch-output", str(base / "OUT.jsonl"), "--captures", str(captures), "--reader-family", "openai", "--reader-model", "o",
+                      "--reader-date", "2026-12-25", "--out-dir", str(base)])
+        return rc, json.loads((base / "SCORECARD.json").read_text(encoding="utf-8"))
+
+    def test_a_reader_that_rests_on_another_passage_admits_nothing(self):
+        inside, other = "custom injection molding and blow molding", "We hold ISO 9001:2015 quality certification at our manufacturing facility."
+        for quote, admitted in ((inside, 1), (other, 0), ("", 0), ("injection molding", 0), (inside + " of polypropylene parts for automotive OEM", 0)):
+            with tempfile.TemporaryDirectory() as tmp:
+                rc, card = self.score(Path(tmp), lambda r: [{"verdict": "NOT_STATED"} if r["is_plant"] == "true" else {"verdict": "STATED", "quote": quote}])
+                self.assertEqual((rc, card["admitted_count"], card["escalate_count"]), (0, admitted, 1 - admitted), quote)
+
+    def test_a_second_answer_cannot_hide_a_planted_false_acceptance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rc, card = self.score(Path(tmp), lambda r: [{"verdict": "STATED"}, {"verdict": "NOT_STATED"}] if r["is_plant"] == "true" else [{"verdict": "STATED"}])
+            self.assertEqual((rc, card["gate_status"]), (2, "HOLD_BATCH"))
+            self.assertIn("duplicate_response", card["stop_reasons"][0])
+
+    def test_a_field_the_table_lacks_is_refused_at_every_step(self):
+        site = {"site_id": "SITE-000001", "org_id": "ORG-000001", "processes": "", "materials": "", "markets_served": ""}
+        self.assertEqual(be.table_fields(site), ["processes", "materials", "markets_served"])
+        cand = {"candidate_id": "CND-000001", "record_table": "sites", "record_id": "SITE-000001", "field": "certifications", "value": "iso_9001"}
+        with self.assertRaisesRegex(ValueError, "have no 'certifications' column"):
+            pi.validate_candidate_and_read(cand, {}, {"ORG-000001": {"org_id": "ORG-000001"}}, {"SITE-000001": site}, be.load_vocab(), Path("."), "2026-12-25", "google")
+        with tempfile.TemporaryDirectory() as tmp:
+            shard = Path(tmp) / "sites_OH.csv"
+            pi.write_csv_atomic(shard, [site], list(site))
+            before = shard.read_bytes()
+            with self.assertRaisesRegex(ValueError, "no column for"):
+                pi.update_shard_cells_atomic(shard, "site_id", {"SITE-000001": {"certifications": ["iso_9001"]}})
+            self.assertEqual(shard.read_bytes(), before)
+
     def test_ring3_process_vocab_enforced(self):
         vocab = be.load_vocab()
         ring1 = be.allowed_values("processes", "1", vocab)
@@ -347,6 +404,8 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             good_vrf = work / "VERIFY_GOOD.jsonl"
             real_seen = 0
             good_lines = []
+            with (work / "CANDIDATES.csv").open(newline="", encoding="utf-8") as fh:
+                quotes = {r["candidate_id"]: r["quote"] for r in csv.DictReader(fh)}
             for r in key_rows:
                 if r["is_plant"] == "true":
                     v = "NOT_STATED"
@@ -356,7 +415,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                 good_lines.append({
                     "custom_id": r["item_id"],
                     "response": {"status_code": 200, "body": {"choices": [
-                        {"message": {"content": json.dumps({"verdict": v, "reason": "checked"})}}
+                        {"message": {"content": json.dumps({"verdict": v, "quote": quotes.get(r["candidate_id"], ""), "reason": "checked"})}}
                     ]}},
                 })
             good_vrf.write_text("\n".join(json.dumps(x) for x in good_lines) + "\n", encoding="utf-8")
@@ -445,6 +504,22 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertTrue(any("digest mismatch" in e for e in errs), errs)
             (task_dir / "PACKET_SPEC.json").write_bytes(orig_spec)
 
+            # 8d: proof and claims cut to their headers, or short of one row, alone or together, never pass
+            orig_claims = (task_dir / "CLAIMS_CHECKED.csv").read_bytes()
+            for keep in (1, 2):
+                for names in (("BINDING_PROOF.csv", "CLAIMS_CHECKED.csv"), ("BINDING_PROOF.csv",), ("CLAIMS_CHECKED.csv",)):
+                    for name in names:
+                        (task_dir / name).write_bytes(b"".join((task_dir / name).read_bytes().splitlines(True)[:keep]))
+                    errs = pi.verify_task_dir(task_dir, captures, repo_root=repo)
+                    self.assertTrue(any("rows that" in e for e in errs), (keep, names, errs))
+                    (task_dir / "BINDING_PROOF.csv").write_bytes(orig_proof_bytes)
+                    (task_dir / "CLAIMS_CHECKED.csv").write_bytes(orig_claims)
+            orig_inputs = (task_dir / "INPUTS.sha256").read_bytes()
+            (task_dir / "INPUTS.sha256").write_bytes(b"".join(ln for ln in orig_inputs.splitlines(True) if b"ADMITTED" not in ln))
+            self.assertTrue(any("does not list ADMITTED.csv" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)))
+            (task_dir / "INPUTS.sha256").write_bytes(orig_inputs)
+            self.assertEqual(pi.verify_task_dir(task_dir, captures, repo_root=repo), [])
+
             # 8c: Tamper reader_family to collide with builder_family
             tampered_proofs = [dict(p) for p in proofs]
             tampered_proofs[0]["reader_family"] = "google"
@@ -507,6 +582,11 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside organization domain"):
                 pi.build_plan(work, captures, "t-dom", "antigravity t-dom", "2026-12-25", "google", repo_root=repo)
 
+            # Defect 4b: the packet and the command name different builders -> rejected
+            write_pair("https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/capabilities/", "2026-12-20")
+            with self.assertRaisesRegex(ValueError, "built this row"):
+                pi.build_plan(work, captures, "t-who", "antigravity t-who", "2026-12-25", "anthropic", repo_root=repo)
+
             # Defect 5: Over PR size cap (>1000) -> rejected
             write_pair("https://web.archive.org/web/20261220120000id_/https://acmepolymer.com/capabilities/", "2026-12-20")
             with self.assertRaisesRegex(ValueError, "chunk_size"):
@@ -564,7 +644,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             out_a.write_text("\n".join(json.dumps({
                 "custom_id": r["item_id"],
                 "response": {"status_code": 200, "body": {"choices": [{"message": {
-                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "reason": "ok"})
+                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "quote": qa, "reason": "ok"})
                 }}]}},
             }) for r in key_a) + "\n", encoding="utf-8")
 
@@ -714,7 +794,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             skip = set(sorted(skip)[:2])
             partial = [
                 {"custom_id": r["item_id"], "response": {"status_code": 200, "body": {"choices": [{"message": {
-                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "reason": "ok"})
+                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "quote": q, "reason": "ok"})
                 }}]}}}
                 for r in key_rows if r["item_id"] not in skip
             ]
@@ -733,7 +813,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             # Passing control: all 3 plants answered and rejected
             full = [
                 {"custom_id": r["item_id"], "response": {"status_code": 200, "body": {"choices": [{"message": {
-                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "reason": "ok"})
+                    "content": json.dumps({"verdict": "NOT_STATED" if r["is_plant"] == "true" else "STATED", "quote": q, "reason": "ok"})
                 }}]}}}
                 for r in key_rows
             ]

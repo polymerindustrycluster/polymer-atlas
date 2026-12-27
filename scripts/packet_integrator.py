@@ -121,6 +121,9 @@ def update_shard_cells_atomic(shard_path: Path, id_col: str, updates: dict[str, 
     missing = sorted(set(updates) - found)
     if missing:
         raise ValueError(f"{shard_path.name}: target id(s) not found: {missing[:5]}")
+    absent = sorted({f for fields in updates.values() for f in fields} - set(fieldnames))
+    if absent:
+        raise ValueError(f"{shard_path.name}: no column for {absent}")
     write_csv_atomic(shard_path, rows, fieldnames)
 
 
@@ -149,6 +152,8 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
     ring = (rec.get("ring_primary") or org.get("ring_primary") or "").strip()
     if field not in be.SUPPORTED_FIELDS:
         raise ValueError(f"{cid}: unsupported field {field!r}")
+    if field not in be.table_fields(rec):
+        raise ValueError(f"{cid}: {table} records have no {field!r} column")
     if value not in be.allowed_values(field, ring, vocab):
         raise ValueError(f"{cid}: value {value!r} outside vocabulary for {field} (ring {ring!r})")
     if value in be.existing_field_tokens(rec, field):
@@ -159,6 +164,8 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
     rf = ceb.family_of_text(read.get("reader_family") or "")
     if not bf or not rf or bf == rf:
         raise ValueError(f"{cid}: builder ({builder_family!r}->{bf}) and reader ({read.get('reader_family')!r}->{rf}) must be distinct known families")
+    if ceb.family_of_text(cand.get("builder_family") or "") != bf:
+        raise ValueError(f"{cid}: the packet says {cand.get('builder_family')!r} built this row, --builder-family says {builder_family!r}")
     if (read.get("verdict") or "").strip() != "VERIFIED":
         raise ValueError(f"{cid}: reader verdict must be VERIFIED (got {read.get('verdict')!r})")
 
@@ -242,6 +249,41 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
     return rec, org, capture_kind
 
 
+def chunk_of(admitted: list[dict], chunk_index: int, chunk_size: int) -> list[dict]:
+    """One pull request's rows, in an order that does not depend on the file."""
+    rows = sorted(admitted, key=lambda r: (r["record_table"], r["record_id"], r["field"], r["value"], r["candidate_id"]))
+    return rows[chunk_index * chunk_size:(chunk_index + 1) * chunk_size]
+
+
+def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, claims: list[dict], evidence: list[dict]) -> list[str]:
+    """The proof, the claims and the applied evidence are exactly the rows the packet declares. Without this, a proof file cut to
+    its header passes, because every later check walks the proof rows."""
+    errors = [f"INPUTS.sha256 does not list {name}" for name in ("ADMITTED.csv", "READS.csv", "PACKET_SPEC.json") if name not in listed]
+    if errors or not (task_dir / "ADMITTED.csv").is_file():
+        return errors or ["missing ADMITTED.csv"]
+    with (task_dir / "ADMITTED.csv").open(newline="", encoding="utf-8") as fh:
+        chosen = chunk_of(list(csv.DictReader(fh)), spec["chunk_index"], spec["chunk_size"])
+    if not chosen or len(chosen) != spec["evidence_rows_added"]:
+        errors.append(f"the packet declares {len(chosen)} rows, PACKET_SPEC.json {spec['evidence_rows_added']}")
+    want = {(c["record_table"], c["record_id"], c["field"], c["value"]): (c["capture"], c["capture_sha256"], c["quote_offset"], c["quote"])
+            for c in chosen}
+    applied = {r["evidence_id"]: r for r in evidence if r["created_by"] == spec["created_by"]}
+    claimed = {c["evidence_id"]: c for c in claims}
+    for what, ids in (("BINDING_PROOF.csv", set(proofs)), ("CLAIMS_CHECKED.csv", set(claimed))):
+        if ids != set(applied):
+            errors.append(f"{what} covers {len(ids & set(applied))} of the {len(applied)} rows that {spec['created_by']!r} added to data/")
+    got = {}
+    for eid in set(proofs) & set(applied) & set(claimed):
+        pr, ev, cl = proofs[eid][1], applied[eid], claimed[eid]
+        value = re.match(r"[^:]+:\s*([^\s(]+)", ev["claim_detail"])
+        got[ev["record_table"], ev["record_id"], cl["field"], value[1] if value else ""] = (
+            pr["capture"], pr["capture_sha256"], pr["quote_offset"], ceb.norm_space(ev["claim_detail"].partition("quote:")[2]))
+    if got != want:
+        errors.append(f"{sum(got.get(k) != v for k, v in want.items())} of {len(want)} packet rows are not applied as declared, "
+                      f"{len(got.keys() - want.keys())} applied rows are not in the packet")
+    return errors
+
+
 def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: str, observed_date: str,
                builder_family: str, repo_root: Path = ROOT, vocab_path: Path = be.VOCAB_PATH,
                allow_live: bool = False, chunk_size: int = pr_rules.MAX_EVIDENCE_ROWS,
@@ -284,9 +326,7 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
             raise ValueError(f"SCORECARD.json batch_id ({sc.get('batch_id')}) disagrees with READS.csv ({sorted(batch_ids)})")
 
     # Sort deterministically before chunking so multi-PR splits are reproducible
-    all_admitted.sort(key=lambda r: (r["record_table"], r["record_id"], r["field"], r["value"], r["candidate_id"]))
-    start = chunk_index * chunk_size
-    selected = all_admitted[start:start + chunk_size]
+    selected = chunk_of(all_admitted, chunk_index, chunk_size)
     if not selected:
         raise ValueError(f"chunk_index={chunk_index} with chunk_size={chunk_size} is empty (total {len(all_admitted)})")
     if len(selected) > pr_rules.MAX_EVIDENCE_ROWS:
@@ -502,6 +542,7 @@ def verify_task_dir(task_dir: Path, captures_dir: Path | None, repo_root: Path =
 
     # 1. INPUTS.sha256 format and digest verification
     inputs_path = task_dir / "INPUTS.sha256"
+    listed: set[str] = set()  # files of this folder whose digest is right
     if not inputs_path.is_file():
         errors.append("missing INPUTS.sha256")
     else:
@@ -522,6 +563,8 @@ def verify_task_dir(task_dir: Path, captures_dir: Path | None, repo_root: Path =
                     actual = hashlib.sha256(target.read_bytes()).hexdigest()
                     if actual != want_sha:
                         errors.append(f"INPUTS.sha256 digest mismatch for {rel}")
+                    elif target.resolve().parent == task_dir.resolve():
+                        listed.add(target.name)
 
     # 2. Load BINDING_PROOF.csv & CLAIMS_CHECKED.csv
     proof_path = task_dir / "BINDING_PROOF.csv"
@@ -548,8 +591,9 @@ def verify_task_dir(task_dir: Path, captures_dir: Path | None, repo_root: Path =
     for p in sorted((repo_root / "data").glob("evidence_*.csv")):
         with p.open(newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
-                if r["evidence_id"] in proofs_by_id:
+                if r["evidence_id"] in proofs_by_id or r["created_by"] == spec.get("created_by"):
                     ev_by_id[r["evidence_id"]] = r
+    errors.extend(coverage_errors(task_dir, spec, listed, proofs_by_id, claims, list(ev_by_id.values())))
 
     arch_by_id = {}
     arch_path = repo_root / "data" / "archive_links.csv"
