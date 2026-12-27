@@ -10,7 +10,7 @@ An audit of PRs #690 to #715 found rules that Claude had not followed. This chan
 - `AGENTS.md`, `docs/AGENTS_HISTORY.md` and `docs/AGENT_QUICKSTART.md`: the new closure rule (ruling 6). The report text of `scripts/liveness_sweep.py` changes to match in #725.
 - `tasks/QUEUE.md`: 30 claims closed because their pull requests have merged, and claims for the ones that had none.
 - `docs/ACQUISITION.md`: experiment rows for #697 and #701. `docs/IDEAS_AND_RESOURCES.md`: the status of idea A-01.
-- The notes of #706, #707 and #709: the counts that their merge titles get wrong. #709 also gains the retirement plan check; [form5500.csv](form5500.csv) lists the 96 filings.
+- The notes of #706, #707 and #709: the counts that their merge titles get wrong. #709 also gains the retirement plan check; [form5500.csv](form5500.csv) lists the 96 filings, without the mailing addresses that the owner's ruling of November 22, 2026 keeps out.
 
 Wrong values found by the same audit are fixed in [late-review-fixes-2026-12-25](https://github.com/polymerindustrycluster/polymer-atlas/tree/agent/claude-code/late-review-fixes-1225/tasks/late-review-fixes-2026-12-25).
 
@@ -46,5 +46,6 @@ The choice needs a dated SCHEMA revision, then a data change that reads each row
 
 ## Review
 
-OpenAI GPT-6.2 Sol read this change in two rounds and raised six blocking points in the notes, all fixed. AGENTS.md section 2a rule 4 allows one more round for a docs-only change until December 31, 2026. That round
-covered the earlier fixes, the eight owner rulings and the closure rule, and raised five more blocking points. All five are changed here, but no model has read those changes.
+OpenAI GPT-6.2 Sol and OpenAI Codex read this change in four rounds and refused each time. Changed since the last: the mailing addresses of 90 filings are gone, the plant table rests only on the six filings
+that state a location, two filings by another company are set apart, the self-merge note is out of `AGENTS.md`, and the owner's rulings of December 26 are in. The owner asked for this work to be finished on
+December 26, 2026; a fresh approval is needed before it merges.

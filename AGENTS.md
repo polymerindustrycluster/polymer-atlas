@@ -152,8 +152,7 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
 1. **The agent that builds a batch never merges it.** *Practice.* The
    controller arranges the reviews. Nothing checks who merges: every
    harness shares one GitHub account, so a merge by the builder looks the
-   same as a merge by anyone. For the campaign that began 2026-12-24 only,
-   see `DECISIONS.md`, "Owner answers: merge at will, load what passes".
+   same as a merge by anyone.
 2. **No evidence row or registry link merges without its packet and a
    replay check in the repo.** *Partly checked.* The binding gate
    (`scripts/check_evidence_binding.py`, run by the `binding-gate`
