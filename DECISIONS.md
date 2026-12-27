@@ -1526,6 +1526,126 @@ The batch carries 102 of the 114 and 39 size ranges. The binding gate has asked 
   ZIP, date and parent-name rules are unchanged, and a filing whose plant field may name another firm is held, by the signs listed in SCHEMA §4.13, v1.24.4.
 - **Decided by:** the repo owner, in session, 2026-12-24.
 
+## 2026-12-25 · Owner answers: merge at will, load what passes
+
+- **Merging.** The owner wrote "Merge whenever u want stop waiting for me": a pull request from this campaign merges once its required checks pass and its review findings are settled, with no
+  further question to the owner. Claude also read this as leave for a session to merge its own work, and did so on December 24 and 25. The owner did not say that. AGENTS.md section 2a rule 1
+  stands: the agent that builds a batch never merges it.
+- **Loading.** The owner wrote "keep going, load everything that passes the second check". The second check is the reading by a model family that did not build the row. A row that fails it stays
+  in its packet. The evidence check and the validator still decide what can enter `data/`.
+- **Sources.** In the same message: "Make sure we are durably recording all the sources according to the schema or any other documentation we have in the repo".
+- **Decided by:** the repo owner, in session, 2026-12-25.
+
+## 2026-12-25 · Owner answers: the OpenAI reader, its budget and the review checklist
+
+- **Second family.** The owner offered an OpenAI API key so that Claude could run the checks planned for Codex. Claude chose the model, GPT-6.2 Sol, called through the API. The owner did not rule on
+  the model.
+- **Budget.** The owner wrote "Try not to use more than $100 okay?" The limit covers all OpenAI spending in this campaign.
+- **Checklist.** The owner wrote "We need to keep the codex checklist out of the repo, it has to go somewhere else". It is not committed.
+- **Decided by:** the repo owner, in session, 2026-12-24 and 2026-12-25.
+
+## 2026-12-25 · Two calls Claude made before the owner answered
+
+Neither was an owner ruling when Claude made it. The first still awaits the owner; the second is now settled. The first also did not meet the rule in the entry above: a review finding was open when #706 merged. That was Claude's error, not something the
+owner's answer allows.
+
+- **EVP-000479, booth 412 at the 2026 ASC show.** The organizer lists "Momentive Performance Materials". Claude matched it to MPM Silicones LLC, as it recommended to the owner, and merged #706 while the
+  question was open there. OpenAI's reader found the name at booth 412, but its review calls the match
+  to MPM Silicones LLC unproven.
+- **Three moved plants marked `closed` (#709): SITE-001836, SITE-003358 and SITE-004380.** Claude followed the earlier case, SITE-004416, and merged before the owner answered whether to use
+  `relocated_in_scope` instead. The owner has since chosen the same answer: ruling 5 in the entry of about 04:08 and 04:10 UTC below.
+
+## 2026-12-25 · Correction to the December 24 entry on OSHA size rows
+
+This file is append-only, and #704 deleted one sentence from "Owner ruling: OSHA size rows may bind on the company field". It stood after the sentence about 777 blank plants: "That count was an estimate
+made before the other holds were applied; the first fill keeps fewer than 200." It is restored here. The first fill, #704, kept 153.
+
+## 2026-12-25 · Owner rulings, about 04:08 and 04:10 UTC: merge checks, websites, sources, closures and shows
+
+Asked as multiple choice. The text after each quoted answer is Claude's summary. Answers 1 to 4 came at about 04:08 and 5 to 8 at about 04:10.
+
+1. **Merge checks: "Yes, block merges (Recommended)".** GitHub blocks a pull request that lacks any of these until it is fixed: its source list, its task queue entry, row counts that match, and a
+   review by a second AI company's model. Several December 24 and 25 batches skipped some of them. The checks are being built on branch `agent/claude-code/merge-paperwork-checks`.
+2. **Websites: "Yes, every state (Recommended)".** The Atlas may record a company website in any state. The proof stays the same: a page on the company's own site must show a name the record holds
+   and a place where the record has a headquarters or site. This replaces the Ohio-only condition in "Write it + check it", [Owner rulings 12:12](#2026-11-24--owner-rulings-1212), and so
+   the words "Ohio locality" in AGENTS.md section 4 and SCHEMA §4.4 and §4.13. The rest of that ruling stands. Until branch `agent/claude-code/websites-every-state` merges, the merge check
+   still asks for Ohio.
+3. **Sources whose terms limit copying: "Leads only (Recommended)".** They may be used to find a plant, but another source must confirm it before it goes in. This covers the federal bargaining
+   notices (FMCS), North Carolina Commerce releases, and five sites marked All Rights Reserved: the Wisconsin highway lists, the Environmental Integrity Project workbook, and the
+   Tennessee, Alabama and Virginia development newsrooms. Four plants were found through the North Carolina releases. Open sources have since confirmed
+   two, Premix in Dallas and Airbus in Kinston. Two are held, Reliance Packaging in Aberdeen and PRET in Johnsonville. All four are in #723, and none is in `data/` yet.
+4. **Archive lists: "Researchers", "Company fixes" and "New-source plants".** After the seven lists already set, the script on the owner's laptop also archives the pages on these three. #724 adds them, and a
+   fourth list of websites that ruling 2 allows.
+5. **Moved plants: "Closed, with a note (Recommended)".** The old address stays `closed`, and its note says where the business went. This confirms how #709 marked SITE-001836, SITE-003358 and
+   SITE-004380.
+6. **Closures: "Yes, news after filing (Recommended)".** A dated news report that a plant has closed counts when the closing date is after the plan year of its last Form 5500 ends. A layoff (WARN)
+   notice alone still does not count. This replaces the Form 5500 rule in AGENTS.md section 2 item 8, from the October 30 amendment (`docs/AGENTS_HISTORY.md`), under which any filing from the
+   plant's address blocked a closure. AGENTS.md now has the date test. A placeholder date, such as the last day of a month, does not pass it. SCHEMA.md does not state the old rule, and no script checks it, so neither changes.
+7. **Blocked sites: "Add the rows".** The owner typed this instead of choosing an option. It covers the 57 trade show rows (48 JEC, 9 AMPP; [holds](tasks/trade-show-refresh-2026-12-24/holds.csv))
+   and the 42 equipment rows ([holds](tasks/equipment-national-2026-12-24/holds.csv)) held for robots.txt or site terms. For these 99 rows it replaces those holds, and nothing else. It does not
+   cover getting past a login, a refusal or a bot check.
+8. **Film shows: "One new show (Recommended)".** Add the Global FilmTech Forum (Savannah, June 2027) and mark EVT-000056 and EVT-000070 as merged into it. A separate data change does this.
+
+**Decided by:** the repo owner, in session, 2026-12-25 UTC (late evening of December 24, Eastern).
+
+## 2026-12-23 · Owner answer: the rest of Ohio next, one source at a time
+
+- **Question:** the owner asked whether to fan the search out to the rest of Ohio, then wrote "go with your recommendations".
+- **Decision:** run one scripted source across the state, check it in full, then start the next. No county-by-county agents.
+- **First:** 14 streets from the SAM.gov extract ([task record](tasks/sam-street-fill-2026-12-23/README.md)).
+- **Then:** a read-only pilot of 40 owners outside PIC-18 on their own websites, for process, materials and markets. It passes only if at least
+  10 of the 40 keep a process value after a second model family and the repository's checks. At `90e280b8`, 235 of 453 owners of active
+  tier A to C sites there in rings 1, 2 and 4 have no process on the owner or the site.
+- **Reviews:** the usual two model families. "Merge now" covered the five earlier batches only.
+- **Decided by:** the repo owner, in session, 2026-12-23.
+
+## 2026-12-25 · Owner rulings, about 04:40 UTC: new companies, plant proof, passed closings and instrument types
+
+Rulings 9 to 12 of December 25. Asked as multiple choice. The text after each quoted answer is Claude's summary. A ruling is in force once its branch merges with its SCHEMA revision.
+On December 26, at `dfc834ff`, ruling 12 is in force and rulings 9, 10 and 11 are not. Rulings 1 to 8 have their own entry in #722, which has not merged.
+
+9. **New companies: "Yes, any state (Recommended)".** A new company outside Ohio may enter the Atlas on the OSHA filing for its one plant. The filing must name the company and match the address. The
+   row is grade C, and its headquarters stays blank unless a source shows it. Until now this route worked only for companies whose plants are all in Ohio. Not yet in force: branch
+   `agent/claude-code/osha-new-plant-rules`, planned as SCHEMA v1.24.6.
+10. **Plant proof: "Yes, with address (Recommended)".** The company field on an OSHA filing may prove that a new plant exists when the plant field is only a label, the address matches and no other
+    company files there. This widens the December 24 ruling above, which let the company field prove size and nothing else. Not yet in force: same branch.
+11. **Passed closings: "Change to unknown (Recommended)".** A plant whose announced closing date has passed, with no source saying it closed, goes from `active` to `unknown` with a dated note. The
+    question covered up to eight plants. Not yet in force: branch `agent/claude-code/passed-closings-1225`, planned as SCHEMA v1.24.8.
+12. **Instrument types: "Add five types (Recommended)".** `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and `surface_area_porosity`. 909 of 3,209 instruments sit under
+    `other_specified_in_notes`, where nobody can find them by type. In force: merged in #730, SCHEMA v1.24.7. It adds the types and moves no instrument.
+
+**Decided by:** the repo owner, in session, 2026-12-25 UTC (late evening of December 24, Eastern).
+
+## 2026-12-26 · Owner rulings: lab certificates, a trade name and old permit links
+
+Asked as multiple choice. The text after each quoted answer is Claude's summary.
+
+1. **New labs: "Accept certificates (Recommended)".** An official A2LA accreditation certificate may prove what a new lab does. The first use is the Smithers lab in Ravenna. In force:
+   SCHEMA v1.24.9, §4.13. The row is class `registry`, because the certificate number is its key, and proves what the lab tests at one street, nothing else. An older A2LA row
+   (EVD-399545) is class `directory`; it stays as written.
+2. **Trade name of ORG-001003: "Remove it (Recommended)".** The name was "OPC" with a person's name in brackets, which AGENTS.md §6 bars. The
+   person's name is gone. "OPC" stays: the OSHA filing that proves the plant's street (EVD-484695) uses that name for the company. In force with this entry.
+3. **Old Ohio EPA links: "Fix them (Recommended)".** The question said 19 stored links. Seven change in the data. The other twelve are in evidence rows, which keep what they cited: the merge check
+   refuses these rows if they are edited. Pages show ten of the twelve, and those links now open the new address. The other two sit in the notes of EVD-483000 and EVD-483001,
+   which no page shows. In force with this entry.
+
+**Decided by:** the repo owner, in session, 2026-12-26.
+
+## 2026-12-26 · Owner rulings: approvals, phone numbers and the open pull requests
+
+Asked as multiple choice, in two sessions. The text after each quoted answer is a summary.
+
+1. **At the review cap: "Require approvals even at the cap (recommended)".** The question was whether a written owner waiver may ever release a pull request after its review rounds run out. It may not.
+   The owner can allow another round; the approvals are still needed.
+2. **After a change: "Yes, refresh every required approval (recommended)".** A change to reviewed content needs a new approval from every required family, not only the one that refused. A merge of
+   main that leaves the reviewed change identical, once that is checked, keeps the approvals. This replaces the sentence in AGENTS.md section 2a rule 4 that sends a later round only to the family
+   that refused. That text and the merge check change in #727.
+3. **Phone numbers in the add-records tool (#734).** Its importer holds any quote with a phone-shaped number for a person to read, a company's main number included. Rows already held do not change.
+4. **Sixteen open pull requests: "Save to the board, then close (Recommended)".** What each still needs is on its Kaneo card. The branches stay, and any of the sixteen can be reopened:
+   #464, #488, #542, #543, #638, #675, #676, #686, #687, #740, #741, #745, #750, #752, #755 and #756.
+
+**Decided by:** the repo owner, in session, 2026-12-26.
+
 ## 2026-12-25 · Owner ruling: Kaneo is the project tracker
 
 - **Decision:** the owner wrote "i want us to use kaneo for project management of this project. issues, etc." The board is Kaneo, PIC workspace,
