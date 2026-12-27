@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.7 — 2026-12-25 (§3.7 adds five equipment classes: XPS, contact angle, particle size, UV-visible, and surface area and porosity).
+**Version:** v1.24.9 — 2026-12-26 (§4.13 lets an A2LA certificate state what an accredited lab tests).
+
+Previous: v1.24.7 — 2026-12-25 (§3.7 adds five equipment classes: XPS, contact angle, particle size, UV-visible, and surface area and porosity).
 
 Previous: v1.24.4 — 2026-12-24 (§4.13 lets an OSHA Form 300A size row bind on the filing's company field).
 
@@ -2411,6 +2413,24 @@ who supplied the address. The mailing address is never quoted. The gate cannot t
 a registrant that may be a person. SAM.gov API responses stay under R-SAM. A registration states where an entity is, not what it does
 there: it never supports a scope, activity or size claim.
 
+**A2LA certificate rows [v1.24.9]** ([owner ruling 2026-12-26](../DECISIONS.md#2026-12-26--owner-rulings-lab-certificates-a-trade-name-and-old-permit-links)).
+A current A2LA testing certificate states what a lab does at one street. A row is `record_table=sites`, `claim_type=scope`,
+`source_class=registry` (the certificate number is the key), `observed_date` the day the certificate was read, `notes` and `address_role`
+empty, and `source_ref` `A2LA certificate <number>, scope dated <yyyy-mm-dd>, valid to <yyyy-mm-dd> (raw/lab-finder/<path>.pdf)`.
+The number is four digits, a point and two digits, and the PDF sits in a folder below `raw/lab-finder/`.
+`claim_detail` is exactly `accredited tests; quote: operator: <name>; address: <street>, <city>, <state> <zip5>; field: <FIELD>; test: <test>`,
+as the certificate prints them, with no ";" or ":" inside a value. `operator` is the name on its first line. A lab label below it is left out.
+`field` is MECHANICAL, CHEMICAL, THERMAL or ELECTRICAL: a calibration scope does not qualify. One listed test is enough:
+`accreditation_scope_methods` (§4.25) holds the full list.
+The binding gate passes a row only if the form is exact, the certificate had not expired when read, and the number, both dates and the test's name
+equal an accreditation of the same site in the §4.25 tables that is not withdrawn. The operator must be a name the company holds, word for word,
+corporate ending included. The whole street must equal the site's word for word too ("Ave" for "Avenue" is HELD). Both ZIPs must be
+readable and equal. The row is HELD if another site stands at the same street in the same ZIP, or in the same state with no ZIP. The strict filing checks below also
+apply. A citation that names A2LA behind another agency's name never passes. The accreditation match is a consistency check, because one change can
+write both rows. The gate cannot read the PDF: the task's `check.py` finds the operator, street, dates, field and test in the stored file, named by
+its SHA-256, and a reviewer reruns it.
+A certificate supports no address, existence, activity or size claim. It names people: never quote one.
+
 **OSHA Form 300A company rows [v1.24.4]** ([owner ruling 2026-12-24](../DECISIONS.md#2026-12-24--owner-ruling-osha-size-rows-may-bind-on-the-company-field)).
 A Form 300A filing names the plant twice: `establishment_name`, often only a label such as "Clearwater", and `company_name`, the company
 that files. A `size_band` row may bind on the company field. A row is
@@ -4063,3 +4083,6 @@ unchanged.
 
 - **v1.24.7 — 2026-12-25 (owner ruling 2026-12-25).** §3.7 adds five equipment classes, `xps`, `contact_angle`, `particle_size_analyzer`, `uv_vis` and
   `surface_area_porosity`, and says what each takes. A separate data change moves the instruments that now sit in `other_specified_in_notes`. No row changes here.
+
+- **v1.24.9 — 2026-12-26 (owner ruling 2026-12-26).** §4.13 adds the A2LA certificate route for a site's scope. No vocabulary, column or
+  data row changes. v1.24.6 and v1.24.8 are held by open branches.
