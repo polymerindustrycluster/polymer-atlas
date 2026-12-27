@@ -2460,7 +2460,7 @@ that does not fit the hours. For a plant that the Atlas already holds, no other 
 the base and the head revision, so these two routes serve only records that are new in the PR.
 *A new plant.* The company field may also prove a new plant, by five claims: `existence`, `address`, `code`, `liveness` and `scope`. The row is the company row
 above, but `claim_detail` opens with one of these texts in place of the band: `plant at this street`, `physical site street`,
-`naics_primary <code>` (every code equals the record's, and a new company's equals its plant's) `in operation during <filing year>` or `NAICS <code> as filed, no capability inference`. The `address` row carries `address_role=physical`; the others leave it blank. The hold signs above apply unchanged. `parent` and
+`naics_primary <code>` (every code equals the record's, and a new company's equals its plant's), `in operation during <filing year>` or `NAICS <code> as filed, no capability inference`. The `address` row carries `address_role=physical`; the others leave it blank. The hold signs above apply unchanged. `parent` and
 `activity` are not in the rulings for a plant and never rest on the company field.
 *Scope.* The filing's industry code may state what a new plant or company makes, whatever the plant field holds. It proves the code as filed and nothing else: no process, material or market. The batch
 loads such a plant only where two model families read the company's own website, both find that it runs a factory there and makes mainly polymer products, and the ring they read is the ring of the filed code.
