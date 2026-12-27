@@ -20,8 +20,8 @@ Three descriptions rested on these sites, so they change too. Words that were wr
 
 - ORG-002170: its description was of the Massachusetts company. It now says that what the Tipp City company makes is not confirmed. Its
   NAICS code was a researcher's inference, so its confidence drops from medium to low.
-- ORG-002208: greengardeninc.com was this company's own site on October 29, 2026, when the Atlas read it. On December 24 it
-  showed another business. The description now gives both dates.
+- ORG-002208: greengardeninc.com was this company's own site on October 29, 2026, when the Atlas read it. On December 27 it
+  led to another business, Legacy Mobile Auto Spa. The description now gives both dates.
 - ORG-002526: it said that concretevoids.com was the company's own site. That clause is gone.
 
 **One tier drops.** ORG-002170 and its plant, SITE-002127, go from tier A to C. SCHEMA section 4.1 sets a tier by the weakest required field, and with
@@ -59,8 +59,9 @@ model did not agree: two share the company's name and one is at the company's ow
 
 ## Sources
 
-`company-websites` in the source register. [sources.csv](sources.csv) lists the saved pages for all eight companies, read December 24, 2026, with checksums. The
-pages are in the delivery bundle for the shared store, at the paths in `INPUTS.sha256`. They are not in the store yet.
+`company-websites` in the source register. [sources.csv](sources.csv) lists the saved pages for all eight companies, read December 27, 2026, with checksums. The
+pages are in the shared store, at the paths in `INPUTS.sha256`. The first copies, read December 24, never reached the store, so each page was read again;
+every quote was still there. The readers named in `changes.csv` read the December 24 copies.
 
 The filings are cited by their ACK_IDs in the Labor Department's public Form 5500-SF data (`dol-form-5500` in the source register), plan years 2024 and
 2025, read December 25, 2026.
