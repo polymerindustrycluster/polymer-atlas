@@ -1312,18 +1312,20 @@ class WebProofs(unittest.TestCase):
         # Owner ruling 2026-12-25, "Yes, every state": the record holds Akron, NY (and the plant named below).
         plant = ("site_id,org_id,site_name,city,county,state,street_address\n"
                  "SITE-T1,ORG-T1,Acme Polymer,Chester,Delaware,PA,400 Mill Road\n")
-        plant += "SITE-T2,ORG-T1,Acme Polymer,Salem,,NC,\nSITE-T3,ORG-T1,Acme Polymer,Pines,,MN,\nSITE-T4,ORG-T1,Acme Polymer,Middletown,,DE,\nSITE-T5,ORG-T1,Acme Polymer,Portland,,IN,\n"
+        plant += "SITE-T2,ORG-T1,Acme Polymer,Salem,,NC,\nSITE-T3,ORG-T1,Acme Polymer,Pines,,MN,\nSITE-T4,ORG-T1,Acme Polymer,Middletown,,DE,\nSITE-T5,ORG-T1,Acme Polymer,Portland,,IN,\nSITE-T6,ORG-T1,Acme Polymer,Aurora,,CO,\n"
         shown = ("in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron NY 14001.", "in Chester, PA 19013.", "in Delaware County, Pennsylvania.", "IN CHESTER, PA.",
                  "at 400 Mill Road, Unit 5 Chester, PA.", "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.", "for you. Acme Polymer, Chester, PA 19013",
                  "for you. Acme Polymer Inc. Chester, PA 19013", "at 9 Oak St. Suite 600. Chester, PA.", "at P.O. Box 742 Chester, PA.", "at 9 Oak St, Chester, PA.",
-                 "at 400 Mill Rd. #5 Chester, PA 19013.", "| Chester, PA | 19013", "in Middletown, Delaware.", "in Portland, IN 47371.", "in Salem, NC.")
+                 "at 400 Mill Rd. #5 Chester, PA 19013.", "| Chester, PA | 19013", "in Middletown, Delaware.", "in Portland, IN 47371.", "in Salem, NC.", "in Aurora, CO 80012.", "in Aurora, Colorado.",
+                 "in Chester, PA, US.")
         not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.", "all over NY.", "in Buffalo, NY.", "in Akron, ny or nearby.", "in Akron, West Virginia.",
                      # A town with no state never counts, not even after the held street.
                      "in Chester.", "at 400 Mill Rd., Chester.", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd Suite 5 Chester.", "at 400 Mill Rd., Reading, PA. We ship to Chester.",
                      # Another state.
                      "in Chester, VA.", "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester / VA 23831.", "at 400 Mill Rd., Chester. Virginia 23831.", "at 400 Mill Rd., Chester, Chesterfield County, VA 23831.",
                      "in Chester, Pennsylvania County, Virginia.", "on Pennsylvania Avenue in Chester, Pennsylvania Avenue side.", "in Middletown, Delaware Co., NY.", "in Middletown, Delaware, NY.",
-                     "IN PORTLAND IN THE STATE OF OREGON.", "in Chester, PA, VA and NJ.",
+                     "IN PORTLAND IN THE STATE OF OREGON.", "in Chester, PA, VA and NJ.", "in Chester, PA (VA).", "in Chester, PA \u2022 VA.",
+                     "ONLY IN PLANKINTON, AURORA CO. (SD) 57368.", "ONLY IN PLANKINTON, AURORA CO. 57368.", "ONLY IN PLANKINTON, AURORA CO 57368.", "ONLY IN PLANKINTON, AURORA CO. \u2022 SD.",
                      # A longer name that ends or starts with the held town.
                      "in West Chester, PA.", "in W. Chester, PA.", "in Ft. Chester, PA.", "at Lk. Chester, PA.", "in St. Chester, PA.", "in marcus chester, PA.", "in Marcus Chester, PA.", "in King of Chester, PA.",
                      "in Chester Springs, PA.", "in South Salem, NC.", "in Winston-Salem, NC.", "in Winston - Salem, NC 27101.", "in Winston \u2013 Salem, NC.", "in Winston\u2013Salem, NC.", "in Winston/Salem, NC.",
@@ -1348,6 +1350,8 @@ class WebProofs(unittest.TestCase):
                  ({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in Chester, PA.", True),
                  ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates exclusively in Austin, TX.", False),
                  ({"dallas, tx plastics", "dallas tx plastics"}, "Dallas", "TX", "Dallas, TX. Plastics operates exclusively in Austin, TX.", False),
+                 ({"acme tool and die dallas tx"}, "Dallas", "TX", "Acme Tool & Die (Dallas, TX) operates exclusively in Austin.", False),
+                 ({"acme tool and die dallas tx"}, "Dallas", "TX", "Acme Tool and Die (Dallas, TX) operates exclusively in Austin.", False),
                  ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates in Dallas, Texas.", True))
         for names, city, state, quote, eligible in cases:
             idx = types.SimpleNamespace(tables={}, sites={}, held_keys=lambda *a: names, own_texts=lambda oid: set())
