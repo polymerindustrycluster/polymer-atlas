@@ -7,6 +7,8 @@ when no Ohio lab can. Check use on 2027-01-24.
 
 ## Result
 
+The merge commit of #707 says 2,572 instruments. The right number is 2,494: 78 were held before the merge.
+
 The equipment table goes from 715 to 3,209 instruments and lines. The 2,494 new ones are at 77 hosts in 34 other states: universities, national labs, NASA, NIST, the
 Army lab and two companies. No held row changed. Readers from two model families, Claude and OpenAI, accept every new row.
 
