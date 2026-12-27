@@ -1026,4 +1026,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-websites-every-state-1225 2026-12-25` **Company websites in every state.** Owner ruling 2026-12-25: a website may be recorded outside Ohio under the same proof. Rule text, binding gate and tests; no data rows. First user: whoever lands the 54 websites on archive list 11. Check use on 2027-01-25.
 
+- [ ] `claimed:claude-code 2026-12-25` **Lab equipment the owner released (`atlas-equipment-released-1225`).** 28 instruments at the University of North Carolina, UMass Amherst and Purdue, held on December 24 only for robots.txt. 14 more stay held, because their pages refused the reader on December 27. First user: a company looking for a lab outside Ohio. Check use on 2027-01-25. [Replay](equipment-released-2026-12-25/README.md)
+
 - [ ] `claimed:antigravity 2026-12-25` **Stateless Batch-API enrichment pipeline and reusable packet integrator.** `scripts/batch_enrich.py`, `scripts/packet_integrator.py`, and planted-defect tests in `scripts/test_batch_enrichment.py` (no `data/` changes). First user: any contributor or orchestrator running low-cost cross-family extraction/verification batches; check use on 2027-01-25. [Notes](batch-enrichment-pipeline-2026-12-25/README.md)
