@@ -125,8 +125,8 @@ def record(body):
     read = []
     if heads:
         shas = {m[1] for h in heads if (m := re.fullmatch(r"([0-9a-f]{7,40})\W*", h))}
-        words = {m[1].upper() for v in verdicts if (m := re.match(VERDICT + r"\b(?: at ([0-9a-f]{7,40})\b)?", v))
-                 and (not m[2] or any(h.startswith(m[2]) or m[2].startswith(h) for h in shas))}  # "APPROVE at <another commit>" is not about this head
+        words = {m[1].upper() for v in verdicts if (m := re.match(VERDICT + r"\b(?:\W*(?:at\b\W*)?([0-9a-fA-F]{7,40})\b)?", v))
+                 and (not m[2] or any(h.startswith(m[2].lower()) or m[2].lower().startswith(h) for h in shas))}  # "APPROVE at <another commit>" is not about this head
         if len(heads) == len(shas) == 1 and len(verdicts) == len(words) == 1:
             read = [(shas.pop(), words.pop())]
     else:
