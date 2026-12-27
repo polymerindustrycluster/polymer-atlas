@@ -191,7 +191,8 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                     self.assertIn("url may hold", str(errors("ADMITTED.csv", url=f"{page}?{tail}")), tail)
                     self.assertIn("reader_reason may hold", str(errors("READS.csv", reader_reason=f"see {page}?{tail}")), tail)
             for contact in ("jane [[at]] acMe.com", "jane <at> acMe [dot] com", "jane [[at]] acme.example", "jane -at- acme.com", "jane_at_acme.com", "jane/[[at]]/acMe/com",
-                            "jane at acme sales dot com"):
+                            "jane at acme sales dot com", "jane_at_acme.ca", "jane_at_acme.us", "jane at acme.pdf.ca", "jane (a) acme.de", "jane arroba acme.mx", "jane-acme.plastics", "jane\u200b_a\u200bt_acme.ca",
+                            "jane \uff20 acme.ca", "jane at acme\uff0eca", "jane [a] acme dot ca", "jane at acme.py"):
                 for text in (contact, f"see /q?m={contact}", *(f"see {page}?{urllib.parse.urlencode({'next': '/q?' + urllib.parse.urlencode({'m': contact})})}",)):
                     for col in ("quote", "reader_reason"):
                         got = str(errors("READS.csv", **{col: "Custom injection molding of parts " + text}))
