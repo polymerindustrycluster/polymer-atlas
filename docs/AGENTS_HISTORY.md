@@ -195,3 +195,9 @@ approvals even at the cap": no waiver releases a pull request. "Yes, refresh eve
 required approval": a change to reviewed content needs a new approval from every
 required family. This replaces the sentence that sent a later round only to the
 family that refused, unless the fix added a file or changed more than 30 lines.*
+
+From the end of the file, after §8:
+
+*Revision note — 2026-12-25 (owner ruling in session): in §2 item 8, a Form 5500 no longer blocks a closure when the
+evidence puts the closing after its plan year ended. §3 lets a dated news report that a plant has closed count, under that
+test. A WARN notice alone still settles nothing. Recorded in `DECISIONS.md`. No data file is changed by this revision.*

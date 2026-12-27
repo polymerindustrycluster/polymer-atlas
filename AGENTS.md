@@ -19,7 +19,16 @@ produced in a local staging or workshop area; only changes under
 enforced rule, and no script checks it): `tasks/QUEUE.md` is the claim
 ledger, the line you mark `claimed:` before you build. The board is the
 tracker: commitments live in Kaneo, PIC workspace, project ATLAS (the repo's
-declared tracker from 2026-11-22). Decisions live in `DECISIONS.md`.
+declared tracker from 2026-11-22). Find or create the card before you claim,
+put its `ATLAS-<number>` in the queue line and the PR description, and move
+the card as the work moves (owner ruling 2026-12-25). New issues and follow-ups
+get a card, and so does each nightly-watch finding; the GitHub issue the watch
+writes stays as its log. The board is private, so people outside PIC still ask
+for a correction or a removal in a GitHub issue. Anyone who cannot reach the
+board still claims and builds: write `no card` where the number goes, in the
+queue line and the PR. Whoever merges the PR makes sure a card exists and
+puts its number in the PR.
+Decisions live in `DECISIONS.md`.
 Chat (the crosswalk `polymeratlas`) is for messages only: a decision or a
 commitment that exists only in chat does not exist.
 
@@ -113,8 +122,9 @@ commitment that exists only in chat does not exist.
    non-existence. Before any REJECT for closure or no-establishment,
    run the Form 5500 check (bulk EFAST2): a sponsor filing blocks the
    reject only when the filing's address **is** the establishment in
-   question. A TRI parent name never overrides the Atlas parent of
-   record.
+   question. Such a filing stops blocking when the evidence puts the
+   closing after its plan year ended; a missing or placeholder closing
+   date does not lift the block. A TRI parent name never overrides the Atlas parent of record.
 9. **Owner rulings are never self-ruled.** Scope, ring, and vocabulary
    questions are owner rulings: propose them as battery items with a
    recommendation and the evidence, and hold the work they gate. Do
@@ -343,7 +353,9 @@ Never delete a record: closed/acquired/merged entities are tombstoned
 **Status changes need dated evidence.** An operating-status change
 requires dated primary or near-primary evidence: a company statement,
 a WARN notice (an announcement) **plus** a dated outcome record, a
-regulatory action, or dated trade-press reporting. A WARN notice
+regulatory action, or dated trade-press reporting. For a plant closing,
+a dated news report that it has closed also counts, under the Form 5500
+date test in §2 item 8 (owner ruling 2026-12-25). A WARN notice
 alone settles nothing. A final Form 5500 filing is a plan fact, never
 a status change. An organization flagged `monitor_watch` is
 re-verified when the watch fires — a hit queues re-verification and

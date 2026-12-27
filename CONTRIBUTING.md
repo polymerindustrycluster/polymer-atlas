@@ -1,9 +1,10 @@
 # Contributing
 
 Humans and AI agents follow the same rules: **AGENTS.md is the protocol**
-(claim a task in `tasks/QUEUE.md`, branch + PR for every change —
+(track it on the Kaneo board, claim it in `tasks/QUEUE.md`, branch + PR for every change —
 campaign mode was retired 2026-11-03 (AGENTS.md §2) — dedupe first,
-provenance on everything, validate before you push).
+provenance on everything, validate before you push). The board is private.
+Outside PIC, open a GitHub issue to ask for a correction or a removal.
 
 **What the required check `pr-rules` reads.** Put these lines in the pull
 request's description. The last two are only for a pull request that changes
