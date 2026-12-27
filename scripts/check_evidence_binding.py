@@ -2689,7 +2689,7 @@ def website_witnesses(fills, idx, evidence):
             for name in sorted(names, key=len, reverse=True):
                 pattern = r"\b" + r"[\W_]+".join(map(re.escape, name.split())) + r"\b"
                 locality_text = re.sub(pattern, " ", locality_text, flags=re.I)
-                spoken += [m.span() for m in re.finditer(pattern.replace(r"[\W_]+and[\W_]+", r"[\W_]+(?:and[\W_]+)?"), quote, re.I)]  # "Tool & Die"
+                spoken += [m.span() for m in re.finditer(pattern.replace(r"[\W_]+and[\W_]+", r"(?:[\W_]+and[\W_]+|\s*&\s*)"), quote, re.I)]  # "Tool & Die"
             in_ohio = oid in places and (OHIO_POSTAL.search(locality_text) or OHIO_ADDRESS.search(locality_text)
                                          or any(quoted_ohio_place(place, locality_text) for place in places[oid]))
             # Outside Ohio the place may not touch a held name, and a held name must still stand when the place is cut out.
@@ -2719,9 +2719,10 @@ def quoted_ohio_place(place, quote):
 TOWN_START = re.compile(r"(?:^|[,;:|(\[\u2022\u00b7])\s*$|(?<![\w-])(?:in|at|from|near|to|and|our|is|road|rd|avenue|ave|boulevard|blvd|drive|dr|lane|ln|street"
                         r"|parkway|pkwy|inc|llc|corp|ltd|(?:suite|ste|unit|room|rm|building|bldg|highway|hwy|route|rte|road|rd|box)\b\.?\s*#?\s*\d[\w-]*|#\s*\d[\w-]*)\b\.?\s+$", re.I)
 STATE_NAME = "(?i:" + "|".join(STATE_NAMES) + ")"
-# "CO" needs a comma before it, because "AURORA CO." is Aurora County. Any second state refuses the quote, whatever mark stands between.
-STATE_AFTER = re.compile(rf"(?:\s*,\s*|\s+(?!CO\b))(?P<state>[A-Z]{{2}}|{STATE_NAME})(?=\s*(?:$|[,.;:|)\]\u2022\u00b7]|\d{{5}}(?!\d)))"
-                         rf"(?!\W*(?:(?!US\b)[A-Z]{{2}}|{STATE_NAME})\b)")
+# A code needs a comma before it, because "AURORA CO." is a county and "FAIRFIELD CT" a street. Any second state refuses the quote, whatever
+# mark stands between.
+STATE_AFTER = re.compile(rf"(?:\s*,\s*|\s+(?![A-Z]{{2}}(?![A-Za-z])))(?P<state>[A-Z]{{2}}|{STATE_NAME})(?=\s*(?:$|[,.;:|)\]\u2022\u00b7]|\d{{5}}(?!\d)))"
+                         rf"(?!\W*(?:(?!U\.?S\b)[A-Z]\.?[A-Z]|{STATE_NAME})\b)")
 
 
 def quoted_place_elsewhere(place, state, quote):
