@@ -2874,7 +2874,9 @@ class LabFinderTest(unittest.TestCase):
             codes = sorted({r["standard_code"] for r in csv.DictReader(f) if r["standard_code"]})
         self.assertGreater(len(codes), 300)
         held = [{"data-k": "s", "data-s": "", "data-h": "H", "data-hn": "H", "data-m": c} for c in codes] + [{"data-k": "e", "data-s": "", "data-h": "H"}] * 6
-        r = subprocess.run([shutil.which("node"), "-e", LABS_NODE], capture_output=True, text=True, timeout=60,
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node is required to test the Lab Finder search script")
+        r = subprocess.run([node, "-e", LABS_NODE], capture_output=True, text=True, timeout=60,
                            input=json.dumps({"items": held, "queries": [{"q": c} for c in codes], "js": build_site.LABS_JS}))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual([c for i, (c, a) in enumerate(zip(codes, json.loads(r.stdout), strict=True)) if i not in a["shown"]], [])
@@ -3017,12 +3019,16 @@ class LabFinderTest(unittest.TestCase):
         road = [dict(items[3], **{"data-m": code, "data-s": "Tire"}) for code in (
             "CMVSS 109", "FMVSS 109", "ECE Regulation 109", "ECE Regulation 117", "NOM 016", "SFI 15.1", "SFI 15.2",
             "ABNT NBR 6750", "FMVSS 575.104", "Ford CETP 04.04-L-414")]
+        road.append(dict(items[0], **{"data-m": "ASTM D2000", "data-s": "NBR rubber hose"}))   # nitrile rubber, not the Brazilian standard
+        road.append(dict(items[3], **{"data-m": "FMVSS 302"}))   # its certificate number is words, beside a dotted standard's name too
         wanted = {"CMVSS 109": [13], "cmvss-109": [13], "FMVSS 109": [14], "ECE Regulation 109": [15], "109": [13, 14, 15],
                   "ECE Regulation 117": [16], "ECE R117": [16], "ECE R 117": [16], "R117": [16], "R11": [], "FMVSS R117": [],
                   "NOM 016": [17], "NOM-016": [17], "SFI 15.1": [18], "15.2": [19], "SFI 15.3": [], "FMVSS 15.1": [],
                   "NBR 6750": [20], "ABNT NBR 6750": [20], "FMVSS 575.104": [21], "575.104": [21], "FMVSS 575": [],
+                  "ABNT 6750": [20], "NBR6750": [20], "ISO 575.104": [], "CMVSS 575.104": [], "ECE 15.1": [], "NBR": [23], "NBR rubber": [23], "NBR 70": [], "nbr hose": [23],
                   "Ford CETP 04.04-L-414": [22], "CETP 04.04-L-414": [22], "04.04-L-414": [22], "Ford CETP 04.04-L-415": [],
-                  "0255.01": [3, 4, 5, 9], "ISO A2LA 0255.01": [3, 4, 5, 9]}
+                  "0255.01": [3, 4, 5, 9, 24], "ISO A2LA 0255.01": [3, 4, 5, 9, 24],
+                  "FMVSS A2LA 0255.01": [24], "FMVSS 0255.01": [24], "A2LA 0255.01 FMVSS": [24]}
         answers = run(build_site.LABS_JS, items + road, [{"q": q} for q in wanted])
         self.assertEqual({q: r["shown"] for q, r in zip(wanted, answers)}, wanted)
         sample[3]["data-field"] = "1"

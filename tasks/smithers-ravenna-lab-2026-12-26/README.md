@@ -2,7 +2,7 @@
 
 Built by: Claude (Anthropic)
 
-ATLAS-26. Claim `atlas-smithers-ravenna-lab-1226`. Smithers runs a lab at 1150 North Freedom Street, Ravenna, that the Atlas did not hold. This adds it (SITE-020006),
+ATLAS-26. Claim `atlas-smithers-ravenna-lab-1226`. Smithers holds an accreditation for a lab at 1150 North Freedom Street, Ravenna, that the Atlas did not list. This adds it (SITE-020006),
 with the tests its accreditation covers. First user: a PIC staff member asked who in Ohio can test a tire. Check use on 2027-01-26.
 
 | Table | Rows |
@@ -14,7 +14,7 @@ with the tests its accreditation covers. First user: a PIC staff member asked wh
 | `value_basis` | 1, generated |
 
 The Lab Finder's search also learns the codes these rows bring in: CMVSS, ECE, NOM, SFI, ABNT NBR, Ford CETP and dotted numbers such as FMVSS 575.104. Before, 41 of the 81 entries could
-not be found by the code they show.
+not be found by the code they show. "NBR" alone still means nitrile rubber.
 
 ## Sources
 
