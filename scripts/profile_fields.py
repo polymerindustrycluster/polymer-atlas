@@ -21,8 +21,10 @@ from pathlib import Path
 
 if __package__:
     from . import atlas
+    from . import regions
 else:
     import atlas
+    import regions
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -68,8 +70,8 @@ ORG_KEY = [
     ("ownership_type", "unknown"), ("year_founded", None),
 ]
 
-PIC12 = {"ashtabula", "cuyahoga", "geauga", "lake", "lorain", "mahoning",
-         "medina", "portage", "stark", "summit", "trumbull", "wayne"}
+PIC18 = {c.lower() for c in regions.PIC18}
+REGION_LABEL = regions.REGION_LABEL
 
 # Enum-like columns to tabulate (only those with <= ENUM_MAX distinct values
 # are printed in full).
@@ -295,8 +297,8 @@ def build_report(args):
     oh_sites = [r for r in sites if r["state"] == "OH"]
     non_oh_sites = [r for r in sites if r["state"] != "OH"]
     oh_orgs = [r for r in orgs if r["hq_state"] == "OH"]
-    pic12_sites = [r for r in oh_sites
-                   if r["county"].replace(" County", "").strip().lower() in PIC12]
+    pic18_sites = [r for r in oh_sites
+                   if r["county"].replace(" County", "").strip().lower() in PIC18]
     ev_sites = evidence_coverage(sites, "site_id", "sites", ev_idx)
     ev_orgs = evidence_coverage(orgs, "org_id", "organizations", ev_idx)
     zero_s = sum(v[1] for v in ev_sites.values())
@@ -335,7 +337,7 @@ def build_report(args):
         f"**Markets served is nearly empty.** `markets_served` is filled on "
         f"{cell(*sub(sites, 'markets_served'))} site rows (all tiers, all "
         f"statuses) and {cell(*sub(oh_sites, 'markets_served'))} Ohio site rows "
-        f"({cell(*sub(pic12_sites, 'markets_served'))} PIC-12-county site rows); "
+        f"({cell(*sub(pic18_sites, 'markets_served'))} {REGION_LABEL}-county site rows); "
         f"on organization rows it is {cell(*sub(orgs, 'markets_served'))}. A "
         f"cluster user cannot yet filter the base by end market.")
     gaps.append(
@@ -482,14 +484,14 @@ def build_report(args):
     A("")
     A(breakdown(sites, "state", SITE_KEY))
     A("")
-    A("### 2.1 Ohio and PIC-12 slice")
+    A(f"### 2.1 Ohio and {REGION_LABEL} slice")
     A("")
     slice_rows = []
     for name, rs in (("Ohio site rows (state = OH)", oh_sites),
-                     ("PIC-12-county site rows (Ohio, county in PIC-12)",
-                      pic12_sites),
-                     ("Ohio site rows outside PIC-12 (incl. blank county)",
-                      [r for r in oh_sites if r not in pic12_sites])):
+                     (f"{REGION_LABEL}-county site rows (Ohio, county in {REGION_LABEL})",
+                      pic18_sites),
+                     (f"Ohio site rows outside {REGION_LABEL} (incl. blank county)",
+                      [r for r in oh_sites if r not in pic18_sites])):
         n = len(rs)
         slice_rows.append([name, f"{n:,}"] +
                           [pct(fill_counts(rs, c, e), n) for c, e in SITE_KEY])

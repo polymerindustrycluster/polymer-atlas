@@ -124,6 +124,7 @@ FAMILIES = [
     ("SBIR/STTR bulk", "labelled", ("firm_name",), "address", "entity"),
     ("SBA PPP ", "labelled", ("borrower_name",), "address", "entity"),  # size_band only: judge_ppp
     ("SAM.gov public extract ", "labelled", ("legal_name",), "physical_address", "entity"),  # sites only: judge_sam
+    ("A2LA certificate ", "labelled", ("operator",), "address", "facility"),  # a site's scope only: judge_a2la
 ] + [(p, "labelled") + PERMIT for p in (
     "TCEQ Central Registry", "PA DEP ", "NC DEQ ArcGIS", "Ohio EPA ", "CA DTSC ", "CA SWRCB ", "IN IGMAP ", "NJDEP ",
     "GA EPD ")]
@@ -182,10 +183,16 @@ PROGRAM_ECOSYSTEM_TABLES = {"ecosystem", "programs"}
 PROGRAM_ECOSYSTEM_CLAIMS = {"existence", "scope", "address"}
 
 
+LAB_HEADERS = (("accreditation_id", "site_id", "accreditor", "certificate_number", "standard", "scope_date", "valid_to", "source_ref", "observed_date",
+                "withdrawn_date", "created_by", "commercial_code", "commercial_source", "commercial_observed_date"),
+               ("scope_method_id", "accreditation_id", "method_id", "material", "restrictions", "page", "created_by"),
+               ("method_id", "standard_code", "name", "family", "aliases", "source_ref", "observed_date", "created_by"))  # SCHEMA §4.25
+
+
 class Index:
     """Index records by their declared table, with a shared organization index for foreign keys."""
 
-    def __init__(self, sites, orgs, ecosystem=(), programs=(), links=()):
+    def __init__(self, sites, orgs, ecosystem=(), programs=(), links=(), labs=((), (), ())):
         self.sites = {s["site_id"]: s for s in sites}
         self.tables = {"sites": self.sites, "organizations": {o["org_id"]: o for o in orgs},
                        "ecosystem": {o["org_id"]: o for o in ecosystem},
@@ -196,11 +203,19 @@ class Index:
         for link in links:
             if link["registry"] == "SEC_CIK" and not link.get("site_id"):
                 self.sec_ciks[link["org_id"]].add(link["registry_id"])
+        accreditations, scopes, methods = ([r for r in table if set(r) - {"_at"} == set(header) and None not in r.values()]  # no cell more or less than the header
+                                           for table, header in zip(labs, LAB_HEADERS))
+        names, tests = {m["method_id"]: m["name"] for m in methods}, defaultdict(set)
+        for s in scopes:
+            tests[s["accreditation_id"]].add(names.get(s["method_id"]))
+        self.accreditations = {tuple(a[k] for k in ("site_id", "accreditor", "certificate_number", "scope_date", "valid_to")): tests[a["accreditation_id"]]
+                               for a in accreditations if not a["withdrawn_date"]}  # -> the names of its tests
 
     @classmethod
     def load(cls, ref=None):
         return cls(rows(ref, "sites_*.csv"), rows(ref, "organizations_*.csv"),
-                   rows(ref, "ecosystem.csv"), rows(ref, "programs.csv"), rows(ref, "registry_links.csv"))
+                   rows(ref, "ecosystem.csv"), rows(ref, "programs.csv"), rows(ref, "registry_links.csv"),
+                   [rows(ref, f"{t}.csv") for t in ("lab_accreditations", "accreditation_scope_methods", "test_methods")])
 
     def record(self, table, rid):
         return self.tables.get(table, {}).get(rid)
@@ -703,6 +718,54 @@ def judge_sam(ev, rec, quote):
     return None
 
 
+# A2LA certificate rows (SCHEMA §4.13, v1.24.9; owner ruling 2026-12-26): what an accredited lab tests, at one site.
+A2LA_PREFIX = "A2LA certificate "
+A2LA_REF = re.compile(r"A2LA certificate (?P<number>[0-9]{4}\.[0-9]{2}), scope dated (?P<scope>[0-9]{4}-[0-9]{2}-[0-9]{2}), valid to "
+                      r"(?P<valid>[0-9]{4}-[0-9]{2}-[0-9]{2}) \(raw/lab-finder/(?:[A-Za-z0-9_-]+/)+[A-Za-z0-9_-]+\.pdf\)")
+# The whole claim in one form, no ";" or ":" inside a value. Four testing fields: a calibration scope states no test of a material or a product.
+A2LA_DETAIL = re.compile(r"accredited tests; quote: operator: (?P<operator>[A-Za-z0-9][A-Za-z0-9 .,&'()/#+-]*); "
+                         r"address: (?P<street>[A-Za-z0-9][A-Za-z0-9 .&'()/#+-]*), [A-Za-z][A-Za-z .'-]*, [A-Z]{2} (?P<zip>[0-9]{5}); "
+                         r"field: (?:MECHANICAL|CHEMICAL|THERMAL|ELECTRICAL); test: (?P<test>[^;:]+)")
+
+
+def names_a2la(src):
+    """True when a citation names A2LA, by its letters, its full name or the folder of its PDFs. A SAM.gov UEI may hold the letters by chance."""
+    return bool(re.search(r"a2la|laborator\w*\W+accredit|raw/lab-finder/", re.sub(r"\bUEI [A-Z0-9]{12}\b", "", src), re.I))
+
+
+def judge_a2la(ev, rec, idx):
+    """A2LA certificate rows, `accredited tests; quote: operator: X; address: STREET, CITY, ST ZIP; field: MECHANICAL; test: Z`
+    (SCHEMA §4.13). A site's scope only. The number, dates and test must equal a live accreditation at the same site (§4.25). Returns a verdict,
+    or None for the name, street and locality legs to judge."""
+    if (ev["record_table"], ev["claim_type"], ev["source_class"]) != ("sites", "scope", "registry"):
+        return "UNINSPECTABLE", "a2la_claim_not_site_scope", {}
+    ref, form = A2LA_REF.fullmatch(ev["source_ref"]), A2LA_DETAIL.fullmatch(ev["claim_detail"])
+    if (set(ev) - {"_at"} != set(EVIDENCE_HEADER) or None in ev.values()  # a cell more or less than the header, or free text, could contradict the quote unread
+            or not ref or not form or ev["notes"] or ev["address_role"]):
+        return "UNINSPECTABLE", "a2la_form", {}
+    scope, valid, read = _iso_date(ref["scope"]), _iso_date(ref["valid"]), _iso_date(ev.get("observed_date") or "")
+    if not scope or not valid or not read or not scope <= read <= date.today():  # observed_date: the day the certificate was read
+        return "UNINSPECTABLE", "a2la_dates", {}
+    if valid < read:
+        return "FAIL", "a2la_expired_when_read", {}
+    tests = idx.accreditations.get((ev["record_id"], "A2LA", ref["number"], ref["scope"], ref["valid"]), ())
+    if form["test"] not in tests:
+        return "HELD", "held_for_reading:a2la_no_matching_accreditation", {}
+    if squash(form["operator"]) not in idx.own_texts(rec.get("org_id")):
+        return "HELD", "held_for_reading:a2la_operator_not_held_as_printed", {}  # "Acme Inc" and "Acme LLC" can share a street
+    street = rec.get("street_address")
+    if street and street_spelling(form["street"]) != street_spelling(street):
+        return "FAIL", "street_differs", {}  # the whole street, unit included
+    if re.findall(r"[^\s.,]+", fold(form["street"])) != re.findall(r"[^\s.,]+", fold(street)):
+        return "HELD", "held_for_reading:a2la_street_not_held_as_printed", {}  # street_spelling reads "Bay AV" and "Bay AVE" alike
+    if not record_zip5(rec.get("zip")) or not record_zip5(form["zip"]):
+        return "HELD", "held_for_reading:a2la_zip_not_read", {}
+    if any((s.get("state"), record_zip5(s.get("zip"))) in ((rec.get("state"), z) for z in (record_zip5(rec["zip"]), ""))
+           for s in (idx.sites[i] for i in idx.street_sites(quote_street(form["street"])) - {ev["record_id"]})):
+        return "HELD", "held_for_reading:a2la_another_site_at_the_street", {}  # the certificate does not say which one
+    return None
+
+
 # OSHA Form 300A size_band rows that bind on the filing's company field (SCHEMA §4.13, v1.24.4; owner ruling 2026-12-24).
 ITA_COMPANY_PREFIX = "OSHA ITA Form 300A CY"
 ITA_COMPANY_FAMILY = (ITA_COMPANY_PREFIX, "labelled", ("company_name",), "address", "facility")  # only judge_ita_company reaches it
@@ -1071,12 +1134,16 @@ def judge(ev, idx, _alone=False, final=False):
         return "UNINSPECTABLE", "unknown_source_family", {}
     if SAM_ANYWHERE.search(src) and not src.startswith(SAM_PREFIX):  # another agency's name would carry it past judge_sam
         return "UNINSPECTABLE", "sam_mixed_citation", {}
+    if names_a2la(src) and not src.startswith(A2LA_PREFIX):  # the same for judge_a2la
+        return "UNINSPECTABLE", "a2la_mixed_citation", {}
     quote = detail[i + 6:].strip()
     if src.startswith(PPP_PREFIX):
         early = judge_ppp(ev, idx, quote)
         if early:
             return early  # a site row falls through to the name, street and locality legs below
     if src.startswith(SAM_PREFIX) and (early := judge_sam(ev, rec, quote)):
+        return early
+    if src.startswith(A2LA_PREFIX) and (early := judge_a2la(ev, rec, idx)):
         return early
     if ita_company and (early := judge_ita_company(ev, idx, entry=final)):
         return early
@@ -1241,6 +1308,7 @@ STRICT_FAMILIES = {
     "sec": ({"government_filing"}, r"/(\d{18})/|(\d{10}-\d{2}-\d{6})|CIK(\d{10})",
         r"FY(\d{4})|-(\d{2})-\d{6}"),
     "sam_extract": ({"government_filing"}, r"UEI ([A-Z0-9]{12})", r"extract (\d{4}-\d{2}-\d{2})"),
+    "a2la": ({"registry"}, r"certificate ([0-9]{4}\.[0-9]{2})", r"scope dated (\d{4}-\d{2}-\d{2})"),
     "gleif": ({"registry"}, r"lei-records/([0-9A-Z]{20})", None),
     "state_permit": ({"government_filing"}, r"(?:\d{2}-\d{5}|\bP\d{7}\b|permit|registry)[ #:]*([A-Z0-9-]{5,})", None),
     "agency_url": (STRICT_FILING_CLASSES, None, None),
@@ -1254,6 +1322,8 @@ STRICT_RAW_LOCATOR = re.compile(r"raw/\S+@\d+")
 def strict_family(s):
     if s.startswith(SAM_PREFIX):
         return "sam_extract"
+    if s.startswith(A2LA_PREFIX):
+        return "a2la"
     if s.startswith("SBA PPP") or "data.sba.gov" in s:
         return "sba_ppp"
     if re.search(r"\bITA\b|ITA_300A", s):
@@ -1331,6 +1401,8 @@ def strict_filing_date(ev, fk):
     """The filing date and its basis, or the observation date for undated live registries."""
     if fk == "sam_extract":
         return SAM_REF.fullmatch(ev["source_ref"])["updated"], "filing_date"
+    if fk == "a2la":
+        return A2LA_REF.fullmatch(ev["source_ref"])["scope"], "filing_date"
     t = ev["claim_detail"] + " " + ev["source_ref"]
     d = dated_osha_or_ppp(ev) if fk in ("osha_ita", "osha_insp", "sba_ppp") else ""
     if d:
@@ -2944,7 +3016,7 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
     if (not sep or not name or (rid, marker) not in additions or ev["source_class"] != "government_filing"
             or (ev["record_table"], ev["claim_type"]) != ("organizations", "existence")
             or name[2] != filing_agency(ev["source_ref"]) or not FILING_LOCATOR.search(ev["source_ref"])
-            or (ev.get("address_role") or "") not in PHYSICAL_ROLES):
+            or (ev.get("address_role") or "") not in PHYSICAL_ROLES or names_a2la(ev["source_ref"])):
         return "FAIL", "filing_variant_claim_or_agency"
     if not base_idx.record("organizations", rid):
         return "HELD", "filing_variant_org_not_held"
