@@ -127,6 +127,18 @@ def update_shard_cells_atomic(shard_path: Path, id_col: str, updates: dict[str, 
     write_csv_atomic(shard_path, rows, fieldnames)
 
 
+def read_problem(cand: dict, read: dict) -> str:
+    """Why this read is not a read of this claim, or ""."""
+    for col in ("record_table", "record_id", "field", "value", "url", "capture", "capture_date", "capture_sha256", "quote_offset", "quote"):
+        if (cand.get(col) or "").strip() != (read.get(col) or "").strip():
+            return f"candidate and read disagree on {col!r}"
+    # The batch and claim digests stop an approval from being carried to another batch.
+    if not (read.get("batch_id") or "").strip() or not (read.get("claim_digest") or "").strip():
+        return "READS.csv missing required batch_id or claim_digest binding"
+    expected = be.claim_digest(*(cand[c].strip() for c in ("record_table", "record_id", "field", "value", "capture_sha256", "quote")))
+    return "" if read["claim_digest"].strip() == expected else "claim_digest mismatch between candidate and read"
+
+
 def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], sites: dict[str, dict],
                                 vocab: dict[str, set[str]], captures_dir: Path, observed_date: str,
                                 builder_family: str, allow_live: bool = False) -> tuple[dict, dict, str]:
@@ -169,19 +181,8 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
     if (read.get("verdict") or "").strip() != "VERIFIED":
         raise ValueError(f"{cid}: reader verdict must be VERIFIED (got {read.get('verdict')!r})")
 
-    # Consistency between candidate and read
-    for col in ("record_table", "record_id", "field", "value", "url", "capture", "capture_date", "capture_sha256", "quote_offset", "quote"):
-        if (cand.get(col) or "").strip() != (read.get(col) or "").strip():
-            raise ValueError(f"{cid}: candidate and read disagree on {col!r}")
-
-    # Batch and claim digest binding (prevents cross-batch approval spoofing)
-    read_bid = (read.get("batch_id") or "").strip()
-    read_cd = (read.get("claim_digest") or "").strip()
-    if not read_bid or not read_cd:
-        raise ValueError(f"{cid}: READS.csv missing required batch_id or claim_digest binding")
-    expected_cd = be.claim_digest(table, rid, field, value, cand["capture_sha256"].strip(), cand["quote"].strip())
-    if read_cd != expected_cd:
-        raise ValueError(f"{cid}: claim_digest mismatch between candidate and read")
+    if problem := read_problem(cand, read):
+        raise ValueError(f"{cid}: {problem}")
 
     url = cand["url"].strip()
     cap = cand["capture"].strip()
@@ -256,7 +257,39 @@ def chunk_of(admitted: list[dict], chunk_index: int, chunk_size: int) -> list[di
 
 
 PACKET_COLS = {"ADMITTED.csv": be.CANDIDATE_COLS, "READS.csv": be.READ_COLS, "HELD.csv": be.HELD_COLS}
-MACHINE_COLS = {"candidate_id", "batch_id", "claim_digest", "record_id", "org_id", "url", "capture", "capture_date", "capture_sha256", "quote_offset", "reader_date"}
+DATE_FORM = r"\d{4}-\d{2}-\d{2}"
+DIGEST_FORM = r"[0-9a-f]{12}"
+# The form of each cell a script fills. No email address or ten-digit number has one of them; every other cell is read as text.
+FORMS = {
+    "candidate_id": r"CND-\d{6}", "batch_id": DIGEST_FORM, "claim_digest": DIGEST_FORM, "item_id": be.VERIFY_ITEM_ID_RE.pattern,
+    "record_table": "organizations|sites", "record_id": r"(?:ORG|SITE)-\d{6}", "org_id": r"ORG-\d{6}",
+    "field": "|".join(be.SUPPORTED_FIELDS), "scope": "|".join(be.SCOPES), "capture_date": DATE_FORM, "reader_date": DATE_FORM,
+    "capture_sha256": r"[0-9a-f]{64}", "quote_offset": r"\d{1,8}", "verdict": "[A-Z_]+", "raw_verdict": "[A-Z_]+",
+}
+
+
+def cell_problem(col: str, cell: str) -> str:
+    """Why a cell may not enter the repository, or "". The answer never quotes the cell."""
+    if col in FORMS:
+        return "" if re.fullmatch(FORMS[col], cell, re.ASCII) else f"{col} does not have the form the tool writes"
+    if col == "quote":
+        pii = be.check_quote_privacy(cell)
+        return f"held for manual review ({pii})" if pii.startswith("manual_review_") else f"privacy violation in quote ({pii})" if pii else ""
+    contact = be.contact_in_url(cell) if col in ("url", "capture") else be.mask_pii(cell) != cell
+    return f"{col} may hold a personal contact" if contact else ""
+
+
+def json_cells(key: str, node):
+    """Every key and value of parsed JSON as (key, text). Objects are lists of pairs, so a repeated key hides nothing."""
+    if isinstance(node, tuple):
+        for k, v in node:
+            yield "a name", k
+            yield from json_cells(k, v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from json_cells(key, v)
+    else:
+        yield key, str(node)
 
 
 def packet_text_errors(folder: Path) -> list[str]:
@@ -271,22 +304,24 @@ def packet_text_errors(folder: Path) -> list[str]:
             if tuple(reader.fieldnames or ()) != tuple(cols):
                 errors.append(f"{name}: the columns are not the ones the tool writes")
                 continue
+            seen = set()
             for n, row in enumerate(reader, 1):
                 if None in row or None in row.values():
                     errors.append(f"{name} row {n}: wrong number of cells")
                     continue
-                if name == "ADMITTED.csv" and row["scope"] not in be.SCOPES:
-                    errors.append(f"{name} row {n}: scope is not one of {be.SCOPES}")
-                for col, cell in row.items():
-                    if col == "quote":
-                        pii = be.check_quote_privacy(cell)
-                        why = f"held for manual review ({pii})" if pii.startswith("manual_review_") else f"privacy violation in quote ({pii})" if pii else ""
-                    else:
-                        why = f"{col} may hold a personal contact" if (be.has_personal_email(cell) if col in MACHINE_COLS else be.mask_pii(cell) != cell) else ""
-                    if why:
-                        errors.append(f"{name} row {n} ({row['record_table']}:{row['record_id']}): {why}")
-    if (folder / "SCORECARD.json").is_file() and be.has_personal_email((folder / "SCORECARD.json").read_text(encoding="utf-8")):
-        errors.append("SCORECARD.json may hold a personal contact")
+                if row["candidate_id"] in seen:
+                    errors.append(f"{name} row {n}: candidate_id stands twice")
+                seen.add(row["candidate_id"])
+                where = f" ({row['record_id']})" if not cell_problem("record_id", row["record_id"]) else ""
+                errors += [f"{name} row {n}{where}: {why}" for col, cell in row.items() if (why := cell_problem(col, cell))]
+    if (folder / "SCORECARD.json").is_file():
+        try:
+            card = json.loads((folder / "SCORECARD.json").read_text(encoding="utf-8"), object_pairs_hook=tuple)
+        except ValueError:
+            errors.append("SCORECARD.json is not readable JSON")
+        else:
+            if any(cell_problem(key, text) for key, text in json_cells("", card)):
+                errors.append("SCORECARD.json may hold a personal contact")
     return errors
 
 
@@ -301,12 +336,14 @@ def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, 
     if not chosen or len(chosen) != spec["evidence_rows_added"]:
         errors.append(f"the packet declares {len(chosen)} rows, PACKET_SPEC.json {spec['evidence_rows_added']}")
     with (task_dir / "READS.csv").open(newline="", encoding="utf-8") as fh:
-        reads = {r["candidate_id"]: r for r in csv.DictReader(fh) if r["verdict"] == "VERIFIED"}
+        reads = {r["candidate_id"]: r for r in csv.DictReader(fh)}
     if any(ceb.family_of_text(c["builder_family"]) != ceb.family_of_text(spec["builder_family"]) for c in chosen):
         errors.append("ADMITTED.csv and PACKET_SPEC.json name different builders")
     want = {}
     for c in chosen:
         read = reads.get(c["candidate_id"], {})
+        if read.get("verdict") != "VERIFIED" or read_problem(c, read):
+            errors.append(f"{c['candidate_id']}: READS.csv holds no VERIFIED read of this claim")
         want[c["record_table"], c["record_id"], c["field"], c["value"]] = (
             c["capture"], c["capture_sha256"], c["quote_offset"], c["quote"], read.get("reader_family"), read.get("reader_date"))
     applied = {r["evidence_id"]: r for r in evidence if r["created_by"] == spec["created_by"]}
@@ -342,6 +379,8 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
         raise ValueError(f"invalid task folder name: {task_folder!r}")
     if task_folder not in label:
         raise ValueError(f"created_by label {label!r} must include the task folder name {task_folder!r}")
+    if be.mask_pii(label) != label:
+        raise ValueError("created_by label may hold a personal contact")
 
     if problems := packet_text_errors(packet_dir):
         raise ValueError("; ".join(problems[:5]))

@@ -29,11 +29,13 @@ import csv
 import datetime as dt
 import glob
 import hashlib
+import html
 import json
 import math
 import random
 import re
 import sys
+import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -61,15 +63,9 @@ FIELD_TO_CLAIM_TYPE = {
 }
 
 # Strict contact guard (AGENTS.md §6 + DECISIONS.md 2026-12-26 tool-only ruling):
-# block individual/obfuscated emails and redaction blocks; hold ANY phone-shaped
+# block obfuscated emails and redaction blocks; hold ANY "@" and ANY phone-shaped
 # number (including switchboard/toll-free/fax) or extension for manual review,
 # regardless of label, with phone digits masked from diagnostics.
-ROLE_LOCAL_PARTS = {
-    "info", "sales", "contact", "support", "service", "customerservice",
-    "hello", "inquiries", "inquiry", "general", "office", "quotes", "rfq",
-    "orders", "help", "careers", "hr", "jobs", "media", "press", "webmaster",
-    "admin", "billing", "accounting", "quality", "compliance", "marketing",
-}
 _PHONE_SEP = r"[\s\u00a0\u2007\u202f./\-\u2010-\u2015\u2212\u00b7\u2022|_\u200b-\u200f\u2060\ufeff]"
 _PHONE_GAP = rf"(?:{_PHONE_SEP}|[()\[\]])*"
 _PHONE_CORE = (
@@ -84,11 +80,9 @@ PHONE_LABELLED_RE = re.compile(
     rf"\d(?:{_PHONE_GAP}\d){{6,14}}(?!\d)",
     re.I,
 )
-# An "@" is refused unless it is a role mailbox's or stands alone, as in "@acme" or "9 to 5 @ our plant". What may stand in a personal
-# address is not described, because the list is long ("jane!", "j&sales", a name in quotes).
-ROLE_EMAIL_RE = re.compile(r"(?<![^\s,;:|<(\[\"])(?:" + "|".join(sorted(ROLE_LOCAL_PARTS)) + r")[@\uff20]\w[\w-]*(?:\.\w[\w-]*)+", re.I)
-PERSONAL_AT_RE = re.compile(r"(?<=\S)[@\uff20]|[@\uff20]\s*\[?[\w-]+\.\w")
-AROUND_AT_RE = re.compile(r"(?:\"[^\"\n]*\"|[^\s\"])*\s*[@\uff20]\s*\S*")
+# Any "@" waits for a person, a role mailbox's and "@acme" included: every rule that let some through also let a personal address through.
+AT_RE = re.compile(r"[@\uff20\ufe6b]")
+AROUND_AT_RE = re.compile(r"(?:\"[^\"\n]*\"|[^\s\"])*\s*[@\uff20\ufe6b]\s*\S*")
 # Catches [at]/(at)/{at} with dot or [dot]/(dot)/., and bare "user at domain dot tld".
 OBFUSCATED_EMAIL_RE = re.compile(
     r"\b[A-Za-z0-9._%+-]+\s*[\(\[\{]\s*at\s*[\)\]\}]\s*[A-Za-z0-9-]+(?:\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z0-9-]+)*\s*(?:\.|[\(\[\{]\s*dot\s*[\)\]\}]|\bdot\b)\s*[A-Za-z]{2,}\b"
@@ -227,15 +221,16 @@ def extract_batch_digest(rows: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
-def has_personal_email(text: str) -> bool:
-    return bool(PERSONAL_AT_RE.search(ROLE_EMAIL_RE.sub("x", text)))
+def decoded(text: str) -> str:
+    """The text with one layer of percent and HTML codes read, so "%40" and "&#64;" are an at-sign. Callers repeat it."""
+    return urllib.parse.unquote(html.unescape(text))
 
 
 def check_quote_privacy(quote: str) -> str:
     """Return a non-empty reason to reject or hold a quote for contact/privacy review.
 
-    Individual/obfuscated emails and redaction/residence patterns are rejected under
-    AGENTS.md §6. Any phone-shaped number (including switchboard/fax/toll-free) or
+    Obfuscated emails and redaction/residence patterns are rejected under AGENTS.md §6.
+    Any "@", phone-shaped number (including switchboard/fax/toll-free) or
     extension is held for manual review under the 2026-12-26 tool-only ruling in
     DECISIONS.md, regardless of label.
     """
@@ -245,32 +240,38 @@ def check_quote_privacy(quote: str) -> str:
         return "quote_contains_redaction_glyph"
     if OBFUSCATED_EMAIL_RE.search(quote):
         return "quote_contains_obfuscated_email"
-    if has_personal_email(quote):
-        return "quote_contains_individual_email"
+    if AT_RE.search(quote):
+        return "manual_review_at_sign_in_quote"
     if PHONE_EXT_RE.search(quote) or PHONE_NUM_RE.search(quote) or PHONE_LABELLED_RE.search(quote):
         return "manual_review_phone_number_in_quote"
     if BARE_EXT_RE.search(quote):
         return "manual_review_phone_extension_in_quote"
     if HOME_ADDR_HINT_RE.search(quote):
         return "quote_contains_residence_hint"
+    if (plain := decoded(quote)) != quote:
+        return check_quote_privacy(" ".join(plain.split()))
     return ""
 
 
 def mask_pii(text: str) -> str:
-    """Mask personal emails, obfuscated emails, phones, and extensions before writing logs/CSVs."""
+    """Mask emails, obfuscated emails, phones, and extensions before writing logs/CSVs."""
     if not text:
         return ""
     out = OBFUSCATED_EMAIL_RE.sub("[redacted-email]", text)
-
-    if has_personal_email(out):
-        out = AROUND_AT_RE.sub(lambda m: "[redacted-email]" if has_personal_email(m.group(0)) else m.group(0), out)
-        if has_personal_email(out):
-            return "[redacted-text]"
+    if AT_RE.search(out):
+        out = AROUND_AT_RE.sub("[redacted-email]", out)
     out = PHONE_EXT_RE.sub("[redacted-phone]", out)
     out = BARE_EXT_RE.sub("[redacted-ext]", out)
     out = PHONE_NUM_RE.sub("[redacted-phone]", out)
     out = PHONE_LABELLED_RE.sub(r"\g<label>[redacted-phone]", out)
+    if (plain := decoded(out)) != out and mask_pii(plain) != plain:
+        return "[redacted-text]"
     return out
+
+
+def contact_in_url(url: str) -> bool:
+    url = re.sub(r"\Ahttps?://web\.archive\.org/web/\d{14}(?:id_)?/", "", url)  # the capture time is 14 digits
+    return any(mask_pii(text) != text for text in (url, url.replace("+", " ")))  # a "+" in an address is a space
 
 
 def check_certification_edition(value: str, quote: str) -> str:
@@ -696,7 +697,7 @@ def cmd_ingest_extract(args) -> int:
                     continue
                 field = str(claim.get("field") or "").strip()
                 value = str(claim.get("value") or "").strip()
-                scope = str(claim.get("scope") or "record").strip()
+                scope = claim.get("scope")
                 quote = ceb.norm_space(str(claim.get("quote") or ""))
                 reason = ceb.norm_space(str(claim.get("reason") or ""))
 
@@ -732,6 +733,9 @@ def cmd_ingest_extract(args) -> int:
                         continue
                 except ValueError as exc:
                     drop(f"bad_url:{exc}")
+                    continue
+                if contact_in_url(meta["url"]) or contact_in_url(meta["capture"]):
+                    drop("manual_review_contact_in_url")
                     continue
                 if len(quote) < 20:
                     drop("quote_under_20_chars")

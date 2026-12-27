@@ -7,6 +7,7 @@ whose resulting BINDING_PROOF.csv is verified directly against check_evidence_bi
 """
 import csv
 import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -135,40 +136,61 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
         self.assertTrue(be.check_quote_privacy("Reach our engineer at ext. 4412 for details"))
         self.assertTrue(be.check_quote_privacy("Redacted block ████ in quote"))
         self.assertTrue(be.check_quote_privacy("Line one\nLine two"))
-        # Role mailbox and ordinary business prose are allowed
-        self.assertEqual(be.check_quote_privacy("Reach sales@acmepolymer.com for custom injection molding quotes"), "")
         self.assertEqual(be.check_quote_privacy("Our Akron plant specializes in custom injection molding"), "")
 
     def test_an_email_is_caught_whatever_stands_around_it(self):
         for text in ("Write to jane.doe@acme.example.", "Write to jane.doe@acme.example, or call.", "(jane.doe@acme.example)", "<jane.doe@acme.example>;",
                      "jane.doe@acme.example-", "jane.doe@acme.example_", "jane.doe @ acme.example", "jane.doe@localhost", "sales@acme.example. jane.doe@acme.example.",
                      "jane!@acme.example", "jane&sales@acme.example", "jane/sales@acme.example", '"jane doe"@acme.example', "jane(x)@acme.example", "jane'sales@acme.example",
-                     "jane  @  acme.example", "jane@[192.0.2.1]", "sales@acme.example@jane.example"):
+                     "jane  @  acme.example", "jane@[192.0.2.1]", "sales@acme.example@jane.example", "jane|sales@acme.example", "jane%40acme.example",
+                     "jane%2540acme.example", "jane&#64;acme.example", "jane&commat;acme.example", "jane\ufe6bacme.example"):
             quote = "Custom injection molding of parts. " + text
-            self.assertEqual(be.check_quote_privacy(quote), "quote_contains_individual_email", text)
+            self.assertEqual(be.check_quote_privacy(quote), "manual_review_at_sign_in_quote", text)
             self.assertNotIn("jane", be.mask_pii(quote), text)
         for text in ("Write to sales@acme.example.", "Email:info@acme.example, or (sales@acme.example)", "Follow us @acme for news", "Open 9 to 5 @ our plant"):
-            self.assertEqual(be.check_quote_privacy("Custom injection molding of parts. " + text), "", text)
+            self.assertEqual(be.check_quote_privacy("Custom injection molding of parts. " + text), "manual_review_at_sign_in_quote", text)
+        for text in ("Up to 50% off", "100%ABS & 30% glass", "R&amp;D of parts", "https://acme.example/a%20b?x=1&y=2"):
             self.assertEqual(be.mask_pii(text), text)
 
     def test_a_personal_contact_in_any_packet_cell_stops_the_plan(self):
-        packet = {"ADMITTED.csv": (be.CANDIDATE_COLS, "scope", "builder_model", "extract_reason", "quote", "url"),
-                  "READS.csv": (be.READ_COLS, "raw_verdict", "reader_model", "reader_reason"), "HELD.csv": (be.HELD_COLS, "field", "reason")}
-        clean = {"record_table": "sites", "record_id": "SITE-000001", "scope": "record", "quote": "Custom injection molding of parts"}
+        packet = {"ADMITTED.csv": be.CANDIDATE_COLS, "READS.csv": be.READ_COLS, "HELD.csv": be.HELD_COLS}
+        page = "https://acme.example/a/"
+        clean = {"candidate_id": "CND-000001", "batch_id": "0123456789ab", "claim_digest": "2165550142ab", "record_table": "sites", "record_id": "SITE-000001",
+                 "org_id": "ORG-000001", "field": "processes", "scope": "record", "url": page, "capture": f"https://web.archive.org/web/20261220120000id_/{page}",
+                 "capture_date": "2026-12-20", "reader_date": "2026-12-21", "capture_sha256": "2165550142" + "a" * 54, "quote_offset": "1234567",
+                 "verdict": "VERIFIED", "raw_verdict": "STATED", "quote": "Custom injection molding of parts"}
         with tempfile.TemporaryDirectory() as tmp:
             def errors(name, **cells):
-                for n, (cols, *_) in packet.items():
+                for n, cols in packet.items():
                     pi.write_csv_atomic(Path(tmp) / n, [{c: "" for c in cols} | {k: v for k, v in (clean | (cells if n == name else {})).items() if k in cols}], cols)
                 return pi.packet_text_errors(Path(tmp))
             self.assertEqual(errors(""), [])
             self.assertEqual(errors("ADMITTED.csv", scope="group"), [])
-            self.assertIn("scope is not one of", errors("ADMITTED.csv", scope="the whole plant")[0])
-            for name, (_, *cols) in packet.items():
+            self.assertIn("scope does not have the form", errors("ADMITTED.csv", scope="the whole plant")[0])
+            for name, cols in packet.items():
                 for col in cols:
-                    got = errors(name, **{col: "ask jane.doe@acme.example"})
-                    self.assertTrue(got and "jane" not in str(got), (name, col, got))
+                    for contact in ("ask jane.doe@acme.example", "ask%20jane.doe%40acme.example", "jane|sales@acme.example", "cell 216-555-0142"):
+                        got = errors(name, **{col: contact})
+                        self.assertTrue(got and "jane" not in str(got) and "0142" not in str(got), (name, col, got))
                     with self.assertRaisesRegex(ValueError, name):
                         pi.build_plan(Path(tmp), Path(tmp), "t-pii", "antigravity t-pii", "2026-12-25", "google")
+            for tail in ("?ask=jane.doe%40acme.example", "?ask=jane.doe%2540acme.example", "?m=2165550142", "?m=216%20555%200142", "?m=216+555+0142", "?cell=555-0142",
+                         "216-555-0142/", "?m=%2B442079460958"):
+                self.assertIn("url may hold", str(errors("ADMITTED.csv", url=page + tail)), tail)
+                self.assertIn("capture may hold", str(errors("READS.csv", capture=clean["capture"] + tail)), tail)
+            errors("")
+            card = Path(tmp) / "SCORECARD.json"
+            card.write_text(json.dumps({"gate_status": "PASS", "batch_id": "2165550142ab", "plant_far_wilson_95": [0.0, 0.5615], "plant_failures": [
+                {"item_id": "VRF-2165550142ab-000001-0123456789ab", "field": "processes", "reason": "It says so."}]}), encoding="utf-8")
+            self.assertEqual(pi.packet_text_errors(Path(tmp)), [])
+            for text in ('{"reason": "cell 216-555-0142"}', '{"reason": "jane\\u0040acme.example"}', '{"reason": 2165550142}', '{"jane@acme.example": 1}',
+                         '{"reason": "jane@acme.example", "reason": ""}', '[["jane@acme.example"]]', '{"batch_id": "jane@acme.example"}', '{} jane@acme.example'):
+                card.write_text(text, encoding="utf-8")
+                got = str(pi.packet_text_errors(Path(tmp)))
+                self.assertTrue("SCORECARD.json" in got and "jane" not in got, text)
+            card.unlink()
+            pi.write_csv_atomic(Path(tmp) / "READS.csv", [{c: clean.get(c, "") for c in be.READ_COLS}] * 2, be.READ_COLS)
+            self.assertIn("candidate_id stands twice", str(pi.packet_text_errors(Path(tmp))))
             errors("")
             with (Path(tmp) / "HELD.csv").open("a", encoding="utf-8") as fh:
                 fh.write("a,b,c,d,e,f,g,h,i,one cell too many\n")
@@ -382,7 +404,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertIn("quote_under_20_chars", drop_reasons)
             self.assertIn("quote_not_in_capture_text", drop_reasons)
             self.assertIn("already_held_on_record", drop_reasons)
-            self.assertIn("quote_contains_individual_email", drop_reasons)
+            self.assertIn("manual_review_at_sign_in_quote", drop_reasons)
             self.assertIn("manual_review_phone_number_in_quote", drop_reasons)
 
             # Step 3a: prepare-verify MUST refuse same family (google == google)!
@@ -563,7 +585,17 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             (task_dir / "CLAIMS_CHECKED.csv").write_bytes(orig_claims.replace(b"corrected", b""))
             self.assertTrue(any("is not the row in data/" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)))
             (task_dir / "CLAIMS_CHECKED.csv").write_bytes(orig_claims)
-            for name, change in (("READS.csv", lambda b: b.splitlines(True)[0]), ("ADMITTED.csv", lambda b: b.replace(b",google,", b",xai,"))):
+            def other_claim(raw):  # a sound VERIFIED read, but of another value
+                rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8"))))
+                for r in rows:
+                    r["value"] = "blow_molding"
+                    r["claim_digest"] = be.claim_digest(*(r[c] for c in ("record_table", "record_id", "field", "value", "capture_sha256", "quote")))
+                out = io.StringIO()
+                w = csv.DictWriter(out, be.READ_COLS, lineterminator="\n")
+                w.writeheader()
+                w.writerows(rows)
+                return out.getvalue().encode("utf-8")
+            for name, change in (("READS.csv", lambda b: b.splitlines(True)[0]), ("READS.csv", other_claim), ("ADMITTED.csv", lambda b: b.replace(b",google,", b",xai,"))):
                 before = (task_dir / name).read_bytes()
                 (task_dir / name).write_bytes(change(before))
                 (task_dir / "INPUTS.sha256").write_bytes(orig_inputs.replace(hashlib.sha256(before).hexdigest().encode(), hashlib.sha256(change(before)).hexdigest().encode()))
@@ -943,21 +975,19 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             be.check_quote_privacy("Reach our engineering desk at ext. 4412 for details"),
             "manual_review_phone_extension_in_quote",
         )
-        # Personal and disguised emails remain hard privacy rejections
+        # Disguised emails remain hard privacy rejections
         for s in (
             "Email jdoe (at) acme.com for polymer quotes",
             "Email jdoe at acme dot com for polymer quotes",
             "EMAIL JDOE (AT) ACME (DOT) COM for details",
-            "Contact jane.doe@acmepolymer.com for custom quotes",
         ):
             why = be.check_quote_privacy(s)
             self.assertTrue(why and not why.startswith("manual_review_"), f"Expected privacy block for {s!r}, got {why!r}")
 
-        # Clean phone-free quotes, role mailbox, dimensions, 12-digit registry IDs, EIN, ZIP+4, dates pass
+        # Clean phone-free quotes, dimensions, 12-digit registry IDs, EIN, ZIP+4, dates pass
         clean_quote = "Our Akron plant specializes in custom injection molding of polypropylene parts."
         for s in (
             clean_quote,
-            "Reach sales@acmepolymer.com for custom injection molding quotes.",
             "Our press handles 400 x 600 mm molds at 330 tons.",
             "EPA FRS registry ID 110000388633 at our Akron plant.",
             "Registered under EIN 12-3456789 in Akron, OH 44308-1234.",
@@ -1141,6 +1171,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                      "quote": "Contact john.smith@acmepolymer.com for custom injection molding quotes today.", "reason": "pii"},
                     {"field": "processes", "value": "injection_molding", "scope": "record",
                      "quote": "Call Mob: 330-555-0199 for blow molding engineering support right away.", "reason": "phone"},
+                    {"field": "processes", "value": "injection_molding", "quote": "Custom injection molding of parts", "reason": "no scope"},
                     # A number that crosses the 160-character cut, and one in a value that is not in the vocabulary
                     {"field": "processes", "value": "call +44 7700 900142", "scope": "record",
                      "quote": "x" * 146 + " Call 330-555-0142 now", "reason": "cut"},
@@ -1154,6 +1185,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertNotIn("330-555-0199", dropped_raw)
             self.assertNotIn("330-555", dropped_raw)
             self.assertNotIn("7700", dropped_raw)
+            self.assertIn("scope_not_in_vocab", dropped_raw)
             self.assertIn("[redacted-email]", dropped_raw)
             self.assertIn("[redacted-phone]", dropped_raw)
 
