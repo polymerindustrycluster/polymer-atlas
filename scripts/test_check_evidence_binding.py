@@ -2705,6 +2705,12 @@ class ItaEntryRoute(unittest.TestCase):
             other = self.site("S-OLD2", **dict(dict(oid="O-OTHER"), **cells))
             for asked in (self.held_company, self.new_company, self.gate):
                 self.assertEqual(asked(more=[other], base_sites=[other]), ("HELD", "ita_entry_address_already_held"), cells)
+        for state in ("pa", "PA ", "Pennsylvania", ""):
+            for asked in (self.held_company, self.new_company):
+                self.assertEqual(asked(site=self.site(**(dict(oid="O-HELD") if asked == self.held_company else {}), state=state))[0], "FAIL", state)
+        for state in ("pa", "PA "):
+            other = self.site("S-OLD2", "O-OTHER", state=state)
+            self.assertEqual(self.held_company(more=[other], base_sites=[other]), ("HELD", "ita_entry_address_already_held"), state)
         self.assertEqual(self.held_company(more=[self.site("S-FAR", "O-OTHER", city="Pittsburgh", zip="15201")]), self.BOUND)
 
     def test_only_a_new_company_with_one_plant(self):
@@ -2728,7 +2734,8 @@ class ItaEntryRoute(unittest.TestCase):
                           "https://www.osha.gov/sites/default/largefiles/ITA_300A_Summary_Data_2025_through_08-31-2026.csv; id=3128984", "OSHA ITA Form 300A CY2025, ITA record id, 3128984",
                           "OSHA ITA Form 300A CY2025 establishment 77 (Acme); filing no. 3128984", "OSHA ITA Form 300A, filing year 2025, line 333696",
                           self.REF.replace("3128984", "03128984").replace("333696", "7"), self.REF.replace("333696", "0333696").replace("3128984", "77"),
-                          "OSHA ITA Form 300A, filing no. 3,128,984", "OSHA ITA Form 300A CY2025, row 333,696"):
+                          "OSHA ITA Form 300A, filing no. 3,128,984", "OSHA ITA Form 300A CY2025, row 333,696", self.REF.replace("333696", "333 696").replace("3128984", "77"),
+                          self.REF.replace("333696", "333\u202f696").replace("3128984", "77"), "OSHA ITA Form 300A, record 3 128 984", "OSHA ITA Form 300A, record 312-8984"):
                 self.assertEqual(asked(others=[dict(row, record_id="S-OLD", source_ref=older)]), ("HELD", "ita_entry_filing_cited_for_another_plant"), older)
             for apart in ("OSHA ITA Form 300A CY2025, establishment_id 3128984 (https://www.osha.gov/)", "OSHA ITA Form 300A; raw/osha/snap/raw/ita/ITA_2024.csv@333696", "EPA ECHO record id 3128984"):
                 self.assertEqual(asked(others=[dict(row, record_id="S-OLD", source_ref=apart)]), self.BOUND, apart)
