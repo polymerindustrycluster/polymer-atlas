@@ -32,6 +32,10 @@ def fold(s):
     return re.sub(r"\s+", "", html.unescape(s)).replace("’", "'").casefold()
 
 
+def plain(s):
+    return re.sub(r"\s+", " ", html.unescape(s)).replace("’", "'").casefold().strip()
+
+
 def key(r):
     return r["event_id"], r["org_id"], r["edition_year"], r["role"]
 
@@ -75,6 +79,7 @@ def series(held, new, changes, sources):
     by_id = {r["event_id"]: r for r in held}
     require(len(by_id) == len({c["event_id"] for c in changes} | set(by_id)), "no such series")
     require([r["event_id"] for r in new] == [NEW] and NEW not in by_id, "the new series number is already used")
+    require(new[0]["cadence"] in " ".join(said(new[0])), "the new series cadence is not in the organizer's words")
     require(all(url in new[0]["sources"] for url in sources if "amiplastics" in url) and new[0]["status"] == "active", "the new series has no source")
     require({c["event_id"] for c in changes if c["status_new"] == "merged"} == set(re.findall(r"EVT-\d{6}", new[0]["notes"])), "the merged rows are not the ones the new series names")
     for c in changes:
@@ -91,6 +96,11 @@ def series(held, new, changes, sources):
     return held + [dict(r) for r in new]
 
 
+def said(r):
+    """The organizer's words that a new series row quotes."""
+    return re.findall(r'"([^"]+)"', r["subject_note"]) + re.findall(r'"([^"]+)"', r["notes"])
+
+
 def editions(nexts, sources, ids, ended=()):
     for n in nexts:
         require(n["event_id"] not in ended, "next edition " + n["event_id"] + ": the series has ended")
@@ -98,18 +108,29 @@ def editions(nexts, sources, ids, ended=()):
         require(n["event_id"] in ids and n["quote"] and n["url"] in sources and n["use"] == "ready", i + ": no quote or source")
         require(0 <= (last - first).days <= 10 and str(first.year) == n["edition_year"] and n["edition_year"] in n["quote"], i + ": dates out of order")
         days = [int(d) for d in re.findall(r"(?<!\d)\d{1,2}(?!\d)", n["dates_as_printed"])]
-        require(days == [first.day, last.day] and first.strftime("%b") in n["dates_as_printed"], i + ": dates differ from the printed ones")
+        months = re.findall(r"[A-Z][a-z]{2,}", n["dates_as_printed"])
+        require(days == [first.day, last.day] and months and months[0].startswith(first.strftime("%b")) and months[-1].startswith(last.strftime("%b")), i + ": dates differ from the printed ones")
         require(fold(n["dates_as_printed"]) in fold(n["quote"]), i + ": dates differ from the printed ones")
 
 
-def quotes(new, changes, nexts, text):
-    n = 0
+def quotes(new, added, changes, nexts, text):
+    """Every claim has a page and at least three letters or digits of its words; given the saved pages, the words are there as whole words."""
+    reads = [(r["event_id"], [url for url in re.findall(r"https?://\S+", r["sources"])], quote) for r in added for quote in [*said(r), r["name"]]]
+    require(all(re.search(r"\w", r["subject_note"]) and len(said(r)) >= 2 for r in added), "the new series quotes nobody")
     for r in [*new, *changes, *nexts]:
-        for url, quote in ((r.get("evidence_source_url") or r.get("source_url") or r.get("url"), r["quote"]), (r.get("second_url"), r.get("second_quote"))):
-            if url:
-                require(any(fold(quote) in t for t in text[url]), f"{r.get('participation_id') or r['event_id']}: words not on the page")
-                n += 1
-    return n
+        i = r.get("participation_id") or r["event_id"]
+        reads.append((i, [r.get("evidence_source_url") or r.get("source_url") or r.get("url")], r["quote"]))
+        second = (r.get("second_url") or "").strip(), (r.get("second_quote") or "").strip()
+        require(bool(second[0]) == bool(second[1]), f"{i}: a second page without its words, or the reverse")
+        if second[0]:
+            reads.append((i, [second[0]], second[1]))
+    for i, urls, quote in reads:
+        quote = plain(quote)
+        require(all(urls) and len(re.findall(r"\w", quote)) >= 3, f"{i}: no words quoted")
+        if text:
+            whole = re.compile(r"(?<!\w)" * bool(re.match(r"\w", quote)) + re.escape(quote) + r"(?!\w)" * bool(re.search(r"\w$", quote)))
+            require(any(whole.search(t) for url in urls for t in text[url]), f"{i}: words not on the page")
+    return len(reads)
 
 
 def base(ref, name):
@@ -154,9 +175,9 @@ def main():
             raw = (a.store / p["path"]).read_bytes()
             require(hashlib.sha256(raw).hexdigest() == p["sha256"], "checksum differs: " + p["path"])
             t = raw.decode("utf-8", "replace")
-            text[p["url"]] = fold(t), fold(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", t)))
+            text[p["url"]] = plain(t), plain(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", t)))
 
-    read = quotes(new, changes, nexts, text) if text else 0
+    read = quotes(new, added, changes, nexts, text)
     same("event_participation.csv", joined, a.write)
     same("events.csv", after, a.write)
 
@@ -165,6 +186,7 @@ def main():
     first, other = held[0], next(h for h in old if h["reason"] == "combined_list")
     merged = next(c["event_id"] for c in changes if c["status_new"] == "merged")
     closed = next(c["event_id"] for c in changes if c["status_new"] == "closed")
+    tire = next(n for n in nexts if n["event_id"] == "EVT-000095")
     cases = [("neither added nor held", lambda: participation(*args(new[1:]))),
              ("both added and held", lambda: participation(*args(h=[*holds, {**holds[0], **{c: new[0][c] for c in ("event_id", "org_id", "edition_year", "role")}}]))),
              ("neither added nor held", lambda: participation(*args([*new, new[0] | {c: other[c] for c in ("event_id", "org_id", "edition_year", "role")}]))),
@@ -184,9 +206,20 @@ def main():
              ("status cannot change", lambda: series(events, added, alter(closed, status_new="discontinued"), sources)),
              ("already used", lambda: series([*events, added[0]], added, changes, sources)),
              ("no quote or source", lambda: series(events, added, alter(merged, quote=""), sources)),
-             ("differ from the printed", lambda: editions([nexts[0] | {"end_date": "2027-06-04"}], sources, ids))]
+             ("differ from the printed", lambda: editions([nexts[0] | {"end_date": "2027-06-04"}], sources, ids)),
+             ("differ from the printed", lambda: editions([tire | {"start_date": "2028-06-30", "end_date": "2028-07-01"}], sources, ids)),
+             ("no words quoted", lambda: quotes(change(quote=" "), added, changes, nexts, text)),
+             ("no words quoted", lambda: quotes(new, added, alter(closed, quote=" "), nexts, text)),
+             ("no words quoted", lambda: quotes(new, added, changes, [nexts[0] | {"quote": "\u00a0"}], text)),
+             ("without its words", lambda: quotes(change(second_quote=" "), added, changes, nexts, text)),
+             ("without its words", lambda: quotes(new, added, alter(closed, second_url=""), nexts, text)),
+             ("quotes nobody", lambda: quotes(new, [added[0] | {"subject_note": "Films.", "notes": ""}], changes, nexts, text)),
+             ("not in the organizer's words", lambda: series(events, [added[0] | {"cadence": "biennial"}], changes, sources))]
     if text:
-        cases.append(("words not on the page", lambda: quotes(change(quote=new[1]["quote"], evidence_source_url=new[-1]["evidence_source_url"]), [], [], text)))
+        biennial = added[0] | {"cadence": "biennial", "notes": added[0]["notes"].replace("new annual", "new biennial")}
+        cases += [("words not on the page", lambda: quotes(change(quote=new[1]["quote"], evidence_source_url=new[-1]["evidence_source_url"]), added, [], [], text)),
+                  ("words not on the page", lambda: quotes(change(quote=new[0]["quote"][:-1]), added, [], [], text)),
+                  ("words not on the page", lambda: quotes(new, [biennial], changes, nexts, text))]
     for label, call in cases:
         try:
             call()
@@ -195,7 +228,7 @@ def main():
         else:
             raise SystemExit("FAIL a planted error passed: " + label)
     print(f"PASS {len(new)} participation rows and {len(added)} series added, {len(changes)} series changed, {sum(h["kind"] == "participation" for h in holds)} listings and {sum(h["kind"] == "series" for h in holds)} series still held, {len(pages)} pages, "
-          f"{len(cases)} planted errors refused, " + (f"{read} quotes found on the saved pages" if read else "quotes not replayed (no --store)"))
+          f"{len(cases)} planted errors refused, " + (f"{read} quotes found on the saved pages" if text else "quotes not replayed (no --store)"))
 
 
 if __name__ == "__main__":
