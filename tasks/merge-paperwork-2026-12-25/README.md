@@ -51,5 +51,5 @@ were judged with the comments they had when they merged.
   raises nothing. In other tables the check relies on the `Sources:` line, and it cannot tell that a line omits a source that is registered.
 - **Rows outside tables.** Data files that are not CSV tables in `data/` are listed and not counted.
 - **Review rounds and findings.** It reads the verdict, not the reasoning. `Review: mechanical` is checked only for a
-  builder other than OpenAI, no added evidence rows or registry links, and a `check.py`.
+  builder other than OpenAI, no added evidence rows or registry links, and an added or changed `check.py`.
 - **Its own first comment run.** GitHub runs comment events from `main`, so that path runs for the first time after the merge.

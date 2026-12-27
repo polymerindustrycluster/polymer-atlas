@@ -93,7 +93,7 @@ commitment that exists only in chat does not exist.
    campaign mode, before the push. It must pass.
 6. State your provenance. In the PR description state: task claimed,
    sources used, rows added/changed, how many at each verification tier,
-   and any borderline calls you logged in `data/inclusion_log.csv`. A
+   and any borderline calls you logged in `data/inclusion_log.csv`.
    *Checked* by `pr-rules` (owner ruling 2026-12-25): the claim, the
    sources and the row counts, each on its own line, as
    `CONTRIBUTING.md` shows. A
