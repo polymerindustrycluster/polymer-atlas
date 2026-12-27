@@ -1,6 +1,6 @@
 # Stateless Batch-API Enrichment Pipeline & Reusable Packet Integrator
 
-Built by: Antigravity (Google)
+Built by: Antigravity (Google). Phone rule and masking repaired by Claude Code (Anthropic), 2026-12-26.
 Branch: `agent/antigravity/batch-enrichment-pipeline-2026-12-25`
 First user: any contributor or orchestrator running low-cost cross-family enrichment batches. Check use on 2027-01-25.
 
@@ -20,7 +20,7 @@ First user: any contributor or orchestrator running low-cost cross-family enrich
    - `verify`: independently verifies any integrated task folder against `data/`, `INPUTS.sha256`, and optional `--captures` byte/offset replay.
 
 3. `scripts/test_batch_enrichment.py` — unit and planted-defect tests (`parallel_safe = True`):
-   - Plants and verifies rejection/hold of: capture cache inside repo, individual/obfuscated emails, phone-shaped numbers (grouped, plain digits, slash, Unicode dash, NBSP, switchboard, fax, toll-free, and extensions) held for manual review with masked diagnostics while 12-digit registry IDs and mold dimensions pass, redaction glyphs, Ring 3 process on Ring 1 record, out-of-vocabulary token, quote under 20 chars, hallucinated quote, duplicate/already-held value, same-family builder/reader collision, rubber-stamping verifier exceeding planted-negative stop line, Wayback capture older than 2 years, Wayback capture missing `id_`, non-Wayback capture without `--allow-live`, off-domain URL, over-cap batch (>1,000 rows), tampered `quote_offset`, tampered `INPUTS.sha256` target, and tampered `reader_family`.
+   - Plants and verifies rejection/hold of: capture cache inside repo, individual/obfuscated emails, phone-shaped numbers (grouped, plain digits, slash, Unicode dash, NBSP, switchboard, fax, toll-free, extensions, any country's number after "+", and seven or more digits soon after a word such as phone, mobile or office) held for manual review with masked diagnostics while 12-digit registry IDs and mold dimensions pass, redaction glyphs, Ring 3 process on Ring 1 record, out-of-vocabulary token, quote under 20 chars, hallucinated quote, duplicate/already-held value, same-family builder/reader collision, rubber-stamping verifier exceeding planted-negative stop line, Wayback capture older than 2 years, Wayback capture missing `id_`, non-Wayback capture without `--allow-live`, off-domain URL, over-cap batch (>1,000 rows), tampered `quote_offset`, tampered `INPUTS.sha256` target, and tampered `reader_family`.
    - Runs a full end-to-end synthetic round-trip and verifies the resulting `BINDING_PROOF.csv` directly against `scripts/check_evidence_binding.py`'s `proof_problem()`.
 
 ## Illustrative Batch API cost estimates (measured 2026-12-25)

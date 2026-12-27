@@ -1554,6 +1554,21 @@ On December 26, at `dfc834ff`, ruling 12 is in force and rulings 9, 10 and 11 ar
 
 **Decided by:** the repo owner, in session, 2026-12-25 UTC (late evening of December 24, Eastern).
 
+## 2026-12-26 · Owner rulings: lab certificates, a trade name and old permit links
+
+Asked as multiple choice. The text after each quoted answer is Claude's summary.
+
+1. **New labs: "Accept certificates (Recommended)".** An official A2LA accreditation certificate may prove what a new lab does. The first use is the Smithers lab in Ravenna. In force:
+   SCHEMA v1.24.9, §4.13. The row is class `registry`, because the certificate number is its key, and proves what the lab tests at one street, nothing else. An older A2LA row
+   (EVD-399545) is class `directory`; it stays as written.
+2. **Trade name of ORG-001003: "Remove it (Recommended)".** The name was "OPC" with a person's name in brackets, which AGENTS.md §6 bars. The
+   person's name is gone. "OPC" stays: the OSHA filing that proves the plant's street (EVD-484695) uses that name for the company. In force with this entry.
+3. **Old Ohio EPA links: "Fix them (Recommended)".** The question said 19 stored links. Seven change in the data. The other twelve are in evidence rows, which keep what they cited: the merge check
+   refuses these rows if they are edited. Pages show ten of the twelve, and those links now open the new address. The other two sit in the notes of EVD-483000 and EVD-483001,
+   which no page shows. In force with this entry.
+
+**Decided by:** the repo owner, in session, 2026-12-26.
+
 ## 2026-12-26 · Tool-only rule: hold any phone-shaped quote for manual review in batch importer
 
 - **Decision:** the automated batch enrichment pipeline (`scripts/batch_enrich.py`) and packet integrator

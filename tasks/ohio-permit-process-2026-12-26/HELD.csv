@@ -1,0 +1,14 @@
+site_id,process,docid,openai,google,reason
+SITE-000754,polymerization,3436856,UNSURE,UNSURE,The readers did not both accept it.
+SITE-000857,compounding_extrusion,1109756,NO,NO,The readers did not both accept it.
+SITE-001001,foam_production_unspecified,2094975,YES,YES,"The permit names ""Lear Corporation Hebron Plant"", which the record does not hold. It can go in once that name passes the filing name-variant rule."
+SITE-001082,coating_formulation,2050955,NO,YES,"The permit holder is Yenkin-Majestic Paint Corp., a name the plant record does not hold."
+SITE-001082,pigment_colorant_dispersion,2050955,YES,YES,"The permit holder is Yenkin-Majestic Paint Corp., a name the plant record does not hold."
+SITE-001103,composites_spray_up,2044016,YES,YES,"Both readers accepted it. The permit says spray, filament winding and hand layup, and does not show that the spray lays down glass, so spray-up is not proved."
+SITE-001177,rubber_calendering,3830453,YES,YES,"OpenAI refused it in round 1. Both readers accepted it in round 2 with more of the permit shown, but the adopted rule says a value refused at the read may not be restored."
+SITE-001177,rubber_extrusion,3830453,YES,YES,"OpenAI refused it in round 1. Both readers accepted it in round 2 with more of the permit shown, but the adopted rule says a value refused at the read may not be restored."
+SITE-001177,rubber_mixing_compounding,3830453,YES,YES,"OpenAI refused it in round 1. Both readers accepted it in round 2 with more of the permit shown, but the adopted rule says a value refused at the read may not be restored."
+SITE-001200,composites_spray_up,3700706,NO,YES,The readers did not both accept it.
+SITE-001205,adhesive_sealant_formulation,948031,NO,NO,The readers did not both accept it.
+SITE-001301,foam_production_unspecified,2551660,NO,NO,The readers did not both accept it.
+SITE-001495,polymerization,1325917,UNSURE,YES,The readers did not both accept it.
