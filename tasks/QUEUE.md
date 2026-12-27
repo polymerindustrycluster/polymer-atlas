@@ -1038,4 +1038,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-27 (PR #764, merged)` **Let the filed industry code state what a new plant makes (ATLAS-80).** The check changes first, with no data rows. The plants follow in their own pull requests. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
 
-- [ ] `claimed:claude-code 2026-12-27` **Add the first 128 plants from OSHA filings (ATLAS-54).** 102 companies in 37 states, `tasks/osha-plants-1-2026-12-27/`. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+- [x] `done 2026-12-27 (PR #765, merged)` **Add the first 128 plants from OSHA filings (ATLAS-54).** 102 companies in 37 states, `tasks/osha-plants-1-2026-12-27/`. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Write down the four rulings of December 27, and let a new company bring several plants (ATLAS-57, ATLAS-60).** The check changes first, with no data rows. The plants follow in their own pull requests. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.

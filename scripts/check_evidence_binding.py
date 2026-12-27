@@ -46,9 +46,9 @@ legs on the BASE and the head revision. Each quoted value must equal a value the
 operator names, street, city, state, ZIP5 or tier, or fills a non-blank band, is HELD (never FAIL); one locator fills one site.
 OSHA Form 300A company rows (SCHEMA §4.13, v1.24.4): `size_band` on `employee_band_site` only, quote `company_name; establishment_name; address`.
 judge_ita_company checks the form and holds a row whose establishment field may name another firm; the operator binds on `company_name`.
-New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6, v1.24.10): ita_entry_result reads the base and the head revision. A plant new in
+New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6, v1.24.10, v1.24.11): ita_entry_result reads the base and the head revision. A plant new in
 the PR may rest on `company_name` for existence, address, code, liveness and scope (the industry code as filed); a company new in the PR may rest on the same field of the filing for
-its one plant, in any state, at tier C or U with every hq_ field blank. Scope also needs readings of the company's website, which the gate cannot see: the batch keeps them.
+one of its new plants (each plant has its own filing), in any state, at tier C or U with every hq_ field blank. Scope also needs readings of the company's website, which the gate cannot see: the batch keeps them.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -860,6 +860,19 @@ ITA_ENTRY_SITES = ("manufacturing_plant", "hq_and_plant")
 WEB_WORD = re.compile(r"\b(?:gmail|yahoo|hotmail|outlook|aol)\b|\.(?:com|net|org|edu)\b", re.I)
 
 
+def ita_entry_plant(ev, idx):
+    """The one plant whose filing a row quotes: a site row's own site, or the plant of a new company at the quoted street line and ZIP. None when
+    the company holds several plants and the quote fits none of them, or more than one."""
+    if ev["record_table"] == "sites":
+        return idx.sites[ev["record_id"]]
+    owned = [s for s in idx.sites.values() if s.get("org_id") == ev["record_id"]]
+    if len(owned) > 1:
+        addr = strict_quote_parts(ev)[1]
+        line, stated = street_spelling(addr.rsplit(",", 2)[0]), record_zip5(addr[-5:])
+        owned = [s for s in owned if street_spelling(s["street_address"]) == line and record_zip5(s.get("zip")) == stated]
+    return owned[0] if len(owned) == 1 else None
+
+
 def ita_entry_result(ev, base_idx, idx, as_of=None):
     """(verdict, reason) for a row that brings in a new plant or a new company on its OSHA Form 300A filing (SCHEMA §4.13, v1.24.6; owner rulings
     2026-12-25). Every such row quotes company_name: a plant field that holds the company's name can sit on another firm's filing. The gate sees the
@@ -873,19 +886,20 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
     if table == "organizations":
         if base_idx.record(table, rid):
             return "HELD", "ita_entry_company_not_new"
-        owned = [s for s in idx.sites.values() if s.get("org_id") == rid]
-        if len(owned) != 1:
-            return "HELD", "ita_entry_company_not_one_plant"
-        site = owned[0]
+        brought = [s for s in idx.sites.values() if s.get("org_id") == rid]
     else:
-        site = idx.sites[rid]
+        brought = [idx.sites[rid]]
+    for s in brought:  # a new company may bring several plants (owner ruling 2026-12-27): each is new, active and a plant
+        if base_idx.record("sites", s["site_id"]):
+            return "HELD", "ita_entry_plant_not_new"
+        if s.get("operating_status") != "active" or (s.get("country") or "") not in ("", "US", "USA"):
+            return "HELD", "ita_entry_plant_not_active_in_us"
+        if s.get("site_type") not in ITA_ENTRY_SITES:
+            return "HELD", "ita_entry_site_is_not_a_plant"
+    site = ita_entry_plant(ev, idx)
+    if not site:
+        return "HELD", "ita_entry_filing_fits_no_one_plant"
     sid, oid = site["site_id"], site.get("org_id")
-    if base_idx.record("sites", sid):
-        return "HELD", "ita_entry_plant_not_new"
-    if site.get("operating_status") != "active" or (site.get("country") or "") not in ("", "US", "USA"):
-        return "HELD", "ita_entry_plant_not_active_in_us"
-    if site.get("site_type") not in ITA_ENTRY_SITES:
-        return "HELD", "ita_entry_site_is_not_a_plant"
     if not record_zip5(site.get("zip")):
         return "HELD", "ita_entry_plant_zip_missing"  # the filing's ZIP must match one the record holds
     if not re.fullmatch("[A-Z]{2}", site.get("state") or ""):
@@ -3130,10 +3144,14 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
             verdict, reason = ita_entry_result(ev, base_idx, idx, as_of)
             form = ITA_COMPANY_REF.fullmatch(ev["source_ref"])
             owner = idx.sites[ev["record_id"]].get("org_id") if ev["record_table"] == "sites" else ev["record_id"]
-            plant = {ev["record_id"]} if ev["record_table"] == "sites" else {s for s, r in idx.sites.items() if r.get("org_id") == owner}
-            mine = {("sites", s) for s in plant}  # one filing is one plant of one company
-            if not base_idx.record("organizations", owner):
-                mine.add(("organizations", owner))  # a new company has this one plant; a held company's own row may rest on another plant's filing
+            if verdict == "PASS":
+                plant = "sites", ita_entry_plant(ev, idx)["site_id"]
+                mine = {plant}  # one filing is one plant of one company
+                if not base_idx.record("organizations", owner):
+                    mine.add(("organizations", owner))  # a new company's own rows rest on one of its plants' filings; a held company's may rest on another plant's
+                if ev["record_table"] == "organizations" and sum(s.get("org_id") == owner for s in idx.sites.values()) > 1:  # with several plants, the company's row cites what the plant's own rows cite
+                    if not any((e["record_table"], e["record_id"]) == plant and e["source_ref"] == ev["source_ref"] for e in head_evs):
+                        verdict, reason = "HELD", "ita_entry_filing_is_not_the_plants_own"
             if verdict == "PASS" and any(record not in mine and ita_prints(text, form["record"], form["row"], form["year"]) for record, text in filed):
                 verdict, reason = "HELD", "ita_entry_filing_cited_for_another_plant"
         else:

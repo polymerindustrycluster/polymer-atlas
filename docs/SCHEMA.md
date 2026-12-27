@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.10 — 2026-12-27 (§4.13 lets the industry code on a new plant's OSHA Form 300A filing state its scope).
+**Version:** v1.24.11 — 2026-12-27 (§4.13 lets a new company bring several plants, each on its own OSHA filing; §1 places contract coaters and four plants; §4.19 says when a commercial lab is fee for service).
+
+Previous: v1.24.10 — 2026-12-27 (§4.13 lets the industry code on a new plant's OSHA Form 300A filing state its scope).
 
 Previous: v1.24.9 — 2026-12-26 (§4.13 lets an A2LA certificate state what an accredited lab tests).
 
@@ -241,6 +243,8 @@ Generic universities with only a standard chemistry degree and no polymer progra
 | **Household-name diversified: Eaton, Timken, Lincoln Electric, Moen/fortune brands, Diebold Nixdorf** | Do NOT auto-include. Apply site-level Ring 4 test individually. Moen-type (plastics in faucets, captive molding historically) likely passes A+B; electrical/metal-dominant firms often fail B/C at Ohio sites. Default when unsure: `watchlist`. | Familiarity and size are not inclusion criteria. The test, not the brand, decides. |
 | **Waste hauler that also runs a plastics MRF / reclaimer** | Hauling-only sites = exclude. MRF/reprocessing site = Ring 3 `recycling_recovery` Establishment (Ring 1 if it pelletizes/washes to saleable flake/pellet — then `secondary_ring=3`). | Function at the site decides, not the parent's SIC. |
 | **University spinout / startup with no plant yet** | Include as Parent, Ring by intended process (usually 1 or 2), `status=pre_revenue` / `site_type=hq_virtual`, address = incubator/lab if that is its real base. | PIC's prospect pipeline needs pre-plant startups. Virtual/HQ-only is a valid Establishment type; do not invent a plant address. |
+| **Contract coater** (coats other companies' parts) **[v1.24.11]** | **INCLUDE — Ring 1 if the coating is a polymer and the site cures it.** A site that only plates metal or applies other coatings stays out. | Curing a polymer on site is a physical transformation (owner ruling 2026-12-27). |
+| **Mixed and captive plants** **[v1.24.11]** | **Electro-Coatings: INCLUDE, Ring 1, for its rubber rolls. Pure Asphalt: EXCLUDE. Airbus in Kinston: Ring 4. DarkMoth in Sarasota: Ring 1.** | Owner ruling 2026-12-27, for these four plants only. Pure Asphalt makes asphalt products with some polymer. Airbus and DarkMoth make composite parts for their own aircraft. |
 
 ### Owner rulings — 2026-10-31 (battery B1–B29) **[v1.7.1]**
 
@@ -1038,7 +1042,7 @@ One record per ultimate controlling organization operating in scope. A Parent ma
 | `ring_primary` / `ring_secondary` | enum 1–5 / nullable | **MUST** | Per §1. Parent ring may differ from site rings |
 | `ring4_test` | string, e.g. "A+B" | MUST if Ring 4 | Which two prongs passed |
 | `diversified_conglomerate` | boolean | **MUST** | True for Parker-type parents; suppresses whole-co headcount rollups |
-| `hq_address` (street, city, state, ZIP) + `hq_county` + `hq_country` | structured | **MUST** | County is required — PIC reporting is county-based. Use Census county, not mailing-city assumption. **[v1.24.6]** Exception: a company that enters on the OSHA filing for its one plant (§4.13) starts with every `hq_` field blank, `hq_in_scope` included, until a source shows its head office |
+| `hq_address` (street, city, state, ZIP) + `hq_county` + `hq_country` | structured | **MUST** | County is required — PIC reporting is county-based. Use Census county, not mailing-city assumption. **[v1.24.6]** Exception: a company that enters on the OSHA filings for its plants (§4.13) starts with every `hq_` field blank, `hq_in_scope` included, until a source shows its head office |
 | `hq_in_scope` | enum | **MUST** | `ne_ohio` \| `ohio_other` \| `national_us` \| `international` — **[v1.19.2]** `ne_ohio` = the HQ county is in PIC-18, and Carroll and Holmes are not `ne_ohio` (owner ruling 2026-11-22, in session, "PIC-18 exactly"; the county set is `scripts/regions.py`, the one definition, AGENTS.md §8). The earlier text here, a list of 20 counties headed "PIC/GAC 19-county working definition — confirm once, then freeze in code", is superseded: it differed from PIC-18 only by Carroll and Holmes. Any other Ohio HQ county = `ohio_other` |
 | `naics_primary` + provenance block (§2.1) | string + object | **MUST** | Primary + provenance are one atomic unit; no naked NAICS |
 | `naics_secondary[]` + provenance | array | Nice | Strongly encouraged; required if a second code appears in any source |
@@ -2455,8 +2459,8 @@ this version holds 19 of them and passes 5 ("Dow Chemical TXO", for example). Th
 right. The fill pass must hold a street with several establishments, a newer filing or inspection by someone else or in another band, and a headcount
 that does not fit the hours. For a plant that the Atlas already holds, no other claim, and no name, may rest on this route.
 
-**New plants and companies on a Form 300A filing [v1.24.6, scope v1.24.10]** (owner rulings 2026-12-25, "Yes, with address" and "Yes, any state", and
-2026-12-27, "Yes, lowest grade"). The gate reads
+**New plants and companies on a Form 300A filing [v1.24.6, scope v1.24.10, several plants v1.24.11]** (owner rulings 2026-12-25, "Yes, with address" and "Yes, any state", and
+2026-12-27, "Yes, lowest grade" and "Yes, head office blank"). The gate reads
 the base and the head revision, so these two routes serve only records that are new in the PR.
 *A new plant.* The company field may also prove a new plant, by five claims: `existence`, `address`, `code`, `liveness` and `scope`. The row is the company row
 above, but `claim_detail` opens with one of these texts in place of the band: `plant at this street`, `physical site street`,
@@ -2465,17 +2469,18 @@ above, but `claim_detail` opens with one of these texts in place of the band: `p
 *Scope.* The filing's industry code may state what a new plant or company makes, whatever the plant field holds. It proves the code as filed and nothing else: no process, material or market. The batch
 loads such a plant only where two model families read the company's own website, both find that it runs a factory there and makes mainly polymer products, and the ring they read is the ring of the filed code.
 The gate sees none of those readings, so the batch keeps them and its reviews check them.
-*A new company.* A company in any state may enter on the filing for its one plant. Its `existence`, `code`, `liveness` and `scope` rows take the same form.
+*A new company.* A company in any state may enter on the filing for one plant, or on the filings for several: each plant rests on its own filing. Its `existence`, `code`, `liveness` and `scope` rows take the same form.
 Where the plant field also holds the company's own name, it may add `activity`, opening
 `people worked at this plant in <filing year>`. The company field is always quoted, because some filings put one firm in the plant field and another in the company field. The
-company holds exactly one plant, and that plant is new and active in the United States. No `address` row passes: a plant is not a head office, so every `hq_` field is blank.
+company holds only plants that are new and active in the United States. Each of its own rows quotes one of them, at its street line and ZIP, and with several plants cites the same filing as that plant's own rows. A `code` or `scope` row states the code that the company and that plant both hold. No `address` row passes: a plant is not a head office, so every `hq_` field is blank.
 A later PR may fill them from a source that shows the head office.
+Where the company files from other addresses too, its `notes` say that the other addresses are unchecked. A filing alone never brings in a plant: the website readings under *Scope* cover each one.
 *Both.* The quoted name is the operator's own legal, trade or former name, and no other Atlas company holds it. The street, city, state and ZIP equal the plant's, and the plant holds a valid ZIP. The whole
 street line matches, suite included, apart from capitals, periods and the short form of a street word. The plant's `site_type` is `manufacturing_plant` or `hq_and_plant`. The row carries no free text: `notes` is blank
 or `Read <date>.`. The filing's age is read from its filing year, never from the quote. The new
 records are at tier C or U, and `tier_effect` is `supports_C` or `supports_U` to match. The gate HOLDS a plant at a street where the Atlas holds any other site, open or
-closed, in the base or in the PR, and a filing that a row for another plant or company cites. In the base and in the PR, it looks for OSHA's record id, and for the row number beside the same year, in every older citation that says ITA, OSHA's name for these files, in capitals or not, however the digits are grouped. It misses a citation that does not say ITA, such as a bare file name. The gate also HOLDS a filing with an "@", or seven digits with no letter between (a numbered street such as "5925 148th St" aside), in any quoted field, and a street with a web address, a post box or no plain civic number. A row of the company itself counts too, unless the company is new in the PR. The gate does not compare such a row's street with the plant's, so the reviews must. The new row's record id has two to nine digits and does not start with zero, and the plant's state is a two-letter code in capitals. An older row that gives only
-the plant's `establishment_id` names no filing, so only the street test covers it. The gate cannot see OSHA's other filings, so the batch must hold an address where another company files, a filing whose `establishment_id` a row for another record cites, and a company that files for more than one plant.
+closed, in the base or in the PR, and a filing that a row for another plant or company cites. In the base and in the PR, it looks for OSHA's record id, and for the row number beside the same year, in every older citation that says ITA, OSHA's name for these files, in capitals or not, however the digits are grouped. It misses a citation that does not say ITA, such as a bare file name. The gate also HOLDS a filing with an "@", or seven digits with no letter between (a numbered street such as "5925 148th St" aside), in any quoted field, and a street with a web address, a post box or no plain civic number. A row of the company itself counts too, unless the company is new in the PR. The gate does not compare the street in a held company's row with the new plant's, so the reviews must. The new row's record id has two to nine digits and does not start with zero, and the plant's state is a two-letter code in capitals. An older row that gives only
+the plant's `establishment_id` names no filing, so only the street test covers it. The gate cannot see OSHA's other filings, so the batch must hold an address where another company files, and a filing whose `establishment_id` a row for another record cites. It must also write the note on other addresses, which the gate does not read.
 A new company in Ohio with its own name in the plant field still passes by the older organization rule below, which has no tier or `hq_` test.
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
@@ -2969,7 +2974,7 @@ laboratories, consortia and testing companies.
 | `program_id` | FK → programs, nullable | Nice | The center or lab-facility program that runs it, where the host's page says so |
 | `name` | string | **MUST** | As the host's page names it, e.g. "Capillary rheometer" or "Maximum Bubble Pressure / Cavitation Rheometer" |
 | `equipment_class` | §3.7 | **MUST** | Exactly one class |
-| `access_mode` | enum | **MUST** | `fee_for_service` · `collaboration` · `member_access` · `internal_only` · `not_stated`, as the page states it; otherwise `not_stated` |
+| `access_mode` | enum | **MUST** | `fee_for_service` · `collaboration` · `member_access` · `internal_only` · `not_stated`, as the page states it; otherwise `not_stated`. **[v1.24.11]** A commercial lab whose own page offers testing to customers is `fee_for_service`, even where the page shows no price (owner ruling 2026-12-27). Every other host still needs a stated fee, rate or quote |
 | `source_ref` | URL | **MUST** | The host's own page that lists the equipment. An aggregator URL is not admissible |
 | `observed_date` | date | **MUST** | When the page was read |
 | `withdrawn_date` | date, nullable | as applicable | When the page stopped listing it. Rows are never deleted |
@@ -4126,3 +4131,7 @@ unchanged.
 
 - **v1.24.10 — 2026-12-27 (owner ruling 2026-12-27, "Yes, lowest grade").** §4.13 lets the industry code on a new plant's or company's OSHA Form 300A filing
   state its scope when only the company field names the company. No vocabulary, column or data row changes.
+
+- **v1.24.11 — 2026-12-27 (four owner rulings of 2026-12-27).** §4.13 lets a new company bring several plants, each on its own OSHA Form 300A filing. §1
+  places contract coaters and four named plants. §4.19 counts a commercial lab that offers testing to customers as `fee_for_service`. No vocabulary, column or
+  data row changes.
