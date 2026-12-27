@@ -2637,16 +2637,16 @@ def website_domain_matches(source, website):
 def website_witnesses(fills, idx, evidence):
     """Return eligible witness IDs by organization and the reason where no witness reaches replay."""
     public_suffix_rules()
-    places = defaultdict(set)
-    for oid, org in fills.items():
-        if state_code(org.get("hq_state")) == "OH":
-            county = org.get("hq_county") or ""
-            places[oid].update((org.get("hq_city") or "", f"{county} County" if county else ""))
-    for site in idx.sites.values():
-        oid = site.get("org_id")
-        if oid in fills and state_code(site.get("state")) == "OH":
-            county = site.get("county") or ""
-            places[oid].update((site.get("city") or "", f"{county} County" if county else ""))
+    places, elsewhere = defaultdict(set), defaultdict(set)  # held Ohio towns and counties; other states'
+    held = [(oid, org.get("hq_city"), org.get("hq_county"), org.get("hq_state")) for oid, org in fills.items()]
+    held += [(site["org_id"], site.get("city"), site.get("county"), site.get("state"))
+             for site in idx.sites.values() if site.get("org_id") in fills]
+    for oid, city, county, state in held:
+        state, county = state_code(state), f"{county} County" if county else ""
+        if state == "OH":
+            places[oid].update((city or "", county))
+        elif state:
+            elsewhere[oid].update((place, state) for place in (city, county) if place)
 
     own = defaultdict(list)
     for ev in evidence:
@@ -2655,8 +2655,8 @@ def website_witnesses(fills, idx, evidence):
 
     candidates, reasons = defaultdict(set), {}
     for oid, org in fills.items():
-        if oid not in places:
-            reasons[oid] = "no held Ohio headquarters or site"
+        if oid not in places and not elsewhere.get(oid):
+            reasons[oid] = "no held U.S. headquarters or site"
             continue
         website = org["website"].strip()
         if "://" not in website:
@@ -2685,16 +2685,20 @@ def website_witnesses(fills, idx, evidence):
                 continue
             stage = max(stage, 3)
             # A city word inside a company name is not a locality assertion.
-            locality_text = quote
+            locality_text, spoken = quote, []
             for name in sorted(names, key=len, reverse=True):
                 pattern = r"\b" + r"[\W_]+".join(map(re.escape, name.split())) + r"\b"
                 locality_text = re.sub(pattern, " ", locality_text, flags=re.I)
-            if (OHIO_POSTAL.search(locality_text) or OHIO_ADDRESS.search(locality_text)
-                    or any(quoted_ohio_place(place, locality_text) for place in places[oid])):
+                spoken += [m.span() for m in re.finditer(pattern.replace(r"[\W_]+and[\W_]+", r"(?:[\W_]+and[\W_]+|\s*&\s*)"), quote, re.I)]  # "Tool & Die"
+            in_ohio = oid in places and (OHIO_POSTAL.search(locality_text) or OHIO_ADDRESS.search(locality_text)
+                                         or any(quoted_ohio_place(place, locality_text) for place in places[oid]))
+            # Outside Ohio the place may not touch a held name, and a held name must still stand when the place is cut out.
+            if in_ohio or any(not any(a < end and start < b for a, b in spoken) and any(f" {name} " in f" {squash(quote[:start] + ' ; ' + quote[end:])} " for name in names)
+                              for place in elsewhere[oid] for start, end in quoted_place_elsewhere(*place, quote)):
                 candidates[oid].add(ev["evidence_id"])
                 stage = 4
         reasons[oid] = ("no own-site evidence", "no same-domain own-site evidence",
-                        "no same-domain quote contains a held name", "no held-name quote contains an Ohio locality",
+                        "no same-domain quote contains a held name", "no held-name quote contains a held location",
                         "no own-site witness passed capture replay")[stage]
     return candidates, reasons
 
@@ -2708,6 +2712,24 @@ def quoted_ohio_place(place, quote):
         if not qualifier or state_code(qualifier["comma"] or qualifier["code"] or qualifier["name"]) in ("", "OH"):
             return True
     return False
+
+
+# What may stand before a town outside Ohio and after its state. Everything else may belong to another name ("West Chester", "St. Chester",
+# "Circle Pines", "Winston - Salem", "Delaware Co."), so it is refused: a rule that listed such names missed one in every review.
+TOWN_START = re.compile(r"(?:^|[,;:|(\[\u2022\u00b7])\s*$|(?<![\w-])(?:in|at|from|near|to|and|our|is|road|rd|avenue|ave|boulevard|blvd|drive|dr|lane|ln|street"
+                        r"|parkway|pkwy|inc|llc|corp|ltd|(?:suite|ste|unit|room|rm|building|bldg|highway|hwy|route|rte|road|rd|box)\b\.?\s*#?\s*\d[\w-]*|#\s*\d[\w-]*)\b\.?\s+$", re.I)
+STATE_NAME = "(?i:" + "|".join(STATE_NAMES) + ")"
+# A code needs a comma before it, because "AURORA CO." is a county and "FAIRFIELD CT" a street. Any second state refuses the quote, whatever
+# mark stands between.
+STATE_AFTER = re.compile(rf"(?:\s*,\s*|\s+(?![A-Z]{{2}}(?![A-Za-z])))(?P<state>[A-Z]{{2}}|{STATE_NAME})(?=\s*(?:$|[,.;:|)\]\u2022\u00b7]|\d{{5}}(?!\d)))"
+                         rf"(?!\W*(?:(?!U\.?S\b)[A-Z]\.?[A-Z]|{STATE_NAME})\b)")
+
+
+def quoted_place_elsewhere(place, state, quote):
+    """Where the quote prints a held town or county outside Ohio with its own state ("Reading, PA"): (start, end) pairs. A bare town never
+    counts: the same name stands in many states. A code must be in capitals, because "in", "or" and "me" are also words."""
+    return [(found.start(), found.end() + after.end()) for found in re.finditer(r"(?<![\w-])" + re.escape(place) + r"(?![\w-])", quote, re.I)
+            if TOWN_START.search(quote[:found.start()]) and (after := STATE_AFTER.match(quote[found.end():])) and state_code(after["state"]) == state]
 
 
 # These routes need the base tree. The head can contain the very street or name being proposed.

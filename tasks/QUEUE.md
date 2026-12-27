@@ -1024,4 +1024,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:atlas-merge-paperwork-1225 2026-12-25` **Merges wait for the paperwork.** `pr-rules` also checks the claim, the sources, the row counts and the review records of a pull request. First user: the controller who merges. Check use on 2027-01-25. [Rules and replay](merge-paperwork-2026-12-25/README.md)
 
+- [ ] `claimed:atlas-websites-every-state-1225 2026-12-25` **Company websites in every state.** Owner ruling 2026-12-25: a website may be recorded outside Ohio under the same proof. Rule text, binding gate and tests; no data rows. First user: whoever lands the 54 websites on archive list 11. Check use on 2027-01-25.
+
 - [ ] `claimed:antigravity 2026-12-25` **Stateless Batch-API enrichment pipeline and reusable packet integrator.** `scripts/batch_enrich.py`, `scripts/packet_integrator.py`, and planted-defect tests in `scripts/test_batch_enrichment.py` (no `data/` changes). First user: any contributor or orchestrator running low-cost cross-family extraction/verification batches; check use on 2027-01-25. [Notes](batch-enrichment-pipeline-2026-12-25/README.md)

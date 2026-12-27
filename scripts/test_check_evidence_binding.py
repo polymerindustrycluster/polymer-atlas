@@ -1282,7 +1282,7 @@ class WebProofs(unittest.TestCase):
                       "Acme Polymer serves all of Ohio.", "Acme Polymer ships products to OH and PA."):
             with self.subTest(quote=quote):
                 self.website_fixture(quote)
-                self.assert_held("no held-name quote contains an Ohio locality")
+                self.assert_held("no held-name quote contains a held location")
                 self.fetch.assert_not_called()
 
     def test_website_fill_held_proof(self):
@@ -1301,10 +1301,74 @@ class WebProofs(unittest.TestCase):
         self.assertIn("no own-site witness passed capture replay", out)
         self.fetch.assert_not_called()
 
-    def test_website_fill_requires_ohio_footprint(self):
-        self.website_fixture(state="NY")
-        self.assert_held("no held Ohio headquarters or site")
-        self.fetch.assert_not_called()
+    def test_website_fill_needs_a_held_place(self):
+        for state in ("", "ON"):
+            with self.subTest(state=state):
+                self.website_fixture(state=state)
+                self.assert_held("no held U.S. headquarters or site")
+                self.fetch.assert_not_called()
+
+    def test_website_fill_outside_ohio(self):
+        # Owner ruling 2026-12-25, "Yes, every state": the record holds Akron, NY (and the plant named below).
+        plant = ("site_id,org_id,site_name,city,county,state,street_address\n"
+                 "SITE-T1,ORG-T1,Acme Polymer,Chester,Delaware,PA,400 Mill Road\n")
+        plant += "SITE-T2,ORG-T1,Acme Polymer,Salem,,NC,\nSITE-T3,ORG-T1,Acme Polymer,Pines,,MN,\nSITE-T4,ORG-T1,Acme Polymer,Middletown,,DE,\nSITE-T5,ORG-T1,Acme Polymer,Portland,,IN,\nSITE-T6,ORG-T1,Acme Polymer,Aurora,,CO,\nSITE-T7,ORG-T1,Acme Polymer,Fairfield,,CT,\n"
+        shown = ("in Akron, NY.", "in Akron, New York.", "at 12 Rubber Lane Akron, NY 14001.", "in Akron New York.", "in Chester, PA 19013.", "in Delaware County, Pennsylvania.", "IN CHESTER, PA.",
+                 "at 400 Mill Road, Unit 5 Chester, PA.", "at our offices: Chester, PA.", "at 7 Elm Rd, STE 365 Chester, PA.", "for you. Acme Polymer, Chester, PA 19013",
+                 "for you. Acme Polymer Inc. Chester, PA 19013", "at 9 Oak St. Suite 600. Chester, PA.", "at P.O. Box 742 Chester, PA.", "at 9 Oak St, Chester, PA.",
+                 "at 400 Mill Rd. #5 Chester, PA 19013.", "| Chester, PA | 19013", "in Middletown, Delaware.", "in Portland, IN 47371.", "in Salem, NC.", "in Aurora, CO 80012.", "in Aurora, Colorado.",
+                 "in Chester, PA, US.", "in Chester, PA, U.S.", "in Fairfield, CT.")
+        not_shown = ("in Akron.", "in Akron, OH.", "at 12 Rubber Lane, Akron, OH 44301.", "in Akron, Ohio, not NY.", "all over NY.", "in Buffalo, NY.", "in Akron, ny or nearby.", "in Akron, West Virginia.",
+                     # A town with no state never counts, not even after the held street.
+                     "in Chester.", "at 400 Mill Rd., Chester.", "at 400 Mill Rd., Chester 19013.", "at 400 Mill Rd Suite 5 Chester.", "at 400 Mill Rd., Reading, PA. We ship to Chester.",
+                     # Another state.
+                     "in Chester, VA.", "at 400 Mill Rd., Chester, VA.", "at 400 Mill Rd., Chester / VA 23831.", "at 400 Mill Rd., Chester. Virginia 23831.", "at 400 Mill Rd., Chester, Chesterfield County, VA 23831.",
+                     "in Chester, Pennsylvania County, Virginia.", "on Pennsylvania Avenue in Chester, Pennsylvania Avenue side.", "in Middletown, Delaware Co., NY.", "in Middletown, Delaware, NY.",
+                     "IN PORTLAND IN THE STATE OF OREGON.", "in Chester, PA, VA and NJ.", "in Chester, PA (VA).", "in Chester, PA \u2022 VA.",
+                     "ONLY IN PLANKINTON, AURORA CO. (SD) 57368.", "ONLY IN PLANKINTON, AURORA CO. 57368.", "ONLY IN PLANKINTON, AURORA CO 57368.", "ONLY IN PLANKINTON, AURORA CO57368.", "ONLY IN DENVER, COLORADO AT THE CORNER OF OAK ST AND FAIRFIELD CT.",
+                     "at 12 Rubber Lane Akron NY 14001.", "in Middletown, Delaware, N.Y. 12455.", "ONLY IN PLANKINTON, AURORA CO. \u2022 SD.",
+                     # A longer name that ends or starts with the held town.
+                     "in West Chester, PA.", "in W. Chester, PA.", "in Ft. Chester, PA.", "at Lk. Chester, PA.", "in St. Chester, PA.", "in marcus chester, PA.", "in Marcus Chester, PA.", "in King of Chester, PA.",
+                     "in Chester Springs, PA.", "in South Salem, NC.", "in Winston-Salem, NC.", "in Winston - Salem, NC 27101.", "in Winston \u2013 Salem, NC.", "in Winston\u2013Salem, NC.", "in Winston/Salem, NC.",
+                     "in Circle Pines, MN 55014.", "at 400 Mill Rd., W. Chester, PA.", "at 400 Mill Rd W Chester, PA.", "at 9 Fifth Ave. W. Chester, PA.", "at 400 Mill Rd Suite W. Chester, PA.",
+                     "at 400 Mill Rd Suite 5 W. Chester, PA.", "at 5 Canal Rd. | West Chester, PA.", "at 5 Canal Rd., (West Chester, PA 18042).", "at 9 Oak Rd. Center Chester, PA.", "at 9 Oak St. Chester, PA.",
+                     "at 400 Mill Rd., Ste. Chester, PA.", "at 400 Mill Rd NW Chester, PA.", "for you. Acme Polymer Chester, PA", "for you. Acme Polymer West Chester, PA")
+        for quote in shown + not_shown:
+            with self.subTest(quote=quote):
+                self.setUp()
+                (self.tree / "data/sites_OH.csv").write_text(plant)
+                self.website_fixture("Acme Polymer makes parts " + quote, state="NY")
+                if quote in shown:
+                    code, out = self.run_gate()
+                    self.assertEqual(code, 0, out)
+                    self.assertIn("1/1 website fills passed", out)
+                else:
+                    self.assert_held("no held-name quote contains a held location")
+
+    def test_a_held_name_and_a_held_place_are_two_things(self):
+        cases = (({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in West Chester, PA 19380.", False),
+                 ({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in St. Chester, PA.", False),
+                 ({"acme polymer", "west", "st"}, "Chester", "PA", "Acme Polymer operates in Chester, PA.", True),
+                 ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates exclusively in Austin, TX.", False),
+                 ({"dallas, tx plastics", "dallas tx plastics"}, "Dallas", "TX", "Dallas, TX. Plastics operates exclusively in Austin, TX.", False),
+                 ({"acme tool and die dallas tx"}, "Dallas", "TX", "Acme Tool & Die (Dallas, TX) operates exclusively in Austin.", False),
+                 ({"acme tool and die dallas tx"}, "Dallas", "TX", "Acme Tool and Die (Dallas, TX) operates exclusively in Austin.", False),
+                 ({"parkway and york"}, "York", "PA", "Parkway & York operates at 20 Industrial Parkway, York, PA 17401.", True),
+                 ({"dallas texas plastics"}, "Dallas", "TX", "Dallas Texas Plastics operates in Dallas, Texas.", True))
+        for names, city, state, quote, eligible in cases:
+            idx = types.SimpleNamespace(tables={}, sites={}, held_keys=lambda *a: names, own_texts=lambda oid: set())
+            org = {"org_id": "ORG-T1", "website": "https://acme.example/", "hq_city": city, "hq_state": state}
+            row = {"evidence_id": "EVD-1", "record_table": "organizations", "record_id": "ORG-T1", "source_class": "own_site",
+                   "source_ref": "https://acme.example/about", "claim_detail": f"legal name; quote: {quote}"}
+            self.assertEqual(bool(b.website_witnesses({"ORG-T1": org}, idx, [row])[0]), eligible, quote)
+
+    def test_ohio_town_does_not_lend_its_name_to_another_state(self):
+        # Ohio stays as it was: a bare town is enough there, and only there.
+        self.website_fixture("Acme Polymer operates in Akron.", state="NY")
+        self.assert_held("no held-name quote contains a held location")
+        self.website_fixture("Acme Polymer operates in Akron.")
+        code, out = self.run_gate()
+        self.assertEqual(code, 0, out)
 
     def test_website_fill_with_replayed_live_proof(self):
         self.website_fixture()
