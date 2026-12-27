@@ -198,6 +198,9 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    PR #549 (2026-11-24). The street route ran on the 153 blank PIC-18
    streets in PR #552 and admitted 1. A free-text street in a site note
    is not an accepted second source.
+   A new plant, or a new company in any state with one plant, may rest on
+   its OSHA Form 300A filing at tier C or U (owner rulings 2026-12-25,
+   SCHEMA §4.13).
 4. **Review is tiered by risk, recorded on the PR.** *Partly checked* by
    `scripts/check_pr_rules.py` (check run `pr-rules`; owner ruling
    2026-12-25). (Owner
