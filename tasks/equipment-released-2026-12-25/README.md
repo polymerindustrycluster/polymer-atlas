@@ -12,35 +12,36 @@ readers to stay out. The owner released them. Every other rule of that batch sti
 
 ## Result
 
-**42 instruments**, EQP-003353 to EQP-003394, at three universities. The table goes from 3,209 to 3,251. None of the 42 stays held, so [HELD.csv](HELD.csv) is empty.
+**28 instruments**, EQP-003353 to EQP-003380, at three universities. The table goes from 3,209 to 3,237. **14 stay held** ([HELD.csv](HELD.csv)).
 
-| Host | Added | Fee for service | Collaboration | Not stated |
+| Host | Added | Fee for service | Not stated | Held |
 |---|---:|---:|---:|---:|
-| University of North Carolina at Chapel Hill | 26 | 10 | 3 | 13 |
-| University of Massachusetts Amherst | 9 | 0 | 0 | 9 |
+| University of North Carolina at Chapel Hill | 12 | 0 | 12 | 14 |
+| University of Massachusetts Amherst | 9 | 0 | 9 | 0 |
 | Purdue University | 7 | 7 | 0 | 0 |
 
 North Carolina had no instruments in the table before. Massachusetts now has 40, the limit for one host, and Purdue has 39.
 
+The 14 are at two other North Carolina laboratories, the Soft Matter Characterization Core (11) and the Mass Spectrometry Core (3). Their pages refused the reader on December 27 (HTTP 403).
+It did not ask again. The copies read on December 24 are in the delivery bundle; once they reach the shared store, these rows can follow.
+
 ## Changed from the held version
 
-- "Fee for service" now rests on the lab's own price list for outside users. The Purdue rates took effect July 1, 2024. The North Carolina page has no date.
-- One analyzer is TGA5500 here. The lab's instruments page prints TGA5000, and two other pages print TGA5500.
-- The nanoindenter is filed as a hardness tester, as the table files the others.
+- "Fee for service" now rests on the lab's own price list for outside users. The Purdue rates took effect July 1, 2024.
+- The XPS system carries the class `xps`, which SCHEMA 3.7 added on December 25.
 - Several notes were cut back to what the pages say.
 
 ## Weakest evidence
 
 - Purdue prints two outside rates at 500 MHz and does not say which one covers which of its three 500 MHz instruments. The notes say so.
 - The Massachusetts pages are a booking system that lists names only. They do not say who may book.
-- The North Carolina CHANL laboratory has a user fees page and the mass spectrometry laboratory has a rates page. Both answered with a bot check on December 24,
-  so neither was read. The CHANL rows say "not stated". The mass spectrometry rows say "collaboration", from the lab's own words, and a fee may also apply.
+- The North Carolina CHANL laboratory has a user fees page. It answered with a bot check on December 24, so it was not read, and the rows say "not stated".
 - No page proves a machine is running today.
 
 ## Sources and captures
 
-`lab-equipment-pages` in the source register, which now carries the ruling. [sources.csv](sources.csv) lists the 10 pages with checksums. All were saved on December 24, 2026;
-nothing was fetched for this change. The pages are in the delivery bundle, not yet in the shared store.
+`lab-equipment-pages` in the source register, which now carries the ruling. [sources.csv](sources.csv) lists the 7 pages with checksums. All were read on December 27, 2026, once
+each, and are in the shared store. The first copies, read December 24, never reached the store.
 
 No public archive copy is needed. SCHEMA 4.22 covers the evidence tables; an equipment row carries its own `source_ref` (SCHEMA 4.19).
 

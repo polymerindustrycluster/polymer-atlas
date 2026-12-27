@@ -44,10 +44,11 @@ def listing(r):
     return r["host_org_id"], r["listed_as"], r["source_ref"].rstrip("/")
 
 
-def replay(held, new, old, sources):
+def replay(held, new, old, sources, waits):
     released = [(h["host_org_id"], *h["what"].rsplit(" | ", 1)) for h in old if h["kind"] == "robots_bar"]
     released = sorted((host, name, url.rstrip("/")) for host, name, url in released)
-    require(sorted(map(listing, new)) == released, "the rows are not the released listings")
+    require(sorted(map(listing, [*new, *waits])) == released, "the rows are not the released listings")  # each once, added or held
+    require(all(w["reason"] and w["why"] and w["source_ref"] not in sources for w in waits), "a held listing has no reason, or its page was read")
     names = {key(r) for r in held if not r["withdrawn_date"]}
     top, out = max(int(r["equipment_id"][4:]) for r in held), []
     for r in new:
@@ -92,13 +93,13 @@ def main():
     a = ap.parse_args()
     before = subprocess.run(["git", "show", a.base + ":data/equipment.csv"], cwd=ROOT, check=True, capture_output=True).stdout
     held = list(csv.DictReader(io.StringIO(before.decode(), newline="")))
-    new, old, pages = rows(HERE / "inputs.csv"), rows(OLD), rows(HERE / "sources.csv")
+    new, old, pages, waits = rows(HERE / "inputs.csv"), rows(OLD), rows(HERE / "sources.csv"), rows(HERE / "HELD.csv")
     sources = {p["url"]: p["read_date"] for p in pages}
     require((HERE / "INPUTS.sha256").read_text() == "".join(f"{p['sha256']}  {p['path']}\n" for p in pages), "INPUTS.sha256 differs from sources.csv")
     out = io.StringIO(newline="")
     w = csv.DictWriter(out, list(held[0]), lineterminator="\r\n" if b"\r\n" in before[:2000] else "\n")
     w.writeheader()
-    w.writerows(replay(held, new, old, sources))
+    w.writerows(replay(held, new, old, sources, waits))
     text = {}
     if a.store:
         for p in pages:
@@ -117,22 +118,27 @@ def main():
     change = lambda i, **k: [*new[:i], new[i] | k, *new[i + 1:]]
     twin = held[0] | {"host_org_id": new[0]["host_org_id"], "name": new[0]["name"].upper(), "withdrawn_date": ""}
     crowd = [held[0] | {"host_org_id": new[0]["host_org_id"], "name": f"Instrument {n}", "withdrawn_date": ""} for n in range(LIMIT)]
-    cases = [("not the released listings", lambda: replay(held, new[1:], old, sources)),
-             ("not the released listings", lambda: replay(held, change(0, listed_as="Rheometer"), old, sources)),
-             ("name differs", lambda: replay(held, change(0, name="Rheometer"), old, sources)),
-             ("not the released listings", lambda: replay(held, change(0, host_org_id=new[-1]["host_org_id"]), old, sources)),
-             ("instrument already held", lambda: replay([*held, twin], new, old, sources)),
-             ("already used or out of order", lambda: replay(held, change(0, equipment_id="EQP-000001"), old, sources)),
-             ("no quote or source", lambda: replay(held, change(0, quote=" "), old, sources)),
-             ("access and its words disagree", lambda: replay(held, change(0, access_mode="fee_for_service"), old, sources)),
-             ("access and its words disagree", lambda: replay(held, change(fee, access_quote="", access_url=""), old, sources)),
-             ("without a price", lambda: replay(held, change(fee, access_quote="Rates on request"), old, sources)),
-             ("without a price", lambda: replay(held, change(fee, outside_quote="Internal User Fees Per Hour"), old, sources)),
-             ("quote names something else", lambda: replay(held, change(0, quote=new[1]["quote"]), old, sources)),
-             ("access from another host", lambda: replay(held, change(0, **{c: new[fee][c] for c in ("access_mode", "access_quote", "access_url", "outside_quote", "outside_url")}), old, sources)),
-             ("without a note", lambda: replay(held, change(other, notes=""), old, sources)),
-             ("contact detail", lambda: replay(held, change(0, notes="Call 330-555-0100"), old, sources)),
-             ("over the limit", lambda: replay([*held, *crowd], new, old, sources))]
+    again = {"host_org_id": new[0]["host_org_id"], "listed_as": new[0]["listed_as"], "source_ref": new[0]["source_ref"], "reason": "x", "why": "x"}
+    cases = [("not the released listings", lambda: replay(held, new[1:], old, sources, waits)),
+             ("not the released listings", lambda: replay(held, new, old, sources, waits[1:])),
+             ("not the released listings", lambda: replay(held, new, old, sources, [*waits, again])),
+             ("its page was read", lambda: replay(held, new, old, sources, [waits[0] | {"why": ""}, *waits[1:]])),
+             ("its page was read", lambda: replay(held, new, old, sources | {waits[0]["source_ref"]: "2026-12-27"}, waits)),
+             ("not the released listings", lambda: replay(held, change(0, listed_as="Rheometer"), old, sources, waits)),
+             ("name differs", lambda: replay(held, change(0, name="Rheometer"), old, sources, waits)),
+             ("not the released listings", lambda: replay(held, change(0, host_org_id=new[-1]["host_org_id"]), old, sources, waits)),
+             ("instrument already held", lambda: replay([*held, twin], new, old, sources, waits)),
+             ("already used or out of order", lambda: replay(held, change(0, equipment_id="EQP-000001"), old, sources, waits)),
+             ("no quote or source", lambda: replay(held, change(0, quote=" "), old, sources, waits)),
+             ("access and its words disagree", lambda: replay(held, change(0, access_mode="fee_for_service"), old, sources, waits)),
+             ("access and its words disagree", lambda: replay(held, change(fee, access_quote="", access_url=""), old, sources, waits)),
+             ("without a price", lambda: replay(held, change(fee, access_quote="Rates on request"), old, sources, waits)),
+             ("without a price", lambda: replay(held, change(fee, outside_quote="Internal User Fees Per Hour"), old, sources, waits)),
+             ("quote names something else", lambda: replay(held, change(0, quote=new[1]["quote"]), old, sources, waits)),
+             ("access from another host", lambda: replay(held, change(0, **{c: new[fee][c] for c in ("access_mode", "access_quote", "access_url", "outside_quote", "outside_url")}), old, sources, waits)),
+             ("without a note", lambda: replay(held, change(other, notes=""), old, sources, waits)),
+             ("contact detail", lambda: replay(held, change(0, notes="Call 330-555-0100"), old, sources, waits)),
+             ("over the limit", lambda: replay([*held, *crowd], new, old, sources, waits))]
     if text:
         cases.append(("words not on the page", lambda: quotes(change(0, quote="Tire press"), text)))
     for label, call in cases:
@@ -142,7 +148,7 @@ def main():
             require(label in str(stop), f"planted error refused for another reason: {stop}")
         else:
             raise SystemExit("FAIL a planted error passed: " + label)
-    print(f"PASS {len(new)} instruments added, {len(pages)} pages, {len(cases)} planted errors refused, "
+    print(f"PASS {len(new)} instruments added, {len(waits)} held, {len(pages)} pages, {len(cases)} planted errors refused, "
           + (f"{read} quotes found on the saved pages" if text else "quotes not replayed (no --store)"))
 
 
