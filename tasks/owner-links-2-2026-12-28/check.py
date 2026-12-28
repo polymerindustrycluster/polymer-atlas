@@ -5,7 +5,7 @@
 
 Reads the four saved pages and the second reader's packet and answers again, builds the change from the base commit and compares every file in data/ byte for byte, reads the finished
 tables without the builder, then plants errors and must refuse each one."""
-import argparse, hashlib, subprocess, sys, tempfile
+import argparse, csv, hashlib, io, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -41,6 +41,18 @@ def facts(base, head, rows, proof):
     require(proof == L.proofs(evidence, rows), "BINDING_PROOF.csv is not for these rows")
 
 
+def side(path, text=None):
+    """A side file's rows. Written out again they must give the same file, so a doubled column, a spare cell or a short row cannot hide."""
+    text = path.read_bytes().decode("utf-8") if text is None else text
+    body = list(csv.DictReader(io.StringIO(text, newline="")))
+    again = io.StringIO(newline="")
+    w = csv.DictWriter(again, list(body[0]), lineterminator="\n", extrasaction="ignore")
+    w.writeheader()
+    w.writerows(body)
+    require(again.getvalue() == text, path.name + ": its rows do not give the file back")
+    return body
+
+
 COLUMNS = ["item", "org_id", "owner_id", "used", "line", "verdict", "reason", "reader", "read_on"]
 
 
@@ -50,7 +62,7 @@ def readings(read, rows, asked, answers):
     require([" | ".join((r["item"], r["verdict"], r["reason"])) for r in read] == answers.splitlines() and len({r["org_id"] for r in read}) == len(read) == 10, "readings.csv is not the saved answers, one for each company")
     shown = dict(part.split("\n", 1) for part in asked.split("\n### ")[1:])
     for r in read:
-        require(r["line"] and r["line"] in shown[r["item"]] and r["used"] in ("yes", "no") and (r["reader"], r["read_on"]) == ("gemini-helium-high", L.DAY), r["org_id"] + ": not the line, reader or day of the reading")
+        require(r["org_id"] and r["owner_id"] and r["line"] and r["line"] in shown[r["item"]] and r["used"] in ("yes", "no") and (r["reader"], r["read_on"]) == ("gemini-helium-high", L.DAY), r["org_id"] + ": not the line, reader or day of the reading")
     used = [r for r in read if r["used"] == "yes"]
     require(sorted((r["org_id"], r["owner_id"]) for r in used) == [(r["org_id"], r["owner_id"]) for r in rows], "the used readings are not the links")
     for r, p in zip(sorted(used, key=lambda r: r["org_id"]), rows):
@@ -71,9 +83,9 @@ def main():
         require(hashlib.sha256((a.pages / Path(path).name).read_bytes()).hexdigest() == digest, path + ": not the file that was read")
     with tempfile.TemporaryDirectory() as t:
         base, head, built = tree(a.base, t + "/base"), tree("HEAD", t + "/head"), tree(a.base, t + "/built")
-        rows, proof, read = L.packet(a.pages), M.table(HERE / "BINDING_PROOF.csv"), M.table(HERE / "readings.csv")
+        rows, proof, read = L.packet(a.pages), side(HERE / "BINDING_PROOF.csv"), side(HERE / "readings.csv")
         asked, answers = ((a.pages / n).read_text(encoding="utf-8") for n in ("reader-packet.md", "reader-answers.txt"))
-        require(rows == M.table(HERE / "packet.csv"), "packet.csv is not what the pages give")
+        require(rows == side(HERE / "packet.csv"), "packet.csv is not what the pages give")
         facts(base, head, rows, proof)
         readings(read, rows, asked, answers)
         L.apply(built, rows)
@@ -128,11 +140,17 @@ def main():
         spot = next(n for n, r in enumerate(read) if r["used"] == "yes")
         swap = lambda **new: [r | new if n == spot else r for n, r in enumerate(read)]
         reads = lambda rs, said=answers: lambda: readings(rs, rows, asked, said)
+        said = (HERE / "readings.csv").read_text(encoding="utf-8")
+        for why, bad in (("a doubled column", said.replace(",verdict,", ",verdict,verdict,").replace(",OWNED,", ",SOLD,OWNED,").replace(",NOT_S", ",NOT_SAME,NOT_S")),
+                         ("a spare cell", said.rstrip("\n") + ",SOLD\n"), ("a doubled header", said.replace(",verdict,", ",verdict,verdict,", 1))):
+            require(bad != said, why + " was not planted")
+            refuse("do not give the file back", lambda: side(HERE / "readings.csv", bad))
         refuse("nine columns", reads([{k: v for k, v in r.items() if k != "reason"} for r in read]))
         refuse("not the saved answers", reads(swap(verdict="SOLD")))
         refuse("not the saved answers", reads(swap(reason=" ")))
         refuse("not the saved answers", reads([read[spot] | {"verdict": "SOLD"}, *read]))
         refuse("not the line, reader or day", reads(swap(line="Another company")))
+        refuse("not the line, reader or day", reads([r | {"owner_id": ""} if r["used"] == "no" else r for r in read]))
         refuse("not the line, reader or day", reads(swap(read_on="2018-12-28")))
         refuse("did not call this line owned", reads(swap(line=read[spot]["line"][:20])))
         refuse("did not call this line owned", reads(swap(verdict="SOLD"), answers.replace(read[spot]["item"] + " | OWNED", read[spot]["item"] + " | SOLD")))

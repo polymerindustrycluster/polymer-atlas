@@ -39,4 +39,4 @@ With Python 3.12 or later, `python3 -B check.py --base <the commit before this o
 
 ## Not checked
 
-The pages say who owned the company on the day they were archived. Dyna-Tech's live page refused the reader. No state business registry was read. An SEC list does not say which subsidiary holds which, so that link goes to the owner that filed it.
+A page says who the owner was when someone wrote it, which can be well before the day it was archived: Ametek's list is for December 31, 2025, and Chem-Tainer's page tells of a purchase in 2019. Dyna-Tech's live page refused the reader. No state business registry was read. An SEC list does not say which subsidiary holds which, so that link goes to the owner that filed it.
