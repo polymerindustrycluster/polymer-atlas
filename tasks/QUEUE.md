@@ -1048,6 +1048,8 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-27 (PR #769, merged)` **Add 12 processes at 9 Northeast Ohio companies from their own pages (ATLAS-82).** `tasks/neo-company-pages-2026-12-27/`. First user: a PIC staff member who searches Northeast Ohio companies by process. Check use on 2027-01-27.
 
-- [ ] `claimed:claude-code 2026-12-27` **Shared tools for data batches (ATLAS-82).** New rows leave held lines alone, the add-records tool refreshes `data/value_basis.csv`, and OSHA plant batches share `scripts/osha_plants/`. No data rows. First user: the agent that builds the next plant batch. Check use on 2027-01-31.
+- [x] `done 2026-12-27 (PR #770, merged)` **Shared tools for data batches (ATLAS-82).** New rows leave held lines alone, the add-records tool refreshes `data/value_basis.csv`, and OSHA plant batches share `scripts/osha_plants/`. No data rows. First user: the agent that builds the next plant batch. Check use on 2027-01-31.
 
 - [ ] `claimed:claude-code 2026-12-27` **Mark 153 test offers at eight commercial labs as fee for service (owner ruling 2026-12-27).** `tasks/lab-fees-2026-12-27/`. First user: a manufacturer or PIC staff member who filters the Lab Finder for tests that can be bought. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Add 31 materials at 15 Northeast Ohio companies from their own pages (ATLAS-82).** `tasks/neo-company-materials-2026-12-27/`. First user: a PIC staff member who searches Northeast Ohio companies by material. Check use on 2027-01-27.
