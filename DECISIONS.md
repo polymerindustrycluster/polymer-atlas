@@ -1769,7 +1769,8 @@ Asked as multiple choice. The text after each quoted answer is a summary.
 1. **A page on the owner's own website: "Yes, with a sale check (Recommended)".** Such a page may prove that the owner holds a company. The page must be archived within two years, a second AI must read it, and a web search must find no later sale. The owner was
    told the risk: a page can still list a company that was sold. SCHEMA v1.24.15.
 2. **OSHA filings under another name, for companies the Atlas holds: "Yes, two AIs must agree (Recommended)".** Up to 38 plants wait because the filing names the company differently, such as "Lee Container" for Greif. They may enter, at the lowest grade,
-   when two AIs agree from the company's own website that it is the same company. Their readings are saved for the merge check. The owner was told the risk: a parent's name could land on a subsidiary's plant. SCHEMA v1.24.16.
+   when two AIs agree from the company's own website that it is the same company. Their readings are saved for the merge check. The owner was told the risk: a parent's name could land on a subsidiary's plant. The evidence gate must learn this
+   in its own pull request first. (Added later on 2026-12-28: that pull request brings SCHEMA v1.24.16.)
 
 **Decided by:** the repo owner, in session, 2026-12-28.
 

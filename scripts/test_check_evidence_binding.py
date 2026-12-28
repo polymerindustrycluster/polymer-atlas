@@ -3148,7 +3148,7 @@ class ItaEntryRoute(unittest.TestCase):
         self.assertEqual(self.held_company(company="Lakeside Rubber Works"), self.BOUND)
         self.assertEqual(self.gate(site=self.site(verification_tier="U"), org=dict(self.NEW, verification_tier="U"), tier_effect="supports_U"), self.BOUND)
 
-    READING = dict(org_id="O-HELD", filed_name="Alder Seals", page="https://harbor.example/plants", quote="Alder Seals, our plant in Erie", verdict="SAME", reason="the page calls it our plant", reader_family="OpenAI Codex", reader_date="2025-12-30")
+    READING = dict(org_id="O-HELD", filed_name="Alder Seals", page="https://harbor.example/plants", quote="Alder Seals, our plant in Erie", verdict="SAME", reason="the page calls it our plant", reader_family="OpenAI Codex", reader_date="2026-12-20")
 
     def filed_name(self, *changes, builder="Claude (Anthropic)", header=None, tail="", readme=True, name="Alder Seals", **kw):
         """O-HELD gains the name "Alder Seals" with its new plant; two readings say so, each changed by one of `changes`."""
@@ -3166,22 +3166,59 @@ class ItaEntryRoute(unittest.TestCase):
 
     def test_a_filed_name_without_two_agreeing_readings_is_held(self):
         held = lambda why: ("HELD", f"ita_entry_filed_name:{why}")
-        few, no, site, unread = held("needs_two_other_model_families"), held("reader_does_not_agree"), held("reading_is_not_of_the_companys_website"), held("readings_not_read")
+        few, no, late, site, unread = held("needs_two_other_model_families"), held("reader_does_not_agree"), held("reading_is_not_recent"), held("reading_is_not_of_the_companys_website"), held("readings_not_read")
         for got, want in (
             (self.filed_name({}), few), (self.filed_name({}, dict(reader_family="GPT")), few), (self.filed_name({}, dict(reader_family="Claude Opus")), few), (self.filed_name({}, dict(reader_family="a person")), few),
             (self.filed_name(builder="Gemini"), few), (self.filed_name(builder="someone"), few), (self.filed_name(readme=False), few),
-            (self.filed_name({}, dict(org_id="O-OTHER")), few), (self.filed_name({}, dict(filed_name="Alder Seal")), few),
-            (self.filed_name({}, dict(verdict="OWNER")), no), (self.filed_name({}, dict(verdict="")), no), (self.filed_name({}, dict(reader_date="2026-01-02")), no), (self.filed_name({}, dict(reader_date="2025-11-01")), no),
-            (self.filed_name(tail='"O-HELD","Alder Seals","https://harbor.example/","Alder Seals is a customer","OTHER","","xAI Grok","2025-12-30"\n'), no),  # a third reader's no stands
+            (self.filed_name({}, dict(org_id="O-OTHER")), few), (self.filed_name({}, dict(filed_name="Alder Seal")), few), (self.filed_name({}, dict(filed_name="Alder Seals 上海")), few), (self.filed_name({}, dict(filed_name="Alder Seals LLC")), few),
+            (self.filed_name({}, dict(verdict="OWNER")), no), (self.filed_name({}, dict(verdict="")), unread), (self.filed_name({}, dict(reader_date="2026-12-26")), late), (self.filed_name({}, dict(reader_date="2026-11-24")), late), (self.filed_name({}, dict(reader_date="2025-12-30")), late),
+            (self.filed_name(tail='"O-HELD","Alder Seals","https://harbor.example/","Alder Seals is a customer","OTHER","","xAI Grok","2026-12-20"\n'), no),  # a third reader's no stands
             (self.filed_name({}, dict(page="https://alder.example/")), site), (self.filed_name({}, dict(quote="our plant")), site),
             (self.filed_name({}, dict(page="harbor.example/plants")), site), (self.filed_name({}, dict(page="https://alder.example/?from=https://harbor.example/")), site), (self.filed_name({}, dict(page="https://harbor.example@alder.example/")), site),
             (self.filed_name(dict(page="https://alder.us.com/"), dict(page="https://alder.us.com/"), was=dict(self.HELD, website="https://harbor.us.com/")), site),  # two companies under one public suffix
             (self.filed_name({}, dict(page="https://alder.example/"), was=dict(self.HELD, website="https://harbor.example/?sites=a.example,alder.example")), site),
             (self.filed_name(was=dict(self.HELD, website="")), site), (self.filed_name(was=dict(self.HELD, website="https://older.example/")), site),
             (self.filed_name(read=lambda path: None), unread), (self.filed_name(header="org_id,filed_name"), unread), (self.filed_name(header=",".join(b.FILED_NAMES_COLS).replace("verdict,reason", "reason,verdict")), unread),
-            (self.filed_name(tail='"O-HELD","Alder Seals","https://harbor.example/","Alder Seals, our plant in Erie","SAME","","Google Gemini","2025-12-30"\n'), few), (self.filed_name(tail="O-HELD,Alder Seals\n"), unread), (self.filed_name({}, dict(reader_date="soon")), unread),
+            (self.filed_name(tail='"O-HELD","Alder Seals","https://harbor.example/","Alder Seals, our plant in Erie","SAME","","Google Gemini","2026-12-20"\n'), few), (self.filed_name(tail="O-HELD,Alder Seals\n"), unread), (self.filed_name({}, dict(reader_date="soon")), unread),
             (self.filed_name(created_by="claude-code lane t x"), unread)):
             self.assertEqual(got, want)
+
+    def test_a_reading_that_says_no_cannot_hide(self):
+        line = lambda **c: ",".join(f'"{dict(self.READING, verdict="OWNER", reader_family="xAI Grok", **c)[k]}"' for k in b.FILED_NAMES_COLS) + "\n"
+        for c in (dict(org_id="O-HELD "), dict(org_id=""), dict(org_id="O-NONE"), dict(filed_name=""), dict(filed_name=" Alder Seals"), dict(page=""), dict(quote="")):
+            self.assertEqual(self.filed_name(tail=line(**c)), ("HELD", "ita_entry_filed_name:readings_not_read"), c)
+        for c in (dict(), dict(filed_name="ALDER SEALS"), dict(filed_name="Alder Seals, L.L.C."), dict(filed_name="The Alder Seals Co.")):
+            self.assertEqual(self.filed_name(tail=line(**c)), ("HELD", "ita_entry_filed_name:reader_does_not_agree"), c)
+        self.assertEqual(self.filed_name(tail=line(org_id="O-OTHER")), self.BOUND)  # a no about another company
+
+    def test_the_builder_is_named_once_and_readably(self):
+        for text in (b"Built by:\nReviewed by: Claude\n", b"Built by: Claude\nBuilt by: OpenAI\n", b"Built by: Cl\xffaude Claude\n", b"Built by: Claude and Gemini\n", b""):
+            self.assertEqual(b.builder_family(text), "", text)
+        self.assertEqual(b.builder_family(b"# Title\n\n- **Built by: Claude (Anthropic)**\n"), "anthropic")
+        self.assertEqual(self.filed_name(builder="\nReviewed by: xAI Grok"), ("HELD", "ita_entry_filed_name:needs_two_other_model_families"))
+
+    def test_an_older_quote_form_needs_a_name_held_before(self):
+        site = self.site(oid="O-HELD", site_name="Alder Seals - Erie")
+        named = dict(self.HELD, trade_names="Lakeside Rubber Works; Alder Seals")
+        for claim in self.CLAIMS:
+            self.assertEqual(self.gate(company=None, plant="Alder Seals", site=site, held=named, claim=claim), ("HELD", "ita_new_plant_name_not_held_before"), claim)
+            self.assertNotEqual(self.gate(company=None, plant="Alder Seals", site=site, claim=claim)[0], "PASS", claim)  # on the plant's own label alone
+        for plant in ("Lakeside Rubber Works", "Harbor Rubber Products Inc"):
+            self.assertEqual(self.gate(company=None, plant=plant, site=site)[0], "PASS", plant)
+        self.assertEqual(self.gate(company=None, plant="Alder Seals", site=site, held=named, base_sites=[site])[0], "PASS")  # a plant held before
+
+    def test_the_filed_name_joins_the_trade_names(self):
+        was = dict(self.HELD, website="https://harbor.example/")
+        self.assertEqual(self.filed_name(held=dict(was, legal_name="Alder Seals")), ("HELD", "ita_entry_filed_name:not_among_the_trade_names"))
+
+    def test_a_legal_ending_or_an_alias_hides_no_other_company(self):
+        was, owner, other = dict(self.HELD, website="https://harbor.example/"), "ita_entry_filed_name:is_an_owners_name", "ita_entry_filed_name:held_by_another_company"
+        both = dict(was, trade_names="Lakeside Rubber Works; Alder Seals", ultimate_parent_name="Alder Seals")
+        self.assertEqual(self.filed_name(held=both), ("HELD", owner))  # the change makes the name both the company's and its owner's
+        for held, filed in (("Alder Seals LLC", "Alder Seals L.L.C."), ("Alder Seals L.L.C.", "Alder Seals"), ("Alder Seals, Inc. (Ohio)", "Alder Seals")):
+            self.assertEqual(self.filed_name(name=filed, was=dict(was, ultimate_parent_name=held)), ("HELD", owner), held)
+            self.assertEqual(self.filed_name(name=filed, base_orgs=[dict(org_id="O-RIVAL", legal_name=held)]), ("HELD", other), held)
+        self.assertEqual(self.filed_name(base_orgs=[dict(org_id="O-GONE", legal_name="Alder Seals LLC", status="merged", successor_org_id="O-HELD")]), self.BOUND)
 
     def test_no_reading_makes_an_owners_or_a_strangers_name_the_companys(self):
         was = dict(self.HELD, website="https://harbor.example/", ultimate_parent_name="Alder Seals Inc")
