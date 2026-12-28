@@ -278,7 +278,7 @@ def collect(a):
     listed = [row for f in a.listed for row in json.loads(f.read_text())]   # an id is a place in the lists, joined in the order given
     rows, seen, pages = [], set(), {}
     closings = json.loads(a.closings.read_text()) if a.closings else {}
-    done = {r["id"] for f in TASKS.glob("new-plants-*/packet.csv") if f.parent not in (here, HERE) for r in table(f)}
+    done = {r["id"] for f in TASKS.glob("osha-plants-*/packet.csv") if f.parent not in (here, HERE) for r in table(f)}
     for lane in sorted(a.lanes.glob("*.json")):
         for r in json.loads(lane.read_text())["rows"]:
             if r["id"] in seen or r["id"] in done or not r["id"].startswith("ITA-"):
