@@ -1,0 +1,9 @@
+org_id,owner_id,list_url,year_ended,quote,quote_offset,list_sha256
+ORG-000714,ORG-000009,https://www.sec.gov/Archives/edgar/data/69488/000119312526092521/mye-ex21.htm,2025-12-31,Buckhorn Inc. Ohio,255,011395ea22046bdacf5bdce85452e75ca5e9a30085aabb8362e94337a480dbc2
+ORG-000919,ORG-000006,https://www.sec.gov/Archives/edgar/data/110621/000119312526312142/rpm-ex21_1.htm,2026-05-31,Key Resin Company Ohio (USA),979,b268cb5a6ea632ca36fec549e8745189c68587b9bbcf97a65f9fc0e2444d2edd
+ORG-001732,ORG-002918,https://www.sec.gov/Archives/edgar/data/97745/000009774526000018/q4202510-kex21sublist.htm,2025-12-31,Thermo Fisher Scientific (Asheville) LLC Delaware,31558,8dd85bb9a15b8dfde1ba08461644791f2d78c23e8bf88473bc2a58052f0f2174
+ORG-001807,ORG-000006,https://www.sec.gov/Archives/edgar/data/110621/000119312526312142/rpm-ex21_1.htm,2026-05-31,The Euclid Chemical Company Ohio (USA),629,b268cb5a6ea632ca36fec549e8745189c68587b9bbcf97a65f9fc0e2444d2edd
+ORG-001908,ORG-000006,https://www.sec.gov/Archives/edgar/data/110621/000119312526312142/rpm-ex21_1.htm,2026-05-31,Tremco CPG Inc. Delaware (USA),3510,b268cb5a6ea632ca36fec549e8745189c68587b9bbcf97a65f9fc0e2444d2edd
+ORG-003173,ORG-000009,https://www.sec.gov/Archives/edgar/data/69488/000119312526092521/mye-ex21.htm,2025-12-31,Elkhart Plastics LLC Indiana,296,011395ea22046bdacf5bdce85452e75ca5e9a30085aabb8362e94337a480dbc2
+ORG-003655,ORG-000006,https://www.sec.gov/Archives/edgar/data/110621/000119312526312142/rpm-ex21_1.htm,2026-05-31,"Legend Brands, Inc. Delaware (USA)",1197,b268cb5a6ea632ca36fec549e8745189c68587b9bbcf97a65f9fc0e2444d2edd
+ORG-005065,ORG-000651,https://www.sec.gov/Archives/edgar/data/1604028/000160402826000019/wms-20260331xex211.htm,2026-03-31,"Infiltrator Water Technologies, LLC Delaware",1568,44ed95541c68828ae1c9203788316503bed4576ee92b5f95dea9f463291d4df2
