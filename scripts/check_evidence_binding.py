@@ -843,21 +843,24 @@ def judge_ita_company(ev, idx, entry=False):
         return "UNINSPECTABLE", "ita_company_form", {}
     if any(year == filed and len(form[field]) >= width for (year, field), width in ITA_CUT.items()):
         return "HELD", "held_for_reading:ita_field_may_be_cut", {}
-    rid, text = ev["record_id"], squash(form["establishment"])
-    oid = idx.sites[rid].get("org_id")
-    own, plant = idx.org_keys(oid), name_key(form["establishment"])
-    if not re.search(r"[a-z]", text) or not ev["claim_detail"].isascii() or not ev["claim_detail"].isprintable():
+    if not re.search(r"[a-z]", squash(form["establishment"])) or not ev["claim_detail"].isascii() or not ev["claim_detail"].isprintable():
         return "HELD", "held_for_reading:ita_establishment_not_read", {}
-    words = plant.split()
-    heads = (" ".join(words[:n]) for n in range(len(words), 0, -1))  # the longest known name at the start decides: "Kestrel Akron" is Kestrel's
-    parents = idx.parent_keys("sites", rid)
-    head = next((k for k in heads if k in own or other_holders(idx, k, oid) or k in parents), None)
-    if head and (head in parents or other_holders(idx, head, oid)):  # also when the operator holds the name too: the filing does not say which company it means
-        return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
-    if plant not in own and (STAND_IN.search(text + " " + form["establishment"].lower())
-                             or any(not {name_key(text[:m.start()]), name_key(text[:m.end()])} & own for m in CORPORATE_FORM.finditer(text))):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
+    if names_another_company(form["establishment"], idx.sites[ev["record_id"]].get("org_id"), idx):
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     return None
+
+
+def names_another_company(establishment, oid, idx):
+    """Whether a filing's plant field may name a firm other than the operator oid, by the names that idx holds."""
+    text, own, plant = squash(establishment), idx.org_keys(oid), name_key(establishment)
+    words = plant.split()
+    heads = (" ".join(words[:n]) for n in range(len(words), 0, -1))  # the longest known name at the start decides: "Kestrel Akron" is Kestrel's
+    parents = idx.parent_keys("organizations", oid)
+    head = next((k for k in heads if k in own or other_holders(idx, k, oid) or k in parents), None)
+    if head and (head in parents or other_holders(idx, head, oid)):  # also when the operator holds the name too: the filing does not say which company it means
+        return True
+    return plant not in own and bool(STAND_IN.search(text + " " + establishment.lower())
+                                    or any(not {name_key(text[:m.start()]), name_key(text[:m.end()])} & own for m in CORPORATE_FORM.finditer(text)))  # "Mundy Support LLC Job 34325": the firm before the form is not ours
 
 
 ITA_ENTRY_WAITS, ITA_MOVE_WAITS = "ita_entry_needs_base", "ita_move_needs_base"
@@ -981,8 +984,11 @@ def ita_move_result(ev, base_idx, idx, as_of=None):
         verdict, reason = strict
     if verdict != "PASS":
         return verdict, reason
-    if ITA_ENTRY_DETAIL["parent"].fullmatch(ev["claim_detail"])["org"] != oid:
+    form = ITA_ENTRY_DETAIL["parent"].fullmatch(ev["claim_detail"])
+    if form["org"] != oid:
         return "FAIL", "ita_move_names_another_company_id"
+    if names_another_company(form["establishment"], oid, base_idx):  # by the names held before the change too: taking a name away hides no conflict
+        return "HELD", "held_for_reading:ita_establishment_names_another_company"
     names, addr = strict_quote_parts(ev)
     if not name_keys(names) & base_idx.org_keys(oid):  # a name this change gives the company proves nothing
         return "HELD", "ita_move_name_not_held_before"
@@ -1000,10 +1006,10 @@ def ita_move_result(ev, base_idx, idx, as_of=None):
 
 
 def ita_move_years(filings, as_of):
-    """Whether filing years, one a row, are the three latest in a row. OSHA takes a year's filings until March and publishes them over the summer, so
+    """Whether filings, each (year, record id), are three filings for the three latest years in a row. OSHA takes a year's filings until March and publishes them over the summer, so
     until September the newest may be the year before last. The batch must use the newest file OSHA has published."""
-    newest = max(filings)
-    return sorted(filings) == [newest - 2, newest - 1, newest] and as_of.year - (1 if as_of.month > 8 else 2) <= newest < as_of.year
+    years, newest = sorted(year for year, _ in filings), max(filings)[0]
+    return len({record for _, record in filings}) == 3 and years == [newest - 2, newest - 1, newest] and as_of.year - (1 if as_of.month > 8 else 2) <= newest < as_of.year
 
 
 # Library directory size_band rows (SCHEMA §1 R13 source 5 and §4.13, v1.22.0). The raw export stays in the private store, so the
@@ -2678,27 +2684,39 @@ def same_page(a, b):
 
 
 def prints_address(site, quote):
-    """Whether a quote prints a site's civic number and first street word, then its city and state, and no other ZIP than the site's."""
-    parts = web_street_parts(site.get("street_address"))
-    city, state = " ".join(street_tokens(site.get("city"))), state_code(site.get("state"))
-    if isinstance(parts, str) or not city or not state or web_street_reason(site["street_address"], quote):
+    """Whether a quote prints a site's whole street line, then its city and state, and no other ZIP than the site's. Only a post office box may stand between
+    the street and the city, and no short number before the civic number ("12-88 Elm St")."""
+    line, city, state = (street_tokens(v) for v in (site.get("street_address"), site.get("city"), site.get("state")))
+    states = [state, *(street_tokens(name) for name, code in STATE_NAMES.items() if code == state_code(site.get("state")))]
+    words = street_tokens(quote)
+    if not line or not city or not state:
         return False
-    other = "|".join(t for n, code in STATE_NAMES.items() for t in (n.lower(), code.lower()) if t != "ne")  # a state or a ZIP before the city ends the address
-    states = "|".join(" ".join(street_tokens(n)) for n in (state, *(n for n, code in STATE_NAMES.items() if code == state)))
-    hits = re.finditer(rf"(?<!\S){re.escape(parts[0])} (?:(?:{"|".join(DIRECTIONS)}|\w) )?{re.escape(parts[1])} (?:(?!(?:{other}|\d{{5}}) )\S+ ){{0,6}}?{re.escape(city)} (?:{states})(?: (?P<zip>\d{{5}}))?(?!\S)",
-                       " ".join(street_tokens(quote)))
-    return any(not hit["zip"] or not zip5(site.get("zip")) or hit["zip"] == zip5(site["zip"]) for hit in hits)
+    for i in range(len(words)):
+        rest = words[i + len(line):]
+        if words[i:i + len(line)] != line or i and re.fullmatch(r"\d{1,4}[a-z]?", words[i - 1]):
+            continue
+        rest = rest[4:] if rest[:3] == ["p", "o", "box"] else rest
+        after = next((rest[len(city) + len(s):] for s in states if rest[:len(city) + len(s)] == city + s), None)
+        if after is not None and not (after and re.fullmatch(r"\d{5}", after[0]) and zip5(site.get("zip")) not in ("", after[0])):
+            return True
+    return False
+
+
+BOX_RUN_ON = re.compile(r"[\s,;]*p\.?\s*o\.?\s*box\b.*", re.I | re.S)  # a street field that runs on into a post office box: "1067 Elm Roadp.O. Box 3"
 
 
 def moved_plant_page_problem(ev, held, now, base_idx, quote):
     """Why a page of its own cannot show that a held plant is another company's (SCHEMA §4.13, v1.24.14; owner ruling 2026-12-28); else ""."""
+    if ev["claim_type"] not in ("parent", "address"):
+        return "a plant that changes company carries only parent and address rows from the new company's page"
     if not base_idx.record("organizations", now["org_id"]):
         return "the plant's new company is not on the base"
     if ev["claim_type"] == "parent" and not ev["claim_detail"].startswith(f"org_id {now['org_id']}; quote: "):
         return "the claim must open with the org_id of the plant's new company"
-    if any(squash(held.get(k)) != squash(now.get(k)) for k in ("city", "state")) or not prints_address(dict(held, zip=now.get("zip")), quote):
-        return "the quote must print the address the plant held before the change"
-    if not prints_address(now, quote):
+    if (street_spelling(BOX_RUN_ON.sub("", held.get("street_address") or "")) != street_spelling(now.get("street_address"))
+            or any(squash(held.get(k)) != squash(now.get(k)) for k in ("city", "state"))):
+        return "the plant's street, city and state must stay as they were, a post office box aside"
+    if not physical_street(now["street_address"]) or not prints_address(now, quote):
         return "the quote must print the plant's address"
     return ""
 
@@ -2755,7 +2773,8 @@ def proof_capture(r, ev, idx, base_idx, archive, observed, *, website_witness=Fa
         return cap
     site_idx = idx if website_witness else base_idx
     site_record = site_idx.record(table, rid)
-    if table == "sites" and ev["claim_type"] in ("parent", "address") and (moved := moved_plant(base_idx, idx, rid)):
+    moved = moved_plant(base_idx, idx, rid) if table == "sites" else None
+    if moved:
         if why := moved_plant_page_problem(ev, *moved, base_idx, norm_space(ev["claim_detail"].partition("quote:")[2])):
             raise ValueError(why)
         site_record = base_record = dict(base_record, org_id=moved[1]["org_id"])  # the page is the new company's, on the website it held before the change
@@ -2763,7 +2782,8 @@ def proof_capture(r, ev, idx, base_idx, archive, observed, *, website_witness=Fa
         raise ValueError("record website differs from base")
     websites = record_websites(site_idx, table, site_record, preserve_path=True)
     if (not any(own_domain(host_path(original, preserve_path=True), website) for website in websites)
-            or not matches_record_page(site_idx, table, site_record, original)):
+            or not matches_record_page(site_idx, table, site_record, original)
+            or moved and not any(website_domain_matches(original, f"https://{host}/{path}") for host, path in websites)):  # "acme.us.com" is not "sundry.us.com"
         raise ValueError("capture not_own_site")
     if not cited_page:
         raise ValueError("capture differs from the row's cited page")
@@ -3405,15 +3425,14 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
                 if any(record != ("sites", ev["record_id"]) and ita_prints(text, form["record"], form["row"], form["year"]) for record, text in filed):
                     verdict, reason = "HELD", "ita_move_filing_cited_for_another_record"
                 else:
-                    moves[ev["record_id"]].append((result, int(form["year"])))
-        elif (result["verdict"] == "PASS" and (ev["record_table"], ev["claim_type"]) == ("sites", "parent") and ita_citation(ev["source_ref"])
-              and moved_plant(base_idx, idx, ev["record_id"])):
-            verdict, reason = "HELD", "ita_move_needs_three_filings"  # the older row form rests on one filing
+                    moves[ev["record_id"]].append((result, (int(form["year"]), form["record"])))
+        elif result["verdict"] == "PASS" and (ev["record_table"], ev["claim_type"]) == ("sites", "parent") and moved_plant(base_idx, idx, ev["record_id"]):
+            verdict, reason = "HELD", "moved_plant_needs_its_page_or_three_filings"  # one filing, inspection or registry line of any agency moves no plant
         else:
             continue
         result.update(verdict=verdict, reason=reason)
     for rows_of_plant in moves.values():
-        if not ita_move_years([year for _, year in rows_of_plant], as_of or date.today()):
+        if not ita_move_years([filing for _, filing in rows_of_plant], as_of or date.today()):
             for result, _ in rows_of_plant:
                 result.update(verdict="HELD", reason="ita_move_needs_three_filings")
     return [f"{oid}: filing variant addition has {'no matching' if not matched[oid, alias] else 'more than one'} evidence row"

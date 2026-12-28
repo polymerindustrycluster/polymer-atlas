@@ -1426,7 +1426,7 @@ class WebProofs(unittest.TestCase):
         self.assert_held("record website differs from base")
         self.fetch.assert_not_called()
 
-    def moved_plant(self, claim="parent", *, text=None, quote="Our plants: 88 Quillfeather Avenue, Suite 2, Akron, OH 44305 and Erie, PA", old=None, now=None):
+    def moved_plant(self, claim="parent", *, text=None, quote="Our plants: 88 Quillfeather Avenue, Akron, OH 44305 and Erie, PA", old=None, now=None):
         """A held plant goes from ORG-T9 to ORG-T1, on a page of ORG-T1 that prints its address."""
         plant = dict(site_id="S-T1", org_id="ORG-T9", site_name="Akron plant", street_address="88 Quillfeather Ave", city="Akron", state="OH", zip="44305")
         self.base_tables["sites_*.csv"] = [dict(plant, **(old or {}))]
@@ -1449,22 +1449,47 @@ class WebProofs(unittest.TestCase):
         self.assertEqual(self.run_gate()[0], 0)
 
     def test_a_page_that_does_not_show_the_plant_moves_nothing(self):
-        before, printed = "the quote must print the address the plant held before the change", "the quote must print the plant's address"
-        other = "Our plants: 90 Quillfeather Avenue, Akron, OH 44305 and Erie, PA"
+        kept, printed = "the plant's street, city and state must stay as they were", "the quote must print the plant's address"
+        both = "Our plants: 88 Quillfeather Ave, Akron, OH 44305 and 90 Elm Street, Akron, OH 44305"
+        at = lambda address: dict(quote=f"Our plants: {address}")
         for kw, why in (
             (dict(text="org_id ORG-T2"), "must open with the org_id"), (dict(text="operator"), "must open with the org_id"), (dict(text="org_id ORG-T1 and ORG-T2"), "must open with the org_id"),
-            (dict(quote="Our plants are in Akron, OH and in Erie, PA."), before), (dict(quote=other), before),
-            (dict(quote="Our plants: 88 Quillfeather Avenue, Erie, PA 16501 and Akron, OH 44305"), before),  # the street of one plant, the city of another
-            (dict(quote="Our plants: 88 Quillfeather Avenue, Dayton, OH; 2 Elm St, Akron, OH"), before),
-            (dict(quote="Our plants: 88 Old Quillfeather Avenue, Akron, OH and 88 Quillfeather Avenue, Erie, PA"), before),
-            (dict(quote="Our plants: 88 Quillfeather Avenue, Akron, OH 44310"), before), (dict(quote="Our plant at 88 Quillfeather Avenue makes seals."), before),
-            (dict(quote=other, now=dict(street_address="90 Quillfeather Ave")), before),  # another plant of the company in the same city
-            (dict(now=dict(city="Erie", state="PA", zip="")), before), (dict(old=dict(street_address="")), before), (dict(old=dict(street_address="PO Box 3")), before),
-            (dict(now=dict(street_address="90 Quillfeather Ave")), printed), (dict(now=dict(street_address="")), printed)):
+            (dict(quote="Our plants are in Akron, OH and in Erie, PA."), printed), (at("90 Quillfeather Avenue, Akron, OH 44305 and Erie, PA"), printed),
+            (at("88 Quillfeather Road, Akron, OH 44305"), printed), (at("88 Quillfeather Avenue NW, Akron, OH 44305"), printed), (at("88 East Quillfeather Avenue, Akron, OH 44305"), printed),
+            (at("88 Quillfeather Avenue, Suite 2, Akron, OH 44305"), printed), (at("12-88 Quillfeather Avenue, Akron, OH 44305"), printed), (at("88 Quillfeather Avenue Extension, Akron, OH"), printed),
+            (at("88 Quillfeather Avenue, Erie, PA 16501 and Akron, OH 44305"), printed),  # the street of one plant, the city of another
+            (at("88 Quillfeather Avenue, Dayton, OH; 2 Elm St, Akron, OH"), printed), (at("88 Quillfeather Avenue, Akron, PA"), printed),
+            (at("88 Quillfeather Avenue, Akron, OH 44310"), printed), (dict(quote="Our plant at 88 Quillfeather Avenue makes seals."), printed),
+            (dict(quote=both, now=dict(street_address="90 Elm Street")), kept),  # both plants on one page: the move still swaps one for the other
+            (dict(now=dict(street_address="88 Quillfeather Road")), kept), (dict(old=dict(street_address="88 Quillfeather Ave NW")), kept),
+            (dict(now=dict(city="Erie", state="PA", zip="")), kept), (dict(old=dict(street_address="")), kept), (dict(old=dict(street_address="PO Box 3")), kept), (dict(now=dict(street_address="")), kept),
+            (dict(old=dict(street_address=""), now=dict(street_address="")), printed)):
             with self.subTest(**kw):
                 self.moved_plant(**kw)
                 self.assert_held(why)
                 self.fetch.assert_not_called()
+
+    def test_a_page_may_print_the_address_in_other_forms(self):
+        for address in ("88 Quillfeather Ave Akron Ohio", "88 QUILLFEATHER AVE. P.O. Box 160 Akron, OH 44305-1234", "2 Elm St, Erie, PA 16501 88 Quillfeather Avenue, Akron, OH"):
+            self.moved_plant(quote=f"Our plants: {address}")
+            code, out = self.run_gate()
+            self.assertEqual((code, "web_proof_replayed" in out), (0, True), out)
+
+    def test_two_companies_under_one_public_suffix_are_not_one_website(self):
+        self.moved_plant()
+        path = self.tree / "data/organizations_OH.csv"
+        path.write_text(path.read_text().replace("acmepolymer.example", "acme.us.com"))
+        self.base_orgs = [dict(r, website=r["website"].replace("acmepolymer.example", "acme.us.com")) for r in self.base_orgs]
+        for url, want in (("https://acme.us.com/about", 0), ("https://sundry.us.com/about", 1)):
+            self.ev["source_ref"] = url
+            self.proof.update(capture=url, claim_sha256=b.claim_sha256(self.ev))
+            code, out = self.run_gate()
+            self.assertEqual((code, "not_own_site" in out), (want, bool(want)), out)
+
+    def test_a_shared_website_lets_no_other_claim_through(self):
+        self.moved_plant("scope")
+        self.base_orgs = [dict(r, website="https://acmepolymer.example/") for r in self.base_orgs]
+        self.assert_held("carries only parent and address rows")
 
     def test_a_moved_plants_page_must_be_the_new_companys_as_held_before(self):
         for url in ("https://sundry.example/about", "https://other.example/about"):  # the company it leaves, or a stranger
@@ -1484,7 +1509,7 @@ class WebProofs(unittest.TestCase):
         self.base_orgs = keep
         for claim in ("scope", "activity"):  # the ruling covers the company and the address
             self.moved_plant(claim)
-            self.assert_held("record website differs from base")
+            self.assert_held("carries only parent and address rows")
 
     def test_record_absent_from_base_is_held(self):
         self.base_orgs = []
@@ -2914,14 +2939,22 @@ class ItaMoveRoute(unittest.TestCase):
         for years in ((2025,), (2024, 2025), (2022, 2024, 2025), (2022, 2023, 2025), (2025, 2025, 2024), (2024, 2024, 2025), (2023, 2024, 2025, 2025), (2022, 2023, 2024), (2019, 2020, 2021)):
             self.assertEqual(self.years(*years), {self.SHORT}, years)
         self.assertEqual(self.gate(as_of=(2027, 9, 1)), {self.SHORT})  # by then the newer year is out
-        self.assertFalse(b.ita_move_years([2023, 2024, 2025], b.date(2025, 12, 28)))  # a year that has not ended
+        self.assertFalse(b.ita_move_years([(2023, "11"), (2024, "12"), (2025, "13")], b.date(2025, 12, 28)))  # a year that has not ended
+        self.assertEqual(self.each(record=2909204), {self.SHORT})  # one filing under three years
         rows = [self.filing(2023, company="Kestrel Molding LLC"), self.filing(2024), self.filing(2025)]  # one year names the company we list now
         self.assertEqual(self.gate(rows), {("FAIL", "name_not_held"), self.SHORT})
 
-    def test_one_older_style_row_does_not_move_a_plant(self):
+    def test_no_single_record_moves_a_plant(self):
         row = self.filing(2025, detail=f"org_id O-ONE; quote: Harbor Rubber Products Inc, {ItaCompanyRoute.ADDR}")
-        self.assertEqual(self.gate([row]), {self.SHORT})
-        self.assertEqual(self.gate([row], base_site=dict(org_id="O-ONE")), {("PASS", "")})  # a plant that stays reads as before
+        for cells in ({}, dict(source_ref="OSHA inspection 12345678 opened 2025-07-01", observed_date="2025-07-01")):  # the older row form, and another OSHA source
+            for kw in ({}, dict(base_orgs=[self.OLD])):
+                self.assertEqual(self.gate([dict(row, **cells)], **kw), {("HELD", "moved_plant_needs_its_page_or_three_filings")}, cells)
+            self.assertEqual(self.gate([dict(row, **cells)], base_site=dict(org_id="O-ONE")), {("PASS", "")}, cells)  # a plant that stays reads as before
+
+    def test_taking_a_name_away_hides_no_conflict(self):
+        rows = [self.filing(y, plant="Kestrel Akron") for y in (2023, 2024, 2025)]
+        for after in (dict(self.OLD, trade_names=""), dict(self.OLD, legal_name="Evans Works", trade_names="")):
+            self.assertEqual(self.gate(rows, orgs=[self.NEW, after], base_orgs=[self.NEW, self.OLD]), {("HELD", "held_for_reading:ita_establishment_names_another_company")})
 
     def test_the_filing_must_name_the_new_company_at_the_held_address(self):
         for cells, want in (

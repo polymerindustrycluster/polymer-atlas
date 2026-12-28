@@ -223,7 +223,10 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    that the open findings go to the owner. Through 2026-12-31, a docs-only
    PR at the cap gets one more regression round from the refusing family
    without an owner question (owner ruling 2026-12-02 07:33). If that
-   round still refuses, the findings go to the owner. A change to reviewed content needs
+   round still refuses, the findings go to the owner. When the reviewers of a
+   data PR find no fault in the data and only a gap in the batch's own checking
+   script, the builder may take up to two more rounds after the cap without an
+   owner question (owner ruling 2026-12-28). A change to reviewed content needs
    a new approval from every required family, not only the one that refused;
    a merge of `main` that leaves the change identical keeps the approvals
    (owner ruling 2026-12-26). Every finding is marked BLOCKING (a defect that reaches data or
