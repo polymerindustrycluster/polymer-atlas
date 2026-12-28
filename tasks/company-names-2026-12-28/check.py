@@ -5,7 +5,7 @@
 
 Reads the OSHA file and the held evidence rows again, builds the change from the base commit and compares every file in data/ byte for byte, reads the finished tables without the builder,
 then plants errors and must refuse each one. DIR is the atlas store."""
-import argparse, hashlib, importlib.util, sys, tempfile
+import argparse, importlib.util, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -21,16 +21,6 @@ RIGHT = {  # stated here again, not read from the builder
     "ORG-002629": "Brentwood Industries, Inc.", "ORG-002709": "Finzer Roller, Inc.", "ORG-006180": "American Sealants, Inc.", "ORG-006218": "SpillTech Environmental, Inc.",
 }
 INPUT = "raw/osha/2026-11-22-archive-snapshot/raw/ita/ITA_300A_Summary_Data_2025_partial.csv"
-
-
-def verified(text, store, into):
-    """INPUTS.sha256 names exactly OSHA's file for 2025. It is read once, held to its checksum and copied; everything after this reads only the copy."""
-    require([x.split("  ")[1:] for x in text.splitlines()] == [[INPUT]], "INPUTS.sha256 does not name the one file, once")
-    raw = (store / INPUT).read_bytes()
-    require(hashlib.sha256(raw).hexdigest() == text.split()[0], INPUT + ": not the file that was read")
-    (into / INPUT).parent.mkdir(parents=True, exist_ok=True)
-    (into / INPUT).write_bytes(raw)
-    return into
 
 
 def facts(base, head):
@@ -63,11 +53,11 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         listed = (HERE / "INPUTS.sha256").read_text()
-        store = verified(listed, a.store, t / "store")
+        require(N.OSHA == INPUT, "the builder reads another file")
         base, head, built = tree(a.base, t / "base"), tree("HEAD", t / "head"), tree(a.base, t / "built")
-        every = B.rows_of(Path(INPUT).name, (store / INPUT).read_bytes())
-        require(len(every) == F.FILED[Path(INPUT).name], "not the filings that were counted by line")
-        rows = N.packet(store, base)
+        filed = N.filings(listed, a.store)  # the only read of the file: everything after this uses these rows
+        require(len(filed) == F.FILED[Path(INPUT).name], "not the filings that were counted by line")
+        rows = N.packet(filed, base)
         J.write(t / "packet.csv", N.PACKET, rows)
         require((t / "packet.csv").read_bytes() == (HERE / "packet.csv").read_bytes(), "packet.csv: not what the builder writes")
         require({r["org_id"]: r["new_name"] for r in rows} == RIGHT, "not the nine names stated")
@@ -77,7 +67,7 @@ def main():
         require(want == files(head), "data/ differs from the rebuild")
         require(N.apply(built, rows) == 0 and files(built) == want, "a second run changes something")
 
-        planted, near = 0, [f for f in every if f["id"] in {r["proof"] for r in rows}]
+        planted = 0
 
         def refuse(why, act):
             nonlocal planted
@@ -101,20 +91,23 @@ def main():
 
         def chosen(oid, filing=None, **new):
             """The builder's choice, or one OSHA filing, changed."""
-            was, read = N.NAMES[oid], B.rows_of
+            was = N.NAMES[oid]
             old, name, proof = was
             N.NAMES[oid] = (old, new.pop("name", name), new.pop("proof", proof))
-            B.rows_of = lambda *_: [f | (new if f["id"] == filing else {}) for f in near]
             try:
-                N.packet(store, base)
+                N.packet(filed | ({filing: filed[filing] | new} if filing else {}), base)
             finally:
-                N.NAMES[oid], B.rows_of = was, read
+                N.NAMES[oid] = was
 
-        refuse("does not name the one file", lambda: verified(listed * 2, a.store, t / "x"))
-        refuse("not the file that was read", lambda: verified("0" * 64 + listed[64:], a.store, t / "x"))
+        for bad in (listed * 2, "", listed.replace("  ", " elsewhere.csv  "), listed.replace("\n", " elsewhere.csv\n"), listed.replace("  ", "  elsewhere/")):  # a second path anywhere in the list
+            refuse("does not name the one file", lambda: N.filings(bad, a.store))
+        refuse("not the file that was read", lambda: N.filings("0" * 64 + listed[64:], a.store))
+        refuse("gives another legal form", lambda: chosen("ORG-006218", "3235912", company_name="SpillTech Environmental, LLC"))
         for oid, name in RIGHT.items():
             proof = N.NAMES[oid][2]
             refuse("does not give the name", lambda: chosen(oid, name="Another Company, Inc."))
+            if name != "Precise Plastics, Inc.":  # its page gives no legal form (README)
+                refuse("gives another legal form", lambda: chosen(oid, name=" ".join(name.replace(",", "").split()[:-1]) + " Ltd."))
             refuse(oid + ": not the name stated", lambda: damaged(oid, legal_name="Another Company, Inc."))
             refuse(oid + ": the old label", lambda: damaged(oid, trade_names="Another label"))
             refuse(oid + ": its note", lambda: damaged(oid, notes="Renamed."))
