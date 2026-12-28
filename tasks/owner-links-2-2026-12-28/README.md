@@ -35,7 +35,7 @@ Micro-Poise's record carries an old note that calls the held Ametek a former pla
 
 ## Replay
 
-With Python 3.12 or later, `python3 -B check.py --base <the commit before this one> --pages DIR` reads the four saved pages and the reader's packet and answers by checksum and rebuilds `data/`. DIR is `provenance/owner-links-2-2026-12-28/` in the store.
+With Python 3.12 or later, `python3 -B tasks/owner-links-2-2026-12-28/check.py --base <the commit on main that this change starts from> --pages DIR` reads the four saved pages and the reader's packet and answers by checksum and rebuilds `data/`. DIR is `provenance/owner-links-2-2026-12-28/` in the store.
 
 ## Not checked
 

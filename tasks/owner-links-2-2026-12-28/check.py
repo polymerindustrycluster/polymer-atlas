@@ -53,6 +53,21 @@ def side(path, text=None):
     return body
 
 
+INPUTS = ["ORG-002556.html", "ORG-003516.html", "ORG-003635.html", "ORG-004840.html", "reader-answers.txt", "reader-packet.md"]
+
+
+def verified(text, pages, into):
+    """INPUTS.sha256 names exactly these six files, once each. Each is read once, held to its checksum and copied, and the check reads only the copies."""
+    lines = [line.split("  ") for line in text.splitlines()]
+    require([x[1:] for x in lines] == [["provenance/owner-links-2-2026-12-28/" + n] for n in INPUTS], "INPUTS.sha256 does not name the four pages and the two reading files, once each")
+    Path(into).mkdir(exist_ok=True)
+    for (digest, _), name in zip(lines, INPUTS):
+        raw = (pages / name).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == digest, name + ": not the file that was read")
+        (Path(into) / name).write_bytes(raw)
+    return Path(into)
+
+
 COLUMNS = ["item", "org_id", "owner_id", "used", "line", "verdict", "reason", "reader", "read_on"]
 
 
@@ -62,7 +77,7 @@ def readings(read, rows, asked, answers):
     require([" | ".join((r["item"], r["verdict"], r["reason"])) for r in read] == answers.splitlines() and len({r["org_id"] for r in read}) == len(read) == 10, "readings.csv is not the saved answers, one for each company")
     shown = dict(part.split("\n", 1) for part in asked.split("\n### ")[1:])
     for r in read:
-        require(r["org_id"] and r["owner_id"] and r["line"] and r["line"] in shown[r["item"]] and r["used"] in ("yes", "no") and (r["reader"], r["read_on"]) == ("gemini-helium-high", L.DAY), r["org_id"] + ": not the line, reader or day of the reading")
+        require(all(r[k].strip() for k in ("org_id", "owner_id", "line")) and r["line"] in shown[r["item"]] and r["used"] in ("yes", "no") and (r["reader"], r["read_on"]) == ("gemini-helium-high", L.DAY), r["org_id"] + ": not the line, reader or day of the reading")
     used = [r for r in read if r["used"] == "yes"]
     require(sorted((r["org_id"], r["owner_id"]) for r in used) == [(r["org_id"], r["owner_id"]) for r in rows], "the used readings are not the links")
     for r, p in zip(sorted(used, key=lambda r: r["org_id"]), rows):
@@ -77,14 +92,12 @@ def main():
     git = lambda *x: subprocess.run(["git", *x], cwd=ROOT, check=True, capture_output=True, text=True).stdout
     require(not git("status", "--porcelain"), "the working tree is not clean, and this check reads HEAD")
     require(not [p for p in git("diff", "--name-only", a.base + "...HEAD").split() if p.startswith(("scripts/", "tasks/owner-links-2026-12-27/"))], "scripts/ or the first batch differs from the base")
-    inputs = dict(reversed(line.split("  ")) for line in (HERE / "INPUTS.sha256").read_text().splitlines())
-    require({Path(p).stem for p in inputs} == set(M.LISTS) | set(L.PAGES) | {"reader-packet", "reader-answers"}, "INPUTS.sha256 does not name the four pages and the two reading files")
-    for path, digest in inputs.items():
-        require(hashlib.sha256((a.pages / Path(path).name).read_bytes()).hexdigest() == digest, path + ": not the file that was read")
     with tempfile.TemporaryDirectory() as t:
         base, head, built = tree(a.base, t + "/base"), tree("HEAD", t + "/head"), tree(a.base, t + "/built")
-        rows, proof, read = L.packet(a.pages), side(HERE / "BINDING_PROOF.csv"), side(HERE / "readings.csv")
-        asked, answers = ((a.pages / n).read_text(encoding="utf-8") for n in ("reader-packet.md", "reader-answers.txt"))
+        listed = (HERE / "INPUTS.sha256").read_text(encoding="utf-8")
+        pages = verified(listed, a.pages, t + "/pages")
+        rows, proof, read = L.packet(pages), side(HERE / "BINDING_PROOF.csv"), side(HERE / "readings.csv")
+        asked, answers = ((pages / n).read_text(encoding="utf-8") for n in ("reader-packet.md", "reader-answers.txt"))
         require(rows == side(HERE / "packet.csv"), "packet.csv is not what the pages give")
         facts(base, head, rows, proof)
         readings(read, rows, asked, answers)
@@ -118,13 +131,16 @@ def main():
             keep = L.PAGES[kid]
             L.PAGES[kid] = (keep[0], keep[1], keep[2], new["quote"])
             try:
-                L.packet(a.pages)
+                L.packet(pages)
             finally:
                 L.PAGES[kid] = keep
 
         one = rows[0]
         shard = M.orgs(head)[one["org_id"]][0].name
         on = lambda key, i, **new: lambda r: r | new if r[key] == i else r
+        for bad in (listed.replace("reader-answers.txt", "reader-answers.md"), "0" * 64 + "  provenance/owner-links-2-2026-12-28/reader-answers.txt\n" + listed):
+            refuse("once each", lambda: verified(bad, a.pages, t + "/again"))
+        refuse("reader-answers.txt: not the file that was read", lambda: verified(listed.replace(hashlib.sha256(answers.encode()).hexdigest(), "0" * 64), a.pages, t + "/again"))
         refuse("the sentence 0 times", lambda: page("ORG-003635", quote="Chem-tainer was acquired in late 2019 by Snyder Industries"))
         refuse("questions the ownership", lambda: L.apply(built, [one | {"org_id": "ORG-002390", "owner_id": "ORG-002882"}]))  # Technetics: the plant was sold
         refuse("questions the ownership", lambda: L.apply(built, [one | {"org_id": "ORG-004817", "owner_id": "ORG-002440"}]))  # 3form: its owner's record holds a plant that AHF bought
@@ -151,6 +167,7 @@ def main():
         refuse("not the saved answers", reads([read[spot] | {"verdict": "SOLD"}, *read]))
         refuse("not the line, reader or day", reads(swap(line="Another company")))
         refuse("not the line, reader or day", reads([r | {"owner_id": ""} if r["used"] == "no" else r for r in read]))
+        refuse("not the line, reader or day", reads([r | {"owner_id": " "} if r["used"] == "no" else r for r in read]))
         refuse("not the line, reader or day", reads(swap(read_on="2018-12-28")))
         refuse("did not call this line owned", reads(swap(line=read[spot]["line"][:20])))
         refuse("did not call this line owned", reads(swap(verdict="SOLD"), answers.replace(read[spot]["item"] + " | OWNED", read[spot]["item"] + " | SOLD")))
