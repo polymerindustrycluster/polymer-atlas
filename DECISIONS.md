@@ -1728,3 +1728,12 @@ Asked as multiple choice. The text after each quoted answer is a summary.
    or quote. The question put the change at 105 rows at eight labs. The rows change in their own pull request.
 
 **Decided by:** the repo owner, in session, 2026-12-27.
+
+## 2026-12-27 · Owner ruling: OSHA filings that give a company another name
+
+- **Decision:** "Same name or same street (Recommended)", asked as multiple choice. 175 confirmed plants waited because the name on the OSHA filing is not the company's name as read on its website. A plant may load when the
+  two names match apart from the legal form ("LLC"), the town or the word "plant", or when the company's own page shows the same street and a second AI family agrees that it is one company. The filed name is then listed as
+  another name for the company. SCHEMA v1.24.12.
+- **The risk the owner was told:** a parent's name could land on a subsidiary. So the second reader also gets planted parents and strangers, and a filing that names an owner stays held.
+- **How it is applied:** new companies first. For companies that the Atlas already holds, the evidence gate must learn the rule, in its own pull request.
+- **Decided by:** the repo owner, in session, 2026-12-27.

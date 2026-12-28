@@ -66,6 +66,7 @@ SUPPLEMENT = ROOT / "tasks/pic18-activity-supplement-2026-12-12"
 SIZED = ROOT / "tasks/sized-plant-activity-2026-12-25"
 NEW_PLANTS = ROOT / "tasks/osha-plants-1-2026-12-27"
 NEW_PLANTS_2 = ROOT / "tasks/osha-plants-2-2026-12-27"
+NEW_PLANTS_3 = ROOT / "tasks/osha-plants-3-2026-12-27"
 DEFAULTS = {
     "inspection": (
         (INSPECTION, "b0539e3ffe75d70c63b7050f86de01e61ac4bcede4ef8236ec528b170ca4acbf"),
@@ -73,6 +74,7 @@ DEFAULTS = {
         (SIZED / "supplement_inspection.csv", "8d84edcb1b3fbdc9ce648314e2b9402f2acba70cf6f7ff7428491ad4d5a41ff5"),
         (NEW_PLANTS / "supplement_inspection.csv", "c9ecb094141f315af443064751d99a75609444651e00c1e325a64d8b8a4302f1"),
         (NEW_PLANTS_2 / "supplement_inspection.csv", "5540bb82e9b1d96703e35997db2c12ff83e2823ff65db7e71b4521dee3ff0bc6"),
+        (NEW_PLANTS_3 / "supplement_inspection.csv", "171ebfefc5ca8e92698c13ae90625c73d9c891bf43dae1e05836c21569fb8ba0"),
     ),
     "ita": (
         (ITA, "12329ea6f4c6b963f328c1d6db2aa2328ba1e9ee9aaaa7f5c51fffbf6c1e7ecc"),
@@ -80,6 +82,7 @@ DEFAULTS = {
         (SIZED / "supplement_ita.csv", "2639b7eef94961bf7367181bc675324c893f5839090168bcb232984f0bd29b9d"),
         (NEW_PLANTS / "supplement_ita.csv", "b441829a206c2a96e9edab7f1e14d18fb0cf42386fd8acc8069f4e43812be603"),
         (NEW_PLANTS_2 / "supplement_ita.csv", "7e6058ce3f6dd884c0214f4f267b22db1961d08682c6717231ed0c697b9863d2"),
+        (NEW_PLANTS_3 / "supplement_ita.csv", "9ac693c7b03c9bdd767f60a2944a3fa6d55339fef3a119bc3c0cf725d73f1dc8"),
     ),
 }
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")

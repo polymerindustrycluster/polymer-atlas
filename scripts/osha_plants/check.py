@@ -49,7 +49,7 @@ def inputs(store, folders):
     for f in folders:
         sealed(f)
     return [f"{h}  {name}" for _, name, h in B.sealed(store).values()] + [f"{digest(f / 'SHA256SUMS')}  raw/company-websites/{f.name}/SHA256SUMS" for f in folders] + [
-        f"{digest(p)}  {p.relative_to(B.ROOT)}" for p in (*(B.HERE / n for n in INPUTS), B.VISITS, B.FIPS)]
+        f"{digest(p)}  {p.relative_to(B.ROOT)}" for p in (*(B.HERE / n for n in INPUTS), *[B.NAMED] * B.NAMED.exists(), B.VISITS, B.FIPS)]
 
 
 def same_files(a, b):
@@ -131,6 +131,37 @@ def plants(packet, sites, evidence, checked, held, orgs, reread, filers=()):
         require(("unchecked or not settled for the Atlas" in o["notes"]) == (others[mine[0][0]] + 1 > len(mine)), oid + ": the note on other addresses is missing or wrong")
 
 
+def names_say(names, checked, folders):
+    """The saved pages, read again now, show the names that names.csv says."""
+    require([r["on_page"] for r in names] == P.names_on(folders, checked, names), "the saved pages do not show the names that names.csv says")
+
+
+def renamed(packet, evidence, orgs, names, reread, checked):
+    """A new company that goes by another name than its filing's (owner ruling 2026-12-27; SCHEMA 4.13, v1.24.12): the filed name is on its record, a reader of another model family than the builder's
+    called the two one company, and either the names differ only in form, town or plant or the company's page shows the filed street. A name that the company's pages do not show is not its own, and a reader's no always stands."""
+    read, page, company, first, n = {r["id"]: r for r in names}, {r["id"]: r for r in reread}, {o["org_id"]: o for o in orgs}, {r["id"]: r["company_name"] for r in checked}, 0
+    require(len(read) == len(names), "a plant is in names.csv twice")
+    for p in packet:
+        require(p["id"] not in read or read[p["id"]]["company_field"] == "SAME", p["site_id"] + ": a reader said that the filed name is not this company")
+        if not (o := company.get(p["org_id"])):
+            continue
+        said = re.search(r"company_name: (.*?); establishment_name: (.*?); address: ", next(e["claim_detail"] for e in evidence if e["record_id"] == p["site_id"]))
+        held = [n for n in (o["legal_name"], *o["trade_names"].split(";")) if n]
+        require(B.A.name_key(said[1]) in map(B.A.name_key, held), p["site_id"] + ": the filed name is not on the company's record")
+        if p["id"] not in read and {B.readable(said[1]), B.short(B.readable(said[1]))} >= set(held):   # the filed name and nothing else, and no second reading
+            require(B.A.name_key(first[p["id"]]) == B.A.name_key(said[1]), p["site_id"] + ": the readers looked at another name")
+            continue
+        r, n = read.get(p["id"], {}), n + 1
+        require(r and (r["company_name"], r["establishment_name"]) == said.groups() and r["company_field"] == "SAME" and re.match(r"(?:Google|OpenAI) ", r["reader"]) and len(r["why"]) >= 25, p["site_id"] + ": no second family says that the filed name is this company")
+        require(B.readable(said[1]).casefold() in map(str.casefold, held) and f"the filing calls it {B.readable(said[1])};" in o["notes"], p["site_id"] + ": the record does not give the name as filed")
+        own = [x for x in r["own_names"].split(";") if x]
+        require(all(x in first[p["id"]] for x in own), p["site_id"] + ": an own name that the first readers did not give")
+        require(own and set(own) <= set(r["on_page"].split(";")), p["site_id"] + ": the company's pages do not show an own name")
+        require(o["legal_name"] in own and set(held) <= {*own, *map(B.short, own), B.readable(said[1])}, p["site_id"] + ": a name that nobody read")
+        require(page[p["id"]]["street"] or B.apart(said[1], p) in {B.apart(x, p) for x in own} - {""}, p["site_id"] + ": another name, and the page does not show the filed street")
+    return n
+
+
 def filed(evidence, store):
     """Each cited row, read again from OSHA's file by its place in it."""
     files, want = {name: path for path, name, _ in B.sealed(store).values()}, defaultdict(dict)
@@ -198,8 +229,7 @@ def planted(packet, sites, evidence, checked, held, orgs, reread):
     for label, new in (("do not bear out", dict(place="not_on_page")), ("do not bear out", dict(makes="page_not_read")), ("do not bear out", dict(other_street="yes")), ("another ZIP", dict(street="shown", zips="99999"))):
         refuse(label, plants, packet, sites, evidence, checked, held, orgs, swap(reread, page, **new))
     refuse("do not bear out", plants, packet, sites, evidence, checked, held, orgs, reread[:page] + reread[page + 1:])
-    bare = next(r["id"] for r in reread if not r["street"] and r["id"] in {x["id"] for x in packet})   # its page names the town only
-    refuse("which plant in town", plants, packet, sites, evidence, checked, held, orgs, reread, [r | {"other_in_town": "9 elm"} if r["id"] == bare else r for r in B.table(B.HERE / "filers.csv")])
+    refuse("which plant in town", plants, packet, sites, evidence, checked, held, orgs, swap(reread, page, street=""), [r | {"other_in_town": "9 elm"} if r["id"] == p["id"] else r for r in B.table(B.HERE / "filers.csv")])
     refuse("not the readers'", plants, swap(packet, 0, place_quote="Visit our plant"), sites, evidence, checked, held, orgs, reread)
     refuse("county of another state", plants, packet, swap(sites, 0, county="Maui" if s["state"] != "HI" else "Summit"), evidence, checked, held, orgs, reread)
     refuse("office or warehouse", plants, packet, sites, [e | {"claim_detail": re.sub(r"establishment_name: .*?; address:", "establishment_name: Acme Warehouse; address:", e["claim_detail"])} if e["record_id"] == s["site_id"] else e for e in evidence], checked, held, orgs, reread)
@@ -208,11 +238,12 @@ def planted(packet, sites, evidence, checked, held, orgs, reread):
     first_org = next(i for i, o in enumerate(orgs) if o["org_id"] == lone["org_id"])
     refuse("packet does not name", plants, swap(packet, n, new_org=""), sites, evidence, checked, held, orgs, reread)
     refuse("note on other addresses", plants, packet, sites, evidence, checked, held, [o | {"notes": ""} for o in orgs], reread)
-    twice = next(o for o, k in Counter(s["org_id"] for s in sites).items() if k > 1)   # a company with several plants
-    a, b = [s["site_id"] for s in sites if s["org_id"] == twice][:2]
+    twice = next((o for o, k in Counter(s["org_id"] for s in sites).items() if k > 1), "")   # a company with several plants, where the batch has one
+    a, b = [s["site_id"] for s in sites if s["org_id"] == twice][:2] if twice else (sites[n]["site_id"], next(s["site_id"] for i, s in enumerate(sites) if i != n))
     cited = {x: next(e["source_ref"] for e in evidence if e["record_id"] == x) for x in (a, b)}
-    refuse("two plants share a filing", plants, packet, sites, [e | {"source_ref": cited[a]} if e["record_id"] == b else e for e in evidence], checked, held, orgs, reread)
-    refuse("its first plant's filing", plants, packet, sites, [e | {"source_ref": cited[b]} if e["record_id"] == twice and e["claim_type"] == "liveness" else e for e in evidence], checked, held, orgs, reread)
+    if twice:
+        refuse("two plants share a filing", plants, packet, sites, [e | {"source_ref": cited[a]} if e["record_id"] == b else e for e in evidence], checked, held, orgs, reread)
+    refuse("its first plant's filing", plants, packet, sites, [e | {"source_ref": cited[b]} if e["record_id"] == (twice or lone["org_id"]) and e["claim_type"] == "liveness" else e for e in evidence], checked, held, orgs, reread)
     refuse("head office or website", plants, packet, sites, evidence, checked, held, swap(orgs, first_org, hq_state="OH"), reread)
     refuse("outside the batch", plants, packet, sites, [e for e in evidence if e["record_id"] != lone["org_id"]], checked, held, orgs, reread)
     refuse("missing or doubled", plants, packet, sites, [e for e in evidence if (e["record_id"], e["claim_type"]) != (lone["org_id"], "scope")], checked, held, orgs, reread)
@@ -224,10 +255,12 @@ def planted(packet, sites, evidence, checked, held, orgs, reread):
         checked[mine] | dict(id=f"X{n}", second_family_reason="The page says that it makes this here.") for n in range(4)], reread + [{"id": f"X{n}", "makes": "found", "place": "found"} for n in range(4)])
     refuse("notes are published", readings, checked, swap(reread, page, place="page_not_read"))
     refuse("notes are published", readings, checked, swap(reread, page, makes="not_on_page"))
-    unread = next(n for n, r in enumerate(checked) if r["id"] not in {x["id"] for x in reread})   # no script found its quotes on a page
+    unread = [r for r in reread if r["id"] != p["id"]]   # as if no script had found its quotes on a page
+    blank = {k: "" for k, _ in B.SEEN}
+    readings(swap(checked, mine, **blank), unread)
     for verdict in sorted(GRAMMAR):
-        for k, _ in B.SEEN:
-            refuse("notes are published", readings, swap(checked, unread, verdict=verdict, fact="x", **{k: "We make plastic parts here."}))
+        for k in blank:
+            refuse("notes are published", readings, swap(checked, mine, **blank | {"verdict": verdict, "fact": "x", k: "We make plastic parts here."}), unread)
 
 
 def refuse(label, test, *args):
@@ -251,6 +284,11 @@ def rules():
         require(B.telling(B.A.name_key(name), town) is same, name + ": a place or trade word was misread as a company")
     for note, found in (("may have closed or moved", True), ("131 layoffs from February", True), ("a WARN notice", True), ("a bottle closure plant", True), ("near the lake, enclosed yard", False)):
         require(bool(B.CLOSING.search(note)) is found, "a closing note was misread: " + note)
+    with tempfile.TemporaryDirectory() as tmp:
+        page = Path(tmp, "1.html")
+        page.write_text("<p>We ship pallets.</p><!-- <p>We mold plastic parts here.</p> -->")
+        said = P.text_of({"path": page, "file": page.name, "sha256": digest(page)})
+        require("We ship pallets." in said and "mold" not in said, "words that a page hides in a comment were read")
     size = lambda n, c="2": B.band(dict(annual_average_employees=n, size=c, year="2025"))
     require([size("49"), size("50"), size("0"), size(""), size("300"), size("300", "3")] == ["10-49", "50-99", "unknown", "unknown", "unknown", "250-499"], "a size band was misread")
     row = lambda name="Acme Plastics Inc", company="Acme Plastics Inc", year="2025": dict(establishment_name=name, company_name=company, year=year)
@@ -347,6 +385,34 @@ def main():
     require(all({(p["page_sha256"], p["url"]), (p["place_page_sha256"], p["place_url"])} <= listed for p in batch[0]), "a page of a loaded plant is not in sources.csv")
     plants(*batch)
     planted(*batch)
+    names = B.table(B.NAMED) if B.NAMED.exists() else []
+    names_say(names, checked, a.pages)
+    named = renamed(batch[0], batch[2], batch[5], names, reread, checked)
+    if named:
+        by = {r["id"]: r for r in names}
+        far = next(p for p in batch[0] if p["new_org"] and p["id"] in by and B.apart(by[p["id"]]["company_name"], p) not in {B.apart(x, p) for x in by[p["id"]]["own_names"].split(";")})   # only the street ties it
+        swap = lambda rows, **new: [r | new if r["id"] == far["id"] else r for r in rows]
+        for label, args in (("is not this company", (swap(names, company_field="OWNER"), reread)), ("no second family", (swap(names, company_name="Another Firm, Inc."), reread)), ("no second family", (swap(names, reader="Claude"), reread)),
+                            ("no second family", ([r for r in names if r["id"] != far["id"]], reread)), ("does not show the filed street", (names, swap(reread, street="")))):
+            refuse(label, renamed, batch[0], batch[2], batch[5], *args, checked)
+        echo = by[far["id"]]["company_name"]
+        read_as = [r | {"company_name": f"{r['company_name']} ({echo})"} if r["id"] == far["id"] else r for r in checked]   # a first reader took the filed name for the company's own
+        refuse("do not show an own name", renamed, batch[0], batch[2], batch[5], swap(names, own_names=f"{by[far['id']]['own_names']};{echo}", on_page=by[far["id"]]["own_names"]), swap(reread, street=""), read_as)
+        refuse("did not give", renamed, batch[0], batch[2], batch[5], swap(names, own_names=f"{by[far['id']]['own_names']};{echo}"), reread, checked)
+        refuse("in names.csv twice", renamed, batch[0], batch[2], batch[5], [*names, by[far["id"]]], reread, checked)
+        filed_as = B.readable(echo)
+        change = lambda **new: [o | {k: v(o) if callable(v) else v for k, v in new.items()} if o["org_id"] == far["org_id"] else o for o in batch[5]]
+        alone = change(legal_name=filed_as, trade_names="")
+        refuse("looked at another name", renamed, batch[0], batch[2], alone, [r for r in names if r["id"] != far["id"]], reread, checked)
+        refuse("did not give", renamed, batch[0], batch[2], alone, names, reread, swap(checked, company_name=filed_as))   # the first reader gave only the filed name: the second reading still decides
+        refuse("do not show an own name", renamed, batch[0], batch[2], alone, swap(names, own_names=f"{by[far['id']]['own_names']};{echo}", on_page=by[far["id"]]["own_names"]), reread, read_as)
+        refuse("is not this company", renamed, batch[0], batch[2], change(legal_name=filed_as, trade_names=""), swap(names, company_field="OWNER"), reread, swap(checked, company_name=filed_as))   # a first reader took the owner for the company
+        refuse("a name that nobody read", renamed, batch[0], batch[2], change(legal_name="Big Parent Corp"), names, reread, checked)
+        refuse("the name as filed", renamed, batch[0], batch[2], change(trade_names=lambda o: o["trade_names"].replace(filed_as, filed_as + " Inc")), names, reread, checked)
+        refuse("the name as filed", renamed, batch[0], batch[2], change(notes=""), names, reread, checked)
+        refuse("the names that names.csv says", names_say, [by[far["id"]] | {"on_page": "Big Parent Corp"}], checked, a.pages)
+        refuse("not on the company's record", renamed, batch[0], batch[2], [o | {"trade_names": ""} if o["org_id"] == far["org_id"] else o for o in batch[5]], names, reread, checked)
+        refuse("a name that nobody read", renamed, batch[0], batch[2], [o | {"trade_names": o["trade_names"] + ";Big Parent Corp"} if o["org_id"] == far["org_id"] else o for o in batch[5]], names, reread, checked)
     text = (B.HERE / "README.md").read_text(encoding="utf-8")
     require(f"**{len(batch[0])} plants**" in text and f"{len({p['org_id'] for p in batch[0]})} companies" in text and f"{len(batch[2])} evidence rows" in text, "README.md gives other counts")
     n = next(n for n, e in enumerate(batch[2]) if e["claim_type"] == "code")
@@ -355,7 +421,7 @@ def main():
     refuse("misses a filing", complete, batch[0][:1], [r | {"row": "0"} if r["id"] == batch[0][0]["id"] else r for r in filings], a.store)
     for label, old, new in (("industry code or size", "naics_primary \\d+", "naics_primary 326999"), ("quote is not OSHA's", "$", "9")):
         refuse(label, filed, [batch[2][n] | {"claim_detail": re.sub(old, new, batch[2][n]["claim_detail"])}], a.store)
-    print("PASS", len(batch[0]), "plants,", len({p["org_id"] for p in batch[0]}), "companies,", len(batch[2]), "evidence rows; OSHA's rows and", len(reread), "plants' pages read again")
+    print("PASS", len(batch[0]), "plants,", len({p["org_id"] for p in batch[0]}), "companies,", len(batch[2]), "evidence rows; OSHA's rows and", len(reread), "plants' pages read again;", named, "plants filed under another name")
 
 
 if __name__ == "__main__":

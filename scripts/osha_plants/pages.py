@@ -70,7 +70,7 @@ def text_of(row):
     if row["file"].endswith(".pdf"):
         said = subprocess.run(["pdftotext", row["path"], "-"], capture_output=True, text=True, check=True).stdout
         return " ".join(said.split())
-    said = raw.decode("utf-8", "replace")
+    said = re.sub(r"(?s)<!--.*?-->", " ", raw.decode("utf-8", "replace"))   # words inside a comment are not shown to anybody
     words = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", said)))
     return " ".join(words.split()) + " | " + " ".join(html.unescape(said).split())
 
@@ -131,6 +131,16 @@ def read(folders, checked, filings):
     return out
 
 
+def names_on(folders, checked, names):
+    """The names that the company's two saved pages show, out of its own names and the filed one in each row of names.csv."""
+    saved, said = {r["url"]: r for f in folders for r in rows_of(f)}, {r["id"]: r for r in checked}
+    out = []
+    for r in names:
+        text = f" {B.A.name_key(' '.join(text_of(saved[u]) for u in {said[r['id']]['url'], said[r['id']]['place_url']} if u in saved and saved[u]['path']))} "
+        out.append(";".join(n for n in dict.fromkeys([*r["own_names"].split(";"), r["company_name"]]) if n and f" {B.A.name_key(n)} " in text))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="step", required=True)
@@ -148,6 +158,10 @@ def main():
     rows = read(a.pages, B.table(B.HERE / "checked.csv"), B.newest(B.table(B.HERE / "filings.csv")))
     B.write(B.HERE / "reread.csv", COLUMNS, rows)
     print(len(rows), "plants read again")
+    if B.NAMED.exists():
+        names = B.table(B.NAMED)
+        shown_on = names_on(a.pages, B.table(B.HERE / "checked.csv"), names)
+        B.write(B.NAMED, tuple(dict.fromkeys([*names[0], "on_page"])), [r | {"on_page": s} for r, s in zip(names, shown_on)])
 
 
 if __name__ == "__main__":
