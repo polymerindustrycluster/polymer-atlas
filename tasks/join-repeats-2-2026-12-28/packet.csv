@@ -1,0 +1,5 @@
+org_id,old_name,to_org_id,to_name,status,status_date,site_id,proof,proof_text
+ORG-002191,New Pig Burns Ave,ORG-002673,New Pig Corp.,merged,2026-12-28,SITE-002153,https://newpig.scene7.com/is/content/NewPig/pdfs/ISO%5F9001%5F25.pdf,"New Pig Corporation 649 Burns Ave, Altoona, Pennsylvania, 16601"
+ORG-002283,New Pig Corporation - Duncansville Site,ORG-002673,New Pig Corp.,merged,2026-12-28,SITE-002253,https://newpig.scene7.com/is/content/NewPig/pdfs/ISO%5F9001%5F25.pdf,"NEW PIG CORPORATION 102 Pig Service Lane, Duncansville, Pennsylvania 16635"
+ORG-002288,Crayola LLC - Kresslersville Rd Plant,ORG-002221,Crayola LLC,merged,2026-12-28,SITE-002259,OSHA ITA Form 300A CY2025 record 2919434,"company_name: Crayola LLC; establishment_name: Forks II; address: 4800 Kesslersville Road, Easton, PA"
+ORG-005029,Innocor Foam Technologies,ORG-000853,"FXI, Inc.",acquired,2020-02-25,,https://www.fxi.com/news_1,"February 25, 2020 – FXI today announced that it has successfully completed its previously announced merger with Innocor"
