@@ -6,8 +6,8 @@
 
 Appends rows to a shard and keeps it id-ascending (V-36), LF line endings (V-56) and the shard's own header. It refuses
 an id that is already present, because ids are never reused (AGENTS.md §3). Rows numbered above every held one go to
-the end and no held line is touched, even in a file whose old lines are out of order. Otherwise the file is sorted again. A builder that appends at the end of a shared shard breaks V-36 whenever two waves
-write to it.
+the end and no held line is touched, even in a file whose old lines are out of order. Otherwise the file is sorted
+again. A builder that appends at the end of a shared shard breaks V-36 whenever two waves write to it.
 """
 import csv, io, os
 from pathlib import Path
