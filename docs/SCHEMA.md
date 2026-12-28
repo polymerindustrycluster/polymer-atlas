@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.13 — 2026-12-27 (§4.13 lets an owner's yearly SEC subsidiary list show that it owns a company).
+**Version:** v1.24.14 — 2026-12-28 (§4.13 says what may show that a plant belongs to another company than the one the Atlas gives).
+
+Previous: v1.24.13 — 2026-12-27 (§4.13 lets an owner's yearly SEC subsidiary list show that it owns a company).
 
 Previous: v1.24.12 — 2026-12-27 (§4.13 lets a new company enter under the name it goes by when its OSHA filing gives another name).
 
@@ -2461,7 +2463,7 @@ a quote with anything but plain ASCII text, and a field at the length where OSHA
 A contractor whose field shows none of these signs would pass. On 2026-12-24 a reviewer found 24 real contractor filings that an earlier version passed;
 this version holds 19 of them and passes 5 ("Dow Chemical TXO", for example). The gate also cannot see the other filings at the street, whether the plant is still open, or whether the headcount is
 right. The fill pass must hold a street with several establishments, a newer filing or inspection by someone else or in another band, and a headcount
-that does not fit the hours. For a plant that the Atlas already holds, no other claim, and no name, may rest on this route.
+that does not fit the hours. For a plant that the Atlas already holds, no name, and no other claim but the `parent` rows of v1.24.14 below, may rest on this route.
 
 **New plants and companies on a Form 300A filing [v1.24.6, scope v1.24.10, several plants v1.24.11]** (owner rulings 2026-12-25, "Yes, with address" and "Yes, any state", and
 2026-12-27, "Yes, lowest grade" and "Yes, head office blank"). The gate reads
@@ -2498,6 +2500,19 @@ the owner's only `SEC_CIK`, on the base and in the change; the index shows a For
 the list holding text and belonging to one line. A page that speaks of joint ventures, affiliates, majority owners, a share other than 100 percent or a company held through another, outside a footnote that opens with a star, a dagger or a bracketed mark, shows no sole owner, so none of its lines count. A list does
 not always mark a joint venture, and it can be older than a sale. So the second family's reading in `BINDING_PROOF.csv` must also find no shared ownership and no later sale. A list does not show which subsidiary holds which: the link
 goes to the owner that filed it, and only where the base record names no owner, in `parent_org_id` or by another name in `ultimate_parent_name`. It never replaces an owner.
+
+**A held plant under the wrong company [v1.24.14]** ([owner rulings 2026-12-28](../DECISIONS.md#2026-12-28--owner-rulings-a-plant-under-the-wrong-company-and-gaps-in-a-checking-script)). A change of `org_id` that puts a plant the Atlas already holds under
+another company needs `parent` rows on the plant itself, and two sources may carry them. (A plant that follows its company's record into a join of repeats changes no company.) Both ask that the Atlas held the new company before the change. The plant's street, city and state stay as they were, so a move never swaps one plant for another. Any other government
+filing or registry line, alone, no longer passes as `parent` on a plant that changes company.
+*The right company's own page.* The row is `own_site`, and `claim_detail` is `org_id <the new company's id>; quote: <words of the page>`. The page is on the website that the new company's record held before the change and still holds. The quote prints
+the plant's address: the whole street line, then the city and state, and no other ZIP than the plant's. The change may drop a post office box that had run into the street field, and set the ZIP. An `address` row on the plant may rest on the same page. The two years, the replay and the second family's reading in `BINDING_PROOF.csv` apply as for every
+own-site row. No other claim about the plant may use the new company's page in the same change.
+*Three OSHA filings in a row.* Where no page of the company can show it, the company's own Form 300A filings for the street may. The plant gets three `parent` rows, one for each of the three latest filing years, with no year missing and no filing cited twice. Each is the company row
+above, but `claim_detail` opens with `org_id <the new company's id>` in place of the band, `tier_effect` matches the plant's tier, and `notes` is blank or `Read <date>.`. Each filing's company field is a name that the new company's record held before the change and
+that no other Atlas company holds, and the hold signs above are read against the names held before the change too. The street line, city, state and ZIP equal the plant's, before the change and after it. The plant is active, no other site stands at the street, and no row for another record cites the filing. Until September the
+newest year may be the year before last, because OSHA publishes a year's filings over the summer.
+*What the gate cannot see.* It does not see OSHA's other filings, so the batch must replay every filing at the street for the three years from OSHA's newest file, and must stop where one names the company that the Atlas gives now. A page can be out of date, and a plant sold
+after its last filing would show the seller, so for both sources the batch searches for a later sale and both reviews look again. The gate judges rows: a move with no row is for the reviews to refuse.
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
@@ -4156,3 +4171,6 @@ unchanged.
   changes. The same ruling covers plants of companies that the Atlas already holds; those wait for a change to the gate.
 
 - **v1.24.13 — 2026-12-27 (owner ruling 2026-12-27, "Yes, no joint ventures").** §4.13 lets an owner's yearly SEC subsidiary list show that it owns a company the Atlas holds. No vocabulary or column changes.
+
+- **v1.24.14 — 2026-12-28 (owner rulings 2026-12-28, "Yes, its own page" and "Yes, three years in a row").** §4.13 says what may show that a plant the Atlas holds belongs to another company: a page of that company that prints the plant's address, or its
+  three latest OSHA Form 300A filings in a row for the street. No vocabulary, column or data row changes.
