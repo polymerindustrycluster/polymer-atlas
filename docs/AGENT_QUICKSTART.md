@@ -92,6 +92,9 @@ python3 scripts/run_tests.py                       # all tests (parallel runner,
   - A create with no row in `data/evidence_*.csv` fails the validator. Records that had none on 2026-11-20 are
     baselined; adding a row to one only warns you to drop it from the baseline. See
     `tasks/evidence-presence-floor-2026-11-20/`.
+- **A data batch needs its own `check.py`.** Import `scripts/batch_check.py` for the shared parts: reading both commits
+  whole, the checksums, the rebuild and the planted errors. It reads `data/`; your check must also cover the proofs and the side files
+  in your batch's folder. State the right answer again for each record, with the proof it rests on. Its docstring has the pattern.
 - **PR description:** state the board card (`ATLAS-<number>`), the task claimed, sources used, rows added or
   changed, the count at each tier, the dedupe searches you ran, and any
   `inclusion_log.csv` entries (AGENTS.md §2 rule 6).

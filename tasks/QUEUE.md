@@ -1070,6 +1070,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [ ] `claimed:claude-code 2026-12-28` **Move three plants to the companies that file with OSHA for them (ATLAS-84).** `tasks/plant-operators-2-2026-12-28/`: Lima, OH; Hazleton, PA; Dubuque, IA. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
 
+- [ ] `claimed:claude-code 2026-12-28` **One shared module for the parts every data batch's check needs (ATLAS-82, step 1).** `scripts/batch_check.py`, tests in `scripts/test_batch_check.py`. First user: any agent that builds a data batch. Check use on 2027-01-31.
 - [ ] `claimed:claude-code 2026-12-28` **Give nine companies their own name in place of a plant's label (ATLAS-84).** `tasks/company-names-2026-12-28/`. First user: PIC staff who look up a company by its name. Check use on 2027-01-28.
 
 - [ ] `claimed:claude-code 2026-12-28` **Link four more companies to their owner: one on an SEC list, three by their own websites (ATLAS-85).** `tasks/owner-links-3-2026-12-28/`. First user: PIC staff who ask what a large company owns. Check use on 2027-01-28.
