@@ -17,6 +17,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -613,6 +614,32 @@ class DirectoryFixtureTest(unittest.TestCase):
         self.assertTrue(forms(term="tubing"))
         site["verification_tier"] = "U"
         self.assertEqual(forms(), [])
+
+    def test_a_site_held_again_is_not_shown_as_closed(self):
+        a = copy.deepcopy(self.atlas)
+        kept, again, third = a.sites[:3]
+        kept.update(site_name="Kept <Site>")
+        again.update(latitude="41.0", longitude="-81.0")
+
+        def shown(site):
+            """The badge, the status field and the map's status: three places, each read alone."""
+            page = build_site.site_article(site, a)
+            row = next((r for r in build_site.sites_json(types.SimpleNamespace(atlas=a))["rows"] if r[0] == site["site_id"]), None)
+            return re.findall(r'<span class="badge status-\w+">(.*?)</span>', page.split("</summary>")[0]), re.search(r"<dt>Operating status</dt><dd>(.*?)</dd>", page)[1], row and row[10]
+
+        link = f'Duplicate entry: the same site as <a href="{kept["org_id"]}.html#{kept["site_id"]}">Kept &lt;Site&gt;</a>'
+        for status in ("active", "closed"):  # the row that counts may itself have closed
+            kept["operating_status"] = status
+            for said in ("RETIRED (batch): duplicate of", "RETIRED - duplicate site row of", "DUPLICATE_OF", "folded into", "Merged into", "same facility as", "same single Akron establishment as", "the surviving site record is"):
+                again.update(operating_status="closed", notes=f"{said} {kept['site_id']}. Row never deleted.")
+                self.assertEqual(shown(again), (["duplicate entry"], link, "duplicate entry"), said)
+        third.update(operating_status="closed", notes=f"duplicate of {again['site_id']}")  # a repeat of a repeat leads to the row that counts
+        self.assertEqual(shown(third)[:2], (["duplicate entry"], link))
+        for notes in ("Closed in 2020.", f"NOT a duplicate of {kept['site_id']}.", "duplicate of SITE-999999", f"duplicate of {again['site_id']}", ""):
+            again["notes"] = notes
+            self.assertEqual(shown(again), (["closed"], '<span class="badge status-warn">closed</span>', "closed"), notes)
+        again.update(operating_status="active", notes=f"duplicate of {kept['site_id']}")
+        self.assertEqual(shown(again), (["active"], '<span class="badge status-ok">active</span>', "active"))
 
     def test_directory_range_requires_current_site_note_and_matching_evidence(self):
         a = copy.deepcopy(self.atlas)

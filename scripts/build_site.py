@@ -493,6 +493,10 @@ def rows_of(con, name):
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
+# A site held more than once keeps its other rows, marked closed, each with a note that names the row that counts. The site itself runs.
+REPEAT_OF = re.compile(r"(?i)(?<!not )(?<!not a )(?:duplicate(?: site row)?[ _]of|(?:folded|merged) into|same (?:facility|single \w+ establishment) as|surviving site record is) (SITE-\d{6})")
+
+
 class Atlas:
     """In-memory view of the tables the site needs."""
 
@@ -527,6 +531,7 @@ class Atlas:
         self.office_captures = [r for r in rows_of(con, "archive_links") if r.get("evidence_id") == OFFICE_WITNESS]
         self.ref_titles = {r["code_value"]: r["code_title"] for r in rows_of(con, "ref_codes")
                            if r.get("code_system") == "NAICS" and r.get("code_value")}
+        self.site_by_id = {s["site_id"]: s for s in self.sites}
         self.sites_by_org = defaultdict(list)
         for s in self.sites:
             self.sites_by_org[s["org_id"]].append(s)
@@ -583,6 +588,17 @@ class Atlas:
         if org_id in self.eco:
             return self.eco[org_id]["legal_name"]
         return None
+
+    def held_as(self, site):
+        """The row that counts, when this one is a retired repeat of the same site; otherwise None."""
+        seen, found = {site["site_id"]}, None
+        while site.get("operating_status") == "closed" and (m := REPEAT_OF.search(site.get("notes") or "")):
+            site = self.site_by_id.get(m[1])
+            if site is None or site["site_id"] in seen:
+                return None
+            seen.add(site["site_id"])
+            found = site
+        return found
 
     def org_link(self, org_id, orgs_dir=""):
         """Link to an organization/ecosystem page if the record is held.
@@ -3680,7 +3696,7 @@ def sites_json(ctx):
         rows.append([s["site_id"], round(lat, 5), round(lon, 5), s.get("site_name") or "",
                      s["org_id"], s.get("city") or "", s.get("state") or "",
                      s["_ring"] or "", 1 if s["_ring_inherited"] else 0,
-                     s.get("verification_tier") or "", s.get("operating_status") or "", s.get("county") or "",
+                     s.get("verification_tier") or "", "duplicate entry" if a.held_as(s) else s.get("operating_status") or "", s.get("county") or "",
                      str(s.get("street_address") or "").strip(), s.get("zip") or ""])
         orgs[s["org_id"]] = a.name_of(s["org_id"]) or ""
     return {"cols": cols, "orgs": orgs, "rows": rows}
@@ -4327,6 +4343,11 @@ def site_article(s, a, open_=False):
             if nonempty(s.get("naics_confidence")):
                 naics += f", confidence {esc(s['naics_confidence'])}"
             naics += ")"
+    badge = status = status_badge(s.get("operating_status"))
+    if held := a.held_as(s):
+        badge = '<span class="badge status-warn">duplicate entry</span>'
+        status = (f'Duplicate entry: the same site as <a href="{esc(safe_id(held["org_id"]))}.html#{esc(safe_id(held["site_id"]))}">'
+                  f'{esc(held.get("site_name") or held["site_id"])}</a>')
     question = RING_QUESTIONS.get(s["site_id"]) if s.get("ring_primary") == "1" else None
     ring = ring_badge(s["_ring"], s["_ring_inherited"]) if s["_ring"] else ""
     basis = ring
@@ -4340,7 +4361,7 @@ def site_article(s, a, open_=False):
     fields = dl([
         ("Address", addr), ("County", esc(county)), ("Site type", esc(vocab(s.get("site_type")))),
         ("Ring", basis),
-        ("Operating status", status_badge(s.get("operating_status"))),
+        ("Operating status", status),
         ("Verification tier", tier_badge(s.get("verification_tier"))),
         ("Last verified", esc(s.get("last_verified"))),
         ("NAICS (site)", naics), ("Processes", a.labelled("sites", s["site_id"], "processes", s.get("processes"))),
@@ -4352,7 +4373,7 @@ def site_article(s, a, open_=False):
     place = ", ".join(x for x in [s.get("city"), s.get("state")] if nonempty(x))
     meta = " · ".join(x for x in [esc(place), esc(vocab(s.get("site_type")))] if x)
     badges = " ".join(x for x in [ring,
-                                  status_badge(s.get("operating_status")), tier_badge(s.get("verification_tier"))] if x)
+                                  badge, tier_badge(s.get("verification_tier"))] if x)
     return (f'<details class="site" id="{esc(safe_id(s["site_id"]))}"{" open" if open_ else ""}>'
             f'<summary><span class="s-name">{esc(s.get("site_name") or s["site_id"])}</span>'
             f'<span class="s-meta">{meta}</span><span class="s-badges">{badges}</span></summary>'
