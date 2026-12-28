@@ -1064,6 +1064,8 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-28 (PR #777, merged)` **Link five more companies to their owner: two on an SEC list, three by their own websites (ATLAS-85).** `tasks/owner-links-2-2026-12-28/`. First user: PIC staff who ask what a large company owns. Check use on 2027-01-28.
 
-- [ ] `claimed:claude-code 2026-12-28` **Say what may show that a held plant belongs to another company (ATLAS-84).** `scripts/check_evidence_binding.py`, SCHEMA v1.24.14. The rule first; the plants follow in their own data PR. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
+- [x] `done 2026-12-28 (PR #778, merged)` **Say what may show that a held plant belongs to another company (ATLAS-84).** `scripts/check_evidence_binding.py`, SCHEMA v1.24.14. The rule first; the plants follow in their own data PR. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
 
-- [ ] `claimed:claude-code 2026-12-28` **Move two Pennsylvania plants to the companies that run them (ATLAS-84).** `tasks/plant-operators-2026-12-28/`. Needs the rule above on `main` first. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
+- [x] `done 2026-12-28 (PR #779, merged)` **Move two Pennsylvania plants to the companies that run them (ATLAS-84).** `tasks/plant-operators-2026-12-28/`. Needs the rule above on `main` first. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
+
+- [ ] `claimed:claude-code 2026-12-28` **Move three plants to the companies that file with OSHA for them (ATLAS-84).** `tasks/plant-operators-2-2026-12-28/`: Lima, OH; Hazleton, PA; Dubuque, IA. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
