@@ -1,0 +1,27 @@
+id,name,compared_with,answer,why,wrong_on_purpose,reader,read_on
+ORG-002367,Mi Windows And Doors LLC - Gratz,Mi Windows & Doors Inc.,SAME,Gratz site suffix matches OSHA Gratz Campus label despite LLC versus Inc. formatting,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-002418,Donaldson Co. Ivyland Fac,Donaldson Co. Inc.,SAME,Abbreviated Ivyland facility label matching Donaldson Company filing at Railroad Drive,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-002427,West Pharm Serv Js SW,West Pharmaceutical Services Inc.,SAME,Abbreviated Jersey Shore site label matching West Pharmaceutical Services filing,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-002474,Dart Container Corp. Of Pennsylvania,Dart Container Corporation,OWN,Separate Pennsylvania subsidiary corporation with its own name and legal form,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006136,Altium Packaging - Newark Plant,Altium Packaging,SAME,Matches OSHA plant label filed under Altium Packaging LP in Newark,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006141,Vrc Engineered Solutions-Coeur D'Alene,Vanseal Corporation dba VRC Engineered Solutions,SAME,Matches OSHA plant label under B's DBA name VRC Engineered Solutions,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006144,Standridge Color Id,Standridge Color Corporation,SAME,Matches OSHA plant label ID filed under Standridge Color Corporation in Burley,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006153,Parker Hannifin Corp  Chomerics Div,Parker-Hannifin Corporation,SAME,Explicit Chomerics division label filed under Parker Hannifin Corporation in Hudson,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006163,Integra-Biosciences Friars,Integra-Biosciences,SAME,Matches OSHA plant label at 22 Friars Drive filed under Integra Biosciences,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006177,Channell Commercial Corporation Nv,Channell Commercial Corporation,SAME,Matches OSHA plant label NV filed under Channell Commercial Corporation,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006226,Ppc Flexible Packaging - Payson Printing Plant,"PPC Flexible Packaging, LLC",SAME,Record A is literally PPC Flexible Packaging's Payson Printing Plant label,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006233,Parker Hannifin Corp Eps Div,Parker-Hannifin Corporation,SAME,Explicit EPS division label matching Parker Hannifin Corporation filing and street name,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006235,Salt Lake City,Pretium Packaging,SAME,City name matches OSHA plant label filed under Pretium Packaging,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006237,"Homeland Vinyl Products, Inc. Utah",Homeland Vinyl Products,SAME,Matches OSHA plant label Utah filed under Homeland Vinyl Products Inc.,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006244,Blue Diamond Industries - Ogden,"Blue Diamond Industries, LLC",SAME,Matches OSHA plant label filed under Blue Diamond Industries LLC in Ogden,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006245,Future Foam - Plant 12,Future Foam Inc.,SAME,Plant 12 matches OSHA plant label filed under Future Foam Inc.,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006246,"Liberty Tire Recycling - Ogden, Ut",Liberty Tire Recycling,SAME,Matches OSHA plant label filed under Liberty Tire Recycling LLC in Ogden,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006247,"Isco Industries, Inc. - Salt Lake City","ISCO Industries, Inc.",SAME,Matches OSHA plant label filed under ISCO Industries Inc in Salt Lake area,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-006249,Western Container Salt Lake,Western Container Corporation,SAME,Matches OSHA plant label filed under Western Container in Salt Lake City,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-007066,Wright Plastic Products Co. L.L.C.,"Wright Plastic Products Co., LLC",SAME,Same company name held twice with only punctuation differences in LLC suffix,,Google Gemini (gemini-helium-high),2026-12-27
+ORG-000554,RP+M,Thogus Products Company,OWN,Distinct brand and company name separate from Thogus Products Company,yes,Google Gemini (gemini-helium-high),2026-12-27
+ORG-001060,Quanex Custom Mixing,Quanex Building Products Corporation,UNSURE,No legal suffix or plant label confirms division versus separate subsidiary or brand,yes,Google Gemini (gemini-helium-high),2026-12-27
+ORG-001425,Cooper Tire & Rubber Company,The Goodyear Tire & Rubber Company,OWN,Acquired subsidiary and distinct brand with its own corporate name and legal form,yes,Google Gemini (gemini-helium-high),2026-12-27
+ORG-002290,Fluortek Inc,Nordson Corporation,OWN,Distinct company name and legal form separate from Nordson Corporation,yes,Google Gemini (gemini-helium-high),2026-12-27
+ORG-002450,Stryten Lampeter LLC,Stryten Energy LLC,OWN,Distinct subsidiary LLC name and legal form with no matching plant label,yes,Google Gemini (gemini-helium-high),2026-12-27
+ORG-003370,Absolute Robot Incorporated,Absolute Haitian Corporation,OWN,Distinct company name and corporate legal form separate from Absolute Haitian Corporation,yes,Google Gemini (gemini-helium-high),2026-12-27
