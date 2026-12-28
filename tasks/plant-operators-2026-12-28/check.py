@@ -6,6 +6,7 @@
 Reads OSHA's files, AHF's page and the second reader's packet and answer again, builds the change from the base commit and compares every file in data/ byte for byte, reads the finished
 tables without the builder, then plants errors and must refuse each one. DIR is the atlas store."""
 import argparse, hashlib, re, subprocess, sys, tempfile
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -16,6 +17,7 @@ J, gate = B.J, B.J.gate
 RIGHT = {"SITE-002370": ("ORG-002390", "ORG-007212", "1600 Industry Rd.", "Hatfield", "19440"), "SITE-002423": ("ORG-002440", "ORG-004124", "1067 Dillerville Road", "Lancaster", "17603")}  # stated here again, not read from the builder
 PAGES, OSHA = "provenance/plant-operators-2026-12-28/", "raw/osha/2026-11-22-archive-snapshot/raw/ita/"
 INPUTS = [PAGES + "ahf-locations.html", PAGES + "reader-answer.txt", PAGES + "reader-packet.md", OSHA + "ITA_300A_Summary_Data_2023.zip", OSHA + "ITA_300A_Summary_Data_2024.zip", OSHA + "ITA_300A_Summary_Data_2025_partial.csv"]
+FILED = {"ITA_300A_Summary_Data_2023.zip": 394234, "ITA_300A_Summary_Data_2024.zip": 398620, "ITA_300A_Summary_Data_2025_partial.csv": 400288}  # lines after the header, counted with wc
 
 
 def require(ok, why):
@@ -168,7 +170,13 @@ def main():
             finally:
                 (head / name).write_bytes(keep)
 
-        near = [(n, f) for n, f in B.filings(store / OSHA) if f["state"] == "PA" and f["zip_code"][:5] in ("19440", "17603")]  # the planted runs read only these
+        every = list(B.filings(store / OSHA))
+
+        def counted(want):
+            require(Counter(n for n, _ in every) == want, "not the filings that were counted by line: " + str(Counter(n for n, _ in every)))
+
+        counted(FILED)
+        near = [(n, f) for n, f in every if f["state"] == "PA" and f["zip_code"][:5] in ("19440", "17603")]  # the planted runs read only these
 
         def filed(record="2909204", extra=None, drop=False, **cells):
             """OSHA's files with one filing changed or dropped, or one more filing."""
@@ -205,7 +213,7 @@ def main():
         refuse("not one filing for 2025, by ORG-007212", lambda: filed(drop=True))
         refuse("not one filing for 2024, by ORG-007212", lambda: filed("2525571", drop=True))
         refuse("not one filing for 2025, by ORG-007212", lambda: filed(extra={"company_name": "Another Tenant Inc", "establishment_name": "Another Tenant"}))
-        for name in ("Technetics Group", "Technetics Group - Hatfield", "Hatfield - Technetics Group", "Enpro Technetics Group LLC"):
+        for name in ("Technetics Group", "Technetics Group - Hatfield", "Hatfield - Technetics Group", "Enpro Technetics Group LLC", "Hatfield - Technetics Group #2"):
             refuse("names the company it would leave", lambda: filed(company_name=name))
             refuse("names the company it would leave", lambda: filed(establishment_name=name))
             refuse("names the company it would leave", lambda: filed(extra={"company_name": name}))
@@ -215,8 +223,11 @@ def main():
             refuse("names the company it would leave", lambda: filed(extra={"company_name": "Technetics Group"} | place))
         line = b'1,"Technetics Group",Hatfield\n'
         require(B.rows_of("x", b"id,company_name,city\n" + line) == [{"id": "1", "company_name": "Technetics Group", "city": "Hatfield"}], "a sound file is not read")
-        for bad in (b'2,"Another Tenant,Hatfield\n' + line, line + b'2,"Another Tenant,Hatfield\n', b'2,"Another\nTenant",Hatfield\n' + line, b"2,Another Tenant,Hatfield,\n" + line, b"2,Another Tenant\n" + line, b"2,Another \xff Tenant,Hatfield\n" + line):
+        for bad in (b'2,"Another Tenant,Hatfield\n' + line, line + b'2,"Another Tenant,Hatfield\n', b'2,"Another\nTenant",Hatfield\n' + line, b"2,Another Tenant,Hatfield,\n" + line, b"2,Another Tenant\n" + line, b"2,Another \xff Tenant,Hatfield\n" + line,
+                    b'2,"Another,Hatfield\r' + line.replace(b"\n", b"\r") + b'3,Tenant",Hatfield\n', b"2,Another Tenant,Hatfield\r" + line, b"\n" + line):
             refuse("not read whole", lambda: B.rows_of("x", b"id,company_name,city\n" + bad))
+        refuse("not read whole", lambda: B.rows_of("x", b"id,company_name,Company_Name\n" + line))
+        refuse("not the filings that were counted", lambda: counted({**FILED, "ITA_300A_Summary_Data_2024.zip": 398619}))
         # the tables
         again = tree(a.base, t / "again")
         J.write(again / "sites_PA.csv", list(J.table(again / "sites_PA.csv")[0]), [on("site_id", "SITE-002370", org_id="ORG-000003")(r) for r in J.table(again / "sites_PA.csv")])

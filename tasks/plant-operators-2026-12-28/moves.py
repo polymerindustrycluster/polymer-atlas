@@ -62,15 +62,15 @@ def inputs():
 
 
 def rows_of(name, raw):
-    """A yearly file's rows. The files hold one filing a line, so a stray quote, a missing or extra cell, or a byte that is not text stops the run instead of hiding a filing."""
+    """A yearly file's rows. The files hold one filing a line, and each line is read alone, so nothing in one filing can hide another. Anything else stops the run."""
     try:
-        text = raw.decode("utf-8-sig")
-        body = list(csv.reader(io.StringIO(text, newline=""), strict=True))
+        lines = [line.removesuffix("\r") for line in raw.decode("utf-8-sig").removesuffix("\n").split("\n")]
+        body = [row for line in lines for row in csv.reader([line], strict=True)]
     except (UnicodeDecodeError, csv.Error) as e:
         sys.exit(f"FAIL {name}: not read whole: {e}")
-    if len(body) != text.count("\n") + (not text.endswith("\n")) or {len(r) for r in body} != {len(body[0])}:
-        sys.exit(f"FAIL {name}: not read whole: a filing spans lines or has a cell too many or too few")
-    head = [c.lower() for c in body[0]]
+    head = [c.strip().lower() for c in body[0]]
+    if any("\r" in line for line in lines) or len(body) != len(lines) or {len(r) for r in body} != {len(set(head))}:
+        sys.exit(f"FAIL {name}: not read whole: a line is not one filing, or a column is missing, extra or named twice")
     return [dict(zip(head, map(str.strip, r))) for r in body[1:]]
 
 
@@ -102,7 +102,7 @@ def packet(store, data):
             if not (town[:2] == town[2:] or f["zip_code"][:5] == s["zip"]) or not J.same_street(s["street_address"], f["street_address"]):
                 continue
             for k in ("company_name", "establishment_name"):  # "Hatfield - Technetics Group" too: the old name anywhere in the field is enough
-                if any(f" {' '.join(n)} " in f" {' '.join(words(f[k]))} " for n in old_name[sid]):
+                if any(f" {' '.join(n)} " in f" {text} " for n in old_name[sid] for text in (" ".join(words(f[k])), J.gate.squash(f[k]))):
                     sys.exit(f"FAIL {sid}: filing {f['id']} names the company it would leave")
             out.append(dict(zip(PACKET, (sid, f["year_filing_for"], f["id"], name, member[name], str(line[name]), f["company_name"], f["establishment_name"], f["street_address"], f["city"], f["state"], f["zip_code"],
                                          "yes" if words(f["company_name"]) in held(new) else "no"))))
