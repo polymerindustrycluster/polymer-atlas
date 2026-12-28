@@ -68,7 +68,7 @@ def rows_of(name, raw):
         body = list(csv.reader(io.StringIO(text, newline=""), strict=True))
     except (UnicodeDecodeError, csv.Error) as e:
         sys.exit(f"FAIL {name}: not read whole: {e}")
-    if len(body) != len(text.splitlines()) or {len(r) for r in body} != {len(body[0])}:
+    if len(body) != text.count("\n") + (not text.endswith("\n")) or {len(r) for r in body} != {len(body[0])}:
         sys.exit(f"FAIL {name}: not read whole: a filing spans lines or has a cell too many or too few")
     head = [c.lower() for c in body[0]]
     return [dict(zip(head, map(str.strip, r))) for r in body[1:]]
