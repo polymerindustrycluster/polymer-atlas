@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.12 — 2026-12-27 (§4.13 lets a new company enter under the name it goes by when its OSHA filing gives another name).
+**Version:** v1.24.13 — 2026-12-27 (§4.13 lets an owner's yearly SEC subsidiary list show that it owns a company).
+
+Previous: v1.24.12 — 2026-12-27 (§4.13 lets a new company enter under the name it goes by when its OSHA filing gives another name).
 
 Previous: v1.24.11 — 2026-12-27 (§4.13 lets a new company bring several plants, each on its own OSHA filing; §1 places contract coaters and four plants; §4.19 says when a commercial lab is fee for service).
 
@@ -2488,6 +2490,13 @@ closed, in the base or in the PR, and a filing that a row for another plant or c
 the plant's `establishment_id` names no filing, so only the street test covers it. The gate cannot see OSHA's other filings, so the batch must hold an address where another company files, and a filing whose `establishment_id` a row for another record cites. It must also write the note on other addresses, which the gate does not read.
 A new company in Ohio with its own name in the plant field still passes by the older organization rule below, which has no tier or `hq_` test.
 
+**An owner's yearly subsidiary list [v1.24.13]** ([owner ruling 2026-12-27](../DECISIONS.md#2026-12-27--owner-rulings-sec-subsidiary-lists-as-proof-of-ownership-and-how-the-checker-names-itself-to-the-sec), "Yes, no joint
+ventures"). Exhibit 21 of an owner's Form 10-K may show that the owner holds a company. The row is `parent` on an organization, class `government_filing`. `source_ref` is the exhibit's own address on `www.sec.gov`, and
+`claim_detail` is `parent_org_id <the owner's id>; quote: <one whole line of the list>`: the name, the place and any share. The gate reads the exhibit and the filing's index page again. All of these must hold: the filer's CIK is the
+owner's only held `SEC_CIK`; the index shows a Form 10-K, this page as its Exhibit 21, and a period that ended at most 550 days before `observed_date`; the listed name is the company's legal or trade name, legal ending included (a held name
+with no ending may gain one); and the line shows no mark and no share other than 100 percent. A list that says it takes in part-owned companies shows no sole owner, so none of its lines count. A list does not always mark a joint venture, and
+it can be older than a sale. So the second family's reading in `BINDING_PROOF.csv` must also find no shared ownership and no later sale. The list does not show which subsidiary holds which: the link goes to the owner that filed it.
+
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in
 `source_ref`, (b) a quoted city that matches the record and a stated ZIP5 that matches any ZIP5 the record holds, (c) a quoted
@@ -4143,3 +4152,5 @@ unchanged.
 
 - **v1.24.12 — 2026-12-27 (owner ruling 2026-12-27, "Same name or same street").** §4.13 lets a new company enter under the name it goes by when its OSHA Form 300A filing gives another name for it. No vocabulary or column
   changes. The same ruling covers plants of companies that the Atlas already holds; those wait for a change to the gate.
+
+- **v1.24.13 — 2026-12-27 (owner ruling 2026-12-27, "Yes, no joint ventures").** §4.13 lets an owner's yearly SEC subsidiary list show that it owns a company the Atlas holds. No vocabulary or column changes.

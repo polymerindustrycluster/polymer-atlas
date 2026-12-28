@@ -1695,6 +1695,71 @@ class G8Routes(unittest.TestCase):
         self.assertIn("linked filer", self.replay(row, wrong.encode(), quote, b.norm_space(wrong), idx))
 
 
+class OwnerSubsidiaryList(unittest.TestCase):
+    """SCHEMA §4.13, v1.24.13: an owner's Exhibit 21 shows that it owns a company the Atlas holds."""
+    SRC = "https://www.sec.gov/Archives/edgar/data/123456/000012345626000001/ex21.htm"
+    LINES = [("Harbor Polymers, Inc.", "Ohio"), ("Reed Molding LLC", "Delaware", "100%")]
+    INDEX = ("<div>Form 10-K - Annual report</div><div>Period of Report</div><div>2025-12-31</div>"
+             "<table><tr><td>7</td><td>EX-21.1</td><td><a>ex21.htm</a></td><td>EX-21.1</td><td>2046</td></tr></table>"
+             "<span>OWNER CORP (Filer) <acronym>CIK</acronym>: <a>0000123456 (see all company filings)</a></span>")
+
+    def why(self, *, lines=LINES, quote="Harbor Polymers, Inc. Ohio", legal="Harbor Polymers Inc", trade="", owner="ORG-000002", held_cik="0000123456",
+            head="parent_org_id ORG-000002; quote: ", index=INDEX, note="", src=SRC, base_owner=True, capture=None):
+        child = dict(org_id="ORG-000001", legal_name=legal, trade_names=trade, parent_org_id="")
+        parent = dict(org_id="ORG-000002", legal_name="Owner Corp", trade_names="", parent_org_id="")
+        links = [dict(org_id="ORG-000002", registry="SEC_CIK", registry_id=held_cik)]
+        base = b.Index([], [child, *([parent] if base_owner else [])], links=links)
+        idx = b.Index([], [dict(child, parent_org_id=owner), parent], links=links)
+        page = (f"<p>{note}</p><table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in line) + "</tr>" for line in lines) + "</table>").encode()
+        row = dict(ev("ORG-000001", src, None, claim="parent", table="organizations", cls="government_filing"),
+                   claim_detail=head + quote, observed_date="2026-12-27", tier_effect="supports_C")
+        if b.judge(row, idx)[:2] != ("READ_REQUIRED", "sec_subsidiary_list"):
+            return "other route"
+        text = b.capture_text(page)
+        proof = dict(record_id="ORG-000001", claim_sha256=b.claim_sha256(row), verdict="VERIFIED", reader_family="Gemini", reader_date="2026-12-27",
+                     capture=capture or src, capture_date="2026-12-27", capture_sha256=hashlib.sha256(page).hexdigest(), quote_offset=str(max(0, text.find(quote))))
+        return b.proof_problem(proof, row, idx, base, None, b.proof_date("2026-12-27"), "claude", lambda url: page if url == src else index.encode())
+
+    def test_a_whole_line_naming_the_company_binds(self):
+        self.assertEqual(self.why(), "")
+        self.assertEqual(self.why(quote="Reed Molding LLC Delaware 100%", legal="Reed Molding"), "")  # the record holds the name without its ending
+        self.assertEqual(self.why(quote="Reed Molding LLC Delaware 100%", legal="Plant 7", trade="Reed Molding LLC"), "")
+
+    def test_planted_errors_are_refused(self):
+        joint = [("Harbor Polymers, Inc.", "Ohio", "50%")]
+        cases = {
+            "another legal ending": (dict(legal="Harbor Polymers LLC"), "not a name the base record holds"),
+            "another company": (dict(legal="Harbor Foam Inc"), "not a name the base record holds"),
+            "the claim names another owner": (dict(head="parent_org_id ORG-000003; quote: "), "must name the record's parent_org_id"),
+            "the record holds no owner": (dict(owner=""), "must name the record's parent_org_id"),
+            "another company's filing": (dict(held_cik="0000999999"), "sole held CIK"),
+            "an owner new in the PR": (dict(base_owner=False), "must be on the base"),
+            "a half share": (dict(lines=joint, quote="Harbor Polymers, Inc. Ohio 50%"), "share other than 100"),
+            "the share left out of the quote": (dict(lines=joint), "one whole line"),
+            "a footnote mark": (dict(lines=[("Harbor Polymers, Inc.", "Ohio", "1")], quote="Harbor Polymers, Inc. Ohio 1"), "share other than 100"),
+            "a mark on the place": (dict(lines=[("Harbor Polymers, Inc.", "Ohio*")], quote="Harbor Polymers, Inc. Ohio*"), "carries a mark"),
+            "a line that is not there": (dict(quote="Harbor Polymers, Inc. Texas"), "one whole line"),
+            "a list of half-owned companies": (dict(note="Companies in which ownership is 50 percent or more."), "part-owned"),
+            "a list of companies held at over half": (dict(note="Includes companies of which more than 50% is held."), "part-owned"),
+            "a list of majority-owned companies": (dict(note="Wholly-owned and majority-owned subsidiaries"), "part-owned"),
+            "a quarterly report": (dict(index=self.INDEX.replace("10-K", "10-Q")), "Form 10-K"),
+            "an amended report": (dict(index=self.INDEX.replace("10-K", "10-K/A")), "Form 10-K"),
+            "a second filer": (dict(index=self.INDEX + "<span>(Filer) CIK: 0000777777</span>"), "Form 10-K"),
+            "another exhibit": (dict(index=self.INDEX.replace("EX-21.1", "EX-10.1")), "Exhibit 21"),
+            "an old list": (dict(index=self.INDEX.replace("2025-12-31", "2024-12-31")), "too old"),
+            "a list dated after the reading": (dict(index=self.INDEX.replace("2025-12-31", "2027-01-31")), "too old"),
+            "an archive copy": (dict(capture="https://web.archive.org/web/20261227000000id_/" + self.SRC), "Wayback"),
+        }
+        for name, (change, reason) in cases.items():
+            with self.subTest(name):
+                self.assertIn(reason, self.why(**change))
+
+    def test_other_sources_do_not_take_the_route(self):
+        for src in ("https://example.org/ex21.htm", self.SRC + "?x=1", self.SRC.replace("www.sec.gov", "www.sec.gov.example.org")):
+            with self.subTest(src):
+                self.assertEqual(self.why(src=src), "other route")
+
+
 class V120Routes(unittest.TestCase):
     def setUp(self):
         self.org = dict(org_id="O", legal_name="C4 Harbor Polymers LLC", trade_names="")
@@ -3440,6 +3505,12 @@ class DeclaredUserAgent(unittest.TestCase):
             self.assertEqual(b.fetch_url(self.URL), b"ok")
         # The Host header keeps the URL's hostname while the connection goes to the vetted address.
         self.assertEqual(seen, [("/ua", site_corpus.UA, "pages.example")])
+
+    def test_only_the_sec_gets_the_contact_name(self):
+        for host, agent in (("www.sec.gov", b.SEC_UA), ("data.sec.gov", b.SEC_UA), ("sec.gov.example", site_corpus.UA)):
+            with self.subTest(host), self.web() as seen:
+                b.fetch_url(f"http://{host}/ua")
+                self.assertEqual(seen, [("/ua", agent, host)])
 
     def test_linkedin_non_company_pages_refused_before_any_call(self):
         refused = ("https://www.linkedin.com/in/someone", "https://www.linkedin.com/pub/someone/1/2/3",

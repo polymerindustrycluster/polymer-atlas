@@ -1056,4 +1056,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-27 (PR #773, merged)` **Add 16 plants whose OSHA filing gives the company another name (ATLAS-60).** `tasks/osha-plants-3-2026-12-27/`. Writes down the owner's ruling of December 27 on filed names. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
 
-- [ ] `claimed:claude-code 2026-12-27` **Join 18 company records that were one plant of a held company (ATLAS-84).** `tasks/join-repeats-2026-12-27/`. No record is deleted. First user: PIC staff who look up a company and should find it once. Check use on 2027-01-27.
+- [x] `done 2026-12-27 (PR #774, merged)` **Join 18 company records that were one plant of a held company (ATLAS-84).** `tasks/join-repeats-2026-12-27/`. No record is deleted. First user: PIC staff who look up a company and should find it once. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Let an owner's yearly SEC subsidiary list show that it owns a company (ATLAS-85).** `scripts/check_evidence_binding.py`, SCHEMA v1.24.13. The gate rule first; the links follow in their own data PR. First user: PIC staff who ask what a large company owns in Ohio. Check use on 2027-01-27.

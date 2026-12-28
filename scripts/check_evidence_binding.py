@@ -49,6 +49,8 @@ judge_ita_company checks the form and holds a row whose establishment field may 
 New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6, v1.24.10, v1.24.11): ita_entry_result reads the base and the head revision. A plant new in
 the PR may rest on `company_name` for existence, address, code, liveness and scope (the industry code as filed); a company new in the PR may rest on the same field of the filing for
 one of its new plants (each plant has its own filing), in any state, at tier C or U with every hq_ field blank. Scope also needs readings of the company's website, which the gate cannot see: the batch keeps them.
+An owner's yearly subsidiary list (SCHEMA §4.13, v1.24.13): `parent` on an organization, source_ref the Exhibit 21 of the owner's Form 10-K on sec.gov, detail
+`parent_org_id ORG-...; quote: <one whole line of the list>`. subsidiary_list_problem replays the list and the filing's index; the second family's reading rules out shared ownership and a later sale.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -107,6 +109,8 @@ ARCHIVE_RE = re.compile(r"https://web\.archive\.org/web/([0-9]{14})(id_)?/(https
 PROOF_COLS = ("evidence_id", "record_id", "claim_sha256", "capture", "capture_date", "capture_sha256", "quote_offset",
               "verdict", "reader_family", "reader_date")
 MAX_CAPTURE_BYTES = 8 * 1024 * 1024
+SEC_HOSTS = ("www.sec.gov", "data.sec.gov")
+SEC_UA = "Polymer Atlas research research@polymerindustrycluster.org"  # the SEC refuses a reader that does not say who it is (owner ruling 2026-12-27); no other site gets it
 
 DIRECTIONS = {"n", "s", "e", "w", "ne", "nw", "se", "sw"}
 
@@ -1738,9 +1742,90 @@ def edgar_ref(source):
     return None
 
 
+# An owner's yearly subsidiary list: Exhibit 21 of its Form 10-K, by the filer's CIK, the accession number and the file (SCHEMA §4.13, v1.24.13)
+SUBSIDIARY_LIST = re.compile(r"https://www\.sec\.gov/Archives/edgar/data/([1-9]\d{0,9})/(\d{10})(\d{2})(\d{6})/([\w.-]+\.htm)")
+PART_OWNED_LIST = re.compile(r"\b(?:50|fifty)\s*(?:%|percent)(?:\s*\(50%\))?\s+or\s+(?:more|greater)\b"
+                             r"|\b(?:more than|greater than|over|at least|exceed\w*)\s+(?:50|fifty)\s*(?:%|percent)|\bmajority[- ]owned\b", re.I)
+SUBSIDIARY_LIST_DAYS = 550  # the fiscal year end to the reading: a year between lists, and the months a 10-K takes to file
+
+
+def is_subsidiary_row(ev):
+    return (ev["record_table"], ev["claim_type"], ev["source_class"]) == ("organizations", "parent", "government_filing") and bool(
+        SUBSIDIARY_LIST.fullmatch(ev["source_ref"]))
+
+
+class _Rows(HTMLParser):
+    """The table rows of a page, each as its non-empty cells."""
+
+    def __init__(self):
+        super().__init__()
+        self.rows, self.cell = [], None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.rows.append([])
+        elif tag in ("td", "th") and self.rows:
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None:
+            self.rows[-1] += filter(None, [norm_space("".join(self.cell))])
+            self.cell = None
+
+
+def table_rows(data):
+    parser = _Rows()
+    parser.feed(data.decode("utf-8"))
+    return parser.rows
+
+
+def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, fetch):
+    """Why an owner's subsidiary list does not show that it owns the row's company; "" when it does. The list names no share for a joint
+    venture on every form, so the second family's reading must also find no shared ownership and no later sale."""
+    cik, filer, year, number, name = SUBSIDIARY_LIST.fullmatch(ev["source_ref"]).groups()
+    rec = idx.record("organizations", ev["record_id"])
+    owner = rec["parent_org_id"]
+    if not owner or ev["claim_detail"].partition("; quote: ")[0] != f"parent_org_id {owner}":
+        return "the claim must name the record's parent_org_id"
+    if owner not in base_idx.orgs or ev["record_id"] not in base_idx.orgs:
+        return "the owner and the company must be on the base"
+    if idx.sec_ciks.get(owner) != {cik.zfill(10)} or sum(cik.zfill(10) in held for held in idx.sec_ciks.values()) != 1:
+        return "the filer's CIK is not the owner's sole held CIK"
+    lines = [row for row in table_rows(data) if " ".join(row) == quote]
+    if len(lines) != 1 or not 2 <= len(lines[0]) <= 3:
+        return "the quote must be one whole line of the list: name, place and any share"
+    listed, place, *share = lines[0]
+    if re.search(r"[\d%*†‡]", place) or share and share[0].replace(" ", "") not in ("100", "100%", "100.0%", "100.00%"):
+        return "the line carries a mark or a share other than 100 percent"
+    if PART_OWNED_LIST.search(capture_text(data)):
+        return "the list takes in part-owned companies, so it cannot show a sole owner"
+    held = base_idx.orgs[ev["record_id"]]
+    names = [held.get("legal_name"), *tokens_semicolon(held.get("trade_names"))]
+    if not any(n and (name_spelling(n) == name_spelling(listed) or not CORPORATE_FORM.search(name_spelling(n))
+                      and corporate_form_extension(name_spelling(n), name_spelling(listed))) for n in names):
+        return "the listed name is not a name the base record holds"
+    index = fetch(f"https://www.sec.gov/Archives/edgar/data/{cik}/{filer}{year}{number}/{filer}-{year}-{number}-index.html")
+    if not any(name in row and any(cell.startswith("EX-21") for cell in row) for row in table_rows(index)):
+        return "the filing's index does not list the page as Exhibit 21"
+    text = capture_text(index)
+    ended = re.search(r"Period of Report (\d{4}-\d{2}-\d{2})", text)
+    if (not re.search(r"\bForm 10-K\b(?!/)", text) or not ended
+            or re.findall(r"\(Filer\) CIK ?: ?(\d{10})", text) != [cik.zfill(10)]):
+        return "the filing's index does not show the owner's Form 10-K and its period"
+    if not 0 <= (observed - proof_date(ended[1])).days <= SUBSIDIARY_LIST_DAYS:
+        return "the list is too old for the observed date"
+    return ""
+
+
 def judge_web(ev, rec, idx, quote):
     """Apply the existing mechanical floor. A separate proof supplies the independent reading and source replay."""
     table, cls, ct = ev["record_table"], ev["source_class"], ev["claim_type"]
+    if is_subsidiary_row(ev):
+        return "READ_REQUIRED", "sec_subsidiary_list", {}
     if cls == "government_filing" and table in ("sites", "organizations") and ct in ("existence", "address"):
         if edgar_ref(ev["source_ref"]):
             return "READ_REQUIRED", "sec_edgar", {}
@@ -2404,7 +2489,8 @@ def fetch_url(url):
         target = u.path or "/"
         if u.query:
             target += "?" + u.query
-        conn.request("GET", target, headers={"Accept-Encoding": "gzip", "User-Agent": site_corpus.UA})
+        conn.request("GET", target, headers={
+            "Accept-Encoding": "gzip", "User-Agent": SEC_UA if u.hostname in SEC_HOSTS else site_corpus.UA})
         with conn.getresponse() as response:
             if response.status != 200:
                 # A redirect must be resolved by the lane and cited as its own reviewed URL.
@@ -2503,6 +2589,10 @@ def proof_capture(r, ev, idx, base_idx, archive, observed, *, website_witness=Fa
     cited_page = same_page(original, source_ref) if m and not edgar else original == source_ref
     if (edgar or ev["source_class"] == "press") and not cited_page:
         raise ValueError("capture differs from the row's cited page")
+    if is_subsidiary_row(ev):
+        if m or not cited_page:
+            raise ValueError("the capture must be the cited list on sec.gov")
+        return cap
     if edgar:
         if edgar_ref(original) != edgar or not edgar_matches_record(edgar[1], ev, base_idx):
             raise ValueError("EDGAR capture CIK differs from the base record's sole held CIK")
@@ -2597,7 +2687,7 @@ def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, we
     if not re.fullmatch(r"[0-9]{1,8}", r["quote_offset"]):
         return "quote_offset must be a nonnegative integer within the capture byte limit"
     quote = norm_space(ev["claim_detail"].partition("quote:")[2])
-    if len(quote) < 20:
+    if len(quote) < 20 and not is_subsidiary_row(ev):  # a list's line is held to the whole line
         return "quote must contain at least 20 characters"
     try:
         url = proof_capture(r, ev, idx, base_idx, archive, observed, website_witness=website_witness)
@@ -2614,6 +2704,9 @@ def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, we
     start = int(r["quote_offset"])
     try:
         table, rid = ev["record_table"], ev["record_id"]
+        if is_subsidiary_row(ev):
+            if why := subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, fetch):
+                return why
         if ev["source_class"] == "government_filing" and edgar_ref(ev["source_ref"]):
             return edgar_replay(ev, idx.record(table, rid), base_idx.record(table, rid), data, quote, start)
         if ev["source_class"] == "press":
@@ -2639,7 +2732,7 @@ def check_proofs(results, evs, idx, load_base, merge, pr_head, archive, read, fe
         ev = evs[row["evidence_id"]]
         if row["verdict"] == "READ_REQUIRED" and (
             (row["reason"] == "mechanics_clear" and ev["source_class"] == "own_site")
-            or row["reason"] in ("press_dateline", "press_explicit_hq", "sec_edgar")
+            or row["reason"] in ("press_dateline", "press_explicit_hq", "sec_edgar", "sec_subsidiary_list")
         ):
             need[label_folder(row["created_by"])].append(row)
     if not need:
