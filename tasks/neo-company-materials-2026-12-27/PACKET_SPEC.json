@@ -1,0 +1,18 @@
+{
+  "task_folder": "neo-company-materials-2026-12-27",
+  "created_by": "claude-code neo-company-materials-2026-12-27",
+  "observed_date": "2026-12-27",
+  "builder_family": "anthropic",
+  "allow_live": false,
+  "chunk_index": 0,
+  "chunk_size": 1000,
+  "evidence_rows_added": 31,
+  "archive_rows_added": 31,
+  "unique_records_updated": 15,
+  "inputs": [
+    "ADMITTED.csv",
+    "READS.csv",
+    "HELD.csv",
+    "SCORECARD.json"
+  ]
+}
