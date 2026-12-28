@@ -36,4 +36,4 @@ The question to the owner put the change at 105 rows at eight labs. That was an 
 python3 -B tasks/lab-fees-2026-12-27/check.py --base <commit before this change> --store <the Atlas store>
 ```
 
-It applies the rule to the base commit, compares every byte of the table, finds each sentence on its saved copy, checks each copy's checksum, company and web address against the store's own list, and refuses 15 planted errors.
+It applies the rule to the base commit, compares every byte of the table, finds each sentence on its saved copy, checks each copy's checksum, company and web address against the store's own list, refuses a copy outside the store, and refuses 17 planted errors.

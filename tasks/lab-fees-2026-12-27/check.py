@@ -12,9 +12,12 @@ import csv
 import hashlib
 import html
 import io
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -38,7 +41,9 @@ def key(text):
 
 def page_text(store, copy, digest, host, url):
     """The words on a saved copy, once the store's list says that this file is this page of this company."""
-    path = store / copy
+    path = (store / copy).resolve()
+    if not path.is_relative_to(store.resolve()):
+        raise ValueError(f"{copy}: not a file in the store")
     listed = [r for r in rows((path.parent / "manifest.csv").read_text(encoding="utf-8")) if r["file"] == path.name]
     if [(r["org_id"], r["source"], r["sha256"]) for r in listed] != [(host, url, digest)]:
         raise ValueError(f"{copy}: the store's list gives it another company, page or checksum")
@@ -87,7 +92,7 @@ def apply(text, pages, sites, read):
     return out.getvalue()
 
 
-def planted(text, pages, sites, read, now):
+def planted(text, pages, sites, read, now, store):
     """Each error must be refused, or must make the table differ."""
     first = next(i for i, p in enumerate(pages) if p["sentence"])
     held = next(i for i, p in enumerate(pages) if not p["sentence"])
@@ -106,12 +111,20 @@ def planted(text, pages, sites, read, now):
                "a changed copy of a cited page": alter(two, source_sha256="0" * 64),
                "another company's cited page": alter(two, source_page="https://www.example.com/tests.pdf"),
                "another company's saved copy": alter(offer_copy=other["offer_copy"], offer_sha256=other["offer_sha256"], sentence=other["sentence"])}
-    for name, bad in refused.items():
-        try:
-            apply(text, bad, sites, read)
-        except ValueError:
-            continue
-        sys.exit("planted error passed: " + name)
+    with tempfile.TemporaryDirectory() as outside:  # a true copy and its true list, but not in the store
+        saved = (store / pages[first]["offer_copy"]).resolve()
+        for name in (saved.name, "manifest.csv"):
+            shutil.copyfile(saved.parent / name, Path(outside, name))
+        refused["a copy outside the store"] = alter(offer_copy=str(Path(outside, saved.name)))
+        refused["a path that climbs out of the store"] = alter(offer_copy=os.path.relpath(Path(outside, saved.name).resolve(), store.resolve()))
+        for name, bad in refused.items():
+            try:
+                apply(text, bad, sites, read)
+            except ValueError as why:
+                if "store" in name and "not a file in the store" not in str(why):
+                    sys.exit(f"{name}: refused for another reason: {why}")
+                continue
+            sys.exit("planted error passed: " + name)
     lines = now.splitlines(keepends=True)
     changed = next(i for i, (a, b) in enumerate(zip(text.splitlines(keepends=True), lines)) if a != b)
     stays = next(i for i, x in enumerate(lines) if ",not_stated," in x)
@@ -149,7 +162,7 @@ def main():
     old, new = rows(before), rows(now)
     changed = [n for o, n in zip(old, new) if o != n]
     print(f"PASS: {len(changed)} of {len(new)} offers at {len({r['host_org_id'] for r in changed})} labs now say fee_for_service; "
-          f"{sum(r['access_mode'] == 'not_stated' for r in new)} stay not_stated; {planted(before, pages, sites, read, now)} planted errors refused")
+          f"{sum(r['access_mode'] == 'not_stated' for r in new)} stay not_stated; {planted(before, pages, sites, read, now, a.store)} planted errors refused")
 
 
 if __name__ == "__main__":
