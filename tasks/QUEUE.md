@@ -1074,5 +1074,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:claude-code 2026-12-28` **Give nine companies their own name in place of a plant's label (ATLAS-84).** `tasks/company-names-2026-12-28/`. First user: PIC staff who look up a company by its name. Check use on 2027-01-28.
 
 - [ ] `claimed:claude-code 2026-12-28` **Link four more companies to their owner: one on an SEC list, three by their own websites (ATLAS-85).** `tasks/owner-links-3-2026-12-28/`. First user: PIC staff who ask what a large company owns. Check use on 2027-01-28.
+- [ ] `claimed:claude-code 2026-12-28` **Hold NEXOMER once, under its own name (ATLAS-84).** `tasks/nexomer-2026-12-28/`: Goodyear Chemical and G-3 Chickadee are one company, with a research center in Akron. First user: PIC staff who look up Akron research centers. Check use on 2027-01-28.
 - [ ] `claimed:claude-code 2026-12-28` **Join three repeated companies and mark Innocor as part of FXI (ATLAS-84).** `tasks/join-repeats-2-2026-12-28/`: New Pig (2), Crayola. First user: PIC staff who look up a company. Check use on 2027-01-28.
 - [ ] `claimed:claude-code 2026-12-28` **Show a site that is held more than once as a duplicate entry, not as closed (ATLAS-84).** `scripts/build_site.py`. First user: PIC staff who look up a company's plants. Check use on 2027-01-28.
