@@ -45,6 +45,7 @@ READ, BUILT, REVIEWED = BATCH["read"], BATCH["built"], BATCH["reviewed"]
 AS_OF = date.fromisoformat(BUILT)
 STORE_DIR = "raw/osha/2026-11-22-archive-snapshot/raw/ita/"
 SEAL = TASKS / "pic18-size-10yr-2026-11-23/INPUTS.sha256"
+NAMED = HERE / "names.csv"   # a second model family's reading of the filed names, for a batch that has plants filed under another name
 VISITS = TASKS / "osha-spine-2026-11-01/establishments.csv"   # OSHA inspections already in the repository, to 2026-10-30
 LABEL = re.compile(r"\b(?:warehouse|distribution|office|offices|headquarters|hq|corporate)\b", re.I)
 FIPS = TASKS / "census-geocode-2026-11-16/counties.txt"
@@ -535,11 +536,30 @@ def gate(rows, base, idx):
     return ""
 
 
-def company(filed):
-    """A new company record, under the name on its filing. Its head office stays blank: a plant's address never stands in for it."""
-    name = readable(filed)
+def apart(name, f):
+    """A name's own words: its legal form, the plant's town and state, numbers, and words for a plant taken off."""
+    drop = set(A.name_key(f["city"]).split()) | {f["state"].lower(), "plant", "facility", "division"}
+    return " ".join(w for w in A.name_key(name).split() if w not in drop and not w.isdigit())
+
+
+def one_company(r, f, named, again):
+    """The company's own names, best first, where the filing gives it another name; else []. Owner ruling 2026-12-27, "Same name or same street" (SCHEMA 4.13, v1.24.12):
+    a second model family read the filing's company field as this very company, and the two names differ only in form, town or plant, or the company's page shows the filed street.
+    The first readers saw the filing, so a name of theirs that the company's pages do not show proves nothing."""
+    if not named or named["company_field"] != "SAME" or (named["company_name"], named["establishment_name"]) != (f["company_name"], f["establishment_name"]):
+        return []
+    own, on_page = [n for n in named["own_names"].split(";") if n], named["on_page"].split(";")
+    if not set(own) <= set(on_page):
+        return []
+    return own if (again or {}).get("street") or apart(f["company_name"], f) in {apart(n, f) for n in own} - {""} else []
+
+
+def company(filed, called=()):
+    """A new company record, under the name on its filing, or under the name it goes by with the filed one as another. Its head office stays blank: a plant's address never stands in for it."""
+    name = called[0] if called else readable(filed)
+    others = {n.casefold(): n for n in (short(name), *called[1:], readable(filed)) if n.casefold() != name.casefold()}
     kind = "llc" if re.search(r"\bL\.?L\.?C\.?$", name, re.I) else "partnership" if re.search(r"\bL\.?L?\.?P\.?$", name) else "corporation" if re.search(r"\b(inc|incorporated|corp|corporation)\.?$", name, re.I) else "unknown"
-    return dict(org_id="ORG-NEW", legal_name=name, trade_names="" if short(name) == name else short(name), entity_type=kind, 
+    return dict(org_id="ORG-NEW", legal_name=name, trade_names=";".join(others.values()), entity_type=kind, 
                 pic_relevance="potential_member", status="active", verification_tier="C", last_verified=READ, created_by=BY, monitor_watch="false", naics_confidence="medium",
                 naics_primary_source_type="government_filing")
 
@@ -582,7 +602,7 @@ def page_doubt(r, f, again, where, census_zip, other_in_town=""):
     return "address_not_confirmed", f["street_address"]
 
 
-def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread, visits, visited):
+def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread, visits, visited, named=None):
     """(site row, filing, ring, '', '') or (None, None, '', reason, detail) for one checked plant."""
     no = lambda reason, detail="": (None, None, "", reason, detail)
     if r["verdict"] != "VERIFIED":
@@ -600,7 +620,8 @@ def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread,
     own = A.domain_key(r["website"])
     if not own or any(not (A.domain_key(r[k]) == own or A.domain_key(r[k]).endswith("." + own)) or not r[h] for k, h in (("url", "page_sha256"), ("place_url", "place_page_sha256"))):
         return no("page_is_not_the_companys_own")
-    said = {A.name_key(x) for x in (r["company_name"], *(v for f in found for v in (f["establishment_name"], f["company_name"]))) if telling(A.name_key(x), found[0]["city"])}
+    called = one_company(r, found[0], named, reread.get(r["id"]))
+    said = {A.name_key(x) for x in (r["company_name"], *called, *(v for f in found for v in (f["establishment_name"], f["company_name"]))) if telling(A.name_key(x), found[0]["city"])}
     oid = r["org_id"]
     if oid and oid not in atlas.orgs:
         return no("company_record_not_found", oid)
@@ -618,8 +639,10 @@ def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread,
         if holders:
             return no("company_may_be_held", ";".join(sorted(holders)))
         org = new.get(A.name_key(r["company_name"])) or company(found[0]["company_name"])   # a second plant of a company that this batch brings in (SCHEMA 4.13, v1.24.11)
-        if A.name_key(org["legal_name"]) != A.name_key(r["company_name"]):   # the readers looked at another name: a person must say it is one company
-            return no("filed_name_not_on_the_company_record", found[0]["company_name"])
+        if named or A.name_key(org["legal_name"]) != A.name_key(r["company_name"]):   # the readers looked at another name, or a second reading exists: that reading decides
+            if not called:
+                return no("filed_name_not_on_the_company_record", found[0]["company_name"])
+            org = new.get(A.name_key(called[0])) or company(found[0]["company_name"], called)
         atlas.idx.tables["organizations"]["ORG-NEW"] = atlas.idx.orgs["ORG-NEW"] = org
         oid = "ORG-NEW"
     org = atlas.idx.orgs[oid]
@@ -638,6 +661,8 @@ def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread,
         return no("street_not_plain")
     if other := [q["name"] for q in queued if q["org_id"] != oid and A.name_key(q["name"]) not in said]:
         return no("another_queue_names_another_company", "; ".join(other))
+    if named and named["company_field"] != "SAME":   # a second reader's no stands, also where the first readers gave the company the filed name
+        return no("filed_name_not_on_the_company_record", f["company_name"])
     city, address = readable(f["city"].upper() if re.search(r"\b[A-Z]{2,}[a-z]", f["city"]) else f["city"]), readable(f["street_address"])
     answer = geo.get(r["id"])
     where = place(answer, address, city, f["state"], f["zip_code"], counties) if answer and answer[1].startswith(address + ", ") else {}   # an answer to another street is no answer
@@ -645,7 +670,7 @@ def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread,
         return no("ohio_county_not_settled")
     if A.shard_of("site", f["state"], "US")[1] != "ok":
         return no("no_shard_for_the_state", f["state"])
-    asked = dict(domain=r["website"], name=r["company_name"], street=f["street_address"], city=f["city"], state=f["state"], zip_=f["zip_code"])
+    asked = dict(domain=r["website"], name=called[0] if called else r["company_name"], street=f["street_address"], city=f["city"], state=f["state"], zip_=f["zip_code"])
     searched[r["id"]] = steps = A.dedupe(atlas.tables, **asked)   # scripts/atlas.py dedupe-check, all five steps
     at = lambda *n: sorted({h["id"] for i in n for h in steps["steps"][i]["hits"]} - {oid})
     if at(2):
@@ -666,7 +691,8 @@ def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread,
     if oid == "ORG-NEW" and not org.get("naics_primary"):   # its first plant's filing gives the company's code
         source = f"OSHA ITA Form 300A CY{f['year']} record {f['record_id']} ({f['establishment_name']})"
         org.update(ring_primary=ring, naics_primary=f["naics_code"], naics_primary_source_name=source, sources=source, description_1line=f"{TITLE[f['naics_code']]} (NAICS {f['naics_code']}), as filed for its plant in {readable(f['city'])}, {f['state']}."[:180],
-                   notes=f"Found {READ} in OSHA's yearly injury filings ({r['id']}). No held company matched by name, former name or website. The filing does not show the head office.")
+                   notes=f"Found {READ} in OSHA's yearly injury filings ({r['id']}). No held company matched by name, former name or website. The filing does not show the head office."
+                   + (f" Its website calls it {org['legal_name']} and the filing calls it {readable(f['company_name'])}; a second reader found them to be one company." if org["legal_name"].casefold() != readable(f["company_name"]).casefold() else ""))
     site = dict(org_id=oid, site_name=f"{short(label)} - {city}", site_type="manufacturing_plant", street_address=address, city=city, state=f["state"], zip=f["zip_code"], country="US", ring_primary=ring,
                 naics_primary=f["naics_code"], naics_primary_source_type="government_filing", naics_confidence="medium", employee_band_site=size, operating_status="active", verification_tier="C",
                 last_verified=READ, created_by=BY, sources=f"OSHA ITA Form 300A CY{f['year']} record {f['record_id']} ({f['establishment_name']})",
@@ -687,11 +713,12 @@ def mint(a):
     filer = {r["id"]: r for r in table(here / "filers.csv")}
     geo = {r[0]: r for r in csv.reader((here / "geo_response.csv").open(newline="", encoding="utf-8"))}
     counties, new, searched, holds, ready, at, visited = county_names(), {}, {}, [], [], {}, {}
+    names = {r["id"]: r for r in table(NAMED)} if NAMED.exists() else {}
     reread, visits = {r["id"]: r for r in table(here / "reread.csv")}, defaultdict(list)
     for v in table(VISITS):
         visits[street(v["street"])[0], zip5(v["zip"])].append(v)
     for r in checked:
-        site, f, ring, why, detail = settle(r, found[r["id"]], queued[r["id"]], filer.get(r["id"]), atlas, geo, counties, new, searched, reread, visits, visited)
+        site, f, ring, why, detail = settle(r, found[r["id"]], queued[r["id"]], filer.get(r["id"]), atlas, geo, counties, new, searched, reread, visits, visited, names.get(r["id"]))
         org = atlas.idx.orgs.pop("ORG-NEW", None)
         if not why:
             org = org if site["org_id"] == "ORG-NEW" else None

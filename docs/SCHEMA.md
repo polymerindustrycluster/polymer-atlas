@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.11 — 2026-12-27 (§4.13 lets a new company bring several plants, each on its own OSHA filing; §1 places contract coaters and four plants; §4.19 says when a commercial lab is fee for service).
+**Version:** v1.24.12 — 2026-12-27 (§4.13 lets a new company enter under the name it goes by when its OSHA filing gives another name).
+
+Previous: v1.24.11 — 2026-12-27 (§4.13 lets a new company bring several plants, each on its own OSHA filing; §1 places contract coaters and four plants; §4.19 says when a commercial lab is fee for service).
 
 Previous: v1.24.10 — 2026-12-27 (§4.13 lets the industry code on a new plant's OSHA Form 300A filing state its scope).
 
@@ -2475,6 +2477,9 @@ Where the plant field also holds the company's own name, it may add `activity`, 
 company holds only plants that are new and active in the United States. Each of its own rows quotes one of them, at its street line and ZIP, and with several plants cites the same filing as that plant's own rows. A `code` or `scope` row states the code that the company and that plant both hold. No `address` row passes: a plant is not a head office, so every `hq_` field is blank.
 A later PR may fill them from a source that shows the head office.
 Where the company files from other addresses too, its `notes` say that the other addresses are unchecked. A filing alone never brings in a plant: the website readings under *Scope* cover each one.
+*Another filed name [v1.24.12].* The filing's company field may give a new company another name than its website does (owner ruling 2026-12-27, "Same name or same street"). The company then enters under the name it goes by, with the filed name in
+`trade_names[]`, when a model family other than the builder's reads the company field as naming this very company, and one of these holds: the two names are the same apart from the legal form, the town or a word for a plant; or the company's own
+page shows the street on the filing. A company field that names an owner, a sister company or another firm never passes, whatever the plant field says. A name that the company's own pages do not show is not its own name, and a reading that refuses the filed name always holds the plant. The batch keeps each reading in its `names.csv`, and its check tests the rule. The gate sees only that the record holds the quoted name.
 *Both.* The quoted name is the operator's own legal, trade or former name, and no other Atlas company holds it. The street, city, state and ZIP equal the plant's, and the plant holds a valid ZIP. The whole
 street line matches, suite included, apart from capitals, periods and the short form of a street word. The plant's `site_type` is `manufacturing_plant` or `hq_and_plant`. The row carries no free text: `notes` is blank
 or `Read <date>.`. The filing's age is read from its filing year, never from the quote. The new
@@ -4135,3 +4140,6 @@ unchanged.
 - **v1.24.11 — 2026-12-27 (four owner rulings of 2026-12-27).** §4.13 lets a new company bring several plants, each on its own OSHA Form 300A filing. §1
   places contract coaters and four named plants. §4.19 counts a commercial lab that offers testing to customers as `fee_for_service`. No vocabulary, column or
   data row changes.
+
+- **v1.24.12 — 2026-12-27 (owner ruling 2026-12-27, "Same name or same street").** §4.13 lets a new company enter under the name it goes by when its OSHA Form 300A filing gives another name for it. No vocabulary or column
+  changes. The same ruling covers plants of companies that the Atlas already holds; those wait for a change to the gate.
