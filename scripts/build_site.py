@@ -493,7 +493,7 @@ def rows_of(con, name):
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
-# A plant held twice keeps its second row, marked closed, with a note that names the row that counts. The plant itself runs.
+# A site held more than once keeps its other rows, marked closed, each with a note that names the row that counts. The site itself runs.
 REPEAT_OF = re.compile(r"(?i)(?<!not )(?<!not a )(?:duplicate(?: site row)?[ _]of|(?:folded|merged) into|same (?:facility|single \w+ establishment) as|surviving site record is) (SITE-\d{6})")
 
 
@@ -590,7 +590,7 @@ class Atlas:
         return None
 
     def held_as(self, site):
-        """The row that counts, when this one is a retired repeat of the same plant; otherwise None."""
+        """The row that counts, when this one is a retired repeat of the same site; otherwise None."""
         seen, found = {site["site_id"]}, None
         while site.get("operating_status") == "closed" and (m := REPEAT_OF.search(site.get("notes") or "")):
             site = self.site_by_id.get(m[1])
@@ -3696,7 +3696,7 @@ def sites_json(ctx):
         rows.append([s["site_id"], round(lat, 5), round(lon, 5), s.get("site_name") or "",
                      s["org_id"], s.get("city") or "", s.get("state") or "",
                      s["_ring"] or "", 1 if s["_ring_inherited"] else 0,
-                     s.get("verification_tier") or "", s.get("operating_status") or "", s.get("county") or "",
+                     s.get("verification_tier") or "", "duplicate entry" if a.held_as(s) else s.get("operating_status") or "", s.get("county") or "",
                      str(s.get("street_address") or "").strip(), s.get("zip") or ""])
         orgs[s["org_id"]] = a.name_of(s["org_id"]) or ""
     return {"cols": cols, "orgs": orgs, "rows": rows}
@@ -4345,8 +4345,8 @@ def site_article(s, a, open_=False):
             naics += ")"
     badge = status = status_badge(s.get("operating_status"))
     if held := a.held_as(s):
-        badge = '<span class="badge status-warn">listed twice</span>'
-        status = (f'Listed twice: the same plant as <a href="{esc(safe_id(held["org_id"]))}.html#{esc(safe_id(held["site_id"]))}">'
+        badge = '<span class="badge status-warn">duplicate entry</span>'
+        status = (f'Duplicate entry: the same site as <a href="{esc(safe_id(held["org_id"]))}.html#{esc(safe_id(held["site_id"]))}">'
                   f'{esc(held.get("site_name") or held["site_id"])}</a>')
     question = RING_QUESTIONS.get(s["site_id"]) if s.get("ring_primary") == "1" else None
     ring = ring_badge(s["_ring"], s["_ring_inherited"]) if s["_ring"] else ""
