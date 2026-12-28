@@ -53,6 +53,8 @@ A held plant that changes company (SCHEMA §4.13, v1.24.14): moved_plant_page_pr
 its `parent` and `address` rows; ita_move_result and ita_move_years let its three latest Form 300A filings in a row, one `parent` row each, do the same.
 An owner's yearly subsidiary list (SCHEMA §4.13, v1.24.13): `parent` on an organization, source_ref the Exhibit 21 of the owner's Form 10-K on sec.gov, detail
 `parent_org_id ORG-...; quote: <one whole line of the list>`. subsidiary_list_problem replays the list and the filing's index; the second family's reading rules out shared ownership and a later sale.
+A page on the owner's own website (SCHEMA §4.13, v1.24.15): `parent` on an organization, class own_site, detail `parent_org_id ORG-...; quote: <words that name the company>`.
+owner_page_problem asks for an archived copy and a company with no owner on the base; the second family's reading and the batch's web search rule out a later sale.
 
 Strict reading (owner questions, measured in the name_alt column, never passing): a name found only in the record's
 notes, a permit's facility label, a quoted name that merely starts with a held name, one comma part of an operator
@@ -1895,10 +1897,8 @@ def listed_name_held(listed, names):
                and key.startswith(name_spelling(n)) and LEGAL_ENDING.fullmatch(key[len(name_spelling(n)):])) for n in names)
 
 
-def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, captured, fetch):
-    """Why an owner's subsidiary list does not show that it owns the row's company; "" when it does. A list does not have to mark a joint
-    venture, so the second family's reading must also find no shared ownership and no later sale."""
-    cik, filer, year, number, name = SUBSIDIARY_LIST.fullmatch(ev["source_ref"]).groups()
+def owner_claim_problem(ev, idx, base_idx):
+    """Why a row cannot name the owner that the change gives the company; else "". Both records are held already, and no owner is replaced."""
     owner = idx.record("organizations", ev["record_id"])["parent_org_id"]
     if not owner or ev["claim_detail"].partition("; quote: ")[0] != f"parent_org_id {owner}":
         return "the claim must name the record's parent_org_id"
@@ -1906,10 +1906,42 @@ def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, captured, 
     if not held or not parent:
         return "the owner and the company must be on the base"
     if held.get("parent_org_id"):
-        return "the base record names an owner already, and a list does not replace it"
+        return "the base record names an owner already, and a list or an owner's page does not replace it"
     above = held.get("ultimate_parent_name")
     if above and not listed_name_held(above, [parent.get("legal_name"), parent.get("ultimate_parent_name")]):
         return "the base record names another company as its owner"
+    return ""
+
+
+def owner_page(ev, idx):
+    """The owner's org_id when a company's `parent` row cites a page on the owner's website and not on its own; else "" (SCHEMA §4.13, v1.24.15)."""
+    if (ev["record_table"], ev["claim_type"], ev["source_class"]) != ("organizations", "parent", "own_site"):
+        return ""
+    rec, src = idx.record("organizations", ev["record_id"]), host_path(ev["source_ref"])
+    owner = rec.get("parent_org_id") or ""
+    on = lambda r: any(own_domain(src, w) for w in record_websites(idx, "organizations", r))
+    return owner if owner in idx.orgs and not on(rec) and on(idx.orgs[owner]) else ""
+
+
+def owner_page_problem(ev, idx, base_idx, quote):
+    """Why a page on the owner's website does not show that it owns the row's company; else ""."""
+    if why := owner_claim_problem(ev, idx, base_idx):
+        return why
+    if PART_OWNED.search(quote):
+        return "the quote speaks of shared ownership"
+    names = base_idx.org_keys(ev["record_id"]) - base_idx.org_keys(idx.record("organizations", ev["record_id"])["parent_org_id"])
+    if not any(f" {k} " in f" {name_key(quote)} " for k in names):
+        return "the quote must name the company, by a name that the base record holds"
+    return ""
+
+
+def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, captured, fetch):
+    """Why an owner's subsidiary list does not show that it owns the row's company; "" when it does. A list does not have to mark a joint
+    venture, so the second family's reading must also find no shared ownership and no later sale."""
+    cik, filer, year, number, name = SUBSIDIARY_LIST.fullmatch(ev["source_ref"]).groups()
+    if why := owner_claim_problem(ev, idx, base_idx):
+        return why
+    owner, held = idx.record("organizations", ev["record_id"])["parent_org_id"], base_idx.orgs[ev["record_id"]]
     for index in (base_idx, idx):
         if index.sec_ciks.get(owner) != {cik.zfill(10)} or sum(cik.zfill(10) in ciks for ciks in index.sec_ciks.values()) != 1:
             return "the filer's CIK is not the owner's sole held CIK, on the base and in the change"
@@ -1949,6 +1981,8 @@ def judge_web(ev, rec, idx, quote):
     table, cls, ct = ev["record_table"], ev["source_class"], ev["claim_type"]
     if is_subsidiary_row(ev):
         return "READ_REQUIRED", "sec_subsidiary_list", {}
+    if owner_page(ev, idx):
+        return "READ_REQUIRED", "owner_page", {}
     if cls == "government_filing" and table in ("sites", "organizations") and ct in ("existence", "address"):
         if edgar_ref(ev["source_ref"]):
             return "READ_REQUIRED", "sec_edgar", {}
@@ -2778,12 +2812,20 @@ def proof_capture(r, ev, idx, base_idx, archive, observed, *, website_witness=Fa
         if why := moved_plant_page_problem(ev, *moved, base_idx, norm_space(ev["claim_detail"].partition("quote:")[2])):
             raise ValueError(why)
         site_record = base_record = dict(base_record, org_id=moved[1]["org_id"])  # the page is the new company's, on the website it held before the change
+    owner = owner_page(ev, idx)
+    if owner:
+        if not m:
+            raise ValueError("a page on the owner's website needs an archived id_ capture")
+        if why := owner_page_problem(ev, idx, base_idx, norm_space(ev["claim_detail"].partition("quote:")[2])):
+            raise ValueError(why)
+        rid, site_record = owner, base_idx.record(table, owner)  # the page is the owner's, on the website it held before the change
+        base_record = site_record
     if not website_witness and record_website(base_idx, table, base_record) != record_website(idx, table, idx.record(table, rid)):
         raise ValueError("record website differs from base")
     websites = record_websites(site_idx, table, site_record, preserve_path=True)
     if (not any(own_domain(host_path(original, preserve_path=True), website) for website in websites)
             or not matches_record_page(site_idx, table, site_record, original)
-            or moved and not any(website_domain_matches(original, f"https://{host}/{path}") for host, path in websites)):  # "acme.us.com" is not "sundry.us.com"
+            or (moved or owner) and not any(website_domain_matches(original, f"https://{host}/{path}") for host, path in websites)):  # "acme.us.com" is not "sundry.us.com"
         raise ValueError("capture not_own_site")
     if not cited_page:
         raise ValueError("capture differs from the row's cited page")
@@ -2903,7 +2945,7 @@ def check_proofs(results, evs, idx, load_base, merge, pr_head, archive, read, fe
         ev = evs[row["evidence_id"]]
         if row["verdict"] == "READ_REQUIRED" and (
             (row["reason"] == "mechanics_clear" and ev["source_class"] == "own_site")
-            or row["reason"] in ("press_dateline", "press_explicit_hq", "sec_edgar", "sec_subsidiary_list")
+            or row["reason"] in ("press_dateline", "press_explicit_hq", "sec_edgar", "sec_subsidiary_list", "owner_page")
         ):
             need[label_folder(row["created_by"])].append(row)
     if not need:

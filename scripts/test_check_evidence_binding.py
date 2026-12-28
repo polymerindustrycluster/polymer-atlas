@@ -1511,6 +1511,75 @@ class WebProofs(unittest.TestCase):
             self.moved_plant(claim)
             self.assert_held("carries only parent and address rows")
 
+    def owners_page(self, *, quote="Our brands include Acme Polymer and Harp Rubber.", claim="parent_org_id ORG-T8", child=None, owner=None, was=None, url="https://owner.example/brands", stamp="20261101000000"):
+        """ORG-T1 gets the owner ORG-T8, on an archived page of ORG-T8's website. `child` and `owner` change both revisions, `was` only the base."""
+        org = dict(org_id="ORG-T1", legal_name="Acme Polymer", trade_names="", website="https://acmepolymer.example/", parent_org_id="", ultimate_parent_name="")
+        top = dict(org, org_id="ORG-T8", legal_name="Owner Corp", website="https://owner.example/") | (owner or {})
+        org |= child or {}
+        with (self.tree / "data/organizations_OH.csv").open("w", newline="") as f:
+            writer = csv.DictWriter(f, org)
+            writer.writeheader()
+            writer.writerows([org | dict(parent_org_id="ORG-T8"), top])
+        self.base_orgs = [org | (was or {}), top]
+        self.capture = f"<main><p>Markets</p><p>{quote}</p></main>".encode()
+        self.ev.update(claim_type="parent", claim_detail=f"{claim}; quote: {quote}", source_ref=url, tier_effect="supports_C")
+        self.SOURCE = url
+        if stamp:
+            self.archive(stamp)
+        else:
+            self.proof["capture"] = url
+        self.proof.update(claim_sha256=b.claim_sha256(self.ev), capture_sha256=hashlib.sha256(self.capture).hexdigest())
+
+    def test_an_owners_page_that_names_the_company_links_it(self):
+        for kw in ({}, dict(child=dict(website="")), dict(child=dict(ultimate_parent_name="Owner Corp.")), dict(owner=dict(ultimate_parent_name="Top Fund"), child=dict(ultimate_parent_name="Top Fund")),
+                   dict(child=dict(trade_names="Harp Seals"), quote="In 2021 we bought Harp Seals, Inc. of Dayton.")):
+            with self.subTest(**kw):
+                self.owners_page(**kw)
+                code, out = self.run_gate()
+                self.assertEqual((code, "owner_page_proof_replayed" in out), (0, True), out)
+
+    def test_an_owners_page_that_does_not_show_it_links_nothing(self):
+        named, claim = "the quote must name the company", "the claim must name the record's parent_org_id"
+        for kw, why in ((dict(quote="Our brands include Harp Rubber and Bolt Seals."), named), (dict(quote="Our brands include Acme Polymers of Ohio."), named), (dict(quote="Owner Corp makes parts for the automotive industry."), named),
+                        (dict(child=dict(trade_names="Owner Corp"), quote="Owner Corp makes parts for the automotive industry."), named),  # a name that the owner holds too
+                        (dict(quote="Acme Polymer is our joint venture with Bolt Rubber."), "shared ownership"), (dict(quote="We hold a 51% share of Acme Polymer in Ohio."), "shared ownership"),
+                        (dict(claim="parent_org_id ORG-T9"), claim), (dict(claim="owner"), claim), (dict(claim="parent_org_id ORG-T8 since 2019"), claim),
+                        (dict(was=dict(parent_org_id="ORG-T9")), "names an owner already"), (dict(was=dict(parent_org_id="ORG-T8")), "names an owner already"), (dict(was=dict(ultimate_parent_name="Bolt Holdings")), "names another company as its owner"),
+                        (dict(stamp=None), "needs an archived id_ capture"), (dict(stamp="20241101000000"), "outside the two years"),
+                        (dict(url="https://other.example/brands"), "not_own_site"), (dict(owner=dict(website="")), "not_own_site")):
+            with self.subTest(**kw):
+                self.owners_page(**kw)
+                self.assert_held(why)
+                self.fetch.assert_not_called()
+        self.owners_page()
+        self.capture = b"<main><p>Markets</p><p>Our brands include Harp Rubber.</p></main>"
+        self.proof["capture_sha256"] = hashlib.sha256(self.capture).hexdigest()
+        self.assert_held("the quote is not at that offset")
+
+    def test_an_owners_website_must_be_the_one_held_before(self):
+        self.owners_page()
+        keep = self.base_orgs
+        self.base_orgs = [r | dict(website="https://older.example/") if r["org_id"] == "ORG-T8" else r for r in keep]
+        self.assert_held("record website differs from base")
+        self.base_orgs = keep[:1]
+        self.assert_held("must be on the base")
+        self.owners_page(owner=dict(website="https://owner.us.com/"), url="https://other.us.com/brands")  # two companies under one public suffix
+        self.assert_held("capture not_own_site")
+
+    def test_an_owners_page_carries_no_other_claim(self):
+        for claim in ("activity", "scope", "existence", "address"):
+            self.owners_page()
+            self.ev["claim_type"] = claim
+            self.proof["claim_sha256"] = b.claim_sha256(self.ev)
+            self.assert_held("not_own_site")
+        for cls in ("press", "directory", "registry"):
+            self.owners_page()
+            self.ev["source_class"] = cls
+            self.proof["claim_sha256"] = b.claim_sha256(self.ev)
+            out = self.run_gate()[1]
+            self.assertNotIn("1 PASS", out, cls)
+            self.assertNotIn("owner_page", out, cls)
+
     def test_record_absent_from_base_is_held(self):
         self.base_orgs = []
         code, out = self.run_gate()
