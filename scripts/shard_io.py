@@ -5,8 +5,8 @@
     append_sorted(data / "organizations_US.csv", new_rows, "org_id")
 
 Appends rows to a shard and keeps it id-ascending (V-36), LF line endings (V-56) and the shard's own header. It refuses
-an id that is already present, because ids are never reused (AGENTS.md §3). Existing rows are never changed, only
-re-ordered among the new ones. A builder that appends at the end of a shared shard breaks V-36 whenever two waves
+an id that is already present, because ids are never reused (AGENTS.md §3). Rows numbered above every held one go to
+the end and no held line is touched, even in a file whose old lines are out of order. Otherwise the file is sorted again. A builder that appends at the end of a shared shard breaks V-36 whenever two waves
 write to it.
 """
 import csv, io, os
@@ -24,7 +24,11 @@ def append_sorted(path, rows, id_col):
         raise ValueError(f"{path.name}: ids already present {dup[:5]} (AGENTS.md §3: never reuse an id)")
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=header, lineterminator="\n", extrasaction="ignore")
-    w.writeheader(); w.writerows(sorted(old + list(rows), key=lambda r: r[id_col]))
+    rows = sorted(rows, key=lambda r: r[id_col])
+    if old and rows and rows[0][id_col] > max(have):
+        buf.write(text if text.endswith("\n") else text + "\n"); w.writerows(rows)
+    else:
+        w.writeheader(); w.writerows(sorted(old + rows, key=lambda r: r[id_col]))
     # Atomic: stage in the same directory, flush and fsync, then replace. A write cut short leaves the original shard intact.
     tmp = path.with_name(path.name + ".tmp")
     try:
