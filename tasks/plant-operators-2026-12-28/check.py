@@ -168,17 +168,17 @@ def main():
             finally:
                 (head / name).write_bytes(keep)
 
-        near = [(n, f) for n, f in J.filings(store / OSHA) if f["state"] == "PA" and f["zip_code"][:5] in ("19440", "17603")]  # the planted runs read only these
+        near = [(n, f) for n, f in B.filings(store / OSHA) if f["state"] == "PA" and f["zip_code"][:5] in ("19440", "17603")]  # the planted runs read only these
 
         def filed(record="2909204", extra=None, drop=False, **cells):
             """OSHA's files with one filing changed or dropped, or one more filing."""
-            keep = J.filings
+            keep = B.filings
             more = [(n, f | extra) for n, f in near if extra and f["id"] == record]
-            J.filings = lambda folder: [(n, f | (cells if f["id"] == record else {})) for n, f in near if not (drop and f["id"] == record)] + more
+            B.filings = lambda folder: [(n, f | (cells if f["id"] == record else {})) for n, f in near if not (drop and f["id"] == record)] + more
             try:
                 B.packet(store, base)
             finally:
-                J.filings = keep
+                B.filings = keep
 
         def page_with(old, new):
             B.proofs(seen, page.replace(old, new))
@@ -205,11 +205,18 @@ def main():
         refuse("not one filing for 2025, by ORG-007212", lambda: filed(drop=True))
         refuse("not one filing for 2024, by ORG-007212", lambda: filed("2525571", drop=True))
         refuse("not one filing for 2025, by ORG-007212", lambda: filed(extra={"company_name": "Another Tenant Inc", "establishment_name": "Another Tenant"}))
-        for name in ("Technetics Group", "Technetics Group - Hatfield"):
+        for name in ("Technetics Group", "Technetics Group - Hatfield", "Hatfield - Technetics Group", "Enpro Technetics Group LLC"):
             refuse("names the company it would leave", lambda: filed(company_name=name))
             refuse("names the company it would leave", lambda: filed(establishment_name=name))
             refuse("names the company it would leave", lambda: filed(extra={"company_name": name}))
         refuse("names the company it would leave", lambda: filed("2911678", extra={"company_name": "Armstrong World Industries, Inc."}))
+        refuse("names the company it would leave", lambda: filed("2911678", establishment_name="Lancaster - Armstrong World Industries, Inc."))
+        for place in ({"state": "pa"}, {"state": ""}, {"state": "pa", "zip_code": ""}, {"city": "Hatfield Township"}):
+            refuse("names the company it would leave", lambda: filed(extra={"company_name": "Technetics Group"} | place))
+        line = b'1,"Technetics Group",Hatfield\n'
+        require(B.rows_of("x", b"id,company_name,city\n" + line) == [{"id": "1", "company_name": "Technetics Group", "city": "Hatfield"}], "a sound file is not read")
+        for bad in (b'2,"Another Tenant,Hatfield\n' + line, line + b'2,"Another Tenant,Hatfield\n', b'2,"Another\nTenant",Hatfield\n' + line, b"2,Another Tenant,Hatfield,\n" + line, b"2,Another Tenant\n" + line, b"2,Another \xff Tenant,Hatfield\n" + line):
+            refuse("not read whole", lambda: B.rows_of("x", b"id,company_name,city\n" + bad))
         # the tables
         again = tree(a.base, t / "again")
         J.write(again / "sites_PA.csv", list(J.table(again / "sites_PA.csv")[0]), [on("site_id", "SITE-002370", org_id="ORG-000003")(r) for r in J.table(again / "sites_PA.csv")])

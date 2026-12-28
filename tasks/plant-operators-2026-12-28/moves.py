@@ -5,7 +5,7 @@
   moves.py apply  --store DIR [--data DIR]   moves the plants and writes BINDING_PROOF.csv and REMOVALS.csv; a second run changes nothing
 
 DIR is the atlas store: INPUTS.sha256 gives each file's path in it. Then scripts/derive_tier1.py --write --refresh-basis writes the two tier1_qualifier columns."""
-import argparse, hashlib, sys
+import argparse, csv, hashlib, io, sys, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -61,9 +61,32 @@ def inputs():
     return {Path(p).name: p for _, p in (line.split("  ") for line in (HERE / "INPUTS.sha256").read_text().splitlines())}
 
 
+def rows_of(name, raw):
+    """A yearly file's rows. The files hold one filing a line, so a stray quote, a missing or extra cell, or a byte that is not text stops the run instead of hiding a filing."""
+    try:
+        text = raw.decode("utf-8-sig")
+        body = list(csv.reader(io.StringIO(text, newline=""), strict=True))
+    except (UnicodeDecodeError, csv.Error) as e:
+        sys.exit(f"FAIL {name}: not read whole: {e}")
+    if len(body) != len(text.splitlines()) or {len(r) for r in body} != {len(body[0])}:
+        sys.exit(f"FAIL {name}: not read whole: a filing spans lines or has a cell too many or too few")
+    head = [c.lower() for c in body[0]]
+    return [dict(zip(head, map(str.strip, r))) for r in body[1:]]
+
+
+def filings(folder):
+    for name in J.FILES:
+        raw = (Path(folder) / name).read_bytes()
+        if name.endswith(".zip"):
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                (member,) = [n for n in z.namelist() if n.endswith(".csv")]
+                raw = z.read(member)
+        for f in rows_of(name, raw):
+            yield name, f
+
+
 def packet(store, data):
     """Every OSHA Form 300A filing at the two streets for the three latest years. Each year must name the new company, and no filing may name the old one in either field."""
-    import zipfile
     orgs, sites, paths = J.shards(data, "organizations"), J.shards(data, "sites"), inputs()
     folder = Path(store) / Path(paths[J.FILES[0]]).parent
     member = {n: "" if not n.endswith(".zip") else next(m for m in zipfile.ZipFile(folder / n).namelist() if m.endswith(".csv")) for n in J.FILES}
@@ -71,14 +94,15 @@ def packet(store, data):
     held = lambda oid: {words(n) for n in J.gate.record_names(orgs[oid][1])}
     old_name = {sid: held(old) for sid, (old, _) in MOVES.items()}
     out, line = [], {}
-    for name, f in J.filings(folder):
+    for name, f in filings(folder):
         line[name] = line.get(name, 0) + 1
         for sid, (old, new) in MOVES.items():
             s = sites[sid][1] | (LANCASTER_NOW if sid == LANCASTER else {})
-            if f["state"] != s["state"] or not (J.gate.squash(f["city"]) == J.gate.squash(s["city"]) or f["zip_code"][:5] == s["zip"]) or not J.same_street(s["street_address"], f["street_address"]):
+            town = [J.gate.squash(x[k]) for x in (f, s) for k in ("city", "state")]
+            if not (town[:2] == town[2:] or f["zip_code"][:5] == s["zip"]) or not J.same_street(s["street_address"], f["street_address"]):
                 continue
-            for k in ("company_name", "establishment_name"):  # "Technetics Group - Hatfield" too: the old name at the start is enough
-                if any(words(f[k])[:len(n)] == n for n in old_name[sid]):
+            for k in ("company_name", "establishment_name"):  # "Hatfield - Technetics Group" too: the old name anywhere in the field is enough
+                if any(f" {' '.join(n)} " in f" {' '.join(words(f[k]))} " for n in old_name[sid]):
                     sys.exit(f"FAIL {sid}: filing {f['id']} names the company it would leave")
             out.append(dict(zip(PACKET, (sid, f["year_filing_for"], f["id"], name, member[name], str(line[name]), f["company_name"], f["establishment_name"], f["street_address"], f["city"], f["state"], f["zip_code"],
                                          "yes" if words(f["company_name"]) in held(new) else "no"))))
