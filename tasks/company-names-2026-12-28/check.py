@@ -116,7 +116,7 @@ def main():
             proof = N.NAMES[oid][2]
             refuse("does not give the name", lambda: chosen(oid, name="Another Company, Inc."))
             refuse(oid + ": not the name stated", lambda: damaged(oid, legal_name="Another Company, Inc."))
-            refuse(oid + ": the old label", lambda: damaged(oid, trade_names=""))
+            refuse(oid + ": the old label", lambda: damaged(oid, trade_names="Another label"))
             refuse(oid + ": its note", lambda: damaged(oid, notes="Renamed."))
             refuse(oid + ": changed", lambda: damaged(oid, status="closed"))
             if not proof.startswith("EVD-"):
