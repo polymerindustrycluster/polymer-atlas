@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """batch_check must stop on each fault that reviewers found in the batches of December 2026, and on what it could not read whole."""
-import hashlib, subprocess, sys, tempfile, unittest
+import hashlib, os, subprocess, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import batch_check as C
@@ -47,6 +47,21 @@ class Inputs(Case):
                     self.text.replace("  ", "   ", 1), self.text.replace("  ", "\t", 1), self.text.replace("\n", "\r\n"), self.text.replace("a+b", "aab"), self.text.upper()):
             self.stops("does not name each file once", C.inputs, bad, self.names, self.dir)
         self.stops("does not name each file once", C.inputs, "", [], self.dir)
+        self.stops("does not name each file once", C.inputs, one + one.replace(one[:64], "0" * 64), self.names[:1] * 2, self.dir)  # one name twice hid the second checksum
+
+    def test_names_that_can_be_read_only_once(self):
+        self.assertEqual(C.inputs(self.text, iter(self.names), self.dir), {n: n.encode() for n in self.names})
+        self.stops("raw/a+b.csv: not the file", C.inputs, "0" * 64 + self.text[64:], iter(self.names), self.dir)
+
+    def test_each_file_is_read_once(self):
+        """What it returns is what it checked, though the file changes right after."""
+        read, seen = Path.read_bytes, []
+
+        def once(path):
+            seen.append(path)
+            return read(path) if seen.count(path) == 1 else b"other"
+        with unittest.mock.patch.object(Path, "read_bytes", once):
+            self.assertEqual(C.inputs(self.text, self.names, self.dir), {n: n.encode() for n in self.names})
 
     def test_a_file_that_changed(self):
         (self.dir / "raw/c.csv").write_bytes(b"other")
@@ -57,12 +72,17 @@ class Inputs(Case):
         p.inputs(self.text, self.names, self.dir)
         self.assertEqual(p.done(), 9)
 
+    def test_every_file_gets_its_own_wrong_checksum(self):
+        real = C.inputs
+        with unittest.mock.patch.object(C, "inputs", lambda text, names, store: real(text, names, store) if text[:64] != self.text[:64] or text.count("\n") != 2 or "elsewhere" in text else {}):
+            self.stops("planted error passed: raw/c.csv", C.Planted().inputs, self.text, self.names, self.dir)  # a check that looks at the first file only
+
 
 class Tables(Case):
     def test_a_side_file_that_hides_a_cell(self):
         good = "item,verdict\nQ1,OWNED\n"
         self.assertEqual(C.rows("x.csv", good), [{"item": "Q1", "verdict": "OWNED"}])
-        for bad in ("item,verdict,verdict\nQ1,SOLD,OWNED\n", good + "Q2,OWNED,SOLD\n", good + "Q2\n", good + "\n", 'item,verdict\nQ1,"OWNED\n', ""):
+        for bad in ("item,verdict,verdict\nQ1,SOLD,OWNED\n", good + "Q2,OWNED,SOLD\n", good + "Q2\n", good + "\n", 'item,verdict\nQ1,"OWNED\n', "", "\n", "item,\nQ1,OWNED\n"):
             self.stops("x.csv", C.rows, "x.csv", bad)
 
     def test_changed_names_the_cells(self):
@@ -75,12 +95,24 @@ class Tables(Case):
         for n, bad in enumerate((ORGS + b"ORG-000004,Four,d\n", b"".join(lines[:3]), b"".join((lines[0], lines[2], lines[1], lines[3])))):
             self.stops("added, lost or moved", C.changed, a, self.data(f"b{n}", bad), "organizations")
         c = self.data("c", b"".join(lines[:3]))
-        with open(c / "organizations_PA.csv", "ab") as fh:
-            fh.write(lines[3])
+        (c / "organizations_PA.csv").write_bytes(b"org_id,legal_name,notes\n" + lines[3] + b"ORG-000009,Nine,z\n")  # the order of all ids stays, only the shard differs
+        self.assertEqual(list(C.records(a, "organizations")), list(C.records(c, "organizations")))
         self.stops("added, lost or moved", C.changed, a, c, "organizations")
 
     def test_an_id_that_stands_twice(self):
         self.stops("stands twice", C.records, self.data("a", ORGS + b"ORG-000001,One,a\n"), "organizations")
+
+    def test_a_shard_without_its_header(self):
+        b = self.data("b")
+        (b / "organizations_PA.csv").write_bytes(b"ORG-000009,Nine,z\n")
+        self.stops("organizations_PA.csv: no column org_id", C.changed, b, b, "organizations")
+
+    def test_a_name_that_leads_elsewhere(self):
+        a, b = self.data("a"), self.data("b", links=LINKS[:-13])
+        for name in (str(b / "archive_links.csv"), "../b/archive_links.csv"):
+            self.stops("not a name within data/", C.added, a, b, name)
+        c = self.data("c", ORGS + b"ORG-000004,Four,d\n")
+        self.stops("not a set of names", C.untouched, a, c, "evidence_organizations_OH.csv")
 
     def test_added(self):
         a = self.data("a")
@@ -95,6 +127,19 @@ class Tables(Case):
         self.stops("does not touch", C.untouched, a, b, {"organizations_OH.csv"})
         (b / "new.csv").write_bytes(b"x\n")
         self.stops("does not touch", C.untouched, a, b, {"archive_links.csv"})
+
+    def test_a_file_that_cannot_be_seen(self):
+        a = self.data("a")
+        (a / "alias.csv").symlink_to("organizations_OH.csv")
+        self.stops("alias.csv: not a plain file", C.files, a)
+        b = self.data("b")
+        (b / "locked").mkdir()
+        (b / "locked/unseen.csv").write_bytes(b"x\n")
+        (b / "locked").chmod(0)
+        self.addCleanup((b / "locked").chmod, 0o700)
+        if not os.access(b / "locked", os.R_OK):  # root can open it
+            with self.assertRaises(PermissionError):
+                C.files(b)
 
 
 class Rebuild(Case):
@@ -117,6 +162,14 @@ class Rebuild(Case):
         self.stops("no such record", C.rebuilt, head, built, lambda: sys.exit("no such record"))
         turns = iter((None, "it has an owner already"))
         C.rebuilt(head, built, lambda: (lambda why: why and sys.exit(why))(next(turns)))  # a builder may refuse its second run
+        path, turns = built / "organizations_OH.csv", iter((None, "it has an owner already"))
+
+        def half(why):
+            if why:
+                path.write_bytes(path.read_bytes() + b"ORG-000004,Four,\n")
+                sys.exit(why)
+        self.stops("a second run changes something", C.rebuilt, head, built, lambda: half(next(turns)))  # it stops, but only after it wrote
+        path.write_bytes(ORGS)
         turns = iter((False, True))
         self.stops("without a reason", C.rebuilt, head, built, lambda: next(turns) and sys.exit(0))
 
@@ -129,6 +182,10 @@ class PlantedErrors(Case):
         self.assertEqual(p.done(), 1)
         self.stops("planted error passed", p.refuse, "too short", lambda: None)
         self.stops("refused for another reason", p.refuse, "too short", lambda: C.require(False, "too long"))
+        self.stops("refused for another reason", p.refuse, "expected 1", lambda: C.require(False, "expected 10"))
+        for code in (0, 1, None):
+            self.stops("refused for another reason", p.refuse, str(code), lambda: sys.exit(code))
+        self.assertEqual(p.done(), 1)
 
     def test_damaged_puts_the_table_back(self):
         d = self.data("a")
@@ -140,6 +197,17 @@ class PlantedErrors(Case):
     def test_a_planted_error_that_changes_nothing(self):
         with self.assertRaises(AssertionError):
             C.damaged(self.data("a"), "organizations_OH.csv", C.drop("org_id", "ORG-000099"), lambda: C.require(False, "judged"))
+        with self.assertRaises(AssertionError):  # None is written as an empty cell, which it was
+            C.damaged(self.data("b", ORGS.replace(b"Two,b", b"Two,")), "organizations_OH.csv", C.put("org_id", "ORG-000002", notes=None), lambda: C.require(False, "judged"))
+
+    def test_a_fault_before_the_judge_looks_is_not_a_refusal(self):
+        d = self.data("a", ORGS.replace(b"legal_name", b"notes"))
+        with self.assertRaises(AssertionError):
+            C.Planted().refuse("a column is named twice", lambda: C.damaged(d, "organizations_OH.csv", C.put("org_id", "ORG-000002", notes="x"), lambda: None))
+        d = self.data("b")
+        with self.assertRaises(ValueError):
+            C.damaged(d, "organizations_OH.csv", C.put("org_id", "ORG-000002", note="x"), lambda: None)
+        self.assertEqual((d / "organizations_OH.csv").read_bytes(), ORGS)
 
 
 class Commits(Case):
@@ -177,6 +245,8 @@ class Commits(Case):
     def test_a_dirty_tree(self):
         self.put("data/organizations_ZZ.csv", ORGS)
         self.stops("not clean", self.open)
+        self.git("config", "status.showUntrackedFiles", "no")
+        self.stops("not clean", self.open)
 
     def test_scripts_or_an_earlier_batch_changed(self):
         self.put("scripts/s.py", b"2\n")
@@ -192,6 +262,44 @@ class Commits(Case):
         self.git("mv", "tasks/early/check.py", "tasks/new/check.py")
         self.commit()
         self.stops("differs from the base: ['tasks/early/check.py']", self.open, frozen=("tasks/early/",))
+
+    def test_a_base_that_went_on_after_the_branch_left(self):
+        fork = self.base
+        self.put("scripts/s.py", b"2\n")
+        self.base = self.commit()
+        self.git("switch", "-qc", "batch", fork)
+        self.put("data/organizations_OH.csv", ORGS + b"ORG-000004,Four,\n")
+        self.commit()
+        self.stops("differs from the base: ['scripts/s.py']", self.open)
+
+    def test_a_branch_that_moves_while_it_is_read(self):
+        self.git("branch", "-f", "moving", self.base)
+        self.put("data/organizations_OH.csv", ORGS + b"ORG-000004,Four,\n")
+        late = self.commit()
+        read, seen = C.tree, []
+
+        def tree(ref, folder, root):
+            out = read(ref, folder, root)
+            seen.append(ref)
+            self.git("branch", "-f", "moving", late)
+            return out
+        first, self.base = self.base, "moving"
+        with unittest.mock.patch.object(C, "tree", tree):
+            base, _, built, _ = self.open()
+        self.assertEqual((base, built["organizations_OH.csv"], seen), (built, ORGS, [first, late, first]))
+
+    def test_git_shows_other_bytes_than_were_committed(self):
+        real = self.git("rev-parse", "HEAD:data/sub/x.csv")
+        self.put("other", b"a\n2\n")
+        other = self.git("hash-object", "-w", "other")
+        (self.dir / "other").unlink()
+        self.git("replace", real, other)
+        self.assertEqual(self.open()[1]["sub/x.csv"], b"a\n1\n")
+
+    def test_a_link_in_data(self):
+        (self.dir / "data/alias.csv").symlink_to("organizations_OH.csv")
+        self.commit()
+        self.stops("data/alias.csv: not a plain file", self.open)
 
     def test_a_stated_change_that_is_not_there(self):
         self.stops("differs from the base", self.open, changes=["scripts/s.py"])
