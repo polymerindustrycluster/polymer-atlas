@@ -1758,14 +1758,14 @@ def is_subsidiary_row(ev):
 
 
 class _Rows(HTMLParser):
-    """The tables of a page: each row as its non-empty cells, and each passage of text outside a row of two or more cells.
+    """The tables of a page: each row as its non-empty cells (`rows`) and as all its cells (`cells`), and each passage of text outside a row of two or more cells.
     `whole` is False when a cell could belong to more than one row, or to a row other than the one it was read into, when a row holds
     something that is not text, and when a table is not closed."""
     BREAKS = {"p", "div", "br", "li", "table", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "body"}
 
     def __init__(self, data):
         super().__init__()
-        self.rows, self.cell, self.in_row, self.whole, self.tables, self.passages = [], None, False, True, 0, [[]]
+        self.rows, self.cells, self.cell, self.in_row, self.whole, self.tables, self.passages = [], [], None, False, True, 0, [[]]
         self.feed(data.decode("utf-8"))
         self.close()
         self.whole = self.whole and not self.in_row and self.cell is None and not self.tables
@@ -1780,10 +1780,13 @@ class _Rows(HTMLParser):
         elif tag == "tr":
             self.whole &= not self.in_row
             self.rows.append([])
+            self.cells.append([])
             self.in_row = True
         elif tag in ("td", "th"):
             self.whole &= self.in_row and self.cell is None and (dict(attrs).get("rowspan") or "1") == "1"
             self.cell = []
+        elif tag == "br" and self.cell is not None:
+            self.cell.append(" ")
         elif tag in ("img", "svg", "object", "embed", "canvas", "iframe", "input", "math"):
             self.whole &= not self.in_row
 
@@ -1799,7 +1802,8 @@ class _Rows(HTMLParser):
             if self.cell is None or not self.rows:
                 self.whole = False
             else:
-                self.rows[-1] += filter(None, [norm_space("".join(self.cell))])
+                self.cells[-1].append(norm_space("".join(self.cell)))
+                self.rows[-1] += filter(None, self.cells[-1][-1:])
             self.cell = None
         elif tag in ("tr", "table"):
             self.whole &= self.cell is None and self.in_row == (tag == "tr")
@@ -1855,11 +1859,12 @@ def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, captured, 
         return "the listed name is not a name the base record holds"
     index = fetch(f"https://www.sec.gov/Archives/edgar/data/{cik}/{filer}{year}{number}/{filer}-{year}-{number}-index.html")
     documents = _Rows(index)
-    if not documents.whole or not any(row[i] == name and re.fullmatch(r"EX-21(?:\.\d+)?", row[i + 1]) for row in documents.rows for i in range(len(row) - 1)):
+    if not documents.whole or not any(len(row) == 5 and row[2] == name and re.fullmatch(r"EX-21(?:\.\d+)?", row[3]) for row in documents.cells):  # number, description, document, type, size
         return "the filing's index does not list the page as Exhibit 21"
     text = capture_text(index)
     form, filed, ended = (re.search(p, text) for p in (r"\bForm (\S+) - ", r"Filing Date (\d{4}-\d{2}-\d{2})", r"Period of Report (\d{4}-\d{2}-\d{2})"))
     if (not form or form[1] != "10-K" or re.findall(r"\bType: (\S+) \|", text) != ["10-K"] or not filed or not ended
+            or not re.search(rb"<!-- END FILER DIV -->\s*</div>\s*$", index) or text.count("(Filer)") != 1  # the SEC's index ends there, after its last filer
             or re.findall(r"\(Filer\) CIK ?: ?(\d{10})", text) != [cik.zfill(10)]):
         return "the filing's index does not show the owner's Form 10-K, its period and its filing date"
     if not proof_date(ended[1]) < proof_date(filed[1]) <= captured <= observed:

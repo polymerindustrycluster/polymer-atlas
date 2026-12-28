@@ -1722,9 +1722,10 @@ class OwnerSubsidiaryList(unittest.TestCase):
     INDEX = ("<div>Form 10-K - Annual report</div><div>Filing Date</div><div>2026-02-20</div><div>Period of Report</div><div>2025-12-31</div>"
              "<table><tr><td>7</td><td>EX-21.1</td><td><a>ex21.htm</a></td><td>EX-21.1</td><td>2046</td></tr></table>"
              "<span>OWNER CORP (Filer) <acronym>CIK</acronym>: <a>0000123456 (see all company filings)</a></span><p>Type: 10-K | Act: 34</p>")
+    END = "<!-- END FILER DIV --></div>"
 
     def why(self, *, lines=LINES, quote="Harbor Polymers, Inc. Ohio", legal="Harbor Polymers Inc", trade="", owner="ORG-000002", held_cik="0000123456", base_cik=None,
-            head="parent_org_id ORG-000002; quote: ", index=INDEX, note="", src=SRC, base_owner=True, capture=None, was_owner="", above="", table="", end="</html>", read="2026-12-27", archive=None):
+            head="parent_org_id ORG-000002; quote: ", index=INDEX, note="", src=SRC, base_owner=True, capture=None, was_owner="", above="", table="", end="</html>", index_end=END, read="2026-12-27", archive=None):
         child = dict(org_id="ORG-000001", legal_name=legal, trade_names=trade, parent_org_id=was_owner, ultimate_parent_name=above)
         parent = dict(org_id="ORG-000002", legal_name="Owner Corp", trade_names="", parent_org_id="")
         links = lambda cik: [dict(org_id="ORG-000002", registry="SEC_CIK", registry_id=cik)] if cik else []
@@ -1739,7 +1740,7 @@ class OwnerSubsidiaryList(unittest.TestCase):
         text = b.capture_text(page)
         proof = dict(record_id="ORG-000001", claim_sha256=b.claim_sha256(row), verdict="VERIFIED", reader_family="Gemini", reader_date=read,
                      capture=capture or src, capture_date=read, capture_sha256=hashlib.sha256(page).hexdigest(), quote_offset=str(max(0, text.find(quote))))
-        return b.proof_problem(proof, row, idx, base, archive, b.proof_date("2026-12-27"), "claude", lambda url: page if url == src else index.encode())
+        return b.proof_problem(proof, row, idx, base, archive, b.proof_date("2026-12-27"), "claude", lambda url: page if url == src else (index + index_end).encode())
 
     def test_a_whole_line_naming_the_company_binds(self):
         self.assertEqual(self.why(), "")
@@ -1782,11 +1783,16 @@ class OwnerSubsidiaryList(unittest.TestCase):
             "a share that spans two lines": (dict(table='<table><tr><td>Reed Molding LLC</td><td>Ohio</td><td rowspan="2">50%</td></tr><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr></table>'), "cell by cell"),
             "a share outside any cell": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td>50%</tr></table>"), "cell by cell"),
             "a table cut short": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr><tr><td>Reed"), "cell by cell"),
-            "a table cut short between lines": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr><tr", end=""), "cell by cell"),
+            "a table cut short between lines": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr>"), "cell by cell"),
             "a page cut short after the table": (dict(end=""), "to the end of the page"),
             "a share shown as a picture": (dict(table='<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td><td><img src="share.gif" alt="50%"></td></tr></table>'), "cell by cell"),
             "a share that opens a sentence": (dict(note="50 percent or more owned subsidiaries"), "shared ownership"),
             "a table heading over majority-owned companies": (dict(lines=[("Majority-owned subsidiaries", "State"), ("Harbor Polymers, Inc.", "Ohio")]), "shared ownership"),
+            "a heading split over lines": (dict(lines=[("Majority-owned subsidiaries", "State<br>of<br>Incorporation"), ("Harbor Polymers, Inc.", "Ohio")]), "shared ownership"),
+            "an index row whose document has no name": (dict(index=self.INDEX.replace("<td>EX-21.1</td><td><a>ex21.htm</a></td>", '<td>ex21.htm</td><td><a href="subs.htm"></a></td>')), "Exhibit 21"),
+            "an index cut short inside a second filer": (dict(index=self.INDEX + "<div><span>SECOND CORP (Filer) <acronym>CIK</acronym>: <a>0000", index_end=""), "Form 10-K"),
+            "a second filer with no number": (dict(index=self.INDEX + "<span>SECOND CORP (Filer)</span>"), "Form 10-K"),
+            "an index cut short before its end": (dict(index_end=""), "Form 10-K"),
             "an index cell left open": (dict(index=self.INDEX.replace("<td>EX-21.1</td><td><a>ex21.htm</a></td>", "<td>ex21.htm</td><td><a>subs.htm</a>")), "Exhibit 21"),
             "an owner with another legal ending on the record": (dict(above="Owner LLC"), "names another company as its owner"),
             "a page of joint ventures": (dict(note="All companies below are 50% owned joint ventures."), "shared ownership"),
