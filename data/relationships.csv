@@ -390,3 +390,8 @@ REL-000507,ORG-000006,parent_of,ORG-001908,,,Generated from ORG-001908.parent_or
 REL-000508,ORG-000009,parent_of,ORG-003173,,,Generated from ORG-003173.parent_org_id.,organizations.csv: ORG-003173.parent_org_id,claude-code owner-links-2026-12-27,Evidence EVD-487381. The list gives no date of purchase.
 REL-000509,ORG-000006,parent_of,ORG-003655,,,Generated from ORG-003655.parent_org_id.,organizations.csv: ORG-003655.parent_org_id,claude-code owner-links-2026-12-27,Evidence EVD-487382. The list gives no date of purchase.
 REL-000510,ORG-000651,parent_of,ORG-005065,,,Generated from ORG-005065.parent_org_id.,organizations.csv: ORG-005065.parent_org_id,claude-code owner-links-2026-12-27,Evidence EVD-487383. The list gives no date of purchase.
+REL-000511,ORG-002556,parent_of,ORG-001575,,,Generated from ORG-001575.parent_org_id.,organizations.csv: ORG-001575.parent_org_id,claude-code owner-links-2-2026-12-28,Evidence EVD-487384.
+REL-000512,ORG-004220,parent_of,ORG-003516,,,Generated from ORG-003516.parent_org_id.,organizations.csv: ORG-003516.parent_org_id,claude-code owner-links-2-2026-12-28,Evidence EVD-487385.
+REL-000513,ORG-002556,parent_of,ORG-003576,,,Generated from ORG-003576.parent_org_id.,organizations.csv: ORG-003576.parent_org_id,claude-code owner-links-2-2026-12-28,Evidence EVD-487386.
+REL-000514,ORG-003687,parent_of,ORG-003635,,,Generated from ORG-003635.parent_org_id.,organizations.csv: ORG-003635.parent_org_id,claude-code owner-links-2-2026-12-28,Evidence EVD-487387.
+REL-000515,ORG-007202,parent_of,ORG-004840,,,Generated from ORG-004840.parent_org_id.,organizations.csv: ORG-004840.parent_org_id,claude-code owner-links-2-2026-12-28,Evidence EVD-487388.

@@ -1,0 +1,6 @@
+org_id,owner_id,source_class,page,copy,quote,quote_offset,page_sha256
+ORG-001575,ORG-002556,government_filing,https://www.sec.gov/Archives/edgar/data/1037868/000103786826000016/ame-20251231xex21.htm,20261115210926,"Life Sciences - Vandalia, LLC Ohio 100%",8256,c423e2f095c2dfb86b6eb1841334f921c7d0d3f351ae2cb3b25869e26aaaef17
+ORG-003516,ORG-004220,own_site,https://www.dyna-techadhesives.com/about-dyna-tech/welcome-dyna-tech-adhesives/,20260421103135,"A subsidiary of Rex-Hide Industries, Dyna-Tech pioneered and developed a new technology",192,b54bfcac7075c6e2aad9ab52fa7a06ce6a843dbfa3b2f037b3e236fb2708621e
+ORG-003576,ORG-002556,government_filing,https://www.sec.gov/Archives/edgar/data/1037868/000103786826000016/ame-20251231xex21.htm,20261115210926,"Micro-Poise Measurement Systems, LLC Delaware 100%",8552,c423e2f095c2dfb86b6eb1841334f921c7d0d3f351ae2cb3b25869e26aaaef17
+ORG-003635,ORG-003687,own_site,https://chemtainer.com/about,20260314164940,Chem-tainer was acquired in late 2019 by Tank Holding Corp.,2889,aa8eba265e6d9984a06e8085e27a2492f3e31a5175587f0a9db0862712c724f9
+ORG-004840,ORG-007202,own_site,https://www.poly-west.com/,20250712185956,A subsidiary of Poly-America Poly-West produces several lines of polyethylene products,20,e47a94a072ffa38ce5b0da1951e3f4b3be870f7ac6a4c95d6a75781b6b423e9a
