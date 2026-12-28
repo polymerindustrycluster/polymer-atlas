@@ -4,8 +4,9 @@
     check.py --base COMMIT --store DIR           compare data/lab_test_offerings.csv with the rule applied to the base
     check.py --base COMMIT --store DIR --write   write it
 
-pages.csv names each page cited by a `not_stated` offer and the sentence that offers testing to customers. A page
-with no sentence is held: its rows stay `not_stated`. DIR is the Atlas store, which holds the saved pages."""
+pages.csv names each page cited by a `not_stated` offer, the page with the sentence that offers testing to customers
+(mostly the same one), and the saved copy of each. A page with no sentence is held: its rows stay `not_stated`. DIR is
+the Atlas store. Each saved copy must have the checksum and the web address that the store's own list gives it."""
 import argparse
 import csv
 import hashlib
@@ -35,27 +36,35 @@ def key(text):
     return re.sub(r"\W+", " ", html.unescape(text)).lower().strip()
 
 
-def page_text(path, digest):
+def page_text(store, copy, digest, host, url):
+    """The words on a saved copy, once the store's list says that this file is this page of this company."""
+    path = store / copy
+    listed = [r for r in rows((path.parent / "manifest.csv").read_text(encoding="utf-8")) if r["file"] == path.name]
+    if [(r["org_id"], r["source"], r["sha256"]) for r in listed] != [(host, url, digest)]:
+        raise ValueError(f"{copy}: the store's list gives it another company, page or checksum")
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != digest:
-        raise ValueError(f"{path.name}: checksum differs")
+        raise ValueError(f"{copy}: checksum differs")
     if path.suffix == ".pdf":
         return key(subprocess.run(["pdftotext", "-", "-"], input=raw, check=True, capture_output=True).stdout.decode())
-    text = re.sub(r"(?is)<(script|style|noscript|svg)\b.*?</\1>", " ", raw.decode("utf-8", "replace"))
+    text = re.sub(r"(?is)<!--.*?-->|<(script|style|noscript|svg|template|head)\b.*?</\1>", " ", raw.decode("utf-8", "replace"))
     return key(re.sub(r"<[^>]+>", " ", text))
 
 
 def apply(text, pages, sites, read):
-    """The table with the rule applied. sites: {host: website}. read(page) gives the words on its saved copy."""
+    """The table with the rule applied. sites: {host: website}. read(copy, checksum, company, page) gives the words on a saved copy."""
     ruled = {}
     for p in pages:
         where = p["host_org_id"], p["source_page"]
         if where in ruled:
             raise ValueError(f"{where}: listed twice")
+        if not all(lab_finder.own_page(p[k], sites.get(p["host_org_id"], "")) for k in ("source_page", "offer_page")):
+            raise ValueError(f"{where}: a page is not on the lab's own site")
+        words = {k: read(p[k + "_copy"], p[k + "_sha256"], p["host_org_id"], p[k + "_page"]) for k in ("source", "offer")}
+        if not all(words.values()):
+            raise ValueError(f"{where}: a saved copy has no words")
         if p["sentence"]:
-            if not lab_finder.own_page(p["offer_page"], sites[p["host_org_id"]]):
-                raise ValueError(f"{where}: the offer is not on the lab's own site")
-            if len(key(p["sentence"]).split()) < 6 or key(p["sentence"]) not in read(p):
+            if len(key(p["sentence"]).split()) < 6 or key(p["sentence"]) not in words["offer"]:
                 raise ValueError(f"{where}: the sentence is not on the saved page")
         elif not p["held_because"]:
             raise ValueError(f"{where}: neither a sentence nor a reason to hold")
@@ -81,7 +90,10 @@ def apply(text, pages, sites, read):
 def planted(text, pages, sites, read, now):
     """Each error must be refused, or must make the table differ."""
     first = next(i for i, p in enumerate(pages) if p["sentence"])
-    alter = lambda **c: [p | c if i == first else p for i, p in enumerate(pages)]
+    held = next(i for i, p in enumerate(pages) if not p["sentence"])
+    two = next(i for i, p in enumerate(pages) if p["source_page"] != p["offer_page"])
+    other = next(p for p in pages if p["host_org_id"] != pages[first]["host_org_id"] and p["sentence"])
+    alter = lambda at=first, **c: [p | c if i == at else p for i, p in enumerate(pages)]
     refused = {"a sentence that is not on the page": alter(sentence="We test tires for paying customers on Mars"),
                "a sentence too short to mean anything": alter(sentence="testing"),
                "another company's page": alter(offer_page="https://www.example.com/testing"),
@@ -89,7 +101,11 @@ def planted(text, pages, sites, read, now):
                "a page listed twice": pages + [pages[first]],
                "a page that no offer cites": pages + [pages[first] | {"source_page": "https://www.example.com/"}],
                "a page with neither sentence nor reason": alter(sentence="", held_because=""),
-               "a changed saved copy": alter(sha256="0" * 64)}
+               "a changed saved copy": alter(offer_sha256="0" * 64),
+               "a changed copy of a held page": alter(held, source_sha256="0" * 64),
+               "a changed copy of a cited page": alter(two, source_sha256="0" * 64),
+               "another company's cited page": alter(two, source_page="https://www.example.com/tests.pdf"),
+               "another company's saved copy": alter(offer_copy=other["offer_copy"], offer_sha256=other["offer_sha256"], sentence=other["sentence"])}
     for name, bad in refused.items():
         try:
             apply(text, bad, sites, read)
@@ -119,10 +135,9 @@ def main():
     sites = {r["org_id"]: r["website"] for n in names if n.startswith("data/organizations_") for r in rows(at(a.base, n))}
     seen = {}
 
-    def read(p):
-        k = p["saved_copy"], p["sha256"]
+    def read(*k):
         if k not in seen:
-            seen[k] = page_text(a.store / k[0], k[1])
+            seen[k] = page_text(a.store, *k)
         return seen[k]
 
     want = apply(before, pages, sites, read)

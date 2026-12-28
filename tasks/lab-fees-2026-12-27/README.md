@@ -18,9 +18,9 @@ in `data/lab_test_offerings.csv`. **153 offers at eight labs change from `not_st
 | Q-Lab (ORG-000531) | 1 |
 | Auto Technology Company (ORG-001740) | 1 |
 
-The question to the owner put the change at 105 rows. The count here is of every `not_stated` offer whose page passes.
+The question to the owner put the change at 105 rows at eight labs. That was an undercount: this one is made from the table and covers every `not_stated` offer whose page passes.
 
-[pages.csv](pages.csv) gives, for each page that these offers cite, the lab's sentence that offers testing and the saved copy it stands on. For ALTTRAN, one sentence on its testing page serves all three of its sources.
+[pages.csv](pages.csv) gives, for each page that these offers cite, the lab's sentence that offers testing and the saved copies. For ALTTRAN, one sentence on its testing page serves all three of its sources; the other two were checked as saved copies too.
 
 **Held: Tymex Plastics (ORG-000617), 3 offers.** It processes plastic. Its page lists a lab and does not say that it tests other companies' samples. They stay `not_stated`.
 
@@ -36,4 +36,4 @@ The question to the owner put the change at 105 rows. The count here is of every
 python3 -B tasks/lab-fees-2026-12-27/check.py --base <commit before this change> --store <the Atlas store>
 ```
 
-It applies the rule to the base commit, compares every byte of the table, finds each sentence on its saved copy by checksum, and refuses 11 planted errors.
+It applies the rule to the base commit, compares every byte of the table, finds each sentence on its saved copy, checks each copy's checksum, company and web address against the store's own list, and refuses 15 planted errors.
