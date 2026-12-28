@@ -64,6 +64,7 @@ def commits(base, frozen=(), changes=(), root=ROOT):
     """data/ at the base, at HEAD, and at the base again to build on, and an empty folder. scripts/ and the frozen paths must be the base's, but for the exact files in changes. Each name is resolved once, so a branch that moves meanwhile changes nothing."""
     base, head = (git("rev-parse", "--verify", ref + "^{commit}", root=root).decode().strip() for ref in (base, "HEAD"))
     require(not git("status", "--porcelain", "--untracked-files=all", root=root), "the working tree is not clean, and this check reads HEAD")
+    require(all(e.startswith("H ") for e in git("ls-files", "-v", "-z", root=root).decode().split("\0") if e), "git was told to overlook a file, so the working tree may differ from HEAD")
     differs = [p for p in git("diff", "--name-only", "--no-renames", "-z", base, head, root=root).decode().split("\0") if p.startswith(("scripts/", *frozen))]
     require(sorted(differs) == sorted(changes), f"scripts/ or an earlier batch differs from the base: {differs}")
     with tempfile.TemporaryDirectory() as t:
@@ -138,7 +139,7 @@ def records(data, stem):
         header, body = table(p)
         require(key in header, f"{p.name}: no column {key}")
         listed += [(r[key], (p.name, r)) for r in body]
-    require(listed and len(dict(listed)) == len(listed), stem + ": no record, or an id stands twice")
+    require(listed and all(i for i, _ in listed) and len(dict(listed)) == len(listed), stem + ": no record, a record without an id, or an id stands twice")
     return dict(listed)
 
 
@@ -151,15 +152,16 @@ def untouched(base, head, touched):
 
 
 def changed(base, head, stem):
-    """{id: (row before, row after, the columns that differ)}. No record may be added, lost, moved to another shard or put in another place."""
+    """{id: (row before, row after, the columns that differ)}. No record may be added, lost, moved to another shard or put in another place, and no column either."""
     was, now = records(base, stem), records(head, stem)
-    require([(i, p) for i, (p, _) in was.items()] == [(i, p) for i, (p, _) in now.items()], stem + ": a record was added, lost or moved")
-    return {i: (was[i][1], r, {k for k in r.keys() | was[i][1].keys() if r.get(k) != was[i][1].get(k)}) for i, (_, r) in now.items() if r != was[i][1]}
+    require([(i, p, list(r)) for i, (p, r) in was.items()] == [(i, p, list(r)) for i, (p, r) in now.items()], stem + ": a record or a column was added, lost or moved")
+    return {i: (was[i][1], r, {k for k in r if r[k] != was[i][1][k]}) for i, (_, r) in now.items() if r != was[i][1]}
 
 
 def added(base, head, name):
     """The rows a table gained. Every row it had must still be there, in the same order."""
-    old, new = rows(within(base, name)), rows(within(head, name))
+    (columns, old), (now, new) = table(within(base, name)), table(within(head, name))
+    require(columns == now, name + ": a column was added, lost or moved")
     left = iter(old)
     want, extra = next(left, None), []
     for r in new:
@@ -186,7 +188,7 @@ def rebuilt(head, built, apply):
 
 
 def damaged(data, name, change, judge):
-    """Judge the finished tables with one table changed, then put it back. change(row) gives the new row, or None to drop it. What goes wrong before the judge looks is a fault of the check, not a refusal."""
+    """Judge the finished tables with one table changed, then put it back. change(row) gives the new row, or None to drop it. What goes wrong before the judge looks is a fault of the check, not a refusal. The table is written back in plain quoting, so the judge should read its rows and not its bytes."""
     try:
         path = within(data, name)
         keep, (header, body) = path.read_bytes(), table(path)
@@ -222,7 +224,7 @@ class Planted:
         try:
             act()
         except SystemExit as e:
-            require(isinstance(e.code, str) and re.search(rf"(?<!\w){re.escape(why)}(?!\w)", e.code), f"planted error {why!r} was refused for another reason: {e}")
+            require(why and isinstance(e.code, str) and re.search(rf"(?<!\w){re.escape(why)}(?!\w)", e.code), f"planted error {why!r} was refused for another reason: {e}")
             self.count += 1
         else:
             sys.exit(f"FAIL planted error passed: {why}")

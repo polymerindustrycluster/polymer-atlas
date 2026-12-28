@@ -107,6 +107,15 @@ class Tables(Case):
         (b / "organizations_PA.csv").write_bytes(b"ORG-000009,Nine,z\n")
         self.stops("organizations_PA.csv: no column org_id", C.changed, b, b, "organizations")
 
+    def test_columns_in_another_order(self):
+        a, b = self.data("a"), self.data("b", b"org_id,notes,legal_name\nORG-000001,a,One\nORG-000002,b,Two\nORG-000003,c,Three\n", b"note,evidence_id\na,EVD-000001\nb,EVD-000002\n")
+        self.stops("a column was added, lost or moved", C.changed, a, b, "organizations")
+        self.stops("a column was added, lost or moved", C.added, a, b, "archive_links.csv")
+
+    def test_a_record_without_an_id(self):
+        b = self.data("b", ORGS + b",Four,d\n")
+        self.stops("a record without an id", C.changed, b, b, "organizations")
+
     def test_a_name_that_leads_elsewhere(self):
         a, b = self.data("a"), self.data("b", links=LINKS[:-13])
         for name in (str(b / "archive_links.csv"), "../b/archive_links.csv"):
@@ -183,6 +192,7 @@ class PlantedErrors(Case):
         self.stops("planted error passed", p.refuse, "too short", lambda: None)
         self.stops("refused for another reason", p.refuse, "too short", lambda: C.require(False, "too long"))
         self.stops("refused for another reason", p.refuse, "expected 1", lambda: C.require(False, "expected 10"))
+        self.stops("refused for another reason", p.refuse, "", lambda: C.require(False, "too long"))
         for code in (0, 1, None):
             self.stops("refused for another reason", p.refuse, str(code), lambda: sys.exit(code))
         self.assertEqual(p.done(), 1)
@@ -247,6 +257,15 @@ class Commits(Case):
         self.stops("not clean", self.open)
         self.git("config", "status.showUntrackedFiles", "no")
         self.stops("not clean", self.open)
+
+    def test_a_file_git_was_told_to_overlook(self):
+        for hide, show in (("--assume-unchanged", "--no-assume-unchanged"), ("--skip-worktree", "--no-skip-worktree")):
+            self.git("update-index", hide, "scripts/s.py")
+            self.put("scripts/s.py", b"2\n")
+            self.stops("told to overlook a file", self.open)
+            self.git("update-index", show, "scripts/s.py")
+            self.put("scripts/s.py", b"1\n")
+        self.open()
 
     def test_scripts_or_an_earlier_batch_changed(self):
         self.put("scripts/s.py", b"2\n")
