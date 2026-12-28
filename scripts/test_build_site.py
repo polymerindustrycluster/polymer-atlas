@@ -614,6 +614,27 @@ class DirectoryFixtureTest(unittest.TestCase):
         site["verification_tier"] = "U"
         self.assertEqual(forms(), [])
 
+    def test_a_plant_held_twice_is_not_shown_as_closed(self):
+        a = copy.deepcopy(self.atlas)
+        kept, again, third = a.sites[:3]
+        kept.update(operating_status="active", site_name="Kept <Plant>")
+        link = f'the same plant as <a href="{kept["org_id"]}.html#{kept["site_id"]}">Kept &lt;Plant&gt;</a>'
+        for said in ("RETIRED (batch): duplicate of", "RETIRED - duplicate site row of", "DUPLICATE_OF", "folded into", "Merged into", "same facility as", "same single Akron establishment as", "the surviving site record is"):
+            again.update(operating_status="closed", notes=f"{said} {kept['site_id']}. Row never deleted.")
+            page = build_site.site_article(again, a)
+            self.assertIn(link, page, said)
+            self.assertIn("listed twice", page)
+            self.assertNotIn(">closed<", page)
+        third.update(operating_status="closed", notes=f"duplicate of {again['site_id']}")  # a repeat of a repeat leads to the row that counts
+        self.assertIn(link, build_site.site_article(third, a))
+        for notes in ("Closed in 2020.", f"NOT a duplicate of {kept['site_id']}.", "duplicate of SITE-999999", f"duplicate of {again['site_id']}", ""):
+            again["notes"] = notes
+            page = build_site.site_article(again, a)
+            self.assertIn(">closed<", page, notes)
+            self.assertNotIn("same plant", page)
+        again.update(operating_status="active", notes=f"duplicate of {kept['site_id']}")
+        self.assertIn(">active<", build_site.site_article(again, a))
+
     def test_directory_range_requires_current_site_note_and_matching_evidence(self):
         a = copy.deepcopy(self.atlas)
         site = next(s for s in a.sites if s["site_id"] == "SITE-000005")
