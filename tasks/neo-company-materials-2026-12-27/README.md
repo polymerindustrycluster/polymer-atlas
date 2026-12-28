@@ -7,7 +7,7 @@ Built by: Claude (Anthropic)
 | Company | Added to `materials` |
 |---|---|
 | Advanced Poly-Packaging, Inc. (ORG-000214) | `films_flexible_packaging`, `polyethylene_pe` |
-| Oldcastle Infrastructure (IPG (ORG-000473) | `polyethylene_pe`, `pvc` |
+| Oldcastle Infrastructure (ORG-000473) | `polyethylene_pe`, `pvc` |
 | MPC Plating, Inc. (ORG-000495) | `abs` |
 | Walton Plastics (ORG-000629) | `polyurethane_pu`, `pvc`, `thermoplastic_elastomers_tpe_tpu` |
 | Polychem Dispersions, Inc. (ORG-001335) | `polymer_additives` |
@@ -34,10 +34,10 @@ speaks for a parent group. 32 went to a reader.
 ## Rules for a value
 
 1. The sentence stands word for word in an archived copy under two years old. On 2026-12-27 it also stood on the live page.
-2. Gemini Helium (Google) read each value blind on 2026-12-27, beside 12 values that were wrong on purpose. It accepted none of the 12. `READS.csv` holds its answers for the 31; `HELD.csv` holds the one it refused.
+2. Gemini Helium (Google) read each value blind on 2026-12-27, beside 12 values that were wrong on purpose. It accepted none of the 12. `READS.csv` holds its answers for the 31; `HELD.csv` holds the one that it read as implied, not stated.
 3. OpenAI had confirmed 19 of the 31 on December 25. It was never sent the other 12.
 
-`HELD.csv`: Etched Metal's page names polycarbonate as a common plastic to print on. It does not say that Etched Metal offers it.
+`HELD.csv`: the sentence chosen for polycarbonate at Etched Metal speaks of plastics that are common to print on. Another passage on the page does offer polycarbonate, so a better sentence can bring it in later.
 
 ## Replay
 
