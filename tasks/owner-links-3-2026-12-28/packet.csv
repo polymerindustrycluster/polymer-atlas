@@ -1,0 +1,5 @@
+org_id,owner_id,source_class,page,copy,quote,quote_offset,page_sha256
+ORG-000793,ORG-003067,own_site,https://westlakedimex.com/about/,20260714000030,"Dimex was acquired by Westlake Corporation, a Fortune 500 company based in Houston, TX.",6425,b98edcaa112455a05df59c7b2cc8012c7a6952687c203c414d28c79822a9ca2b
+ORG-002390,ORG-002882,own_site,https://technetics.com/about/culture/,20261222222733,As a division of Enpro Industries we share their guiding principles,3451,466023cb7c3af275ff67a99faf4eb1f3b9570847813f7ad7f35dc1c5c140b411
+ORG-004817,ORG-002440,government_filing,https://www.sec.gov/Archives/edgar/data/7431/000119312526065183/awi-ex21.htm,20260224121758,"3form, LLC Delaware",376,837a032af6354acded201bd777b5636ba7f7dd23d9d48235d094417c0720ab09
+ORG-004866,ORG-003687,own_site,https://www.snydernet.com/about,20260718143959,Became part of Tank Holding Corp. along with tank manufacturer Norwesco.,3230,63fed6a2d890f7b51c9c5fe01cc2348a1e146e1bbd667266862e99b7dec8c353
