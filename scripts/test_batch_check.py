@@ -82,8 +82,10 @@ class Tables(Case):
     def test_a_side_file_that_hides_a_cell(self):
         good = "item,verdict\nQ1,OWNED\n"
         self.assertEqual(C.rows("x.csv", good), [{"item": "Q1", "verdict": "OWNED"}])
-        for bad in ("item,verdict,verdict\nQ1,SOLD,OWNED\n", good + "Q2,OWNED,SOLD\n", good + "Q2\n", good + "\n", 'item,verdict\nQ1,"OWNED\n', "", "\n", "item,\nQ1,OWNED\n"):
-            self.stops("x.csv", C.rows, "x.csv", bad)
+        for why, bads in {"a column is named twice": ["item,verdict,verdict\nQ1,SOLD,OWNED\n"], "a row has too many or too few cells": [good + "Q2,OWNED,SOLD\n", good + "Q2\n", good + "\n"],
+                          "not read whole": ['item,verdict\nQ1,"OWNED\n', ""], "a column has no name": ["\n", "item,\nQ1,OWNED\n"]}.items():
+            for bad in bads:
+                self.stops("x.csv: " + why, C.rows, "x.csv", bad)
 
     def test_changed_names_the_cells(self):
         a, b = self.data("a"), self.data("b", ORGS.replace(b"Two,b", b"Two Inc.,b"))
@@ -106,6 +108,8 @@ class Tables(Case):
         b = self.data("b")
         (b / "organizations_PA.csv").write_bytes(b"ORG-000009,Nine,z\n")
         self.stops("organizations_PA.csv: no column org_id", C.changed, b, b, "organizations")
+        (b / "organizations_PA.csv").write_bytes(b"org_id\n")
+        self.stops("organizations_PA.csv: no rows", C.changed, b, b, "organizations")
 
     def test_columns_in_another_order(self):
         a, b = self.data("a"), self.data("b", b"org_id,notes,legal_name\nORG-000001,a,One\nORG-000002,b,Two\nORG-000003,c,Three\n", b"note,evidence_id\na,EVD-000001\nb,EVD-000002\n")
@@ -141,6 +145,9 @@ class Tables(Case):
         a = self.data("a")
         (a / "alias.csv").symlink_to("organizations_OH.csv")
         self.stops("alias.csv: not a plain file", C.files, a)
+        (a / "alias.csv").unlink()
+        (a / "alias").symlink_to(self.data("c"))
+        self.stops("alias: not a plain file", C.files, a)
         b = self.data("b")
         (b / "locked").mkdir()
         (b / "locked/unseen.csv").write_bytes(b"x\n")
@@ -192,7 +199,8 @@ class PlantedErrors(Case):
         self.stops("planted error passed", p.refuse, "too short", lambda: None)
         self.stops("refused for another reason", p.refuse, "too short", lambda: C.require(False, "too long"))
         self.stops("refused for another reason", p.refuse, "expected 1", lambda: C.require(False, "expected 10"))
-        self.stops("refused for another reason", p.refuse, "", lambda: C.require(False, "too long"))
+        self.stops("refused for another reason", p.refuse, "", lambda: C.require(False, "bad: value"))
+        self.stops("refused for another reason", p.refuse, "1 expected", lambda: C.require(False, "11 expected"))
         for code in (0, 1, None):
             self.stops("refused for another reason", p.refuse, str(code), lambda: sys.exit(code))
         self.assertEqual(p.done(), 1)
@@ -203,12 +211,25 @@ class PlantedErrors(Case):
         judge = lambda: seen.append(C.records(d, "organizations")["ORG-000002"][1]["notes"]) or C.require(False, "judged")
         self.stops("judged", C.damaged, d, "organizations_OH.csv", C.put("org_id", "ORG-000002", notes="x"), judge)
         self.assertEqual((seen, (d / "organizations_OH.csv").read_bytes()), (["x"], ORGS))
+        write, broken = Path.write_bytes, iter((True, False))
+
+        def half(path, raw):
+            write(path, raw[:9] if next(broken) else raw)
+            if len(path.read_bytes()) == 9:
+                raise OSError("disk full")
+        with unittest.mock.patch.object(Path, "write_bytes", half), self.assertRaises(OSError):
+            C.damaged(d, "organizations_OH.csv", C.drop("org_id", "ORG-000002"), judge)
+        self.assertEqual((d / "organizations_OH.csv").read_bytes(), ORGS)
 
     def test_a_planted_error_that_changes_nothing(self):
         with self.assertRaises(AssertionError):
             C.damaged(self.data("a"), "organizations_OH.csv", C.drop("org_id", "ORG-000099"), lambda: C.require(False, "judged"))
         with self.assertRaises(AssertionError):  # None is written as an empty cell, which it was
             C.damaged(self.data("b", ORGS.replace(b"Two,b", b"Two,")), "organizations_OH.csv", C.put("org_id", "ORG-000002", notes=None), lambda: C.require(False, "judged"))
+        with self.assertRaises(AssertionError):  # only the quoting would change
+            C.damaged(self.data("c", ORGS.replace(b"Two,b", b'"Two",b')), "organizations_OH.csv", dict, lambda: C.require(False, "judged"))
+        with self.assertRaises(AssertionError):
+            C.damaged(self.data("d"), "../a/organizations_OH.csv", C.drop("org_id", "ORG-000002"), lambda: C.require(False, "judged"))
 
     def test_a_fault_before_the_judge_looks_is_not_a_refusal(self):
         d = self.data("a", ORGS.replace(b"legal_name", b"notes"))
@@ -258,6 +279,14 @@ class Commits(Case):
         self.git("config", "status.showUntrackedFiles", "no")
         self.stops("not clean", self.open)
 
+    def test_a_folder_git_could_not_open(self):
+        self.put("data/locked/unseen.csv", b"id\nA\n")
+        locked = self.dir / "data/locked"
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o700)
+        if not os.access(locked, os.R_OK):  # root can open it
+            self.stops("git did not read everything: warning: could not open directory 'data/locked/'", self.open)
+
     def test_a_file_git_was_told_to_overlook(self):
         for hide, show in (("--assume-unchanged", "--no-assume-unchanged"), ("--skip-worktree", "--no-skip-worktree")):
             self.git("update-index", hide, "scripts/s.py")
@@ -306,6 +335,18 @@ class Commits(Case):
         with unittest.mock.patch.object(C, "tree", tree):
             base, _, built, _ = self.open()
         self.assertEqual((base, built["organizations_OH.csv"], seen), (built, ORGS, [first, late, first]))
+        self.git("branch", "-f", "moving", first)
+        self.put("scripts/s.py", b"2\n")
+        elsewhere, ask = self.commit(), C.git
+        self.git("switch", "-q", "--detach", late)
+
+        def git(*args, **kw):  # the branch moves right after its name was resolved
+            out = ask(*args, **kw)
+            if args[0] == "rev-parse":
+                self.git("branch", "-f", "moving", elsewhere)
+            return out
+        with unittest.mock.patch.object(C, "git", git):
+            self.open()
 
     def test_git_shows_other_bytes_than_were_committed(self):
         real = self.git("rev-parse", "HEAD:data/sub/x.csv")

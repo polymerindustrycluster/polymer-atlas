@@ -39,7 +39,9 @@ def arguments(doc):
 
 
 def git(*args, root=ROOT, **kw):
-    return subprocess.run(["git", "--no-replace-objects", *args], cwd=root, check=True, capture_output=True, **kw).stdout
+    done = subprocess.run(["git", "--no-replace-objects", *args], cwd=root, check=True, capture_output=True, **kw)
+    require(not done.stderr, "git did not read everything: " + done.stderr.decode(errors="replace").strip())  # it warns about a folder it cannot open, and succeeds
+    return done.stdout
 
 
 def tree(ref, folder, root=ROOT):
@@ -105,7 +107,10 @@ def table(path, text=None):
         header, *body = csv.reader(io.StringIO(text, newline=""), strict=True)
     except (ValueError, csv.Error) as e:
         sys.exit(f"FAIL {Path(path).name}: not read whole: {e}")
-    require(header and all(header) and len(set(header)) == len(header) and all(len(r) == len(header) for r in body), f"{Path(path).name}: a column is named twice or not at all, or a row has too many or too few cells")
+    name = Path(path).name
+    require(header and all(header), name + ": a column has no name")
+    require(len(set(header)) == len(header), name + ": a column is named twice")
+    require(all(len(r) == len(header) for r in body), name + ": a row has too many or too few cells")
     return header, [dict(zip(header, r)) for r in body]
 
 
@@ -138,8 +143,11 @@ def records(data, stem):
     for p in sorted(data.glob(stem + "_*.csv")):
         header, body = table(p)
         require(key in header, f"{p.name}: no column {key}")
+        require(body, p.name + ": no rows")
         listed += [(r[key], (p.name, r)) for r in body]
-    require(listed and all(i for i, _ in listed) and len(dict(listed)) == len(listed), stem + ": no record, a record without an id, or an id stands twice")
+    require(listed, stem + ": no record")
+    require(all(i for i, _ in listed), stem + ": a record without an id")
+    require(len(dict(listed)) == len(listed), stem + ": an id stands twice")
     return dict(listed)
 
 
