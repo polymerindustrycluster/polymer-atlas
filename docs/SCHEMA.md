@@ -1040,7 +1040,7 @@ One record per ultimate controlling organization operating in scope. A Parent ma
 | `org_id` | string, immutable, `ORG-######` | **MUST** | Never reuse after merge/closure |
 | `legal_name` | string | **MUST** | As in Ohio SOS / SEC / own site legal footer. E.g., "Avient Corporation" |
 | `trade_names[]` | string[] | **MUST** | DBA / former / brand-operating names: ["GEON", "PolyOne"]. **[v1.20.0]** A name an OSHA or EPA filing uses for the operator at a held site is added here, marked `(OSHA filing name)` or `(EPA filing name)`, only under the filing name-variant rule in §4.13 |
-| `parent_org_id` | FK → org_id, nullable | **MUST** | Immediate parent if this org is a subsidiary that still warrants its own Parent record (see §5.2 threshold) |
+| `parent_org_id` | FK → org_id, nullable | **MUST** | Immediate parent if this org is a subsidiary that still warrants its own Parent record (see §5.2 threshold); on an owner's yearly SEC list, the owner that filed it (§4.13, v1.24.13) |
 | `ultimate_parent_name` + `ultimate_parent_country` | string | **MUST** if subsidiary | Free name if ultimate parent is out-of-scope and has no org_id |
 | `entity_type` | enum | **MUST** | `corporation` \| `corporation_public` \| `corporation_private` \| `llc` \| `partnership` \| `sole_proprietor` \| `nonprofit` \| `government` \| `academic` \| `cooperative` \| `unknown` — **[v1.19.4]** `corporation` is the plain value for an organization whose legal name ends in Inc, Inc., Incorporated, Corp, Corp. or Corporation and for which public or private is not established; public or private is never guessed from a suffix. It is filled only from that suffix (owner ruling 2026-11-22, "Add 'corporation'"); Co, Company, Ltd and Limited do not set it. `llc` and `partnership` are likewise filled from an LLC or LP/LLP suffix at the end of the legal name. A cell that already holds a value is never overwritten |
 | `ring_primary` / `ring_secondary` | enum 1–5 / nullable | **MUST** | Per §1. Parent ring may differ from site rings |
@@ -2492,10 +2492,12 @@ A new company in Ohio with its own name in the plant field still passes by the o
 
 **An owner's yearly subsidiary list [v1.24.13]** ([owner ruling 2026-12-27](../DECISIONS.md#2026-12-27--owner-rulings-sec-subsidiary-lists-as-proof-of-ownership-and-how-the-checker-names-itself-to-the-sec), "Yes, no joint
 ventures"). Exhibit 21 of an owner's Form 10-K may show that the owner holds a company. The row is `parent` on an organization, class `government_filing`. `source_ref` is the exhibit's own address on `www.sec.gov`, and
-`claim_detail` is `parent_org_id <the owner's id>; quote: <one whole line of the list>`: the name, the place and any share. The gate reads the exhibit and the filing's index page again. All of these must hold: the filer's CIK is the
-owner's only held `SEC_CIK`; the index shows a Form 10-K, this page as its Exhibit 21, and a period that ended at most 550 days before `observed_date`; the listed name is the company's legal or trade name, legal ending included (a held name
-with no ending may gain one); and the line shows no mark and no share other than 100 percent. A list that says it takes in part-owned companies shows no sole owner, so none of its lines count. A list does not always mark a joint venture, and
-it can be older than a sale. So the second family's reading in `BINDING_PROOF.csv` must also find no shared ownership and no later sale. The list does not show which subsidiary holds which: the link goes to the owner that filed it.
+`claim_detail` is `parent_org_id <the owner's id>; quote: <one whole line of the list>`: the name, the US state and any share. The gate reads the exhibit and the filing's index page again. All of these must hold: the filer's CIK is
+the owner's only `SEC_CIK`, on the base and in the change; the index shows a Form 10-K by that one filer, this page as its Exhibit 21, a filing date no later than the reading, and a period that ended at most 550 days before
+`observed_date`; the listed name is the company's legal or trade name, legal ending included (a held name with no ending may gain one); the line shows no mark and no share other than 100 percent; and every cell of the list belongs to one
+line. A page that speaks of joint ventures, affiliates, majority owners, a share other than 100 percent or a company held through another, outside a numbered or starred footnote, shows no sole owner, so none of its lines count. A list does
+not always mark a joint venture, and it can be older than a sale. So the second family's reading in `BINDING_PROOF.csv` must also find no shared ownership and no later sale. A list does not show which subsidiary holds which: the link
+goes to the owner that filed it, and only where the base record names no owner, in `parent_org_id` or by another name in `ultimate_parent_name`. It never replaces an owner.
 
 **Strict filing and registry checks [v1.21.2].** For added or changed `government_filing` and `registry` evidence, a structured
 PASS also requires (a) the family's record ID or accepted raw-row locator and, where required, release or reporting period in

@@ -85,6 +85,7 @@ import socket
 import string
 import subprocess
 import sys
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from functools import lru_cache
@@ -1744,8 +1745,9 @@ def edgar_ref(source):
 
 # An owner's yearly subsidiary list: Exhibit 21 of its Form 10-K, by the filer's CIK, the accession number and the file (SCHEMA §4.13, v1.24.13)
 SUBSIDIARY_LIST = re.compile(r"https://www\.sec\.gov/Archives/edgar/data/([1-9]\d{0,9})/(\d{10})(\d{2})(\d{6})/([\w.-]+\.htm)")
-PART_OWNED_LIST = re.compile(r"\b(?:50|fifty)\s*(?:%|percent)(?:\s*\(50%\))?\s+or\s+(?:more|greater)\b"
-                             r"|\b(?:more than|greater than|over|at least|exceed\w*)\s+(?:50|fifty)\s*(?:%|percent)|\bmajority[- ]owned\b", re.I)
+PART_OWNED = re.compile(r"\bjoint(?:ly)?\b|\bventures?\b|\bjvs?\b|\bpartner\b|\bpart(?:ial|ially|ly)?\W{0,3}(?:owned|held)\b|\b(?:major|minor)ity\b|\baffiliate[sd]?\b"
+                        r"|\b(?:held|owned|owns|holds)\s+(?:\w+\s+)?through\b|(?<![\d.])(?!100(?:\.0+)?\s*(?:%|per\s?cent))[\d.]+\s*(?:%|per\s?cent)|\b(?:fifty|half)\b", re.I)
+LEGAL_ENDING = re.compile(r" (?:inc|corp|co|ltd|llc|l l c|lp|l p|llp|l l p|plc)")
 SUBSIDIARY_LIST_DAYS = 550  # the fiscal year end to the reading: a year between lists, and the months a 10-K takes to file
 
 
@@ -1755,68 +1757,107 @@ def is_subsidiary_row(ev):
 
 
 class _Rows(HTMLParser):
-    """The table rows of a page, each as its non-empty cells."""
+    """The tables of a page: each row as its non-empty cells, and each passage of text outside a row of two or more cells.
+    `whole` is False when a cell could belong to more than one row, or to a row other than the one it was read into."""
+    BREAKS = {"p", "div", "br", "li", "table", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "body"}
 
-    def __init__(self):
+    def __init__(self, data):
         super().__init__()
-        self.rows, self.cell = [], None
+        self.rows, self.cell, self.in_row, self.whole, self.passages = [], None, False, True, [[]]
+        self.feed(data.decode("utf-8"))
+        self.close()
+        self.whole = self.whole and not self.in_row and self.cell is None
+        self.passages = [*filter(None, (norm_space("".join(p)) for p in self.passages)), *(r[0] for r in self.rows if len(r) == 1)]
 
     def handle_starttag(self, tag, attrs):
-        if tag == "tr":
+        if tag in self.BREAKS and self.cell is None:
+            self.passages.append([])
+        if tag == "table":
+            self.whole &= not self.in_row
+        elif tag == "tr":
+            self.whole &= not self.in_row
             self.rows.append([])
-        elif tag in ("td", "th") and self.rows:
+            self.in_row = True
+        elif tag in ("td", "th"):
+            self.whole &= self.in_row and self.cell is None and (dict(attrs).get("rowspan") or "1") == "1"
             self.cell = []
 
     def handle_data(self, data):
         if self.cell is not None:
             self.cell.append(data)
+        else:
+            self.whole &= not (self.in_row and data.strip())
+            self.passages[-1].append(data)
 
     def handle_endtag(self, tag):
-        if tag in ("td", "th") and self.cell is not None:
-            self.rows[-1] += filter(None, [norm_space("".join(self.cell))])
+        if tag in ("td", "th"):
+            if self.cell is None or not self.rows:
+                self.whole = False
+            else:
+                self.rows[-1] += filter(None, [norm_space("".join(self.cell))])
             self.cell = None
+        elif tag in ("tr", "table"):
+            self.whole &= self.cell is None and self.in_row == (tag == "tr")
+            self.in_row = False
+        if tag in self.BREAKS and self.cell is None:
+            self.passages.append([])
 
 
 def table_rows(data):
-    parser = _Rows()
-    parser.feed(data.decode("utf-8"))
-    return parser.rows
+    return _Rows(data).rows
 
 
-def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, fetch):
-    """Why an owner's subsidiary list does not show that it owns the row's company; "" when it does. The list names no share for a joint
-    venture on every form, so the second family's reading must also find no shared ownership and no later sale."""
+def listed_name_held(listed, names):
+    """The listed name is a held name, or a held name that has no legal ending with one added. A mark on it makes it another name."""
+    key = name_spelling(listed)
+    return bool(re.fullmatch(r"[A-Za-z0-9 .,'\u2019&()/-]+", listed)) and any(
+        n and (name_spelling(n) == key or not CORPORATE_FORM.search(name_spelling(n))
+               and key.startswith(name_spelling(n)) and LEGAL_ENDING.fullmatch(key[len(name_spelling(n)):])) for n in names)
+
+
+def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, captured, fetch):
+    """Why an owner's subsidiary list does not show that it owns the row's company; "" when it does. A list does not have to mark a joint
+    venture, so the second family's reading must also find no shared ownership and no later sale."""
     cik, filer, year, number, name = SUBSIDIARY_LIST.fullmatch(ev["source_ref"]).groups()
-    rec = idx.record("organizations", ev["record_id"])
-    owner = rec["parent_org_id"]
+    owner = idx.record("organizations", ev["record_id"])["parent_org_id"]
     if not owner or ev["claim_detail"].partition("; quote: ")[0] != f"parent_org_id {owner}":
         return "the claim must name the record's parent_org_id"
-    if owner not in base_idx.orgs or ev["record_id"] not in base_idx.orgs:
+    held, parent = base_idx.orgs.get(ev["record_id"]), base_idx.orgs.get(owner)
+    if not held or not parent:
         return "the owner and the company must be on the base"
-    if idx.sec_ciks.get(owner) != {cik.zfill(10)} or sum(cik.zfill(10) in held for held in idx.sec_ciks.values()) != 1:
-        return "the filer's CIK is not the owner's sole held CIK"
-    lines = [row for row in table_rows(data) if " ".join(row) == quote]
+    if held.get("parent_org_id"):
+        return "the base record names an owner already, and a list does not replace it"
+    above = held.get("ultimate_parent_name")
+    if above and not {name_key(above)} & {name_key(n) for n in (parent.get("legal_name"), parent.get("ultimate_parent_name")) if n}:
+        return "the base record names another company as its owner"
+    for index in (base_idx, idx):
+        if index.sec_ciks.get(owner) != {cik.zfill(10)} or sum(cik.zfill(10) in ciks for ciks in index.sec_ciks.values()) != 1:
+            return "the filer's CIK is not the owner's sole held CIK, on the base and in the change"
+    page = _Rows(data)
+    if not page.whole:
+        return "the list's table cannot be read cell by cell"
+    lines = [row for row in page.rows if " ".join(row) == quote]
     if len(lines) != 1 or not 2 <= len(lines[0]) <= 3:
         return "the quote must be one whole line of the list: name, place and any share"
     listed, place, *share = lines[0]
-    if re.search(r"[\d%*†‡]", place) or share and share[0].replace(" ", "") not in ("100", "100%", "100.0%", "100.00%"):
-        return "the line carries a mark or a share other than 100 percent"
-    if PART_OWNED_LIST.search(capture_text(data)):
-        return "the list takes in part-owned companies, so it cannot show a sole owner"
-    held = base_idx.orgs[ev["record_id"]]
-    names = [held.get("legal_name"), *tokens_semicolon(held.get("trade_names"))]
-    if not any(n and (name_spelling(n) == name_spelling(listed) or not CORPORATE_FORM.search(name_spelling(n))
-                      and corporate_form_extension(name_spelling(n), name_spelling(listed))) for n in names):
+    if re.sub(r" ?\((?:USA|U\.S\.A\.|US|U\.S\.)\)$", "", place) not in STATE_NAMES or share and not re.fullmatch(r"100(?:\.0+)? ?%?", share[0]):
+        return "the line must show a US state and no share other than 100 percent"
+    if any(PART_OWNED.search(plain) and not re.match(r"(?:\(?\w{1,2}\)|[*\u2020\u2021]|\d{1,2} )(?!.*\b(?:all|each|every)\b)", plain, re.I)
+           for plain in ("".join("-" if unicodedata.category(c) == "Pd" else c for c in unicodedata.normalize("NFKC", p)) for p in page.passages)):
+        return "the page speaks of shared ownership outside a footnote, so it cannot show a sole owner"
+    if not listed_name_held(listed, [held.get("legal_name"), *tokens_semicolon(held.get("trade_names"))]):
         return "the listed name is not a name the base record holds"
     index = fetch(f"https://www.sec.gov/Archives/edgar/data/{cik}/{filer}{year}{number}/{filer}-{year}-{number}-index.html")
-    if not any(name in row and any(cell.startswith("EX-21") for cell in row) for row in table_rows(index)):
+    if not any(row[i] == name and re.fullmatch(r"EX-21(?:\.\d+)?", row[i + 1]) for row in table_rows(index) for i in range(len(row) - 1)):
         return "the filing's index does not list the page as Exhibit 21"
     text = capture_text(index)
-    ended = re.search(r"Period of Report (\d{4}-\d{2}-\d{2})", text)
-    if (not re.search(r"\bForm 10-K\b(?!/)", text) or not ended
+    form, filed, ended = (re.search(p, text) for p in (r"\bForm (\S+) - ", r"Filing Date (\d{4}-\d{2}-\d{2})", r"Period of Report (\d{4}-\d{2}-\d{2})"))
+    if (not form or form[1] != "10-K" or re.findall(r"\bType: (\S+) \|", text) != ["10-K"] or not filed or not ended
             or re.findall(r"\(Filer\) CIK ?: ?(\d{10})", text) != [cik.zfill(10)]):
-        return "the filing's index does not show the owner's Form 10-K and its period"
-    if not 0 <= (observed - proof_date(ended[1])).days <= SUBSIDIARY_LIST_DAYS:
+        return "the filing's index does not show the owner's Form 10-K, its period and its filing date"
+    if not proof_date(ended[1]) < proof_date(filed[1]) <= captured <= observed:
+        return "the list was read before it was filed, or after the observed date"
+    if (observed - proof_date(ended[1])).days > SUBSIDIARY_LIST_DAYS:
         return "the list is too old for the observed date"
     return ""
 
@@ -2495,7 +2536,10 @@ def fetch_url(url):
             if response.status != 200:
                 # A redirect must be resolved by the lane and cited as its own reviewed URL.
                 raise ValueError(f"capture returned HTTP {response.status}")
-            return decode_capture(response.read(MAX_CAPTURE_BYTES + 1), response.getheader("Content-Encoding", ""))
+            data = response.read(MAX_CAPTURE_BYTES + 1)
+            if response.getheader("Content-Length", "") not in ("", str(len(data))):  # a bounded read does not report a body cut short
+                raise ValueError("capture is incomplete or over the byte limit")
+            return decode_capture(data, response.getheader("Content-Encoding", ""))
 
 
 def load_proof_file(path, data):
@@ -2705,7 +2749,7 @@ def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, we
     try:
         table, rid = ev["record_table"], ev["record_id"]
         if is_subsidiary_row(ev):
-            if why := subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, fetch):
+            if why := subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, proof_date(r["capture_date"]), fetch):
                 return why
         if ev["source_class"] == "government_filing" and edgar_ref(ev["source_ref"]):
             return edgar_replay(ev, idx.record(table, rid), base_idx.record(table, rid), data, quote, start)
