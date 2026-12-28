@@ -1748,3 +1748,20 @@ Asked as multiple choice. The text after each quoted answer is a summary.
    "Polymer Atlas research research@polymerindustrycluster.org". The owner was told that nobody had checked whether mail sent there is read. Everywhere else the ruling of 2026-12-02, one user agent, stands.
 
 **Decided by:** the repo owner, in session, 2026-12-27.
+
+## 2026-12-28 · Owner rulings: a plant under the wrong company, and gaps in a checking script
+
+Asked as multiple choice. The text after each quoted answer is a summary.
+
+1. **The right company's own page: "Yes, its own page (Recommended)".** A page of the right company that prints the plant's address may prove that the plant is that company's. The Atlas must already hold the company, with the same website. The owner was told the
+   risk: a page can be out of date, so the builder still searches for a later sale and both reviewers still check. SCHEMA v1.24.14.
+2. **OSHA filings: "Yes, three years in a row (Recommended)".** Where a company's website cannot show who runs a plant, OSHA filings count if the same company filed for that address for the three latest years and no filing there names the company that the
+   Atlas lists now. The owner was told the risk: a plant sold after its last filing would show the seller, so the builder still searches for a later sale. SCHEMA v1.24.14.
+3. **Gaps in a checking script: "Yes, up to two more rounds (Recommended)".** When the reviewers of a data pull request find no fault in the data and only a gap in the batch's own checking script, the builder may fix it and ask for up to two more rounds after the
+   two in AGENTS.md section 2a rule 4, without asking the owner each time. Both reviewers must still approve. The owner was told that a batch can then take up to four rounds.
+
+**Decided by:** the repo owner, in session, 2026-12-28.
+
+## 2026-12-28 · Use check: the Northeast Ohio directory page
+
+The page `directory.html` (owner ruling 2026-11-23) had a use check on 2026-12-23. Its first user has not used it: the owner said on 2026-12-23 that the link was never sent. The page stays up.

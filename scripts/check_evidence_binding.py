@@ -49,6 +49,8 @@ judge_ita_company checks the form and holds a row whose establishment field may 
 New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6, v1.24.10, v1.24.11): ita_entry_result reads the base and the head revision. A plant new in
 the PR may rest on `company_name` for existence, address, code, liveness and scope (the industry code as filed); a company new in the PR may rest on the same field of the filing for
 one of its new plants (each plant has its own filing), in any state, at tier C or U with every hq_ field blank. Scope also needs readings of the company's website, which the gate cannot see: the batch keeps them.
+A held plant that changes company (SCHEMA §4.13, v1.24.14): moved_plant_page_problem lets a page of the new company that prints the plant's address carry
+its `parent` and `address` rows; ita_move_result and ita_move_years let its three latest Form 300A filings in a row, one `parent` row each, do the same.
 An owner's yearly subsidiary list (SCHEMA §4.13, v1.24.13): `parent` on an organization, source_ref the Exhibit 21 of the owner's Form 10-K on sec.gov, detail
 `parent_org_id ORG-...; quote: <one whole line of the list>`. subsidiary_list_problem replays the list and the filing's index; the second family's reading rules out shared ownership and a later sale.
 
@@ -783,10 +785,11 @@ ITA_COMPANY_DETAIL = re.compile(  # every field once and in this order; no ";" o
 # The rows a new plant or company may rest on (SCHEMA §4.13, v1.24.6 and v1.24.10; owner rulings 2026-12-25 and 2026-12-27), and the one text each site or company row may open with.
 ITA_ENTRY_TEXT = {"existence": "plant at this street", "address": "physical site street", "code": r"naics_primary (?P<code>[0-9]{6})", "liveness": r"in operation during (?P=year)",
                   "scope": r"NAICS (?P<code>[0-9]{6}) as filed, no capability inference", "activity": r"people worked at this plant in (?P=year)"}
+ITA_MOVE_TEXT = r"org_id (?P<org>[A-Z0-9-]+)"  # the `parent` rows that put a held plant under another company (v1.24.14)
 ITA_ENTRY_CLAIMS = {"sites": ("existence", "address", "code", "liveness", "scope"), "organizations": ("existence", "code", "liveness", "scope", "activity")}  # no company `address`: a plant is not a head office
 ITA_ENTRY_DETAIL = {claim: re.compile(  # the filing year is read first, so the opening text can be held to it
     r"(?=.*; OSHA ITA Form 300A, filing year (?P<year>20[0-9]{2}); )" + text + r"; OSHA ITA Form 300A, filing year (?P=year); " + ITA_COMPANY_DETAIL.pattern.partition("filing year (?P<year>20[0-9]{2}); ")[2])
-    for claim, text in ITA_ENTRY_TEXT.items()}
+    for claim, text in [*ITA_ENTRY_TEXT.items(), ("parent", ITA_MOVE_TEXT)]}
 # Where OSHA's files cut a field, less one for a cut that ended on a space: (year, field) -> length.
 ITA_CUT = {("2021", "company"): ITA_COMPANY_WIDTH - 1, ("2021", "establishment"): 45, ("2021", "street"): 28, ("2024", "company"): 74}
 CORPORATE_FORM = re.compile(r"\b(?:inc|incorporated|p? ?l ?l ?c|corp|corporation|co|company|ltd|limited|l ?l? ?p|plc|gmbh|s ?a|a ?g|b ?v|a ?b|k ?g)\b")
@@ -826,14 +829,15 @@ def ita_prints(cited, record, row, year):
 
 def judge_ita_company(ev, idx, entry=False):
     """OSHA Form 300A rows quoting company_name, establishment_name and address (SCHEMA §4.13): a site's size_band, or the rows of a new plant or
-    company, which wait for ita_entry_result (entry: it is asking). The establishment
+    company and of a plant that changes company, which wait for ita_entry_result and ita_move_result (entry: one of them is asking). The establishment
     field is often a plant label ("Clearwater"), so the operator binds on the company field. A contractor may file its client's name there, so
     a plant field that may name another firm is HELD. Returns a verdict, or None for the strict name, street, city and ZIP legs."""
     size = (ev["record_table"], ev["claim_type"]) == ("sites", "size_band")
-    if ev["source_class"] != "government_filing" or not size and not entry and ev["claim_type"] not in ITA_ENTRY_CLAIMS.get(ev["record_table"], ()):
+    move = (ev["record_table"], ev["claim_type"]) == ("sites", "parent")
+    if ev["source_class"] != "government_filing" or not size and not entry and not move and ev["claim_type"] not in ITA_ENTRY_CLAIMS.get(ev["record_table"], ()):
         return "UNINSPECTABLE", "ita_company_claim_not_admitted", {}
     if not size and not entry:
-        return "HELD", ITA_ENTRY_WAITS, {}
+        return "HELD", ITA_MOVE_WAITS if move else ITA_ENTRY_WAITS, {}
     filed, form = ita_filing_year(ev), (ITA_COMPANY_DETAIL if size else ITA_ENTRY_DETAIL[ev["claim_type"]]).fullmatch(ev["claim_detail"])
     if not filed or not form or form["year"] != filed:
         return "UNINSPECTABLE", "ita_company_form", {}
@@ -851,12 +855,12 @@ def judge_ita_company(ev, idx, entry=False):
     if head and (head in parents or other_holders(idx, head, oid)):  # also when the operator holds the name too: the filing does not say which company it means
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     if plant not in own and (STAND_IN.search(text + " " + form["establishment"].lower())
-                             or any(name_key(text[:m.start()]) not in own for m in CORPORATE_FORM.finditer(text))):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
+                             or any(not {name_key(text[:m.start()]), name_key(text[:m.end()])} & own for m in CORPORATE_FORM.finditer(text))):  # "Mundy Support LLC Job 34325": the firm before the form is not ours
         return "HELD", "held_for_reading:ita_establishment_names_another_company", {}
     return None
 
 
-ITA_ENTRY_WAITS = "ita_entry_needs_base"
+ITA_ENTRY_WAITS, ITA_MOVE_WAITS = "ita_entry_needs_base", "ita_move_needs_base"
 
 
 FILED_CONTACT = re.compile(r"@|\d(?:[\W_]*\d){6}(?!\d*(?:st|nd|rd|th)\b)", re.I)  # some filers type an email or a phone into a name or street field: any "@", or seven digits with no letter between, unless they end a numbered street ("5925 148th St")
@@ -876,6 +880,12 @@ def ita_entry_plant(ev, idx):
         line, stated = street_spelling(addr.rsplit(",", 2)[0]), record_zip5(addr[-5:])
         owned = [s for s in owned if street_spelling(s["street_address"]) == line and record_zip5(s.get("zip")) == stated]
     return owned[0] if len(owned) == 1 else None
+
+
+def shares_street(site, addr, *indexes):
+    """Whether another site stands at a filing's street. The base is asked too: an edit to the other plant frees no street."""
+    return any(state_code(s.get("state")) == site["state"] and (squash(s.get("city")) == squash(site.get("city")) or zip5(s.get("zip")) in ("", zip5(site.get("zip"))))
+               for i in indexes for s in (i.sites[other] for other in i.street_sites(quote_street(addr)) - {site["site_id"]}))
 
 
 def ita_entry_result(ev, base_idx, idx, as_of=None):
@@ -936,10 +946,64 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
         return "HELD", "ita_entry_plant_field_is_a_label"
     if any(other_holders(idx, k, oid) for k in name_keys(names)):
         return "HELD", "ita_entry_name_held_by_another_company"
-    if any(state_code(s.get("state")) == site["state"] and (squash(s.get("city")) == squash(site.get("city")) or zip5(s.get("zip")) in ("", zip5(site.get("zip"))))
-           for i in (base_idx, idx) for s in (i.sites[other] for other in i.street_sites(quote_street(addr)) - {sid})):  # the base too: an edit to the other plant frees no street
+    if shares_street(site, addr, base_idx, idx):
         return "HELD", "ita_entry_address_already_held"
     return "PASS", "ita_entry_bound"
+
+
+def moved_plant(base_idx, idx, sid):
+    """(base record, record now) of a held plant that a change puts under another company; else None."""
+    held, now = base_idx.record("sites", sid), idx.record("sites", sid)
+    return (held, now) if held and now and held.get("org_id") != now.get("org_id") else None
+
+
+def ita_move_result(ev, base_idx, idx, as_of=None):
+    """(verdict, reason) for one of the `parent` rows that put a held plant under the company that files for it (SCHEMA §4.13, v1.24.14; owner
+    ruling 2026-12-28). ita_move_years then asks for three filings in a row. The gate cannot see OSHA's other filings at the street."""
+    if None in ev or None in ev.values() or set(ev) - {"_at"} - set(EVIDENCE_HEADER):
+        return "UNINSPECTABLE", "ita_move_row_width"
+    note = ITA_ENTRY_NOTES.fullmatch(ev.get("notes") or "")
+    if not note or note["read"] and not _iso_date(note["read"]):
+        return "UNINSPECTABLE", "ita_move_notes"
+    moved = moved_plant(base_idx, idx, ev["record_id"])
+    if not moved:
+        return "HELD", "ita_move_plant_keeps_its_company"
+    held, now = moved
+    oid = now["org_id"]
+    if not base_idx.record("organizations", oid):
+        return "HELD", "ita_move_company_not_held"
+    if now.get("operating_status") != "active" or (now.get("country") or "") not in ("", "US", "USA"):
+        return "HELD", "ita_move_plant_not_active_in_us"
+    if ev["tier_effect"] != f"supports_{now.get('verification_tier')}" or ev.get("address_role"):
+        return "FAIL", "ita_move_tier_effect_or_address_role"
+    verdict, reason, _ = judge(ev, idx, final=True)  # form, name, street, city and ZIP
+    if verdict == "PASS" and (strict := strict_filing_verdict(ev, idx, as_of or date.today())):
+        verdict, reason = strict
+    if verdict != "PASS":
+        return verdict, reason
+    if ITA_ENTRY_DETAIL["parent"].fullmatch(ev["claim_detail"])["org"] != oid:
+        return "FAIL", "ita_move_names_another_company_id"
+    names, addr = strict_quote_parts(ev)
+    if not name_keys(names) & base_idx.org_keys(oid):  # a name this change gives the company proves nothing
+        return "HELD", "ita_move_name_not_held_before"
+    if any(other_holders(i, k, oid) for i in (base_idx, idx) for k in name_keys(names)):
+        return "HELD", "ita_move_name_held_by_another_company"
+    if FILED_CONTACT.search(ev["claim_detail"]) or WEB_WORD.search(addr) or not physical_street(quote_street(addr)):
+        return "HELD", "ita_move_contact_or_unusual_street"
+    line, city, state = addr.rsplit(",", 2)
+    filed = street_spelling(line), squash(city), *state.split()
+    if any((street_spelling(s["street_address"]), squash(s["city"]), s["state"], zip5(s.get("zip"))) != filed for s in (held, now)):
+        return "HELD", "ita_move_address_differs"  # the record before the change too: a move never swaps one plant for another
+    if shares_street(now, addr, base_idx, idx):
+        return "HELD", "ita_move_address_already_held"
+    return "PASS", "ita_move_bound"
+
+
+def ita_move_years(filings, as_of):
+    """Whether filing years, one a row, are the three latest in a row. OSHA takes a year's filings until March and publishes them over the summer, so
+    until September the newest may be the year before last. The batch must use the newest file OSHA has published."""
+    newest = max(filings)
+    return sorted(filings) == [newest - 2, newest - 1, newest] and as_of.year - (1 if as_of.month > 8 else 2) <= newest < as_of.year
 
 
 # Library directory size_band rows (SCHEMA §1 R13 source 5 and §4.13, v1.22.0). The raw export stays in the private store, so the
@@ -2613,6 +2677,32 @@ def same_page(a, b):
     return page(a) == page(b)
 
 
+def prints_address(site, quote):
+    """Whether a quote prints a site's civic number and first street word, then its city and state, and no other ZIP than the site's."""
+    parts = web_street_parts(site.get("street_address"))
+    city, state = " ".join(street_tokens(site.get("city"))), state_code(site.get("state"))
+    if isinstance(parts, str) or not city or not state or web_street_reason(site["street_address"], quote):
+        return False
+    other = "|".join(t for n, code in STATE_NAMES.items() for t in (n.lower(), code.lower()) if t != "ne")  # a state or a ZIP before the city ends the address
+    states = "|".join(" ".join(street_tokens(n)) for n in (state, *(n for n, code in STATE_NAMES.items() if code == state)))
+    hits = re.finditer(rf"(?<!\S){re.escape(parts[0])} (?:(?:{"|".join(DIRECTIONS)}|\w) )?{re.escape(parts[1])} (?:(?!(?:{other}|\d{{5}}) )\S+ ){{0,6}}?{re.escape(city)} (?:{states})(?: (?P<zip>\d{{5}}))?(?!\S)",
+                       " ".join(street_tokens(quote)))
+    return any(not hit["zip"] or not zip5(site.get("zip")) or hit["zip"] == zip5(site["zip"]) for hit in hits)
+
+
+def moved_plant_page_problem(ev, held, now, base_idx, quote):
+    """Why a page of its own cannot show that a held plant is another company's (SCHEMA §4.13, v1.24.14; owner ruling 2026-12-28); else ""."""
+    if not base_idx.record("organizations", now["org_id"]):
+        return "the plant's new company is not on the base"
+    if ev["claim_type"] == "parent" and not ev["claim_detail"].startswith(f"org_id {now['org_id']}; quote: "):
+        return "the claim must open with the org_id of the plant's new company"
+    if any(squash(held.get(k)) != squash(now.get(k)) for k in ("city", "state")) or not prints_address(dict(held, zip=now.get("zip")), quote):
+        return "the quote must print the address the plant held before the change"
+    if not prints_address(now, quote):
+        return "the quote must print the plant's address"
+    return ""
+
+
 def proof_capture(r, ev, idx, base_idx, archive, observed, *, website_witness=False):
     """Validate the cited page and date before the trusted job makes a request."""
     cap = r["capture"]
@@ -2665,6 +2755,10 @@ def proof_capture(r, ev, idx, base_idx, archive, observed, *, website_witness=Fa
         return cap
     site_idx = idx if website_witness else base_idx
     site_record = site_idx.record(table, rid)
+    if table == "sites" and ev["claim_type"] in ("parent", "address") and (moved := moved_plant(base_idx, idx, rid)):
+        if why := moved_plant_page_problem(ev, *moved, base_idx, norm_space(ev["claim_detail"].partition("quote:")[2])):
+            raise ValueError(why)
+        site_record = base_record = dict(base_record, org_id=moved[1]["org_id"])  # the page is the new company's, on the website it held before the change
     if not website_witness and record_website(base_idx, table, base_record) != record_website(idx, table, idx.record(table, rid)):
         raise ValueError("record website differs from base")
     websites = record_websites(site_idx, table, site_record, preserve_path=True)
@@ -3276,9 +3370,9 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
         base_sites[site["org_id"]].append(site)
     evidence = {ev["evidence_id"]: ev for ev in base_evs}
     filed = []  # (record, what its citation of OSHA's files prints); the base too, so an edited citation hides nothing
-    if any(result["reason"] == ITA_ENTRY_WAITS for result in results):
+    if any(result["reason"] in (ITA_ENTRY_WAITS, ITA_MOVE_WAITS) for result in results):
         filed = [((ev["record_table"], ev["record_id"]), cited) for ev in [*base_evs, *head_evs] if (cited := ita_citation(ev["source_ref"]))]
-    matched = Counter()
+    matched, moves = Counter(), defaultdict(list)
     for result in results:
         ev = evs[result["evidence_id"]]
         if result["reason"] == "map_listing_needs_base":
@@ -3304,9 +3398,24 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
                         verdict, reason = "HELD", "ita_entry_filing_is_not_the_plants_own"
             if verdict == "PASS" and any(record not in mine and ita_prints(text, form["record"], form["row"], form["year"]) for record, text in filed):
                 verdict, reason = "HELD", "ita_entry_filing_cited_for_another_plant"
+        elif result["reason"] == ITA_MOVE_WAITS:
+            verdict, reason = ita_move_result(ev, base_idx, idx, as_of)
+            if verdict == "PASS":
+                form = ITA_COMPANY_REF.fullmatch(ev["source_ref"])
+                if any(record != ("sites", ev["record_id"]) and ita_prints(text, form["record"], form["row"], form["year"]) for record, text in filed):
+                    verdict, reason = "HELD", "ita_move_filing_cited_for_another_record"
+                else:
+                    moves[ev["record_id"]].append((result, int(form["year"])))
+        elif (result["verdict"] == "PASS" and (ev["record_table"], ev["claim_type"]) == ("sites", "parent") and ita_citation(ev["source_ref"])
+              and moved_plant(base_idx, idx, ev["record_id"])):
+            verdict, reason = "HELD", "ita_move_needs_three_filings"  # the older row form rests on one filing
         else:
             continue
         result.update(verdict=verdict, reason=reason)
+    for rows_of_plant in moves.values():
+        if not ita_move_years([year for _, year in rows_of_plant], as_of or date.today()):
+            for result, _ in rows_of_plant:
+                result.update(verdict="HELD", reason="ita_move_needs_three_filings")
     return [f"{oid}: filing variant addition has {'no matching' if not matched[oid, alias] else 'more than one'} evidence row"
             for oid, alias in sorted(additions) if matched[oid, alias] != 1]
 

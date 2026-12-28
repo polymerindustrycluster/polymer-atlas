@@ -201,6 +201,9 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    A new plant, or a new company in any state with one plant, may rest on
    its OSHA Form 300A filing at tier C or U (owner rulings 2026-12-25,
    SCHEMA §4.13).
+   A held plant may go to another company on that company's own page that
+   prints the plant's address, or on its three latest OSHA Form 300A
+   filings in a row (owner rulings 2026-12-28, SCHEMA §4.13).
 4. **Review is tiered by risk, recorded on the PR.** *Partly checked* by
    `scripts/check_pr_rules.py` (check run `pr-rules`; owner ruling
    2026-12-25). (Owner
