@@ -1054,4 +1054,6 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-27 (PR #772, merged)` **Add 31 materials at 15 Northeast Ohio companies from their own pages (ATLAS-82).** `tasks/neo-company-materials-2026-12-27/`. First user: a PIC staff member who searches Northeast Ohio companies by material. Check use on 2027-01-27.
 
-- [ ] `claimed:claude-code 2026-12-27` **Add 16 plants whose OSHA filing gives the company another name (ATLAS-60).** `tasks/osha-plants-3-2026-12-27/`. Writes down the owner's ruling of December 27 on filed names. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+- [x] `done 2026-12-27 (PR #773, merged)` **Add 16 plants whose OSHA filing gives the company another name (ATLAS-60).** `tasks/osha-plants-3-2026-12-27/`. Writes down the owner's ruling of December 27 on filed names. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Join 18 company records that were one plant of a held company (ATLAS-84).** `tasks/join-repeats-2026-12-27/`. No record is deleted. First user: PIC staff who look up a company and should find it once. Check use on 2027-01-27.
