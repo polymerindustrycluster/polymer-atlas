@@ -1044,6 +1044,8 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-27 (PR #767, merged)` **Two repairs to the add-records tool (ATLAS-82).** New values go after those a record already lists, and a toll-free number spelled in letters waits for a person. No data rows. First user: the agent that adds the next batch from company websites. Check use on 2027-01-31.
 
-- [ ] `claimed:claude-code 2026-12-27` **Add 39 plants of 28 new companies that file from several addresses (ATLAS-60).** `tasks/osha-plants-2-2026-12-27/`. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
+- [x] `done 2026-12-27 (PR #768, merged)` **Add 39 plants of 28 new companies that file from several addresses (ATLAS-60).** `tasks/osha-plants-2-2026-12-27/`. First user: PIC staff who look up a company and should see all of its plants. Check use on 2027-01-27.
 
-- [ ] `claimed:claude-code 2026-12-27` **Add 12 processes at 9 Northeast Ohio companies from their own pages (ATLAS-82).** `tasks/neo-company-pages-2026-12-27/`. First user: a PIC staff member who searches Northeast Ohio companies by process. Check use on 2027-01-27.
+- [x] `done 2026-12-27 (PR #769, merged)` **Add 12 processes at 9 Northeast Ohio companies from their own pages (ATLAS-82).** `tasks/neo-company-pages-2026-12-27/`. First user: a PIC staff member who searches Northeast Ohio companies by process. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Shared tools for data batches (ATLAS-82).** New rows leave held lines alone, the add-records tool refreshes `data/value_basis.csv`, and OSHA plant batches share `scripts/osha_plants/`. No data rows. First user: the agent that builds the next plant batch. Check use on 2027-01-31.

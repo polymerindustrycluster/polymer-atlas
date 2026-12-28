@@ -25,6 +25,7 @@ if str(HERE) not in sys.path:
 import batch_enrich as be  # noqa: E402
 import check_evidence_binding as ceb  # noqa: E402
 import packet_integrator as pi  # noqa: E402
+import value_basis  # noqa: E402
 
 
 SAMPLE_HTML_ACME = (
@@ -556,6 +557,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
                 "--builder-family", "google", "--observed-date", "2026-12-25",
             ])
             self.assertEqual(rc, 0)
+            self.assertEqual(value_basis.main(["--tree", str(repo), "--check"]), 0, "apply left data/value_basis.csv out of date (V-69)")
 
             # Verify ID allocator respected tasks/removed-sample/REMOVALS.csv (EVD-000500) -> allocated EVD-000501+!
             task_dir = repo / "tasks" / "pilot-batch-2026-12-25"

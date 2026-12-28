@@ -20,6 +20,7 @@ any file under data/:
       * Cross-family builder != reader check (SCHEMA §4.13)
       * Zero duplicate keys within packet or already present on the target record
   - Atomic, V-36 ID-ascending, V-56 LF-terminated shard writes via scripts/shard_io.py.
+  - Writes data/value_basis.csv afresh after `apply` (SCHEMA §4.24).
   - Emits BINDING_PROOF.csv, CLAIMS_CHECKED.csv, INPUTS.sha256, README.md, and a
     thin check.py delegating to `scripts/packet_integrator.py verify`.
 
@@ -47,6 +48,7 @@ import batch_enrich as be  # noqa: E402
 import check_evidence_binding as ceb  # noqa: E402
 import check_pr_rules as pr_rules  # noqa: E402
 import shard_io  # noqa: E402
+import value_basis  # noqa: E402
 
 CLAIM_COLS = ("table", "record_id", "field", "verdict", "evidence_id")
 EVIDENCE_COLS = (
@@ -811,7 +813,7 @@ def cmd_plan_or_apply(args) -> int:
         return 0
     task_dir = apply_plan(plan, packet_dir, repo_root=repo_root)
     print(f"APPLIED: {plan['selected_count']} evidence rows across {plan['unique_records_count']} records -> {task_dir}")
-    return 0
+    return value_basis.main(["--tree", str(repo_root)])   # data/value_basis.csv is derived: validator V-69 refuses the rows without it
 
 
 def cmd_verify(args) -> int:
