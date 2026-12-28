@@ -1059,3 +1059,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `done 2026-12-27 (PR #774, merged)` **Join 18 company records that were one plant of a held company (ATLAS-84).** `tasks/join-repeats-2026-12-27/`. No record is deleted. First user: PIC staff who look up a company and should find it once. Check use on 2027-01-27.
 
 - [ ] `claimed:claude-code 2026-12-27` **Let an owner's yearly SEC subsidiary list show that it owns a company (ATLAS-85).** `scripts/check_evidence_binding.py`, SCHEMA v1.24.13. The gate rule first; the links follow in their own data PR. First user: PIC staff who ask what a large company owns in Ohio. Check use on 2027-01-27.
+
+- [ ] `claimed:claude-code 2026-12-27` **Link eight companies to the public owner whose SEC list names them (ATLAS-85).** `tasks/owner-links-2026-12-27/`. Needs the rule above on `main` first. First user: PIC staff who ask what a large company owns in Ohio. Check use on 2027-01-27.
