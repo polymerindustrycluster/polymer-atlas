@@ -100,7 +100,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 TREE = ROOT  # where data/ and tasks/ are read when no git ref is given; --tree moves it, ROOT stays the trusted code
 sys.path.insert(0, str(ROOT / "scripts"))
-from atlas import (LOCALITY_SEP_RE, PLATFORM_HOSTS, SUFFIX, name_key, org_name_fields,  # noqa: E402
+from atlas import (LOCALITY_SEP_RE, NAME_STOP, PLATFORM_HOSTS, SUFFIX, name_key, org_name_fields,  # noqa: E402
                    site_name_key, squash, street_key, tokens_semicolon)
 from build_echo_spine import STATE_NAMES  # noqa: E402
 import site_corpus  # noqa: E402
@@ -1690,8 +1690,8 @@ def record_website(idx, table, rec):
 
 def record_websites(idx, table, rec, *, preserve_path=False):
     """Held website host/path pairs."""
-    hps = (host_path(w, preserve_path=preserve_path)
-           for w in re.split(r"[;,\s]+", record_website(idx, table, rec)))
+    held = re.sub(r"[?#]\S*", "", record_website(idx, table, rec))  # a host inside a query is not a website of the record
+    hps = (host_path(w.rstrip(","), preserve_path=preserve_path) for w in re.split(r"[;\s]+|,(?=https?://)", held))
     return [hp for hp in hps if re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}", hp[0])]  # notes are not hosts
 
 
@@ -1819,6 +1819,9 @@ def edgar_ref(source):
 SUBSIDIARY_LIST = re.compile(r"https://www\.sec\.gov/Archives/edgar/data/([1-9]\d{0,9})/(\d{10})(\d{2})(\d{6})/([\w.-]+\.htm)")
 PART_OWNED = re.compile(r"\bjoint(?:ly)?\b|\bventures?\b|\bjvs?\b|\bpartner\b|\bpart(?:ial|ially|ly)?\W{0,3}(?:owned|held)\b|\b(?:major|minor)ity\b|\baffiliate[sd]?\b"
                         r"|\b(?:held|owned|owns|holds)\s+(?:\w+\s+)?through\b|(?<![\d.])(?!100(?:\.0+)?\s*(?:%|per\s?cent))[\d.]+\s*(?:%|per\s?cent)|\b(?:fifty|half)\b", re.I)
+PAGE_PART_OWNED = re.compile(  # what prose adds to a list: "co-owned", "a 50/50 stake", "a 49-percent stake"; "100 percent" stays good
+    r"\bco\W{0,2}own|\bstakes?\b|\binterests?\s+in\b|\bshareholders?\b|\bequally\b|(?<![\d/])\d{1,2}\s*/\s*\d{1,2}(?![\d/])"
+    r"|(?<![\w.])(?!(?:100(?:\.0+)?|hundred)\W{0,2}(?:%|per))[\w.]+\W{0,2}(?:%|per\W?cent\b)", re.I)
 LEGAL_ENDING = re.compile(r" (?:inc|corp|co|ltd|llc|l l c|lp|l p|llp|l l p|plc)")
 LIST_HEADING = re.compile(r"\b(?:state|jurisdiction|country|place|incorporat\w+|organi[sz]\w+|formation|percent\w*|owner\w*)\b", re.I)  # the second cell of a heading, never of a line
 SUBSIDIARY_LIST_DAYS = 550  # the fiscal year end to the reading: a year between lists, and the months a 10-K takes to file
@@ -1923,14 +1926,39 @@ def owner_page(ev, idx):
     return owner if owner in idx.orgs and not on(rec) and on(idx.orgs[owner]) else ""
 
 
+def prints_name(text, name):
+    """Does the text print the name as whole words, one after another? Legal words at either end may be missing. Between two words only a space,
+    a hyphen, an apostrophe or the name's own mark may stand, so "Acme Corp. The polymer industry" does not print "Acme Polymer"."""
+    parts = re.split(r"([^\W_]+)", name.replace("&", " and "))  # mark, word, mark, word, ..., mark
+    words = [(w, "".join(set(gap) - set(" "))) for gap, w in zip(parts[::2], parts[1::2])]
+    legal = lambda w: w[0].lower() in NAME_STOP
+    if not all(map(legal, words)):
+        while legal(words[0]):
+            words.pop(0)
+        while legal(words[-1]):
+            words.pop()
+    if not words:
+        return False
+    gaps = [r"(?:[\s®™]+|[-'’]" + (rf"|\s*[{re.escape(mark)}]+\s*" if mark else "") + ")" for _, mark in words]
+    pattern = re.escape(words[0][0]) + "".join(gap + re.escape(w) for gap, (w, _) in zip(gaps[1:], words[1:]))
+    return bool(re.search(rf"(?<!\w){pattern}(?!\w)", text.replace("&", " and "), re.I))
+
+
 def owner_page_problem(ev, idx, base_idx, quote):
     """Why a page on the owner's website does not show that it owns the row's company; else ""."""
     if why := owner_claim_problem(ev, idx, base_idx):
         return why
-    if PART_OWNED.search(quote):
+    child = idx.record("organizations", ev["record_id"])
+    owner = base_idx.orgs[child["parent_org_id"]]
+    above = child.get("ultimate_parent_name")
+    if above and not listed_name_held(above, [owner.get("legal_name"), owner.get("ultimate_parent_name")]):
+        return "the change names an ultimate owner that is neither the owner nor the one on the owner's base record"
+    if record_website(base_idx, "organizations", base_idx.orgs[ev["record_id"]]) != record_website(idx, "organizations", child):
+        return "the company's website differs from base"
+    if PART_OWNED.search(quote) or PAGE_PART_OWNED.search(quote):
         return "the quote speaks of shared ownership"
-    names = base_idx.org_keys(ev["record_id"]) - base_idx.org_keys(idx.record("organizations", ev["record_id"])["parent_org_id"])
-    if not any(f" {k} " in f" {name_key(quote)} " for k in names):
+    names = [n for v in record_names(base_idx.orgs[ev["record_id"]]) for n in (v, PAREN_RE.sub(" ", v)) if name_key(n) and name_key(n) not in base_idx.org_keys(owner["org_id"])]
+    if not any(prints_name(quote, n) for n in names):
         return "the quote must name the company, by a name that the base record holds"
     return ""
 
@@ -2929,11 +2957,14 @@ def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, we
                 return "press capture must contain one publication date"
             if proof_date(next(iter(parser.publication_dates))) > proof_date(r["capture_date"]):
                 return "press publication date is after the capture"
-        actual = capture_text(data)[start:start + len(quote)]
+        text, end = capture_text(data), start + len(quote)
+        actual = text[start:end]
     except (ValueError, KeyError, TypeError, AttributeError):
         return "capture fields could not be read"
     if actual != quote:
         return "the quote is not at that offset in the capture's main text"
+    if owner_page(ev, idx) and (re.fullmatch(r"\w\w", text[start - 1:start + 1] if start else "") or re.fullmatch(r"\w\w", text[end - 1:end + 1])):
+        return "the quote cuts through a word of the page"  # "Acme Polymer" out of "Acme Polymerization"
     return ""
 
 

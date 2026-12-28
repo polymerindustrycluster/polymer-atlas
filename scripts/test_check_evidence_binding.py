@@ -1566,6 +1566,51 @@ class WebProofs(unittest.TestCase):
         self.owners_page(owner=dict(website="https://owner.us.com/"), url="https://other.us.com/brands")  # two companies under one public suffix
         self.assert_held("capture not_own_site")
 
+    def test_an_owners_page_that_shares_the_company_links_nothing(self):
+        for quote in ("Acme Polymer is co-owned by us and Bolt Rubber.", "We hold a 50/50 stake in Acme Polymer with Bolt Rubber.", "We own a 49-percent stake in Acme Polymer.",
+                      "We own 49-percent of Acme Polymer in Ohio.", "Bolt Rubber and we own Acme Polymer 50/50 today.", "We own forty-nine percent of Acme Polymer.", "Acme Polymer is equally owned by both families.",
+                      "We are a shareholder of Acme Polymer in Ohio.", "We bought an interest in Acme Polymer in 2021."):
+            with self.subTest(quote):
+                self.owners_page(quote=quote)
+                self.assert_held("shared ownership")
+        for quote in ("We own 100 percent of Acme Polymer today.", "Acme Polymer is a 100%-owned subsidiary.", "We own one hundred percent of Acme Polymer.", "On 5/12/2021 we bought Acme Polymer of Ohio."):
+            with self.subTest(quote):
+                self.owners_page(quote=quote)
+                code, out = self.run_gate()
+                self.assertEqual((code, "owner_page_proof_replayed" in out), (0, True), out)
+
+    def test_an_owners_page_must_print_the_name_itself(self):
+        for quote in ("Acme Corp. The polymer industry is growing.", "We bought Acme. Polymer makers like it.", "Our brands are Acme, Polymer One and Harp.", "We make Acme / Polymer goods in Ohio."):
+            with self.subTest(quote):
+                self.owners_page(quote=quote)
+                self.assert_held("the quote must name the company")
+        for name, text, held in (("The Acme Polymer Company, Inc.", "We own Acme Polymer today", True), ("Acme & Sons", "We own Acme and Sons.", True), ("St. Clair Plastics", "our St Clair Plastics plant", True),
+                                 ("Akro-Mils", "AKRO MILS® bins", True), ("The Company", "Join the company.", True), ("The Company", "Join a company.", False), ("Acme Polymer", "Acme Polymerization", False), ("...", "We own it.", False)):
+            with self.subTest(name=name, text=text):
+                self.assertEqual(b.prints_name(text, name), held)
+
+    def test_an_owners_page_is_not_cut_through_a_word(self):
+        for page, cut in (("We wholly own Acme Polymerization LLC.", "We wholly own Acme Polymer"), ("Neoacme Polymer is a company we own.", "acme Polymer is a company we own.")):
+            with self.subTest(page):
+                self.owners_page(quote=cut)
+                self.capture = f"<main><p>Markets</p><p>{page}</p></main>".encode()
+                self.proof.update(capture_sha256=hashlib.sha256(self.capture).hexdigest(), quote_offset=b.capture_text(self.capture).index(cut))
+                self.assert_held("the quote cuts through a word of the page")
+
+    def test_a_host_inside_a_website_address_is_not_trusted(self):
+        for website in ("https://owner.example/?sites=a.example,other.example", "https://owner.example/?sites=a.example;other.example", "https://owner.example/#x,https://other.example/", "https://owner.example/a,other.example"):
+            with self.subTest(website):
+                self.owners_page(owner=dict(website=website), url="https://other.example/brands")
+                self.assert_held("not_own_site")
+        self.owners_page(owner=dict(website="https://older.example/ ; https://owner.example/"))
+        self.assertIn("owner_page_proof_replayed", self.run_gate()[1])
+
+    def test_an_owners_page_replaces_no_owner_and_no_website(self):
+        self.owners_page(owner=dict(ultimate_parent_name="Top Fund"), child=dict(ultimate_parent_name="Other Holdings"), was=dict(ultimate_parent_name="Top Fund"))
+        self.assert_held("the change names an ultimate owner")
+        self.owners_page(child=dict(website="none_found"), was=dict(website="https://owner.example/acme"))
+        self.assert_held("the company's website differs from base")
+
     def test_an_owners_page_carries_no_other_claim(self):
         for claim in ("activity", "scope", "existence", "address"):
             self.owners_page()

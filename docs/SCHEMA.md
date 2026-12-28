@@ -2505,8 +2505,9 @@ goes to the owner that filed it, and only where the base record names no owner, 
 
 **A page on the owner's own website [v1.24.15]** ([owner ruling 2026-12-28](../DECISIONS.md#2026-12-28--owner-rulings-an-owners-own-website-as-proof-and-osha-names-for-companies-we-hold), "Yes, with a sale check"). Such a page may show that the
 owner holds a company, where the company's own website does not. The row is `parent` on an organization, class `own_site`, and `claim_detail` is `parent_org_id <the owner's id>; quote: <words of the page>`. The gate asks for all of these: the Atlas held both
-companies before the change; the page is on the website that the owner's record held before the change and still holds; an Internet Archive copy from the two years before `observed_date`; a quote that prints a name the company's record held before the change, and that speaks of no joint venture, part share or affiliate; and
-no other owner on the record. The link never replaces an owner. The second family's reading in `BINDING_PROOF.csv` must find that the page shows ownership now, not a brand it sells or a company it sold.
+companies before the change; the page is on the website that the owner's record held before the change and still holds; an Internet Archive copy from the two years before `observed_date`; a quote of whole words that prints, word after word, a name the company's record held before the change, and that speaks of no joint venture, part share, stake, shareholder or affiliate;
+the company's own website unchanged; and no other owner on the record, before the change or after it. The link never replaces an owner. The second family's reading in `BINDING_PROOF.csv` must find that the page shows ownership now, not a brand it sells or a company it sold, and that the
+name on the page is the company's whole name, not the start of a longer one ("Acme Polymer" in "Acme Polymer Coatings").
 *What the gate cannot see.* A page can still list a company that was sold, so the batch searches the web for a later sale and a company in between, and keeps what it searched and found. Both reviews look again. Where the company's own record holds a page on the owner's website, the row takes the ordinary own-site route, and the
 batch and the reviews apply the same conditions.
 
