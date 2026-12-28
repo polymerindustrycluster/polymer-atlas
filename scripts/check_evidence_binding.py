@@ -1748,6 +1748,7 @@ SUBSIDIARY_LIST = re.compile(r"https://www\.sec\.gov/Archives/edgar/data/([1-9]\
 PART_OWNED = re.compile(r"\bjoint(?:ly)?\b|\bventures?\b|\bjvs?\b|\bpartner\b|\bpart(?:ial|ially|ly)?\W{0,3}(?:owned|held)\b|\b(?:major|minor)ity\b|\baffiliate[sd]?\b"
                         r"|\b(?:held|owned|owns|holds)\s+(?:\w+\s+)?through\b|(?<![\d.])(?!100(?:\.0+)?\s*(?:%|per\s?cent))[\d.]+\s*(?:%|per\s?cent)|\b(?:fifty|half)\b", re.I)
 LEGAL_ENDING = re.compile(r" (?:inc|corp|co|ltd|llc|l l c|lp|l p|llp|l l p|plc)")
+LIST_HEADING = re.compile(r"\b(?:state|jurisdiction|country|place|incorporat\w+|organi[sz]\w+|formation|percent\w*|owner\w*)\b", re.I)  # the second cell of a heading, never of a line
 SUBSIDIARY_LIST_DAYS = 550  # the fiscal year end to the reading: a year between lists, and the months a 10-K takes to file
 
 
@@ -1758,22 +1759,24 @@ def is_subsidiary_row(ev):
 
 class _Rows(HTMLParser):
     """The tables of a page: each row as its non-empty cells, and each passage of text outside a row of two or more cells.
-    `whole` is False when a cell could belong to more than one row, or to a row other than the one it was read into."""
+    `whole` is False when a cell could belong to more than one row, or to a row other than the one it was read into, when a row holds
+    something that is not text, and when a table is not closed."""
     BREAKS = {"p", "div", "br", "li", "table", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "body"}
 
     def __init__(self, data):
         super().__init__()
-        self.rows, self.cell, self.in_row, self.whole, self.passages = [], None, False, True, [[]]
+        self.rows, self.cell, self.in_row, self.whole, self.tables, self.passages = [], None, False, True, 0, [[]]
         self.feed(data.decode("utf-8"))
         self.close()
-        self.whole = self.whole and not self.in_row and self.cell is None
-        self.passages = [*filter(None, (norm_space("".join(p)) for p in self.passages)), *(r[0] for r in self.rows if len(r) == 1)]
+        self.whole = self.whole and not self.in_row and self.cell is None and not self.tables
+        self.passages = [*filter(None, (norm_space("".join(p)) for p in self.passages)), *(" ".join(r) for r in self.rows if len(r) == 1 or len(r) > 1 and LIST_HEADING.search(r[1]))]
 
     def handle_starttag(self, tag, attrs):
         if tag in self.BREAKS and self.cell is None:
             self.passages.append([])
         if tag == "table":
             self.whole &= not self.in_row
+            self.tables += 1
         elif tag == "tr":
             self.whole &= not self.in_row
             self.rows.append([])
@@ -1781,6 +1784,8 @@ class _Rows(HTMLParser):
         elif tag in ("td", "th"):
             self.whole &= self.in_row and self.cell is None and (dict(attrs).get("rowspan") or "1") == "1"
             self.cell = []
+        elif tag in ("img", "svg", "object", "embed", "canvas", "iframe", "input", "math"):
+            self.whole &= not self.in_row
 
     def handle_data(self, data):
         if self.cell is not None:
@@ -1799,6 +1804,7 @@ class _Rows(HTMLParser):
         elif tag in ("tr", "table"):
             self.whole &= self.cell is None and self.in_row == (tag == "tr")
             self.in_row = False
+            self.tables -= tag == "table"
         if tag in self.BREAKS and self.cell is None:
             self.passages.append([])
 
@@ -1828,27 +1834,28 @@ def subsidiary_list_problem(ev, idx, base_idx, data, quote, observed, captured, 
     if held.get("parent_org_id"):
         return "the base record names an owner already, and a list does not replace it"
     above = held.get("ultimate_parent_name")
-    if above and not {name_key(above)} & {name_key(n) for n in (parent.get("legal_name"), parent.get("ultimate_parent_name")) if n}:
+    if above and not listed_name_held(above, [parent.get("legal_name"), parent.get("ultimate_parent_name")]):
         return "the base record names another company as its owner"
     for index in (base_idx, idx):
         if index.sec_ciks.get(owner) != {cik.zfill(10)} or sum(cik.zfill(10) in ciks for ciks in index.sec_ciks.values()) != 1:
             return "the filer's CIK is not the owner's sole held CIK, on the base and in the change"
     page = _Rows(data)
-    if not page.whole:
-        return "the list's table cannot be read cell by cell"
+    if not page.whole or not re.search(rb"</html>\s*(?:</text>\s*</document>\s*)?$", data, re.I):
+        return "the list's table cannot be read cell by cell to the end of the page"
     lines = [row for row in page.rows if " ".join(row) == quote]
     if len(lines) != 1 or not 2 <= len(lines[0]) <= 3:
         return "the quote must be one whole line of the list: name, place and any share"
     listed, place, *share = lines[0]
     if re.sub(r" ?\((?:USA|U\.S\.A\.|US|U\.S\.)\)$", "", place) not in STATE_NAMES or share and not re.fullmatch(r"100(?:\.0+)? ?%?", share[0]):
         return "the line must show a US state and no share other than 100 percent"
-    if any(PART_OWNED.search(plain) and not re.match(r"(?:\(?\w{1,2}\)|[*\u2020\u2021]|\d{1,2} )(?!.*\b(?:all|each|every)\b)", plain, re.I)
+    if any(PART_OWNED.search(plain) and not re.match(r"(?:\(?\w{1,2}\)|[*\u2020\u2021])(?!.*\b(?:all|each|every)\b)", plain, re.I)
            for plain in ("".join("-" if unicodedata.category(c) == "Pd" else c for c in unicodedata.normalize("NFKC", p)) for p in page.passages)):
         return "the page speaks of shared ownership outside a footnote, so it cannot show a sole owner"
     if not listed_name_held(listed, [held.get("legal_name"), *tokens_semicolon(held.get("trade_names"))]):
         return "the listed name is not a name the base record holds"
     index = fetch(f"https://www.sec.gov/Archives/edgar/data/{cik}/{filer}{year}{number}/{filer}-{year}-{number}-index.html")
-    if not any(row[i] == name and re.fullmatch(r"EX-21(?:\.\d+)?", row[i + 1]) for row in table_rows(index) for i in range(len(row) - 1)):
+    documents = _Rows(index)
+    if not documents.whole or not any(row[i] == name and re.fullmatch(r"EX-21(?:\.\d+)?", row[i + 1]) for row in documents.rows for i in range(len(row) - 1)):
         return "the filing's index does not list the page as Exhibit 21"
     text = capture_text(index)
     form, filed, ended = (re.search(p, text) for p in (r"\bForm (\S+) - ", r"Filing Date (\d{4}-\d{2}-\d{2})", r"Period of Report (\d{4}-\d{2}-\d{2})"))
@@ -2537,7 +2544,8 @@ def fetch_url(url):
                 # A redirect must be resolved by the lane and cited as its own reviewed URL.
                 raise ValueError(f"capture returned HTTP {response.status}")
             data = response.read(MAX_CAPTURE_BYTES + 1)
-            if response.getheader("Content-Length", "") not in ("", str(len(data))):  # a bounded read does not report a body cut short
+            size = response.getheader("Content-Length", "")
+            if size not in ("", str(len(data))) or not size and u.hostname in SEC_HOSTS and not response.chunked:  # nothing else reports a body cut short
                 raise ValueError("capture is incomplete or over the byte limit")
             return decode_capture(data, response.getheader("Content-Encoding", ""))
 

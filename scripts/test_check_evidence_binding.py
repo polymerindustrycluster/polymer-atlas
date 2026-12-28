@@ -1461,15 +1461,22 @@ class WebProofs(unittest.TestCase):
                 b.decode_capture(raw, "gzip")
 
     def test_a_page_cut_short_is_refused(self):
-        def fetch(sent):
-            sock = type("Sock", (), {"makefile": lambda self, *a, **k: io.BytesIO(b"HTTP/1.1 200 OK\r\nContent-Length: 20\r\n\r\n" + sent)})()
+        def fetch(sent, size=b"Content-Length: 20\r\n", url=self.SOURCE):
+            sock = type("Sock", (), {"makefile": lambda self, *a, **k: io.BytesIO(b"HTTP/1.1 200 OK\r\n" + size + b"\r\n" + sent)})()
             response = b.http.client.HTTPResponse(sock)
             response.begin()
             with (patch.object(b.socket, "getaddrinfo", return_value=[(None, None, None, None, ("93.184.216.34", 443))]),
                   patch.object(b.http.client, "HTTPSConnection") as connect):
                 connect.return_value.getresponse.return_value = response
-                return b.fetch_url(self.SOURCE)
+                return b.fetch_url(url)
         self.assertEqual(fetch(b"x" * 20), b"x" * 20)
+        self.assertEqual(fetch(b"x" * 20, b""), b"x" * 20)
+        chunked, sec = b"Transfer-Encoding: chunked\r\n", "https://www.sec.gov/Archives/edgar/data/1/a.htm"
+        self.assertEqual(fetch(b"3\r\nabc\r\n0\r\n\r\n", chunked, sec), b"abc")
+        with self.assertRaises(b.http.client.IncompleteRead):
+            fetch(b"3\r\nab", chunked, sec)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            fetch(b"x" * 20, b"", sec)  # the SEC's page with no length at all
         with self.assertRaisesRegex(ValueError, "incomplete"):
             fetch(b"x" * 13)
 
@@ -1717,14 +1724,14 @@ class OwnerSubsidiaryList(unittest.TestCase):
              "<span>OWNER CORP (Filer) <acronym>CIK</acronym>: <a>0000123456 (see all company filings)</a></span><p>Type: 10-K | Act: 34</p>")
 
     def why(self, *, lines=LINES, quote="Harbor Polymers, Inc. Ohio", legal="Harbor Polymers Inc", trade="", owner="ORG-000002", held_cik="0000123456", base_cik=None,
-            head="parent_org_id ORG-000002; quote: ", index=INDEX, note="", src=SRC, base_owner=True, capture=None, was_owner="", above="", table="", read="2026-12-27", archive=None):
+            head="parent_org_id ORG-000002; quote: ", index=INDEX, note="", src=SRC, base_owner=True, capture=None, was_owner="", above="", table="", end="</html>", read="2026-12-27", archive=None):
         child = dict(org_id="ORG-000001", legal_name=legal, trade_names=trade, parent_org_id=was_owner, ultimate_parent_name=above)
         parent = dict(org_id="ORG-000002", legal_name="Owner Corp", trade_names="", parent_org_id="")
         links = lambda cik: [dict(org_id="ORG-000002", registry="SEC_CIK", registry_id=cik)] if cik else []
         base = b.Index([], [child, *([parent] if base_owner else [])], links=links(held_cik if base_cik is None else base_cik))
         idx = b.Index([], [dict(child, parent_org_id=owner), parent], links=links(held_cik))
         table = table or "<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in line) + "</tr>" for line in lines) + "</table>"
-        page = f"<p>{note}</p>{table}".encode()
+        page = f"<html><p>{note}</p>{table}{end}".encode()
         row = dict(ev("ORG-000001", src, None, claim="parent", table="organizations", cls="government_filing"),
                    claim_detail=head + quote, observed_date="2026-12-27", tier_effect="supports_C")
         if b.judge(row, idx)[:2] != ("READ_REQUIRED", "sec_subsidiary_list"):
@@ -1775,6 +1782,13 @@ class OwnerSubsidiaryList(unittest.TestCase):
             "a share that spans two lines": (dict(table='<table><tr><td>Reed Molding LLC</td><td>Ohio</td><td rowspan="2">50%</td></tr><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr></table>'), "cell by cell"),
             "a share outside any cell": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td>50%</tr></table>"), "cell by cell"),
             "a table cut short": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr><tr><td>Reed"), "cell by cell"),
+            "a table cut short between lines": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr><tr", end=""), "cell by cell"),
+            "a page cut short after the table": (dict(end=""), "to the end of the page"),
+            "a share shown as a picture": (dict(table='<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td><td><img src="share.gif" alt="50%"></td></tr></table>'), "cell by cell"),
+            "a share that opens a sentence": (dict(note="50 percent or more owned subsidiaries"), "shared ownership"),
+            "a table heading over majority-owned companies": (dict(lines=[("Majority-owned subsidiaries", "State"), ("Harbor Polymers, Inc.", "Ohio")]), "shared ownership"),
+            "an index cell left open": (dict(index=self.INDEX.replace("<td>EX-21.1</td><td><a>ex21.htm</a></td>", "<td>ex21.htm</td><td><a>subs.htm</a>")), "Exhibit 21"),
+            "an owner with another legal ending on the record": (dict(above="Owner LLC"), "names another company as its owner"),
             "a page of joint ventures": (dict(note="All companies below are 50% owned joint ventures."), "shared ownership"),
             "a footnote that speaks for all": (dict(note="* All companies below are 50% owned joint ventures."), "shared ownership"),
             "a hyphen of another kind": (dict(note="Majority&#8209;owned subsidiaries"), "shared ownership"),
