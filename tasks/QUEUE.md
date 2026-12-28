@@ -1069,3 +1069,5 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [x] `done 2026-12-28 (PR #779, merged)` **Move two Pennsylvania plants to the companies that run them (ATLAS-84).** `tasks/plant-operators-2026-12-28/`. Needs the rule above on `main` first. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
 
 - [ ] `claimed:claude-code 2026-12-28` **Move three plants to the companies that file with OSHA for them (ATLAS-84).** `tasks/plant-operators-2-2026-12-28/`: Lima, OH; Hazleton, PA; Dubuque, IA. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
+
+- [ ] `claimed:claude-code 2026-12-28` **Give nine companies their own name in place of a plant's label (ATLAS-84).** `tasks/company-names-2026-12-28/`. First user: PIC staff who look up a company by its name. Check use on 2027-01-28.
