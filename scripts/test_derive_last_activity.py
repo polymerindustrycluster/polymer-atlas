@@ -53,8 +53,10 @@ class Derive(unittest.TestCase):
         with open(dl.SIZED / "effects.csv", newline="") as f:
             sized = {r["site_id"]: r["before_date"] for r in csv.DictReader(f)}
         self.assertEqual(len(sized), 167)
-        with open(dl.NEW_PLANTS / "supplement_ita.csv", newline="") as f:
-            new = {r["record_id"] for r in csv.DictReader(f)}  # plants added with their filing, so each has a date from the start
+        new = set()
+        for batch in (dl.NEW_PLANTS, dl.NEW_PLANTS_2):
+            with open(batch / "supplement_ita.csv", newline="") as f:
+                new |= {r["record_id"] for r in csv.DictReader(f)}  # plants added with their filing, so each has a date from the start
         self.assertEqual(current.keys() - old.keys(), {
             "SITE-000608", "SITE-001531", "SITE-001578", "SITE-001856", "SITE-001966"} | {s for s, before in sized.items() if not before} | new)
         with mock.patch.dict(dl.DEFAULTS, {k: v[:2] for k, v in dl.DEFAULTS.items()}):
