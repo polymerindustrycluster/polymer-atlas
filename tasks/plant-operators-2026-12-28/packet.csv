@@ -1,0 +1,7 @@
+site_id,filing_year,record_id,file,member,row,company_name,establishment_name,street,city,state,zip,names_new_company
+SITE-002370,2023,2187828,ITA_300A_Summary_Data_2023.zip,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,84149,"Altamira Material Solutions, LP","Altamira Material Solutions, LP (Hatfield)",1600 Industry Rd.,Hatfield,PA,19440,yes
+SITE-002370,2024,2525571,ITA_300A_Summary_Data_2024.zip,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,24663,"Altamira Material Solutions, LP","Altamira Material Solutions, LP (Hatfield)",1600 Industry Rd.,Hatfield,PA,19440,yes
+SITE-002370,2025,2909204,ITA_300A_Summary_Data_2025_partial.csv,,147990,"Altamira Material Solutions, LP","Altamira Material Solutions, LP (Hatfield)",1600 Industry Rd.,Hatfield,PA,19440,yes
+SITE-002423,2023,2385562,ITA_300A_Summary_Data_2023.zip,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,279712,AHF Products,AHF Products Lancaster Floor Plant,1067 Dillerville Rd.,Lancaster,PA,17603,yes
+SITE-002423,2024,2605414,ITA_300A_Summary_Data_2024.zip,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,106917,AHF Products,AHF Products Lancaster Floor Plant,1067 Dillerville Road,Lancaster,PA,17603,yes
+SITE-002423,2025,2911678,ITA_300A_Summary_Data_2025_partial.csv,,205547,AHF Products,AHF Products Lancaster Floor Plant,1067 Dillerville Road,Lancaster,PA,17603,yes

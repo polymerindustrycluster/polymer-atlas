@@ -1,0 +1,3 @@
+evidence_id,record_id,claim_sha256,capture,capture_date,capture_sha256,quote_offset,verdict,reader_family,reader_date
+EVD-487392,SITE-002423,bb283ba71fdd327b03abb0e948ef1fbec0d24e8543e54f51070614f1d016f6e5,https://web.archive.org/web/20260317160555id_/https://www.ahfproducts.com/en-us/connect/corporate-locations.html,2026-03-17,f9b12a92df18529e0b8bf4b9de99faa237f17d0a61921b4e52f7b409f636f396,340,VERIFIED,google,2026-12-28
+EVD-487393,SITE-002423,2b16d26f7b73a2a9c18b9db157532cf568d15e2dd8d48ac1500d5c6dbdb09c79,https://web.archive.org/web/20260317160555id_/https://www.ahfproducts.com/en-us/connect/corporate-locations.html,2026-03-17,f9b12a92df18529e0b8bf4b9de99faa237f17d0a61921b4e52f7b409f636f396,340,VERIFIED,google,2026-12-28
