@@ -1,0 +1,2 @@
+evidence_id,record_id,claim_sha256,capture,capture_date,capture_sha256,quote_offset,verdict,reader_family,reader_date
+EVD-487394,SITE-000962,9a86ad5b12e03a33df6da46911a5d8e59deb448b90a0b28a45ab547d618720fb,https://web.archive.org/web/20260607075308id_/https://www.ineos.com/sites/lima/,2026-06-07,c7f1e03c3a8ead2c590c767be25f7cc05117900cfaa6bdc308676fef34288326,1347,VERIFIED,google,2026-12-28

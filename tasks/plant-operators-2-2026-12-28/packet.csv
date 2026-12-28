@@ -1,0 +1,16 @@
+site_id,filing_year,record_id,file,member,row,company_name,establishment_name,street,city,state,zip,names_new_company
+SITE-000962,2023,2106269,ITA_300A_Summary_Data_2023.zip,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,4266,INEOS Nitriles USA LLC,INEOS Nitriles USA LLC Lima,1900 Fort Amanda Road,Lima,OH,45804,yes
+SITE-000962,2023,2434923,ITA_300A_Summary_Data_2023.zip,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,326187,GEM Industrial Inc.,GEM Industrial Inc. - Ineos,1900 Fort Amanda Rd.,Lima,OH,45804,no
+SITE-000962,2024,2505727,ITA_300A_Summary_Data_2024.zip,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,7198,INEOS Nitriles USA LLC,INEOS Nitriles USA LLC Lima,1900 Fort Amanda Road,Lima,OH,45804,yes
+SITE-000962,2024,2677013,ITA_300A_Summary_Data_2024.zip,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,176186,GEM Industrial Inc.,GEM Industrial Inc. - Ineos,1900 Fort Amanda Rd.,Lima,OH,45804,no
+SITE-000962,2025,2983742,ITA_300A_Summary_Data_2025_partial.csv,,51327,INEOS Nitriles USA LLC,INEOS Nitriles USA LLC Lima,1900 Fort Amanda Road,Lima,OH,45804,yes
+SITE-000962,2025,3025706,ITA_300A_Summary_Data_2025_partial.csv,,58367,GEM Industrial Inc.,GEM Industrial Inc. - Ineos,1900 Fort Amanda Rd.,Lima,OH,45804,no
+SITE-002379,2023,2241627,ITA_300A_Summary_Data_2023.zip,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,135165,Highwood USA LLC,Highwood USA LLC - North,64 N. Conahan Drive,Hazleton,PA,18201,yes
+SITE-002379,2023,2168371,ITA_300A_Summary_Data_2023.zip,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,64849,Tosca Services LLC,"Tosca - Hazleton, PA",64A Green Mountain Rd.,Hazleton,PA,18202,no
+SITE-002379,2024,2607962,ITA_300A_Summary_Data_2024.zip,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,103912,Highwood USA LLC,Highwood USA LLC - North,64 N. Conahan Drive,Hazleton,PA,18201,yes
+SITE-002379,2024,2519292,ITA_300A_Summary_Data_2024.zip,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,18808,Tosca Services LLC,"Tosca - Hazleton, PA",64A Green Mountain Rd.,Hazleton,PA,18202,no
+SITE-002379,2025,3270844,ITA_300A_Summary_Data_2025_partial.csv,,46353,Highwood USA LLC,Highwood USA LLC - North,64 N. Conahan Drive,Hazleton,PA,18201,yes
+SITE-002379,2025,2904420,ITA_300A_Summary_Data_2025_partial.csv,,265210,"Tosca Services, LLC","Tosca - Hazleton, PA",64A Green Mountain Rd.,Hazleton,PA,18202,no
+SITE-006324,2023,2281113,ITA_300A_Summary_Data_2023.zip,ITA 300A Summary Data 2023 through 12-31-2024_v2.csv,174887,"FXI, Inc.","FXI, Inc. - Dubuque",2459 Kerper Blvd,Dubuque,IA,52001,yes
+SITE-006324,2024,2559414,ITA_300A_Summary_Data_2024.zip,ITA_300A_Summary_Data_2024_through_12-31-2025_v2.csv,58128,"FXI, Inc.","FXI, Inc. - Dubuque",2459 Kerper Blvd.,Dubuque,IA,52001,yes
+SITE-006324,2025,2944963,ITA_300A_Summary_Data_2025_partial.csv,,202751,"FXI, Inc.","FXI, Inc. - Dubuque",2459 Kerper Blvd.,Dubuque,IA,52001,yes
