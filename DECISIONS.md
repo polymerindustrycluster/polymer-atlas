@@ -1737,3 +1737,14 @@ Asked as multiple choice. The text after each quoted answer is a summary.
 - **The risk the owner was told:** a parent's name could land on a subsidiary. So the second reader also gets planted parents and strangers, and a filing that names an owner stays held.
 - **How it is applied:** new companies first. For companies that the Atlas already holds, the evidence gate must learn the rule, in its own pull request.
 - **Decided by:** the repo owner, in session, 2026-12-27.
+
+## 2026-12-27 · Owner rulings: SEC subsidiary lists as proof of ownership, and how the checker names itself to the SEC
+
+Asked as multiple choice. The text after each quoted answer is a summary.
+
+1. **A public owner's yearly subsidiary list: "Yes, no joint ventures (Recommended)".** The list that a public company files with the SEC counts as proof that it owns a company the Atlas holds. Companies with shared
+   ownership or a known sale stay out. The owner was told the risk: the list can be up to a year old, so a company sold since then would show its old owner. SCHEMA v1.24.13.
+2. **The checker's name at the SEC: "Yes, use that address (Recommended)".** The SEC turns away automated readers that do not say who they are. To the SEC, and to no other site, the evidence gate introduces itself as
+   "Polymer Atlas research research@polymerindustrycluster.org". The owner was told that nobody had checked whether mail sent there is read. Everywhere else the ruling of 2026-12-02, one user agent, stands.
+
+**Decided by:** the repo owner, in session, 2026-12-27.

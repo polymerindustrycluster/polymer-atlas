@@ -1460,6 +1460,26 @@ class WebProofs(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "decoded capture exceeds byte limit"):
                 b.decode_capture(raw, "gzip")
 
+    def test_a_page_cut_short_is_refused(self):
+        def fetch(sent, size=b"Content-Length: 20\r\n", url=self.SOURCE):
+            sock = type("Sock", (), {"makefile": lambda self, *a, **k: io.BytesIO(b"HTTP/1.1 200 OK\r\n" + size + b"\r\n" + sent)})()
+            response = b.http.client.HTTPResponse(sock)
+            response.begin()
+            with (patch.object(b.socket, "getaddrinfo", return_value=[(None, None, None, None, ("93.184.216.34", 443))]),
+                  patch.object(b.http.client, "HTTPSConnection") as connect):
+                connect.return_value.getresponse.return_value = response
+                return b.fetch_url(url)
+        self.assertEqual(fetch(b"x" * 20), b"x" * 20)
+        self.assertEqual(fetch(b"x" * 20, b""), b"x" * 20)
+        chunked, sec = b"Transfer-Encoding: chunked\r\n", "https://www.sec.gov/Archives/edgar/data/1/a.htm"
+        self.assertEqual(fetch(b"3\r\nabc\r\n0\r\n\r\n", chunked, sec), b"abc")
+        with self.assertRaises(b.http.client.IncompleteRead):
+            fetch(b"3\r\nab", chunked, sec)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            fetch(b"x" * 20, b"", sec)  # the SEC's page with no length at all
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            fetch(b"x" * 13)
+
     def test_fetch_rejects_redirects_before_reading_body(self):
         for status in (301, 302):
             with (
@@ -1693,6 +1713,110 @@ class G8Routes(unittest.TestCase):
         self.assertEqual(self.replay(row, filing.encode(), quote, b.norm_space(filing), idx), "")
         wrong = filing.replace("0000123456", "0000123457")
         self.assertIn("linked filer", self.replay(row, wrong.encode(), quote, b.norm_space(wrong), idx))
+
+
+class OwnerSubsidiaryList(unittest.TestCase):
+    """SCHEMA §4.13, v1.24.13: an owner's Exhibit 21 shows that it owns a company the Atlas holds."""
+    SRC = "https://www.sec.gov/Archives/edgar/data/123456/000012345626000001/ex21.htm"
+    LINES = [("Harbor Polymers, Inc.", "Ohio"), ("Reed Molding LLC", "Delaware", "100%")]
+    INDEX = ("<div>Form 10-K - Annual report</div><div>Filing Date</div><div>2026-02-20</div><div>Period of Report</div><div>2025-12-31</div>"
+             "<table><tr><td>7</td><td>EX-21.1</td><td><a>ex21.htm</a></td><td>EX-21.1</td><td>2046</td></tr></table>"
+             "<span>OWNER CORP (Filer) <acronym>CIK</acronym>: <a>0000123456 (see all company filings)</a></span><p>Type: 10-K | Act: 34</p>")
+    END = "<!-- END FILER DIV --></div>"
+
+    def why(self, *, lines=LINES, quote="Harbor Polymers, Inc. Ohio", legal="Harbor Polymers Inc", trade="", owner="ORG-000002", held_cik="0000123456", base_cik=None,
+            head="parent_org_id ORG-000002; quote: ", index=INDEX, note="", src=SRC, base_owner=True, capture=None, was_owner="", above="", table="", end="</html>", index_end=END, read="2026-12-27", archive=None):
+        child = dict(org_id="ORG-000001", legal_name=legal, trade_names=trade, parent_org_id=was_owner, ultimate_parent_name=above)
+        parent = dict(org_id="ORG-000002", legal_name="Owner Corp", trade_names="", parent_org_id="")
+        links = lambda cik: [dict(org_id="ORG-000002", registry="SEC_CIK", registry_id=cik)] if cik else []
+        base = b.Index([], [child, *([parent] if base_owner else [])], links=links(held_cik if base_cik is None else base_cik))
+        idx = b.Index([], [dict(child, parent_org_id=owner), parent], links=links(held_cik))
+        table = table or "<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in line) + "</tr>" for line in lines) + "</table>"
+        page = f"<html><p>{note}</p>{table}{end}".encode()
+        row = dict(ev("ORG-000001", src, None, claim="parent", table="organizations", cls="government_filing"),
+                   claim_detail=head + quote, observed_date="2026-12-27", tier_effect="supports_C")
+        if b.judge(row, idx)[:2] != ("READ_REQUIRED", "sec_subsidiary_list"):
+            return "other route"
+        text = b.capture_text(page)
+        proof = dict(record_id="ORG-000001", claim_sha256=b.claim_sha256(row), verdict="VERIFIED", reader_family="Gemini", reader_date=read,
+                     capture=capture or src, capture_date=read, capture_sha256=hashlib.sha256(page).hexdigest(), quote_offset=str(max(0, text.find(quote))))
+        return b.proof_problem(proof, row, idx, base, archive, b.proof_date("2026-12-27"), "claude", lambda url: page if url == src else (index + index_end).encode())
+
+    def test_a_whole_line_naming_the_company_binds(self):
+        self.assertEqual(self.why(), "")
+        self.assertEqual(self.why(quote="Reed Molding LLC Delaware 100%", legal="Reed Molding"), "")  # the record holds the name without its ending
+        self.assertEqual(self.why(quote="Reed Molding LLC Delaware 100%", legal="Plant 7", trade="Reed Molding LLC"), "")
+        self.assertEqual(self.why(lines=[("Harbor Polymers, Inc.", "Ohio (USA)")], quote="Harbor Polymers, Inc. Ohio (USA)", above="Owner Corp."), "")
+        self.assertEqual(self.why(note="(1) Owned 51% by Owner Corp and 49% by our joint venture partner."), "")  # a footnote to another line
+
+    def test_planted_errors_are_refused(self):
+        joint = [("Harbor Polymers, Inc.", "Ohio", "50%")]
+        cases = {
+            "another legal ending": (dict(legal="Harbor Polymers LLC"), "not a name the base record holds"),
+            "another company": (dict(legal="Harbor Foam Inc"), "not a name the base record holds"),
+            "the claim names another owner": (dict(head="parent_org_id ORG-000003; quote: "), "must name the record's parent_org_id"),
+            "the record holds no owner": (dict(owner=""), "must name the record's parent_org_id"),
+            "another company's filing": (dict(held_cik="0000999999"), "sole held CIK"),
+            "an owner new in the PR": (dict(base_owner=False), "must be on the base"),
+            "a half share": (dict(lines=joint, quote="Harbor Polymers, Inc. Ohio 50%"), "no share other than 100"),
+            "the share left out of the quote": (dict(lines=joint), "one whole line"),
+            "a footnote mark": (dict(lines=[("Harbor Polymers, Inc.", "Ohio", "1")], quote="Harbor Polymers, Inc. Ohio 1"), "no share other than 100"),
+            "a mark on the place": (dict(lines=[("Harbor Polymers, Inc.", "Ohio*")], quote="Harbor Polymers, Inc. Ohio*"), "must show a US state"),
+            "a line that is not there": (dict(quote="Harbor Polymers, Inc. Texas"), "one whole line"),
+            "a list of half-owned companies": (dict(note="Companies in which ownership is 50 percent or more."), "shared ownership"),
+            "a list of companies held at over half": (dict(note="Includes companies of which more than 50% is held."), "shared ownership"),
+            "a list of majority-owned companies": (dict(note="Wholly-owned and majority-owned subsidiaries"), "shared ownership"),
+            "a quarterly report": (dict(index=self.INDEX.replace("10-K", "10-Q")), "Form 10-K"),
+            "an amended report": (dict(index=self.INDEX.replace("10-K", "10-K/A")), "Form 10-K"),
+            "a second filer": (dict(index=self.INDEX + "<span>(Filer) CIK: 0000777777</span>"), "Form 10-K"),
+            "another exhibit": (dict(index=self.INDEX.replace("EX-21.1", "EX-10.1")), "Exhibit 21"),
+            "an old list": (dict(index=self.INDEX.replace("2025-12-31", "2024-12-31")), "too old"),
+            "a list dated after the reading": (dict(index=self.INDEX.replace("2025-12-31", "2027-01-31")), "read before it was filed"),
+            "an archive copy": (dict(capture="https://web.archive.org/web/20261227000000id_/" + self.SRC, archive=dict(
+                archive_ref="https://web.archive.org/web/20261227000000/" + self.SRC, captured_at="2026-12-27")), "must be the cited list on sec.gov"),
+            "a mark on the name": (dict(lines=[("Harbor Polymers, Inc.*", "Ohio")], quote="Harbor Polymers, Inc.* Ohio", note="* 50% owned joint venture."), "not a name the base record holds"),
+            "a raised mark on the name": (dict(lines=[("Harbor Polymers, Inc.&sup1;", "Ohio")], quote="Harbor Polymers, Inc.\u00b9 Ohio"), "not a name the base record holds"),
+            "a joint venture named after the place": (dict(lines=[("Harbor Polymers, Inc.", "Ohio (joint venture)")], quote="Harbor Polymers, Inc. Ohio (joint venture)"), "must show a US state"),
+            "a raised mark on the place": (dict(lines=[("Harbor Polymers, Inc.", "Ohio&sup1;")], quote="Harbor Polymers, Inc. Ohio\u00b9"), "must show a US state"),
+            "a cell left open before the share": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td><td>50%</tr></table>"), "cell by cell"),
+            "a share in a table inside the line": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td><td><table><tr><td>50%</td></tr></table></td></tr></table>"), "cell by cell"),
+            "a share that spans two lines": (dict(table='<table><tr><td>Reed Molding LLC</td><td>Ohio</td><td rowspan="2">50%</td></tr><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr></table>'), "cell by cell"),
+            "a share outside any cell": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td>50%</tr></table>"), "cell by cell"),
+            "a table cut short": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr><tr><td>Reed"), "cell by cell"),
+            "a table cut short between lines": (dict(table="<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td></tr>"), "cell by cell"),
+            "a page cut short after the table": (dict(end=""), "to the end of the page"),
+            "a share shown as a picture": (dict(table='<table><tr><td>Harbor Polymers, Inc.</td><td>Ohio</td><td><img src="share.gif" alt="50%"></td></tr></table>'), "cell by cell"),
+            "a share that opens a sentence": (dict(note="50 percent or more owned subsidiaries"), "shared ownership"),
+            "a table heading over majority-owned companies": (dict(lines=[("Majority-owned subsidiaries", "State"), ("Harbor Polymers, Inc.", "Ohio")]), "shared ownership"),
+            "a heading split over lines": (dict(lines=[("Majority-owned subsidiaries", "State<br>of<br>Incorporation"), ("Harbor Polymers, Inc.", "Ohio")]), "shared ownership"),
+            "an index row whose document has no name": (dict(index=self.INDEX.replace("<td>EX-21.1</td><td><a>ex21.htm</a></td>", '<td>ex21.htm</td><td><a href="subs.htm"></a></td>')), "Exhibit 21"),
+            "an index cut short inside a second filer": (dict(index=self.INDEX + "<div><span>SECOND CORP (Filer) <acronym>CIK</acronym>: <a>0000", index_end=""), "Form 10-K"),
+            "a second filer with no number": (dict(index=self.INDEX + "<span>SECOND CORP (Filer)</span>"), "Form 10-K"),
+            "an index cut short before its end": (dict(index_end=""), "Form 10-K"),
+            "an index cell left open": (dict(index=self.INDEX.replace("<td>EX-21.1</td><td><a>ex21.htm</a></td>", "<td>ex21.htm</td><td><a>subs.htm</a>")), "Exhibit 21"),
+            "an owner with another legal ending on the record": (dict(above="Owner LLC"), "names another company as its owner"),
+            "a page of joint ventures": (dict(note="All companies below are 50% owned joint ventures."), "shared ownership"),
+            "a footnote that speaks for all": (dict(note="* All companies below are 50% owned joint ventures."), "shared ownership"),
+            "a hyphen of another kind": (dict(note="Majority&#8209;owned subsidiaries"), "shared ownership"),
+            "a heading over joint ventures": (dict(lines=[("Joint ventures",), ("Harbor Polymers, Inc.", "Ohio")]), "shared ownership"),
+            "a company between the two": (dict(note="Indirect subsidiaries held through Midco LLC"), "shared ownership"),
+            "a name with more than a legal ending": (dict(legal="Harbor Polymers", lines=[("Harbor Polymers Holdings LLC", "Ohio")], quote="Harbor Polymers Holdings LLC Ohio"), "not a name the base record holds"),
+            "a file only named like the exhibit": (dict(src=self.SRC.replace("ex21.htm", "EX-21.htm"), index=self.INDEX.replace("<td>EX-21.1</td><td><a>ex21.htm</a></td><td>EX-21.1</td>",
+                                                   "<td>Loan guarantors</td><td><a>EX-21.htm</a></td><td>EX-10.1</td>")), "Exhibit 21"),
+            "an amendment that names the form": (dict(index=self.INDEX.replace("10-K", "10-K/A") + "<p>Amendment to Form 10-K - Annual report</p>"), "Form 10-K"),
+            "an SEC number new in the PR": (dict(base_cik=""), "on the base and in the change"),
+            "an owner replaced": (dict(was_owner="ORG-000003"), "names an owner already"),
+            "another owner named on the record": (dict(above="Midco LLC"), "names another company as its owner"),
+            "a reading before the filing": (dict(read="2025-10-15"), "read before it was filed"),
+        }
+        for name, (change, reason) in cases.items():
+            with self.subTest(name):
+                self.assertIn(reason, self.why(**change))
+
+    def test_other_sources_do_not_take_the_route(self):
+        for src in ("https://example.org/ex21.htm", self.SRC + "?x=1", self.SRC.replace("www.sec.gov", "www.sec.gov.example.org")):
+            with self.subTest(src):
+                self.assertEqual(self.why(src=src), "other route")
 
 
 class V120Routes(unittest.TestCase):
@@ -3440,6 +3564,12 @@ class DeclaredUserAgent(unittest.TestCase):
             self.assertEqual(b.fetch_url(self.URL), b"ok")
         # The Host header keeps the URL's hostname while the connection goes to the vetted address.
         self.assertEqual(seen, [("/ua", site_corpus.UA, "pages.example")])
+
+    def test_only_the_sec_gets_the_contact_name(self):
+        for host, agent in (("www.sec.gov", b.SEC_UA), ("data.sec.gov", b.SEC_UA), ("sec.gov.example", site_corpus.UA)):
+            with self.subTest(host), self.web() as seen:
+                b.fetch_url(f"http://{host}/ua")
+                self.assertEqual(seen, [("/ua", agent, host)])
 
     def test_linkedin_non_company_pages_refused_before_any_call(self):
         refused = ("https://www.linkedin.com/in/someone", "https://www.linkedin.com/pub/someone/1/2/3",
