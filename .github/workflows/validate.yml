@@ -13,7 +13,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 180  # a batch that cites hundreds of archived pages: archive.org lets a machine read about four a minute
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,11 +42,9 @@ jobs:
             echo "no base commit to compare against; skipping"; exit 0
           fi
           python3 scripts/check_row_loss.py --base "$base" $mode
-      # The two binding steps are early feedback, NOT authoritative: this job runs the PR's own copy of the gate.
-      # The authoritative run is the pull_request_target workflow (main's checker, --tree on the PR checkout).
-      - name: Guard — evidence rows a PR adds or changes bind to their record (binding gate; early feedback)
-        if: github.event_name == 'pull_request'
-        run: python3 scripts/check_evidence_binding.py --new-since "origin/${{ github.base_ref }}"
+      # Whether evidence rows bind to their record is judged once, by the required check `binding-gate` in pr-rules.yml:
+      # it reads every archived page, which can take hours (owner ruling 2026-12-29).
+      # The next step is early feedback, NOT authoritative: this job runs the PR's own copy of the gate.
       - name: Guard — each created_by label names its tasks/<folder>/ holding a non-empty check.py (early feedback)
         if: github.event_name == 'pull_request'
         run: python3 scripts/check_evidence_binding.py --provenance-since "origin/${{ github.base_ref }}"
