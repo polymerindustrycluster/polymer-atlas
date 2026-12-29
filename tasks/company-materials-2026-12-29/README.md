@@ -4,7 +4,7 @@ Built by: Claude (Anthropic)
 
 First user: a PIC staff member who searches companies by material. Check use on 2027-01-29.
 
-166 companies had an empty `materials` field. Their own websites state 348 material terms. 98 of them have an active site in Ohio, 38 of them in PIC-18. 21 of the PIC-18 ones are in rings 1, 2 or 4.
+166 companies had an empty `materials` field. Their own websites state 347 material terms. 98 of them have an active site in Ohio, 38 of them in PIC-18. 21 of the PIC-18 ones are in rings 1, 2 or 4.
 
 | Most common terms | Organizations |
 |---|---|
@@ -38,7 +38,7 @@ The archive list had 797 materials facts. 730 of them had a copy that holds the 
 
 This was the second reading. The first one stopped at its limit: Gemini accepted 6 of the 73 planted errors. Three of them were true: the tool had planted a material that the same batch claims for the same company. Claude changed the tool so that it no longer plants such a value, and Gemini read all the facts again. That change to `scripts/batch_enrich.py` is not part of this batch.
 
-[HELD.csv](HELD.csv) holds the 15 of this half that stay out: 10 that Gemini read as implied, not stated, 1 where it could not tell, 4 that it accepted and Claude left out.
+[HELD.csv](HELD.csv) holds the 16 of this half that stay out: 10 that Gemini read as implied, not stated, 1 where it could not tell, 5 that it accepted and Claude left out.
 
 ## Dates
 

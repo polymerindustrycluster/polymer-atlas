@@ -6,8 +6,8 @@
   "allow_live": false,
   "chunk_index": 0,
   "chunk_size": 1000,
-  "evidence_rows_added": 348,
-  "archive_rows_added": 348,
+  "evidence_rows_added": 347,
+  "archive_rows_added": 347,
   "unique_records_updated": 166,
   "inputs": [
     "ADMITTED.csv",
