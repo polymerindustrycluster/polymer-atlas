@@ -1,0 +1,18 @@
+{
+  "task_folder": "company-processes-2026-12-28",
+  "created_by": "claude-code company-processes-2026-12-28",
+  "observed_date": "2026-12-29",
+  "builder_family": "anthropic",
+  "allow_live": false,
+  "chunk_index": 0,
+  "chunk_size": 1000,
+  "evidence_rows_added": 432,
+  "archive_rows_added": 432,
+  "unique_records_updated": 249,
+  "inputs": [
+    "ADMITTED.csv",
+    "READS.csv",
+    "HELD.csv",
+    "SCORECARD.json"
+  ]
+}
