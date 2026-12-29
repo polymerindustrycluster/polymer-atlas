@@ -1786,7 +1786,6 @@ The page `directory.html` (owner ruling 2026-11-23) had a use check on 2026-12-2
   evidence rows got no answer), while `binding-gate` passed on the same commit.
 - **Decided by:** the repo owner, multiple choice, 2026-12-29 ("Drop the early one (Recommended)").
 
-
 ## 2026-12-29 · Owner rulings: one row for each fact, and what follows from it
 
 John asked for a database structure that is easy for agents to use and follows good practice. Asked as multiple choice after a trial at full size.
