@@ -898,21 +898,25 @@ FILED_NAMES_COLS = ("org_id", "filed_name", "page", "quote", "verdict", "reason"
 
 
 LEGAL_WORDS = frozenset("""ab ag and as asa bv co company corp corporation cv gmbh inc incorporated kg kgaa kk lc liability limited llc lllp llp lp ltd nv oy oyj partnership pc plc pllc
-                        pte pty sa sarl sas se spa srl""".split())
+                        pte pty publiclimited sa sarl sas se spa srl""".split())
 
 
 @lru_cache(None)
-def plain_name(name):
-    """A name without its legal form, however that is spelled: "Alder Seals P.L.C." and "Alder Seals, plc" are one, "LP" and "Limited Partnership" too.
-    It only ever refuses, so it drops a word too many rather than one too few. A name of such words only stays whole."""
-    key = re.sub(r"\bpublic (?=limited\b)", "", name_key(name))
-    joined = re.sub(r"\b[a-z](?: [a-z]\b)+", lambda m: m[0].replace(" ", ""), key)  # "p l c"
-    return " ".join(w for w in joined.split() if w not in LEGAL_WORDS) or key
+def plain_names(name):
+    """Every reading of a name with none, some or all of its legal words left out, without spaces: "Alder R&D L.P.", "Alder R&D LP" and "Alder R&D Limited Partnership"
+    share "alderrd". A guess at where the initials end would miss one of them. It only ever refuses, so two names are one when they share any reading."""
+    found, todo = set(), [tuple(name_key(name).split())]
+    while todo:
+        words = todo.pop()
+        if words and words not in found:
+            found.add(words)
+            todo += [words[:i] + words[j:] for i in range(len(words)) for j in range(i + 1, len(words) + 1) if "".join(words[i:j]) in LEGAL_WORDS]
+    return frozenset(map("".join, found))
 
 
 def name_of_another(name, oid, *indexes):
     """"is_an_owners_name" or "held_by_another_company" when a recorded owner of oid, or any other company, goes by the name; else "". The company's own list of names clears nothing."""
-    keys = lambda n: {plain_name(n), plain_name(PAREN_RE.sub(" ", n))} - {""}
+    keys = lambda n: plain_names(n) | plain_names(PAREN_RE.sub(" ", n))
     for i in indexes:
         owners = [*i.parent_names("organizations", oid), i.orgs.get(oid, {}).get("ultimate_parent_name") or ""]
         if any(keys(name) & keys(n) for n in owners):
@@ -945,7 +949,7 @@ def filed_name_problem(ev, base_idx, idx, read, today):
             proof_date(r["reader_date"])
     except (UnicodeDecodeError, csv.Error, ValueError):
         return "readings_not_read"
-    about = [r for r in rows if r["org_id"] == oid and (same(r["filed_name"]) or plain_name(r["filed_name"]) == plain_name(filed))]  # a no counts under any spelling
+    about = [r for r in rows if r["org_id"] == oid and (same(r["filed_name"]) or plain_names(r["filed_name"]) & plain_names(filed))]  # a no counts under any spelling
     if any(r["verdict"] != "SAME" for r in about):
         return "reader_does_not_agree"
     mine = [r for r in about if same(r["filed_name"])]  # a yes only for the name as filed

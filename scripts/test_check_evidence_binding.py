@@ -3189,7 +3189,7 @@ class ItaEntryRoute(unittest.TestCase):
             self.assertEqual(self.filed_name(tail=line(**c)), ("HELD", "ita_entry_filed_name:readings_not_read"), c)
         for c in (dict(), dict(filed_name="ALDER SEALS"), dict(filed_name="Alder Seals, L.L.C."), dict(filed_name="The Alder Seals Co.")):
             self.assertEqual(self.filed_name(tail=line(**c)), ("HELD", "ita_entry_filed_name:reader_does_not_agree"), c)
-        for filed, no in (("Alder Seals PLC", "Alder Seals P.L.C."), ("Alder Seals LP", "Alder Seals Limited Partnership")):
+        for filed, no in (("Alder Seals PLC", "Alder Seals P.L.C."), ("Alder Seals LP", "Alder Seals Limited Partnership"), ("Alder R&D L.P.", "Alder R&D LP"), ("Alder E.S.A. LLC", "Alder ESA L.L.C.")):
             same = dict(filed_name=filed)
             self.assertEqual(self.filed_name(same, same, name=filed), self.BOUND, filed)
             self.assertEqual(self.filed_name(same, same, name=filed, tail=line(filed_name=no)), ("HELD", "ita_entry_filed_name:reader_does_not_agree"), filed)
@@ -3222,7 +3222,7 @@ class ItaEntryRoute(unittest.TestCase):
         self.assertEqual(self.filed_name(held=both), ("HELD", owner))  # the change makes the name both the company's and its owner's
         for held, filed in (("Alder Seals LLC", "Alder Seals L.L.C."), ("Alder Seals L.L.C.", "Alder Seals"), ("Alder Seals, Inc. (Ohio)", "Alder Seals"),
                             ("Alder Seals Plc", "Alder Seals P.L.C."), ("The Alder Seals Limited Partnership", "Alder Seals LP"), ("Alder Seals L.L.L.P.", "Alder Seals"), ("Alder Seals S.p.A.", "Alder Seals SpA"),
-                            ("Alder Seals GmbH & Co. KG", "Alder Seals"), ("Alder Seals Public Limited Company", "Alder Seals plc"), ("Alder Seals Limited Liability Company", "Alder Seals, LLC")):
+                            ("Alder Seals GmbH & Co. KG", "Alder Seals"), ("Alder Seals Public Limited Company", "Alder Seals plc"), ("Alder Seals Limited Liability Company", "Alder Seals, LLC"), ("Alder R&D LP", "Alder R&D L.P."), ("Alder E.S.A. LLC", "Alder E.S.A. L.L.C."), ("Alder A. B. P.L.C.", "Alder AB PLC")):
             self.assertEqual(self.filed_name(name=filed, was=dict(was, ultimate_parent_name=held)), ("HELD", owner), held)
             self.assertEqual(self.filed_name(name=filed, base_orgs=[dict(org_id="O-RIVAL", legal_name=held)]), ("HELD", other), held)
         self.assertEqual(self.filed_name(base_orgs=[dict(org_id="O-GONE", legal_name="Alder Seals LLC", status="merged", successor_org_id="O-HELD")]), self.BOUND)
