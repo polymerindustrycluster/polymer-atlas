@@ -1068,6 +1068,7 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 
 - [x] `done 2026-12-28 (PR #779, merged)` **Move two Pennsylvania plants to the companies that run them (ATLAS-84).** `tasks/plant-operators-2026-12-28/`. Needs the rule above on `main` first. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
 
+- [ ] `claimed:atlas-archive-wait-1229 2026-12-29` **Let the merge check wait until archive.org answers again (ATLAS-82).** `scripts/check_evidence_binding.py`. First user: any agent that merges a batch with archived pages. Check use on 2027-01-31.
 - [x] `done 2026-12-28 (PR #780, merged)` **Move three plants to the companies that file with OSHA for them (ATLAS-84).** `tasks/plant-operators-2-2026-12-28/`: Lima, OH; Hazleton, PA; Dubuque, IA. First user: PIC staff who look up who runs a plant. Check use on 2027-01-28.
 
 - [x] `done 2026-12-28 (PR #784, merged)` **One shared module for the parts every data batch's check needs (ATLAS-82, step 1).** `scripts/batch_check.py`, tests in `scripts/test_batch_check.py`. First user: any agent that builds a data batch. Check use on 2027-01-31.
