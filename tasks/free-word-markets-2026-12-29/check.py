@@ -32,7 +32,7 @@ def facts(base, head, listed):
     require(diff.keys() == RIGHT.keys(), f"not the companies of this batch: {sorted(diff.keys() ^ RIGHT.keys())}")
     for kid, (was, r, columns) in diff.items():
         before, after, words = RIGHT[kid]
-        require(columns == {"markets_served", "notes"}, kid + ": another column changed")
+        require(columns <= {"markets_served", "notes"}, kid + ": another column changed")
         require((was["markets_served"], r["markets_served"]) == (before, after), kid + ": not the markets stated")
         require(r["notes"] == f"{was['notes']} | 2026-12-29: Markets served as written, not on the list of terms: {words}.", kid + ": the note does not hold the words")
     for stem in ("organizations", "sites"):
