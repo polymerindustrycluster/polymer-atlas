@@ -52,9 +52,21 @@ def baseline(was, now):
     require(now == was.replace(full, '"V-49": []').replace(END, END[:-1] + ADDED), "the baseline is not the base's with V-49 emptied")
 
 
-def pinned(commit, data, folder):
-    """data/ as read is that commit's, so the baseline and the tables come from one commit even if HEAD moves."""
-    require(C.files(C.tree(commit, folder)) == C.files(data), "HEAD moved while this check ran")
+def pinned(was, now, data, folder, root=ROOT):
+    """Everything read comes from one commit, even if HEAD moves: data/ is that commit's, and it changes no other script or list of terms."""
+    require(C.files(C.tree(now, folder, root)) == C.files(data), "HEAD moved while this check ran")
+    differs = C.git("diff", "--name-only", "--no-renames", was, now, "--", "scripts/", "docs/schema/", root=root).decode().split()
+    require(differs == [BASELINE], f"HEAD moved to a commit that changes {differs}")
+
+
+def same_data(now, root):
+    """A commit like now, data/ and all, but for one line in a script. It is made in a copy of the repository."""
+    C.git("clone", "--quiet", "--shared", "--no-checkout", str(ROOT), str(root))
+    git = lambda *args, **kw: C.git("-c", "user.name=check", "-c", "user.email=check@example.com", *args, root=root, **kw).decode().strip()
+    git("read-tree", now)
+    blob = git("hash-object", "-w", "--stdin", input=C.git("show", now + ":scripts/validate.py") + b"# moved\n")
+    git("update-index", "--cacheinfo", f"100644,{blob},scripts/validate.py")
+    return git("commit-tree", git("write-tree"), "-p", now, "-m", "Another script changed")
 
 
 def main():
@@ -64,7 +76,7 @@ def main():
     listed = B.terms()
     was, now = (C.git("rev-parse", "--verify", ref + "^{commit}").decode().strip() for ref in (a.base, "HEAD"))
     with C.commits(was, frozen=("docs/schema/",), changes=(BASELINE,)) as (base, head, built, scratch):
-        pinned(now, head, scratch / "head")
+        pinned(was, now, head, scratch / "head")
         facts(base, head, listed)
         old, new = (C.git("show", f"{ref}:{BASELINE}").decode() for ref in (was, now))
         baseline(old, new)
@@ -85,7 +97,10 @@ def main():
         spoil("the batch does not touch", "sites_OH.csv", C.put("site_id", "SITE-000102", notes=""))
         spoil("added, lost or moved", held["ORG-000005"][0], C.drop("org_id", "ORG-000005"))
         spoil("a row of another value changed", "value_basis.csv", C.drop("record_id", "ORG-001484"))
-        P.refuse("HEAD moved", lambda: pinned(was, head, scratch / "moved"))
+        P.refuse("HEAD moved while", lambda: pinned(was, was, head, scratch / "moved"))
+        clone = scratch / "clone"
+        moved = same_data(now, clone)
+        P.refuse("changes ['scripts/validate.py', 'scripts/validate_debt_baseline.json']", lambda: pinned(was, moved, head, scratch / "script", clone))
         for wrong in (old, new.replace('"V-50": []', '"V-50": ["ORG-000005"]'), new.replace('   "SITE-004528"', '   "SITE-004529"', 1),
                       new.replace('"V-49": []', '"V-49": ["ORG-001478"],\n  "V-49": []')):  # JSON keeps the last of two keys and says nothing
             P.refuse("not the base's with V-49 emptied", lambda: baseline(old, wrong))
