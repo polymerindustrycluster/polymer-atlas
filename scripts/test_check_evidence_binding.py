@@ -1701,6 +1701,19 @@ class WebProofs(unittest.TestCase):
         self.assertEqual([get(page(n)) for n in range(60)], [page(n).encode() for n in range(60)])
         self.assertEqual(waits, [4] * 59)
 
+        cut = [0]  # as measured: 15 reads at any pace, then nothing for five minutes
+
+        def cutting(url):
+            if clock[0] < cut[0]:
+                raise TimeoutError("timed out")
+            reads.append(url)
+            if len(reads) % 15 == 0:
+                cut[0] = clock[0] + 300
+            return url.encode()
+        reads[:] = []
+        get = b.paced(cutting, wait)
+        self.assertEqual([get(page(n)) for n in range(60)], [page(n).encode() for n in range(60)])
+
         def run(*outcomes, url=page(1)):
             """One read for each outcome that is wanted: (what the caller got, the reads made, the waits)."""
             answers, waits, made = iter(outcomes), [], []
@@ -1719,11 +1732,13 @@ class WebProofs(unittest.TestCase):
                     out.append(type(e).__name__)
             return out, waits
         busy, gone, down = ValueError("capture returned HTTP 429"), ValueError("capture returned HTTP 404"), ConnectionRefusedError()
-        for refusal in (busy, down, ValueError("capture returned HTTP 503"), b.http.client.IncompleteRead(b""), TimeoutError()):
+        for refusal in (busy, down, ValueError("capture returned HTTP 503"), ValueError("capture returned HTTP 302"), b.http.client.IncompleteRead(b""), TimeoutError()):
             self.assertEqual(run(refusal, b"x"), ([b"x"], [60]), refusal)
         self.assertEqual(run(gone, b"x"), (["ValueError", b"x"], [4]))  # not a refusal: no second try
-        self.assertEqual(run(down, down), (["ConnectionRefusedError"], [60]))
-        self.assertEqual(run(*[down] * 7), (["ConnectionRefusedError"] * 4, [60, 4, 60, 4, 60, 4]))  # three second tries in a run
+        self.assertEqual(run(*[ValueError("capture returned HTTP 302")] * 5), (["ValueError"], [60, 60, 120, 240]))  # a redirect that stays is refused
+        self.assertEqual(run(down, gone, b"x"), (["ValueError", b"x"], [60, 4]))
+        self.assertEqual(run(*[down] * 4, b"x", *[down] * 4, b"y"), ([b"x", b"y"], [60, 60, 120, 240, 4, 60, 60, 120, 240]))  # each page has the full patience
+        self.assertEqual(run(*[down] * 7), (["ConnectionRefusedError"] * 3, [60, 60, 120, 240, 4, 4]))  # until one never comes
         self.assertEqual(run(b"x", b"y", down, url="https://acme.example/"), ([b"x", b"y", "ConnectionRefusedError"], []))  # other websites as before
 
     def test_fetch_rejects_redirects_before_reading_body(self):
