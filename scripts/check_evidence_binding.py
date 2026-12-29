@@ -897,10 +897,17 @@ def shares_street(site, addr, *indexes):
 FILED_NAMES_COLS = ("org_id", "filed_name", "page", "quote", "verdict", "reason", "reader_family", "reader_date")
 
 
+LEGAL_WORDS = frozenset("""ab ag and as asa bv co company corp corporation cv gmbh inc incorporated kg kgaa kk lc liability limited llc lllp llp lp ltd nv oy oyj partnership pc plc pllc
+                        pte pty sa sarl sas se spa srl""".split())
+
+
 @lru_cache(None)
 def plain_name(name):
-    """A name without its legal form, however that is spelled: "Alder Seals L.L.C." and "Alder Seals, LLC" are one. A name of such words only stays whole."""
-    return norm_space(CORPORATE_FORM.sub(" ", name_key(name))) or name_key(name)
+    """A name without its legal form, however that is spelled: "Alder Seals P.L.C." and "Alder Seals, plc" are one, "LP" and "Limited Partnership" too.
+    It only ever refuses, so it drops a word too many rather than one too few. A name of such words only stays whole."""
+    key = re.sub(r"\bpublic (?=limited\b)", "", name_key(name))
+    joined = re.sub(r"\b[a-z](?: [a-z]\b)+", lambda m: m[0].replace(" ", ""), key)  # "p l c"
+    return " ".join(w for w in joined.split() if w not in LEGAL_WORDS) or key
 
 
 def name_of_another(name, oid, *indexes):
@@ -2631,12 +2638,13 @@ def family_of_text(text):
 
 
 def builder_family(readme):
-    """The family on the folder README's one "Built by:" line, or ""."""
+    """The one family that the folder README's "Built by:" lines name, or ""."""
     try:
-        lines = re.findall(r"^[^\w\n]*Built by:(.*)$", (readme or b"").decode("utf-8"), re.M | re.I)
+        lines = (readme or b"").decode("utf-8").splitlines()  # at every kind of line break
     except UnicodeDecodeError:
         return ""
-    return family_of_text(lines[0]) if len(lines) == 1 else ""
+    families = {family_of_text(m[1]) for m in (re.match(r"\W*Built by:(.*)", ln, re.I) for ln in lines) if m}
+    return families.pop() if len(families) == 1 else ""
 
 
 # ---------------------------------------------------------------- per-row proof

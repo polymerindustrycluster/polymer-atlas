@@ -3189,12 +3189,17 @@ class ItaEntryRoute(unittest.TestCase):
             self.assertEqual(self.filed_name(tail=line(**c)), ("HELD", "ita_entry_filed_name:readings_not_read"), c)
         for c in (dict(), dict(filed_name="ALDER SEALS"), dict(filed_name="Alder Seals, L.L.C."), dict(filed_name="The Alder Seals Co.")):
             self.assertEqual(self.filed_name(tail=line(**c)), ("HELD", "ita_entry_filed_name:reader_does_not_agree"), c)
+        for filed, no in (("Alder Seals PLC", "Alder Seals P.L.C."), ("Alder Seals LP", "Alder Seals Limited Partnership")):
+            same = dict(filed_name=filed)
+            self.assertEqual(self.filed_name(same, same, name=filed), self.BOUND, filed)
+            self.assertEqual(self.filed_name(same, same, name=filed, tail=line(filed_name=no)), ("HELD", "ita_entry_filed_name:reader_does_not_agree"), filed)
         self.assertEqual(self.filed_name(tail=line(org_id="O-OTHER")), self.BOUND)  # a no about another company
 
-    def test_the_builder_is_named_once_and_readably(self):
-        for text in (b"Built by:\nReviewed by: Claude\n", b"Built by: Claude\nBuilt by: OpenAI\n", b"Built by: Cl\xffaude Claude\n", b"Built by: Claude and Gemini\n", b""):
+    def test_the_builder_is_one_family_named_readably(self):
+        for text in (b"Built by:\rReviewed by: Claude\r", "Built by:\u2028Reviewed by: Claude".encode(), b"Built by:\nBuilt by: Claude\n", b"Built by:\nReviewed by: Claude\n", b"Built by: Claude\nBuilt by: OpenAI\n", b"Built by: Cl\xffaude Claude\n", b"Built by: Claude and Gemini\n", b""):
             self.assertEqual(b.builder_family(text), "", text)
-        self.assertEqual(b.builder_family(b"# Title\n\n- **Built by: Claude (Anthropic)**\n"), "anthropic")
+        for text in (b"# Title\n\n- **Built by: Claude (Anthropic)**\n", b"Built by: Claude\r\nBuilt by: Claude Code (Anthropic)\r\n"):
+            self.assertEqual(b.builder_family(text), "anthropic", text)
         self.assertEqual(self.filed_name(builder="\nReviewed by: xAI Grok"), ("HELD", "ita_entry_filed_name:needs_two_other_model_families"))
 
     def test_an_older_quote_form_needs_a_name_held_before(self):
@@ -3215,7 +3220,9 @@ class ItaEntryRoute(unittest.TestCase):
         was, owner, other = dict(self.HELD, website="https://harbor.example/"), "ita_entry_filed_name:is_an_owners_name", "ita_entry_filed_name:held_by_another_company"
         both = dict(was, trade_names="Lakeside Rubber Works; Alder Seals", ultimate_parent_name="Alder Seals")
         self.assertEqual(self.filed_name(held=both), ("HELD", owner))  # the change makes the name both the company's and its owner's
-        for held, filed in (("Alder Seals LLC", "Alder Seals L.L.C."), ("Alder Seals L.L.C.", "Alder Seals"), ("Alder Seals, Inc. (Ohio)", "Alder Seals")):
+        for held, filed in (("Alder Seals LLC", "Alder Seals L.L.C."), ("Alder Seals L.L.C.", "Alder Seals"), ("Alder Seals, Inc. (Ohio)", "Alder Seals"),
+                            ("Alder Seals Plc", "Alder Seals P.L.C."), ("The Alder Seals Limited Partnership", "Alder Seals LP"), ("Alder Seals L.L.L.P.", "Alder Seals"), ("Alder Seals S.p.A.", "Alder Seals SpA"),
+                            ("Alder Seals GmbH & Co. KG", "Alder Seals"), ("Alder Seals Public Limited Company", "Alder Seals plc"), ("Alder Seals Limited Liability Company", "Alder Seals, LLC")):
             self.assertEqual(self.filed_name(name=filed, was=dict(was, ultimate_parent_name=held)), ("HELD", owner), held)
             self.assertEqual(self.filed_name(name=filed, base_orgs=[dict(org_id="O-RIVAL", legal_name=held)]), ("HELD", other), held)
         self.assertEqual(self.filed_name(base_orgs=[dict(org_id="O-GONE", legal_name="Alder Seals LLC", status="merged", successor_org_id="O-HELD")]), self.BOUND)
