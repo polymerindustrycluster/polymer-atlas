@@ -13,7 +13,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 180  # a batch that cites hundreds of archived pages: archive.org lets a machine read about four a minute
     steps:
       - uses: actions/checkout@v4
         with:

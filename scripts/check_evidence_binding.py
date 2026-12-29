@@ -2783,9 +2783,11 @@ def fetch_url(url):
 
 
 def paced(fetch, wait=time.sleep):
-    """fetch for one run. archive.org refuses connections after about twenty quick reads, so each read of it after the first waits 4 seconds. A refusal is
-    tried again after a minute, three times in a run at most. The pages are still held to their checksums."""
-    reads, spare = [], [60] * 3
+    """fetch for one run. archive.org cuts a GitHub machine off after 12 to 20 reads, whether 4, 8 or 12 seconds apart, and answers again one to five minutes
+    later (measured December 29, 2026). So each read of it after the first waits 4 seconds, and a refused page is asked for four more times over eight minutes. A page that
+    never comes ends these long waits for the run. Now and then it answers a copy that it has with a 302 that is gone a moment later:
+    that is asked again too, and never followed. The pages are still held to their checksums."""
+    reads, patience = [], [60, 60, 120, 240]
 
     def get(url):
         if urlsplit(url).hostname != "web.archive.org":
@@ -2793,14 +2795,16 @@ def paced(fetch, wait=time.sleep):
         if reads:
             wait(4)
         reads.append(url)
-        try:
-            return fetch(url)
-        except (OSError, http.client.HTTPException, ValueError) as e:
-            refused = not isinstance(e, ValueError) or re.fullmatch(r"capture returned HTTP (429|5\d\d)", str(e))
-            if not refused or not spare:
-                raise
-        wait(spare.pop())
-        return fetch(url)
+        for pause in (*patience, None):
+            try:
+                return fetch(url)
+            except (OSError, http.client.HTTPException, ValueError) as e:
+                if isinstance(e, ValueError) and not re.fullmatch(r"capture returned HTTP (302|429|5\d\d)", str(e)):
+                    raise
+                if pause is None:
+                    patience.clear()
+                    raise
+            wait(pause)
     return get
 
 
