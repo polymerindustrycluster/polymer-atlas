@@ -16,12 +16,12 @@ def git(root, *args):
     return subprocess.check_output(['git', '-C', str(root), *args], text=True)
 
 
-def table(text, name):
+def table(text, name, keys=None):
     reader = csv.DictReader(io.StringIO(text))
     header = reader.fieldnames
     if not header:
         raise ValueError(f'{name}: missing header')
-    keys = COMPOSITE.get(Path(name).name, (header[0],))
+    keys = keys or COMPOSITE.get(Path(name).name, (header[0],))
     rows = {}
     occurrences = {}
     for row in reader:
@@ -49,7 +49,10 @@ def rows(root, ref):
         family = ('organizations' if name.startswith(('organizations_', 'ecosystem.')) else
                   'evidence' if name.startswith('evidence') else
                   'sites' if name.startswith('sites_') else name)
-        _, records = table(text, name)
+        fact = path.startswith('data/facts/') and not path.startswith('data/facts/legacy/')
+        if fact:
+            family = 'facts'
+        _, records = table(text, name, ('record_id', 'field', 'value', 'source_ref', 'evidence_id') if fact else None)
         for key, row in records.items():
             k = (family, key)
             if k in result:

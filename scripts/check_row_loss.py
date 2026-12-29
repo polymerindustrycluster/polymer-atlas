@@ -72,7 +72,8 @@ def read_tree(ref):
     held = facts.texts(ROOT, ref)  # a fact stands for an evidence row, an archive row and a value of its record
     for t, rows in zip(("evidence", "archive_links"), facts.as_evidence(held)):
         keys[t] |= {r["evidence_id"] for r in rows}
-    keys["facts"] |= {"|".join(k) for k in facts.values(held)}
+    for value, stated in facts.values(held).items():  # the value, and each source that the record holds it from
+        keys["facts"] |= {"|".join(value), *("|".join(f[c] for c in COMPOSITE["facts"]) for f in stated if f["basis"] != "unproven")}
     for path, text in files.items():
         t = table_of(path)
         if t == "value_basis":  # made from the evidence by value_basis.py, so nothing is lost with it
@@ -81,6 +82,8 @@ def read_tree(ref):
         if not rows:
             continue
         header = rows[0]
+        if t in ("org_ids", "sites") and not held:
+            keys["columns"] |= {f"{r[0]}|{c}|{v.strip()}" for r in rows[1:] if r for c, cell in zip(header, r) if c in facts.LABELS for v in cell.split(";") if v.strip()}
         seen = defaultdict(int)
         for row in rows[1:]:
             if row:
@@ -122,8 +125,12 @@ def removed_files(base, head, allowed=frozenset()):
 def removed_keys(base, head, allowed=frozenset()):
     """{table: [keys]} present in base, absent from head, and not in allowed {(table, key)}."""
     undeclared = defaultdict(list)
+    columns = base.get("columns", set()) if head.get("facts") else set()  # the conversion moves these values into facts; between two trees with columns they are not compared
+    base = {t: keys for t, keys in base.items() if t != "columns"} | ({"facts": columns} if columns else {})
     for t, keys in base.items():
         for k in sorted(keys - head.get(t, set())):
+            if t == "facts" and k.count("|") > 2 and "|".join(k.split("|")[:3]) not in head.get(t, set()):
+                continue  # the value itself is gone, and named
             if (t, k) not in allowed:
                 undeclared[t].append(k)
     return undeclared

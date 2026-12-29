@@ -3682,18 +3682,29 @@ def audit_sample(results, n, seed):
             for k, v in sorted(by_label.items())}
 
 
-def unproven_values(base, head):
-    """Values that a record holds at head and not at base, and that no quoted fact states. An older value may stand
-    without a quote; a new one may not."""
-    new = facts.values(facts.texts(ROOT if head else TREE, head))
-    if not new:
-        return []
-    old = set(facts.values(facts.texts(ROOT, base)))
-    for table, key in facts.TABLES.items():  # the columns hold what the facts do not hold yet
-        for r in rows(base, f"{table}_*.csv"):
-            old |= {(r[key], field, v.strip()) for field in facts.LABELS for v in (r.get(field) or "").split(";")}
-    return [f"{fs[0]['_at']}: {' '.join(k)} is new and no quoted fact states it" for k, fs in sorted(new.items())
-            if k not in old and all(f["basis"] != "quoted" for f in fs)]
+def changed_facts(base, head):
+    """(ids whose evidence must be judged again although its row may read the same, problems) of data/facts/ against the base. What a change may add is a new
+    fact with its quote, or a quoted fact that a record takes up again. An older fact may stand without a quote; no change may add one."""
+    new = facts.load(facts.texts(ROOT if head else TREE, head))
+    old_files = facts.texts(ROOT, base)
+    if not old_files:  # the conversion: the columns and evidence rows of the base hold what the facts take over
+        held = {(r[key], field, v.strip()) for table, key in facts.TABLES.items() for r in rows(base, f"{table}_*.csv") for field in facts.LABELS for v in (r.get(field) or "").split(";")}
+        proven = {(f["record_id"], f["field"], f["value"]) for f in new if f["basis"] == "quoted"}
+        return set(), [f"{f['_at']}: {f['record_id']} {f['field']} {f['value']} is new and no quoted fact states it"
+                       for f in new if f["in_record"] == "yes" and (k := (f["record_id"], f["field"], f["value"])) not in held | proven]
+    key = lambda f: tuple(f[c] for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
+    old = {key(f): f for f in facts.load(old_files)}
+    again, problems = set(), []
+    for f in new:
+        was = old.get(key(f))
+        added, taken_up = was is None, was is not None and was["in_record"] == "no" and f["in_record"] == "yes"
+        if (added or taken_up) and f["basis"] != "quoted":
+            problems.append(f"{f['_at']}: {f['record_id']} {f['field']} {f['value']} is new and no quoted fact states it")
+        elif added and f["evidence_id"]:
+            problems.append(f"{f['_at']}: {f['evidence_id']} is not on the base: a new fact leaves evidence_id blank")
+        elif taken_up or was and was["archive_ref"] and was["archive_ref"] != f["archive_ref"]:
+            again.add(f["_id"])
+    return again, problems
 
 
 def resolve_base(ref, head, pr_head=None):
@@ -3732,6 +3743,7 @@ def main(argv=None):
         since = gate or a.provenance_since or (a.since if a.sample else None)
         base = resolve_base(since, a.head, a.pr_head) if since else None
         base_evs = rows(base, "evidence_*.csv") if base else []
+        again, unproven = changed_facts(base, a.head) if base else (set(), [])
     except subprocess.CalledProcessError as e:
         print(f"binding gate: cannot read git state ({(e.stderr or '').strip()}); failing closed")
         return 2
@@ -3742,6 +3754,7 @@ def main(argv=None):
         print("binding gate: duplicate evidence_id on the head tree; failing closed (if data/ is filled, run `python3 scripts/facts.py strip` first)")
         return 2
     evs = head_evs if base is None else changed_rows(base_evs, head_evs)
+    evs += [e for e in head_evs if e["evidence_id"] in again - {e["evidence_id"] for e in evs}]
     if base is not None:
         print(email_cut_report(email_cut_rows(base_evs, head_evs)))
 
@@ -3763,7 +3776,6 @@ def main(argv=None):
     problems = []
     if gate:
         try:
-            unproven = unproven_values(base, a.head)
             archive, problems = archive_index(rows(a.head, "archive_links.csv"))
             if not problems:
                 base_idx = Index.load(base)

@@ -5,10 +5,17 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atlas
+import audit_evidence_coverage
+import build_graph
+import build_harness_scorecard
 import check_evidence_binding as gate
 import check_pr_rules as rules
 import check_row_loss as loss
 import facts
+import facts_dolt
+import review_pr
+from integrate import delta_compare
 from test_check_pr_rules import gh_says
 
 TODAY = date.today().isoformat()
@@ -69,6 +76,7 @@ class Tree(unittest.TestCase):
         self.write("tasks/old-lane/README.md", "Built by: Claude\n")
         self.write("tasks/a/AUDIT.md", "Label: claude-code old-lane; old\nResult: PASS\nSample: all\nReviewers: two\n")
         self.write(rules.BASELINE, "# none\n")
+        self.write(".gitignore", "build/\ndata/value_basis.csv\ndata/facts-as-filled.json\n")
         self.git("init", "-q", "-b", "main")
         self.commit()
         self.git("checkout", "-q", "-b", "pr")
@@ -144,9 +152,12 @@ class FillAndStrip(Tree):
     def test_a_cell_edited_by_hand_is_refused_and_nothing_is_written(self):
         facts.fill(self.root)
         p = self.root / "data/organizations_OH.csv"
-        p.write_text(p.read_text().replace("epoxy", "epoxy;abs"))
+        whole = p.read_text()
+        p.write_text(whole.replace("epoxy", "epoxy;epoxy"))
+        self.refused(facts.strip, "'epoxy;epoxy'")
+        p.write_text(whole.replace("epoxy", "epoxy;abs"))
         before = self.committed()
-        self.refused(facts.strip, "ORG-000001 materials: abs")
+        self.refused(facts.strip, "ORG-000001 materials: 'epoxy;abs', from the facts 'epoxy'")
         self.assertEqual(self.committed(), before)
 
     def test_a_copied_row_edited_lost_or_doubled_by_hand_is_refused(self):
@@ -163,16 +174,19 @@ class FillAndStrip(Tree):
             p.write_text(whole)
         facts.strip(self.root)
 
-    def test_state_leaves_every_file_and_its_time_as_they_were(self):
+    def test_changes_overlooks_what_fill_wrote_and_nothing_else(self):
         self.batch(fact())
-        for start in (facts.strip, facts.fill):
-            start(self.root)
-            before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (self.root / "data").rglob("*.csv")}
-            for filled in (True, False):
-                with contextlib.suppress(KeyboardInterrupt), facts.state(self.root, filled):
-                    self.assertEqual(facts.is_filled(self.root), filled)
-                    raise KeyboardInterrupt
-                self.assertEqual({p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (self.root / "data").rglob("*.csv")}, before)
+        facts.fill(self.root)
+        self.assertEqual(facts.changes(self.root), [])
+        site = self.root / "data/sites_OH.csv"
+        site.write_text(site.read_text().replace("SITE-000001", "SITE-000002"))
+        self.assertRaises(facts.FactError, facts.changes, self.root)  # its material now stands on another record
+        site.write_text(site.read_text().replace("SITE-000002", "SITE-000001"))
+        self.write("data/events.csv", "event_id\n")
+        self.assertEqual(facts.changes(self.root), ["data/events.csv"])
+        with open(self.root / BATCH, "a") as fh:
+            fh.write("\n")
+        self.assertCountEqual(facts.changes(self.root), ["data/events.csv", BATCH])
 
     def test_a_script_that_reads_the_columns_stops_without_them(self):
         with self.assertRaises(SystemExit) as e:
@@ -180,6 +194,39 @@ class FillAndStrip(Tree):
         self.assertIn("facts.py fill", str(e.exception))
         facts.fill(self.root)
         facts.require_filled(self.root / "data")
+        shard = self.root / "data/organizations_OH.csv"
+        whole = shard.read_text()
+        shard.write_text(whole.replace(",markets_served,", ",markets,"))
+        self.assertRaises(SystemExit, facts.require_filled, self.root / "data")  # one of the four columns is gone
+        shard.write_text(whole)
+        self.write(BATCH, table(facts.COLS, [fact()]))
+        self.assertRaises(SystemExit, facts.require_filled, self.root / "data")  # filled before this fact came
+
+    def test_no_reader_of_facts_or_evidence_runs_on_a_tree_without_them(self):
+        data = self.root / "data"
+        with mock.patch.object(build_graph, "DATA", data):
+            for read in (build_graph.build_graph, lambda: atlas.main(["--data-dir", str(data), "next-id", "EVD"]), lambda: audit_evidence_coverage.inventory(data),
+                         lambda: build_harness_scorecard.collect_scorecard(self.root)):
+                with self.assertRaises(SystemExit) as e:
+                    read()
+                self.assertIn("facts.py fill", str(e.exception))
+
+    def test_a_table_that_fill_could_not_put_back_is_refused_before_it_writes(self):
+        shard = self.root / "data/organizations_OH.csv"
+        good = shard.read_text()
+        for text, words in ((good.replace("org_id,", "sort_id,org_id,").replace("ORG-000001,", "ORG-000002,ORG-000001,"), "the first column must be org_id"),
+                            (good.replace("org_id,legal_name,", "org_id,website,"), "no column may stand twice"),
+                            (good.replace("Acme Polymer", '"Acme Polymer"'), "write it with csv.writer"), (good.replace("\n", "\r\n"), "write it with csv.writer")):
+            shard.write_bytes(text.encode())
+            before = self.committed()
+            self.refused(facts.fill, words)
+            self.assertEqual(self.committed(), before)
+        shard.write_text(good)
+        self.write("data/evidence_organizations_OH.csv", table(facts.EVIDENCE, []))  # a shard with a header only is not one that fill made
+        before = self.committed()
+        facts.fill(self.root)
+        facts.strip(self.root)
+        self.assertEqual(self.committed(), before)
 
     def test_fill_names_a_retired_fact_of_an_unknown_record(self):
         self.write(BATCH, table(facts.COLS, [fact(record_id="ORG-000009", in_record="no")]))
@@ -195,13 +242,18 @@ class FillAndStrip(Tree):
         for eid, claim, words in (("EVD-000003", "Materials: abs; quote: x", "belongs in data/facts/"), ("EVD-000001", "A plant", "stands in data/ and in the facts")):
             shard.write_text(kept + f"{eid},sites,SITE-000001,scope,{claim},own_site,{PAGE},,supports_A,x,,\n")
             self.refused(facts.check, words)
-        shard.write_text(kept)
-        self.write(BATCH, table(facts.COLS, [fact(basis="mentioned", evidence_id="EVD-000009", source_class="", source_ref="", quote="", tier="")]))
-        self.refused(facts.check, "EVD-000009 is gone")
+        shard.write_text(kept + f"FCT-0123456789AB,sites,SITE-000001,existence,A plant,own_site,{PAGE},,supports_A,x,,\n")
+        self.refused(facts.check, "belongs in data/facts/")  # an id made for a fact, without the fact
+        named = "EVD-000004,sites,SITE-000001,scope,The plant molds nylon_pa parts,own_site,x,,supports_A,x,,\n"
+        shard.write_text(kept + named)
+        for record, value, eid, ok in (("SITE-000001", "nylon_pa", "EVD-000004", True), ("SITE-000001", "nylon_pa", "EVD-000009", False), ("ORG-000001", "nylon_pa", "EVD-000004", False),
+                                       ("SITE-000001", "abs", "EVD-000004", False)):
+            self.write(BATCH, table(facts.COLS, [fact(record_id=record, value=value, basis="mentioned", evidence_id=eid, **BARE)]))
+            facts.check(self.root) if ok else self.refused(facts.check, f"no evidence row {eid} names {value} for {record}")
 
     def test_rows_the_schema_refuses(self):
         for change in (dict(value="nylon"), dict(field="colour"), dict(record_id="ORG-000009"), dict(quote=""), dict(source_ref=""), dict(source_class=""), dict(tier=""), dict(tier="Z"),
-                       dict(basis="sure"), dict(in_record=""), dict(batch=""), dict(basis="unproven"), dict(evidence_id="EVD-000007")):
+                       dict(basis="sure"), dict(in_record=""), dict(batch=""), dict(basis="unproven"), dict(evidence_id="EVD-000007"), dict(basis="unproven", in_record="no", **BARE)):
             with self.subTest(change):
                 self.write(BATCH, table(facts.COLS, [fact(**change)]))
                 self.refused(facts.check, BATCH)
@@ -218,6 +270,22 @@ class FillAndStrip(Tree):
         (self.root / "data/facts/Notes.txt").unlink()
         (self.root / "data/facts/linked.csv").symlink_to(self.root / BATCH)
         self.refused(facts.check, "is a link")
+        (self.root / "data/facts/linked.csv").unlink()
+        (self.root / "data/facts").rename(self.root / "elsewhere")
+        (self.root / "data/facts").symlink_to("../elsewhere")
+        self.refused(facts.check, "is a link")
+        self.commit()
+        self.refused(lambda root: facts.texts(root, "HEAD"), "is not a plain file")
+
+    def test_the_same_source_twice_and_a_form_that_hides_a_quote(self):
+        self.write(BATCH, table(facts.COLS, [fact(value="epoxy")]))  # OLD holds it from this page under EVD-000001
+        self.refused(facts.check, "the same fact stands at")
+        self.write(BATCH, table(facts.COLS, []))
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [OLD_FORM, OLD_FORM | dict(form="1")]))
+        self.refused(facts.check, "names an evidence_id twice")
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [OLD_FORM]))
+        self.write("data/facts/before.csv", table(facts.COLS, [OLD[0] | dict(basis="quoted", quote="X"), OLD[1]]))
+        self.refused(facts.check, "is written without its quote")
 
     def test_a_fact_about_a_record_that_is_not_there_stops_fill_before_it_writes(self):
         self.write(BATCH, table(facts.COLS, [fact(record_id="ORG-000009")]))
@@ -230,6 +298,25 @@ class FillAndStrip(Tree):
         ids = {facts.fact_id(fact(**k)) for k in ({}, dict(value="abs"), dict(record_id="SITE-000001"), dict(source_ref=PAGE + "/2"), dict(field="processes"))}
         self.assertEqual(len(ids), 5)
         self.assertEqual(facts.fact_id(fact()), facts.fact_id(fact(quote="other words", batch="other")))
+
+
+class ToolsOnFacts(Tree):
+    def test_the_integration_check_compares_facts_by_value_and_source(self):
+        self.batch(fact(), fact(value="abs"))
+        self.assertEqual(sum(family == "facts" for family, _ in delta_compare.rows(self.root, "HEAD")), 4)
+
+    def test_the_review_helper_counts_a_fact_as_evidence(self):
+        self.batch(fact())
+        packet = review_pr.build_review_packet(changed_files=[BATCH, FOLDER + "check.py"], diff_text="", data_pairs={BATCH: ("", (self.root / BATCH).read_text())}, task_readmes={},
+                                               added_decisions_lines=[], pr_meta=dict(branch="pr", head_sha="2" * 8, body=""))
+        self.assertEqual(packet["data_summary"]["evidence_rows_added"], 1)
+        self.assertEqual(packet["review_tier"]["required_reviews"], 2)
+        self.assertIn("MISSING_INPUTS_SHA256", {f["code"] for f in packet["blocking_findings"]})
+
+    def test_the_dolt_proof_reads_the_forms_file(self):
+        self.write(facts.FORMS_FILE, "not,a,form\n")
+        with mock.patch.object(facts_dolt, "dolt", side_effect=AssertionError("started Dolt")):
+            self.assertRaisesRegex(facts.FactError, "the header must be", facts_dolt.prove, self.root)
 
 
 class GateOnFacts(Tree):
@@ -280,6 +367,35 @@ class GateOnFacts(Tree):
                 self.assertEqual(code, 1, out)
                 self.assertIn("ORG-000001 materials abs is new and no quoted fact states it", out)
 
+    def test_an_unproven_fact_beside_a_proven_value(self):
+        self.batch(fact(value="epoxy", basis="unproven", **BARE))
+        self.assertIn("ORG-000001 materials epoxy is new and no quoted fact states it", self.gate()[1])
+
+    def test_a_new_fact_with_an_old_id(self):
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [OLD_FORM, dict(evidence_id="EVD-000003", form="1", claim_type="scope", address_role="", archived_by="")]))
+        self.batch(fact(evidence_id="EVD-000003", archive_ref=""))
+        code, out = self.gate()
+        self.assertEqual(code, 1, out)
+        self.assertIn("EVD-000003 is not on the base", out)
+
+    def test_a_retired_fact_taken_up_again_or_moved_to_another_saved_page_is_read_again(self):
+        self.git("checkout", "-q", "main")
+        self.batch(fact(), fact(value="abs", in_record="no"))
+        listed = OLD[0] | dict(in_record="no")
+        self.write("data/facts/before.csv", table(facts.COLS, [listed, OLD[1]]))
+        self.commit()
+        self.git("checkout", "-q", "-B", "pr")
+        for new, words in (((fact(), fact(value="abs")), "1 rows added or changed"), ((fact(archive_ref=SAVED.replace("20261220", "20261221")), fact(value="abs", in_record="no")), "1 rows added or changed"),
+                           ((fact(in_record="no"), fact(value="abs", in_record="no")), "0 rows added or changed")):
+            self.write(BATCH, table(facts.COLS, new))
+            self.commit()
+            self.assertIn(words, self.gate()[1])
+        self.write("data/facts/before.csv", table(facts.COLS, OLD))
+        self.commit()
+        code, out = self.gate()
+        self.assertEqual(code, 1, out)
+        self.assertIn("ORG-000001 materials epoxy is new and no quoted fact states it", out)
+
     def test_an_edited_old_fact_is_judged_again(self):
         self.write("data/facts/before.csv", table(facts.COLS, [OLD[0] | dict(tier="B"), OLD[1]]))
         self.commit()
@@ -311,6 +427,8 @@ class GateOnFacts(Tree):
         self.assertEqual(code, 0, out)
         self.assertIn("0 rows added or changed", out)
         self.assertEqual(self.guard()[0], 0)
+        self.write("data/facts/before.csv", table(facts.COLS, OLD[:1]))  # a value that no evidence row names, lost on the way
+        self.assertIn("SITE-000001|materials|nylon_pa", self.guard()[1])
 
 
 class RowLossOnFacts(Tree):
@@ -326,6 +444,15 @@ class RowLossOnFacts(Tree):
         self.write("tasks/z/REMOVALS.csv", "table,key,reason\nfacts,ORG-000001|materials|epoxy,wrong page\n")
         self.git("add", "-A")
         self.assertEqual(self.guard()[0], 0)
+
+    def test_one_of_two_sources_gone(self):
+        self.git("checkout", "-q", "main")
+        self.batch(fact(value="epoxy", source_ref=PAGE + "/2"))
+        self.git("checkout", "-q", "-B", "pr")
+        self.write(BATCH, table(facts.COLS, [fact(value="epoxy", source_ref=PAGE + "/2", in_record="no")]))
+        code, out = self.guard()
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"facts: 1 removed, e.g. ORG-000001|materials|epoxy|{PAGE}/2|", out)
 
     def test_a_whole_file_gone(self):
         (self.root / "data/facts/before.csv").unlink()

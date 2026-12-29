@@ -85,6 +85,7 @@ def public_description(text):
 
 
 def build_graph():
+    facts.require_filled(DATA)
     VOC = vocab()  # tags come from the controlled vocabularies only; free text is skipped
     orgs = [r for r in shards("organizations") if r["status"] not in TOMBSTONE]
     eco = [r for r in read(DATA / "ecosystem.csv") if r["status"] not in TOMBSTONE]
@@ -1072,7 +1073,6 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "build" / "graph" / "index.html"))
     ap.add_argument("--root", default="../", help="path from the page to the site root (style.css, brand/, orgs/); ../ when published as graph/index.html")
     a = ap.parse_args()
-    facts.require_filled(DATA)
     nodes, edges = build_graph()
     out = Path(a.out)
     data = data_text(nodes, edges)

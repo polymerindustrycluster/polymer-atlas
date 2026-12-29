@@ -11,7 +11,6 @@ take the same number, and the same fact twice is refused.
 """
 import argparse, csv, hashlib, io, json, os, re, sqlite3, subprocess, sys
 from collections import Counter, defaultdict
-from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +39,7 @@ FORMS = [  # how an evidence row spells one fact: the claim, then the note. A ne
 ]
 FACT_FILE = re.compile(r"data/facts/[a-z0-9][a-z0-9-]*\.csv")
 FORMS_FILE = "data/facts/legacy/forms.csv"
-AS_FILLED = "build/facts-as-filled.json"  # what fill wrote from, so strip can tell a hand edit from a fact added since
+AS_FILLED = "facts-as-filled.json"  # in data/, never committed: what fill wrote from, so strip can tell a hand edit from a fact added since
 
 
 class FactError(ValueError):
@@ -67,13 +66,14 @@ def texts(root=ROOT, ref=None):
     """{path: text} of data/facts/, in a folder or at a git commit. Any other file there stops the run."""
     root = Path(root)
     if ref is None:
-        found = [p for p in sorted((root / "data/facts").rglob("*")) if p.is_symlink() or not p.is_dir()]
+        top = root / "data/facts"
+        found = [p for p in (top, *sorted(top.rglob("*"))) if p.is_symlink() or p.is_file()]
         if bad := [p for p in found if p.is_symlink()]:
             raise FactError(f"{bad[0].relative_to(root)} is a link")
         out = {p.relative_to(root).as_posix(): p.read_bytes().decode("utf-8") for p in found if p.name != ".DS_Store"}
     else:
         git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, check=True).stdout.decode("utf-8")
-        listed = [e.split("\t", 1) for e in git("ls-tree", "-r", "-z", ref, "--", "data/facts/").split("\0") if e]
+        listed = [e.split("\t", 1) for e in git("ls-tree", "-r", "-z", ref, "--", "data/facts").split("\0") if e]
         if bad := [path for meta, path in listed if meta.split()[0] not in ("100644", "100755")]:
             raise FactError(f"{bad[0]} is not a plain file")
         out = {path: git("show", f"{ref}:{path}") for _, path in listed}
@@ -94,10 +94,13 @@ def load(files):
     """The facts, each with its id in `_id`. An id that stands twice stops the run."""
     facts = [f for path, text in sorted(files.items()) if path != FORMS_FILE for f in parse(path, text, COLS)]
     seen = {}
-    for f in facts:
+    for f in sorted(facts, key=lambda f: not f["evidence_id"]):  # a new fact is held to the old ones too, which have ids of their own
         f["_id"] = fact_id(f)
-        if f["_id"] and seen.setdefault(f["_id"], f) is not f:
-            raise FactError(f"{f['_at']}: the same fact stands at {seen[f['_id']]['_at']} ({f['_id']})")
+        made = fact_id(f | dict(evidence_id=""))
+        if f["_id"] and (twin := seen.setdefault(f["_id"], f)) is not f:
+            raise FactError(f"{f['_at']}: the same fact stands at {twin['_at']} ({f['_id']})")
+        if made:
+            seen.setdefault(made, f)
     return facts
 
 
@@ -113,19 +116,24 @@ def spell(form, f):
 
 def as_evidence(files):
     """(evidence rows, archive rows) that the facts stand for, in the form the other scripts read."""
-    forms = {r["evidence_id"]: r for r in parse(FORMS_FILE, files[FORMS_FILE], FORM_COLS)} if FORMS_FILE in files else {}
+    listed = parse(FORMS_FILE, files[FORMS_FILE], FORM_COLS) if FORMS_FILE in files else []
+    forms = {r["evidence_id"]: r for r in listed}
+    if len(forms) != len(listed):
+        raise FactError(f"{FORMS_FILE} names an evidence_id twice")
     evidence, archive = [], []
     for f in load(files):
         if not f["_id"]:
             continue
         if f["field"] not in LABELS:
             raise FactError(f"{f['_at']}: {f['field']!r} is not a field of the facts")
-        old = forms.get(f["_id"])
+        old = forms.get(f["evidence_id"])
         if f["evidence_id"] and not old:
             raise FactError(f"{f['_at']}: a new fact leaves evidence_id blank")
         if not old:
             old = dict(form="0", claim_type="activity" if f["field"] == "certifications" else "scope", address_role="", archived_by=f["batch"])
         claim, note = spell(int(old["form"]), f)
+        if f["quote"] and f["quote"] not in claim + note:
+            raise FactError(f"{f['_at']}: {f['evidence_id']} is written without its quote: give the quoted source as a new fact")
         evidence.append(dict(evidence_id=f["_id"], record_table=table_of(f["record_id"]), record_id=f["record_id"], claim_type=old["claim_type"],
                              claim_detail=claim, source_class=f["source_class"], source_ref=f["source_ref"], observed_date=f["observed_on"],
                              tier_effect=f"supports_{f['tier']}", created_by=f["batch"], notes=note, address_role=old["address_role"], _at=f["_at"]))
@@ -146,22 +154,31 @@ def values(files):
 # ---------------------------------------------------------------- the working tree
 
 def read_table(path):
-    with open(path, newline="", encoding="utf-8") as fh:
-        reader = csv.reader(fh, strict=True)
-        header = next(reader)
-        rows = list(reader)
+    content = path.read_bytes()
+    header, *rows = csv.reader(io.StringIO(content.decode("utf-8"), newline=""), strict=True)
     if bad := [i for i, r in enumerate(rows) if len(r) != len(header)]:
         raise FactError(f"{path.name}: row {bad[0] + 2} does not match its header")
+    if table_bytes(header, rows) != content:
+        raise FactError(f"{path.name}: write it with csv.writer(lineterminator='\\n'), or fill and strip would change its bytes")
     return header, rows
 
 
-def write_table(path, header, rows):
+def table_bytes(header, rows):
     buf = io.StringIO()
     csv.writer(buf, lineterminator="\n").writerows([header, *rows])
-    if path.exists() and path.read_bytes() == buf.getvalue().encode():
+    return buf.getvalue().encode()
+
+
+def write_table(path, header, rows):
+    content = table_bytes(header, rows)
+    if path.exists() and path.read_bytes() == content:
         return
+    replace(path, content)
+
+
+def replace(path, content):
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(buf.getvalue().encode())
+    tmp.write_bytes(content)
     os.replace(tmp, path)
 
 
@@ -169,7 +186,10 @@ def shards(root):
     for table, key in TABLES.items():
         for path in sorted((Path(root) / "data").glob(f"{table}_*.csv")):
             if not path.name.endswith("_all.csv"):
-                yield table, path, *read_table(path)
+                header, rows = read_table(path)
+                if header[0] != key or len(set(header)) != len(header):
+                    raise FactError(f"{path.name}: the first column must be {key}, and no column may stand twice")
+                yield table, path, header, rows
 
 
 def fields_of(table):
@@ -210,11 +230,12 @@ def fill(root=ROOT):
         more[place[e["record_id"]]].append([e[c] for c in EVIDENCE])
     more[data / "archive_links.csv"] = [[a[c] for c in ARCHIVE] for a in archive]
     for path, new in more.items():
-        header, rows = read_table(path) if path.exists() else (EVIDENCE, [])
+        columns = ARCHIVE if path.name == "archive_links.csv" else EVIDENCE
+        header, rows = read_table(path) if path.exists() else (columns, [])
+        if header != columns:
+            raise FactError(f"{path.name}: the header must be {','.join(columns)}")
         tables.append((path, header, rows + new))
-    saved = Path(root) / AS_FILLED
-    saved.parent.mkdir(exist_ok=True)
-    saved.write_text(json.dumps(files))
+    (data / AS_FILLED).write_text(json.dumps(dict(facts=files, made=[p.name for p in more if not p.exists()])))
     for table in tables:
         write_table(*table)
     import value_basis  # after the evidence: the table is made from it
@@ -223,12 +244,13 @@ def fill(root=ROOT):
     return f"{len(evidence)} evidence rows and {len(archive)} archive rows written from the facts"
 
 
-def strip(root=ROOT):
-    files, saved = texts(root), Path(root) / AS_FILLED
+def stripped(root):
+    """{path: bytes} of the filled tables in data/ without what fill wrote, None for a file that fill made. Empty when fill wrote nothing."""
+    files, saved, made_files = texts(root), Path(root) / "data" / AS_FILLED, []
     if not files or not is_filled(root):
-        return "data/ holds no copy of a fact"
+        return {}
     if saved.exists():
-        files = json.loads(saved.read_text())
+        files, made_files = json.loads(saved.read_text()).values()
     held, data = defaultdict(set), Path(root) / "data"
     for record_id, field, value in values(files):
         held[record_id, field].add(value)
@@ -241,8 +263,8 @@ def strip(root=ROOT):
             at = header.index(field)
             header.pop(at)
             for r in rows:
-                if (cell := {v for v in r.pop(at).split(";") if v}) != held[r[0], field]:
-                    bad.append(f"{r[0]} {field}: {', '.join(sorted(cell ^ held[r[0], field]))}")
+                if (cell := r.pop(at)) != (wrote := ";".join(sorted(held[r[0], field]))):
+                    bad.append(f"{r[0]} {field}: {cell!r}, from the facts {wrote!r}")
         tables.append((path, header, rows))
     for path in [*sorted(data.glob("evidence_*.csv")), data / "archive_links.csv"]:
         header, rows = read_table(path)
@@ -254,40 +276,40 @@ def strip(root=ROOT):
     bad += [f"{i} is gone or doubled" for i in (found - want) | (want - found)]
     if bad:
         raise FactError(f"{len(bad)} copies in data/ differ from the facts. Change data/facts/, not the copy. " + " | ".join(bad[:10]))
-    for path, header, rows in tables:
-        if path.name.startswith("evidence_") and not rows:
-            path.unlink()  # the shard held nothing but facts
-        else:
-            write_table(path, header, rows)
-    for path in (data / "value_basis.csv", saved):
-        path.unlink(missing_ok=True)
-    return f"{len(made)} evidence rows are in the facts only"
+    return {path: table_bytes(header, rows) if rows or path.name not in made_files else None for path, header, rows in tables}
 
 
-@contextmanager
-def state(root, filled):
-    """data/ filled from the facts, or stripped, for as long as the block runs, and then as it was."""
-    was = is_filled(root)
-    held = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (Path(root) / "data").glob("*.csv")}
-    (fill if filled else strip)(root)
-    try:
-        yield
-    finally:
-        if was != filled:
-            (fill if was else strip)(root)
-        for p, (content, at) in held.items():  # a build tells a new table by its time
-            if p.exists() and p.read_bytes() == content:
-                os.utime(p, ns=(at, at))
+def changes(root=ROOT):
+    """The files under data/ that differ from the last commit. What fill wrote is no change. Nothing is written, so others can read data/ meanwhile."""
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, check=True).stdout
+    plain = {f"data/{path.name}": content for path, content in stripped(root).items()}
+    listed = [e[3:] for e in git("status", "--porcelain", "--no-renames", "--untracked-files=all", "-z", "--", "data").decode().split("\0") if e]
+    held = set(git("ls-tree", "-r", "--name-only", "-z", "HEAD", "--", "data").decode().split("\0"))
+    return [p for p in listed if p not in plain or plain[p] != (git("show", f"HEAD:{p}") if p in held else None)]
+
+
+def strip(root=ROOT):
+    plain = stripped(root)
+    if not plain:
+        return "data/ holds no copy of a fact"
+    for path, content in plain.items():
+        if content is None:
+            path.unlink()
+        elif path.read_bytes() != content:
+            replace(path, content)
+    for name in ("value_basis.csv", AS_FILLED):
+        (Path(root) / "data" / name).unlink(missing_ok=True)
+    return "the facts are in data/facts/ only"
 
 
 def require_filled(data):
-    """For a script that reads the four columns: stop when a table in this data/ is without them. Read as blank, they would pass for unknown."""
-    if (Path(data) / "facts").is_dir():
-        for table in TABLES:
-            for path in Path(data).glob(f"{table}_*.csv"):
-                with open(path, newline="", encoding="utf-8") as fh:
-                    if "materials" not in next(csv.reader(fh)):
-                        sys.exit(f"{path.name} is without the facts. Run this first: python3 scripts/facts.py fill")
+    """For a script that reads the four columns or the evidence: stop when this data/ is without the facts, or holds older ones. Read as they are, they would pass for unknown."""
+    data = Path(data)
+    if (data / "facts").is_dir():
+        now, saved = {f"data/{p.relative_to(data).as_posix()}": p.read_bytes().decode() for p in (data / "facts").rglob("*.csv")}, data / AS_FILLED
+        heads = [(table, next(csv.reader([p.read_bytes().split(b"\n", 1)[0].decode()]))) for table in TABLES for p in data.glob(f"{table}_*.csv")]
+        if not saved.exists() or json.loads(saved.read_text())["facts"] != now or any(not {*fields_of(table)} <= {*head} for table, head in heads):
+            sys.exit(f"{data} is without the facts, or they changed since. Run this first: python3 scripts/facts.py fill")
 
 
 def database(root=ROOT):
@@ -320,17 +342,23 @@ def check(root=ROOT):
     evidence, _ = as_evidence(files)
     count = database(root).execute("SELECT count(*) FROM fact").fetchone()[0]
     new_forms = tuple(f"{label}: " for label in LABELS.values())
-    kept = set()
+    kept = {}
     for path in sorted((Path(root) / "data").glob("evidence_*.csv")):
         for r in parse(path.name, path.read_bytes().decode("utf-8"), EVIDENCE):
-            if r["claim_detail"].startswith(new_forms):
+            if r["claim_detail"].startswith(new_forms) or r["evidence_id"].startswith("FCT-"):
                 raise FactError(f"{r['_at']}: {r['evidence_id']} states a fact: it belongs in data/facts/")
-            kept.add(r["evidence_id"])
-    if twice := kept & {e["evidence_id"] for e in evidence}:
+            kept[r["evidence_id"]] = r
+    if twice := kept.keys() & {e["evidence_id"] for e in evidence}:
         raise FactError(f"{min(twice)} stands in data/ and in the facts")
-    if lost := [f for f in load(files) if f["basis"] == "mentioned" and f["evidence_id"] not in kept]:
-        raise FactError(f"{lost[0]['_at']}: evidence row {lost[0]['evidence_id']} is gone")
+    for f in load(files):
+        if f["basis"] == "mentioned" and not mentions(kept.get(f["evidence_id"], dict(record_id="", claim_detail="")), f):
+            raise FactError(f"{f['_at']}: no evidence row {f['evidence_id']} names {f['value']} for {f['record_id']}")
     return f"{count} facts, {len(evidence)} of them with a source of their own"
+
+
+def mentions(e, f):
+    """Whether evidence row e is about the fact's record and names its value."""
+    return e["record_id"] == f["record_id"] and bool(re.search(rf"(?<![a-z0-9_]){re.escape(f['value'])}(?![a-z0-9_])", e["claim_detail"]))
 
 
 def show(record_id, root=ROOT):

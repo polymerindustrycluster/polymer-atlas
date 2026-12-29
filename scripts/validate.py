@@ -1340,7 +1340,7 @@ if evd_fields != EVD_FIELDS:
 evd_ids = set()
 for i, r in enumerate(evidence, 2):
     eid = r["evidence_id"]
-    if not re.fullmatch(r"EVD-\d{6}|FCT-[0-9A-F]{12}", eid or ""):  # FCT-: a fact's own id, facts.fact_id
+    if not re.fullmatch(r"EVD-\d{6}|FCT-[0-9A-F]{12}" if (DATA / "facts").is_dir() else r"EVD-\d{6}", eid or ""):  # FCT-: a fact's own id, facts.fact_id
         errors.append(f"evidence.csv:{i} {eid} evidence_id does not match EVD-###### or FCT-############ (V-22)")
     if eid in evd_ids:
         errors.append(f"evidence.csv:{i} {eid} duplicate evidence_id (V-22)")

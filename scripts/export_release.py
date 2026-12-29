@@ -660,8 +660,7 @@ def main():
                  "none" if args.no_build else "auto")
 
     sha = git("rev-parse", "--short=7", "HEAD") or "nogit"
-    with facts.state(ROOT, filled=False):  # a copy written by `facts.py fill` is not a change
-        dirty = bool(git("status", "--porcelain", "--", "data"))
+    dirty = sha != "nogit" and bool(facts.changes(ROOT))
     tag = sha + ("-dirty" if dirty else "")
     version = f"{args.date}+{tag}"
     stem = f"polymer-atlas-release-{args.date}-{tag}"

@@ -78,6 +78,8 @@ def save(db, root=facts.ROOT):
 
 def prove(root=facts.ROOT):
     before = facts.texts(root)
+    facts.as_evidence(before)  # the forms file stays as it is, so it is only read here
+    (Path(root) / "build").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=Path(root) / "build") as tmp:
         print(load(Path(tmp) / "db", root))
         shutil.copytree(Path(root) / "data/facts", Path(tmp) / "data/facts")

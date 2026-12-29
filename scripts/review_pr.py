@@ -438,7 +438,7 @@ def build_review_packet(
     pr_meta = pr_meta or {}
     csv_diffs = [analyze_csv_diff(b, h, p) for p, (b, h) in sorted(data_pairs.items())]
 
-    evd_added = sum(d["rows_added"] for d in csv_diffs if d["table"] == "evidence")
+    evd_added = sum(d["rows_added"] for d in csv_diffs if d["table"] in ("evidence", "facts"))
     reg_added = sum(d["rows_added"] for d in csv_diffs if d["table"] == "registry_links")
     total_rows_added = sum(d["rows_added"] for d in csv_diffs)
     total_rows_removed = sum(d["rows_removed"] for d in csv_diffs)
@@ -690,6 +690,8 @@ def _run_checks_at_head(base_ref: str, head_sha: str) -> dict[str, str]:
         if not val_script.is_file():
             checks["validate.py"] = "FAIL (scripts/validate.py missing at head)"
         else:
+            if (tree_dir / "data/facts").is_dir():
+                subprocess.run([sys.executable, str(tree_dir / "scripts/facts.py"), "fill"], cwd=tree_dir, capture_output=True)  # validate.py fails when this did
             p = subprocess.run([sys.executable, str(val_script)], cwd=tree_dir, capture_output=True, text=True)
             checks["validate.py"] = "PASS" if p.returncode == 0 else f"FAIL (exit {p.returncode})"
 
