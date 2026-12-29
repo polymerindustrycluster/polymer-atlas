@@ -1,6 +1,6 @@
 # Market words that are not on the list go to the notes
 
-Six company records hold nine market words that are not on the list of terms (SCHEMA §3.3), such as `sports and commercial flooring`. The words come from the first import. The check V-49 has let them pass since 2026-11-01 as known faults.
+Six company records hold nine market words that are not on the list of terms (SCHEMA §3.3), such as `sports and commercial flooring`. The check V-49 lets them pass as known faults.
 
 **Rule** (owner ruling 2026-12-29: "Words that are not on the list go in the notes"): the words go to the end of the record's note exactly as written, and the market becomes `other_specified_in_notes`. Markets that are on the list stay. V-49 then has no known fault left, so any new free word is refused.
 
