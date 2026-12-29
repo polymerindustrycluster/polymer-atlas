@@ -76,6 +76,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # ATLAS_DATA_DIR lets scripts/test_validate.py run the validator against a
 # mutated copy of data/. Unset in normal use.
 DATA = Path(os.environ["ATLAS_DATA_DIR"]) if os.environ.get("ATLAS_DATA_DIR") else ROOT / "data"
+import facts
+facts.require_filled(DATA)
 errors, warnings = [], []
 
 def load(name, new_file=False):

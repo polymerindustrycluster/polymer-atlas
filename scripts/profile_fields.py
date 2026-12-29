@@ -27,6 +27,8 @@ else:
     import regions
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import facts  # noqa: E402
 DATA = ROOT / "data"
 
 SHARDED = {"organizations": "org_id", "sites": "site_id", "evidence": "evidence_id"}
@@ -287,7 +289,8 @@ def build_report(args):
     ev_idx = evidence_index(ev)
 
     head = git("rev-parse", "HEAD") or "(unavailable)"
-    dirty = git("status", "--porcelain", "--", "data")
+    with facts.state(ROOT, filled=False):  # a copy written by `facts.py fill` is not a change
+        dirty = git("status", "--porcelain", "--", "data")
     date = args.date
 
     # ---- numbers used by the gaps section
@@ -694,6 +697,7 @@ def main():
     ap.add_argument("--date", default=datetime.date.today().isoformat(),
                     help="report date (default: today)")
     args = ap.parse_args()
+    facts.require_filled(DATA)
     text = build_report(args)
     if args.out:
         out = Path(args.out)

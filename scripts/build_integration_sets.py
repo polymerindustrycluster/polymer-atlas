@@ -48,6 +48,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+sys.path.insert(0, str(ROOT / "scripts"))
+import facts  # noqa: E402
 # --packets / --out let the same builder run on other capability waves (e.g. the
 # rest-of-Ohio + PA lanes); defaults reproduce the PIC-12 build.
 _pre = argparse.ArgumentParser(add_help=False)
@@ -142,6 +144,7 @@ def read_rows(path):
 
 
 def load_table(prefix):
+    facts.require_filled(DATA)
     rows, files = {}, OrderedDict()
     for f in sorted(DATA.glob(f"{prefix}_*.csv")):
         with open(f, newline="", encoding="utf-8") as fh:

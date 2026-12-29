@@ -47,6 +47,8 @@ else:
     import value_basis
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import facts  # noqa: E402
 DATA = ROOT / "data"
 BUILD = ROOT / "build"
 RELEASE = BUILD / "release"
@@ -658,7 +660,8 @@ def main():
                  "none" if args.no_build else "auto")
 
     sha = git("rev-parse", "--short=7", "HEAD") or "nogit"
-    dirty = bool(git("status", "--porcelain", "--", "data"))
+    with facts.state(ROOT, filled=False):  # a copy written by `facts.py fill` is not a change
+        dirty = bool(git("status", "--porcelain", "--", "data"))
     tag = sha + ("-dirty" if dirty else "")
     version = f"{args.date}+{tag}"
     stem = f"polymer-atlas-release-{args.date}-{tag}"

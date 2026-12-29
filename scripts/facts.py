@@ -11,6 +11,7 @@ take the same number, and the same fact twice is refused.
 """
 import argparse, csv, hashlib, io, json, os, re, sqlite3, subprocess, sys
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -261,6 +262,32 @@ def strip(root=ROOT):
     for path in (data / "value_basis.csv", saved):
         path.unlink(missing_ok=True)
     return f"{len(made)} evidence rows are in the facts only"
+
+
+@contextmanager
+def state(root, filled):
+    """data/ filled from the facts, or stripped, for as long as the block runs, and then as it was."""
+    was = is_filled(root)
+    held = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (Path(root) / "data").glob("*.csv")}
+    (fill if filled else strip)(root)
+    try:
+        yield
+    finally:
+        if was != filled:
+            (fill if was else strip)(root)
+        for p, (content, at) in held.items():  # a build tells a new table by its time
+            if p.exists() and p.read_bytes() == content:
+                os.utime(p, ns=(at, at))
+
+
+def require_filled(data):
+    """For a script that reads the four columns: stop when a table in this data/ is without them. Read as blank, they would pass for unknown."""
+    if (Path(data) / "facts").is_dir():
+        for table in TABLES:
+            for path in Path(data).glob(f"{table}_*.csv"):
+                with open(path, newline="", encoding="utf-8") as fh:
+                    if "materials" not in next(csv.reader(fh)):
+                        sys.exit(f"{path.name} is without the facts. Run this first: python3 scripts/facts.py fill")
 
 
 def database(root=ROOT):

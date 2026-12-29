@@ -36,6 +36,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import facts  # noqa: E402
 import build_site  # noqa: E402  (the one page shell, tokens and style.css)
 import value_basis  # noqa: E402  (SCHEMA 4.24: withheld values are not graph tags)
 
@@ -1071,6 +1072,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "build" / "graph" / "index.html"))
     ap.add_argument("--root", default="../", help="path from the page to the site root (style.css, brand/, orgs/); ../ when published as graph/index.html")
     a = ap.parse_args()
+    facts.require_filled(DATA)
     nodes, edges = build_graph()
     out = Path(a.out)
     data = data_text(nodes, edges)

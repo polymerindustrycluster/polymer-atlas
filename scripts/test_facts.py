@@ -163,6 +163,24 @@ class FillAndStrip(Tree):
             p.write_text(whole)
         facts.strip(self.root)
 
+    def test_state_leaves_every_file_and_its_time_as_they_were(self):
+        self.batch(fact())
+        for start in (facts.strip, facts.fill):
+            start(self.root)
+            before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (self.root / "data").rglob("*.csv")}
+            for filled in (True, False):
+                with contextlib.suppress(KeyboardInterrupt), facts.state(self.root, filled):
+                    self.assertEqual(facts.is_filled(self.root), filled)
+                    raise KeyboardInterrupt
+                self.assertEqual({p: (p.read_bytes(), p.stat().st_mtime_ns) for p in (self.root / "data").rglob("*.csv")}, before)
+
+    def test_a_script_that_reads_the_columns_stops_without_them(self):
+        with self.assertRaises(SystemExit) as e:
+            facts.require_filled(self.root / "data")
+        self.assertIn("facts.py fill", str(e.exception))
+        facts.fill(self.root)
+        facts.require_filled(self.root / "data")
+
     def test_fill_names_a_retired_fact_of_an_unknown_record(self):
         self.write(BATCH, table(facts.COLS, [fact(record_id="ORG-000009", in_record="no")]))
         self.refused(facts.fill, "data/ has no ORG-000009")
