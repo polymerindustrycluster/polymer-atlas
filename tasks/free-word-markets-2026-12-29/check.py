@@ -4,7 +4,7 @@
   check.py --base REF
 
 It builds data/ from the base byte for byte, and reads the finished tables against the words stated here."""
-import json, sys
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -14,6 +14,8 @@ import batch_check as C  # noqa: E402
 import build as B  # noqa: E402
 require = C.require
 BASELINE = "scripts/validate_debt_baseline.json"
+END = 'owner-approved)."'  # how the record of changes ended before
+ADDED = ' 2026-12-29: V-49 shrunk by its last 6 (free market words moved to the notes, tasks/free-word-markets-2026-12-29/)."'
 RIGHT = {  # stated here again, not read from the builder: company: (markets before, markets after, the words in the note)
     "ORG-001478": ("sports and commercial flooring", "other_specified_in_notes", "sports and commercial flooring"),
     "ORG-001481": ("infrastructure and roofing manufacturers", "other_specified_in_notes", "infrastructure and roofing manufacturers"),
@@ -30,7 +32,8 @@ def facts(base, head, listed):
     require(diff.keys() == RIGHT.keys(), f"not the companies of this batch: {sorted(diff.keys() ^ RIGHT.keys())}")
     for kid, (was, r, columns) in diff.items():
         before, after, words = RIGHT[kid]
-        require(columns == {"markets_served", "notes"} and (was["markets_served"], r["markets_served"]) == (before, after), kid + ": not the markets stated")
+        require(columns == {"markets_served", "notes"}, kid + ": another column changed")
+        require((was["markets_served"], r["markets_served"]) == (before, after), kid + ": not the markets stated")
         require(r["notes"] == f"{was['notes']} | 2026-12-29: Markets served as written, not on the list of terms: {words}.", kid + ": the note does not hold the words")
     for stem in ("organizations", "sites"):
         for kid, (_, r) in C.records(head, stem).items():
@@ -43,13 +46,15 @@ def facts(base, head, listed):
 
 
 def baseline(was, now):
-    """Only the list of known faults of V-49 is emptied, and one sentence is added to the record of changes."""
-    was, now = json.loads(was), json.loads(now)
-    require(next(iter(d for d in was.values() if isinstance(d, dict)))["V-49"] == sorted(RIGHT), "V-49 did not hold these companies")
-    for d in was.values():
-        if isinstance(d, dict):
-            d["V-49"] = []
-    require(now.pop("amended").startswith(was.pop("amended") + " 2026-12-29: V-49 ") and was == now, "the baseline changed in another place")
+    """V-49 is emptied and one sentence is added to the record of changes. The rest is the base's text, letter for letter."""
+    full = '"V-49": [\n' + ",\n".join(f'   "{kid}"' for kid in sorted(RIGHT)) + "\n  ]"
+    require(was.count(full) == was.count('"V-49": ') == was.count(END) == 1, "V-49 did not hold these companies once")
+    require(now == was.replace(full, '"V-49": []').replace(END, END[:-1] + ADDED), "the baseline is not the base's with V-49 emptied")
+
+
+def pinned(commit, data, folder):
+    """data/ as read is that commit's, so the baseline and the tables come from one commit even if HEAD moves."""
+    require(C.files(C.tree(commit, folder)) == C.files(data), "HEAD moved while this check ran")
 
 
 def main():
@@ -57,9 +62,11 @@ def main():
     a.add_argument("--base", required=True, help="the commit on main before the batch")
     a = a.parse_args()
     listed = B.terms()
-    with C.commits(a.base, frozen=("docs/schema/",), changes=(BASELINE,)) as (base, head, built, _):
+    was, now = (C.git("rev-parse", "--verify", ref + "^{commit}").decode().strip() for ref in (a.base, "HEAD"))
+    with C.commits(was, frozen=("docs/schema/",), changes=(BASELINE,)) as (base, head, built, scratch):
+        pinned(now, head, scratch / "head")
         facts(base, head, listed)
-        old, new = (C.git("show", f"{ref}:{BASELINE}").decode() for ref in (a.base, "HEAD"))
+        old, new = (C.git("show", f"{ref}:{BASELINE}").decode() for ref in (was, now))
         baseline(old, new)
         C.rebuilt(head, built, lambda: B.apply(built, listed))
 
@@ -71,15 +78,17 @@ def main():
             spoil("not the companies of this batch", shard, lambda r: held[kid][1] if r["org_id"] == kid else r)
             for wrong in (before, "", "automotive_oem", after + ";packaging_consumer"):
                 spoil("not the markets stated", shard, C.put("org_id", kid, markets_served=wrong))
-            spoil("not the markets stated", shard, C.put("org_id", kid, website="https://example.com"))
+            spoil("another column changed", shard, C.put("org_id", kid, website="https://example.com"))
             spoil("does not hold the words", shard, C.put("org_id", kid, notes=held[kid][1]["notes"] + " | Markets."))
             spoil("not one row for each market", "value_basis.csv", lambda r: None if (r["record_id"], r["value"]) == (kid, B.OTHER) else r)
         spoil("a market is not on the list", "sites_OH.csv", C.put("site_id", "SITE-000102", markets_served="tires"))
         spoil("the batch does not touch", "sites_OH.csv", C.put("site_id", "SITE-000102", notes=""))
         spoil("added, lost or moved", held["ORG-000005"][0], C.drop("org_id", "ORG-000005"))
         spoil("a row of another value changed", "value_basis.csv", C.drop("record_id", "ORG-001484"))
-        P.refuse("changed in another place", lambda: baseline(old, new.replace('"V-50": []', '"V-50": ["ORG-000005"]')))
-        P.refuse("changed in another place", lambda: baseline(old, new.replace('   "SITE-004528"', '   "SITE-004529"', 1)))
+        P.refuse("HEAD moved", lambda: pinned(was, head, scratch / "moved"))
+        for wrong in (old, new.replace('"V-50": []', '"V-50": ["ORG-000005"]'), new.replace('   "SITE-004528"', '   "SITE-004529"', 1),
+                      new.replace('"V-49": []', '"V-49": ["ORG-001478"],\n  "V-49": []')):  # JSON keeps the last of two keys and says nothing
+            P.refuse("not the base's with V-49 emptied", lambda: baseline(old, wrong))
     print(f"PASS 9 market words of {len(RIGHT)} companies moved to their notes; data/ rebuilt byte for byte; {P.done()} planted errors refused")
 
 
