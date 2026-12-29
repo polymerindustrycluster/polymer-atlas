@@ -17,6 +17,7 @@ from pathlib import Path
 
 import build as B
 import pages as P
+from batch_enrich import PHONE_NUM_RE, check_quote_privacy
 
 FILES = ("packet.csv", "holds.csv", "site_rows.csv", "organization_rows.csv", "evidence_rows.csv", "supplement_ita.csv", "supplement_inspection.csv", "dedupe.csv", "inclusion_rows.csv")
 INPUTS = ("checked.csv", "filings.csv", "filers.csv", "queued.csv", "geo_request.csv", "geo_response.csv", "reread.csv", "sources.csv", "batch.json")   # with VISITS and FIPS, all that build.py reads here
@@ -69,7 +70,7 @@ def readings(checked, reread=()):
     require(len({r["id"] for r in checked}) == len(checked), "a plant is in the checked file twice")
     why = Counter(r["second_family_reason"] for r in checked if r["second_family"] == "VERIFIED")
     for r in checked:
-        require(not any(B.CONTACT.search(v) for k, v in r.items() if "url" not in k and "sha256" not in k), r["id"] + ": a phone number or email is in the file")
+        require(not any(B.CONTACT.search(v) or PHONE_NUM_RE.search(v) for k, v in r.items() if "url" not in k and "sha256" not in k), r["id"] + ": a phone number or email is in the file")
         require({r["owner"], r["note"], r["check_note"]} <= {"", B.REMOVED} and all(again.get(r["id"], {}).get(seen) == "found" or r[k] in ("", B.KEPT, f"{B.KEPT} {B.REMOVED}") for k, seen in B.SEEN), r["id"] + ": a page's words or a reader's notes are published")
         require(r["verdict"] in GRAMMAR, r["id"] + ": the verdict is outside the grammar")
         require(r["verdict"] == "VERIFIED" or r["fact"], r["id"] + ": a verdict without its fact")
@@ -166,7 +167,7 @@ def quotes(readings, orgs, folders):
     """Each reader's quote stands on a saved page of the company's own website, and no reading holds a phone number or email."""
     saved = {r["url"]: r for f in folders for r in P.rows_of(f) if r["path"]}
     for r in readings:
-        require(not any(B.CONTACT.search(v) for k, v in r.items() if k != "page"), r["filed_name"] + ": a phone number or email is in the reading")
+        require(not any(check_quote_privacy(v) for k, v in r.items() if k != "page"), r["filed_name"] + ": a phone number or email is in the reading")
         own, page = B.A.domain_key(orgs[r["org_id"]]["website"]), B.A.domain_key(r["page"])
         require(own and (page == own or page.endswith("." + own)), r["filed_name"] + ": the reading is not of the company's own website")
         require(len(r["quote"]) >= 20 and r["page"] in saved and r["quote"] in P.text_of(saved[r["page"]]), r["filed_name"] + ": the quote is not on the saved page")
@@ -272,7 +273,7 @@ def planted(packet, sites, evidence, checked, held, orgs, reread):
         planted_companies(packet, sites, evidence, checked, held, orgs, reread)
     if len(sites) > 1:
         refuse("two new plants at one address", plants, packet, swap(sites, 1, street_address=s["street_address"], zip=s["zip"]), evidence, checked, held, orgs, [r | {"zips": ""} if r["id"] == packet[1]["id"] else r for r in reread])
-    for label, new in (("no second reader", dict(check="dev")), ("no second reader", dict(check="")), ("phone number or email", dict(note="call 330-555-0100")), ("phone number or email", dict(quote="write to sales@example.com")), ("placeholder reading", dict(second_family_reason="dev")), ("outside the grammar", dict(verdict="plant")), ("without its fact", dict(verdict="REJECT", fact="")), ("notes are published", dict(note="The plant manager said so."))):
+    for label, new in (("no second reader", dict(check="dev")), ("no second reader", dict(check="")), ("phone number or email", dict(note="call 330-555-0100")), ("phone number or email", dict(note="call 3305550100")), ("phone number or email", dict(quote="write to sales@example.com")), ("placeholder reading", dict(second_family_reason="dev")), ("outside the grammar", dict(verdict="plant")), ("without its fact", dict(verdict="REJECT", fact="")), ("notes are published", dict(note="The plant manager said so."))):
         refuse(label, readings, swap(checked, mine, **new))
     refuse("placeholder reading", readings, [r | dict(second_family="VERIFIED", second_family_reason="The page says that it makes this here.") if r["verdict"] == "VERIFIED" else r for r in checked] + [
         checked[mine] | dict(id=f"X{n}", second_family_reason="The page says that it makes this here.") for n in range(4)], reread + [{"id": f"X{n}", "makes": "found", "place": "found"} for n in range(4)])
@@ -472,8 +473,11 @@ def main():
             refuse(label, gained, rows, batch[0], batch[2], before, now)
         refuse("not on the saved page", quotes, swap(quote=said[n]["quote"] + " and more"), before, a.pages)
         refuse("company's own website", quotes, swap(page="https://example.com/about"), before, a.pages)
-        for column in ("reason", "quote"):
-            refuse("a phone number or email", quotes, swap(**{column: said[n][column] + " Ask someone@example.com"}), before, a.pages)
+        for column, contact in (("reason", "someone@example.com"), ("quote", "someone@example.com"), ("reason", "330-555-0100"), ("reason", "3305550100"), ("reason", "(330)555-0100"), ("filed_name", "(330)5550100")):
+            refuse("a phone number or email", quotes, swap(**{column: f"{said[n][column]} Call {contact}"}), before, a.pages)
+        ask = lambda url, sent: P.stayed({"url": url, "final_url": sent})
+        require(ask("http://acme.com/a", "https://www.acme.com/b") and ask("https://www.acme.com/", "https://acme.com/") and not any(ask(*pair) for pair in (
+            ("https://acme.wordpress.com/", "https://wordpress.com/"), ("https://acme.wordpress.com/", "https://other.wordpress.com/"), ("https://acme.com/", "https://acme.com.example.com/"), ("https://acme.com/", ""))), "a planted redirect passed")
         with tempfile.TemporaryDirectory() as tmp:   # the same page, once as sent by the company's website and once by another
             page = next(r for f in a.pages for r in P.rows_of(f) if r["path"] and r["url"] == said[n]["page"])
             shutil.copyfile(page["path"], Path(tmp, page["file"]))

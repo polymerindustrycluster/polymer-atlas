@@ -43,8 +43,8 @@ The searches for repeats are those of batches 1 to 3, run again on today's recor
 ## What changed in the shared scripts
 
 - `scripts/osha_plants/build.py` reads `FILED_NAMES.csv`, where a batch has one, and adds a name to a company when its plant loads.
-- `scripts/osha_plants/check.py` finds each reader's quote on the saved page again, and tests that a company gains only the names on its new plants' filings and that nothing else on any company changes, apart from the two columns that `scripts/derive_tier1.py` sets, which the rebuild compares byte for byte. It refuses a name that one reader doubts, that has one reading, three, or one by the builder's own family, an extra name, a missing one, a quote or page that is not the company's, and a phone number or email in a reading.
-- `scripts/osha_plants/pages.py` no longer reads a saved page that another website sent. No page that a loaded plant rests on was one.
+- `scripts/osha_plants/check.py` finds each reader's quote on the saved page again, and tests that a company gains only the names on its new plants' filings and that nothing else on any company changes, apart from the two columns that `scripts/derive_tier1.py` sets, which the rebuild compares byte for byte. It refuses a name that one reader doubts, that has one reading, three, or one by the builder's own family, an extra name, a missing one, a quote or page that is not the company's, and a phone number or email in a reading, by the rule that the add-records tool uses for quotes.
+- `scripts/osha_plants/pages.py` no longer reads a saved page that another website sent, by the merge check's own rule for one website. No page that a loaded plant rests on was one.
 
 ## Replay
 

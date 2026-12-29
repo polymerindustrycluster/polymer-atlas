@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import build as B
+from check_evidence_binding import website_domain_matches
 
 COLUMNS = ("id", "makes", "place", "street", "zips", "other_street", "makes_sha256", "place_sha256")
 PROVENANCE = ("file", "url", "final_url", "read_on", "http_status", "bytes", "sha256")
@@ -55,9 +56,11 @@ def fetch(a):
 
 
 def stayed(row):
-    """Whether the answer came from the website that was asked: a page that another website sent proves nothing about this one."""
-    asked, sent = (B.A.domain_key(row[k]) for k in ("url", "final_url"))
-    return bool(asked and sent) and (("." + sent).endswith("." + asked) or ("." + asked).endswith("." + sent))
+    """Whether the answer came from the website that was asked, by the merge check's rule: a page that another website sent proves nothing about this one."""
+    try:
+        return website_domain_matches(row["final_url"], row["url"])
+    except ValueError:   # no address, or not a plain one
+        return False
 
 
 def rows_of(folder):
