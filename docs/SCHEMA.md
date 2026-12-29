@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.14 — 2026-12-28 (§4.13 says what may show that a plant belongs to another company than the one the Atlas gives).
+**Version:** v1.24.15 — 2026-12-28 (§4.13 lets a page on an owner's own website show that it owns a company).
+
+Previous: v1.24.14 — 2026-12-28 (§4.13 says what may show that a plant belongs to another company than the one the Atlas gives).
 
 Previous: v1.24.13 — 2026-12-27 (§4.13 lets an owner's yearly SEC subsidiary list show that it owns a company).
 
@@ -2501,6 +2503,14 @@ the list holding text and belonging to one line. A page that speaks of joint ven
 not always mark a joint venture, and it can be older than a sale. So the second family's reading in `BINDING_PROOF.csv` must also find no shared ownership and no later sale. A list does not show which subsidiary holds which: the link
 goes to the owner that filed it, and only where the base record names no owner, in `parent_org_id` or by another name in `ultimate_parent_name`. It never replaces an owner.
 
+**A page on the owner's own website [v1.24.15]** ([owner ruling 2026-12-28](../DECISIONS.md#2026-12-28--owner-rulings-an-owners-own-website-as-proof-and-osha-names-for-companies-we-hold), "Yes, with a sale check"). Such a page may show that the
+owner holds a company, where the company's own website does not. The row is `parent` on an organization, class `own_site`, and `claim_detail` is `parent_org_id <the owner's id>; quote: <words of the page>`. The gate asks for all of these: the Atlas held both
+companies before the change; the page is on the website that the owner's record held before the change and still holds; an Internet Archive copy from the two years before `observed_date`; a quote of whole words that prints, word after word, a name the company's record held before the change, and that speaks of no joint venture, part share, stake, shareholder or affiliate;
+the company's own website unchanged; and no other owner on the record, before the change or after it. The link never replaces an owner. The second family's reading in `BINDING_PROOF.csv` must find that the page shows ownership now, not a brand it sells or a company it sold, and that the
+name on the page is the company's whole name, not the start of a longer one ("Acme Polymer" in "Acme Polymer Coatings").
+*What the gate cannot see.* A page can still list a company that was sold, so the batch searches the web for a later sale and a company in between, and keeps what it searched and found. Both reviews look again. Where the company's own record holds a page on the owner's website, the row takes the ordinary own-site route, and the
+batch and the reviews apply the same conditions.
+
 **A held plant under the wrong company [v1.24.14]** ([owner rulings 2026-12-28](../DECISIONS.md#2026-12-28--owner-rulings-a-plant-under-the-wrong-company-and-gaps-in-a-checking-script)). A change of `org_id` that puts a plant the Atlas already holds under
 another company needs `parent` rows on the plant itself, and two sources may carry them. (A plant that follows its company's record into a join of repeats changes no company.) Both ask that the Atlas held the new company before the change. The plant's street, city and state stay as they were, so a move never swaps one plant for another. Any other government
 filing or registry line, alone, no longer passes as `parent` on a plant that changes company.
@@ -4174,3 +4184,6 @@ unchanged.
 
 - **v1.24.14 — 2026-12-28 (owner rulings 2026-12-28, "Yes, its own page" and "Yes, three years in a row").** §4.13 says what may show that a plant the Atlas holds belongs to another company: a page of that company that prints the plant's address, or its
   three latest OSHA Form 300A filings in a row for the street. No vocabulary, column or data row changes.
+
+- **v1.24.15 — 2026-12-28 (owner ruling 2026-12-28, "Yes, with a sale check").** §4.13 lets a page on the owner's own website show that it owns a company the Atlas holds. No vocabulary, column or data row changes. A second ruling of that day, on OSHA
+  filings that give a held company another name, waits for its own change to the gate.
