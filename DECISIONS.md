@@ -1785,3 +1785,23 @@ The page `directory.html` (owner ruling 2026-11-23) had a use check on 2026-12-2
 - **Why:** both checks read the same pages. On PR #798 an outage at archive.org failed the one in `validate` (131 of 432
   evidence rows got no answer), while `binding-gate` passed on the same commit.
 - **Decided by:** the repo owner, multiple choice, 2026-12-29 ("Drop the early one (Recommended)").
+
+
+## 2026-12-29 · Owner rulings: one row for each fact, and what follows from it
+
+John asked for a database structure that is easy for agents to use and follows good practice. Asked as multiple choice after a trial at full size.
+
+1. **Master copy: "Files first, and build for dolt too".** The files on GitHub stay the master copy. The structure must be ready to move to Dolt, a database with branches and merges, if John decides that later.
+2. **Releases: "Yes, but daily".** The public site will be published once a day, and that release will read the archived pages. This comes in its own pull request; until then nothing about publishing changes.
+3. **The five rules: "Approve all five (Recommended)".**
+   - *Where facts live.* Processes, materials, markets and certificates move to `data/facts/`, one row for each value and source. One command fills the old tables from them.
+   - *Proof.* Every fact says how it is proven: quoted, listed, mentioned or unproven. A new value must be quoted, with its source.
+   - *Ids.* A fact's id is made from what it says, so two batches can never take the same number. Old numbers stay.
+   - *Order and words.* The order of values means nothing. Words that are not on the list go in the notes.
+   - *Removal.* Taking a fact out needs a written reason.
+
+   The owner was told the cost: people who download the raw company table from GitHub no longer see these four columns in it. The website and its downloads keep them.
+
+The rules take effect with the pull request that moves the facts. It changes AGENTS.md and SCHEMA. The checks that can read the new files come before it.
+
+**Decided by:** the repo owner, in session, 2026-12-29 (ATLAS-87).

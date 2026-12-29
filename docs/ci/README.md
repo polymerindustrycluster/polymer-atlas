@@ -3,6 +3,9 @@
 The workflows are live in `.github/workflows/`. Edit them there; there is no second copy.
 
 - **`validate.yml`** runs on every pull request and every push to `main`:
+  - `scripts/facts.py check`: every fact in `data/facts/` obeys `scripts/facts.sql`. `fill` then writes the facts into the
+    tables for `validate.py`, the tests and the SQLite build, and `strip` takes them out for the guards, which read what is
+    committed (since 2026-12-29);
   - `scripts/validate.py`;
   - the personal-account URL guard on `tasks/` and `docs/` (`scripts/check_account_urls.py`, since 2026-11-19);
   - the row-loss guard;
