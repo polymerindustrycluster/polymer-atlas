@@ -8,6 +8,7 @@ filers   reads OSHA's files again and writes filers.csv: each plant's OSHA estab
 collect  reads the checked lanes, finds each plant's OSHA filings, asks the Census geocoder, and saves checked.csv, filings.csv, geo_request.csv,
          geo_response.csv, sources.csv and INPUTS.sha256 in this folder. It and filers are the only steps that read files outside the repository.
 trim     writes checked.csv from the full readings, which stay in the private store: a page's words are published only where they were found again on the saved page.
+         A batch with FILED_NAMES.csv (SCHEMA 4.13, v1.24.16) also gives a held company the filed name that two readers of other model families called its own.
 mint     reads only this folder and a data directory, and writes packet.csv, holds.csv, evidence_rows.csv and site_rows.csv; --apply also adds the
          rows to the data directory. The evidence gate itself judges every row, and a plant with any row that does not pass is held whole."""
 import argparse
@@ -35,7 +36,8 @@ TASKS = ROOT / "tasks"
 BATCH = json.loads((HERE / "batch.json").read_text(encoding="utf-8"))
 sys.path[:0] = [str(ROOT / "scripts")]
 import atlas as A  # noqa: E402
-from check_evidence_binding import Index, ita_citation, ita_entry_result, ita_prints, judge, strict_filing_verdict  # noqa: E402
+import batch_check as C  # noqa: E402
+from check_evidence_binding import Index, family_of_text, ita_citation, ita_entry_result, ita_prints, judge, strict_filing_verdict  # noqa: E402
 
 csv.field_size_limit(10**9)
 for slow in ("street_key", "name_key", "squash", "notes_candidate_key", "domain_key"):   # the same strings are keyed for every candidate
@@ -46,6 +48,7 @@ AS_OF = date.fromisoformat(BUILT)
 STORE_DIR = "raw/osha/2026-11-22-archive-snapshot/raw/ita/"
 SEAL = TASKS / "pic18-size-10yr-2026-11-23/INPUTS.sha256"
 NAMED = HERE / "names.csv"   # a second model family's reading of the filed names, for a batch that has plants filed under another name
+READINGS = HERE / "FILED_NAMES.csv"   # two readings of each filed name that a held company does not go by yet, for a batch that has such plants
 VISITS = TASKS / "osha-spine-2026-11-01/establishments.csv"   # OSHA inspections already in the repository, to 2026-10-30
 LABEL = re.compile(r"\b(?:warehouse|distribution|office|offices|headquarters|hq|corporate)\b", re.I)
 FIPS = TASKS / "census-geocode-2026-11-16/counties.txt"
@@ -454,11 +457,26 @@ def choose(rows, held):
     return (now[0], "") if A.name_key(now[0]["company_name"]) in held else (None, "filed_name_not_on_the_company_record")
 
 
-class Atlas:
-    """The held records, indexed the ways a repeat can hide."""
+def agreed():
+    """{held company: the filed names that both of its readers called its own}."""
+    said = defaultdict(list)
+    for r in table(READINGS) if READINGS.exists() else ():
+        said[r["org_id"], r["filed_name"]].append(r["verdict"])
+    out = defaultdict(list)
+    for (oid, name), verdicts in said.items():
+        if verdicts == ["SAME", "SAME"]:
+            out[oid].append(name)
+    return out
 
-    def __init__(self, data):
+
+class Atlas:
+    """The held records, indexed the ways a repeat can hide. names: {company: the filed names it gets if its plant loads}."""
+
+    def __init__(self, data, names):
         self.tables = A.load_tables(data)
+        for r in self.tables["organizations"].rows:
+            if r["org_id"] in names:
+                r["trade_names"] = ";".join(filter(None, [r["trade_names"], *names[r["org_id"]]]))
         self.sites = {r["site_id"]: r for r in self.tables["sites"].rows}
         self.orgs = {r["org_id"]: r for _, r in A.org_rows(self.tables)}
         self.idx = Index(list(self.sites.values()), [r for r in self.tables["organizations"].rows], self.tables["ecosystem"].rows, self.tables["programs"].rows, self.tables["registry_links"].rows)
@@ -702,7 +720,7 @@ def settle(r, found, queued, filer, atlas, geo, counties, new, searched, reread,
 
 
 def mint(a):
-    atlas = Atlas(a.data)
+    atlas = Atlas(a.data, also := agreed())
     here = a.folder
     checked, found = table(here / "checked.csv"), defaultdict(list)
     for f in table(here / "filings.csv"):
@@ -788,6 +806,14 @@ def mint(a):
     write(a.out / "supplement_inspection.csv", ("record_id", "match_tier", "street_as_printed", "witness_date_latest"),   # an inspection later than the filing's year
           [dict(record_id=s["site_id"], match_tier="A", street_as_printed=visited[r["id"]][1], witness_date_latest=visited[r["id"]][0]) for s, (r, *_) in zip(sites, ready) if visited[r["id"]]])
     if a.apply:
+        gained = {(s["org_id"], f["company_name"]) for _, s, org, f, _ in ready if not org and f["company_name"] in also.get(s["org_id"], ())}   # only a plant that loads gives its company a name
+        for path in sorted(a.data.glob("organizations_*.csv")):
+            head, rows = C.table(path)
+            mine = [r for r in rows if any(oid == r["org_id"] for oid, _ in gained)]
+            for r in mine:
+                r["trade_names"] = ";".join(filter(None, [r["trade_names"], *sorted(n for oid, n in gained if oid == r["org_id"])]))
+            if mine:
+                C.write(path, head, rows)
         for state in sorted({s["state"] for s in sites}):
             mine = [s for s in sites if s["state"] == state]
             for t in ("sites", "evidence_sites"):   # a state's first plant creates its files (SCHEMA Appendix C, lazy creation)

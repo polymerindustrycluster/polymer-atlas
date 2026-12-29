@@ -17,6 +17,7 @@ from pathlib import Path
 
 import build as B
 import pages as P
+from batch_enrich import PHONE_NUM_RE, check_quote_privacy
 
 FILES = ("packet.csv", "holds.csv", "site_rows.csv", "organization_rows.csv", "evidence_rows.csv", "supplement_ita.csv", "supplement_inspection.csv", "dedupe.csv", "inclusion_rows.csv")
 INPUTS = ("checked.csv", "filings.csv", "filers.csv", "queued.csv", "geo_request.csv", "geo_response.csv", "reread.csv", "sources.csv", "batch.json")   # with VISITS and FIPS, all that build.py reads here
@@ -49,7 +50,7 @@ def inputs(store, folders):
     for f in folders:
         sealed(f)
     return [f"{h}  {name}" for _, name, h in B.sealed(store).values()] + [f"{digest(f / 'SHA256SUMS')}  raw/company-websites/{f.name}/SHA256SUMS" for f in folders] + [
-        f"{digest(p)}  {p.relative_to(B.ROOT)}" for p in (*(B.HERE / n for n in INPUTS), *[B.NAMED] * B.NAMED.exists(), B.VISITS, B.FIPS)]
+        f"{digest(p)}  {p.relative_to(B.ROOT)}" for p in (*(B.HERE / n for n in INPUTS), *[B.NAMED] * B.NAMED.exists(), *[B.READINGS] * B.READINGS.exists(), B.VISITS, B.FIPS)]
 
 
 def same_files(a, b):
@@ -69,7 +70,7 @@ def readings(checked, reread=()):
     require(len({r["id"] for r in checked}) == len(checked), "a plant is in the checked file twice")
     why = Counter(r["second_family_reason"] for r in checked if r["second_family"] == "VERIFIED")
     for r in checked:
-        require(not any(B.CONTACT.search(v) for k, v in r.items() if "url" not in k and "sha256" not in k), r["id"] + ": a phone number or email is in the file")
+        require(not any(B.CONTACT.search(v) or PHONE_NUM_RE.search(v) for k, v in r.items() if "url" not in k and "sha256" not in k), r["id"] + ": a phone number or email is in the file")
         require({r["owner"], r["note"], r["check_note"]} <= {"", B.REMOVED} and all(again.get(r["id"], {}).get(seen) == "found" or r[k] in ("", B.KEPT, f"{B.KEPT} {B.REMOVED}") for k, seen in B.SEEN), r["id"] + ": a page's words or a reader's notes are published")
         require(r["verdict"] in GRAMMAR, r["id"] + ": the verdict is outside the grammar")
         require(r["verdict"] == "VERIFIED" or r["fact"], r["id"] + ": a verdict without its fact")
@@ -162,6 +163,40 @@ def renamed(packet, evidence, orgs, names, reread, checked):
     return n
 
 
+def quotes(readings, orgs, folders):
+    """Each reader's quote stands on a saved page of the company's own website, and no reading holds a phone number or email."""
+    saved = {r["url"]: r for f in folders for r in P.rows_of(f) if r["path"]}
+    for r in readings:
+        require(not any(check_quote_privacy(v) for k, v in r.items() if k != "page"), r["filed_name"] + ": a phone number or email is in the reading")
+        own, page = B.A.domain_key(orgs[r["org_id"]]["website"]), B.A.domain_key(r["page"])
+        require(own and (page == own or page.endswith("." + own)), r["filed_name"] + ": the reading is not of the company's own website")
+        require(len(r["quote"]) >= 20 and r["page"] in saved and r["quote"] in P.text_of(saved[r["page"]]), r["filed_name"] + ": the quote is not on the saved page")
+
+
+def gained(readings, packet, evidence, before, after):
+    """A held company gains only the names on the filings of its new plants, each read as its own by OpenAI and Google, and nothing else about it changes (owner ruling 2026-12-28; SCHEMA 4.13, v1.24.16).
+
+    The two columns that derive_tier1.py sets may change where the company gains a plant: main() rebuilds their values and compares every byte."""
+    said, want = defaultdict(list), defaultdict(set)
+    for r in readings:
+        said[r["org_id"], r["filed_name"]].append((B.family_of_text(r["reader_family"]), r["verdict"]))
+    names = lambda o: [n for n in o["trade_names"].split(";") if n]
+    for p in packet:
+        if p["new_org"]:
+            continue
+        name = re.search(r"company_name: (.*?); establishment_name: ", next(e["claim_detail"] for e in evidence if e["record_id"] == p["site_id"]))[1]
+        if B.A.name_key(name) not in {B.A.name_key(n) for n in (before[p["org_id"]]["legal_name"], *names(before[p["org_id"]]))}:
+            require(sorted(said[p["org_id"], name]) == [("google", "SAME"), ("openai", "SAME")], p["site_id"] + ": two readers did not call the filed name this company's own")
+            want[p["org_id"]].add(name)
+    plants_of = {p["org_id"] for p in packet}
+    for oid, o in before.items():
+        now = after.get(oid, {})
+        derived = {k: now.get(k) for k in ("tier1_qualifier", "tier1_qualifier_basis")} if oid in plants_of else {}
+        named = {"trade_names": ";".join(names(o) + sorted(want[oid]))} if want.get(oid) else {}
+        require(now == o | derived | named, oid + ": the company's record changed in another way")
+    return sum(map(len, want.values()))
+
+
 def filed(evidence, store):
     """Each cited row, read again from OSHA's file by its place in it."""
     files, want = {name: path for path, name, _ in B.sealed(store).values()}, defaultdict(dict)
@@ -228,12 +263,34 @@ def planted(packet, sites, evidence, checked, held, orgs, reread):
     page = next(n for n, r in enumerate(reread) if r["id"] == p["id"])
     for label, new in (("do not bear out", dict(place="not_on_page")), ("do not bear out", dict(makes="page_not_read")), ("do not bear out", dict(other_street="yes")), ("another ZIP", dict(street="shown", zips="99999"))):
         refuse(label, plants, packet, sites, evidence, checked, held, orgs, swap(reread, page, **new))
-    refuse("do not bear out", plants, packet, sites, evidence, checked, held, orgs, reread[:page] + reread[page + 1:])
-    refuse("which plant in town", plants, packet, sites, evidence, checked, held, orgs, swap(reread, page, street=""), [r | {"other_in_town": "9 elm"} if r["id"] == p["id"] else r for r in B.table(B.HERE / "filers.csv")])
+    towns = lambda other: [r | {"other_in_town": other} if r["id"] == p["id"] else r for r in B.table(B.HERE / "filers.csv")]
+    refuse("do not bear out", plants, packet, sites, evidence, checked, held, orgs, reread[:page] + reread[page + 1:], towns(""))
+    refuse("which plant in town", plants, packet, sites, evidence, checked, held, orgs, swap(reread, page, street=""), towns("9 elm"))
     refuse("not the readers'", plants, swap(packet, 0, place_quote="Visit our plant"), sites, evidence, checked, held, orgs, reread)
     refuse("county of another state", plants, packet, swap(sites, 0, county="Maui" if s["state"] != "HI" else "Summit"), evidence, checked, held, orgs, reread)
     refuse("office or warehouse", plants, packet, sites, [e | {"claim_detail": re.sub(r"establishment_name: .*?; address:", "establishment_name: Acme Warehouse; address:", e["claim_detail"])} if e["record_id"] == s["site_id"] else e for e in evidence], checked, held, orgs, reread)
-    n = next(n for n, p in enumerate(packet) if p["new_org"])   # the new companies' own rules
+    if orgs:
+        planted_companies(packet, sites, evidence, checked, held, orgs, reread)
+    if len(sites) > 1:
+        refuse("two new plants at one address", plants, packet, swap(sites, 1, street_address=s["street_address"], zip=s["zip"]), evidence, checked, held, orgs, [r | {"zips": ""} if r["id"] == packet[1]["id"] else r for r in reread])
+    for label, new in (("no second reader", dict(check="dev")), ("no second reader", dict(check="")), ("phone number or email", dict(note="call 330-555-0100")), ("phone number or email", dict(note="call 3305550100")), ("phone number or email", dict(quote="write to sales@example.com")), ("placeholder reading", dict(second_family_reason="dev")), ("outside the grammar", dict(verdict="plant")), ("without its fact", dict(verdict="REJECT", fact="")), ("notes are published", dict(note="The plant manager said so."))):
+        refuse(label, readings, swap(checked, mine, **new))
+    refuse("placeholder reading", readings, [r | dict(second_family="VERIFIED", second_family_reason="The page says that it makes this here.") if r["verdict"] == "VERIFIED" else r for r in checked] + [
+        checked[mine] | dict(id=f"X{n}", second_family_reason="The page says that it makes this here.") for n in range(4)], reread + [{"id": f"X{n}", "makes": "found", "place": "found"} for n in range(4)])
+    refuse("notes are published", readings, checked, swap(reread, page, place="page_not_read"))
+    refuse("notes are published", readings, checked, swap(reread, page, makes="not_on_page"))
+    unread = [r for r in reread if r["id"] != p["id"]]   # as if no script had found its quotes on a page
+    blank = {k: "" for k, _ in B.SEEN}
+    readings(swap(checked, mine, **blank), unread)
+    for verdict in sorted(GRAMMAR):
+        for k in blank:
+            refuse("notes are published", readings, swap(checked, mine, **blank | {"verdict": verdict, "fact": "x", k: "We make plastic parts here."}), unread)
+
+
+def planted_companies(packet, sites, evidence, checked, held, orgs, reread):
+    """The new companies' own rules."""
+    swap = lambda rows, i, **new: [r | new if n == i else r for n, r in enumerate(rows)]
+    n = next(n for n, p in enumerate(packet) if p["new_org"])
     lone = {"org_id": packet[n]["org_id"]}
     first_org = next(i for i, o in enumerate(orgs) if o["org_id"] == lone["org_id"])
     refuse("packet does not name", plants, swap(packet, n, new_org=""), sites, evidence, checked, held, orgs, reread)
@@ -247,20 +304,6 @@ def planted(packet, sites, evidence, checked, held, orgs, reread):
     refuse("head office or website", plants, packet, sites, evidence, checked, held, swap(orgs, first_org, hq_state="OH"), reread)
     refuse("outside the batch", plants, packet, sites, [e for e in evidence if e["record_id"] != lone["org_id"]], checked, held, orgs, reread)
     refuse("missing or doubled", plants, packet, sites, [e for e in evidence if (e["record_id"], e["claim_type"]) != (lone["org_id"], "scope")], checked, held, orgs, reread)
-    if len(sites) > 1:
-        refuse("two new plants at one address", plants, packet, swap(sites, 1, street_address=s["street_address"], zip=s["zip"]), evidence, checked, held, orgs, [r | {"zips": ""} if r["id"] == packet[1]["id"] else r for r in reread])
-    for label, new in (("no second reader", dict(check="dev")), ("no second reader", dict(check="")), ("phone number or email", dict(note="call 330-555-0100")), ("phone number or email", dict(quote="write to sales@example.com")), ("placeholder reading", dict(second_family_reason="dev")), ("outside the grammar", dict(verdict="plant")), ("without its fact", dict(verdict="REJECT", fact="")), ("notes are published", dict(note="The plant manager said so."))):
-        refuse(label, readings, swap(checked, mine, **new))
-    refuse("placeholder reading", readings, [r | dict(second_family="VERIFIED", second_family_reason="The page says that it makes this here.") if r["verdict"] == "VERIFIED" else r for r in checked] + [
-        checked[mine] | dict(id=f"X{n}", second_family_reason="The page says that it makes this here.") for n in range(4)], reread + [{"id": f"X{n}", "makes": "found", "place": "found"} for n in range(4)])
-    refuse("notes are published", readings, checked, swap(reread, page, place="page_not_read"))
-    refuse("notes are published", readings, checked, swap(reread, page, makes="not_on_page"))
-    unread = [r for r in reread if r["id"] != p["id"]]   # as if no script had found its quotes on a page
-    blank = {k: "" for k, _ in B.SEEN}
-    readings(swap(checked, mine, **blank), unread)
-    for verdict in sorted(GRAMMAR):
-        for k in blank:
-            refuse("notes are published", readings, swap(checked, mine, **blank | {"verdict": verdict, "fact": "x", k: "We make plastic parts here."}), unread)
 
 
 def refuse(label, test, *args):
@@ -341,6 +384,8 @@ def main():
         subprocess.run(["tar", "-x", "-C", tmp], input=git("archive", a.base, "data"), check=True)
         data = Path(tmp, "data")
         held = [r for f in sorted(data.glob("sites_*.csv")) for r in B.table(f)]
+        companies = lambda folder: {r["org_id"]: r for f in sorted(folder.glob("organizations_*.csv")) for r in B.table(f)}
+        before = companies(data)
         own = {n: B.table(B.HERE / n) if (B.HERE / n).exists() else [] for n in FILES}
         shutil.copyfile(B.HERE / "filings.csv", Path(tmp, "filings.csv"))
         B.filers(argparse.Namespace(store=a.store, folder=Path(tmp)))
@@ -413,6 +458,36 @@ def main():
         refuse("the names that names.csv says", names_say, [by[far["id"]] | {"on_page": "Big Parent Corp"}], checked, a.pages)
         refuse("not on the company's record", renamed, batch[0], batch[2], [o | {"trade_names": ""} if o["org_id"] == far["org_id"] else o for o in batch[5]], names, reread, checked)
         refuse("a name that nobody read", renamed, batch[0], batch[2], [o | {"trade_names": o["trade_names"] + ";Big Parent Corp"} if o["org_id"] == far["org_id"] else o for o in batch[5]], names, reread, checked)
+    said, after = B.table(B.READINGS) if B.READINGS.exists() else [], companies(B.ROOT / "data")
+    quotes(said, before, a.pages)
+    more = gained(said, batch[0], batch[2], before, after)
+    if more:
+        oid = next(p["org_id"] for p in batch[0] if before.get(p["org_id"], after[p["org_id"]])["trade_names"] != after[p["org_id"]]["trade_names"])
+        n = next(n for n, r in enumerate(said) if r["org_id"] == oid and r["filed_name"] in after[oid]["trade_names"].split(";"))
+        other = next(o for o in before if o not in {p["org_id"] for p in batch[0]} and before[o]["tier1_qualifier"] != "national_footprint")   # a company with no new plant
+        swap = lambda **new: [r | new if i == n else r for i, r in enumerate(said)]
+        change = lambda **new: after | {oid: after[oid] | new}
+        for label, rows, now in (("two readers did not", swap(verdict="UNSURE"), after), ("two readers did not", said[:n] + said[n + 1:], after), ("two readers did not", swap(reader_family="Claude (Anthropic)"), after), ("two readers did not", [*said, said[n]], after),
+                                 ("changed in another way", said, change(trade_names=after[oid]["trade_names"] + ";Big Parent Corp")), ("changed in another way", said, change(trade_names=before[oid]["trade_names"])), ("changed in another way", said, change(website="https://example.com")),
+                                 ("changed in another way", said, after | {other: after[other] | {"tier1_qualifier": "national_footprint"}})):
+            refuse(label, gained, rows, batch[0], batch[2], before, now)
+        refuse("not on the saved page", quotes, swap(quote=said[n]["quote"] + " and more"), before, a.pages)
+        refuse("company's own website", quotes, swap(page="https://example.com/about"), before, a.pages)
+        for column, contact in (("reason", "someone@example.com"), ("quote", "someone@example.com"), ("reason", "330-555-0100"), ("reason", "3305550100"), ("reason", "(330)555-0100"), ("filed_name", "(330)5550100")):
+            refuse("a phone number or email", quotes, swap(**{column: f"{said[n][column]} Call {contact}"}), before, a.pages)
+        ask = lambda url, sent: P.stayed({"url": url, "final_url": sent})
+        require(ask("http://acme.com/a", "https://www.acme.com/b") and ask("https://www.acme.com/", "https://acme.com/") and not any(ask(*pair) for pair in (
+            ("https://acme.wordpress.com/", "https://wordpress.com/"), ("https://acme.wordpress.com/", "https://other.wordpress.com/"), ("https://acme.com/", "https://acme.com.example.com/"), ("https://acme.com/", ""))), "a planted redirect passed")
+        with tempfile.TemporaryDirectory() as tmp:   # the same page, once as sent by the company's website and once by another
+            page = next(r for f in a.pages for r in P.rows_of(f) if r["path"] and r["url"] == said[n]["page"])
+            shutil.copyfile(page["path"], Path(tmp, page["file"]))
+            for sent in (page["final_url"], "https://example.com/"):
+                with Path(tmp, "PROVENANCE.tsv").open("w", newline="") as f:
+                    csv.writer(f, delimiter="\t", lineterminator="\n").writerows([P.PROVENANCE, [{**page, "final_url": sent}[k] for k in P.PROVENANCE]])
+                if sent == page["final_url"]:
+                    quotes([said[n]], before, [Path(tmp)])
+                else:
+                    refuse("not on the saved page", quotes, [said[n]], before, [Path(tmp)])
     text = (B.HERE / "README.md").read_text(encoding="utf-8")
     require(f"**{len(batch[0])} plants**" in text and f"{len({p['org_id'] for p in batch[0]})} companies" in text and f"{len(batch[2])} evidence rows" in text, "README.md gives other counts")
     n = next(n for n, e in enumerate(batch[2]) if e["claim_type"] == "code")
@@ -421,7 +496,7 @@ def main():
     refuse("misses a filing", complete, batch[0][:1], [r | {"row": "0"} if r["id"] == batch[0][0]["id"] else r for r in filings], a.store)
     for label, old, new in (("industry code or size", "naics_primary \\d+", "naics_primary 326999"), ("quote is not OSHA's", "$", "9")):
         refuse(label, filed, [batch[2][n] | {"claim_detail": re.sub(old, new, batch[2][n]["claim_detail"])}], a.store)
-    print("PASS", len(batch[0]), "plants,", len({p["org_id"] for p in batch[0]}), "companies,", len(batch[2]), "evidence rows; OSHA's rows and", len(reread), "plants' pages read again;", named, "plants filed under another name")
+    print("PASS", len(batch[0]), "plants,", len({p["org_id"] for p in batch[0]}), "companies,", len(batch[2]), "evidence rows; OSHA's rows and", len(reread), "plants' pages read again;", named, "new companies filed under another name;", more, "names added to held companies")
 
 
 if __name__ == "__main__":

@@ -67,6 +67,7 @@ SIZED = ROOT / "tasks/sized-plant-activity-2026-12-25"
 NEW_PLANTS = ROOT / "tasks/osha-plants-1-2026-12-27"
 NEW_PLANTS_2 = ROOT / "tasks/osha-plants-2-2026-12-27"
 NEW_PLANTS_3 = ROOT / "tasks/osha-plants-3-2026-12-27"
+NEW_PLANTS_4 = ROOT / "tasks/osha-plants-4-2026-12-28"
 DEFAULTS = {
     "inspection": (
         (INSPECTION, "b0539e3ffe75d70c63b7050f86de01e61ac4bcede4ef8236ec528b170ca4acbf"),
@@ -83,6 +84,7 @@ DEFAULTS = {
         (NEW_PLANTS / "supplement_ita.csv", "b441829a206c2a96e9edab7f1e14d18fb0cf42386fd8acc8069f4e43812be603"),
         (NEW_PLANTS_2 / "supplement_ita.csv", "7e6058ce3f6dd884c0214f4f267b22db1961d08682c6717231ed0c697b9863d2"),
         (NEW_PLANTS_3 / "supplement_ita.csv", "9ac693c7b03c9bdd767f60a2944a3fa6d55339fef3a119bc3c0cf725d73f1dc8"),
+        (NEW_PLANTS_4 / "supplement_ita.csv", "da6c348b1cc50beed4cc42f799b60adef7aec4de477a032dd70f8669bffdb603"),
     ),
 }
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")

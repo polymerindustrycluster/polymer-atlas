@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import build as B
+from check_evidence_binding import website_domain_matches
 
 COLUMNS = ("id", "makes", "place", "street", "zips", "other_street", "makes_sha256", "place_sha256")
 PROVENANCE = ("file", "url", "final_url", "read_on", "http_status", "bytes", "sha256")
@@ -54,9 +55,17 @@ def fetch(a):
     print(len(log), "pages asked,", sum(not r[0] for r in log), "did not answer:", sorted({urlsplit(r[1]).netloc for r in log if not r[0]}))
 
 
+def stayed(row):
+    """Whether the answer came from the website that was asked, by the merge check's rule: a page that another website sent proves nothing about this one."""
+    try:
+        return website_domain_matches(row["final_url"], row["url"])
+    except ValueError:   # no address, or not a plain one
+        return False
+
+
 def rows_of(folder):
     with (folder / "PROVENANCE.tsv").open(newline="") as f:
-        return [r | {"path": folder / r["file"] if r["file"] else None} for r in csv.DictReader(f, delimiter="\t")]
+        return [r | {"path": folder / r["file"] if r["file"] and stayed(r) else None} for r in csv.DictReader(f, delimiter="\t")]
 
 
 squeeze = lambda s: re.sub(r"\W+", "", html.unescape(html.unescape(s))).lower()

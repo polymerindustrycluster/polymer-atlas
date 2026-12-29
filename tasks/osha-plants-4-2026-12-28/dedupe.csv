@@ -1,0 +1,25 @@
+id,query_domain,query_name,query_street,query_city,query_state,query_zip,stop_at_step,hits
+ITA-0051,https://fabexco.com/,Fabricated Extrusion Company,4852 South 138th Road,Bolivar,MO,65613,1,step 1: ORG-007425; step 2: ORG-007425; step 4: ORG-004913
+ITA-0098,https://www.finzerroller.com/,"Finzer Roller, Inc.",880 W Thorndale Ave,Itasca,IL,60143,2,step 2: ORG-002709
+ITA-0100,https://www.finzerroller.com/,"Finzer Roller, Inc.",300 E Lincoln Street,Searcy,AR,72143,2,step 2: ORG-002709
+ITA-1014,https://www.jonesplastic.com/,Jones Plastic & Engineering (Camden Plastics),470 Benton Industrial Park Road,Camden,TN,38320,1,step 1: ORG-008204; step 5: SITE-011757
+ITA-1016,https://nationalmanufacturing.group/location/great-lakes-composite/,Great Lakes Composite,401 S Delaney Road,Owosso,MI,48867,1,step 1: ORG-007026; step 2: ORG-007026
+ITA-1132,https://www.ptaplastics.com/,PTA Plastics,7350 Dry Creek Parkway,Longmont,CO,80503,1,step 1: ORG-004994; step 2: ORG-004994; step 5: SITE-006271
+ITA-1211,https://www.orafol.com,ORAFOL Americas Inc.,320 Barnes Rd,Wallingford,CT,06492,1,step 1: ORG-003996; step 2: ORG-003996; step 5: SITE-004537; step 5: SITE-005194
+ITA-1265,https://homelandvinyl.com/,"Homeland Vinyl Products, Inc.",4027 Forsyth Road,Winter Park,FL,32792,1,step 1: ORG-005044; step 2: ORG-005044; step 4: ORG-006237; step 5: SITE-006352; step 5: SITE-012861; step 5: SITE-020040
+ITA-1342,https://redlineplastics.com/,Redline Plastics,300 Fisher Dr.,Hartwell,GA,30643,1,step 1: ORG-003670; step 2: ORG-003670; step 5: SITE-004093
+ITA-1375,https://greif.com,Lee Container,275 Chambers Drive,Homerville,GA,31634,1,step 1: ORG-001824; step 2: ORG-001824
+ITA-1476,https://www.directpackinc.com,"Direct Pack, Inc.",612 Airport rd.,Rockingham,NC,28379,1,step 1: ORG-003471; step 2: ORG-003471
+ITA-1545,https://www.mantaline.com/,Mantaline Corporation,6969 Constance Ave,Hiram,OH,44234,1,step 1: ORG-000077; step 2: ORG-000077; step 5: SITE-000077; step 5: SITE-003471; step 5: SITE-004605
+ITA-1736,https://4peabody.com/,Peabody Engineering,13435 Estelle Street,Corona,CA,92879,1,step 1: ORG-003663; step 2: ORG-003663; step 5: SITE-004085
+ITA-1831,https://centurymold.com/,Century Mold,512 Tarpley Shop Rd,Pulaski,TN,38478,1,step 1: ORG-000727; step 2: ORG-000727; step 5: SITE-000786
+ITA-2548,https://www.placon.com,Placon,2901 Oakland Ave,Elkhart,IN,46517,1,step 1: ORG-007101; step 2: ORG-007101; step 5: SITE-010483; step 5: SITE-020048; step 5: SITE-010151
+ITA-2588,https://www.greif.com/,Greif,150 East North Street,Bradley,IL,60915,1,step 1: ORG-001824; step 2: ORG-001824
+ITA-2591,https://www.greif.com/,Greif,1413 S. University Drive,Nacogdoches,TX,75961,1,step 1: ORG-001824; step 2: ORG-001824
+ITA-2720,https://www.brentwoodindustries.com/,Brentwood Industries,118 Brentwood Dr,Hope,AR,71801,1,step 1: ORG-002629; step 2: ORG-002629; step 5: SITE-006078
+ITA-2929,https://www.addmangroup.com/forecast3d/,ADDMAN (formerly Forecast 3D),2221 Rutherford Rd,Carlsbad,CA,92008,1,step 1: ORG-007812
+ITA-2992,https://atalys.com/,Atalys,6966 US Hwy. 220 S Alt,Asheboro,NC,27205,1,step 1: ORG-000686; step 2: ORG-000686
+ITA-3034,https://www.spilltech.com/,SpillTech Environmental,1627 O'Donoghue Street,Mobile,AL,36615,2,step 2: ORG-006218
+ITA-3104,https://www.koller-craft.com,Koller Craft,2620 E Meighan Blvd,Gadsden,AL,35903,1,step 1: ORG-009013; step 2: ORG-009013
+ITA-3246,https://www.clayens.com,Clayens,1609 Industrial Road,Greeneville,TN,37745,1,step 1: ORG-006124; step 2: ORG-006124
+ITA-3248,https://www.clayens.com,Clayens,1189 Anvil Road,Machesney Park,IL,61115,1,step 1: ORG-006124; step 2: ORG-006124
