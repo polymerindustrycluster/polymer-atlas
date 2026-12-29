@@ -9,7 +9,7 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
   - on pull requests, the provenance step of `scripts/check_evidence_binding.py`, as early feedback: `validate` runs the
     PR's own copy of the checker. The binding gate itself runs once, as the required check `binding-gate`
     (`pr-rules.yml`): `main`'s checker with `--tree <PR checkout>`. `validate` ran it too until 2026-12-29 (owner
-    ruling); every archived page was read twice, and an outage at archive.org could stop a batch that the gate had passed.
+    ruling); every archived page was read twice, and an outage at archive.org could stop a batch that the gate passes.
     - **The gate is a floor, not proof** (owner ruling 2026-11-22, "strict floor, then merge"). PASS means every
       mechanical leg matched positively. Admitting a data PR still needs two model families reading its rows. A
       counterexample found after merge becomes a test and a fix as a follow-up.

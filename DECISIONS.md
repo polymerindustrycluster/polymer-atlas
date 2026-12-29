@@ -1782,6 +1782,6 @@ The page `directory.html` (owner ruling 2026-11-23) had a use check on 2026-12-2
 
 - **Ruling:** the `validate` check no longer runs the binding gate on a pull request's evidence rows. The required
   check `binding-gate` still does, with `main`'s checker, and reads every archived page.
-- **Why:** both checks read the same pages. An outage at archive.org failed the one in `validate` on PR #798 (131 of
-  432 pages did not answer) after `binding-gate` had passed.
+- **Why:** both checks read the same pages. On PR #798 an outage at archive.org failed the one in `validate` (131 of 432
+  evidence rows got no answer), while `binding-gate` passed on the same commit.
 - **Decided by:** the repo owner, multiple choice, 2026-12-29 ("Drop the early one (Recommended)").
