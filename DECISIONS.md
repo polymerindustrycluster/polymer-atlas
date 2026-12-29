@@ -1770,7 +1770,7 @@ Asked as multiple choice. The text after each quoted answer is a summary.
    told the risk: a page can still list a company that was sold. SCHEMA v1.24.15.
 2. **OSHA filings under another name, for companies the Atlas holds: "Yes, two AIs must agree (Recommended)".** Up to 38 plants wait because the filing names the company differently, such as "Lee Container" for Greif. They may enter, at the lowest grade,
    when two AIs agree from the company's own website that it is the same company. Their readings are saved for the merge check. The owner was told the risk: a parent's name could land on a subsidiary's plant. The evidence gate must learn this
-   in its own pull request first.
+   in its own pull request first. (Added later on 2026-12-28: that pull request brings SCHEMA v1.24.16.)
 
 **Decided by:** the repo owner, in session, 2026-12-28.
 

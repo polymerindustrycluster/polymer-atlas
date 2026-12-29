@@ -49,6 +49,7 @@ judge_ita_company checks the form and holds a row whose establishment field may 
 New plants and companies on a Form 300A filing (SCHEMA §4.13, v1.24.6, v1.24.10, v1.24.11): ita_entry_result reads the base and the head revision. A plant new in
 the PR may rest on `company_name` for existence, address, code, liveness and scope (the industry code as filed); a company new in the PR may rest on the same field of the filing for
 one of its new plants (each plant has its own filing), in any state, at tier C or U with every hq_ field blank. Scope also needs readings of the company's website, which the gate cannot see: the batch keeps them.
+A new plant of a company held already whose filing uses a name that the base does not hold (SCHEMA §4.13, v1.24.16) needs two readings in tasks/<folder>/FILED_NAMES.csv: filed_name_problem.
 A held plant that changes company (SCHEMA §4.13, v1.24.14): moved_plant_page_problem lets a page of the new company that prints the plant's address carry
 its `parent` and `address` rows; ita_move_result and ita_move_years let its three latest Form 300A filings in a row, one `parent` row each, do the same.
 An owner's yearly subsidiary list (SCHEMA §4.13, v1.24.13): `parent` on an organization, source_ref the Exhibit 21 of the owner's Form 10-K on sec.gov, detail
@@ -894,7 +895,93 @@ def shares_street(site, addr, *indexes):
                for i in indexes for s in (i.sites[other] for other in i.street_sites(quote_street(addr)) - {site["site_id"]}))
 
 
-def ita_entry_result(ev, base_idx, idx, as_of=None):
+FILED_NAMES_COLS = ("org_id", "filed_name", "page", "quote", "verdict", "reason", "reader_family", "reader_date")
+
+
+LEGAL_WORDS = frozenset("""ab ag and as asa bv co company corp corporation cv gmbh inc incorporated kg kgaa kk lc liability limited llc lllp llp lp ltd nv oy oyj partnership pc plc pllc
+                        pte pty publiclimited sa sarl sas se spa srl""".split())
+
+
+@lru_cache(None)
+def plain_names(name):
+    """Every reading of a name with none, some or all of its legal words left out, without spaces: "Alder R&D L.P.", "Alder R&D LP" and "Alder R&D Limited Partnership"
+    share "alderrd". A guess at where the initials end would miss one of them. It only ever refuses, so two names are one when they share any reading."""
+    found, todo = set(), [tuple(name_key(name).split())]
+    while todo:
+        words = todo.pop()
+        if words and words not in found:
+            found.add(words)
+            todo += [words[:i] + words[j:] for i in range(len(words)) for j in range(i + 1, len(words) + 1) if "".join(words[i:j]) in LEGAL_WORDS]
+    return frozenset(map("".join, found))
+
+
+def name_of_another(name, oid, *indexes):
+    """"is_an_owners_name" or "held_by_another_company" when a recorded owner of oid, or any other company, goes by the name; else "". The company's own list of names clears nothing."""
+    keys = lambda n: plain_names(n) | plain_names(PAREN_RE.sub(" ", n))
+    for i in indexes:
+        owners = [*i.parent_names("organizations", oid), i.orgs.get(oid, {}).get("ultimate_parent_name") or ""]
+        if any(keys(name) & keys(n) for n in owners):
+            return "is_an_owners_name"
+    for i in indexes:
+        if any(keys(name) & keys(n) for o, rec in i.orgs.items() if o != oid and (rec.get("status"), rec.get("successor_org_id")) != ("merged", oid) for n in record_names(rec)):
+            return "held_by_another_company"
+    return ""
+
+
+def filed_name_problem(ev, base_idx, idx, read, today):
+    """Why a filing's name that the base does not hold is not shown to be the held company's own; else "" (SCHEMA §4.13, v1.24.16; owner ruling 2026-12-28).
+    Two model families other than the builder's say so, each from a page on the company's website. The gate reads their answers, not the pages."""
+    oid, folder = idx.sites[ev["record_id"]]["org_id"], label_folder(ev["created_by"])
+    filed = ITA_ENTRY_DETAIL[ev["claim_type"]].fullmatch(ev["claim_detail"])["company"]
+    same = lambda n: norm_space(n).casefold() == norm_space(filed).casefold()
+    if why := name_of_another(filed, oid, base_idx, idx):
+        return why
+    if not any(map(same, tokens_semicolon(idx.orgs[oid].get("trade_names")))):
+        return "not_among_the_trade_names"
+    data = read(f"tasks/{folder}/FILED_NAMES.csv") if folder else None
+    try:
+        table = csv.DictReader(io.StringIO((data or b"").decode("utf-8")), strict=True)
+        rows = list(table)
+        if tuple(table.fieldnames or ()) != FILED_NAMES_COLS or len(rows) != table.line_num - 1:
+            return "readings_not_read"
+        for r in rows:  # a line that cannot be read, or that names no held company, may hide a no
+            if None in r or None in r.values() or any(r[c] != r[c].strip() or not r[c] for c in FILED_NAMES_COLS if c != "reason") or r["org_id"] not in idx.orgs:
+                return "readings_not_read"
+            proof_date(r["reader_date"])
+    except (UnicodeDecodeError, csv.Error, ValueError):
+        return "readings_not_read"
+    about = [r for r in rows if r["org_id"] == oid and (same(r["filed_name"]) or plain_names(r["filed_name"]) & plain_names(filed))]  # a no counts under any spelling
+    if any(r["verdict"] != "SAME" for r in about):
+        return "reader_does_not_agree"
+    mine = [r for r in about if same(r["filed_name"])]  # a yes only for the name as filed
+    if any(not 0 <= (today - proof_date(r["reader_date"])).days <= 30 for r in mine):
+        return "reading_is_not_recent"
+    builder, families = builder_family(read(f"tasks/{folder}/README.md")), [family_of_text(r["reader_family"]) for r in mine]
+    if len(families) != 2 or len({builder, "", *families}) != 4:
+        return "needs_two_other_model_families"
+    websites = record_websites(base_idx, "organizations", base_idx.orgs[oid], preserve_path=True)
+    try:
+        own = all(any(website_domain_matches(r["page"], f"https://{host}/{path}") for host, path in websites) for r in mine)
+    except ValueError:  # not a plain web address
+        own = False
+    if not own or any(len(norm_space(r["quote"])) < 20 for r in mine):
+        return "reading_is_not_of_the_companys_website"
+    return ""
+
+
+def new_plant_name_problem(ev, base_idx, idx):
+    """Why an OSHA row in an older form does not bring a held company a new plant; else "". Its name must be one that the company held before the
+    change: only the company_name form, with two readings, lets a new name do it (SCHEMA §4.13, v1.24.16)."""
+    if ev["record_table"] != "sites" or ev["claim_type"] == "size_band" or not ita_citation(ev["source_ref"]) or base_idx.record("sites", ev["record_id"]):
+        return ""
+    oid = idx.sites[ev["record_id"]].get("org_id")
+    held = base_idx.org_keys(oid) if base_idx.record("organizations", oid) else None
+    if held is None or name_keys(strict_quote_parts(ev)[0]) & held:
+        return ""
+    return "ita_new_plant_name_not_held_before"
+
+
+def ita_entry_result(ev, base_idx, idx, as_of=None, read=lambda path: None):
     """(verdict, reason) for a row that brings in a new plant or a new company on its OSHA Form 300A filing (SCHEMA §4.13, v1.24.6; owner rulings
     2026-12-25). Every such row quotes company_name: a plant field that holds the company's name can sit on another firm's filing. The gate sees the
     Atlas and the row, not OSHA's file or the website readings behind a scope row: the batch still holds an address where another company files."""
@@ -952,6 +1039,9 @@ def ita_entry_result(ev, base_idx, idx, as_of=None):
         return "HELD", "ita_entry_plant_field_is_a_label"
     if any(other_holders(idx, k, oid) for k in name_keys(names)):
         return "HELD", "ita_entry_name_held_by_another_company"
+    if table == "sites" and base_idx.record("organizations", oid) and not name_keys(names) & base_idx.org_keys(oid):  # the change itself gives the company this name
+        if why := filed_name_problem(ev, base_idx, idx, read, as_of or date.today()):
+            return "HELD", f"ita_entry_filed_name:{why}"
     if shares_street(site, addr, base_idx, idx):
         return "HELD", "ita_entry_address_already_held"
     return "PASS", "ita_entry_bound"
@@ -2553,9 +2643,13 @@ def family_of_text(text):
 
 
 def builder_family(readme):
-    """The family on the folder README's "Built by:" line, or ""."""
-    m = re.search(r"^\W*Built by:\s*(.+)$", (readme or b"").decode("utf-8", "replace"), re.M | re.I)
-    return family_of_text(m[1]) if m else ""
+    """The one family that the folder README's "Built by:" lines name, or ""."""
+    try:
+        lines = (readme or b"").decode("utf-8").splitlines()  # at every kind of line break
+    except UnicodeDecodeError:
+        return ""
+    families = {family_of_text(m[1]) for m in (re.match(r"\W*Built by:(.*)", ln, re.I) for ln in lines) if m}
+    return families.pop() if len(families) == 1 else ""
 
 
 # ---------------------------------------------------------------- per-row proof
@@ -3474,8 +3568,8 @@ def filing_variant_result(ev, base_idx, idx, base_sites, additions):
     return "PASS", "filing_name_variant_bound"
 
 
-def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs, as_of=None):
-    """Settle, in place, the rows that need the base revision. as_of: the day a filing's age is read on (default today)."""
+def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs, as_of=None, read=lambda path: None):
+    """Settle, in place, the rows that need the base revision. as_of: the day a filing's age is read on (default today). read: a file of the head tree."""
     additions = set()
     for oid, org in idx.tables["organizations"].items():
         held = base_idx.orgs.get(oid, {}).get("trade_names")
@@ -3501,7 +3595,7 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
                 alias = ev["claim_detail"].removeprefix("trade_names + ").partition("; quote: ")[0]
                 matched[(ev["record_id"], alias)] += 1
         elif result["reason"] == ITA_ENTRY_WAITS:
-            verdict, reason = ita_entry_result(ev, base_idx, idx, as_of)
+            verdict, reason = ita_entry_result(ev, base_idx, idx, as_of, read)
             form = ITA_COMPANY_REF.fullmatch(ev["source_ref"])
             owner = idx.sites[ev["record_id"]].get("org_id") if ev["record_table"] == "sites" else ev["record_id"]
             if verdict == "PASS":
@@ -3524,6 +3618,8 @@ def check_address_routes(results, evs, idx, base_idx, base_evs, store, head_evs,
                     moves[ev["record_id"]].append((result, (int(form["year"]), form["record"])))
         elif result["verdict"] == "PASS" and (ev["record_table"], ev["claim_type"]) == ("sites", "parent") and moved_plant(base_idx, idx, ev["record_id"]):
             verdict, reason = "HELD", "moved_plant_needs_its_page_or_three_filings"  # one filing, inspection or registry line of any agency moves no plant
+        elif result["verdict"] == "PASS" and (why := new_plant_name_problem(ev, base_idx, idx)):
+            verdict, reason = "HELD", why
         else:
             continue
         result.update(verdict=verdict, reason=reason)
@@ -3640,7 +3736,7 @@ def main(argv=None):
             if not problems:
                 base_idx = Index.load(base)
                 evidence_by_id = {e["evidence_id"]: e for e in evs}
-                problems = check_address_routes(results, evidence_by_id, idx, base_idx, base_evs, a.map_store, head_evs)
+                problems = check_address_routes(results, evidence_by_id, idx, base_idx, base_evs, a.map_store, head_evs, read=lambda path: tasks_file(a.head, path))
                 check_linkedin_routes(results, evidence_by_id, idx, a.map_store, lambda path: tasks_file(a.head, path))
                 fills = changed_websites(base_idx, idx)
                 candidates, reasons = website_witnesses(fills, idx, head_evs) if fills else ({}, {})
