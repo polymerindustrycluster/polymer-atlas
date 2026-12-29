@@ -1732,9 +1732,10 @@ class WebProofs(unittest.TestCase):
                     out.append(type(e).__name__)
             return out, waits
         busy, gone, down = ValueError("capture returned HTTP 429"), ValueError("capture returned HTTP 404"), ConnectionRefusedError()
-        for refusal in (busy, down, ValueError("capture returned HTTP 503"), b.http.client.IncompleteRead(b""), TimeoutError()):
+        for refusal in (busy, down, ValueError("capture returned HTTP 503"), ValueError("capture returned HTTP 302"), b.http.client.IncompleteRead(b""), TimeoutError()):
             self.assertEqual(run(refusal, b"x"), ([b"x"], [60]), refusal)
         self.assertEqual(run(gone, b"x"), (["ValueError", b"x"], [4]))  # not a refusal: no second try
+        self.assertEqual(run(*[ValueError("capture returned HTTP 302")] * 5), (["ValueError"], [60, 60, 120, 240]))  # a redirect that stays is refused
         self.assertEqual(run(down, gone, b"x"), (["ValueError", b"x"], [60, 4]))
         self.assertEqual(run(*[down] * 4, b"x", *[down] * 4, b"y"), ([b"x", b"y"], [60, 60, 120, 240, 4, 60, 60, 120, 240]))  # each page has the full patience
         self.assertEqual(run(*[down] * 7), (["ConnectionRefusedError"] * 3, [60, 60, 120, 240, 4, 4]))  # until one never comes

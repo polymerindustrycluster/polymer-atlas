@@ -2785,7 +2785,8 @@ def fetch_url(url):
 def paced(fetch, wait=time.sleep):
     """fetch for one run. archive.org cuts a GitHub machine off after 12 to 20 reads, whether 4, 8 or 12 seconds apart, and answers again one to five minutes
     later (measured December 29, 2026). So each read of it after the first waits 4 seconds, and a refused page is asked for four more times over eight minutes. A page that
-    never comes ends these long waits for the run. The pages are still held to their checksums."""
+    never comes ends these long waits for the run. Now and then it answers a copy that it has with a 302 that is gone a moment later:
+    that is asked again too, and never followed. The pages are still held to their checksums."""
     reads, patience = [], [60, 60, 120, 240]
 
     def get(url):
@@ -2798,7 +2799,7 @@ def paced(fetch, wait=time.sleep):
             try:
                 return fetch(url)
             except (OSError, http.client.HTTPException, ValueError) as e:
-                if isinstance(e, ValueError) and not re.fullmatch(r"capture returned HTTP (429|5\d\d)", str(e)):
+                if isinstance(e, ValueError) and not re.fullmatch(r"capture returned HTTP (302|429|5\d\d)", str(e)):
                     raise
                 if pause is None:
                     patience.clear()
