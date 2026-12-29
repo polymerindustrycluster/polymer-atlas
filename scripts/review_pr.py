@@ -103,6 +103,8 @@ PK_BY_TABLE = {
 
 def table_of_data_path(rel_path: str) -> str:
     name = Path(rel_path).name
+    if rel_path.startswith("data/facts/"):
+        return "facts"
     if name.startswith("organizations_"):
         return "organizations"
     if name.startswith("sites_"):
@@ -127,6 +129,8 @@ def _row_key(row: dict[str, str], table: str, cols: list[str]) -> str:
         return "|".join(row.get(c, "") for c in ("org_id", "registry", "registry_id", "site_id"))
     if table == "people_identifiers":
         return "|".join(row.get(c, "") for c in ("person_id", "identifier_type", "identifier_id"))
+    if table == "facts":
+        return "|".join(row.get(c, "") for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
     if table == "value_basis":
         return "|".join(row.get(c, "") for c in ("record_table", "record_id", "field", "value"))
     return "|".join(row.get(c, "") for c in cols[:3])

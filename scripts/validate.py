@@ -714,7 +714,7 @@ _naked_check("people", people, "person_id", "status", set())
 _ARCHIVED_IDS = {r["evidence_id"] for r in archive_links}
 for r in evidence:
     eid = r["evidence_id"]
-    if re.fullmatch(r"EVD-\d{6}", eid or "") and int(eid[4:]) > 400501 \
+    if (eid.startswith("FCT-") or re.fullmatch(r"EVD-\d{6}", eid) and int(eid[4:]) > 400501) \
             and re.match(r"https?://", (r["source_ref"] or "").strip()) and eid not in _ARCHIVED_IDS:
         debt("V-66", eid, f"{eid} cites a URL with no archive_links row — archive at capture (SCHEMA §4.22, v1.17)")
 
@@ -1338,8 +1338,8 @@ if evd_fields != EVD_FIELDS:
 evd_ids = set()
 for i, r in enumerate(evidence, 2):
     eid = r["evidence_id"]
-    if not re.fullmatch(r"EVD-\d{6}", eid or ""):
-        errors.append(f"evidence.csv:{i} {eid} evidence_id does not match EVD-###### (V-22)")
+    if not re.fullmatch(r"EVD-\d{6}|FCT-[0-9A-F]{12}", eid or ""):  # FCT-: a fact's own id, facts.fact_id
+        errors.append(f"evidence.csv:{i} {eid} evidence_id does not match EVD-###### or FCT-############ (V-22)")
     if eid in evd_ids:
         errors.append(f"evidence.csv:{i} {eid} duplicate evidence_id (V-22)")
     evd_ids.add(eid)

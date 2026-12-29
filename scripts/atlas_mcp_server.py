@@ -308,6 +308,7 @@ _ID_TABLES = {
     "PROG-": ("programs", "program_id"),
     "PERSON-": ("people", "person_id"),
     "EVD-": ("evidence", "evidence_id"),
+    "FCT-": ("evidence", "evidence_id"),
     "EVT-": ("events", "event_id"),
     "REL-": ("relationships", "relationship_id"),
     "CAP-": ("site_capabilities", "capability_id"),

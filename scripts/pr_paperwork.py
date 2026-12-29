@@ -21,6 +21,7 @@ import io
 import re
 from collections import Counter
 
+import facts
 from check_evidence_binding import family_of_text
 from check_row_loss import row_key
 
@@ -52,6 +53,8 @@ def field(text, name):
 # ---------------------------------------------------------------- facts from git (no PR code runs)
 def table_of(path):
     """data/sites_OH.csv -> sites; every evidence shard -> evidence. None for a file that is not a table."""
+    if facts.FACT_FILE.fullmatch(path):
+        return "facts"
     m = re.fullmatch(r"data/([^/]+)\.csv", path)
     if not m:
         return None
