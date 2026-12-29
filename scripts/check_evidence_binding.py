@@ -3686,6 +3686,8 @@ def changed_facts(base, head):
     """(ids whose evidence must be judged again although its row may read the same, problems) of data/facts/ against the base. What a change may add is a new
     fact with its quote, or a quoted fact that a record takes up again. An older fact may stand without a quote; no change may add one."""
     new = facts.load(facts.texts(ROOT if head else TREE, head))
+    if not new:
+        return set(), []
     old_files = facts.texts(ROOT, base)
     if not old_files:  # the conversion: the columns and evidence rows of the base hold what the facts take over
         held = {(r[key], field, v.strip()) for table, key in facts.TABLES.items() for r in rows(base, f"{table}_*.csv") for field in facts.LABELS for v in (r.get(field) or "").split(";")}
@@ -3754,7 +3756,8 @@ def main(argv=None):
         print("binding gate: duplicate evidence_id on the head tree; failing closed (if data/ is filled, run `python3 scripts/facts.py strip` first)")
         return 2
     evs = head_evs if base is None else changed_rows(base_evs, head_evs)
-    evs += [e for e in head_evs if e["evidence_id"] in again - {e["evidence_id"] for e in evs}]
+    again -= {e["evidence_id"] for e in evs}
+    evs += [e for e in head_evs if e["evidence_id"] in again]
     if base is not None:
         print(email_cut_report(email_cut_rows(base_evs, head_evs)))
 
