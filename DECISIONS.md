@@ -1777,3 +1777,11 @@ Asked as multiple choice. The text after each quoted answer is a summary.
 ## 2026-12-28 · Use check: the Northeast Ohio directory page
 
 The page `directory.html` (owner ruling 2026-11-23) had a use check on 2026-12-23. Its first user has not used it: the owner said on 2026-12-23 that the link was never sent. The page stays up.
+
+## 2026-12-29 · Owner ruling: archived pages are read once before a merge
+
+- **Ruling:** the `validate` check no longer runs the binding gate on a pull request's evidence rows. The required
+  check `binding-gate` still does, with `main`'s checker, and reads every archived page.
+- **Why:** both checks read the same pages. An outage at archive.org failed the one in `validate` on PR #798 (131 of
+  432 pages did not answer) after `binding-gate` had passed.
+- **Decided by:** the repo owner, multiple choice, 2026-12-29 ("Drop the early one (Recommended)").

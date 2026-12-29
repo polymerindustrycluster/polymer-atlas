@@ -6,12 +6,10 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
   - `scripts/validate.py`;
   - the personal-account URL guard on `tasks/` and `docs/` (`scripts/check_account_urls.py`, since 2026-11-19);
   - the row-loss guard;
-  - on pull requests, two evidence binding steps (`scripts/check_evidence_binding.py`, since 2026-11-22). **These
-    steps are early feedback, not authoritative:** `validate` runs the PR's own copy of the checker, so a PR that edits
-    the checker or the workflow changes the result. The authoritative run is a `pull_request_target` workflow that runs
-    `main`'s checker with `--tree <PR checkout>` (`pr-rules.yml`, check run `binding-gate`, merged with PR #466 at a7053b2b). **Condition:**
-    the binding gate decides nothing until `binding-gate` is made a required check under the ruleset's strict (branch up
-    to date) policy, which are repository settings (see below); until then these steps are early feedback only.
+  - on pull requests, the provenance step of `scripts/check_evidence_binding.py`, as early feedback: `validate` runs the
+    PR's own copy of the checker. The binding gate itself runs once, as the required check `binding-gate`
+    (`pr-rules.yml`): `main`'s checker with `--tree <PR checkout>`. `validate` ran it too until 2026-12-29 (owner
+    ruling); every archived page was read twice, and an outage at archive.org could stop a batch that the gate had passed.
     - **The gate is a floor, not proof** (owner ruling 2026-11-22, "strict floor, then merge"). PASS means every
       mechanical leg matched positively. Admitting a data PR still needs two model families reading its rows. A
       counterexample found after merge becomes a test and a fix as a follow-up.
