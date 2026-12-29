@@ -10,7 +10,7 @@ A new fact leaves evidence_id blank. Its id is made from its record, field, valu
 take the same number, and the same fact twice is refused.
 """
 import argparse, csv, hashlib, io, json, os, re, sqlite3, subprocess, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -122,12 +122,14 @@ def as_evidence(files):
         old = forms.get(f["_id"])
         if f["evidence_id"] and not old:
             raise FactError(f"{f['_at']}: a new fact leaves evidence_id blank")
-        old = old or dict(form="0", claim_type="activity" if f["field"] == "certifications" else "scope", address_role="", archived_by=f["batch"])
+        if not old:
+            old = dict(form="0", claim_type="activity" if f["field"] == "certifications" else "scope", address_role="", archived_by=f["batch"])
         claim, note = spell(int(old["form"]), f)
-        evidence.append(dict(zip(EVIDENCE, (f["_id"], table_of(f["record_id"]), f["record_id"], old["claim_type"], claim, f["source_class"], f["source_ref"],
-                                            f["observed_on"], f"supports_{f['tier']}", f["batch"], note, old["address_role"])), _at=f["_at"]))
+        evidence.append(dict(evidence_id=f["_id"], record_table=table_of(f["record_id"]), record_id=f["record_id"], claim_type=old["claim_type"],
+                             claim_detail=claim, source_class=f["source_class"], source_ref=f["source_ref"], observed_date=f["observed_on"],
+                             tier_effect=f"supports_{f['tier']}", created_by=f["batch"], notes=note, address_role=old["address_role"], _at=f["_at"]))
         if f["archive_ref"]:
-            archive.append(dict(zip(ARCHIVE, (f["_id"], f["archive_ref"], f["captured_on"], old["archived_by"])), _at=f["_at"]))
+            archive.append(dict(evidence_id=f["_id"], archive_ref=f["archive_ref"], captured_at=f["captured_on"], created_by=old["archived_by"], _at=f["_at"]))
     return evidence, archive
 
 
@@ -184,8 +186,7 @@ def fill(root=ROOT):
     files = texts(root)
     if not files:
         return "no facts files: data/ is as it was"
-    if is_filled(root):
-        strip(root)  # the facts may have changed since
+    strip(root)  # an earlier fill: the facts may have changed since
     data, held, tables = Path(root) / "data", defaultdict(set), []
     evidence, archive = as_evidence(files)
     for record_id, field, value in values(files):
@@ -203,6 +204,8 @@ def fill(root=ROOT):
         raise FactError(f"facts name {len({k[0] for k in held})} records or fields that data/ does not have, such as {min(held)}")
     more = defaultdict(list)
     for e in evidence:
+        if e["record_id"] not in place:
+            raise FactError(f"{e['_at']}: data/ has no {e['record_id']}")
         more[place[e["record_id"]]].append([e[c] for c in EVIDENCE])
     more[data / "archive_links.csv"] = [[a[c] for c in ARCHIVE] for a in archive]
     for path, new in more.items():
@@ -228,8 +231,10 @@ def strip(root=ROOT):
     held, data = defaultdict(set), Path(root) / "data"
     for record_id, field, value in values(files):
         held[record_id, field].add(value)
-    made, _ = as_evidence(files)
-    made, tables, bad = {e["evidence_id"] for e in made}, [], []
+    evidence, archive = as_evidence(files)
+    made = {e["evidence_id"]: [e[c] for c in EVIDENCE] for e in evidence}
+    pages = {a["evidence_id"]: [a[c] for c in ARCHIVE] for a in archive}
+    tables, bad, found = [], [], []
     for table, path, header, rows in shards(root):
         for field in fields_of(table):
             at = header.index(field)
@@ -240,9 +245,14 @@ def strip(root=ROOT):
         tables.append((path, header, rows))
     for path in [*sorted(data.glob("evidence_*.csv")), data / "archive_links.csv"]:
         header, rows = read_table(path)
+        copies = [r for r in rows if r[0] in made]
+        found += [r[0] for r in copies]
+        bad += [f"{path.name} {r[0]}" for r in copies if r != (pages if path.name == "archive_links.csv" else made).get(r[0])]
         tables.append((path, header, [r for r in rows if r[0] not in made]))
+    found, want = Counter(found), Counter([*made, *pages])
+    bad += [f"{i} is gone or doubled" for i in (found - want) | (want - found)]
     if bad:
-        raise FactError(f"{len(bad)} cells in data/ differ from the facts. Change data/facts/, not the cell. " + " | ".join(bad[:10]))
+        raise FactError(f"{len(bad)} copies in data/ differ from the facts. Change data/facts/, not the copy. " + " | ".join(bad[:10]))
     for path, header, rows in tables:
         if path.name.startswith("evidence_") and not rows:
             path.unlink()  # the shard held nothing but facts
@@ -271,7 +281,7 @@ def database(root=ROOT):
 
 def terms(root=ROOT):
     vocab = json.loads((Path(root) / "docs/schema/vocab.json").read_text())["vocabularies"]
-    return sorted({(f, v) for f, lists in VOCAB.items() for name in lists for v in vocab[name]["values"]})
+    return {(f, v) for f, lists in VOCAB.items() for name in lists for v in vocab[name]["values"]}
 
 
 def check(root=ROOT):
@@ -283,13 +293,13 @@ def check(root=ROOT):
     evidence, _ = as_evidence(files)
     count = database(root).execute("SELECT count(*) FROM fact").fetchone()[0]
     new_forms = tuple(f"{label}: " for label in LABELS.values())
-    kept = {}
+    kept = set()
     for path in sorted((Path(root) / "data").glob("evidence_*.csv")):
         for r in parse(path.name, path.read_bytes().decode("utf-8"), EVIDENCE):
             if r["claim_detail"].startswith(new_forms):
                 raise FactError(f"{r['_at']}: {r['evidence_id']} states a fact: it belongs in data/facts/")
-            kept[r["evidence_id"]] = r
-    if twice := kept.keys() & {e["evidence_id"] for e in evidence}:
+            kept.add(r["evidence_id"])
+    if twice := kept & {e["evidence_id"] for e in evidence}:
         raise FactError(f"{min(twice)} stands in data/ and in the facts")
     if lost := [f for f in load(files) if f["basis"] == "mentioned" and f["evidence_id"] not in kept]:
         raise FactError(f"{lost[0]['_at']}: evidence row {lost[0]['evidence_id']} is gone")
@@ -310,8 +320,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if (a.command == "show") != bool(a.record_id):
         ap.error("show takes one record id, and no other command does")
+    commands = {"fill": fill, "strip": strip, "check": check}
     try:
-        print(show(a.record_id, a.tree) if a.command == "show" else {"fill": fill, "strip": strip, "check": check}[a.command](a.tree))
+        print(show(a.record_id, a.tree) if a.command == "show" else commands[a.command](a.tree))
     except (FactError, UnicodeDecodeError, subprocess.CalledProcessError) as e:
         print(f"facts: {e}", file=sys.stderr)
         return 1

@@ -461,7 +461,8 @@ def main():
     if a.resolve_label:
         ref = a.ref or "origin/main"
         names = [n for n in git("ls-tree", "--name-only", ref, "data/").split() if re.match(r"data/evidence.*\.csv$", n)]
-        print("\n".join(sorted({r["created_by"] for r in [*(r for n in names for r in csv_rows(blob(ref, n))), *fact_evidence(ref)] if label_hash(r["created_by"]) == a.resolve_label})))
+        rows = [r for n in names for r in csv_rows(blob(ref, n))] + fact_evidence(ref)
+        print("\n".join(sorted({r["created_by"] for r in rows if label_hash(r["created_by"]) == a.resolve_label})))
         return 0
     if a.print_label_baseline:
         print("\n".join(labels_at(a.print_label_baseline)))

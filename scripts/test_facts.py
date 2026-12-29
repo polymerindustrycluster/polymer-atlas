@@ -14,6 +14,7 @@ from test_check_pr_rules import gh_says
 TODAY = date.today().isoformat()
 PAGE = "https://acme.example/about"
 SAVED = "https://web.archive.org/web/20261220000000/" + PAGE
+CAPTURED = SAVED.replace("/https", "id_/https")
 QUOTE = "Acme Polymer molds nylon gears for cars."
 CAPTURE = f"<main>{QUOTE}</main>".encode()
 LABEL = "claude-code company-materials-x"
@@ -27,9 +28,10 @@ def fact(**kw):
                                                 tier="A", in_record="yes", batch=LABEL) | kw
 
 
+BARE = dict.fromkeys(("source_class", "source_ref", "quote", "archive_ref", "captured_on", "observed_on", "tier"), "")  # no source of its own
 OLD = [fact(value="epoxy", evidence_id="EVD-000001", batch="claude-code old-lane", quote="", basis="listed", archive_ref="", captured_on="", observed_on="2026-01-01"),
-       fact(value="nylon_pa", record_id="SITE-000001", basis="unproven", source_class="", source_ref="", quote="", archive_ref="",
-            captured_on="", observed_on="", tier="", batch="before-facts")]
+       fact(value="nylon_pa", record_id="SITE-000001", basis="unproven", batch="before-facts", **BARE)]
+OLD_FORM = dict(evidence_id="EVD-000001", form="3", claim_type="scope", address_role="", archived_by="")
 
 
 def table(cols, rows):
@@ -58,7 +60,7 @@ class Tree(unittest.TestCase):
         self.write("data/evidence_sites_OH.csv", table(facts.EVIDENCE, [dict.fromkeys(facts.EVIDENCE, "") | dict(
             evidence_id="EVD-000002", record_table="sites", record_id="SITE-000001", claim_type="existence", claim_detail="A plant", source_class="own_site", source_ref=PAGE, created_by="old")]))
         self.write("data/facts/before.csv", table(facts.COLS, OLD))
-        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [dict(evidence_id="EVD-000001", form="3", claim_type="scope", address_role="", archived_by="")]))
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [OLD_FORM]))
         self.write("docs/schema/vocab.json", json.dumps({"vocabularies": {n: {"values": v} for n, v in {
             "PROCESSES": ["injection_molding"], "RING3_PROCESSES": [], "MATERIALS": ["nylon_pa", "epoxy", "abs"], "MARKETS": [], "CERTS": []}.items()}}))
         self.write("docs/sources_registry.csv", "source_id,source_name,status\nown_sites,Company pages,pulled\n")
@@ -91,11 +93,17 @@ class Tree(unittest.TestCase):
         rows = []
         for e in facts.as_evidence(facts.texts(self.root))[0]:
             if e["created_by"] == LABEL:
-                rows.append(dict(evidence_id=e["evidence_id"], record_id=e["record_id"], claim_sha256=gate.claim_sha256(e), capture=SAVED.replace("/https", "id_/https"),
+                rows.append(dict(evidence_id=e["evidence_id"], record_id=e["record_id"], claim_sha256=gate.claim_sha256(e), capture=CAPTURED,
                                  capture_date="2026-12-20", capture_sha256=hashlib.sha256(CAPTURE).hexdigest(), quote_offset=0, verdict="VERIFIED",
                                  reader_family="Gemini", reader_date=TODAY) | proof)
         self.write(FOLDER + "BINDING_PROOF.csv", table(gate.PROOF_COLS, rows if proofs is None else proofs))
         self.commit()
+
+    def guard(self):
+        """The row-loss check of the working tree against main."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), mock.patch.object(loss, "ROOT", self.root), mock.patch.object(sys, "argv", ["x", "--base", "main"]):
+            return loss.main(), out.getvalue()
 
 
 class FillAndStrip(Tree):
@@ -140,6 +148,24 @@ class FillAndStrip(Tree):
         before = self.committed()
         self.refused(facts.strip, "ORG-000001 materials: abs")
         self.assertEqual(self.committed(), before)
+
+    def test_a_copied_row_edited_lost_or_doubled_by_hand_is_refused(self):
+        self.batch(fact())
+        facts.fill(self.root)
+        for name in ("evidence_organizations_OH.csv", "archive_links.csv"):
+            p = self.root / "data" / name
+            whole = p.read_text()
+            last = whole.splitlines(keepends=True)[-1]
+            for text, words in ((whole.replace(last, last.replace(LABEL, "x")), f"{name} FCT-"), (whole.replace(last, ""), "is gone or doubled"), (whole + last, "is gone or doubled")):
+                p.write_text(text)
+                self.refused(facts.strip, words)
+                self.assertEqual(p.read_text(), text)
+            p.write_text(whole)
+        facts.strip(self.root)
+
+    def test_fill_names_a_retired_fact_of_an_unknown_record(self):
+        self.write(BATCH, table(facts.COLS, [fact(record_id="ORG-000009", in_record="no")]))
+        self.refused(facts.fill, "data/ has no ORG-000009")
 
     def test_check_refuses_a_filled_tree_a_copy_and_a_lost_row(self):
         facts.check(self.root)
@@ -214,7 +240,7 @@ class GateOnFacts(Tree):
         self.assertIn("the quote is not at that offset", out)
 
     def test_a_page_that_is_not_the_companys(self):
-        self.batch(fact(source_ref="https://other.example/about", archive_ref=SAVED.replace("acme.example", "other.example")), capture=SAVED.replace("/https", "id_/https").replace("acme.example", "other.example"))
+        self.batch(fact(source_ref="https://other.example/about", archive_ref=SAVED.replace("acme.example", "other.example")), capture=CAPTURED.replace("acme.example", "other.example"))
         code, out = self.gate()
         self.assertEqual(code, 1, out)
 
@@ -229,8 +255,7 @@ class GateOnFacts(Tree):
         self.assertEqual(self.gate(mode="--provenance-since")[0], 1)
 
     def test_a_new_value_without_a_quote(self):
-        bare = dict(source_class="", source_ref="", quote="", archive_ref="", captured_on="", observed_on="", tier="")
-        for change in (dict(basis="unproven", **bare), dict(basis="mentioned", evidence_id="EVD-000002", **bare)):
+        for change in (dict(basis="unproven", **BARE), dict(basis="mentioned", evidence_id="EVD-000002", **BARE)):
             with self.subTest(change["basis"]):
                 self.batch(fact(value="abs", **change))
                 code, out = self.gate()
@@ -261,21 +286,16 @@ class GateOnFacts(Tree):
         self.git("commit", "-qm", "as it was")
         self.git("checkout", "-q", "-b", "convert")
         self.write("data/facts/before.csv", table(facts.COLS, OLD))
-        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [dict(evidence_id="EVD-000001", form="3", claim_type="scope", address_role="", archived_by="")]))
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [OLD_FORM]))
         facts.strip(self.root)
         self.commit()
         code, out = self.gate()
         self.assertEqual(code, 0, out)
         self.assertIn("0 rows added or changed", out)
-        self.assertEqual(RowLossOnFacts.guard(self)[0], 0)
+        self.assertEqual(self.guard()[0], 0)
 
 
 class RowLossOnFacts(Tree):
-    def guard(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out), mock.patch.object(loss, "ROOT", self.root), mock.patch.object(sys, "argv", ["x", "--base", "main"]):
-            return loss.main(), out.getvalue()
-
     def test_a_removed_or_retired_fact_needs_a_reason(self):
         for rows, lost in ((OLD[1:], ["evidence: 1", "EVD-000001", "facts: 1"]), (OLD[:1], ["facts: 1", "SITE-000001|materials|nylon_pa"]),
                            ([OLD[0] | dict(in_record="no"), OLD[1]], ["facts: 1", "ORG-000001|materials|epoxy"])):
@@ -295,7 +315,8 @@ class RowLossOnFacts(Tree):
 
 
 class RulesOnFacts(Tree):
-    def judge(self, body="Built by: Claude\nClaim: facts-x\nSources: own_sites\nRows: facts +1 ~0 -0\n", reviews=("OpenAI", "Google")):
+    def judge(self, added=1, reviews=("OpenAI", "Google")):
+        body = f"Built by: Claude\nClaim: facts-x\nSources: own_sites\nRows: facts +{added} ~0 -0\n"
         head = self.git("rev-parse", "pr")
         comments = [dict(created_at=f"2026-12-29T10:0{i}:00Z", association="MEMBER", body=f"**Review record**\nModel: {m}\nHead: {head}\nVerdict: APPROVE\n") for i, m in enumerate(reviews)]
         with mock.patch.object(rules, "REPO", self.root), mock.patch.object(rules, "gh_json", gh_says(head, body=body, comments=comments)):
@@ -321,7 +342,7 @@ class RulesOnFacts(Tree):
 
     def test_the_size_cap_counts_facts(self):
         self.ready(*(fact(source_ref=f"{PAGE}/{i}") for i in range(rules.MAX_EVIDENCE_ROWS + 1)))
-        code, out, _ = self.judge(body="Built by: Claude\nClaim: facts-x\nSources: own_sites\nRows: facts +1001 ~0 -0\n")
+        code, out, _ = self.judge(added=1001)
         self.assertEqual(code, 1, out)
         self.assertIn("over the size cap", out)
 
@@ -338,7 +359,7 @@ class RulesOnFacts(Tree):
 
     def test_wrong_counts_no_inputs_and_an_unknown_source(self):
         self.ready()
-        self.assertEqual(self.judge(body="Built by: Claude\nClaim: facts-x\nSources: own_sites\nRows: facts +2 ~0 -0\n")[0], 1)
+        self.assertEqual(self.judge(added=2)[0], 1)
         self.batch(fact(source_class="registry", source_ref="Unheard Registry 7"))
         self.assertIn("unheard registry", self.judge()[1])
         (self.root / FOLDER / "INPUTS.sha256").unlink()

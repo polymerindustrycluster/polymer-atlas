@@ -175,7 +175,7 @@ def fact_rows(ref, pattern):
         return []
     try:
         return facts.as_evidence(facts.texts(ROOT if ref else TREE, ref))[kind]
-    except (facts.FactError, UnicodeDecodeError, IndexError, KeyError, ValueError) as e:
+    except (IndexError, KeyError, ValueError) as e:  # FactError is a ValueError
         raise subprocess.CalledProcessError(2, "fact_rows", stderr=f"data/facts/ could not be read: {e}") from None
 
 

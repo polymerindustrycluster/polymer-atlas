@@ -13,7 +13,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import facts  # noqa: E402
 
-OTHER = "other_specified_in_notes"
 SLOT = {"v": r"(?P<v>[a-z0-9_]+)", "q": r"(?P<q>.+?)", "n": r"(?P<n>.*)"}
 
 
@@ -44,17 +43,14 @@ def main(root):
     data = root / "data"
     if facts.texts(root):
         sys.exit("data/facts/ exists already")
-    listed, cells, tables = set(facts.terms(root)), {}, []
+    listed, cells, tables = facts.terms(root), {}, []
     for table, path, header, rows in facts.shards(root):
         columns = {field: header.index(field) for field in facts.fields_of(table)}
         for r in rows:
             for field, at in columns.items():
                 values = [v.strip() for v in r[at].split(";") if v.strip()]
-                if loose := [v for v in values if (field, v) not in listed]:  # SCHEMA 3: words that are not a term stay as written, in the note
-                    values = [v for v in values if v not in loose] + [OTHER]
-                    notes = header.index("notes")
-                    r[notes] = f"{r[notes]} {facts.LABELS[field]} as written: {'; '.join(loose)}.".strip()
-                    print(f"{r[0]}: not terms, kept in the note: {loose}")
+                if loose := [v for v in values if (field, v) not in listed]:
+                    sys.exit(f"{r[0]} {field}: not on the list of terms: {loose}")
                 cells[r[0], field] = values
         for at in sorted(columns.values(), reverse=True):
             for r in (header, *rows):

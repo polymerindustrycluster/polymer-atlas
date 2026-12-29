@@ -108,12 +108,9 @@ def read_rows(path, text):
 
 def fact_rows(repo, sha):
     """The evidence and archive rows that data/facts/ stands for: moving a row there is no change to report."""
-    out = []
-    for table, rows in zip(("evidence", "archive_links"), facts.as_evidence(facts.texts(repo, sha))):
-        for r in rows:
-            out.append(((table, (r["evidence_id"],)), {"table": table, "id": r["evidence_id"], "status": "", "tier": "",
-                                                       "evidence_table": r.get("record_table", "")}))
-    return out
+    tables = zip(("evidence", "archive_links"), facts.as_evidence(facts.texts(repo, sha)))
+    return [((table, (r["evidence_id"],)), {"table": table, "id": r["evidence_id"], "status": "", "tier": "",
+                                            "evidence_table": r.get("record_table", "")}) for table, rows in tables for r in rows]
 
 
 def snapshot(files):
@@ -183,8 +180,6 @@ def history(repo, ref):
             files["data/facts"] = fact_rows(repo, sha)
         for change in changes:
             action, path = change.split("\t", 1)
-            if path.startswith("data/facts/"):
-                continue
             if not re.fullmatch(r"data/[^/]+\.csv", path) or table_of(path) is None:
                 continue
             touched = True

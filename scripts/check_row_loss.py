@@ -30,7 +30,6 @@ import facts
 
 ROOT = Path(__file__).resolve().parents[1]
 WHOLE_ROW = {"inclusion_log"}
-GENERATED = {"value_basis"}  # made from the evidence by value_basis.py, so nothing is lost with it
 COMPOSITE = {
     "registry_links": ("org_id", "registry", "registry_id", "site_id"),
     "people_identifiers": ("person_id", "identifier_type", "identifier_id"),
@@ -76,7 +75,7 @@ def read_tree(ref):
     keys["facts"] |= {"|".join(k) for k in facts.values(held)}
     for path, text in files.items():
         t = table_of(path)
-        if t in GENERATED:
+        if t == "value_basis":  # made from the evidence by value_basis.py, so nothing is lost with it
             continue
         rows = list(csv.reader(io.StringIO(text)))
         if not rows:
