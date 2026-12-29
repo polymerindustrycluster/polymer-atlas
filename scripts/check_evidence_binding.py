@@ -3739,7 +3739,7 @@ def main(argv=None):
         print("binding gate: zero evidence rows read; failing closed")
         return 2
     if len({e["evidence_id"] for e in head_evs}) != len(head_evs):
-        print("binding gate: duplicate evidence_id on the head tree; failing closed")
+        print("binding gate: duplicate evidence_id on the head tree; failing closed (if data/ is filled, run `python3 scripts/facts.py strip` first)")
         return 2
     evs = head_evs if base is None else changed_rows(base_evs, head_evs)
     if base is not None:

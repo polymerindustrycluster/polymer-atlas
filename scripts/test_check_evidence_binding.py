@@ -2127,7 +2127,7 @@ class V120Routes(unittest.TestCase):
                 return []
             return self.base_evidence if ref == "base" else [*self.base_evidence, *evs]
 
-        with (patch.object(b, "resolve_base", return_value="base"),
+        with (patch.object(b, "resolve_base", return_value="base"), patch.object(b.facts, "texts", return_value={}),
               patch.object(b, "rows", side_effect=rows),
               patch.object(b.Index, "load", side_effect=lambda ref=None: base if ref == "base" else head),
               contextlib.redirect_stdout(out)):
@@ -3945,7 +3945,7 @@ class LibraryDirectoryRoute(unittest.TestCase):
         def run(row, base_sites, head_sites):
             base, head = b.Index(base_sites, self.ORGS), b.Index(head_sites, self.ORGS)
             rows = lambda ref, table: [] if table == "archive_links.csv" or ref == "base" else [row]
-            with (patch.object(b, "resolve_base", return_value="base"), patch.object(b, "rows", side_effect=rows),
+            with (patch.object(b, "resolve_base", return_value="base"), patch.object(b.facts, "texts", return_value={}), patch.object(b, "rows", side_effect=rows),
                   patch.object(b.Index, "load", side_effect=lambda ref=None: base if ref == "base" else head),
                   contextlib.redirect_stdout(io.StringIO()) as out):
                 return b.main(["--verify-proofs", "base"]), out.getvalue()
