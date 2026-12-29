@@ -1565,6 +1565,53 @@ class WebProofs(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete"):
             fetch(b"x" * 13)
 
+    def test_a_long_replay_waits_for_archive_org(self):
+        """archive.org refuses a burst (a stand-in for it here): the paced run gets through, and a page that is not there is asked for once."""
+        page = "https://web.archive.org/web/20260101000000id_/https://acme.example/{}".format
+        clock, reads, waits = [0], [], []
+
+        def wait(seconds):
+            clock[0] += seconds
+            waits.append(seconds)
+
+        def archive(url):
+            reads.append((clock[0], url))
+            if sum(clock[0] - t < 60 for t, _ in reads) > 20:
+                raise ConnectionRefusedError(61, "Connection refused")
+            return url.encode()
+        with self.assertRaises(ConnectionRefusedError):
+            for n in range(40):
+                archive(page(n))
+        clock[0], reads[:] = 1000, []
+        get = b.paced(archive, wait)
+        self.assertEqual([get(page(n)) for n in range(60)], [page(n).encode() for n in range(60)])
+        self.assertEqual(waits, [4] * 59)
+
+        def run(*outcomes, url=page(1)):
+            """One read for each outcome that is wanted: (what the caller got, the reads made, the waits)."""
+            answers, waits, made = iter(outcomes), [], []
+
+            def fetch(u):
+                made.append(u)
+                got = next(answers)
+                if isinstance(got, Exception):
+                    raise got
+                return got
+            get, out = b.paced(fetch, waits.append), []
+            while len(made) < len(outcomes):
+                try:
+                    out.append(get(url))
+                except Exception as e:
+                    out.append(type(e).__name__)
+            return out, waits
+        busy, gone, down = ValueError("capture returned HTTP 429"), ValueError("capture returned HTTP 404"), ConnectionRefusedError()
+        for refusal in (busy, down, ValueError("capture returned HTTP 503"), b.http.client.IncompleteRead(b""), TimeoutError()):
+            self.assertEqual(run(refusal, b"x"), ([b"x"], [60]), refusal)
+        self.assertEqual(run(gone, b"x"), (["ValueError", b"x"], [4]))  # not a refusal: no second try
+        self.assertEqual(run(down, down), (["ConnectionRefusedError"], [60]))
+        self.assertEqual(run(*[down] * 7), (["ConnectionRefusedError"] * 4, [60, 4, 60, 4, 60, 4]))  # three second tries in a run
+        self.assertEqual(run(b"x", b"y", down, url="https://acme.example/"), ([b"x", b"y", "ConnectionRefusedError"], []))  # other websites as before
+
     def test_fetch_rejects_redirects_before_reading_body(self):
         for status in (301, 302):
             with (

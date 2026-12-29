@@ -87,6 +87,7 @@ import socket
 import string
 import subprocess
 import sys
+import time
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime
@@ -2625,6 +2626,28 @@ def fetch_url(url):
             return decode_capture(data, response.getheader("Content-Encoding", ""))
 
 
+def paced(fetch, wait=time.sleep):
+    """fetch for one run. archive.org refuses connections after about twenty quick reads, so each read of it after the first waits 4 seconds. A refusal is
+    tried again after a minute, three times in a run at most. The pages are still held to their checksums."""
+    reads, spare = [], [60] * 3
+
+    def get(url):
+        if urlsplit(url).hostname != "web.archive.org":
+            return fetch(url)
+        if reads:
+            wait(4)
+        reads.append(url)
+        try:
+            return fetch(url)
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            refused = not isinstance(e, ValueError) or re.fullmatch(r"capture returned HTTP (429|5\d\d)", str(e))
+            if not refused or not spare:
+                raise
+        wait(spare.pop())
+        return fetch(url)
+    return get
+
+
 def load_proof_file(path, data):
     """Return proof rows keyed by evidence ID and any file-level problems."""
     out, problems = {}, []
@@ -3549,9 +3572,9 @@ def main(argv=None):
                 fills = changed_websites(base_idx, idx)
                 candidates, reasons = website_witnesses(fills, idx, head_evs) if fills else ({}, {})
                 witness_ids = set().union(*candidates.values())
-                read = lambda path: tasks_file(a.head, path)
+                read, fetch = lambda path: tasks_file(a.head, path), paced(fetch_url)
                 problems += check_proofs(results, evidence_by_id, idx, lambda: base_idx,
-                                         a.head or "HEAD", a.pr_head, archive, read, fetch_url,
+                                         a.head or "HEAD", a.pr_head, archive, read, fetch,
                                          website_witnesses=witness_ids)
                 if fills:
                     passed = {r["evidence_id"] for r in results if r["verdict"] == "PASS"
@@ -3562,7 +3585,7 @@ def main(argv=None):
                     held_results = judge_all(held_evs, idx)
                     replay_problems = check_proofs(
                         held_results, {ev["evidence_id"]: ev for ev in held_evs}, idx, lambda: base_idx,
-                        a.head or "HEAD", a.pr_head, archive, read, fetch_url,
+                        a.head or "HEAD", a.pr_head, archive, read, fetch,
                         website_witnesses=witness_ids, held_read=lambda path: tasks_file(base, path))
                     passed.update(r["evidence_id"] for r in held_results if r["verdict"] == "PASS"
                                   and r["reason"] == "web_proof_replayed")
