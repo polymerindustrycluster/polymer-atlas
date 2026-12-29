@@ -77,6 +77,9 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
     two modes, `--verify-proofs origin/main` and `--provenance-since origin/main`. If the base checker is missing
     or cannot run either mode, the published check fails with `cannot_inspect`. A separate trusted job posts
     the result.
+    - **Archived pages that do not answer** (since 2026-12-29): the job keeps each archived page that matched its checksum on its
+      own machine and asks up to seven more times, ten minutes apart, for the rest. The pages end with the job: a page can show
+      a person's contact details, so none goes to GitHub's cache or into an artifact.
 
   Every check prints what it inspected and what it could not; whatever it could not inspect, including a failed read of
   a tracked git object, fails the run. Rules 2 and 3 are `scripts/check_evidence_binding.py` (PR #467), documented with

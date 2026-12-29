@@ -100,6 +100,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+KEPT = None  # the folder of archived pages that --pages names
 TREE = ROOT  # where data/ and tasks/ are read when no git ref is given; --tree moves it, ROOT stays the trusted code
 sys.path.insert(0, str(ROOT / "scripts"))
 from atlas import (LOCALITY_SEP_RE, NAME_STOP, PLATFORM_HOSTS, SUFFIX, name_key, org_name_fields,  # noqa: E402
@@ -3049,6 +3050,17 @@ def edgar_replay(ev, rec, base_record, data, quote, start):
     return ""
 
 
+def read_page(url, digest, fetch):
+    """The page, from KEPT when an earlier try read it at this url and found this checksum. Only archived copies are kept: they do not change."""
+    page = KEPT / hashlib.sha256(f"{url} {digest}".encode()).hexdigest() if KEPT and urlsplit(url).hostname == "web.archive.org" else None
+    if page and page.is_file() and hashlib.sha256(data := page.read_bytes()).hexdigest() == digest:
+        return data
+    data = fetch(url)
+    if page and hashlib.sha256(data).hexdigest() == digest:
+        page.write_bytes(data)
+    return data
+
+
 def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, website_witness=False):
     if r["record_id"] != ev["record_id"] or r["claim_sha256"] != claim_sha256(ev):
         return "proof record_id or claim_sha256 differs from the evidence row"
@@ -3071,7 +3083,7 @@ def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, we
     if ev["claim_type"] == "offers_line_from" and urlsplit(url).hostname != "web.archive.org":
         return "line offer needs an archived id_ capture"
     try:
-        data = fetch(url)
+        data = read_page(url, r["capture_sha256"], fetch)
     except Exception as e:  # Any fetch or decoding failure blocks admission.
         return f"could not inspect capture: {e}"
     if hashlib.sha256(data).hexdigest() != r["capture_sha256"]:
@@ -3718,7 +3730,7 @@ def resolve_base(ref, head, pr_head=None):
 
 
 def main(argv=None):
-    global TREE
+    global TREE, KEPT
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--all", action="store_true", help="report every evidence row by verdict, created_by and source")
@@ -3735,10 +3747,14 @@ def main(argv=None):
     ap.add_argument("--pr-head", help="pinned PR head SHA to verify against the merge commit second parent")
     ap.add_argument("--out", help="write per-row verdicts to this CSV")
     ap.add_argument("--map-store", type=Path, help="the shared store root: also replay map captures (raw/map-listings/) and LinkedIn captures (raw/linkedin/<sha256>.txt) when gating changes")
+    ap.add_argument("--pages", type=Path, metavar="DIR", help="keep each archived page that matches its checksum here, and read it from here the next time")
     a = ap.parse_args(argv)
     if a.map_store is not None and not (a.new_since or a.verify_proofs):
         ap.error("--map-store requires --new-since or --verify-proofs")
     TREE = Path(a.tree).resolve() if a.tree else ROOT
+    if a.pages:
+        a.pages.mkdir(parents=True, exist_ok=True)
+    KEPT = a.pages
     gate = a.new_since or a.verify_proofs
     try:
         head_evs = rows(a.head, "evidence_*.csv")

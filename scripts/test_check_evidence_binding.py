@@ -1741,6 +1741,25 @@ class WebProofs(unittest.TestCase):
         self.assertEqual(run(*[down] * 7), (["ConnectionRefusedError"] * 3, [60, 60, 120, 240, 4, 4]))  # until one never comes
         self.assertEqual(run(b"x", b"y", down, url="https://acme.example/"), ([b"x", b"y", "ConnectionRefusedError"], []))  # other websites as before
 
+    def test_a_kept_page_is_read_once_and_never_trusted_for_another(self):
+        page, body = "https://web.archive.org/web/20260101000000id_/https://acme.example/", b"Acme"
+        right, reads = hashlib.sha256(body).hexdigest(), []
+
+        def read(url=page, digest=right, answer=body):
+            """The page, and whether it was fetched."""
+            before = len(reads)
+            return b.read_page(url, digest, lambda u: reads.append(u) or answer), len(reads) > before
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(b, "KEPT", Path(d)):
+            self.assertEqual(read(answer=b"an error page"), (b"an error page", True))  # does not match: not kept
+            self.assertEqual([read(), read()], [(body, True), (body, False)])
+            self.assertTrue(read(url=page + "other")[1])  # the same bytes at another address
+            self.assertTrue(read(digest="0" * 64)[1])
+            for kept in Path(d).iterdir():
+                kept.write_bytes(b"Acne")
+            self.assertEqual(read(), (body, True))  # changed on disk
+            self.assertTrue(all(read(url="https://acme.example/")[1] for _ in "12"))  # a live page can change
+        self.assertTrue(all(read()[1] for _ in "12"))  # without --pages
+
     def test_fetch_rejects_redirects_before_reading_body(self):
         for status in (301, 302):
             with (
