@@ -74,12 +74,9 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
     two modes, `--verify-proofs origin/main` and `--provenance-since origin/main`. If the base checker is missing
     or cannot run either mode, the published check fails with `cannot_inspect`. A separate trusted job posts
     the result.
-    - **A batch with many archived pages: run `read-pages.yml` first** (since 2026-12-29). Push the branch, start
-      `gh workflow run read-pages.yml -f branch=<branch>`, and open the PR when it is green. It runs `main`'s gate on the
-      branch, keeps each archived page that matches its checksum, and asks again for those that did not answer. The gate
-      then takes the kept pages from the cache, holds each to its checksum again, and fetches only what is missing.
-      Several branches can read at once, and a branch that takes in a newer `main` keeps its pages. The gate cannot write the
-      cache: GitHub gives a `pull_request_target` run read access only.
+    - **Archived pages that do not answer** (since 2026-12-29): the job keeps each archived page that matched its checksum on its
+      own machine and asks up to seven more times, ten minutes apart, for the rest. The pages end with the job: a page can show
+      a person's contact details, so none goes to GitHub's cache or into an artifact.
 
   Every check prints what it inspected and what it could not; whatever it could not inspect, including a failed read of
   a tracked git object, fails the run. Rules 2 and 3 are `scripts/check_evidence_binding.py` (PR #467), documented with

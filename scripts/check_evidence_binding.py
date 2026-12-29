@@ -3038,7 +3038,7 @@ def edgar_replay(ev, rec, base_record, data, quote, start):
 
 
 def read_page(url, digest, fetch):
-    """The page, from KEPT when an earlier run read it at this url and found this checksum. Only archived copies are kept: they do not change."""
+    """The page, from KEPT when an earlier try read it at this url and found this checksum. Only archived copies are kept: they do not change."""
     page = KEPT / hashlib.sha256(f"{url} {digest}".encode()).hexdigest() if KEPT and urlsplit(url).hostname == "web.archive.org" else None
     if page and page.is_file() and hashlib.sha256(data := page.read_bytes()).hexdigest() == digest:
         return data
