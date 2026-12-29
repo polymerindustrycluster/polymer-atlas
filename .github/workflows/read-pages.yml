@@ -1,0 +1,66 @@
+# Read the archived pages of a branch before its PR is opened, and keep the ones that match their checksums. archive.org answers a
+# machine about four times a minute and goes silent for minutes at a time; one such spell failed the gate of PR #801 after
+# 234 of 347 pages, and all of them had to be read again. A second run of this one asks only for the pages that are missing.
+#
+#   gh workflow run read-pages.yml -f branch=agent/<harness>/<task>
+#
+# Trusted code, untrusted data: started by hand on main, it runs main's gate and executes nothing from the branch. The gate in
+# pr-rules.yml reads the kept pages from the cache, which it cannot write, and holds each one to its checksum again.
+name: read-pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch whose archived pages to read
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: read-pages-${{ inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      BRANCH: ${{ inputs.branch }}
+    steps:
+      - uses: actions/checkout@v4  # trusted: main's checker
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge the branch into main in ./pr, as data
+        run: git -C pr -c user.name=read-pages -c user.email=read-pages@example.invalid merge -q --no-ff -m "merge" "refs/remotes/origin/$BRANCH"
+      - uses: actions/cache/restore@v5
+        with:
+          path: /tmp/pages
+          key: pages-${{ inputs.branch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pages-${{ inputs.branch }}-
+      - name: Read the pages, and again after ten minutes while some did not answer
+        run: |
+          set -u
+          head=$(git rev-parse "refs/remotes/origin/$BRANCH")
+          end=$(( $(date +%s) + 19000 ))
+          while :; do
+            timeout $(( end - $(date +%s) )) python3 scripts/check_evidence_binding.py --verify-proofs origin/main --tree pr --pr-head "$head" --pages /tmp/pages > /tmp/log 2>&1
+            r=$?
+            grep "^binding gate:" /tmp/log; echo "exit $r; $(ls /tmp/pages | wc -l) pages kept"
+            grep -q "could not inspect capture" /tmp/log && [ $(( end - $(date +%s) )) -gt 1200 ] || break
+            sleep 600
+          done
+          tail -60 /tmp/log
+          exit $r
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: /tmp/pages
+          key: pages-${{ inputs.branch }}-${{ github.run_id }}-${{ github.run_attempt }}

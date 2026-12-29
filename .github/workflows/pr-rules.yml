@@ -91,6 +91,11 @@ jobs:
             exit 2
           fi
           echo "$head" > "$out/head"
+      - uses: actions/cache/restore@v5  # archived pages that read-pages.yml read before; this job may not write them
+        with:
+          path: /tmp/pages
+          key: pages-${{ github.head_ref }}-none
+          restore-keys: pages-${{ github.head_ref }}-
       - name: Run main's binding gate on the PR tree
         run: |
           set -u
@@ -106,7 +111,7 @@ jobs:
             if ! python3 scripts/check_evidence_binding.py --help 2>&1 | grep -q -- "$mode"; then
               echo "main's gate has no $mode: cannot inspect" | tee -a "$log"; r=2
             else
-              timeout 10500 python3 scripts/check_evidence_binding.py "$mode" "$BASE" --tree pr --pr-head "$head" 2>&1 | tee -a "$log"
+              timeout 10500 python3 scripts/check_evidence_binding.py "$mode" "$BASE" --tree pr --pr-head "$head" --pages /tmp/pages 2>&1 | tee -a "$log"
               r=${PIPESTATUS[0]}
             fi
             echo "exit $r" | tee -a "$log"
