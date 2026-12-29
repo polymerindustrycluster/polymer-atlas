@@ -64,7 +64,7 @@ jobs:
   gate-run:  # NOT named binding-gate: the required check of that name is the one publish-binding-gate posts
     if: github.event_name == 'pull_request_target' && github.event.action != 'edited'
     runs-on: ubuntu-latest
-    timeout-minutes: 200  # hundreds of archived pages, about four a minute
+    timeout-minutes: 350  # hundreds of archived pages, about four a minute, and archive.org goes silent for minutes at a time
     permissions: {}
     env:
       PR: ${{ github.event.pull_request.number }}
@@ -100,14 +100,20 @@ jobs:
             echo cannot_inspect > "$out/state"; exit 0
           fi
           read -r head < "$out/head" || exit 2
-          worst=0
+          worst=0; end=$(( $(date +%s) + 19000 ))
           for mode in --verify-proofs --provenance-since; do
             echo "== python3 scripts/check_evidence_binding.py $mode $BASE --tree pr --pr-head $head" | tee -a "$log"
             if ! python3 scripts/check_evidence_binding.py --help 2>&1 | grep -q -- "$mode"; then
               echo "main's gate has no $mode: cannot inspect" | tee -a "$log"; r=2
             else
-              timeout 10500 python3 scripts/check_evidence_binding.py "$mode" "$BASE" --tree pr --pr-head "$head" 2>&1 | tee -a "$log"
-              r=${PIPESTATUS[0]}
+              for try in 1 2 3 4 5 6 7 8; do  # archived pages it has read stay on this machine until the job ends; only those that did not answer are asked for again
+                timeout $(( end - $(date +%s) )) python3 scripts/check_evidence_binding.py "$mode" "$BASE" --tree pr --pr-head "$head" --pages /tmp/pages 2>&1 | tee /tmp/try
+                r=${PIPESTATUS[0]}
+                if [ "$r" -eq 0 ] || [ "$try" -eq 8 ] || [ $(( end - $(date +%s) )) -lt 1200 ] || ! grep "could not inspect capture" /tmp/try | grep -qv "returned HTTP 4[01]"; then break; fi
+                echo "try $try: some pages did not answer; asking for them again in ten minutes"
+                sleep 600
+              done
+              cat /tmp/try >> "$log"
             fi
             echo "exit $r" | tee -a "$log"
             if [ "$r" -ne 0 ] && [ "$r" -ne 1 ]; then worst=2; elif [ "$r" -eq 1 ] && [ "$worst" -eq 0 ]; then worst=1; fi
