@@ -54,9 +54,15 @@ def fetch(a):
     print(len(log), "pages asked,", sum(not r[0] for r in log), "did not answer:", sorted({urlsplit(r[1]).netloc for r in log if not r[0]}))
 
 
+def stayed(row):
+    """Whether the answer came from the website that was asked: a page that another website sent proves nothing about this one."""
+    asked, sent = (B.A.domain_key(row[k]) for k in ("url", "final_url"))
+    return bool(asked and sent) and (("." + sent).endswith("." + asked) or ("." + asked).endswith("." + sent))
+
+
 def rows_of(folder):
     with (folder / "PROVENANCE.tsv").open(newline="") as f:
-        return [r | {"path": folder / r["file"] if r["file"] else None} for r in csv.DictReader(f, delimiter="\t")]
+        return [r | {"path": folder / r["file"] if r["file"] and stayed(r) else None} for r in csv.DictReader(f, delimiter="\t")]
 
 
 squeeze = lambda s: re.sub(r"\W+", "", html.unescape(html.unescape(s))).lower()

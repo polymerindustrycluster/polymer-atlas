@@ -54,7 +54,7 @@ class Derive(unittest.TestCase):
             sized = {r["site_id"]: r["before_date"] for r in csv.DictReader(f)}
         self.assertEqual(len(sized), 167)
         new = set()
-        for batch in (dl.NEW_PLANTS, dl.NEW_PLANTS_2, dl.NEW_PLANTS_3):
+        for batch in (dl.NEW_PLANTS, dl.NEW_PLANTS_2, dl.NEW_PLANTS_3, dl.NEW_PLANTS_4):
             with open(batch / "supplement_ita.csv", newline="") as f:
                 new |= {r["record_id"] for r in csv.DictReader(f)}  # plants added with their filing, so each has a date from the start
         self.assertEqual(current.keys() - old.keys(), {
