@@ -3698,8 +3698,11 @@ def audit_sample(results, n, seed):
 def changed_facts(base, head):
     """(ids whose evidence must be judged again although its row may read the same, problems) of data/facts/ against the base. What a change may add is a new
     fact with its quote, or a quoted fact that a record takes up again. An older fact may stand without a quote; no change may add one."""
-    files, old_files = facts.texts(ROOT if head else TREE, head), facts.texts(ROOT, base)
-    if files and not old_files:
+    files = facts.texts(ROOT if head else TREE, head)
+    if not files:
+        return set(), []
+    old_files = facts.texts(ROOT, base)
+    if not old_files:
         return set(), facts_move.problems(ROOT, base, ROOT if head else TREE, head)
     new = facts.load(files)
     key = lambda f: tuple(f[c] for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
