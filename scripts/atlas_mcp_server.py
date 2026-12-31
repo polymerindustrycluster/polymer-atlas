@@ -33,10 +33,11 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
-    from . import atlas, build_sqlite, export_release as release, value_basis
+    from . import atlas, build_sqlite, export_release as release, facts, value_basis
 else:
     import atlas
     import build_sqlite
+    import facts
     import export_release as release
     import value_basis
 
@@ -168,6 +169,8 @@ def _build_stamp(con: sqlite3.Connection) -> dict[str, Any]:
     try:
         if build_sqlite.source_digest(ROOT / "data") != digest:
             changed.append("data")
+        if not facts.is_current(ROOT / "data"):
+            changed.append("facts")
         if build_sqlite.builder_digest() != code:
             changed.append("builder")
         verified = True

@@ -12,16 +12,20 @@ COMPOSITE = {'registry_links.csv': ('org_id', 'registry', 'registry_id', 'site_i
              'value_basis.csv': ('record_table', 'record_id', 'field', 'value')}
 
 
+FACT = ('record_id', 'field', 'value', 'source_ref', 'evidence_id')
+
+
 def git(root, *args):
     return subprocess.check_output(['git', '-C', str(root), *args], text=True)
 
 
-def table(text, name, keys=None):
+def table(text, name):
     reader = csv.DictReader(io.StringIO(text))
     header = reader.fieldnames
     if not header:
         raise ValueError(f'{name}: missing header')
-    keys = keys or COMPOSITE.get(Path(name).name, (header[0],))
+    fact = name.startswith('data/facts/') and not name.startswith('data/facts/legacy/')
+    keys = FACT if fact else COMPOSITE.get(Path(name).name, (header[0],))
     rows = {}
     occurrences = {}
     for row in reader:
@@ -49,10 +53,9 @@ def rows(root, ref):
         family = ('organizations' if name.startswith(('organizations_', 'ecosystem.')) else
                   'evidence' if name.startswith('evidence') else
                   'sites' if name.startswith('sites_') else name)
-        fact = path.startswith('data/facts/') and not path.startswith('data/facts/legacy/')
-        if fact:
+        if path.startswith('data/facts/') and not path.startswith('data/facts/legacy/'):
             family = 'facts'
-        _, records = table(text, name, ('record_id', 'field', 'value', 'source_ref', 'evidence_id') if fact else None)
+        _, records = table(text, path)
         for key, row in records.items():
             k = (family, key)
             if k in result:

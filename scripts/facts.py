@@ -118,8 +118,8 @@ def as_evidence(files):
     """(evidence rows, archive rows) that the facts stand for, in the form the other scripts read."""
     listed = parse(FORMS_FILE, files[FORMS_FILE], FORM_COLS) if FORMS_FILE in files else []
     forms = {r["evidence_id"]: r for r in listed}
-    if len(forms) != len(listed):
-        raise FactError(f"{FORMS_FILE} names an evidence_id twice")
+    if len(forms) != len(listed) or "" in forms:
+        raise FactError(f"{FORMS_FILE} names an evidence_id twice, or a row without one")
     evidence, archive = [], []
     for f in load(files):
         if not f["_id"]:
@@ -132,8 +132,9 @@ def as_evidence(files):
         if not old:
             old = dict(form="0", claim_type="activity" if f["field"] == "certifications" else "scope", address_role="", archived_by=f["batch"])
         claim, note = spell(int(old["form"]), f)
-        if f["quote"] and f["quote"] not in claim + note:
-            raise FactError(f"{f['_at']}: {f['evidence_id']} is written without its quote: give the quoted source as a new fact")
+        form = " ".join(FORMS[int(old["form"])])
+        if f["quote"] and "{q}" not in form or 'Quote: "{q}" |' in form and '" | ' in f["quote"] or not f["quote"] and re.match(r'Quote: ".+?" \| ', note):
+            raise FactError(f"{f['_at']}: {f['evidence_id']} is written without its quote, or the quote runs into the note: give the quoted source as a new fact")
         evidence.append(dict(evidence_id=f["_id"], record_table=table_of(f["record_id"]), record_id=f["record_id"], claim_type=old["claim_type"],
                              claim_detail=claim, source_class=f["source_class"], source_ref=f["source_ref"], observed_date=f["observed_on"],
                              tier_effect=f"supports_{f['tier']}", created_by=f["batch"], notes=note, address_role=old["address_role"], _at=f["_at"]))
@@ -149,6 +150,42 @@ def values(files):
         if f["in_record"] == "yes":
             out[f["record_id"], f["field"], f["value"]].append(f)
     return out
+
+
+def move_problems(files, root, base):
+    """What the one-time move into data/facts/ changed: the facts must stand for exactly the values, evidence rows and archive rows of the commit before it."""
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, check=True).stdout.decode("utf-8")
+    held, rows, pages = set(), {}, {}
+    for name in git("ls-tree", "--name-only", f"{base}:data").splitlines():
+        kind = next((t for t in (*TABLES, "evidence", "archive_links") if name.endswith(".csv") and name.startswith((t + "_", t + "."))), None)
+        if kind:
+            header, *lines = csv.reader(io.StringIO(git("show", f"{base}:data/{name}"), newline=""), strict=True)
+            if kind in TABLES:
+                held |= {(r[0], c, v.strip()) for r in lines for c, cell in zip(header, r) if c in LABELS for v in cell.split(";") if v.strip()}
+            else:
+                (rows if kind == "evidence" else pages).update((r[0], dict(zip(header, r))) for r in lines)
+    facts, (evidence, archive) = load(files), as_evidence(files)
+    archive, bad, own = {a["evidence_id"]: a for a in archive}, [], set()
+    same = lambda a, b, cols: [a.get(c) for c in cols] == [b.get(c) for c in cols]
+    for e in evidence:
+        if not same(e, rows.pop(e["evidence_id"], {}), EVIDENCE) or not same(archive.get(e["evidence_id"], {}), pages.get(e["evidence_id"], {}), ARCHIVE):
+            bad.append(f"{e['_at']}: {e['evidence_id']} is not the row that stood before the move")
+    for f in facts:
+        triple = f["record_id"], f["field"], f["value"]
+        if f["_id"]:
+            own.add(triple)
+            if (f["in_record"] == "yes") != (triple in held):
+                bad.append(f"{f['_at']}: in_record is {f['in_record']}, and before the move the record {'held' if triple in held else 'did not hold'} {f['value']}")
+    left = defaultdict(list)
+    for e in rows.values():
+        left[e["record_id"]].append(e)
+    want = Counter()
+    for rid, field, value in held - own:
+        f = dict.fromkeys(COLS, "") | dict(record_id=rid, field=field, value=value, in_record="yes", batch="before-facts")
+        named = [e["evidence_id"] for e in left[rid] if mentions(e, f)]
+        want.update(tuple((f | dict(basis="mentioned" if i else "unproven", evidence_id=i)).values()) for i in named or [""])
+    got = Counter(tuple(f[c] for c in COLS) for f in facts if not f["_id"])
+    return bad + [f"{' '.join(r[:4])}: {why}" for diff, why in ((got - want, "stands in the facts, and the move does not make it"), (want - got, "is missing from the facts")) for r in sorted(diff)]
 
 
 # ---------------------------------------------------------------- the working tree
@@ -208,6 +245,7 @@ def fill(root=ROOT):
     if not files:
         return "no facts files: data/ is as it was"
     strip(root)  # an earlier fill: the facts may have changed since
+    database(root)  # facts.sql refuses a bad row before anything is written
     data, held, tables = Path(root) / "data", defaultdict(set), []
     evidence, archive = as_evidence(files)
     for record_id, field, value in values(files):
@@ -235,7 +273,7 @@ def fill(root=ROOT):
         if header != columns:
             raise FactError(f"{path.name}: the header must be {','.join(columns)}")
         tables.append((path, header, rows + new))
-    (data / AS_FILLED).write_text(json.dumps(dict(facts=files, made=[p.name for p in more if not p.exists()])))
+    (data / AS_FILLED).write_text(json.dumps(dict(facts=files, made=[p.name for p in more if not p.exists()], last={p.name: new[-1][0] for p, new in more.items() if new})))
     for table in tables:
         write_table(*table)
     import value_basis  # after the evidence: the table is made from it
@@ -250,7 +288,8 @@ def stripped(root):
     if not files or not is_filled(root):
         return {}
     if saved.exists():
-        files, made_files = json.loads(saved.read_text()).values()
+        was = json.loads(saved.read_text())
+        files, made_files = was["facts"], was["made"]
     held, data = defaultdict(set), Path(root) / "data"
     for record_id, field, value in values(files):
         held[record_id, field].add(value)
@@ -302,14 +341,23 @@ def strip(root=ROOT):
     return "the facts are in data/facts/ only"
 
 
+def is_current(data):
+    """Whether this data/ holds what its facts say now. True where there are no facts."""
+    data = Path(data)
+    if not (data / "facts").is_dir():
+        return True
+    now, saved = {f"data/{p.relative_to(data).as_posix()}": p.read_bytes().decode() for p in (data / "facts").rglob("*.csv")}, data / AS_FILLED
+    heads = [(table, next(csv.reader([p.read_bytes().split(b"\n", 1)[0].decode()]))) for table in TABLES for p in data.glob(f"{table}_*.csv")]
+    if not saved.exists() or any(not {*fields_of(table)} <= {*head} for table, head in heads):
+        return False
+    was = json.loads(saved.read_text())
+    return was["facts"] == now and all((data / name).exists() and f"\n{last},".encode() in (data / name).read_bytes() for name, last in was["last"].items())
+
+
 def require_filled(data):
     """For a script that reads the four columns or the evidence: stop when this data/ is without the facts, or holds older ones. Read as they are, they would pass for unknown."""
-    data = Path(data)
-    if (data / "facts").is_dir():
-        now, saved = {f"data/{p.relative_to(data).as_posix()}": p.read_bytes().decode() for p in (data / "facts").rglob("*.csv")}, data / AS_FILLED
-        heads = [(table, next(csv.reader([p.read_bytes().split(b"\n", 1)[0].decode()]))) for table in TABLES for p in data.glob(f"{table}_*.csv")]
-        if not saved.exists() or json.loads(saved.read_text())["facts"] != now or any(not {*fields_of(table)} <= {*head} for table, head in heads):
-            sys.exit(f"{data} is without the facts, or they changed since. Run this first: python3 scripts/facts.py fill")
+    if not is_current(data):
+        sys.exit(f"{data} is without the facts, or they changed since. Run this first: python3 scripts/facts.py fill")
 
 
 def database(root=ROOT):

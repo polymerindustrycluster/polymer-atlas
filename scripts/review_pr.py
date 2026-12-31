@@ -104,7 +104,7 @@ PK_BY_TABLE = {
 def table_of_data_path(rel_path: str) -> str:
     name = Path(rel_path).name
     if rel_path.startswith("data/facts/"):
-        return "facts"
+        return "facts" if "/legacy/" not in rel_path else "facts_forms"
     if name.startswith("organizations_"):
         return "organizations"
     if name.startswith("sites_"):

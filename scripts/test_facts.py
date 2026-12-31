@@ -230,7 +230,7 @@ class FillAndStrip(Tree):
 
     def test_fill_names_a_retired_fact_of_an_unknown_record(self):
         self.write(BATCH, table(facts.COLS, [fact(record_id="ORG-000009", in_record="no")]))
-        self.refused(facts.fill, "data/ has no ORG-000009")
+        self.refused(facts.fill, "ORG-000009")
 
     def test_check_refuses_a_filled_tree_a_copy_and_a_lost_row(self):
         facts.check(self.root)
@@ -429,6 +429,108 @@ class GateOnFacts(Tree):
         self.assertEqual(self.guard()[0], 0)
         self.write("data/facts/before.csv", table(facts.COLS, OLD[:1]))  # a value that no evidence row names, lost on the way
         self.assertIn("SITE-000001|materials|nylon_pa", self.guard()[1])
+
+
+class TheMove(Tree):
+    """main holds columns and rows, and the branch moves them into facts. Each plant adds, drops or changes something on the way."""
+
+    def setUp(self):
+        super().setUp()
+        self.git("checkout", "-q", "main")
+        extra = [fact(value="abs", evidence_id="EVD-000005", archive_ref="", captured_on="", batch="claude-code old-lane"), fact(value="nylon_pa", in_record="no", evidence_id="EVD-000006", archive_ref="", captured_on="", batch="claude-code old-lane")]
+        self.forms = [OLD_FORM, *(OLD_FORM | dict(evidence_id=i, form="2") for i in ("EVD-000005", "EVD-000006"))]
+        self.old = [*OLD, *extra]
+        self.put(self.old)
+        facts.fill(self.root)
+        for p in ("data/facts/before.csv", facts.FORMS_FILE, "data/" + facts.AS_FILLED):
+            (self.root / p).unlink()
+        self.git("add", "-A", "--", "data")
+        self.git("commit", "-qm", "as it was")
+        self.git("checkout", "-q", "-B", "pr")
+        facts_dir = self.root / "data/facts"
+        self.put(self.old)
+        facts.strip(self.root)
+        self.assertTrue(facts_dir.is_dir())
+        self.commit()
+
+    def put(self, rows, forms=None):
+        self.write("data/facts/before.csv", table(facts.COLS, rows))
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, forms or self.forms))
+
+    def added(self):
+        with mock.patch.object(rules, "REPO", self.root):
+            return rules.added_without_source("main", "pr")
+
+    def test_the_move_passes(self):
+        code, out = GateOnFacts.gate(self)
+        self.assertEqual((code, self.added()), (0, 0), out)
+        self.assertIn("0 rows added or changed", out)
+        self.assertEqual(self.guard()[0], 0)
+
+    def test_what_the_move_does_not_make(self):
+        epoxy, nylon, abs_, retired = self.old
+        for name, rows, words in (
+                ("an unproven fact beside a quoted one", [*self.old, fact(value="abs", basis="unproven", batch="claude-code nowhere", **BARE)], "the move does not make it"),
+                ("a value the record did not hold", [*self.old, fact(value="hdpe", basis="unproven", batch="before-facts", **BARE)], "the move does not make it"),
+                ("text in the note of an unproven fact", [epoxy, nylon | dict(note="seen at a fair"), abs_, retired], "the move does not make it"),
+                ("a new quoted fact", [*self.old, fact(value="hdpe")], "is not the row that stood before the move"),
+                ("another saved page", [epoxy, nylon, abs_ | dict(archive_ref=SAVED, captured_on="2026-12-20"), retired], "EVD-000005 is not the row"),
+                ("a retired quote that proves a new value", [epoxy, nylon, abs_, retired | dict(in_record="yes")], "the record did not hold nylon_pa"),
+                ("a held value retired", [epoxy, nylon, abs_ | dict(in_record="no"), retired], "the record held abs"),
+                ("a value lost", [epoxy, abs_, retired], "is missing from the facts")):
+            with self.subTest(name):
+                self.put(rows)
+                self.commit()
+                code, out = GateOnFacts.gate(self)
+                self.assertEqual(code, 1, out)
+                self.assertIn(words, out)
+                self.assertGreater(self.added(), 0)
+
+    def test_every_value_gone(self):
+        self.put([f | dict(in_record="no") for f in self.old if f["source_ref"]])
+        code, out = self.guard()
+        self.assertEqual(code, 1, out)
+        self.assertIn("ORG-000001|materials|abs", out)
+
+
+class TheQuote(Tree):
+    """The evidence row can read the same while the quote in the fact is another."""
+
+    def setUp(self):
+        super().setUp()
+        self.git("checkout", "-q", "main")
+        self.held = OLD[0] | dict(basis="quoted", quote=QUOTE, note="page read twice")
+        self.put(self.held, "2")
+        self.commit()
+        self.git("checkout", "-q", "-B", "pr")
+        self.rows = facts.as_evidence(facts.texts(self.root))
+
+    def put(self, held, form):
+        self.write("data/facts/before.csv", table(facts.COLS, [held, OLD[1]]))
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [OLD_FORM | dict(form=form)]))
+
+    def test_a_form_that_drops_the_quote(self):
+        whole = f'Quote: "{QUOTE}" | page read twice'
+        for change in (dict(quote="org scope, own-site disclosure"), dict(quote="", basis="listed")):
+            with self.subTest(change):
+                self.put(self.held | dict(note=whole) | change, "3")
+                self.assertRaisesRegex(facts.FactError, "without its quote", facts.as_evidence, facts.texts(self.root))
+                self.commit()
+                self.assertNotEqual(GateOnFacts.gate(self)[0], 0)
+
+    def test_a_quote_that_runs_into_the_note(self):
+        self.put(self.held | dict(quote=QUOTE + '" | page', note="x"), "2")
+        self.assertRaisesRegex(facts.FactError, "runs into the note", facts.as_evidence, facts.texts(self.root))
+
+    def test_another_quote_is_judged_again(self):
+        self.put(self.held | dict(quote=QUOTE.replace("cars", "ships")), "2")
+        self.commit()
+        code, out = GateOnFacts.gate(self)
+        self.assertEqual(code, 1, out)
+
+    def test_a_form_without_an_id(self):
+        self.write(facts.FORMS_FILE, table(facts.FORM_COLS, [OLD_FORM | dict(form="2"), OLD_FORM | dict(evidence_id="")]))
+        self.assertRaisesRegex(facts.FactError, "a row without one", facts.as_evidence, facts.texts(self.root))
 
 
 class RowLossOnFacts(Tree):

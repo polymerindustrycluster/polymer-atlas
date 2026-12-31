@@ -125,7 +125,7 @@ def removed_files(base, head, allowed=frozenset()):
 def removed_keys(base, head, allowed=frozenset()):
     """{table: [keys]} present in base, absent from head, and not in allowed {(table, key)}."""
     undeclared = defaultdict(list)
-    columns = base.get("columns", set()) if head.get("facts") else set()  # the conversion moves these values into facts; between two trees with columns they are not compared
+    columns = base.get("columns", set()) if not head.get("columns") else set()  # the conversion moves these values into facts; between two trees with columns they are not compared
     base = {t: keys for t, keys in base.items() if t != "columns"} | ({"facts": columns} if columns else {})
     for t, keys in base.items():
         for k in sorted(keys - head.get(t, set())):

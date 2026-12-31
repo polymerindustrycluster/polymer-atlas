@@ -356,6 +356,15 @@ def fact_evidence(ref):
     return facts.as_evidence(facts.texts(REPO, ref))[0]
 
 
+def added_without_source(base, head):
+    """How many facts without a source of their own the change adds. binding-gate refuses them; here they count toward the size cap and the inputs."""
+    old, new = facts.texts(REPO, base), facts.texts(REPO, head)
+    if new and not old:
+        return len(facts.move_problems(new, REPO, base))
+    bare = lambda files: {tuple(f[c] for c in facts.COLS[:4]) + (f["evidence_id"],) for f in facts.load(files) if not f["_id"]}
+    return len(bare(new) - bare(old))
+
+
 def collect_paperwork(f, base_ref, base, head):
     """Facts for scripts/pr_paperwork.py that live in git. Everything is read from commits; nothing of the PR runs."""
     f["queue"] = "\n".join(show(ref, "tasks/QUEUE.md") or "" for ref in (base_ref, head))
@@ -430,7 +439,7 @@ def collect(pr_number, base_ref=None):
         f["replay_scripts"] = [p for st, p in pairs if st in ("A", "M", "T") and re.fullmatch(r"tasks/[^/]+/check\.py", p)]
         ev = [p for p in f["changed_files"] if re.fullmatch(r"data/evidence_[^/]+\.csv", p)]
         if any(p.startswith("data/facts/") for p in f["changed_files"]):
-            f["added_evidence_rows"] = len(evidence_refs(head).keys() - evidence_refs(base).keys())
+            f["added_evidence_rows"] = len(evidence_refs(head).keys() - evidence_refs(base).keys()) + added_without_source(base, head)
         else:
             f["added_evidence_rows"] = sum(added_rows(base, head, p, ("evidence_id",)) for p in ev)
         f["added_registry_links"] = added_rows(base, head, "data/registry_links.csv", REGISTRY_IDENTITY) \

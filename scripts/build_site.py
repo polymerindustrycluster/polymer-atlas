@@ -59,6 +59,7 @@ VENDOR_LIBS = ("3d-force-graph", "d3", "graphology", "graphology-library", "leaf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regions import PIC18, JOBSOHIO_REGION  # noqa: E402  (AGENTS.md section 8)
+import facts  # noqa: E402
 import check_evidence_binding as gate  # noqa: E402  (SCHEMA 4.13 directory evidence)
 import lab_finder  # noqa: E402  (SCHEMA 4.25)
 import value_basis  # noqa: E402  (SCHEMA 4.24: per-value basis labels; withheld values never reach a page)
@@ -635,7 +636,7 @@ def git_info(repo_root):
     if not sha:
         return {"sha": "unknown", "date": "unknown", "dirty": False}
     return {"sha": sha, "date": run("log", "-1", "--format=%cs") or "unknown",
-            "dirty": bool(run("status", "--porcelain", "--", "data"))}
+            "dirty": bool(facts.changes(repo_root))}
 
 
 # --------------------------------------------------------------------------

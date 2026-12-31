@@ -3701,11 +3701,8 @@ def changed_facts(base, head):
     if not new:
         return set(), []
     old_files = facts.texts(ROOT, base)
-    if not old_files:  # the conversion: the columns and evidence rows of the base hold what the facts take over
-        held = {(r[key], field, v.strip()) for table, key in facts.TABLES.items() for r in rows(base, f"{table}_*.csv") for field in facts.LABELS for v in (r.get(field) or "").split(";")}
-        proven = {(f["record_id"], f["field"], f["value"]) for f in new if f["basis"] == "quoted"}
-        return set(), [f"{f['_at']}: {f['record_id']} {f['field']} {f['value']} is new and no quoted fact states it"
-                       for f in new if f["in_record"] == "yes" and (k := (f["record_id"], f["field"], f["value"])) not in held | proven]
+    if not old_files:
+        return set(), facts.move_problems(facts.texts(ROOT if head else TREE, head), ROOT, base)
     key = lambda f: tuple(f[c] for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
     old = {key(f): f for f in facts.load(old_files)}
     again, problems = set(), []
@@ -3716,7 +3713,7 @@ def changed_facts(base, head):
             problems.append(f"{f['_at']}: {f['record_id']} {f['field']} {f['value']} is new and no quoted fact states it")
         elif added and f["evidence_id"]:
             problems.append(f"{f['_at']}: {f['evidence_id']} is not on the base: a new fact leaves evidence_id blank")
-        elif taken_up or was and was["archive_ref"] and was["archive_ref"] != f["archive_ref"]:
+        elif taken_up or was and (was["quote"] != f["quote"] or was["archive_ref"] and was["archive_ref"] != f["archive_ref"]):
             again.add(f["_id"])
     return again, problems
 

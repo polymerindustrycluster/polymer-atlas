@@ -415,7 +415,7 @@ ID_COL = {"organizations": "org_id", "sites": "site_id", "evidence": "evidence_i
 def build_is_current(data=None, build=None, db=None):
     data, build, db = data or DATA, build or BUILD, db or DB
     outs = [db] + [build / f"{t}_all.csv" for t in SHARDED]   # every merged export the release is built from, evidence included
-    if not all(p.exists() for p in outs):
+    if not all(p.exists() for p in outs) or not facts.is_current(data):
         return False
     newest_data = max(Path(p).stat().st_mtime for p in sorted(glob.glob(str(data / "*.csv"))))
     if min(p.stat().st_mtime for p in outs) < newest_data:
