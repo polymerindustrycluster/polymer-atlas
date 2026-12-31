@@ -9,9 +9,11 @@ import atlas
 import audit_evidence_coverage
 import build_graph
 import build_harness_scorecard
+import build_site
 import check_evidence_binding as gate
 import check_pr_rules as rules
 import check_row_loss as loss
+import export_release
 import facts
 import facts_dolt
 import review_pr
@@ -294,6 +296,46 @@ class FillAndStrip(Tree):
             facts.fill(self.root)
         self.assertEqual(self.committed(), before)
 
+    def test_a_term_that_is_not_on_the_list_stops_fill_before_it_writes(self):
+        self.batch(fact(value="unobtainium"), proofs=[])
+        before = self.committed()
+        with self.assertRaises(facts.FactError) as e:
+            facts.fill(self.root)
+        self.assertIn("unobtainium", str(e.exception))
+        self.assertEqual(self.committed(), before)
+
+    def test_a_build_from_before_a_fact_was_removed_is_old(self):
+        data, build = self.root / "data", self.root / "build"
+        db = build / "atlas.db"
+        self.batch(fact())
+        facts.fill(self.root)
+        for name in ("atlas.db", *(f"{t}_all.csv" for t in export_release.SHARDED)):
+            self.write(f"build/{name}", "x\n")
+        self.assertTrue(facts.is_current(data))
+        (self.root / BATCH).unlink()
+        self.assertFalse(facts.is_current(data))
+        self.assertFalse(export_release.build_is_current(data, build, db))
+        self.assertRaises(SystemExit, facts.require_filled, data)
+
+    def test_a_table_put_back_after_fill_is_not_taken_for_a_filled_one(self):
+        self.batch(fact())
+        for name in ("evidence_organizations_OH.csv", "archive_links.csv", "organizations_OH.csv"):
+            with self.subTest(name):
+                facts.fill(self.root)
+                self.assertTrue(facts.is_current(self.root / "data"))
+                path = self.root / "data" / name
+                filled = path.read_text()
+                path.unlink() if name.startswith("evidence_") else path.write_text(self.git("show", f"HEAD:data/{name}") + "\n")
+                self.assertFalse(facts.is_current(self.root / "data"))
+                path.write_text(filled)
+
+    def test_the_pages_call_a_filled_tree_clean_and_a_hand_edit_not(self):
+        self.batch(fact())
+        facts.fill(self.root)
+        self.assertFalse(build_site.git_info(self.root)["dirty"])
+        self.write("data/programs.csv", "program_id,name\nPRG-1,x\n")
+        self.assertTrue(build_site.git_info(self.root)["dirty"])
+
     def test_two_branches_never_make_the_same_id(self):
         ids = {facts.fact_id(fact(**k)) for k in ({}, dict(value="abs"), dict(record_id="SITE-000001"), dict(source_ref=PAGE + "/2"), dict(field="processes"))}
         self.assertEqual(len(ids), 5)
@@ -304,6 +346,28 @@ class ToolsOnFacts(Tree):
     def test_the_integration_check_compares_facts_by_value_and_source(self):
         self.batch(fact(), fact(value="abs"))
         self.assertEqual(sum(family == "facts" for family, _ in delta_compare.rows(self.root, "HEAD")), 4)
+
+    def test_two_facts_of_one_record_are_carried_over_one_by_one(self):
+        two = [OLD[0], fact(value="abs", batch="claude-code old-lane")]
+        self.git("checkout", "-q", "main")
+        self.write("data/facts/before.csv", table(facts.COLS, two))
+        self.commit()
+        self.git("update-ref", "refs/remotes/origin/main", "main")
+        self.git("checkout", "-q", "-B", "pr")
+        self.write("data/facts/before.csv", table(facts.COLS, [two[0], two[1] | dict(note="read again")]))
+        self.commit()
+        self.git("checkout", "-q", "main")
+        with mock.patch.dict(sys.modules, delta_compare=delta_compare):
+            from integrate import cell_replay
+        cell_replay.replay("pr", self.root)
+        with open(self.root / "data/facts/before.csv", newline="") as fh:
+            self.assertEqual({r["value"]: r["note"] for r in csv.DictReader(fh)}, {"epoxy": "", "abs": "read again"})
+
+    def test_the_review_helper_does_not_count_an_old_form_as_evidence(self):
+        forms = table(facts.FORM_COLS, [OLD_FORM])
+        packet = review_pr.build_review_packet(changed_files=[facts.FORMS_FILE], diff_text="", data_pairs={facts.FORMS_FILE: ("", forms)}, task_readmes={},
+                                               added_decisions_lines=[], pr_meta=dict(branch="pr", head_sha="2" * 8, body=""))
+        self.assertEqual(packet["data_summary"]["evidence_rows_added"], 0)
 
     def test_the_review_helper_counts_a_fact_as_evidence(self):
         self.batch(fact())
