@@ -120,7 +120,9 @@ def as_evidence(files):
     forms = {r["evidence_id"]: r for r in listed}
     if len(forms) != len(listed) or "" in forms:
         raise FactError(f"{FORMS_FILE} names an evidence_id twice, or a row without one")
-    evidence, archive = [], []
+    if bad := [r for r in listed if r["form"] not in map(str, range(len(FORMS)))]:
+        raise FactError(f"{bad[0]['_at']}: {bad[0]['form']!r} is not a form")
+    evidence, archive, used = [], [], set()
     for f in load(files):
         if not f["_id"]:
             continue
@@ -129,6 +131,9 @@ def as_evidence(files):
         old = forms.get(f["evidence_id"])
         if f["evidence_id"] and not old:
             raise FactError(f"{f['_at']}: a new fact leaves evidence_id blank")
+        used.add(f["evidence_id"])
+        if old and old["archived_by"] and not f["archive_ref"]:
+            raise FactError(f"{old['_at']}: names who saved a page, and the fact has none")
         if not old:
             old = dict(form="0", claim_type="activity" if f["field"] == "certifications" else "scope", address_role="", archived_by=f["batch"])
         claim, note = spell(int(old["form"]), f)
@@ -140,6 +145,8 @@ def as_evidence(files):
                              tier_effect=f"supports_{f['tier']}", created_by=f["batch"], notes=note, address_role=old["address_role"], _at=f["_at"]))
         if f["archive_ref"]:
             archive.append(dict(evidence_id=f["_id"], archive_ref=f["archive_ref"], captured_at=f["captured_on"], created_by=old["archived_by"], _at=f["_at"]))
+    if left := forms.keys() - used:
+        raise FactError(f"{forms[min(left)]['_at']}: no fact of its own has the id {min(left)}")
     return evidence, archive
 
 
@@ -152,80 +159,18 @@ def values(files):
     return out
 
 
-def move_problems(files, root, base):
-    """What the one-time move into data/facts/ changed: the facts must stand for exactly the values, evidence rows and archive rows of the commit before it."""
-    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, check=True).stdout.decode("utf-8")
-    held, rows, pages = set(), {}, {}
-    for name in git("ls-tree", "--name-only", f"{base}:data").splitlines():
-        kind = next((t for t in (*TABLES, "evidence", "archive_links") if name.endswith(".csv") and name.startswith((t + "_", t + "."))), None)
-        if kind:
-            header, *lines = csv.reader(io.StringIO(git("show", f"{base}:data/{name}"), newline=""), strict=True)
-            if kind in TABLES:
-                held |= {(r[0], c, v.strip()) for r in lines for c, cell in zip(header, r) if c in LABELS for v in cell.split(";") if v.strip()}
-            else:
-                (rows if kind == "evidence" else pages).update((r[0], dict(zip(header, r))) for r in lines)
-    want = Counter(tuple(f[c] for c in COLS) for f in made_from(held, rows, pages))
-    got = Counter(tuple(f[c] for c in COLS) for f in load(files))
-    bad = [f"{' '.join(r[:4])} {r[11]}: {why}" for diff, why in ((got - want, "stands in the facts, and the move does not make it"), (want - got, "is missing from the facts")) for r in sorted(diff)]
-    evidence, archive = as_evidence(files)  # and written back they read as before: this also holds what only the forms file says
-    archive = {a["evidence_id"]: a for a in archive}
-    same = lambda a, b, cols: [a.get(c) for c in cols] == [b.get(c) for c in cols]
-    return bad + [f"{e['_at']}: {i} is not the row that stood before the move" for e in evidence for i in [e["evidence_id"]]
-                  if not same(e, rows.get(i, {}), EVIDENCE) or not same(archive.get(i, {}), pages.get(i, {}), ARCHIVE)]
-
-
-def made_from(held, rows, pages):
-    """The facts that the move makes of the old tables: the {(record, field, value)} that records held, {evidence_id: row} and {evidence_id: archive row}."""
-    blank, out, left = dict.fromkeys(COLS, ""), [], defaultdict(list)
-    for eid, e in rows.items():
-        if not (got := read_fact(e)):
-            left[e["record_id"]].append(e)
-            continue
-        f, page = got[1], pages.get(eid, {})
-        out.append(blank | f | dict(basis="quoted" if f["quote"] else "listed", source_class=e["source_class"], source_ref=e["source_ref"],
-                                    archive_ref=page.get("archive_ref", ""), captured_on=page.get("captured_at", ""), observed_on=e["observed_date"],
-                                    tier=e["tier_effect"].removeprefix("supports_"), evidence_id=eid, batch=e["created_by"],
-                                    in_record="yes" if (f["record_id"], f["field"], f["value"]) in held else "no"))
-    for rid, field, value in sorted(held - {(f["record_id"], f["field"], f["value"]) for f in out}):
-        f = blank | dict(record_id=rid, field=field, value=value, in_record="yes", batch="before-facts")
-        named = [e["evidence_id"] for e in left[rid] if mentions(e, f)]
-        out += [f | dict(basis="mentioned" if i else "unproven", evidence_id=i) for i in named or [""]]
-    return out
-
-
-def patterns():
-    """spell, read backwards: (form, table, field, [the claim, the note])."""
-    slot = {"v": r"(?P<v>[a-z0-9_]+)", "q": r"(?P<q>.+?)", "n": r"(?P<n>.*)"}
-    for form, parts in enumerate(FORMS):
-        for table in TABLES:
-            for field in LABELS:
-                marks = dict(table=table, field=field, label=LABELS[field], grain="site" if table == "sites" else "org", v="\0v", q="\0q", n="\0n")
-                yield form, table, field, [re.compile(re.sub(r"\\?\0([vqn])", lambda m: slot[m[1]], re.escape(p.format(**marks))), re.S) for p in parts]
-
-
-PATTERNS = list(patterns())
-
-
-def read_fact(e):
-    """(form, the fact's own words) of an evidence row that states one value and that spell writes back letter for letter, else None."""
-    for form, table, field, (claim, note) in PATTERNS:
-        if table == e["record_table"] == table_of(e["record_id"]) and (c := claim.fullmatch(e["claim_detail"])) and (n := note.fullmatch(e["notes"])):
-            got = {"q": "", **c.groupdict(), **n.groupdict()}
-            f = dict(record_id=e["record_id"], field=field, value=got["v"], quote=got["q"], note=got["n"])
-            if spell(form, f) == (e["claim_detail"], e["notes"]):
-                return form, f
-    return None
-
-
 # ---------------------------------------------------------------- the working tree
 
 def read_table(path):
-    content = path.read_bytes()
+    return rows_of(path.name, path.read_bytes())
+
+
+def rows_of(name, content):
     header, *rows = csv.reader(io.StringIO(content.decode("utf-8"), newline=""), strict=True)
     if bad := [i for i, r in enumerate(rows) if len(r) != len(header)]:
-        raise FactError(f"{path.name}: row {bad[0] + 2} does not match its header")
+        raise FactError(f"{name}: row {bad[0] + 2} does not match its header")
     if table_bytes(header, rows) != content:
-        raise FactError(f"{path.name}: write it with csv.writer(lineterminator='\\n'), or fill and strip would change its bytes")
+        raise FactError(f"{name}: write it with csv.writer(lineterminator='\\n'), or fill and strip would change its bytes")
     return header, rows
 
 

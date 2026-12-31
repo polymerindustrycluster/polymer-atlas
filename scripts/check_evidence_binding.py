@@ -107,6 +107,7 @@ from atlas import (LOCALITY_SEP_RE, NAME_STOP, PLATFORM_HOSTS, SUFFIX, name_key,
                    site_name_key, squash, street_key, tokens_semicolon)
 from build_echo_spine import STATE_NAMES  # noqa: E402
 import facts  # noqa: E402
+import facts_move  # noqa: E402
 import site_corpus  # noqa: E402
 from site_corpus import linkedin_url  # noqa: E402
 from matching import (_DESIG as DESIGNATOR_RE, DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
@@ -3697,12 +3698,10 @@ def audit_sample(results, n, seed):
 def changed_facts(base, head):
     """(ids whose evidence must be judged again although its row may read the same, problems) of data/facts/ against the base. What a change may add is a new
     fact with its quote, or a quoted fact that a record takes up again. An older fact may stand without a quote; no change may add one."""
-    new = facts.load(facts.texts(ROOT if head else TREE, head))
-    if not new:
-        return set(), []
-    old_files = facts.texts(ROOT, base)
-    if not old_files:
-        return set(), facts.move_problems(facts.texts(ROOT if head else TREE, head), ROOT, base)
+    files, old_files = facts.texts(ROOT if head else TREE, head), facts.texts(ROOT, base)
+    if files and not old_files:
+        return set(), facts_move.problems(ROOT, base, ROOT if head else TREE, head)
+    new = facts.load(files)
     key = lambda f: tuple(f[c] for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
     old = {key(f): f for f in facts.load(old_files)}
     again, problems = set(), []
