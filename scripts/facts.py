@@ -164,28 +164,57 @@ def move_problems(files, root, base):
                 held |= {(r[0], c, v.strip()) for r in lines for c, cell in zip(header, r) if c in LABELS for v in cell.split(";") if v.strip()}
             else:
                 (rows if kind == "evidence" else pages).update((r[0], dict(zip(header, r))) for r in lines)
-    facts, (evidence, archive) = load(files), as_evidence(files)
-    archive, bad, own = {a["evidence_id"]: a for a in archive}, [], set()
+    want = Counter(tuple(f[c] for c in COLS) for f in made_from(held, rows, pages))
+    got = Counter(tuple(f[c] for c in COLS) for f in load(files))
+    bad = [f"{' '.join(r[:4])} {r[11]}: {why}" for diff, why in ((got - want, "stands in the facts, and the move does not make it"), (want - got, "is missing from the facts")) for r in sorted(diff)]
+    evidence, archive = as_evidence(files)  # and written back they read as before: this also holds what only the forms file says
+    archive = {a["evidence_id"]: a for a in archive}
     same = lambda a, b, cols: [a.get(c) for c in cols] == [b.get(c) for c in cols]
-    for e in evidence:
-        if not same(e, rows.pop(e["evidence_id"], {}), EVIDENCE) or not same(archive.get(e["evidence_id"], {}), pages.get(e["evidence_id"], {}), ARCHIVE):
-            bad.append(f"{e['_at']}: {e['evidence_id']} is not the row that stood before the move")
-    for f in facts:
-        triple = f["record_id"], f["field"], f["value"]
-        if f["_id"]:
-            own.add(triple)
-            if (f["in_record"] == "yes") != (triple in held):
-                bad.append(f"{f['_at']}: in_record is {f['in_record']}, and before the move the record {'held' if triple in held else 'did not hold'} {f['value']}")
-    left = defaultdict(list)
-    for e in rows.values():
-        left[e["record_id"]].append(e)
-    want = Counter()
-    for rid, field, value in held - own:
-        f = dict.fromkeys(COLS, "") | dict(record_id=rid, field=field, value=value, in_record="yes", batch="before-facts")
+    return bad + [f"{e['_at']}: {i} is not the row that stood before the move" for e in evidence for i in [e["evidence_id"]]
+                  if not same(e, rows.get(i, {}), EVIDENCE) or not same(archive.get(i, {}), pages.get(i, {}), ARCHIVE)]
+
+
+def made_from(held, rows, pages):
+    """The facts that the move makes of the old tables: the {(record, field, value)} that records held, {evidence_id: row} and {evidence_id: archive row}."""
+    blank, out, left = dict.fromkeys(COLS, ""), [], defaultdict(list)
+    for eid, e in rows.items():
+        if not (got := read_fact(e)):
+            left[e["record_id"]].append(e)
+            continue
+        f, page = got[1], pages.get(eid, {})
+        out.append(blank | f | dict(basis="quoted" if f["quote"] else "listed", source_class=e["source_class"], source_ref=e["source_ref"],
+                                    archive_ref=page.get("archive_ref", ""), captured_on=page.get("captured_at", ""), observed_on=e["observed_date"],
+                                    tier=e["tier_effect"].removeprefix("supports_"), evidence_id=eid, batch=e["created_by"],
+                                    in_record="yes" if (f["record_id"], f["field"], f["value"]) in held else "no"))
+    for rid, field, value in sorted(held - {(f["record_id"], f["field"], f["value"]) for f in out}):
+        f = blank | dict(record_id=rid, field=field, value=value, in_record="yes", batch="before-facts")
         named = [e["evidence_id"] for e in left[rid] if mentions(e, f)]
-        want.update(tuple((f | dict(basis="mentioned" if i else "unproven", evidence_id=i)).values()) for i in named or [""])
-    got = Counter(tuple(f[c] for c in COLS) for f in facts if not f["_id"])
-    return bad + [f"{' '.join(r[:4])}: {why}" for diff, why in ((got - want, "stands in the facts, and the move does not make it"), (want - got, "is missing from the facts")) for r in sorted(diff)]
+        out += [f | dict(basis="mentioned" if i else "unproven", evidence_id=i) for i in named or [""]]
+    return out
+
+
+def patterns():
+    """spell, read backwards: (form, table, field, [the claim, the note])."""
+    slot = {"v": r"(?P<v>[a-z0-9_]+)", "q": r"(?P<q>.+?)", "n": r"(?P<n>.*)"}
+    for form, parts in enumerate(FORMS):
+        for table in TABLES:
+            for field in LABELS:
+                marks = dict(table=table, field=field, label=LABELS[field], grain="site" if table == "sites" else "org", v="\0v", q="\0q", n="\0n")
+                yield form, table, field, [re.compile(re.sub(r"\\?\0([vqn])", lambda m: slot[m[1]], re.escape(p.format(**marks))), re.S) for p in parts]
+
+
+PATTERNS = list(patterns())
+
+
+def read_fact(e):
+    """(form, the fact's own words) of an evidence row that states one value and that spell writes back letter for letter, else None."""
+    for form, table, field, (claim, note) in PATTERNS:
+        if table == e["record_table"] == table_of(e["record_id"]) and (c := claim.fullmatch(e["claim_detail"])) and (n := note.fullmatch(e["notes"])):
+            got = {"q": "", **c.groupdict(), **n.groupdict()}
+            f = dict(record_id=e["record_id"], field=field, value=got["v"], quote=got["q"], note=got["n"])
+            if spell(form, f) == (e["claim_detail"], e["notes"]):
+                return form, f
+    return None
 
 
 # ---------------------------------------------------------------- the working tree

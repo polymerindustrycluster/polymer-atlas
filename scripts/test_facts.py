@@ -539,8 +539,8 @@ class TheMove(Tree):
                 ("text in the note of an unproven fact", [epoxy, nylon | dict(note="seen at a fair"), abs_, retired], "the move does not make it"),
                 ("a new quoted fact", [*self.old, fact(value="hdpe")], "is not the row that stood before the move"),
                 ("another saved page", [epoxy, nylon, abs_ | dict(archive_ref=SAVED, captured_on="2026-12-20"), retired], "EVD-000005 is not the row"),
-                ("a retired quote that proves a new value", [epoxy, nylon, abs_, retired | dict(in_record="yes")], "the record did not hold nylon_pa"),
-                ("a held value retired", [epoxy, nylon, abs_ | dict(in_record="no"), retired], "the record held abs"),
+                ("a retired quote that proves a new value", [epoxy, nylon, abs_, retired | dict(in_record="yes")], "the move does not make it"),
+                ("a held value retired", [epoxy, nylon, abs_ | dict(in_record="no"), retired], "the move does not make it"),
                 ("a value lost", [epoxy, abs_, retired], "is missing from the facts")):
             with self.subTest(name):
                 self.put(rows)
@@ -548,6 +548,31 @@ class TheMove(Tree):
                 code, out = GateOnFacts.gate(self)
                 self.assertEqual(code, 1, out)
                 self.assertIn(words, out)
+                self.assertGreater(self.added(), 0)
+
+    def test_a_date_without_a_page(self):
+        epoxy, nylon, abs_, retired = self.old
+        self.put([epoxy, nylon, abs_ | dict(captured_on="2026-12-29"), retired])
+        self.commit()
+        code, out = GateOnFacts.gate(self)
+        self.assertEqual(code, 1, out)
+        self.assertIn("EVD-000005: stands in the facts, and the move does not make it", out)
+        self.assertGreater(self.added(), 0)
+
+    def test_a_source_left_in_the_old_tables(self):
+        epoxy, nylon, abs_, retired = self.old
+        rows, _ = facts.as_evidence(facts.texts(self.root))
+        path = next((self.root / "data").glob("evidence_organizations_*.csv"), self.root / "data/evidence_organizations_OH.csv")
+        header, held = facts.read_table(path) if path.exists() else (facts.EVIDENCE, [])
+        self.write(path.relative_to(self.root).as_posix(), table(facts.EVIDENCE, [*(dict(zip(header, r)) for r in held), *(r for r in rows if r["evidence_id"] == "EVD-000005")]))
+        forms = [f for f in self.forms if f["evidence_id"] != "EVD-000005"]
+        for name, now in (("called mentioned", [abs_ | BARE | dict(basis="mentioned", batch="before-facts", evidence_id="EVD-000005")]), ("left out", [])):
+            with self.subTest(name):
+                self.put([epoxy, nylon, *now, retired], forms)
+                self.commit()
+                code, out = GateOnFacts.gate(self)
+                self.assertEqual(code, 1, out)
+                self.assertIn("ORG-000001 materials abs quoted EVD-000005: is missing from the facts", out)
                 self.assertGreater(self.added(), 0)
 
     def test_every_value_gone(self):
