@@ -16,6 +16,7 @@ Start from a clean checkout of the commit you want to publish (normally
 
 ```bash
 git checkout main && git pull
+python3 scripts/facts.py fill               # writes the facts into data/
 python3 scripts/validate.py                 # must pass; do not release on a failing tree
 python3 scripts/build_sqlite.py             # rebuilds build/polymer-atlas.db + merged *_all.csv
 python3 scripts/export_release.py           # builds build/release/ and the zip

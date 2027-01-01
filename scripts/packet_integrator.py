@@ -332,6 +332,9 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
         raise ValueError(f"chunk_size must be in 1..{pr_rules.MAX_EVIDENCE_ROWS} (got {chunk_size})")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", task_folder):  # it names the facts file too
         raise ValueError(f"invalid task folder name: {task_folder!r}")
+    fact_path = f"data/facts/{task_folder}.csv"
+    if os.path.lexists(repo_root / fact_path):
+        raise FileExistsError(f"refusing to overwrite the facts of an earlier batch: {fact_path}")
     if task_folder not in label:
         raise ValueError(f"created_by label {label!r} must include the task folder name {task_folder!r}")
     if be.mask_pii(label) != label:
@@ -387,7 +390,7 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
             "tier": tier if tier in ("A", "B", "C", "U") else "C", "in_record": "yes", "batch": label,
         })
 
-    fact_file = {f"data/facts/{task_folder}.csv": csv_text(batch_facts, facts.COLS)}
+    fact_file = {fact_path: csv_text(batch_facts, facts.COLS)}
     facts.load(facts.texts(repo_root) | fact_file)  # the same fact in an earlier batch stops the plan
     proof_rows, claim_rows = [], []
     for cand, ev_row in zip(selected, facts.as_evidence(fact_file)[0], strict=True):
@@ -452,7 +455,8 @@ def apply_plan(plan: dict, packet_dir: Path, repo_root: Path = ROOT) -> Path:
     # 1. The facts, and data/ filled from them
     for path, text in plan["fact_file"].items():
         (repo_root / path).parent.mkdir(exist_ok=True)
-        (repo_root / path).write_text(text, encoding="utf-8")
+        with (repo_root / path).open("x", encoding="utf-8") as fh:  # x: never over an earlier batch's facts
+            fh.write(text)
     facts.fill(repo_root)
 
     # 2. Copy immutable packet inputs into tasks/<folder>/ for auditability

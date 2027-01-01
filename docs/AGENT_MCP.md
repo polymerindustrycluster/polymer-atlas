@@ -13,6 +13,7 @@ The CSVs under `data/` stay canonical (AGENTS.md §1). This server reads a
 1. Build the database after a checkout or a change to the CSVs or builder:
 
    ```bash
+   python3 scripts/facts.py fill
    python3 scripts/build_sqlite.py
    ```
 

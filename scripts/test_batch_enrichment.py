@@ -1286,7 +1286,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertGreater(int(mrow["original_chars"]), 16000)
             self.assertEqual(int(mrow["sent_chars"]), 16000)
 
-            # FU3: apply_plan refuses already-populated task directory
+            # FU3: plan and apply refuse a populated task directory and an earlier batch's facts
             html_a = b"<!doctype html><html><body><main><p>Our Akron plant specializes in custom injection molding of polypropylene parts.</p></main></body></html>"
             sha_a = write_capture(captures, html_a)
             qa = "Our Akron plant specializes in custom injection molding of polypropylene parts."
@@ -1313,8 +1313,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             }
             pi.write_csv_atomic(pk / "ADMITTED.csv", [c1], be.CANDIDATE_COLS)
             pi.write_csv_atomic(pk / "READS.csv", [r1], be.READ_COLS)
-            pi.apply_plan(pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo), pk, repo_root=repo)
-            orig_proof = (repo / "tasks" / "chunk-0" / "BINDING_PROOF.csv").read_bytes()
+            plan1 = pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
             c2 = dict(c1, candidate_id="CND-000002", field="materials", value="polypropylene_pp")
             r2 = dict(r1, candidate_id="CND-000002", batch_id=be.batch_digest([c2]),
                       claim_digest=be.claim_digest("organizations", "ORG-000001", "materials", "polypropylene_pp", sha_a, qa),
@@ -1322,9 +1321,18 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             pi.write_csv_atomic(pk / "ADMITTED.csv", [c2], be.CANDIDATE_COLS)
             pi.write_csv_atomic(pk / "READS.csv", [r2], be.READ_COLS)
             plan2 = pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
+            pi.apply_plan(plan1, pk, repo_root=repo)
+            task_dir, held = repo / "tasks" / "chunk-0", repo / "data" / "facts" / "chunk-0.csv"
+            orig_proof, orig_facts = (task_dir / "BINDING_PROOF.csv").read_bytes(), held.read_bytes()
             with self.assertRaisesRegex(FileExistsError, "non-empty task directory"):
                 pi.apply_plan(plan2, pk, repo_root=repo)
-            self.assertEqual((repo / "tasks" / "chunk-0" / "BINDING_PROOF.csv").read_bytes(), orig_proof)
+            self.assertEqual((task_dir / "BINDING_PROOF.csv").read_bytes(), orig_proof)
+            task_dir.rename(base / "elsewhere")  # only the facts file is left to stop the batch
+            with self.assertRaisesRegex(FileExistsError, "chunk-0.csv"):
+                pi.apply_plan(plan2, pk, repo_root=repo)
+            with self.assertRaisesRegex(FileExistsError, "facts of an earlier batch"):
+                pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
+            self.assertEqual(held.read_bytes(), orig_facts)
 
 
 if __name__ == "__main__":

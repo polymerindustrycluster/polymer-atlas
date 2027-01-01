@@ -84,7 +84,7 @@ python3 scripts/facts.py strip                    # before you commit: the facts
 python3 scripts/facts.py check                    # what CI runs first
 python3 scripts/check_row_loss.py --base origin/main  # no keyed row may vanish; declare intended removals in REMOVALS.csv
 python3 scripts/export_vocab.py --check           # if you touched validator vocabularies
-python3 scripts/run_tests.py                       # all tests (parallel runner, as in CI since PR #417)
+python3 scripts/facts.py fill && python3 scripts/run_tests.py  # all tests, on a filled tree (parallel runner, as in CI since PR #417); then strip again
 ```
 
 - **Grandfathered debt.** The validator warns about rows listed in

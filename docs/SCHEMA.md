@@ -3374,7 +3374,7 @@ host, and a scope names one exact site.
 ### 4.26 Facts **[v1.25.0]** (`data/facts/*.csv`)
 
 **Owner rulings 2026-12-29.** Every process, material, market and certificate of a company or plant stands here, one row for
-each value and source. These columns (§4.3, §4.4), their evidence rows (§4.13), their archive rows (§4.22) and
+each value and source. These columns (§4.4, §4.5), their evidence rows (§4.13), their archive rows (§4.22) and
 `value_basis.csv` (§4.24) are no longer committed: `scripts/facts.py fill` writes them from the facts, and everything those
 sections say holds for the filled tree. The website and the releases are built from the filled tree.
 
@@ -3385,7 +3385,8 @@ One file for each batch, named after its task folder. `scripts/facts.sql` is the
 | `record_id` | `ORG-######` or `SITE-######` |
 | `field`, `value` | `processes`, `materials`, `markets_served` or `certifications` (companies only), and one term from §3 |
 | `basis` | `quoted`: the source's words are here. `listed`: a source is named, but no words were kept. `mentioned`: an evidence row in `data/` names the value. `unproven`: nothing names it. A value new to its record must be `quoted`; the other three are only for values from before 2026-12-29 |
-| `source_class`, `source_ref`, `quote`, `tier` | as `source_class`, `source_ref`, the quote in `claim_detail` and `tier_effect` in §4.13 |
+| `source_class`, `source_ref`, `quote` | as `source_class`, `source_ref` and the quote in `claim_detail` in §4.13 |
+| `tier` | A, B, C or U; `fill` writes it as `tier_effect` `supports_A` and so on (§4.13) |
 | `archive_ref`, `captured_on` | the saved copy, as in §4.22 |
 | `observed_on` | as `observed_date` in §4.13 |
 | `evidence_id` | blank on a new fact. Its id is `FCT-` and twelve characters made from record, field, value and source, so the same fact twice is refused. Facts from before keep their `EVD-######` |
