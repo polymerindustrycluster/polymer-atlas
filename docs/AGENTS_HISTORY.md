@@ -201,3 +201,8 @@ From the end of the file, after §8:
 *Revision note — 2026-12-25 (owner ruling in session): in §2 item 8, a Form 5500 no longer blocks a closure when the
 evidence puts the closing after its plan year ended. §3 lets a dated news report that a plant has closed count, under that
 test. A WARN notice alone still settles nothing. Recorded in `DECISIONS.md`. No data file is changed by this revision.*
+
+*Revision note — 2026-12-29 (owner rulings, multiple choice, "Approve all five (Recommended)"): §1 says that processes, materials,
+markets and certificates live in `data/facts/`; §3 that a fact takes no number; §4 that the order of values means nothing, that
+words off the list go in the notes, that every fact says how it is proven, and that taking one out needs a reason. The full
+form is SCHEMA §4.26. Recorded in `DECISIONS.md`.*

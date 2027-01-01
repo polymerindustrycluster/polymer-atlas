@@ -25,6 +25,7 @@ if str(HERE) not in sys.path:
 import batch_enrich as be  # noqa: E402
 import check_evidence_binding as ceb  # noqa: E402
 import packet_integrator as pi  # noqa: E402
+import facts  # noqa: E402
 import value_basis  # noqa: E402
 
 
@@ -59,14 +60,17 @@ def make_mini_repo(base: Path) -> tuple[Path, Path]:
     repo = base / "repo"
     captures = base / "outside_captures"
     (repo / "data").mkdir(parents=True)
-    (repo / "tasks" / "removed-sample").mkdir(parents=True)
+    (repo / "tasks").mkdir()
+    vocab = Path("docs/schema/vocab.json")
+    (repo / vocab).parent.mkdir(parents=True)
+    (repo / vocab).write_bytes((ROOT / vocab).read_bytes())
     captures.mkdir(parents=True)
 
     # Write minimal organizations_OH.csv
     org_cols = [
         "org_id", "legal_name", "trade_names", "status", "verification_tier",
-        "ring_primary", "website", "hq_city", "hq_state", "processes",
-        "materials", "markets_served", "certifications",
+        "ring_primary", "website", "hq_city", "hq_state", "processes_other_note",
+        "materials_other_note", "employee_band_ohio", "pic_member",
     ]
     with (repo / "data" / "organizations_OH.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=org_cols, lineterminator="\n")
@@ -75,24 +79,21 @@ def make_mini_repo(base: Path) -> tuple[Path, Path]:
             "org_id": "ORG-000001", "legal_name": "Acme Polymer Molding LLC", "trade_names": "",
             "status": "active", "verification_tier": "A", "ring_primary": "1",
             "website": "https://acmepolymer.com", "hq_city": "Akron", "hq_state": "OH",
-            "processes": "", "materials": "", "markets_served": "", "certifications": "",
         })
         w.writerow({
             "org_id": "ORG-000002", "legal_name": "Beta Elastomers Corp", "trade_names": "",
             "status": "active", "verification_tier": "B", "ring_primary": "1",
             "website": "https://betaelastomers.com", "hq_city": "Cleveland", "hq_state": "OH",
-            "processes": "compression_molding", "materials": "", "markets_served": "", "certifications": "",
         })
         w.writerow({
             "org_id": "ORG-000003", "legal_name": "Gamma Polymer Lab Inc", "trade_names": "",
             "status": "active", "verification_tier": "A", "ring_primary": "3",
             "website": "https://gammapolymerlab.com", "hq_city": "Kent", "hq_state": "OH",
-            "processes": "", "materials": "", "markets_served": "", "certifications": "",
         })
 
-    # Write minimal evidence_organizations_OH.csv with max EVD-000100
+    # Write minimal evidence_organizations_OH.csv
     with (repo / "data" / "evidence_organizations_OH.csv").open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=pi.EVIDENCE_COLS, lineterminator="\n")
+        w = csv.DictWriter(fh, fieldnames=facts.EVIDENCE, lineterminator="\n")
         w.writeheader()
         w.writerow({
             "evidence_id": "EVD-000100", "record_table": "organizations", "record_id": "ORG-000001",
@@ -102,17 +103,15 @@ def make_mini_repo(base: Path) -> tuple[Path, Path]:
             "created_by": "seed", "notes": "", "address_role": "",
         })
 
-    # Write a REMOVALS.csv reserving EVD-000500 (must skip gap and allocate EVD-000501+!)
-    with (repo / "tasks" / "removed-sample" / "REMOVALS.csv").open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=["table", "key", "reason"], lineterminator="\n")
-        w.writeheader()
-        w.writerow({"table": "evidence", "key": "EVD-000500", "reason": "quarantined"})
-
     # Write empty archive_links.csv
     with (repo / "data" / "archive_links.csv").open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=pi.ARCHIVE_COLS, lineterminator="\n")
+        w = csv.DictWriter(fh, fieldnames=facts.ARCHIVE, lineterminator="\n")
         w.writeheader()
 
+    # Beta holds one value already; data/ is filled from the facts
+    held = dict.fromkeys(facts.COLS, "") | {"record_id": "ORG-000002", "field": "processes", "value": "compression_molding", "basis": "unproven", "in_record": "yes", "batch": "seed"}
+    pi.write_csv_atomic(repo / "data" / "facts" / "seed.csv", [held], facts.COLS)
+    facts.fill(repo)
     return repo, captures
 
 
@@ -272,22 +271,6 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
         cand = {"candidate_id": "CND-000001", "record_table": "sites", "record_id": "SITE-000001", "field": "certifications", "value": "iso_9001"}
         with self.assertRaisesRegex(ValueError, "have no 'certifications' column"):
             pi.validate_candidate_and_read(cand, {}, {"ORG-000001": {"org_id": "ORG-000001"}}, {"SITE-000001": site}, be.load_vocab(), Path("."), "2026-12-25", "google")
-        with tempfile.TemporaryDirectory() as tmp:
-            shard = Path(tmp) / "sites_OH.csv"
-            pi.write_csv_atomic(shard, [site], list(site))
-            before = shard.read_bytes()
-            with self.assertRaisesRegex(ValueError, "no column for"):
-                pi.update_shard_cells_atomic(shard, "site_id", {"SITE-000001": {"certifications": ["iso_9001"]}})
-            self.assertEqual(shard.read_bytes(), before)
-
-    def test_new_values_go_after_the_held_ones_and_reorder_nothing(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            shard = Path(tmp) / "sites_OH.csv"
-            rows = [{"site_id": f"SITE-00000{n}", "materials": held} for n, held in enumerate(("pvc;abs;", "", "Unknown", "pvc;abs"), 1)]
-            pi.write_csv_atomic(shard, rows, list(rows[0]))
-            pi.update_shard_cells_atomic(shard, "site_id", {f"SITE-00000{n}": {"materials": ["tpe", "nylon", "pvc"]} for n in (1, 2, 3)})
-            self.assertEqual([ln.split(",")[1] for ln in shard.read_text().splitlines()[1:]],
-                             ["pvc;abs;nylon;tpe", "nylon;pvc;tpe", "nylon;pvc;tpe", "pvc;abs"])
 
     def test_words_after_800_are_not_a_phone_number(self):
         for quote in ("We run over 800 molded polypropylene parts a day.", "Our 800-series presses mold polypropylene parts.", "More than 1 800 tons of polypropylene each year.", "An 800 TON press molds polypropylene parts.", "An 800-ton press molds polypropylene parts.", "Presses of 500/800 tons mold polypropylene parts.", "File 3f2a-877-a38e69fed6f3 lists polypropylene parts.",
@@ -559,11 +542,13 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertEqual(value_basis.main(["--tree", str(repo), "--check"]), 0, "apply left data/value_basis.csv out of date (V-69)")
 
-            # Verify ID allocator respected tasks/removed-sample/REMOVALS.csv (EVD-000500) -> allocated EVD-000501+!
+            # The batch is one facts file; the ids are made from the facts
             task_dir = repo / "tasks" / "pilot-batch-2026-12-25"
             with (task_dir / "BINDING_PROOF.csv").open(newline="", encoding="utf-8") as fh:
                 proofs = list(csv.DictReader(fh))
-            self.assertEqual([p["evidence_id"] for p in proofs], ["EVD-000501", "EVD-000502"])
+            made = facts.load({k: v for k, v in facts.texts(repo).items() if "pilot-batch" in k})
+            self.assertEqual([(f["_id"], f["archive_ref"].count("id_/")) for f in made], [(p["evidence_id"], 0) for p in proofs])
+            self.assertEqual((len(made), made[0]["_id"][:4]), (2, "FCT-"))
 
             # Step 6: packet_integrator verify passes with exact byte replay
             self.assertEqual(pi.verify_task_dir(task_dir, captures, repo_root=repo), [])
@@ -629,11 +614,11 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             shard = repo / "data" / "evidence_organizations_OH.csv"
             orig_shard = shard.read_bytes()
             lines = orig_shard.splitlines(True)
-            at = next(i for i, ln in enumerate(lines) if ln.startswith(b"EVD-000501,"))
+            at = next(i for i, ln in enumerate(lines) if ln.startswith(proofs[0]["evidence_id"].encode()))
             for spot in (at, at + 1):
                 shard.write_bytes(b"".join(lines[:spot] + [lines[at].replace(b"molding", b"casting")] + lines[spot:]))
                 self.assertTrue(any("stands twice" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)), spot)
-            shard.write_bytes(lines[0] + b"".join(lines[1:]) + lines[at].replace(b"EVD-000501", b"EVD-000777"))
+            shard.write_bytes(lines[0] + b"".join(lines[1:]) + lines[at].replace(proofs[0]["evidence_id"].encode(), b"FCT-000000000777"))
             self.assertTrue(any("data/ holds 3" in e for e in pi.verify_task_dir(task_dir, captures, repo_root=repo)))
             shard.write_bytes(orig_shard)
 
@@ -737,7 +722,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "id_ form"):
                 pi.build_plan(work, captures, "t-noid", "antigravity t-noid", "2026-12-25", "google", repo_root=repo)
 
-            # Defect 3: Non-Wayback capture without --allow-live -> rejected
+            # Defect 3: Non-Wayback capture -> rejected
             write_pair("https://acmepolymer.com/capabilities/", "2026-12-20")
             with self.assertRaisesRegex(ValueError, "non-Wayback"):
                 pi.build_plan(work, captures, "t-live", "antigravity t-live", "2026-12-25", "google", repo_root=repo)
@@ -1233,7 +1218,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             with ev_path.open(newline="", encoding="utf-8") as fh:
                 ev_rows = list(csv.DictReader(fh))
             ev_rows[-1]["claim_detail"] = f"Processes: injection_molding (Wayback capture); quote: {bad_quote_sw}"
-            pi.write_csv_atomic(ev_path, ev_rows, pi.EVIDENCE_COLS)
+            pi.write_csv_atomic(ev_path, ev_rows, facts.EVIDENCE)
             verr = pi.verify_task_dir(task_dir, captures, repo_root=repo)
             self.assertTrue(any("held for manual review (manual_review_phone_number_in_quote)" in e for e in verr), verr)
             self.assertFalse(any("0100" in e for e in verr), verr)
@@ -1301,7 +1286,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             self.assertGreater(int(mrow["original_chars"]), 16000)
             self.assertEqual(int(mrow["sent_chars"]), 16000)
 
-            # FU3: apply_plan refuses already-populated task directory
+            # FU3: plan and apply refuse a populated task directory and an earlier batch's facts
             html_a = b"<!doctype html><html><body><main><p>Our Akron plant specializes in custom injection molding of polypropylene parts.</p></main></body></html>"
             sha_a = write_capture(captures, html_a)
             qa = "Our Akron plant specializes in custom injection molding of polypropylene parts."
@@ -1328,8 +1313,7 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             }
             pi.write_csv_atomic(pk / "ADMITTED.csv", [c1], be.CANDIDATE_COLS)
             pi.write_csv_atomic(pk / "READS.csv", [r1], be.READ_COLS)
-            pi.apply_plan(pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo), pk, repo_root=repo)
-            orig_proof = (repo / "tasks" / "chunk-0" / "BINDING_PROOF.csv").read_bytes()
+            plan1 = pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
             c2 = dict(c1, candidate_id="CND-000002", field="materials", value="polypropylene_pp")
             r2 = dict(r1, candidate_id="CND-000002", batch_id=be.batch_digest([c2]),
                       claim_digest=be.claim_digest("organizations", "ORG-000001", "materials", "polypropylene_pp", sha_a, qa),
@@ -1337,9 +1321,18 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             pi.write_csv_atomic(pk / "ADMITTED.csv", [c2], be.CANDIDATE_COLS)
             pi.write_csv_atomic(pk / "READS.csv", [r2], be.READ_COLS)
             plan2 = pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
+            pi.apply_plan(plan1, pk, repo_root=repo)
+            task_dir, held = repo / "tasks" / "chunk-0", repo / "data" / "facts" / "chunk-0.csv"
+            orig_proof, orig_facts = (task_dir / "BINDING_PROOF.csv").read_bytes(), held.read_bytes()
             with self.assertRaisesRegex(FileExistsError, "non-empty task directory"):
                 pi.apply_plan(plan2, pk, repo_root=repo)
-            self.assertEqual((repo / "tasks" / "chunk-0" / "BINDING_PROOF.csv").read_bytes(), orig_proof)
+            self.assertEqual((task_dir / "BINDING_PROOF.csv").read_bytes(), orig_proof)
+            task_dir.rename(base / "elsewhere")  # only the facts file is left to stop the batch
+            with self.assertRaisesRegex(FileExistsError, "chunk-0.csv"):
+                pi.apply_plan(plan2, pk, repo_root=repo)
+            with self.assertRaisesRegex(FileExistsError, "facts of an earlier batch"):
+                pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
+            self.assertEqual(held.read_bytes(), orig_facts)
 
 
 if __name__ == "__main__":

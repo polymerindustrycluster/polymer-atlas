@@ -13,6 +13,7 @@ The CSVs under `data/` stay canonical (AGENTS.md §1). This server reads a
 1. Build the database after a checkout or a change to the CSVs or builder:
 
    ```bash
+   python3 scripts/facts.py fill
    python3 scripts/build_sqlite.py
    ```
 
@@ -111,7 +112,7 @@ lookup tools for display counts. Search results give a `unit`,
 | Tool | Purpose |
 |---|---|
 | `search_organizations(query, state=None, ring=None, limit=25, include_ecosystem=False)` | Case-insensitive substring over `legal_name` / `trade_names` (and `website` when the query looks like a domain). `state` = HQ state; `ring` = `ring_primary`. `include_ecosystem=True` adds Ring 5 ecosystem entities. Unit: parent organizations. |
-| `get_record(record_id)` | Any `ORG-` / `SITE-` / `PROG-` / `PERSON-` / `EVD-` / `EVT-` / `REL-` / `CAP-` / `EQP-` / `TST-` / `LTO-` / `LAC-` id. Returns the row plus linked context (sites, parent/children, evidence, relationships, registry links, capabilities, programs, public people, equipment host/site, test method counts, or accreditation scope methods). Related lists are capped and report totals. |
+| `get_record(record_id)` | Any `ORG-` / `SITE-` / `PROG-` / `PERSON-` / `EVD-` / `FCT-` / `EVT-` / `REL-` / `CAP-` / `EQP-` / `TST-` / `LTO-` / `LAC-` id. Returns the row plus linked context (sites, parent/children, evidence, relationships, registry links, capabilities, programs, public people, equipment host/site, test method counts, or accreditation scope methods). Related lists are capped and report totals. |
 | `find_sites(state, county, naics_prefix, process, material, ring, operating_status='active', limit=50)` | Establishment search. `process` / `material` match the `;`-separated multi-value columns by exact **token** (case-insensitive), never substring; `"a;b"` requires all tokens. `ring` uses the site's ring, falling back to its organization's. Pass `operating_status='any'` for all statuses. Unit: sites (establishments). |
 | `find_capabilities(term, state=None, limit=50, include_withdrawn=False)` | Search `site_capabilities` (process / material / product_form tags with provenance) joined to site and organization. Unit: capability records (site × term); `distinct_sites_matching` gives sites. |
 | `find_programs(query=None, state=None, limit=25)` | Academic / training programs joined to the institution name. |

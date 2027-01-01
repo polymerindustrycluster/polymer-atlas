@@ -1811,3 +1811,16 @@ The five rules take effect with the pull request that moves the facts. It change
 `binding-gate` reads every page before a merge.
 
 **Decided by:** the repo owner, in session, 2026-12-29 (ATLAS-87).
+
+## 2026-12-29 (afternoon) and 2026-12-31 · Owner rulings: Dolt, and the order of the work
+
+Asked as multiple choice. They follow the rulings of the morning of December 29 above.
+
+1. **Home: "DoltHub only".** The shared copy lives at DoltHub, not on the owner's own server, under **"Cluster organisation (Recommended)"**. The work starts on local copies and moves there when the route has proved itself.
+2. **Rights: "Make Dolt the master".** Dolt becomes the master copy after one real batch has passed its route and planted errors are caught. Until then the files on GitHub are the master copy.
+3. **Guard: "One key merges (Recommended)".** Agents propose from copies of their own. One script holds the key to the main copy and merges a batch only after our checks and both AI approvals. The daily release refuses anything that came in another way.
+4. **Order, December 31: "Database first (Recommended)".** The tools, the move of the data and the daily release come before the five finished batches of December 29 (1,712 facts), which then join as facts files and need both approvals again in that form. This replaces "Merge the six, then pivot".
+   *Why:* 248 of those facts cite pages saved in the web archive on December 29, and many of them did not open two days later, while pages saved in November did. Under the rule of the daily release such a fact waits; before it, one page that does not open holds up a whole batch.
+5. **Review rounds.** Tools: "Fix, one more check (Recommended)" on December 29, and "Up to two more rounds" on December 31, after the third review found two gaps in the check of the move. That evening, told that the fifth review had refused and that one more round on its two findings was recommended, the owner said "Let's keep going"; the sixth approved.
+
+**Decided by:** the repo owner, in session, 2026-12-29 and 2026-12-31 (ATLAS-87).

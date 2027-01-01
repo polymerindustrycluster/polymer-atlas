@@ -8,6 +8,7 @@ the SQLite file, `docs/denominators/qcew_county_polymer_ohio_pa_2023_2024.csv`, 
 ## Build
 
 ```bash
+python3 scripts/facts.py fill                # writes the facts into data/
 python3 scripts/build_sqlite.py              # only needed when data/ changed (the site builder builds it if the .db is missing)
 python3 scripts/build_site.py                # writes build/site/
 python3 scripts/build_site.py --rebuild-db   # rebuild the .db first, then the site

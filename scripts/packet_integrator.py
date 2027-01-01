@@ -8,19 +8,16 @@ any file under data/:
   - Dry-run by default (`plan`); `--apply` required to write data/ and tasks/<folder>/.
   - Size-cap enforcement (AGENTS.md §2a rule 5: <=1,000 evidence rows per PR; use
     --chunk-index / --chunk-size to split larger admitted packets cleanly).
-  - Tree-wide EVD ID allocation above max(data/evidence_*.csv, tasks/**/REMOVALS.csv)
-    so retired/quarantined IDs are never reused (AGENTS.md §3).
   - Strict witness verification per row:
       * Controlled vocabulary & ring check (docs/schema/vocab.json, V-55)
       * Own-domain & URL validation (check_evidence_binding)
-      * Wayback id_ archive validation (2-year window, timestamp match, non-id_ archive_links)
-        or explicit --allow-live HTTPS mode
+      * Wayback id_ archive validation (2-year window, timestamp match, non-id_ archive_ref)
       * Exact capture_sha256 byte check and capture_text()[offset:offset+len] == quote
       * >=20 char quote, privacy guard, and phone manual-review hold (AGENTS.md §6; DECISIONS.md 2026-12-26)
       * Cross-family builder != reader check (SCHEMA §4.13)
       * Zero duplicate keys within packet or already present on the target record
-  - Atomic, V-36 ID-ascending, V-56 LF-terminated shard writes via scripts/shard_io.py.
-  - Writes data/value_basis.csv afresh after `apply` (SCHEMA §4.24).
+  - Writes one facts file, data/facts/<folder>.csv (scripts/facts.py). Ids are made from the facts, so two batches never
+    take the same one. plan, apply and verify fill data/ from the facts and leave it as they found it.
   - Emits BINDING_PROOF.csv, CLAIMS_CHECKED.csv, INPUTS.sha256, README.md, and a
     thin check.py delegating to `scripts/packet_integrator.py verify`.
 
@@ -35,7 +32,6 @@ import json
 import os
 import re
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -43,89 +39,34 @@ ROOT = HERE.parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import atlas as atlas_mod  # noqa: E402
 import batch_enrich as be  # noqa: E402
 import check_evidence_binding as ceb  # noqa: E402
 import check_pr_rules as pr_rules  # noqa: E402
-import shard_io  # noqa: E402
-import value_basis  # noqa: E402
+import facts  # noqa: E402
 
 CLAIM_COLS = ("table", "record_id", "field", "verdict", "evidence_id")
-EVIDENCE_COLS = (
-    "evidence_id", "record_table", "record_id", "claim_type", "claim_detail",
-    "source_class", "source_ref", "observed_date", "tier_effect", "created_by",
-    "notes", "address_role",
-)
-ARCHIVE_COLS = ("evidence_id", "archive_ref", "captured_at", "created_by")
-
-FIELD_PREFIX = {
-    "processes": "Processes",
-    "materials": "Materials",
-    "markets_served": "Markets served",
-    "certifications": "Certifications",
-}
 
 
-def max_evidence_id(repo_root: Path) -> int:
-    """Return the highest EVD-###### integer across all data/evidence_*.csv shards and tasks/**/REMOVALS.csv."""
-    data_dir = repo_root / "data"
-    tasks_dir = repo_root / "tasks"
-    greatest = 0
-    for p in sorted(data_dir.glob("evidence_*.csv")):
-        with p.open(newline="", encoding="utf-8") as fh:
-            for r in csv.DictReader(fh):
-                m = re.fullmatch(r"EVD-(\d+)", (r.get("evidence_id") or "").strip())
-                if m:
-                    greatest = max(greatest, int(m.group(1)))
-    if tasks_dir.is_dir():
-        reserved = atlas_mod.reserved_ids(str(tasks_dir)).get("EVD", set())
-        for rid in reserved:
-            m = re.fullmatch(r"EVD-(\d+)", rid)
-            if m:
-                greatest = max(greatest, int(m.group(1)))
-    return greatest
-
-
-def write_csv_atomic(path: Path, rows: list[dict], fieldnames: tuple[str, ...] | list[str]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+def csv_text(rows: list[dict], fieldnames: tuple[str, ...] | list[str]) -> str:
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=fieldnames, lineterminator="\n", extrasaction="ignore")
     w.writeheader()
     w.writerows(rows)
+    return buf.getvalue()
+
+
+def write_csv_atomic(path: Path, rows: list[dict], fieldnames: tuple[str, ...] | list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     try:
         with tmp.open("wb") as fh:
-            fh.write(buf.getvalue().encode("utf-8"))
+            fh.write(csv_text(rows, fieldnames).encode("utf-8"))
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(tmp, path)
     finally:
         if tmp.exists():
             tmp.unlink()
-
-
-def update_shard_cells_atomic(shard_path: Path, id_col: str, updates: dict[str, dict[str, list[str]]]) -> None:
-    """Add new semicolon-delimited tokens after those a target row already lists, which stay as they are. LF-terminated."""
-    raw = shard_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
-    rdr = csv.DictReader(io.StringIO(raw, newline=""))
-    fieldnames = list(rdr.fieldnames or [])
-    rows = list(rdr)
-    absent = sorted({f for fields in updates.values() for f in fields} - set(fieldnames))
-    if absent:
-        raise ValueError(f"{shard_path.name}: no column for {absent}")
-    found = set()
-    for row in rows:
-        rid = row[id_col]
-        if rid not in updates:
-            continue
-        found.add(rid)
-        for field, add_vals in updates[rid].items():
-            existing = be.existing_field_tokens(row, field)
-            row[field] = ";".join([row[field].rstrip("; ")] * bool(existing) + sorted(set(add_vals) - existing))
-    missing = sorted(set(updates) - found)
-    if missing:
-        raise ValueError(f"{shard_path.name}: target id(s) not found: {missing[:5]}")
-    write_csv_atomic(shard_path, rows, fieldnames)
 
 
 def read_problem(cand: dict, read: dict) -> str:
@@ -142,11 +83,10 @@ def read_problem(cand: dict, read: dict) -> str:
 
 def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], sites: dict[str, dict],
                                 vocab: dict[str, set[str]], captures_dir: Path, observed_date: str,
-                                builder_family: str, allow_live: bool = False) -> tuple[dict, dict, str]:
+                                builder_family: str) -> dict:
     """Validate one (candidate, read) pair against all binding, privacy, vocab, and archive rules.
 
-    Returns (target_record, parent_org, capture_kind) where capture_kind is 'wayback' or 'live'.
-    Raises ValueError on any violation.
+    Returns the target record. Raises ValueError on any violation.
     """
     cid = cand.get("candidate_id") or "<missing>"
     table = (cand.get("record_table") or "").strip()
@@ -204,26 +144,18 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
         raise ValueError(f"{cid}: url {url!r} is outside organization domain {org_web!r}")
 
     m = ceb.ARCHIVE_RE.fullmatch(cap)
-    if m:
-        if not m[2]:
-            raise ValueError(f"{cid}: Wayback capture must use id_ form ({cap})")
-        if not ceb.same_page(m[3], url):
-            raise ValueError(f"{cid}: Wayback capture URL {m[3]!r} differs from cited url {url!r}")
-        ts_date = dt.datetime.strptime(m[1], "%Y%m%d%H%M%S").date()
-        if ts_date != cap_d:
-            raise ValueError(f"{cid}: Wayback timestamp date {ts_date} differs from capture_date {cap_d}")
-        oldest = obs_d.replace(year=obs_d.year - 2, day=28 if obs_d.month == 2 and obs_d.day == 29 else obs_d.day)
-        if not oldest <= cap_d <= obs_d:
-            raise ValueError(f"{cid}: Wayback capture date {cap_d} outside 2-year window ending {obs_d}")
-        capture_kind = "wayback"
-    else:
-        if not allow_live:
-            raise ValueError(f"{cid}: non-Wayback capture rejected (SCHEMA §4.22 / V-66 requires Wayback id_ unless --allow-live)")
-        if ceb.capture_url(cap).scheme != "https":
-            raise ValueError(f"{cid}: live capture must use HTTPS ({cap})")
-        if cap != url:
-            raise ValueError(f"{cid}: live capture must equal cited url")
-        capture_kind = "live"
+    if not m:
+        raise ValueError(f"{cid}: non-Wayback capture rejected (SCHEMA §4.22 / V-66 requires Wayback id_)")
+    if not m[2]:
+        raise ValueError(f"{cid}: Wayback capture must use id_ form ({cap})")
+    if not ceb.same_page(m[3], url):
+        raise ValueError(f"{cid}: Wayback capture URL {m[3]!r} differs from cited url {url!r}")
+    ts_date = dt.datetime.strptime(m[1], "%Y%m%d%H%M%S").date()
+    if ts_date != cap_d:
+        raise ValueError(f"{cid}: Wayback timestamp date {ts_date} differs from capture_date {cap_d}")
+    oldest = obs_d.replace(year=obs_d.year - 2, day=28 if obs_d.month == 2 and obs_d.day == 29 else obs_d.day)
+    if not oldest <= cap_d <= obs_d:
+        raise ValueError(f"{cid}: Wayback capture date {cap_d} outside 2-year window ending {obs_d}")
 
     cap_sha = cand["capture_sha256"].strip()
     offset_s = cand["quote_offset"].strip()
@@ -248,7 +180,7 @@ def validate_candidate_and_read(cand: dict, read: dict, orgs: dict[str, dict], s
     if text[offset:offset + len(quote)] != quote:
         raise ValueError(f"{cid}: quote does not match capture_text() at offset {offset}")
 
-    return rec, org, capture_kind
+    return rec
 
 
 def chunk_of(admitted: list[dict], chunk_index: int, chunk_size: int) -> list[dict]:
@@ -393,13 +325,16 @@ def coverage_errors(task_dir: Path, spec: dict, listed: set[str], proofs: dict, 
 
 def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: str, observed_date: str,
                builder_family: str, repo_root: Path = ROOT, vocab_path: Path = be.VOCAB_PATH,
-               allow_live: bool = False, chunk_size: int = pr_rules.MAX_EVIDENCE_ROWS,
+               chunk_size: int = pr_rules.MAX_EVIDENCE_ROWS,
                chunk_index: int = 0) -> dict:
     """Validate an admitted packet and construct the exact deterministic integration plan."""
     if chunk_size <= 0 or chunk_size > pr_rules.MAX_EVIDENCE_ROWS:
         raise ValueError(f"chunk_size must be in 1..{pr_rules.MAX_EVIDENCE_ROWS} (got {chunk_size})")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", task_folder):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", task_folder):  # it names the facts file too
         raise ValueError(f"invalid task folder name: {task_folder!r}")
+    fact_path = f"data/facts/{task_folder}.csv"
+    if os.path.lexists(repo_root / fact_path):
+        raise FileExistsError(f"refusing to overwrite the facts of an earlier batch: {fact_path}")
     if task_folder not in label:
         raise ValueError(f"created_by label {label!r} must include the task folder name {task_folder!r}")
     if be.mask_pii(label) != label:
@@ -429,86 +364,54 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
         raise ValueError(f"chunk exceeds {pr_rules.MAX_EVIDENCE_ROWS}-row PR size cap ({len(selected)})")
 
     seen_keys = set()
-    next_evd = max_evidence_id(repo_root) + 1
-
-    shard_cell_updates: dict[str, dict[str, dict[str, list[str]]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
-    evidence_by_shard: dict[str, list[dict]] = defaultdict(list)
-    archive_rows: list[dict] = []
-    proof_rows: list[dict] = []
-    claim_rows: list[dict] = []
+    batch_facts: list[dict] = []
     unique_records = set()
 
-    for idx, cand in enumerate(selected):
+    for cand in selected:
         cid = cand["candidate_id"]
         read = reads_by_cid.get(cid)
         if not read:
             raise ValueError(f"{cid}: missing matching row in READS.csv")
 
-        rec, org, cap_kind = validate_candidate_and_read(
-            cand, read, orgs, sites, vocab, captures_dir, observed_date, builder_family, allow_live=allow_live,
-        )
+        rec = validate_candidate_and_read(cand, read, orgs, sites, vocab, captures_dir, observed_date, builder_family)
         key = (cand["record_table"], cand["record_id"], cand["field"], cand["value"])
         if key in seen_keys:
             raise ValueError(f"{cid}: duplicate claim key {key} within packet")
         seen_keys.add(key)
 
-        eid = f"EVD-{next_evd + idx:06d}"
         table, rid, field, value = key
         unique_records.add((table, rid))
-        tier = (rec.get("verification_tier") or "C").strip()
-        if tier not in ("A", "B", "C", "U"):
-            tier = "C"
+        tier = (rec.get("verification_tier") or "").strip()
+        batch_facts.append(dict.fromkeys(facts.COLS, "") | {
+            "record_id": rid, "field": field, "value": value, "basis": "quoted", "source_class": "own_site",
+            "source_ref": cand["url"].strip(), "quote": cand["quote"].strip(),
+            "archive_ref": re.sub(r"(\d{14})id_/", r"\1/", cand["capture"].strip(), count=1),
+            "captured_on": cand["capture_date"].strip(), "observed_on": observed_date,
+            "tier": tier if tier in ("A", "B", "C", "U") else "C", "in_record": "yes", "batch": label,
+        })
 
-        mode_note = "Wayback capture" if cap_kind == "wayback" else "live HTTPS capture"
-        claim_detail = f"{FIELD_PREFIX[field]}: {value} ({mode_note}); quote: {cand['quote'].strip()}"
-        ev_row = {
-            "evidence_id": eid,
-            "record_table": table,
-            "record_id": rid,
-            "claim_type": be.FIELD_TO_CLAIM_TYPE[field],
-            "claim_detail": claim_detail,
-            "source_class": "own_site",
-            "source_ref": cand["url"].strip(),
-            "observed_date": observed_date,
-            "tier_effect": f"supports_{tier}",
-            "created_by": label,
-            "notes": "",
-            "address_role": "",
-        }
-
-        target_shard = rec["_shard"]
-        shard_cell_updates[target_shard][rid][field].append(value)
-
-        ev_shard = f"evidence_{target_shard}"
-        evidence_by_shard[ev_shard].append(ev_row)
-
-        if cap_kind == "wayback":
-            archive_ref = re.sub(r"(\d{14})id_/", r"\1/", cand["capture"].strip(), count=1)
-            archive_rows.append({
-                "evidence_id": eid,
-                "archive_ref": archive_ref,
-                "captured_at": cand["capture_date"].strip(),
-                "created_by": label,
-            })
-
+    fact_file = {fact_path: csv_text(batch_facts, facts.COLS)}
+    facts.load(facts.texts(repo_root) | fact_file)  # the same fact in an earlier batch stops the plan
+    proof_rows, claim_rows = [], []
+    for cand, ev_row in zip(selected, facts.as_evidence(fact_file)[0], strict=True):
         proof_rows.append({
-            "evidence_id": eid,
-            "record_id": rid,
+            "evidence_id": ev_row["evidence_id"],
+            "record_id": cand["record_id"],
             "claim_sha256": ceb.claim_sha256(ev_row),
             "capture": cand["capture"].strip(),
             "capture_date": cand["capture_date"].strip(),
             "capture_sha256": cand["capture_sha256"].strip(),
             "quote_offset": cand["quote_offset"].strip(),
             "verdict": "VERIFIED",
-            "reader_family": read["reader_family"].strip(),
-            "reader_date": read["reader_date"].strip(),
+            "reader_family": reads_by_cid[cand["candidate_id"]]["reader_family"].strip(),
+            "reader_date": reads_by_cid[cand["candidate_id"]]["reader_date"].strip(),
         })
         claim_rows.append({
-            "table": table,
-            "record_id": rid,
-            "field": field,
+            "table": cand["record_table"],
+            "record_id": cand["record_id"],
+            "field": cand["field"],
             "verdict": "corrected",
-            "evidence_id": eid,
+            "evidence_id": ev_row["evidence_id"],
         })
 
     return {
@@ -516,15 +419,12 @@ def build_plan(packet_dir: Path, captures_dir: Path, task_folder: str, label: st
         "label": label,
         "observed_date": observed_date,
         "builder_family": ceb.family_of_text(builder_family),
-        "allow_live": allow_live,
         "total_admitted": len(all_admitted),
         "chunk_index": chunk_index,
         "chunk_size": chunk_size,
         "selected_count": len(selected),
         "unique_records_count": len(unique_records),
-        "shard_cell_updates": {k: {rid: dict(fmap) for rid, fmap in v.items()} for k, v in shard_cell_updates.items()},
-        "evidence_by_shard": dict(evidence_by_shard),
-        "archive_rows": archive_rows,
+        "fact_file": fact_file,
         "proof_rows": proof_rows,
         "claim_rows": claim_rows,
     }
@@ -547,34 +447,19 @@ def thin_check_py(task_folder: str) -> str:
 
 
 def apply_plan(plan: dict, packet_dir: Path, repo_root: Path = ROOT) -> Path:
-    data_dir = repo_root / "data"
     task_dir = repo_root / "tasks" / plan["task_folder"]
     if task_dir.exists() and any(task_dir.iterdir()):
         raise FileExistsError(f"refusing to overwrite non-empty task directory: {task_dir}")
     task_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Update organization / site target shards atomically
-    for shard_name, updates in sorted(plan["shard_cell_updates"].items()):
-        id_col = "org_id" if shard_name.startswith("organizations_") else "site_id"
-        update_shard_cells_atomic(data_dir / shard_name, id_col, updates)
+    # 1. The facts, and data/ filled from them
+    for path, text in plan["fact_file"].items():
+        (repo_root / path).parent.mkdir(exist_ok=True)
+        with (repo_root / path).open("x", encoding="utf-8") as fh:  # x: never over an earlier batch's facts
+            fh.write(text)
+    facts.fill(repo_root)
 
-    # 2. Append evidence rows (sorted by evidence_id, V-36 & V-56 compliant)
-    for ev_shard, rows in sorted(plan["evidence_by_shard"].items()):
-        ev_path = data_dir / ev_shard
-        if not ev_path.exists():
-            write_csv_atomic(ev_path, sorted(rows, key=lambda r: r["evidence_id"]), EVIDENCE_COLS)
-        else:
-            shard_io.append_sorted(ev_path, rows, "evidence_id")
-
-    # 3. Append archive links (sorted by evidence_id)
-    if plan["archive_rows"]:
-        arch_path = data_dir / "archive_links.csv"
-        if not arch_path.exists():
-            write_csv_atomic(arch_path, sorted(plan["archive_rows"], key=lambda r: r["evidence_id"]), ARCHIVE_COLS)
-        else:
-            shard_io.append_sorted(arch_path, plan["archive_rows"], "evidence_id")
-
-    # 4. Copy immutable packet inputs into tasks/<folder>/ for auditability
+    # 2. Copy immutable packet inputs into tasks/<folder>/ for auditability
     input_names = []
     for name in ("ADMITTED.csv", "READS.csv", "HELD.csv", "SCORECARD.json"):
         src = packet_dir / name
@@ -584,7 +469,7 @@ def apply_plan(plan: dict, packet_dir: Path, repo_root: Path = ROOT) -> Path:
                 dst.write_bytes(src.read_bytes())
             input_names.append(name)
 
-    # 5. Write BINDING_PROOF.csv, CLAIMS_CHECKED.csv, PACKET_SPEC.json, check.py, INPUTS.sha256, README.md
+    # 3. Write BINDING_PROOF.csv, CLAIMS_CHECKED.csv, PACKET_SPEC.json, check.py, INPUTS.sha256, README.md
     write_csv_atomic(task_dir / "BINDING_PROOF.csv", plan["proof_rows"], ceb.PROOF_COLS)
     write_csv_atomic(task_dir / "CLAIMS_CHECKED.csv", plan["claim_rows"], CLAIM_COLS)
     spec = {
@@ -592,11 +477,10 @@ def apply_plan(plan: dict, packet_dir: Path, repo_root: Path = ROOT) -> Path:
         "created_by": plan["label"],
         "observed_date": plan["observed_date"],
         "builder_family": plan["builder_family"],
-        "allow_live": plan["allow_live"],
         "chunk_index": plan["chunk_index"],
         "chunk_size": plan["chunk_size"],
         "evidence_rows_added": plan["selected_count"],
-        "archive_rows_added": len(plan["archive_rows"]),
+        "archive_rows_added": plan["selected_count"],
         "unique_records_updated": plan["unique_records_count"],
         "inputs": input_names,
     }
@@ -615,9 +499,9 @@ def apply_plan(plan: dict, packet_dir: Path, repo_root: Path = ROOT) -> Path:
         f"# Batch enrichment packet: {plan['task_folder']}\n\n"
         f"Built by: {plan['builder_family']} (`{plan['label']}`)\n\n"
         f"- **Observed date:** {plan['observed_date']}\n"
-        f"- **Rows applied:** {plan['selected_count']} evidence rows across "
-        f"{plan['unique_records_count']} unique records (chunk {plan['chunk_index']}, "
-        f"cap {plan['chunk_size']}; {len(plan['archive_rows'])} Wayback archive links).\n"
+        f"- **Rows applied:** {plan['selected_count']} facts of "
+        f"{plan['unique_records_count']} records in `data/facts/{plan['task_folder']}.csv` (chunk {plan['chunk_index']}, "
+        f"cap {plan['chunk_size']}), each with its archived page.\n"
         f"- **Replay check:** `python3 tasks/{plan['task_folder']}/check.py --captures <outside-cache-dir>`\n"
     )
     (task_dir / "README.md").write_text(readme, encoding="utf-8")
@@ -801,19 +685,16 @@ def cmd_plan_or_apply(args) -> int:
         builder_family=args.builder_family,
         repo_root=repo_root,
         vocab_path=Path(args.vocab),
-        allow_live=args.allow_live,
         chunk_size=args.chunk_size,
         chunk_index=args.chunk_index,
     )
     if args.cmd == "plan":
-        print(f"DRY-RUN PLAN OK: {plan['selected_count']} evidence rows across {plan['unique_records_count']} unique records")
-        print(f"  Target shards: {sorted(plan['shard_cell_updates'].keys())}")
-        print(f"  Evidence shards: {sorted(plan['evidence_by_shard'].keys())}")
-        print(f"  Archive links: {len(plan['archive_rows'])} | Task folder: tasks/{plan['task_folder']}/")
+        print(f"DRY-RUN PLAN OK: {plan['selected_count']} facts of {plan['unique_records_count']} records")
+        print(f"  Facts file: {', '.join(plan['fact_file'])} | Task folder: tasks/{plan['task_folder']}/")
         return 0
     task_dir = apply_plan(plan, packet_dir, repo_root=repo_root)
-    print(f"APPLIED: {plan['selected_count']} evidence rows across {plan['unique_records_count']} records -> {task_dir}")
-    return value_basis.main(["--tree", str(repo_root)])   # data/value_basis.csv is derived: validator V-69 refuses the rows without it
+    print(f"APPLIED: {plan['selected_count']} facts of {plan['unique_records_count']} records -> {', '.join(plan['fact_file'])} and {task_dir}")
+    return 0
 
 
 def cmd_verify(args) -> int:
@@ -847,7 +728,6 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--observed-date", default="", help="YYYY-MM-DD (default: today).")
         p.add_argument("--chunk-size", type=int, default=pr_rules.MAX_EVIDENCE_ROWS)
         p.add_argument("--chunk-index", type=int, default=0)
-        p.add_argument("--allow-live", action="store_true", help="Allow live HTTPS captures (default requires Wayback id_).")
         p.set_defaults(func=cmd_plan_or_apply)
 
     p_v = sub.add_parser("verify", help="Verify an integrated tasks/<folder>/ packet against data/ and optional captures.")
@@ -861,7 +741,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     ap = build_parser()
     args = ap.parse_args(argv)
-    return args.func(args)
+    root = Path(args.repo_root).resolve()
+    was = facts.is_filled(root)
+    facts.fill(root)
+    try:
+        return args.func(args)
+    finally:
+        if not was:
+            facts.strip(root)
 
 
 if __name__ == "__main__":
