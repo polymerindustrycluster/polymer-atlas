@@ -736,7 +736,8 @@ def real(base_ref, head_ref, folder, body):
         (root / "home").mkdir()
         os.environ.update(HOME=str(root / "home"), TMPDIR=str(root), DOLT_CLI_NO_METRICS="1")
         repo, base = facts.ROOT, root / "checkout"
-        run(root, "git", "clone", "-q", "--reference", repo, "--no-checkout", repo.as_uri(), base)
+        common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        run(root, "git", "clone", "-q", "--reference", common, "--no-checkout", repo.as_uri(), base)
         git(base, "checkout", "-q", "--detach", git(repo, "rev-parse", base_ref))
         packet_dir = f"tasks/{folder}/"
         if is_mixed:
