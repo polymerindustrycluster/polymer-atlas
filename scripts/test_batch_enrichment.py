@@ -16,6 +16,7 @@ import time
 import unittest
 import urllib.parse
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -258,6 +259,38 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 rc, card = self.score(Path(tmp), lambda r: [{"verdict": "NOT_STATED"} if r["is_plant"] == "true" else {"verdict": "STATED", "quote": quote}])
                 self.assertEqual((rc, card["admitted_count"], card["escalate_count"]), (0, admitted, 1 - admitted), quote)
+
+    def test_a_planted_error_is_never_a_value_that_the_batch_claims(self):
+        """A list of materials gives one claim a material. A plant drawn from the same list would be true, and an honest reader would trip the stop line."""
+        orgs = {"ORG-1": {"ring_primary": "1", "materials": "pvc"}, "ORG-2": {"ring_primary": "1", "materials": ""}}
+        vocab = {"materials": {"abs", "epdm", "nylon_pa", "other_specified_in_notes", "pvc", "sbr"}}
+        claims = [dict(candidate_id=f"C{n}", record_table="organizations", record_id=o, org_id=o, field="materials", value=v, url="u", capture_sha256="0", quote=f"Quote {n}")
+                  for n, (o, v) in enumerate([("ORG-1", "abs"), ("ORG-1", "epdm"), ("ORG-1", "sbr"), ("ORG-2", "abs"), ("ORG-2", "nylon_pa")])]
+        false = {"ORG-1": {"nylon_pa"}, "ORG-2": {"epdm", "pvc", "sbr"}}
+        with mock.patch.object(be, "allowed_values", lambda field, ring, v: set(v[field])):
+            plants = [p for seed in range(40) for p in be.build_planted_negatives(claims, vocab, orgs, {}, 1, 0, seed)]
+        self.assertEqual({p["plant_kind"] for p in plants}, {"wrong_vocab_claim", "other_company_quote"})
+        for p in plants:
+            self.assertIn(p["value"], false[p["record_id"]])
+
+    def test_a_claim_with_nothing_false_left_does_not_shrink_the_test_of_the_reader(self):
+        """A company that claims every value on the list can carry no planted error, so other claims carry them. If too few can, no reading starts."""
+        vocab = {"certifications": {f"cert_{n}" for n in range(14)}, "materials": {"abs", "epdm", "nylon_pa", "pp", "pvc", "sbr", "tpo"}}
+        orgs = {"ORG-1": {"ring_primary": "1"}, "ORG-2": {"ring_primary": "1"}}
+        claim = lambda n, org, field, value: dict(candidate_id=f"C{n}", record_table="organizations", record_id=org, org_id=org, field=field, value=value, url="u", capture_sha256=f"copy {n}", quote=f"Quote {org}")
+        full = [claim(n, "ORG-1", "certifications", v) for n, v in enumerate(sorted(vocab["certifications"]))]
+        claims = full + [claim(20 + n, "ORG-2", "materials", v) for n, v in enumerate(("abs", "epdm", "pvc"))]
+        with mock.patch.object(be, "allowed_values", lambda field, ring, v: set(v[field])):
+            for seed in range(40):
+                plants = be.build_planted_negatives(claims, vocab, orgs, {}, 0.1, 3, seed)
+                self.assertEqual(len({(p["record_id"], p["field"], p["value"], p["quote"]) for p in plants}), 3, seed)
+                self.assertEqual({p["record_id"] for p in plants}, {"ORG-2"})
+            for claims in (full, full + [claim(30 + n, "ORG-2", "materials", v) for n, v in enumerate(("abs", "epdm", "nylon_pa", "pp", "pvc"))]):
+                with self.assertRaisesRegex(ValueError, "too few to test a reader"):
+                    be.build_planted_negatives(claims, vocab, orgs, {}, 0.1, 3, 7)
+            two = [claim(1, "ORG-1", "certifications", "cert_1"), claim(2, "ORG-2", "materials", "abs")]  # each claim gets both ways to plant, so neither runs dry
+            for seed in range(40):
+                self.assertEqual(len(be.build_planted_negatives(two, vocab, orgs, {}, 0, 12, seed)), 12)
 
     def test_a_second_answer_cannot_hide_a_planted_false_acceptance(self):
         with tempfile.TemporaryDirectory() as tmp:
