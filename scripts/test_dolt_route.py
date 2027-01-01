@@ -1,6 +1,6 @@
 """Local acceptance tests. --mixed compares a mixed correction batch with a local Git commit. --real BASE HEAD FOLDER BODY puts a batch that GitHub has through the route."""
 import contextlib, csv, hashlib, io, json, multiprocessing, os, shutil, subprocess, sys, tempfile, time, unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -163,7 +163,10 @@ class Route(unittest.TestCase):
         fixture.setUp()
         cls.addClassCleanup(fixture.doCleanups)
         cls.prior = batch("prior", 2)
-        cls.prior[1]["in_record"] = "no"
+        old = date.today() - timedelta(days=45)
+        saved = cls.prior[1]["archive_ref"]
+        cls.prior[1].update(in_record="no", observed_on=old.isoformat(), captured_on=old.isoformat(),
+                            archive_ref=saved.replace(TODAY.replace("-", ""), old.strftime("%Y%m%d"), 1))
         cls.listed = sample.fact(batch="prior", value="abs", basis="listed", quote="", in_record="no")
         cls.original = [*sample.OLD, *cls.prior, cls.listed]
         fixture.write("data/facts/prior.csv", sample.table(facts.COLS, [cls.listed, *cls.prior]))
@@ -225,8 +228,10 @@ class Route(unittest.TestCase):
         keys = "table,key,reason\nfacts,SITE-000001|materials|nylon_pa,wrong\nfacts,ORG-000001|materials|epoxy,wrong\nevidence,EVD-000001,wrong\n"
         line = "table,key,reason\nfacts,ORG-000001|materials|nylon_pa,wrong\n"
         cls.corrected = dict(cls.prior[0], quote="Acme Polymer molds nylon gears.")
-        saved = cls.prior[1]["archive_ref"].replace("000000/", "000001/")
-        cls.resumed = dict(cls.prior[1], in_record="yes", archive_ref=saved)
+        cls.first_copy = dict(sample.OLD[0], archive_ref=sample.SAVED, captured_on=sample.fact()["captured_on"], observed_on=TODAY)
+        cls.resumed = dict(cls.prior[1], in_record="yes", quote=cls.corrected["quote"], archive_ref=saved,
+                           observed_on=TODAY, captured_on=TODAY)
+        target = "where batch='prior' and basis='quoted' and in_record='no';"
         for name, extra, manifest, proofs in (
             ("remove", drop, keys, []),
             ("retire", retire, line, []),
@@ -235,8 +240,13 @@ class Route(unittest.TestCase):
             ("bad-key", retire, line + "facts,ORG-888888|materials|abs,wrong\n", []),
             ("quote", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", []),
             ("copy", "update fact set archive_ref=replace(archive_ref,'000000/','000001/') where batch='prior' and in_record='yes';", "", []),
+            ("first-copy", f"update fact set archive_ref='{sample.SAVED}', captured_on='{cls.first_copy['captured_on']}', "
+                           f"observed_on='{TODAY}' where evidence_id='EVD-000001';", "", []),
             ("unquoted", "update fact set in_record='yes' where batch='prior' and basis='listed';", "", []),
-            ("resume", f"update fact set in_record='yes', archive_ref='{saved}' where batch='prior' and basis='quoted' and in_record='no';", "", [cls.resumed]),
+            ("capture-only", f"update fact set captured_on='{TODAY}' {target}", "", []),
+            ("observed-only", f"update fact set observed_on='{TODAY}' {target}", "", []),
+            ("resume", f"update fact set in_record='yes', archive_ref='{saved}', quote='{cls.resumed['quote']}', "
+                       f"captured_on='{TODAY}', observed_on='{TODAY}' {target}", "", [cls.resumed]),
             ("overlap", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", [cls.corrected]),
         ):
             files = packet(name, proofs)
@@ -317,6 +327,12 @@ class Route(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "batch overlaps main"):
             route.merge(*approvals["overlap"])
         self.assertEqual(route.main_head(db), second)
+        old = self.prior[1]
+        self.assertIn(old, route.snapshot(db, second)[0])
+        self.assertGreater((date.today() - date.fromisoformat(old["observed_on"])).days, 30)
+        self.assertNotEqual(old["quote"], self.resumed["quote"])
+        self.assertLess(old["captured_on"], self.resumed["captured_on"])
+        self.assertEqual(self.resumed["observed_on"], TODAY)
         last = route.merge(*approvals["resume"])
         self.assertCountEqual(route.snapshot(db, last)[0], [self.listed, self.resumed, dict(self.prior[0], in_record="no")])
         self.assertEqual(route.release_check(db, self.start, self.public), last)
@@ -344,6 +360,7 @@ class Route(unittest.TestCase):
         self.assertNotEqual(copy, self.prior[0]["archive_ref"])
         for name, changed, why in (("quote", self.corrected, "missing proof line"),
                                    ("copy", dict(self.prior[0], archive_ref=copy), "missing proof line"),
+                                   ("first-copy", self.first_copy, "missing proof line"),
                                    ("unquoted", dict(self.listed, in_record="yes"), "no quoted fact")):
             rows, files = self.plant(name)
             self.assertNotIn(changed, self.original)
@@ -351,15 +368,21 @@ class Route(unittest.TestCase):
             self.assertNotIn("BINDING_PROOF.csv", {f["path"] for f in files})
             self.reject(name, why, self.approved(name))
 
+    def test_D5_date_alone(self):
+        for name, col in (("capture-only", "captured_on"), ("observed-only", "observed_on")):
+            rows, _ = self.plant(name)
+            self.assertNotEqual(self.prior[1][col], TODAY)
+            self.assertCountEqual(rows, [f | {col: TODAY} if f == self.prior[1] else f for f in self.original])
+            self.reject(name, "date edit needs a changed quote or saved copy")
+
     def test_D5_held_fields(self):
         before = self.original, []
         valid, files = self.plant("overlap")
         self.assertIn(self.corrected, valid)
         self.assertTrue(route.batch_delta(before, (valid, files))[0])
         edits = dict(record_id="SITE-000001", field="processes", value="abs", source_ref=sample.PAGE,
-                     source_class="press", basis="listed", tier="B", evidence_id="EVD-000099", batch="overlap",
-                     observed_on="2025-01-01", captured_on="2025-01-01", note="hidden")
-        self.assertEqual(set(edits), set(facts.COLS) - {"quote", "archive_ref", "in_record"})
+                     source_class="press", basis="listed", tier="B", evidence_id="EVD-000099", batch="overlap", note="hidden")
+        self.assertEqual(set(edits), set(facts.COLS) - {"quote", "archive_ref", "in_record", "captured_on", "observed_on"})
         for col, value in edits.items():
             for row in (self.prior[0], self.corrected):
                 with self.subTest(column=col, beside_quote=row == self.corrected):
@@ -695,17 +718,14 @@ def mixed(base, name):
     assert all(r["in_record"] == "yes" for r in held[:4])
     shorter = edit["quote"].split(" Certificate valid")[0]
     assert shorter != edit["quote"]
-    edit["quote"] = shorter
+    assert max(edit["captured_on"], edit["observed_on"]) < TODAY
+    saved = "https://web.archive.org/web/" + TODAY.replace("-", "") + "000000/" + edit["source_ref"]
+    edit.update(quote=shorter, archive_ref=saved, captured_on=TODAY, observed_on=TODAY)
     retire["in_record"] = "no"
     rows = batch(name, 2, edit["record_id"], "https://apvcoatings.com")
     for r in rows:
         r.update(field=edit["field"], value=edit["value"], quote=shorter, tier=edit["tier"])
-    files = packet(name, rows)
-    proof = base / "tasks/company-certifications-2026-12-29/BINDING_PROOF.csv"
-    reading = next(r for r in csv.DictReader(io.StringIO(proof.read_text())) if r["evidence_id"] == facts.fact_id(edit))
-    ev = facts.as_evidence({"test": sample.table(facts.COLS, [edit])})[0][0]
-    reading["claim_sha256"] = gate.claim_sha256(ev)
-    files["BINDING_PROOF.csv"] += sample.table(gate.PROOF_COLS, [reading]).split("\n", 1)[1]
+    files = packet(name, [*rows, edit])
     eid = facts.fact_id(drop)
     files["REMOVALS.csv"] = ("table,key,reason\nfacts,ORG-000176|certifications|fda_registered,remove\n"
                              f"evidence,{eid},remove\narchive_links,{eid},remove\nfacts,ORG-000196|certifications|iso_45001,retire\n")
@@ -721,7 +741,8 @@ def mixed(base, name):
     git(base, "checkout", "-q", "HEAD^")
     extra = ("delete from fact where record_id='ORG-000176' and value='fda_registered';"
              "update fact set in_record='no' where record_id='ORG-000196' and value='iso_45001';"
-             f"update fact set quote='{shorter}' where record_id='ORG-000044' and value='iso_9001';")
+             f"update fact set quote='{shorter}', archive_ref='{saved}', captured_on='{TODAY}', observed_on='{TODAY}' "
+             "where record_id='ORG-000044' and value='iso_9001';")
     return expected, rows, files, extra
 
 

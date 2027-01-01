@@ -107,14 +107,18 @@ def batch_delta(before, after):
         delta.append(gone)  # Bind both sides of every edit, including an edit merged onto a newer main.
     key = lambda r: tuple(r[c] for c in loss.COMPOSITE["facts"])
     held = {key(r): r for r in gone}
-    added = []
+    added, first_copies = [], []
     for r in rows:
         was = held.get(key(r))
         if was is None:
             added.append(r)
         else:
             changed = {c for c in facts.COLS if was[c] != r[c]}
-            require(changed <= {"quote", "archive_ref", "in_record"}, "cannot edit a held fact outside quote, archive_ref or in_record")
+            require(changed <= {"quote", "archive_ref", "in_record", "captured_on", "observed_on"}, "cannot edit a held fact in these columns")
+            if changed & {"captured_on", "observed_on"}:
+                require(changed & {"quote", "archive_ref"}, "date edit needs a changed quote or saved copy")
+            if "archive_ref" in changed and not was["archive_ref"]:
+                first_copies.append(r)  # changed_facts rechecks replacements, not a first saved copy.
     labels = {r["batch"] for r in added + files}
     require((rows or gone) and files and len(labels) == 1, "expected one new batch, cannot relabel or edit a held fact key")
     label = labels.pop()
@@ -122,7 +126,7 @@ def batch_delta(before, after):
     require(re.fullmatch("[a-z0-9][a-z0-9-]*", folder), "bad batch folder")
     require(all(gate.label_folder(r["batch"]) != folder for group in before for r in group), "batch already held")
     require(all(r["path"] in ALLOWED for r in files), "unsafe batch path or code")
-    return hashlib.sha256(encode(delta)).hexdigest(), added, label
+    return hashlib.sha256(encode(delta)).hexdigest(), added + first_copies, label
 
 
 def fetch(db, branch):
@@ -189,7 +193,7 @@ def binding(tree, rows, folder, builder):
     evs = [e for e in evs if e["evidence_id"] in ids]
     archive, errors = gate.archive_index(links)
     proofs, bad = gate.load_proof_file(folder, proof.read_bytes())
-    require(not errors and not bad and len(evs) == len(rows) + len(again) and ids == proofs.keys(), "missing or invalid proof line")
+    require(not errors and not bad and len(evs) == len(ids) and ids == proofs.keys(), "missing or invalid proof line")
     idx = gate.Index.load()
     verdicts = {r["evidence_id"]: r for r in gate.judge_all(evs, idx, strict_as_of=date.today())}
     for e in evs:
@@ -271,7 +275,7 @@ def check(tree, checkout, before, after, rows, label, builder, body):
         binding(tree, rows, folder, builder)
         loss.ROOT = tree
         removals(tree / "tasks" / folder)
-        paperwork(tree, rows, label, body)
+        paperwork(tree, [r for r in rows if r["batch"] == label], label, body)
     finally:
         gate.ROOT, gate.TREE, rules.REPO, loss.ROOT = saved
     # validate.py locates its task proofs and debt baseline relative to its own file.
