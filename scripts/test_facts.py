@@ -483,6 +483,50 @@ class GateOnFacts(Tree):
         code, out = self.gate()
         self.assertEqual(code, 2, out)
 
+    def rules_cannot_read(self):
+        head, out = self.git("rev-parse", "pr"), []
+        with mock.patch.object(rules, "REPO", self.root), mock.patch.object(rules, "gh_json", gh_says(head)):
+            f = rules.collect(1, "main")
+        self.assertEqual(rules.run(f | dict(body="Built by: Claude"), out.append), 1)
+        self.assertIn("COULD NOT COLLECT: ", "\n".join(out))
+
+    def test_git_holds_other_bytes_than_the_checkout(self):
+        self.write(".gitattributes", "data/*.csv working-tree-encoding=ISO-8859-1\n")
+        sites = "data/evidence_sites_OH.csv"
+        (self.root / sites).write_bytes((self.root / sites).read_text().replace("A plant", "A café").encode())
+        self.git("add", "-A", "-f", "--", "data", ".gitattributes")
+        self.git("commit", "-qm", "an accent")
+        self.assertNotEqual(facts.tree(self.root), facts.tree(self.root, "pr"))
+        for mode in ("--new-since", "--verify-proofs", "--provenance-since"):
+            code, out = self.gate(mode=mode)
+            self.assertEqual(code, 2, out)
+            self.assertIn("data/ in the checkout differs from data/ in git", out)
+
+    def test_data_is_a_link(self):
+        (self.root / "data").rename(self.root / "tables")
+        (self.root / "data").symlink_to("tables", target_is_directory=True)
+        self.commit()
+        code, out = self.gate()
+        self.assertEqual(code, 2, out)
+        self.assertIn("data is a link", out)
+        self.rules_cannot_read()
+        for ref in (None, "pr"):
+            self.assertRaises(facts.FactError, facts.texts, self.root, ref)
+            self.assertRaises(facts.FactError, facts.tree, self.root, ref)
+
+    def test_a_base_without_facts_is_no_pass(self):
+        """A branch cannot bring unproven facts by comparing itself with a main from before data/facts/."""
+        self.git("checkout", "-q", "main")
+        for p in ("data/facts/before.csv", facts.FORMS_FILE):
+            (self.root / p).unlink()
+        self.git("commit", "-qam", "no facts")
+        self.git("checkout", "-q", "-B", "pr")
+        self.write("data/facts/before.csv", table(facts.COLS, OLD[1:]))
+        self.commit()
+        code, out = self.gate()
+        self.assertEqual(code, 1, out)
+        self.assertIn("is new and no quoted fact states it", out)
+
 
 class TheQuote(Tree):
     """The evidence row can read the same while the quote in the fact is another."""

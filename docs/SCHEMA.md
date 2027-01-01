@@ -3388,7 +3388,7 @@ One file for each batch, named after its task folder. `scripts/facts.sql` is the
 | `field`, `value` | `processes`, `materials`, `markets_served` or `certifications` (companies only), and one term from §3 |
 | `basis` | `quoted`: the source's words are here. `listed`: a source is named, but no words were kept. `mentioned`: an evidence row in `data/` names the value. `unproven`: nothing names it. A value new to its record must be `quoted`; the other three are only for values from before 2026-12-29 |
 | `source_class`, `source_ref`, `quote` | as `source_class`, `source_ref` and the quote in `claim_detail` in §4.13 |
-| `tier` | A, B, C or U; `fill` writes it as `tier_effect` `supports_A` and so on (§4.13) |
+| `tier` | A, B, C or U; `fill` writes it as `tier_effect` `supports_A` and so on (§4.13). Blank on `mentioned` and `unproven` facts |
 | `archive_ref`, `captured_on` | the saved copy, as in §4.22 |
 | `observed_on` | as `observed_date` in §4.13 |
 | `evidence_id` | blank on a new fact. Its id is `FCT-` and twelve characters made from record, field, value and source, so the same fact twice is refused. Facts from before keep their `EVD-######` |

@@ -1824,3 +1824,17 @@ Asked as multiple choice. They follow the rulings of the morning of December 29 
 5. **Review rounds.** Tools: "Fix, one more check (Recommended)" on December 29, and "Up to two more rounds" on December 31, after the third review found two gaps in the check of the move. That evening, told that the fifth review had refused and that one more round on its two findings was recommended, the owner said "Let's keep going"; the sixth approved.
 
 **Decided by:** the repo owner, in session, 2026-12-29 and 2026-12-31 (ATLAS-87).
+
+## 2026-12-31 · Owner ruling: one map for the files outside the repo
+
+Asked as multiple choice. The owner chose **"Go, delete nothing (Recommended)"** for the folder plan. The option read: "I copy the unsaved work to the NAS first, after checking it for keys and personal details. Then I build the map, the scripts and the check, and move the loose logs with a list to undo it. You get a separate list of what could be deleted."
+
+How it is built (working details, not part of the ruling):
+
+- `MAP.md` at the top of the Atlas folder on PIC's file server gives each kind of file one home, and AGENTS.md points to it.
+- Work is copied there, never moved: screened for keys and for personal contact data, with checksums and a receipt. Only the loose logs moved, and `MOVED.tsv` beside them lists the old and the new path of each.
+- Raw downloads enter the store through the landing script, which refuses a path the map lacks, a wrong checksum and a source list that does not name its files.
+- What a check needs stays in the repo: packets, proof CSVs and replay checks in `tasks/<folder>/`.
+- On January 31, 2027 we count files that fit no row, threads without a receipt, and the minutes a new agent needs to find a given raw file, and ask the owner whether the daily check stays.
+
+**Decided by:** the repo owner, in session, 2026-12-31 (ATLAS-88).

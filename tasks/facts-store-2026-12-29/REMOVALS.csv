@@ -1,0 +1,3 @@
+table,key,reason
+file,scripts/facts_move.py,"One-time move of the facts out of the record tables; done in PR #804, and the script stays in git at f3638158"
+file,scripts/test_facts_move.py,"Tests of the one-time move; the three that guard more than the move now stand in scripts/test_facts.py"

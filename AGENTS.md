@@ -29,6 +29,10 @@ board still claims and builds: write `no card` where the number goes, in the
 queue line and the PR. Whoever merges the PR makes sure a card exists and
 puts its number in the PR.
 Decisions live in `DECISIONS.md`.
+Raw downloads, work records and session logs live on PIC's file server:
+`MAP.md` at the top of its Atlas folder says where each kind goes (owner ruling
+2026-12-31). A batch's packet, its proof CSVs and its `check.py` stay here, in
+`tasks/<folder>/` (section 2a, rules 2 and 6).
 Chat (the crosswalk `polymeratlas`) is for messages only: a decision or a
 commitment that exists only in chat does not exist.
 

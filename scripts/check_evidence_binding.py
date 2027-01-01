@@ -108,7 +108,6 @@ from atlas import (LOCALITY_SEP_RE, NAME_STOP, PLATFORM_HOSTS, SUFFIX, name_key,
                    site_name_key, squash, street_key, tokens_semicolon)
 from build_echo_spine import STATE_NAMES  # noqa: E402
 import facts  # noqa: E402
-import facts_move  # noqa: E402
 import site_corpus  # noqa: E402
 from site_corpus import linkedin_url  # noqa: E402
 from matching import (_DESIG as DESIGNATOR_RE, DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
@@ -3710,12 +3709,9 @@ def changed_facts(base, head):
     files = facts.texts(ROOT if head else TREE, head)
     if not files:
         return set(), []
-    old_files = facts.texts(ROOT, base)
-    if not old_files:
-        return set(), facts_move.problems(ROOT, base, ROOT if head else TREE, head)
     new = facts.load(files)
     key = lambda f: tuple(f[c] for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
-    old = {key(f): f for f in facts.load(old_files)}
+    old = {key(f): f for f in facts.load(facts.texts(ROOT, base))}
     again, problems = set(), []
     for f in new:
         was = old.get(key(f))
