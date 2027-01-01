@@ -55,6 +55,8 @@ own account of its start.
 
 Use a clean, stripped checkout. BASE is the commit on main before this
 batch. STORE contains the paths in INPUTS.sha256.
+The store keeps the list from before we set aside 12 claims in `frame.csv`
+and the revised list for this batch in `frame-2.csv`.
 
 ```sh
 python3 tasks/founding-years-1-2027-01-01/check.py --base "$BASE" --store "$STORE"

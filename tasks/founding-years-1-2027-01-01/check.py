@@ -19,7 +19,7 @@ import years as B
 
 require = C.require
 BASELINE = "scripts/validate_debt_baseline.json"
-MANIFEST = "c243308ee542d14ca1cd786cbdba7afa550d0db0e4b59770f3098979888fab5a"
+MANIFEST = "e26cde49e6e5d5ef1a0371b1b30a23cf218aea12ca2813598b60380fcf026951"
 RIGHT = {
     "ORG-000013": ('1946', 'E&T Plastics was founded in 1946.'),
     "ORG-000043": ('2009', 'Founded in 2009 out of a small garage on S. Broadway in Akron, Alterra has grown into an industry leader'),

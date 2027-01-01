@@ -29,14 +29,14 @@ require = C.require
 def inputs(store):
     listed = (HERE / "INPUTS.sha256").read_text()
     names = [line[66:] for line in listed.splitlines()]
-    require(all(re.fullmatch(FOLDER + r"(?:[0-9a-f]{64}\.html|frame\.csv|packet-[1-4]\.md|answers-[1-4]\.txt)", name)
+    require(all(re.fullmatch(FOLDER + r"(?:[0-9a-f]{64}\.html|frame-2\.csv|packet-[1-4]\.md|answers-[1-4]\.txt)", name)
                 for name in names), "unexpected source path")
     return C.inputs(listed, names, store)
 
 
 def packet(files, held):
     """Replay every available capture, even those set aside before the reading."""
-    frame = C.rows("frame.csv", files[FOLDER + "frame.csv"].decode())
+    frame = C.rows("frame-2.csv", files[FOLDER + "frame-2.csv"].decode())
     ids = [r["org_id"] for r in frame]
     require(len(ids) == 184 and ids == sorted(set(ids)), "expected 184 different companies in order")
     pages, candidates, left = set(), {}, {}
