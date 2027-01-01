@@ -19,7 +19,7 @@ import years as B
 
 require = C.require
 BASELINE = "scripts/validate_debt_baseline.json"
-MANIFEST = "cf5cab23af8daf342605a37c2e22103e28e11eb25c3b19906474c1611a90ebe7"
+MANIFEST = "c243308ee542d14ca1cd786cbdba7afa550d0db0e4b59770f3098979888fab5a"
 RIGHT = {
     "ORG-000013": ('1946', 'E&T Plastics was founded in 1946.'),
     "ORG-000043": ('2009', 'Founded in 2009 out of a small garage on S. Broadway in Akron, Alterra has grown into an industry leader'),
@@ -36,7 +36,6 @@ RIGHT = {
     "ORG-000210": ('2008', 'Addipel was founded in 2008'),
     "ORG-000226": ('2005', 'ALTTRAN was founded in 2005'),
     "ORG-000232": ('1985', '1985 Applied Medical Technology, Inc. is formed'),
-    "ORG-000266": ('2022', 'Founded in 2022 with funding from the Defense Logistics Agency, CermeTech'),
     "ORG-000276": ('1980', 'Turtle Plastics was founded in Cleveland, Ohio in 1980'),
     "ORG-000288": ('1986', 'a leader in the manufacture and marketing of quality physical testing instruments, was founded in 1986'),
     "ORG-000293": ('1987', 'on July 13, 1987, Creative Millwork was born'),
@@ -89,8 +88,6 @@ RIGHT = {
     "ORG-001011": ('1976', 'Founded in 1976, PCPI began manufacturing with one machine'),
     "ORG-001038": ('2009', 'Established in 2009 in Sidney, Ohio, Polyfill, LLC has been growing since the day we opened our doors.'),
     "ORG-001080": ('2004', 'Founded in 2004, Ridge Corporation had one simple goal.'),
-    "ORG-001094": ('1948', 'Rubber-Seal started in 1948 focused on providing solutions to the automotive aftermarket'),
-    "ORG-001173": ('1983', 'Founded in Springfield, Ohio in 1983, United Fiberglass has grown'),
     "ORG-001468": ('1983', 'Founded in 1983 , our firm began as a contract “toll” coating house'),
     "ORG-001560": ('2017', 'a privately held organization established in 2017'),
     "ORG-001562": ('1979', 'Bay Corporation was founded in 1979.'),
@@ -103,7 +100,6 @@ RIGHT = {
     "ORG-002048": ('2013', 'Founded in 2013, TrueChoicePack (TCP) is a total solutions provider'),
     "ORG-002402": ('1987', 'Mold Specialties, Inc. was established in 1987'),
     "ORG-002502": ('1973', '1973 Year Established'),
-    "ORG-002593": ('1849', 'Quint Company was founded in 1849'),
     "ORG-002645": ('1969', 'Incorporated in 1969, Fusion Coatings, Inc is considered a pioneer in powder coating applications.'),
     "ORG-002890": ('2013', 'Founded 2013 Elk Grove, CA Headquarters Fort Lawn, SC United States'),
     "ORG-002927": ('1947', 'Founded in 1947 as a contract engineering and prototyping company'),
@@ -136,10 +132,8 @@ RIGHT = {
     "ORG-003871": ('2008', 'Integrated Control Technologies (ICT) was established in 2008 with locations in Dallas and Houston, TX.'),
     "ORG-003924": ('2001', 'Established in 2001, Nucleus has become a trusted partner for businesses in over 100 countries'),
     "ORG-003998": ('1998', '1998 RAHN USA Corp. founded in the United States'),
-    "ORG-004006": ('2021', 'we started from the ground up in 2021'),
     "ORG-004017": ('1989', 'Specialty Silicone Products, Inc. ( A HEICO Company ) was founded in 1989'),
     "ORG-004059": ('1988', 'Altec Engineering, Inc. (“Altec”) was established in 1988 in Elkhart, Indiana.'),
-    "ORG-004132": ('2015', 'Founded in 2015, Talon brings fiberglass and composite expertise'),
     "ORG-004135": ('1901', 'Bemis Manufacturing Company is a family-owned business established in 1901.'),
     "ORG-004162": ('2001', 'When founded in 2001, DUNA-USA Inc. was new only to the American domestic market.'),
     "ORG-004205": ('1971', 'Established in 1971, UPI has built its reputation on superior product performance'),
@@ -155,7 +149,6 @@ RIGHT = {
     "ORG-004575": ('1981', 'Synray is a privately owned chemical manufacturing company that was established in 1981.'),
     "ORG-004577": ('1978', 'W & W FIBERGLASS TANK CO. was formed in May of 1978.'),
     "ORG-004582": ('1976', 'Established in 1976, CAAP stands as a revered family-owned and operated manufacturer'),
-    "ORG-004599": ('1988', 'Founded in 1988 as a member of the global artience group, LioChem'),
     "ORG-004825": ('1999', 'Yellowstone Plastics was founded in 1999 in Idaho Falls, ID'),
     "ORG-004872": ('1983', 'Premier Plastics was founded in 1983'),
     "ORG-005109": ('1989', 'Toray Resin Co., incorporated in 1989'),
@@ -165,21 +158,16 @@ RIGHT = {
     "ORG-007005": ('2013', 'Founded in 2013, Belmont Engineered Plastics is a veteran-owned, full-service injection molding company'),
     "ORG-007032": ('1984', 'PTI is a privately held company, founded in 1984'),
     "ORG-007041": ('1978', 'R.L. Adams Plastics, Inc. was founded in 1978'),
-    "ORG-007056": ('1988', 'they established 21st Century Plastics Corporation in Potterville, Michigan in 1988.'),
     "ORG-007104": ('1961', 'Founded in 1961 and mastering our craft ever since'),
     "ORG-007117": ('1958', 'Plastocon was founded in 1958.'),
     "ORG-007301": ('1993', '1993 Lacerta Group, LLC. is founded'),
     "ORG-007409": ('1954', 'We are a well-established company that was started in 1954'),
-    "ORG-007424": ('1963', 'Founded in 1963, Emerald Packaging'),
     "ORG-007601": ('1975', 'Maclan started in 1975 providing'),
-    "ORG-007731": ('2002', 'Founded in 2002 under the Daggett Companies umbrella, Pride Solutions, LLC'),
     "ORG-007816": ('1947', 'Mercury Paint is a family-run business founded in 1947'),
     "ORG-007912": ('1949', 'The company was founded in 1949 as a manufacturer of high performance industrial coatings.'),
-    "ORG-008111": ('1998', 'Sanderson Pipe was established in 1998'),
     "ORG-008202": ('1967', 'From humble beginnings in 1967, RussTech has grown into a worldwide company'),
     "ORG-009003": ('1986', 'TG Missouri Corporation was established on April 1, 1986'),
     "ORG-009010": ('1931', 'Since our founding in 1931, U.S. Paint has delivered'),
-    "ORG-009019": ('1956', 'Founded in 1956, Wikoff began as a small ink and coatings manufacturer'),
 }
 
 
@@ -249,7 +237,9 @@ def main():
         deferred = {"ORG-000412", "ORG-001868"}
         require(deferred <= {r["org_id"] for r in left if r["category"] == "conflict"},
                 "missing conflict after the reading")
-        require({r["org_id"] for r in readings if r["verdict"] == "STATED"} == RIGHT.keys() | deferred,
+        lost = {r["org_id"] for r in left if r["category"] == "archive_lost"}
+        require(len(lost) == 12, "missing archive exclusions after the reading")
+        require({r["org_id"] for r in readings if r["verdict"] == "STATED"} == RIGHT.keys() | deferred | lost,
                 "years do not match the reading")
         for name, expected in (("packet", rows), ("readings", readings), ("left_out", left)):
             require((HERE / (name + ".csv")).read_bytes() == C.encoded(list(expected[0]), expected), name + " differs")

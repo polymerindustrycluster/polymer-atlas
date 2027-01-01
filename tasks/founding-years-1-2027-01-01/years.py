@@ -54,8 +54,8 @@ def packet(files, held):
         require(hashlib.sha256(raw).hexdigest() == r["capture_sha256"], k + " wrong capture")
         require(gate.capture_text(raw).startswith(quote, int(r["quote_offset"])) and len(quote) >= 20
                 and re.search(r"\b" + re.escape(y) + r"\b", quote), k + " year or quote does not replay")
-        # These two conflicts came to light after the independent reading.
-        if k not in left or k in ("ORG-000412", "ORG-001868"):
+        # Keep the original reading even for exclusions made after it.
+        if k not in left or k in ("ORG-000412", "ORG-001868") or r["category"] == "archive_lost":
             candidates[k] = {c: v for c, v in r.items() if c not in ("category", "reason")}
     require(len(pages) == 178 and pages == {p for p in files if p.endswith(".html")} and len(candidates) == 161,
             "wrong number of pages or candidates")

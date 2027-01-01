@@ -2,18 +2,18 @@
 
 Built by: OpenAI Codex
 
-This batch fills a blank founding year for 159 active companies. Of these,
-80 have headquarters in Ohio and 54 have headquarters in PIC-18.
-In Ohio, 74 of the companies have 85 active sites. In PIC-18, 52 of the
-companies have 59 active sites.
+This batch fills a blank founding year for 147 active companies. Of these,
+77 have headquarters in Ohio and 53 have headquarters in PIC-18.
+In Ohio, 71 of the companies have 82 active sites. In PIC-18, 51 of the
+companies have 58 active sites.
 
 Each company gains one existence claim and one archive link. The company
-tiers stay the same. There are 59 at A, 62 at B and 38 at C.
+tiers stay the same. There are 57 at A, 57 at B and 33 at C.
 
-The new evidence rows use supports_C for 110 companies. For the 49
+The new evidence rows use supports_C for 100 companies. For the 47
 companies at A or B without an earlier existence row, the company page
 is the first witness to identity. Under schema section 4.13 and check
-V-25, these rows support the existing tier, 31 at A and 18 at B.
+V-25, these rows support the existing tier, 30 at A and 17 at B.
 The new evidence clears five companies from the V-65 baseline.
 
 ## Which years count
@@ -35,16 +35,17 @@ We scanned the full text for other dates and changes in company identity.
 We read the matches against the company names, owners and notes. Google
 then read 161 sentences with up to 600 characters on either side of each
 quote. It marked all 161 STATED and rejected all 50 wrong claims mixed in.
-We used 159. A further review found conflicting dates for PolyMet Recovery
-and Kobelco Stewart Bolling.
+We used 147. A further review found conflicting dates for PolyMet Recovery
+and Kobelco Stewart Bolling. The archive stopped serving 12 other copies.
 
 ## What we left out
 
-[The 25 omissions](left_out.csv) include six companies without a page we
-could replay. Four requests redirected, one returned HTTP 404 and the
-last reached the stop limit. The other 19 pages had four conflicting
+[The 37 omissions](left_out.csv) include six companies without a page at
+the first check. Four requests redirected, one returned HTTP 404 and the
+last reached the stop limit. We set aside 19 pages for four conflicting
 histories, five uncertain company matches, four possible facility dates
-and six unclear statements.
+and six unclear statements. On January 1, 2027, the archive redirected
+ten more requests to other copies and returned HTTP 404 for two more.
 
 We did not review the remaining 457 leads, check other pages, search live
 websites or consult incorporation records. The year reflects the company's
