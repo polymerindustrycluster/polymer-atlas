@@ -256,7 +256,8 @@ class FillAndStrip(Tree):
     def test_rows_the_schema_refuses(self):
         for change in (dict(value="nylon"), dict(field="colour"), dict(record_id="ORG-000009"), dict(quote=""), dict(source_ref=""), dict(source_class=""), dict(tier=""), dict(tier="Z"),
                        dict(basis="sure"), dict(in_record=""), dict(batch=""), dict(basis="unproven"), dict(evidence_id="EVD-000007"), dict(basis="unproven", in_record="no", **BARE),
-                       dict(archive_ref=""), dict(captured_on="")):
+                       dict(archive_ref=""), dict(captured_on=""),
+                       *(dict(basis="unproven") | BARE | more for more in (dict(note="CRM"), dict(observed_on="2026-12-19"), dict(archive_ref=SAVED, captured_on="2026-12-20")))):
             with self.subTest(change):
                 self.write(BATCH, table(facts.COLS, [fact(**change)]))
                 self.refused(facts.check, BATCH)
@@ -398,7 +399,7 @@ class GateOnFacts(Tree):
         self.git("merge", "-q", "--no-ff", "-m", "merge", branch)  # as GitHub does before the gate runs
         with contextlib.redirect_stdout(out), mock.patch.object(gate, "ROOT", self.root), mock.patch.object(gate, "TREE", self.root), \
                 mock.patch.object(gate, "fetch_url", return_value=capture), mock.patch.object(gate, "paced", lambda f: f):
-            code = gate.main([mode, "main"])
+            code = gate.main([mode, "main", "--pr-head", self.git("rev-parse", branch)])
         self.git("checkout", "-q", branch)
         return code, out.getvalue()
 

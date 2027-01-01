@@ -3756,6 +3756,8 @@ def main(argv=None):
     KEPT = a.pages
     gate = a.new_since or a.verify_proofs
     try:
+        if a.pr_head and facts.tree(TREE) != facts.tree(TREE, "HEAD"):  # an encoding or a filter in .gitattributes: git would keep other bytes than those read here
+            raise facts.FactError("data/ in the checkout differs from data/ in git")
         head_evs = rows(a.head, "evidence_*.csv")
         since = gate or a.provenance_since or (a.since if a.sample else None)
         base = resolve_base(since, a.head, a.pr_head) if since else None
@@ -3763,6 +3765,9 @@ def main(argv=None):
         again, unproven = changed_facts(base, a.head) if base else (set(), [])
     except subprocess.CalledProcessError as e:
         print(f"binding gate: cannot read git state ({(e.stderr or '').strip()}); failing closed")
+        return 2
+    except facts.FactError as e:
+        print(f"binding gate: {e}; failing closed")
         return 2
     if not head_evs:
         print("binding gate: zero evidence rows read; failing closed")

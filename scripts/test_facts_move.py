@@ -28,7 +28,7 @@ class TheMove(test_facts.Tree):
         self.git("add", "-A", "-f", "--", "data")
         self.git("commit", "-qm", "as it was")
         self.git("checkout", "-q", "-B", "pr")
-        self.moved = facts_move.moved(facts_move.tree(self.root, "main"))
+        self.moved = facts_move.moved(facts.tree(self.root, "main"))
         self.put({})
         self.commit()
 
@@ -43,15 +43,18 @@ class TheMove(test_facts.Tree):
         self.git("add", "-A", "-f", "--", "data")
 
     def refused(self, name, changed, words, code=1):
-        """The gate refuses the change (1), or cannot read it (2), and the PR rules count it."""
+        """The gate refuses the change (1), or cannot read it (2), and so do the PR rules."""
         with self.subTest(name):
             self.put(changed)
             self.git("commit", "-qm", name)
             got, out = test_facts.GateOnFacts.gate(self)
             self.assertEqual(got, code, out)
             self.assertIn(words, out)
-            with mock.patch.object(rules, "REPO", self.root):
-                self.assertGreater(rules.added_without_source("main", "pr"), 0)
+            self.rules_refuse()
+
+    def rules_refuse(self):
+        with mock.patch.object(rules, "REPO", self.root), self.assertRaises((rules.InspectionError, facts.FactError)):
+            rules.added_without_source("main", "pr")
 
     def edit(self, name, old, new):
         content = self.moved[name].decode()
@@ -82,7 +85,7 @@ class TheMove(test_facts.Tree):
             self.write("scripts/" + name, (Path(__file__).parent / name).read_text())
         first = run()
         self.assertEqual(first.returncode, 0, first.stderr)
-        self.assertEqual(facts_move.tree(self.root), self.moved)
+        self.assertEqual(facts.tree(self.root), self.moved)
         self.assertIn("not as committed", run().stderr)
         self.commit()
         self.assertIn("exists already", run().stderr)
@@ -132,9 +135,40 @@ class TheMove(test_facts.Tree):
         self.refused("ordinary evidence", self.edit(SITES, "A plant", "A big plant"), "A big plant")
         self.refused("a record", self.edit("organizations_OH.csv", "Acme Polymer", "Acme Polymers"), "Acme Polymers")
         self.refused("a row for a saved page", {"archive_links.csv": self.moved["archive_links.csv"] + f"EVD-000002,{PAGE},2026-12-20,x\n".encode()}, "EVD-000002")
-        self.refused("the made table kept", {"value_basis.csv": facts_move.tree(self.root, "main")["value_basis.csv"]}, "data/value_basis.csv: the move does not make this file")
+        self.refused("the made table kept", {"value_basis.csv": facts.tree(self.root, "main")["value_basis.csv"]}, "data/value_basis.csv: the move does not make this file")
         self.refused("a new file", {"facts/empty.csv": table(facts.COLS, []).encode()}, "data/facts/empty.csv: the move does not make this file")
         self.refused("a file that is no table", {"ipeds/raw.json": b"[]\n"}, "data/ipeds/raw.json")
+        self.refused("a file the Mac makes", {"ipeds/.DS_Store": b"x"}, "data/ipeds/.DS_Store: the move does not make this file")
+
+    def test_git_holds_other_bytes_than_the_checkout(self):
+        self.write(".gitattributes", "data/*.csv working-tree-encoding=ISO-8859-1\n")
+        self.git("checkout", "-q", "main")
+        self.write("data/" + SITES, (self.root / "data" / SITES).read_text().replace("A plant", "A café"))
+        self.git("commit", "-qam", "an accent")
+        self.git("checkout", "-q", "-B", "pr")
+        self.moved = facts_move.moved(facts.tree(self.root, "main"))
+        self.write(".gitattributes", "data/*.csv working-tree-encoding=ISO-8859-1\n")
+        self.put({})
+        self.commit()
+        self.assertEqual(facts.tree(self.root), self.moved)
+        self.assertNotEqual(facts.tree(self.root, "pr"), self.moved)
+        for mode in ("--new-since", "--verify-proofs", "--provenance-since"):
+            code, out = test_facts.GateOnFacts.gate(self, mode=mode)
+            self.assertEqual(code, 2, out)
+            self.assertIn("data/ in the checkout differs from data/ in git", out)
+        self.rules_refuse()
+
+    def test_data_is_a_link(self):
+        (self.root / "data").rename(self.root / "tables")
+        (self.root / "data").symlink_to("tables", target_is_directory=True)
+        self.commit()
+        code, out = test_facts.GateOnFacts.gate(self)
+        self.assertEqual(code, 2, out)
+        self.assertIn("data is a link", out)
+        self.rules_refuse()
+        for ref in (None, "pr"):
+            self.assertRaises(facts.FactError, facts.texts, self.root, ref)
+            self.assertRaises(facts.FactError, facts.tree, self.root, ref)
 
 
 if __name__ == "__main__":

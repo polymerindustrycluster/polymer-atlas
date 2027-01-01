@@ -361,7 +361,9 @@ def added_without_source(base, head):
     """How many facts without a source of their own the change adds. binding-gate refuses them; here they count toward the size cap and the inputs."""
     old, new = facts.texts(REPO, base), facts.texts(REPO, head)
     if new and not old:
-        return len(facts_move.problems(REPO, base, REPO, head))
+        if bad := facts_move.problems(REPO, base, REPO, head):
+            raise InspectionError(f"the move into data/facts/ differs from the base in {len(bad)} places, the first: {bad[0]}")
+        return 0
     bare = lambda files: {tuple(f[c] for c in facts.COLS[:4]) + (f["evidence_id"],) for f in facts.load(files) if not f["_id"]}
     return len(bare(new) - bare(old))
 
@@ -439,7 +441,7 @@ def collect(pr_number, base_ref=None):
         f["added_files"] = [p for st, p in pairs if st == "A"]
         f["replay_scripts"] = [p for st, p in pairs if st in ("A", "M", "T") and re.fullmatch(r"tasks/[^/]+/check\.py", p)]
         ev = [p for p in f["changed_files"] if re.fullmatch(r"data/evidence_[^/]+\.csv", p)]
-        if any(p.startswith("data/facts/") for p in f["changed_files"]):
+        if any(p == "data" or p.startswith("data/facts/") for p in f["changed_files"]):  # data itself changes when it becomes a link
             f["added_evidence_rows"] = len(evidence_refs(head).keys() - evidence_refs(base).keys()) + added_without_source(base, head)
         else:
             f["added_evidence_rows"] = sum(added_rows(base, head, p, ("evidence_id",)) for p in ev)

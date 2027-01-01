@@ -97,30 +97,9 @@ def read_fact(e):
     return None
 
 
-def tree(root, ref=None):
-    """{name: bytes} of every file under data/, in a folder or at a git commit."""
-    if ref is None:
-        top = Path(root) / "data"
-        paths = [p for p in sorted(top.rglob("*")) if (p.is_symlink() or not p.is_dir()) and p.name != ".DS_Store"]
-        if bad := [p for p in paths if p.is_symlink()]:
-            raise FactError(f"{bad[0]} is a link")
-        return {p.relative_to(top).as_posix(): p.read_bytes() for p in paths}
-    git = lambda *a, **k: subprocess.run(["git", "-C", str(root), *a], capture_output=True, check=True, **k).stdout
-    listed = [e.split("\t", 1) for e in git("ls-tree", "-r", "-z", ref, "--", "data").decode().split("\0") if e]
-    if bad := [path for meta, path in listed if meta.split()[0] != "100644"]:
-        raise FactError(f"{bad[0]} is not a plain file")
-    blobs, at, out = git("cat-file", "--batch", input="".join(meta.split()[2] + "\n" for meta, _ in listed).encode()), 0, {}
-    for _, path in listed:
-        end = blobs.index(b"\n", at)
-        size = int(blobs[at:end].split()[2])
-        out[path.removeprefix("data/")] = blobs[end + 1:end + 1 + size]
-        at = end + size + 2
-    return out
-
-
 def problems(root, base, head_root, head):
     """Each line under data/ in which the change differs from the move made again from the base. The move travels alone: nothing else in data/ may change with it."""
-    want, got, out = moved(tree(root, base)), tree(head_root, head), []
+    want, got, out = moved(facts.tree(root, base)), facts.tree(head_root, head), []
     for name in sorted(want.keys() | got.keys()):
         if name not in want or name not in got:
             out.append(f"data/{name}: " + ("the move does not make this file" if name in got else "is missing"))
@@ -134,7 +113,7 @@ def problems(root, base, head_root, head):
 if __name__ == "__main__":
     if subprocess.run(["git", "-C", str(facts.ROOT), "status", "--porcelain", "--", "data"], capture_output=True, check=True).stdout:
         sys.exit("data/ is not as committed")
-    before = tree(facts.ROOT)
+    before = facts.tree(facts.ROOT)
     after = moved(before)
     for path in before.keys() - after.keys():
         (facts.ROOT / "data" / path).unlink()

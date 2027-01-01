@@ -67,18 +67,39 @@ def texts(root=ROOT, ref=None):
     root = Path(root)
     if ref is None:
         top = root / "data/facts"
-        found = [p for p in (top, *sorted(top.rglob("*"))) if p.is_symlink() or p.is_file()]
+        found = [p for p in (root / "data", top, *sorted(top.rglob("*"))) if p.is_symlink() or p.is_file()]
         if bad := [p for p in found if p.is_symlink()]:
             raise FactError(f"{bad[0].relative_to(root)} is a link")
         out = {p.relative_to(root).as_posix(): p.read_bytes().decode("utf-8") for p in found if p.name != ".DS_Store"}
     else:
         git = lambda *a: subprocess.run(["git", "-C", str(root), *a], capture_output=True, check=True).stdout.decode("utf-8")
-        listed = [e.split("\t", 1) for e in git("ls-tree", "-r", "-z", ref, "--", "data/facts").split("\0") if e]
+        listed = [e.split("\t", 1) for e in git("ls-tree", "-r", "-z", ref, "--", "data").split("\0") if re.search(r"\tdata(/facts(/|$)|$)", e)]  # data itself may be a link
         if bad := [path for meta, path in listed if meta.split()[0] not in ("100644", "100755")]:
             raise FactError(f"{bad[0]} is not a plain file")
         out = {path: git("show", f"{ref}:{path}") for _, path in listed}
     if bad := [p for p in out if p != FORMS_FILE and not FACT_FILE.fullmatch(p)]:
         raise FactError(f"{bad[0]} is not a facts file")
+    return out
+
+
+def tree(root, ref=None):
+    """{name: bytes} of every file under data/, in a folder or at a git commit."""
+    if ref is None:
+        top = Path(root) / "data"
+        paths = [p for p in sorted(top.rglob("*")) if p.is_symlink() or not p.is_dir()]
+        if bad := [p for p in (top, *paths) if p.is_symlink()]:
+            raise FactError(f"{bad[0]} is a link")
+        return {p.relative_to(top).as_posix(): p.read_bytes() for p in paths}
+    git = lambda *a, **k: subprocess.run(["git", "-C", str(root), *a], capture_output=True, check=True, **k).stdout
+    listed = [e.split("\t", 1) for e in git("ls-tree", "-r", "-z", ref, "--", "data").decode().split("\0") if e]
+    if bad := [path for meta, path in listed if meta.split()[0] != "100644"]:
+        raise FactError(f"{bad[0]} is not a plain file")
+    blobs, at, out = git("cat-file", "--batch", input="".join(meta.split()[2] + "\n" for meta, _ in listed).encode()), 0, {}
+    for _, path in listed:
+        end = blobs.index(b"\n", at)
+        size = int(blobs[at:end].split()[2])
+        out[path.removeprefix("data/")] = blobs[end + 1:end + 1 + size]
+        at = end + size + 2
     return out
 
 

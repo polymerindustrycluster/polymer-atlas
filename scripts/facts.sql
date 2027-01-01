@@ -28,6 +28,7 @@ CREATE TABLE fact (
   CHECK ((basis IN ('quoted', 'listed')) = (source_class <> '')),
   CHECK ((basis IN ('quoted', 'listed')) = (tier <> '')),
   CHECK ((archive_ref = '') = (captured_on = '')),
+  CHECK (source_ref <> '' OR (archive_ref = '' AND observed_on = '' AND note = '')),
   CHECK (in_record = 'yes' OR source_ref <> ''),
   CHECK (basis <> 'mentioned' OR evidence_id <> ''),
   CHECK (basis <> 'unproven' OR evidence_id = '')
