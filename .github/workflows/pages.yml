@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Every fact obeys facts.sql
+        run: python3 scripts/facts.py check
+      - name: Write the facts into data/ for the scripts that read them there
+        run: python3 scripts/facts.py fill
       - name: Validate canonical CSVs (never publish a red tree)
         run: python3 scripts/validate.py
       - name: Build the site

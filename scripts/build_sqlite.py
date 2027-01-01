@@ -13,8 +13,10 @@ from pathlib import Path
 
 if __package__:
     from . import atlas, value_basis
+    from .value_basis import facts
 else:
     import atlas
+    import facts
     import value_basis
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +116,7 @@ def load_tables(con, folder):
 
 
 def build(out=OUT):
+    facts.require_filled(ROOT / "data")
     revision, code = git_revision(ROOT), builder_digest()
     out.parent.mkdir(exist_ok=True)
     if out.exists():

@@ -13,6 +13,9 @@ import json
 from pathlib import Path
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import facts  # noqa: E402
+
 TABLES = {
     "organizations": ("organizations_*.csv", "org_id", "legal_name"),
     "sites": ("sites_*.csv", "site_id", "site_name"),
@@ -61,6 +64,7 @@ def read_csv(path, required):
 
 
 def inventory(data_dir):
+    facts.require_filled(data_dir)
     """Return table-qualified records, evidence and byte-level input manifest."""
     records, paths = {}, []
     for table, (pattern, id_col, _) in TABLES.items():

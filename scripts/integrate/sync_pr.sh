@@ -31,6 +31,6 @@ python3 "$S/delta_compare.py" "$AH" "$NEW"
 # Data identity alone cannot carry approval over changed code or packets.
 git diff --exit-code "$AH" "$H" -- . ':(exclude)data' ':(exclude)tasks/*/receipts*'
 git worktree add -q --detach "$W" "$NEW"
-(cd "$W"; python3 scripts/validate.py; python3 scripts/check_row_loss.py --base origin/main)
+(cd "$W"; python3 scripts/facts.py fill; python3 scripts/validate.py; python3 scripts/facts.py strip; python3 scripts/check_row_loss.py --base origin/main)
 if [ "$NEW" != "$H" ]; then push_pr_head "$PR" "$NEW:refs/heads/$BR"; fi
 printf 'Synced #%s at %s\n' "$PR" "$NEW"

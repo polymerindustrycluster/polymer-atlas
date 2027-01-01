@@ -47,6 +47,8 @@ else:
     import value_basis
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import facts  # noqa: E402
 DATA = ROOT / "data"
 BUILD = ROOT / "build"
 RELEASE = BUILD / "release"
@@ -413,7 +415,7 @@ ID_COL = {"organizations": "org_id", "sites": "site_id", "evidence": "evidence_i
 def build_is_current(data=None, build=None, db=None):
     data, build, db = data or DATA, build or BUILD, db or DB
     outs = [db] + [build / f"{t}_all.csv" for t in SHARDED]   # every merged export the release is built from, evidence included
-    if not all(p.exists() for p in outs):
+    if not all(p.exists() for p in outs) or not facts.is_current(data):
         return False
     newest_data = max(Path(p).stat().st_mtime for p in sorted(glob.glob(str(data / "*.csv"))))
     if min(p.stat().st_mtime for p in outs) < newest_data:
@@ -658,7 +660,7 @@ def main():
                  "none" if args.no_build else "auto")
 
     sha = git("rev-parse", "--short=7", "HEAD") or "nogit"
-    dirty = bool(git("status", "--porcelain", "--", "data"))
+    dirty = sha != "nogit" and bool(facts.changes(ROOT))
     tag = sha + ("-dirty" if dirty else "")
     version = f"{args.date}+{tag}"
     stem = f"polymer-atlas-release-{args.date}-{tag}"

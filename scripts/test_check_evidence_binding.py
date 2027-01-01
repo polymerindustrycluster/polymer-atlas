@@ -1065,6 +1065,7 @@ class WebProofs(unittest.TestCase):
             contextlib.redirect_stdout(out),
             patch.object(b, "tasks_file", side_effect=read_task),
             patch.object(b, "resolve_base", return_value=self.BASE),
+            patch.object(b.facts, "tree", return_value={}),  # this folder is no git checkout; test_facts_move.py compares a real one
             patch.object(b, "rows", side_effect=tree_rows),
             patch.object(b, "git", side_effect=git_read, return_value=f"{self.BASE} {self.PR_HEAD}\n2026-11-23\n") as git,
             patch.object(b, "fetch_url", return_value=self.capture, side_effect=self.fetch_error) as fetch,
@@ -2146,7 +2147,7 @@ class V120Routes(unittest.TestCase):
                 return []
             return self.base_evidence if ref == "base" else [*self.base_evidence, *evs]
 
-        with (patch.object(b, "resolve_base", return_value="base"),
+        with (patch.object(b, "resolve_base", return_value="base"), patch.object(b.facts, "texts", return_value={}),
               patch.object(b, "rows", side_effect=rows),
               patch.object(b.Index, "load", side_effect=lambda ref=None: base if ref == "base" else head),
               contextlib.redirect_stdout(out)):
@@ -3964,7 +3965,7 @@ class LibraryDirectoryRoute(unittest.TestCase):
         def run(row, base_sites, head_sites):
             base, head = b.Index(base_sites, self.ORGS), b.Index(head_sites, self.ORGS)
             rows = lambda ref, table: [] if table == "archive_links.csv" or ref == "base" else [row]
-            with (patch.object(b, "resolve_base", return_value="base"), patch.object(b, "rows", side_effect=rows),
+            with (patch.object(b, "resolve_base", return_value="base"), patch.object(b.facts, "texts", return_value={}), patch.object(b, "rows", side_effect=rows),
                   patch.object(b.Index, "load", side_effect=lambda ref=None: base if ref == "base" else head),
                   contextlib.redirect_stdout(io.StringIO()) as out):
                 return b.main(["--verify-proofs", "base"]), out.getvalue()

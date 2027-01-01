@@ -106,6 +106,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from atlas import (LOCALITY_SEP_RE, NAME_STOP, PLATFORM_HOSTS, SUFFIX, name_key, org_name_fields,  # noqa: E402
                    site_name_key, squash, street_key, tokens_semicolon)
 from build_echo_spine import STATE_NAMES  # noqa: E402
+import facts  # noqa: E402
+import facts_move  # noqa: E402
 import site_corpus  # noqa: E402
 from site_corpus import linkedin_url  # noqa: E402
 from matching import (_DESIG as DESIGNATOR_RE, DESIGNATOR_ONLY_RE, city_differs, corporate_form_extension, designators_compare,  # noqa: E402
@@ -168,8 +170,19 @@ def data_files(ref, pattern):
     return [(f"data/{n}", git("show", f"{ref}:data/{n}")) for n in sorted(names)]
 
 
+def fact_rows(ref, pattern):
+    """The evidence or archive rows that data/facts/ holds at ref, in the form of the tables in data/."""
+    kind = {"evidence_*.csv": 0, "archive_links.csv": 1}.get(pattern)
+    if kind is None:
+        return []
+    try:
+        return facts.as_evidence(facts.texts(ROOT if ref else TREE, ref))[kind]
+    except (IndexError, KeyError, ValueError) as e:  # FactError is a ValueError
+        raise subprocess.CalledProcessError(2, "fact_rows", stderr=f"data/facts/ could not be read: {e}") from None
+
+
 def rows(ref, pattern):
-    out = []
+    out = fact_rows(ref, pattern)
     for path, text in data_files(ref, pattern):
         reader = csv.DictReader(io.StringIO(text))
         header = reader.fieldnames or []
@@ -2479,7 +2492,8 @@ def judge_all(evs, idx, *, strict_as_of=None):
 
 def raw_evidence_count(ref):
     """Rows counted without the csv module: lines that open with an evidence id (an independent yield check)."""
-    return sum(len(re.findall(r"^EVD-\d+,", text, re.M)) for _, text in data_files(ref, "evidence_*.csv"))
+    return (sum(len(re.findall(r"^EVD-\d+,", text, re.M)) for _, text in data_files(ref, "evidence_*.csv"))
+            + len(fact_rows(ref, "evidence_*.csv")))
 
 
 def report(results, total):
@@ -3681,6 +3695,31 @@ def audit_sample(results, n, seed):
             for k, v in sorted(by_label.items())}
 
 
+def changed_facts(base, head):
+    """(ids whose evidence must be judged again although its row may read the same, problems) of data/facts/ against the base. What a change may add is a new
+    fact with its quote, or a quoted fact that a record takes up again. An older fact may stand without a quote; no change may add one."""
+    files = facts.texts(ROOT if head else TREE, head)
+    if not files:
+        return set(), []
+    old_files = facts.texts(ROOT, base)
+    if not old_files:
+        return set(), facts_move.problems(ROOT, base, ROOT if head else TREE, head)
+    new = facts.load(files)
+    key = lambda f: tuple(f[c] for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
+    old = {key(f): f for f in facts.load(old_files)}
+    again, problems = set(), []
+    for f in new:
+        was = old.get(key(f))
+        added, taken_up = was is None, was is not None and was["in_record"] == "no" and f["in_record"] == "yes"
+        if (added or taken_up) and f["basis"] != "quoted":
+            problems.append(f"{f['_at']}: {f['record_id']} {f['field']} {f['value']} is new and no quoted fact states it")
+        elif added and f["evidence_id"]:
+            problems.append(f"{f['_at']}: {f['evidence_id']} is not on the base: a new fact leaves evidence_id blank")
+        elif taken_up or was and (was["quote"] != f["quote"] or was["archive_ref"] and was["archive_ref"] != f["archive_ref"]):
+            again.add(f["_id"])
+    return again, problems
+
+
 def resolve_base(ref, head, pr_head=None):
     if TREE != ROOT and pr_head:  # The checked-out merge ref pins the base even if main advances.
         return git("rev-parse", "HEAD^1", worktree=TREE).strip()
@@ -3717,20 +3756,28 @@ def main(argv=None):
     KEPT = a.pages
     gate = a.new_since or a.verify_proofs
     try:
+        if a.pr_head and facts.tree(TREE) != facts.tree(TREE, "HEAD"):  # an encoding or a filter in .gitattributes: git would keep other bytes than those read here
+            raise facts.FactError("data/ in the checkout differs from data/ in git")
         head_evs = rows(a.head, "evidence_*.csv")
         since = gate or a.provenance_since or (a.since if a.sample else None)
         base = resolve_base(since, a.head, a.pr_head) if since else None
         base_evs = rows(base, "evidence_*.csv") if base else []
+        again, unproven = changed_facts(base, a.head) if base else (set(), [])
     except subprocess.CalledProcessError as e:
         print(f"binding gate: cannot read git state ({(e.stderr or '').strip()}); failing closed")
+        return 2
+    except facts.FactError as e:
+        print(f"binding gate: {e}; failing closed")
         return 2
     if not head_evs:
         print("binding gate: zero evidence rows read; failing closed")
         return 2
     if len({e["evidence_id"] for e in head_evs}) != len(head_evs):
-        print("binding gate: duplicate evidence_id on the head tree; failing closed")
+        print("binding gate: duplicate evidence_id on the head tree; failing closed (if data/ is filled, run `python3 scripts/facts.py strip` first)")
         return 2
     evs = head_evs if base is None else changed_rows(base_evs, head_evs)
+    again -= {e["evidence_id"] for e in evs}
+    evs += [e for e in head_evs if e["evidence_id"] in again]
     if base is not None:
         print(email_cut_report(email_cut_rows(base_evs, head_evs)))
 
@@ -3783,6 +3830,7 @@ def main(argv=None):
                     print(f"website rule: {len(fills) - len(rejected)}/{len(fills)} website fills passed")
                     if rejected:
                         problems[:0] = rejected + replay_problems
+            problems = unproven + problems
         except (csv.Error, ValueError, OSError, subprocess.CalledProcessError) as e:
             print(f"binding gate: could not inspect proof inputs: {e}")
             return 2

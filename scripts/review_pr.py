@@ -103,6 +103,8 @@ PK_BY_TABLE = {
 
 def table_of_data_path(rel_path: str) -> str:
     name = Path(rel_path).name
+    if rel_path.startswith("data/facts/"):
+        return "facts" if "/legacy/" not in rel_path else "facts_forms"
     if name.startswith("organizations_"):
         return "organizations"
     if name.startswith("sites_"):
@@ -127,6 +129,8 @@ def _row_key(row: dict[str, str], table: str, cols: list[str]) -> str:
         return "|".join(row.get(c, "") for c in ("org_id", "registry", "registry_id", "site_id"))
     if table == "people_identifiers":
         return "|".join(row.get(c, "") for c in ("person_id", "identifier_type", "identifier_id"))
+    if table == "facts":
+        return "|".join(row.get(c, "") for c in ("record_id", "field", "value", "source_ref", "evidence_id"))
     if table == "value_basis":
         return "|".join(row.get(c, "") for c in ("record_table", "record_id", "field", "value"))
     return "|".join(row.get(c, "") for c in cols[:3])
@@ -434,7 +438,7 @@ def build_review_packet(
     pr_meta = pr_meta or {}
     csv_diffs = [analyze_csv_diff(b, h, p) for p, (b, h) in sorted(data_pairs.items())]
 
-    evd_added = sum(d["rows_added"] for d in csv_diffs if d["table"] == "evidence")
+    evd_added = sum(d["rows_added"] for d in csv_diffs if d["table"] in ("evidence", "facts"))
     reg_added = sum(d["rows_added"] for d in csv_diffs if d["table"] == "registry_links")
     total_rows_added = sum(d["rows_added"] for d in csv_diffs)
     total_rows_removed = sum(d["rows_removed"] for d in csv_diffs)
@@ -686,6 +690,8 @@ def _run_checks_at_head(base_ref: str, head_sha: str) -> dict[str, str]:
         if not val_script.is_file():
             checks["validate.py"] = "FAIL (scripts/validate.py missing at head)"
         else:
+            if (tree_dir / "data/facts").is_dir():
+                subprocess.run([sys.executable, str(tree_dir / "scripts/facts.py"), "fill"], cwd=tree_dir, capture_output=True)  # validate.py fails when this did
             p = subprocess.run([sys.executable, str(val_script)], cwd=tree_dir, capture_output=True, text=True)
             checks["validate.py"] = "PASS" if p.returncode == 0 else f"FAIL (exit {p.returncode})"
 

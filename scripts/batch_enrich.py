@@ -46,6 +46,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import check_evidence_binding as ceb  # noqa: E402
+import facts  # noqa: E402
 
 VOCAB_PATH = ROOT / "docs" / "schema" / "vocab.json"
 
@@ -347,6 +348,7 @@ def check_certification_edition(value: str, quote: str) -> str:
 
 def load_atlas_records(data_dir: Path | None = None) -> tuple[dict[str, dict], dict[str, dict]]:
     d = data_dir or (ROOT / "data")
+    facts.require_filled(d)
     orgs, sites = {}, {}
     for p in sorted(d.glob("organizations_*.csv")):
         with p.open(newline="", encoding="utf-8") as fh:

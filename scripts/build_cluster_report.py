@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+import facts  # noqa: E402
 import regions  # noqa: E402
 
 STATE_NAME_TO_USPS = {
@@ -61,6 +62,7 @@ def read_csv(path: Path, *, require_nonempty: bool = True) -> list[dict]:
 
 
 def verify_shard_parity(data_dir: Path) -> None:
+    facts.require_filled(data_dir)
     org_paths = sorted(data_dir.glob("organizations_*.csv"))
     site_paths = sorted(data_dir.glob("sites_*.csv"))
     ev_org_paths = sorted(data_dir.glob("evidence_organizations_*.csv"))

@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import check_evidence_binding as gate  # noqa: E402  (reused for proof checks; its TREE is never read here)
+import facts  # noqa: E402
 
 FIELDS = ("processes", "markets_served")
 COLS = ["record_table", "record_id", "field", "value", "basis", "evidence_id", "basis_date"]
@@ -489,6 +490,7 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="compare data/value_basis.csv with a fresh generation")
     ap.add_argument("--summary", action="store_true", help="print PIC-18 owner counts by basis")
     a = ap.parse_args(argv)
+    facts.require_filled(Path(a.tree) / "data")
     compare = a.check or (a.summary and a.pages is not None)
     if a.pages == "":
         ap.error("--pages requires a nonempty store path")

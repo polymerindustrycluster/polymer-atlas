@@ -23,6 +23,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_pr_rules  # noqa: E402
+import facts  # noqa: E402
 
 URL_RE = re.compile(r"https?://\S+", re.I)
 ARCHIVE_RULE_CUTOFF = 400501  # SCHEMA.md §4.22 v1.17 archive-at-capture threshold
@@ -174,6 +175,7 @@ def _audit_status(lbl: str, audit_pass: set[str], audit_fail: set[str], exempted
 
 def collect_scorecard(repo_root: Path = ROOT) -> dict:
     data_dir = repo_root / "data"
+    facts.require_filled(data_dir)
     tasks_dir = repo_root / "tasks"
 
     verify_shard_parity(data_dir)

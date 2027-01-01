@@ -31,6 +31,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import facts
+import facts_move
 import pr_paperwork as paper
 
 REPO = Path(__file__).resolve().parent.parent
@@ -287,7 +289,7 @@ def added_rows(base, head, path, cols):
 
 
 def labels_at(ref):
-    labs = set()
+    labs = {r["created_by"] for r in fact_evidence(ref)}
     for p in filter(None, git("ls-tree", "-r", "-z", "--name-only", ref, "--", "data/").split("\0")):
         if p.endswith(".csv"):
             rs, hdr = rows(show(ref, p))
@@ -346,7 +348,24 @@ def evidence_refs(ref):
                 raise InspectionError(f"{p} at {ref[:12]} lacks evidence_id, source_class or source_ref")
             i, c, s = (hdr.index(k) for k in ("evidence_id", "source_class", "source_ref"))
             out.update((r[i], (r[c], r[s])) for r in rs)
+    out.update((r["evidence_id"], (r["source_class"], r["source_ref"])) for r in fact_evidence(ref))
     return out
+
+
+def fact_evidence(ref):
+    """The evidence rows that data/facts/ stands for at ref."""
+    return facts.as_evidence(facts.texts(REPO, ref))[0]
+
+
+def added_without_source(base, head):
+    """How many facts without a source of their own the change adds. binding-gate refuses them; here they count toward the size cap and the inputs."""
+    old, new = facts.texts(REPO, base), facts.texts(REPO, head)
+    if new and not old:
+        if bad := facts_move.problems(REPO, base, REPO, head):
+            raise InspectionError(f"the move into data/facts/ differs from the base in {len(bad)} places, the first: {bad[0]}")
+        return 0
+    bare = lambda files: {tuple(f[c] for c in facts.COLS[:4]) + (f["evidence_id"],) for f in facts.load(files) if not f["_id"]}
+    return len(bare(new) - bare(old))
 
 
 def collect_paperwork(f, base_ref, base, head):
@@ -369,7 +388,7 @@ def collect_paperwork(f, base_ref, base, head):
             raise InspectionError("docs/sources_registry.csv or docs/SOURCES.md is absent at the PR head")
         f["register"] = paper.register_ids(reg, page)
         f["unregistered"] = []
-        if "evidence" in map(paper.table_of, tables):
+        if {"evidence", "facts"} & set(map(paper.table_of, tables)):
             old, new = evidence_refs(base), evidence_refs(head)
             known = {n for _, ref in old.values() for n in paper.source_names(ref)}
             f["unregistered"] = paper.unregistered([v for k, v in new.items() if old.get(k) != v], known, paper.in_use(reg, page))
@@ -422,7 +441,10 @@ def collect(pr_number, base_ref=None):
         f["added_files"] = [p for st, p in pairs if st == "A"]
         f["replay_scripts"] = [p for st, p in pairs if st in ("A", "M", "T") and re.fullmatch(r"tasks/[^/]+/check\.py", p)]
         ev = [p for p in f["changed_files"] if re.fullmatch(r"data/evidence_[^/]+\.csv", p)]
-        f["added_evidence_rows"] = sum(added_rows(base, head, p, ("evidence_id",)) for p in ev)
+        if any(p == "data" or p.startswith("data/facts/") for p in f["changed_files"]):  # data itself changes when it becomes a link
+            f["added_evidence_rows"] = len(evidence_refs(head).keys() - evidence_refs(base).keys()) + added_without_source(base, head)
+        else:
+            f["added_evidence_rows"] = sum(added_rows(base, head, p, ("evidence_id",)) for p in ev)
         f["added_registry_links"] = added_rows(base, head, "data/registry_links.csv", REGISTRY_IDENTITY) \
             if "data/registry_links.csv" in f["changed_files"] else 0
         dec = git("diff", "-U0", f"{base}...{head}", "--", "DECISIONS.md")

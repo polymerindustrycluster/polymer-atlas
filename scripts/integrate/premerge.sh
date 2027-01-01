@@ -11,5 +11,7 @@ trap 'git -C "$R" worktree remove --force "$W" 2>/dev/null || true' EXIT
 git worktree add -q --detach "$W" origin/main
 cd "$W"
 git -c user.email=ci@local -c user.name=premerge merge -q --no-edit "$H"
+python3 scripts/facts.py fill
 python3 scripts/validate.py
+python3 scripts/facts.py strip
 python3 scripts/check_row_loss.py --base origin/main

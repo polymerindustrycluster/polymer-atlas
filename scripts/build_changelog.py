@@ -18,6 +18,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+import facts
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO_URL = "https://github.com/polymerindustrycluster/polymer-atlas"
 ATOM = "http://www.w3.org/2005/Atom"
@@ -104,6 +106,13 @@ def read_rows(path, text):
     return out
 
 
+def fact_rows(repo, sha):
+    """The evidence and archive rows that data/facts/ stands for: moving a row there is no change to report."""
+    tables = zip(("evidence", "archive_links"), facts.as_evidence(facts.texts(repo, sha)))
+    return [((table, (r["evidence_id"],)), {"table": table, "id": r["evidence_id"], "status": "", "tier": "",
+                                            "evidence_table": r.get("record_table", "")}) for table, rows in tables for r in rows]
+
+
 def snapshot(files):
     rows = {}
     for path in sorted(files):
@@ -166,7 +175,9 @@ def history(repo, ref):
                           "--name-status", parents.split()[0], sha, "--", "data/").splitlines()
         else:
             changes = ["A\t" + p for p in git(repo, "ls-tree", "-r", "--name-only", sha, "data/").splitlines()]
-        touched = False
+        touched = any("\tdata/facts/" in c for c in changes)
+        if touched:
+            files["data/facts"] = fact_rows(repo, sha)
         for change in changes:
             action, path = change.split("\t", 1)
             if not re.fullmatch(r"data/[^/]+\.csv", path) or table_of(path) is None:

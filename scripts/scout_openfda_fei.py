@@ -30,6 +30,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
+import facts  # noqa: E402
 import matching  # noqa: E402
 
 USER_AGENT = "PolymerIndustryCluster-Atlas/1.0 (atlas@polymerindustrycluster.org)"
@@ -332,6 +333,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-dir", required=True, help="Output directory for review packet CSVs")
     args = ap.parse_args(argv)
 
+    facts.require_filled(os.path.join(args.repo_root, "data"))
     state = args.state.upper()
     existing_fei: set[tuple[str, str]] = set()
     with open(os.path.join(args.repo_root, "data", "registry_links.csv"), newline="", encoding="utf-8") as f:

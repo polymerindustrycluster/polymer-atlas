@@ -41,6 +41,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_row_loss as rowloss
+import facts
 from regions import PIC18
 
 ROOT = HERE.parent
@@ -57,7 +58,7 @@ MIN_FOLDER_LEN = 6        # f: shorter folder names are too generic to name a la
 BASELINE_FILE = ROOT / "tasks" / "nightly-watch-2026-11-22" / "label_baseline.txt"  # f: labels grandfathered at ship
 
 
-SAFE_ID = re.compile(r"[A-Z]{2,12}-\d{1,8}")
+SAFE_ID = re.compile(r"[A-Z]{2,12}-\d{1,8}|FCT-[0-9A-F]{12}")
 SAFE_PATH = re.compile(r"(?:tasks|scripts|docs|data)/[A-Za-z0-9_./-]{1,100}")
 SAFE_TABLE = re.compile(r"[a-z_]{1,40}")
 
@@ -128,13 +129,22 @@ def csv_rows(text):
     return list(csv.DictReader(io.StringIO(text)))
 
 
+def fact_evidence(ref):
+    """The evidence rows that data/facts/ stands for at a ref."""
+    return facts.as_evidence(facts.texts(ROOT, ref))[0]
+
+
 def unknown_counts(ref):
     """PIC-18 org-grain unknown counts at a ref: S/harness/pic18_unknown.py, same definition as site-prospects verify.py."""
     names = [n for n in git("ls-tree", "--name-only", ref, "data/").split() if n.endswith(".csv")]
     rows = lambda pfx: [r for n in names if n.split("/")[-1].startswith(pfx) for r in csv_rows(blob(ref, n))]
     orgs = {o["org_id"]: o for o in rows("organizations_")}
     eco = {o["org_id"]: o for o in rows("ecosystem.csv")}
+    held = defaultdict(set)
+    for record_id, field, value in facts.values(facts.texts(ROOT, ref)):
+        held[record_id, field].add(value)
     toks = lambda v: {t.strip() for t in (v or "").split(";") if t.strip() and t.strip() != "unknown"}
+    cell = lambda r, key, field: toks(r.get(field)) | (held[r.get(key), field] - {"unknown"})
     gt = defaultdict(list)
     for s in rows("sites_"):
         if (s["state"] == "OH" and s["county"] in PIC18 and s["operating_status"] == "active"
@@ -145,7 +155,7 @@ def unknown_counts(ref):
         rec = orgs.get(oid) or eco.get(oid) or {}
         for k, (sf, of) in {"proc": ("processes", "processes"), "mkt": ("markets_served", "markets_served"),
                             "band": ("employee_band_site", "employee_band_ohio")}.items():
-            t = set().union(*(toks(s[sf]) for s in ss)) or toks(rec.get(of))
+            t = set().union(*(cell(s, "site_id", sf) for s in ss)) or cell(rec, "org_id", of)
             unk[k] += not t
     return {"n": len(gt), **unk}
 
@@ -159,7 +169,7 @@ def labels_at(ref):
     """Distinct evidence created_by labels at a ref that name no tasks/ folder at that ref (the grandfathered set)."""
     names = [n for n in git("ls-tree", "--name-only", ref, "data/").split() if re.match(r"data/evidence.*\.csv$", n)]
     folders = task_folders(ref)
-    labels = {r["created_by"] for n in names for r in csv_rows(blob(ref, n))}
+    labels = {r["created_by"] for n in names for r in csv_rows(blob(ref, n))} | {r["created_by"] for r in fact_evidence(ref)}
     return sorted(l for l in labels if l and "\n" not in l and not label_names_a_folder(l, folders))
 
 
@@ -172,6 +182,9 @@ def commit_changes(sha, trees):
     for p in (p for p in data if re.match(r"data/evidence.*\.csv$", p)):
         ev_old.update({r["evidence_id"]: r for r in csv_rows(blob(parent, p))})
         ev_new.update({r["evidence_id"]: r for r in csv_rows(blob(sha, p))})
+    if any(p.startswith("data/facts/") for p in data):
+        ev_old.update({r["evidence_id"]: r for r in fact_evidence(parent)})
+        ev_new.update({r["evidence_id"]: r for r in fact_evidence(sha)})
     added = Counter(r["created_by"] for k, r in ev_new.items() if k not in ev_old)
     if "data/registry_links.csv" in data:
         key = lambda r: tuple(r.get(c, "") for c in rowloss.COMPOSITE["registry_links"])
@@ -448,7 +461,8 @@ def main():
     if a.resolve_label:
         ref = a.ref or "origin/main"
         names = [n for n in git("ls-tree", "--name-only", ref, "data/").split() if re.match(r"data/evidence.*\.csv$", n)]
-        print("\n".join(sorted({r["created_by"] for n in names for r in csv_rows(blob(ref, n)) if label_hash(r["created_by"]) == a.resolve_label})))
+        rows = [r for n in names for r in csv_rows(blob(ref, n))] + fact_evidence(ref)
+        print("\n".join(sorted({r["created_by"] for r in rows if label_hash(r["created_by"]) == a.resolve_label})))
         return 0
     if a.print_label_baseline:
         print("\n".join(labels_at(a.print_label_baseline)))

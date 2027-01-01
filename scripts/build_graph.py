@@ -36,6 +36,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import facts  # noqa: E402
 import build_site  # noqa: E402  (the one page shell, tokens and style.css)
 import value_basis  # noqa: E402  (SCHEMA 4.24: withheld values are not graph tags)
 
@@ -84,6 +85,7 @@ def public_description(text):
 
 
 def build_graph():
+    facts.require_filled(DATA)
     VOC = vocab()  # tags come from the controlled vocabularies only; free text is skipped
     orgs = [r for r in shards("organizations") if r["status"] not in TOMBSTONE]
     eco = [r for r in read(DATA / "ecosystem.csv") if r["status"] not in TOMBSTONE]

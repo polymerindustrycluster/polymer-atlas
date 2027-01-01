@@ -26,17 +26,22 @@ import argparse, csv, io, re, subprocess, sys
 from collections import defaultdict
 from pathlib import Path
 
+import facts
+
 ROOT = Path(__file__).resolve().parents[1]
 WHOLE_ROW = {"inclusion_log"}
 COMPOSITE = {
     "registry_links": ("org_id", "registry", "registry_id", "site_id"),
     "people_identifiers": ("person_id", "identifier_type", "identifier_id"),
     "ipeds_completions": ("program_key", "year"),
+    "facts": ("record_id", "field", "value", "source_ref", "evidence_id"),
 }
 
 
 def table_of(path):
     name = Path(path).stem
+    if facts.FACT_FILE.fullmatch(path):
+        return "facts"
     if name.startswith("evidence"):
         return "evidence"
     t = re.sub(r"_(?:[A-Z]{2}|INTL|US)$", "", name)
@@ -64,12 +69,21 @@ def read_tree(ref):
         names = [n for n in git("ls-tree", "--name-only", f"{ref}:data/").split() if n.endswith(".csv")]
         files = {f"data/{n}": git("show", f"{ref}:data/{n}") for n in names}
     keys = defaultdict(set)
+    held = facts.texts(ROOT, ref)  # a fact stands for an evidence row, an archive row and a value of its record
+    for t, rows in zip(("evidence", "archive_links"), facts.as_evidence(held)):
+        keys[t] |= {r["evidence_id"] for r in rows}
+    for value, stated in facts.values(held).items():  # the value, and each source that the record holds it from
+        keys["facts"] |= {"|".join(value), *("|".join(f[c] for c in COMPOSITE["facts"]) for f in stated if f["basis"] != "unproven")}
     for path, text in files.items():
         t = table_of(path)
+        if t == "value_basis":  # made from the evidence by value_basis.py, so nothing is lost with it
+            continue
         rows = list(csv.reader(io.StringIO(text)))
         if not rows:
             continue
         header = rows[0]
+        if t in ("org_ids", "sites") and not held:
+            keys["columns"] |= {f"{r[0]}|{c}|{v.strip()}" for r in rows[1:] if r for c, cell in zip(header, r) if c in facts.LABELS for v in cell.split(";") if v.strip()}
         seen = defaultdict(int)
         for row in rows[1:]:
             if row:
@@ -111,8 +125,12 @@ def removed_files(base, head, allowed=frozenset()):
 def removed_keys(base, head, allowed=frozenset()):
     """{table: [keys]} present in base, absent from head, and not in allowed {(table, key)}."""
     undeclared = defaultdict(list)
+    columns = base.get("columns", set()) if not head.get("columns") else set()  # the conversion moves these values into facts; between two trees with columns they are not compared
+    base = {t: keys for t, keys in base.items() if t != "columns"} | ({"facts": columns} if columns else {})
     for t, keys in base.items():
         for k in sorted(keys - head.get(t, set())):
+            if t == "facts" and k.count("|") > 2 and "|".join(k.split("|")[:3]) not in head.get(t, set()):
+                continue  # the value itself is gone, and named
             if (t, k) not in allowed:
                 undeclared[t].append(k)
     return undeclared

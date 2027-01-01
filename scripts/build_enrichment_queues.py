@@ -41,6 +41,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import check_evidence_binding as ceb  # noqa: E402
+import facts  # noqa: E402
 from people_url import url_has_account  # noqa: E402
 import regions  # noqa: E402
 
@@ -127,6 +128,7 @@ def load_fresh_archives(archive_links_path: Path, today: dt.date) -> dict[tuple,
 
 
 def load_orgs_and_sites(data_dir: Path):
+    facts.require_filled(data_dir)
     orgs, sites = {}, {}
     sites_by_org = defaultdict(list)
     for p in sorted(data_dir.glob("organizations_*.csv")):

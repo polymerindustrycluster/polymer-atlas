@@ -55,7 +55,7 @@ def test_setup_survives_linked_worktree_removal(tmp_path):
     git('config', 'user.email', 'test@example.com')
     (repo / 'scripts').mkdir()
     (repo / 'data').mkdir()
-    for name in ('csv_merge_driver.py', 'check_row_loss.py', 'setup_merge_driver.sh'):
+    for name in ('csv_merge_driver.py', 'check_row_loss.py', 'facts.py', 'setup_merge_driver.sh'):
         shutil.copy(Path(__file__).with_name(name), repo / 'scripts' / name)
     csv_path = repo / 'data' / 'sites_OH.csv'
     csv_path.write_text('id,value\n1,a\n')

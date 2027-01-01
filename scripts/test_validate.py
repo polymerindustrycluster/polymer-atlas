@@ -294,6 +294,11 @@ class ValidatorMutationTests(unittest.TestCase):
         self.append_row("evidence_people.csv", dict(self.EVD_PEOPLE_OK, record_table="persons"))
         self.assert_fails_with("bad record_table (V-22)")
 
+    def test_the_id_of_a_fact_needs_the_facts(self):
+        shutil.rmtree(self.data / "facts", ignore_errors=True)
+        self.append_row("evidence_people.csv", dict(self.EVD_PEOPLE_OK, evidence_id="FCT-123456789ABC"))
+        self.assert_fails_with("FCT-123456789ABC evidence_id does not match")
+
     def test_v110_people_scope_restates_tier(self):
         # PERSON-000001 is tier A; a must-have scope claim supported only at
         # C strength caps the record (V-25), at people grain as elsewhere.
