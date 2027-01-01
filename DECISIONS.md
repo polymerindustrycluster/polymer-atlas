@@ -1824,3 +1824,16 @@ Asked as multiple choice. They follow the rulings of the morning of December 29 
 5. **Review rounds.** Tools: "Fix, one more check (Recommended)" on December 29, and "Up to two more rounds" on December 31, after the third review found two gaps in the check of the move. That evening, told that the fifth review had refused and that one more round on its two findings was recommended, the owner said "Let's keep going"; the sixth approved.
 
 **Decided by:** the repo owner, in session, 2026-12-29 and 2026-12-31 (ATLAS-87).
+
+## 2026-12-31 · Owner ruling: one map for the files outside the repo
+
+Asked as multiple choice. The owner chose **"Go, delete nothing (Recommended)"** for the folder plan:
+
+1. Each kind of file has one home. `MAP.md` at the top of the Atlas folder on PIC's file server is the table, and AGENTS.md points to it.
+2. Finished work leaves the agents' own folders for that server, screened for keys and for personal contact data, with checksums and a receipt.
+3. Raw downloads enter the store only through the landing script, which refuses a path the map lacks, a wrong checksum and a source list that does not name its files.
+4. Nothing is deleted. The owner gets a separate list of what could go.
+
+**Test:** on January 31, 2027 we count files that fit no row, threads without a receipt, and the minutes a new agent needs to find a given raw file. If the check has caught nothing by then, it goes.
+
+**Decided by:** the repo owner, in session, 2026-12-31 (ATLAS-88).

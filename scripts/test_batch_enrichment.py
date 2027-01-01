@@ -1318,20 +1318,22 @@ class TestBatchEnrichmentAndIntegrator(unittest.TestCase):
             r2 = dict(r1, candidate_id="CND-000002", batch_id=be.batch_digest([c2]),
                       claim_digest=be.claim_digest("organizations", "ORG-000001", "materials", "polypropylene_pp", sha_a, qa),
                       field="materials", value="polypropylene_pp")
-            pi.write_csv_atomic(pk / "ADMITTED.csv", [c2], be.CANDIDATE_COLS)
-            pi.write_csv_atomic(pk / "READS.csv", [r2], be.READ_COLS)
-            plan2 = pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
+            pk2 = base / "pkt2"
+            pk2.mkdir()
+            pi.write_csv_atomic(pk2 / "ADMITTED.csv", [c2], be.CANDIDATE_COLS)
+            pi.write_csv_atomic(pk2 / "READS.csv", [r2], be.READ_COLS)
+            plan2 = pi.build_plan(pk2, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
             pi.apply_plan(plan1, pk, repo_root=repo)
             task_dir, held = repo / "tasks" / "chunk-0", repo / "data" / "facts" / "chunk-0.csv"
             orig_proof, orig_facts = (task_dir / "BINDING_PROOF.csv").read_bytes(), held.read_bytes()
             with self.assertRaisesRegex(FileExistsError, "non-empty task directory"):
-                pi.apply_plan(plan2, pk, repo_root=repo)
+                pi.apply_plan(plan2, pk2, repo_root=repo)
             self.assertEqual((task_dir / "BINDING_PROOF.csv").read_bytes(), orig_proof)
             task_dir.rename(base / "elsewhere")  # only the facts file is left to stop the batch
             with self.assertRaisesRegex(FileExistsError, "chunk-0.csv"):
-                pi.apply_plan(plan2, pk, repo_root=repo)
+                pi.apply_plan(plan2, pk2, repo_root=repo)
             with self.assertRaisesRegex(FileExistsError, "facts of an earlier batch"):
-                pi.build_plan(pk, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
+                pi.build_plan(pk2, captures, "chunk-0", "antigravity chunk-0", "2026-12-25", "google", repo_root=repo)
             self.assertEqual(held.read_bytes(), orig_facts)
 
 

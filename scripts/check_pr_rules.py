@@ -32,7 +32,6 @@ import sys
 from pathlib import Path
 
 import facts
-import facts_move
 import pr_paperwork as paper
 
 REPO = Path(__file__).resolve().parent.parent
@@ -360,10 +359,6 @@ def fact_evidence(ref):
 def added_without_source(base, head):
     """How many facts without a source of their own the change adds. binding-gate refuses them; here they count toward the size cap and the inputs."""
     old, new = facts.texts(REPO, base), facts.texts(REPO, head)
-    if new and not old:
-        if bad := facts_move.problems(REPO, base, REPO, head):
-            raise InspectionError(f"the move into data/facts/ differs from the base in {len(bad)} places, the first: {bad[0]}")
-        return 0
     bare = lambda files: {tuple(f[c] for c in facts.COLS[:4]) + (f["evidence_id"],) for f in facts.load(files) if not f["_id"]}
     return len(bare(new) - bare(old))
 

@@ -6,7 +6,8 @@ Owner rulings 2026-12-29 (`DECISIONS.md`), full form in SCHEMA §4.26. Card: ATL
 
 - `scripts/facts_move.py` moved the facts, once. It took the four columns out of the company and plant tables, and their
   evidence and archive rows out of theirs, and wrote `data/facts/`. `value_basis.csv` went too: `facts.py fill` makes it.
-  The merge check makes the same move again from the base and compares every file under `data/` byte for byte.
+  The merge check made the same move again from the base and compared every file under `data/` byte for byte. The script left the
+  repo after the move (#804); it stands in the history at `f3638158`.
 - `check.py OLD NEW` compares the tables from before the move with the filled ones, cell by cell and row by row. The order
   of values in a cell means nothing; a value that stands twice does. It lists the cells that had stray spaces.
   It prints the labels of `value_basis.csv`, which must come out the same: 37 of them keep a value off the site. With
