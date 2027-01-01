@@ -14,6 +14,7 @@ The new evidence rows use supports_C for 110 companies. For the 49
 companies at A or B without an earlier existence row, the company page
 is the first witness to identity. Under schema section 4.13 and check
 V-25, these rows support the existing tier, 31 at A and 18 at B.
+The new evidence clears five companies from the V-65 baseline.
 
 ## Which years count
 
