@@ -854,32 +854,41 @@ def build_planted_negatives(candidates: list[dict], vocab: dict[str, set[str]], 
         return []
     rng = random.Random(seed)
     target_n = max(min_plants, int(math.ceil(len(candidates) * plant_rate)))
-    plants = []
+    plants, planted = [], set()
     order = list(candidates)
     rng.shuffle(order)
 
     # Distinct pages available for cross-company quote swaps
     by_org = defaultdict(list)
+    claimed = defaultdict(set)  # a value that this batch claims for the record may well be true, so it is no planted error
     for c in candidates:
         by_org[c["org_id"]].append(c)
+        claimed[c["record_table"], c["record_id"], c["field"]].add(c["value"])
 
-    for idx in range(target_n):
-        src = order[idx % len(order)]
+    usable = []  # a claim with no wrong value left to plant gives its turn to the next one, so the batch still gets target_n
+    for src in order:
         table, rid = src["record_table"], src["record_id"]
         rec = orgs.get(rid) if table == "organizations" else sites.get(rid)
         org = orgs.get(src["org_id"]) or {}
         ring = ((rec or {}).get("ring_primary") or org.get("ring_primary") or "").strip()
-        pool = sorted(allowed_values(src["field"], ring, vocab) - {src["value"]} - existing_field_tokens(rec or {}, src["field"]))
-        if not pool:
-            continue
+        maybe_true = claimed[table, rid, src["field"]] | existing_field_tokens(rec or {}, src["field"]) | {"other_specified_in_notes"}
+        pool = sorted(allowed_values(src["field"], ring, vocab) - maybe_true)
+        if pool:
+            usable.append((src, pool))
+
+    for idx in range(target_n * 50 if usable else 0):
+        if len(plants) == target_n:
+            break
+        turn, at = divmod(idx, len(usable))
+        src, pool = usable[at]
 
         # Alternate between wrong_vocab_claim and other_company_quote when possible
         other_orgs = [oid for oid in by_org if oid != src["org_id"]]
-        if idx % 2 == 1 and other_orgs:
+        if (at + turn) % 2 == 1 and other_orgs:
             donor = rng.choice(by_org[rng.choice(sorted(other_orgs))])
             plant_kind = "other_company_quote"
             plant_value = donor["value"]
-            if plant_value == src["value"] or plant_value in existing_field_tokens(rec or {}, src["field"]):
+            if plant_value not in pool:  # it may be true here, or give itself away: a certificate offered as a material
                 plant_value = rng.choice(pool)
                 plant_kind = "wrong_vocab_claim"
             plant_quote = donor["quote"] if plant_kind == "other_company_quote" else src["quote"]
@@ -890,11 +899,15 @@ def build_planted_negatives(candidates: list[dict], vocab: dict[str, set[str]], 
             plant_quote = src["quote"]
             plant_cap_sha = src["capture_sha256"]
 
+        plant = (src["record_table"], src["record_id"], src["field"], plant_value, plant_quote)
+        if plant in planted:  # the same question twice tests the reader once, also when it cites two copies of one page
+            continue
+        planted.add(plant)
         plants.append({
             "plant_kind": plant_kind,
             "source_candidate_id": src["candidate_id"],
-            "record_table": table,
-            "record_id": rid,
+            "record_table": src["record_table"],
+            "record_id": src["record_id"],
             "org_id": src["org_id"],
             "field": src["field"],
             "value": plant_value,
@@ -902,6 +915,8 @@ def build_planted_negatives(candidates: list[dict], vocab: dict[str, set[str]], 
             "capture_sha256": plant_cap_sha,
             "quote": plant_quote,
         })
+    if len(plants) < target_n:
+        raise ValueError(f"only {len(plants)} of {target_n} planted errors can be made from these claims, too few to test a reader: add claims to the batch")
     return plants
 
 
