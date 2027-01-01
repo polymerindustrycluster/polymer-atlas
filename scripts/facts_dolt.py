@@ -60,9 +60,13 @@ def save(db, root=facts.ROOT):
 
 def write_files(rows, root):
     place = {}
-    old = {path: text for path, text in facts.texts(root).items() if path != facts.FORMS_FILE}
+    old = facts.texts(root)
+    forms = old.pop(facts.FORMS_FILE, None)
+    legacy = set()
     for path, text in old.items():
         for f in facts.parse(path, text, facts.COLS):
+            if f["evidence_id"] and facts.fact_id(f):
+                legacy.add(f["evidence_id"])
             if place.setdefault(f["batch"], path) != path:
                 raise facts.FactError(f"batch {f['batch']!r} stands in two files: {place[f['batch']]} and {path}")
     files = {path: [] for path in old}
@@ -77,12 +81,17 @@ def write_files(rows, root):
             facts.write_table(Path(root) / path, facts.COLS, [[f[c] for c in facts.COLS] for f in group])
         else:
             (Path(root) / path).unlink()  # every fact of the batch was taken out
+    removed = legacy.difference(r["evidence_id"] for r in rows)
+    if removed and forms is not None:
+        kept = facts.parse(facts.FORMS_FILE, forms, facts.FORM_COLS)
+        facts.write_table(Path(root) / facts.FORMS_FILE, facts.FORM_COLS,
+                          [[f[c] for c in facts.FORM_COLS] for f in kept if f["evidence_id"] not in removed])
     return f"{len(rows)} facts in {sum(map(bool, files.values()))} files"
 
 
 def prove(root=facts.ROOT):
     before = facts.texts(root)
-    facts.as_evidence(before)  # the forms file stays as it is, so it is only read here
+    facts.as_evidence(before)
     (Path(root) / "build").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=Path(root) / "build") as tmp:
         print(load(Path(tmp) / "db", root))

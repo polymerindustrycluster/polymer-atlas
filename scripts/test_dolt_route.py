@@ -162,6 +162,12 @@ class Route(unittest.TestCase):
         fixture.git = lambda *args: git(fixture.root, *args)
         fixture.setUp()
         cls.addClassCleanup(fixture.doCleanups)
+        cls.prior = batch("prior", 2)
+        cls.prior[1]["in_record"] = "no"
+        cls.listed = sample.fact(batch="prior", value="abs", basis="listed", quote="", in_record="no")
+        cls.original = [*sample.OLD, *cls.prior, cls.listed]
+        fixture.write("data/facts/prior.csv", sample.table(facts.COLS, [cls.listed, *cls.prior]))
+        fixture.write("tasks/prior/AUDIT.md", packet("prior", [])["AUDIT.md"])
         complete_fixture(fixture)
         cls.tree = fixture.root
         cls.key = keypair(root, "key")
@@ -214,6 +220,32 @@ class Route(unittest.TestCase):
             }.get(name)
             if mutation:
                 script += f"call dolt_checkout('{name}');{mutation};call dolt_commit('-Am','mutation');call dolt_checkout('main');"
+        cls.drop = "delete from fact where batch='before-facts' or evidence_id='EVD-000001';"
+        cls.retire = "update fact set in_record='no' where batch='prior' and in_record='yes';"
+        cls.keys = "table,key,reason\nfacts,SITE-000001|materials|nylon_pa,wrong\nfacts,ORG-000001|materials|epoxy,wrong\nevidence,EVD-000001,wrong\n"
+        cls.line = "table,key,reason\nfacts,ORG-000001|materials|nylon_pa,wrong\n"
+        cls.corrected = dict(cls.prior[0], quote="Acme Polymer molds nylon gears.")
+        cls.resumed = dict(cls.prior[1], in_record="yes")
+        for name, extra, manifest, proofs in (
+            ("remove", cls.drop, cls.keys, []),
+            ("retire", cls.retire, cls.line, []),
+            ("missing-line", cls.retire, "", []),
+            ("held-key", cls.retire, cls.line + "facts,ORG-000001|materials|epoxy,wrong\n", []),
+            ("bad-key", cls.retire, cls.line + "facts,ORG-888888|materials|abs,wrong\n", []),
+            ("quote", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", []),
+            ("copy", "update fact set archive_ref=replace(archive_ref,'000000/','000001/') where batch='prior' and in_record='yes';", "", []),
+            ("unquoted", "update fact set in_record='yes' where batch='prior' and basis='listed';", "", []),
+            ("resume", "update fact set in_record='yes' where batch='prior' and basis='quoted';", "", [cls.resumed]),
+            ("overlap", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", [cls.corrected]),
+        ):
+            files = packet(name, proofs)
+            del files["INPUTS.sha256"]
+            if not proofs:
+                del files["BINDING_PROOF.csv"]
+            if manifest:
+                files["REMOVALS.csv"] = manifest
+            cls.branches[name] = [], files
+            script += proposal(name, [], files, extra)
         sql(agent, script)
         log_check(agent, "--all")
         run(agent, "dolt", "backup", "sync-url", (root / "proposals").as_uri())
@@ -258,10 +290,118 @@ class Route(unittest.TestCase):
             route.merge(self.plants, name, self.tree, path, self.key)
         self.assertEqual(route.main_head(self.plants), before)
 
+    def approved(self, name):
+        return reviews(route.batch_delta((self.original, []), self.plant(name))[0])
+
+    def test_D2_D7_D9_removals_overlap_and_release(self):
+        db = self.writer("corrections")
+        approvals = {}
+        for name in ("remove", "retire", "resume", "overlap"):
+            tip, digest = route.fetch(db, name)
+            self.assertEqual(sql(db, f"select parents from dolt_log('{tip}','--parents') limit 1;"), [[{"parents": self.start}]])
+            data = record(digest, 0)
+            data["body"] = data["body"].replace("~0 -0", "~0 -2" if name == "remove" else "~1 -0")
+            path = self.root / (name + ".json")
+            path.write_bytes(route.encode(data))
+            approvals[name] = (db, name, self.tree, path, self.key)
+        first = route.merge(*approvals["remove"])
+        rows, files = route.snapshot(db, first)
+        self.assertCountEqual(rows, self.original[2:])
+        self.assertEqual({f["path"] for f in files}, {"README.md", "AUDIT.md", "REMOVALS.csv"})
+        self.assertEqual(route.release_check(db, self.start, self.public), first)
+        second = route.merge(*approvals["retire"])
+        self.assertIn(dict(self.prior[0], in_record="no"), route.snapshot(db, second)[0])
+        self.assertIn(self.corrected, self.plant("overlap")[0])
+        with self.assertRaisesRegex(ValueError, "batch overlaps main"):
+            route.merge(*approvals["overlap"])
+        self.assertEqual(route.main_head(db), second)
+        last = route.merge(*approvals["resume"])
+        self.assertCountEqual(route.snapshot(db, last)[0], [self.listed, self.resumed, dict(self.prior[0], in_record="no")])
+        self.assertEqual(route.release_check(db, self.start, self.public), last)
+        sql(db, "delete from fact where value='abs';call dolt_commit('-Am','direct removal');")
+        bad = route.main_head(db)
+        self.assertNotIn(self.listed, route.snapshot(db, bad)[0])
+        self.assertFalse((route.receipts(db) / bad).exists())
+        with self.assertRaisesRegex(FileNotFoundError, bad):
+            route.release_check(db, self.start, self.public)
+        self.assertEqual(route.main_head(db), bad)
+
+    def test_D3_exact_manifest(self):
+        for name, extra in (("missing-line", ""), ("held-key", "epoxy"), ("bad-key", "ORG-888888")):
+            rows, files = self.plant(name)
+            self.assertIn(dict(self.prior[0], in_record="no"), rows)
+            manifests = [f["content"] for f in files if f["path"] == "REMOVALS.csv"]
+            if extra:
+                self.assertIn(extra, manifests[0])
+            else:
+                self.assertFalse(manifests)
+            self.reject(name, "REMOVALS.csv differs.*" + (extra or "nylon_pa"), self.approved(name))
+
+    def test_D4_renewed_proofs(self):
+        copy = self.prior[0]["archive_ref"].replace("000000/", "000001/")
+        self.assertNotEqual(copy, self.prior[0]["archive_ref"])
+        for name, changed, why in (("quote", self.corrected, "missing proof line"),
+                                   ("copy", dict(self.prior[0], archive_ref=copy), "missing proof line"),
+                                   ("unquoted", dict(self.listed, in_record="yes"), "no quoted fact")):
+            rows, files = self.plant(name)
+            self.assertNotIn(changed, self.original)
+            self.assertIn(changed, rows)
+            self.assertNotIn("BINDING_PROOF.csv", {f["path"] for f in files})
+            self.reject(name, why, self.approved(name))
+
+    def test_D5_held_fields(self):
+        before = self.original, []
+        valid, files = self.plant("overlap")
+        self.assertIn(self.corrected, valid)
+        self.assertTrue(route.batch_delta(before, (valid, files))[0])
+        edits = dict(record_id="SITE-000001", field="processes", value="abs", source_ref=sample.PAGE,
+                     source_class="press", basis="listed", tier="B", evidence_id="EVD-000099", batch="overlap",
+                     observed_on="2025-01-01", captured_on="2025-01-01", note="hidden")
+        self.assertEqual(set(edits), set(facts.COLS) - {"quote", "archive_ref", "in_record"})
+        for col, value in edits.items():
+            for row in (self.prior[0], self.corrected):
+                with self.subTest(column=col, beside_quote=row == self.corrected):
+                    changed = row | {col: value}
+                    self.assertNotIn(changed, self.original)
+                    after = [changed if f == self.prior[0] else f for f in self.original]
+                    self.assertIn(changed, after)
+                    with self.assertRaisesRegex(ValueError, "edit a held fact"):
+                        route.batch_delta(before, (after, files))
+        self.assertEqual(route.main_head(self.plants), self.plants_head)
+
+    def test_D6_approvals_cover_removals_and_both_sides(self):
+        rows, files = self.plant("remove")
+        self.assertNotIn(sample.OLD[0], rows)
+        changed = [dict(f, content=f["content"].replace("wrong", "duplicate")) for f in files]
+        self.assertNotEqual(files, changed)
+        for previous in ((rows + [sample.OLD[0]], files), (rows, changed)):
+            digest = route.batch_delta((self.original, []), previous)[0]
+            self.assertNotEqual(reviews(digest), self.approved("remove"))
+            self.reject("remove", "both approvals", reviews(digest))
+        rows, files = self.plant("overlap")
+        for old, new in ((self.original, rows), (rows, self.original)):
+            alternate = [dict(f, quote="Previous words") if f["source_ref"] == self.corrected["source_ref"] else f for f in old]
+            self.assertNotEqual(alternate, old)
+            sides = ((alternate, []), (new, files)) if old is self.original else ((new, []), (alternate, files))
+            digest = route.batch_delta(*sides)[0]
+            self.assertNotEqual(reviews(digest), self.approved("overlap"))
+            self.reject("overlap", "both approvals", reviews(digest))
+
+    def test_D10_old_files(self):
+        rows, files = self.plant("good")
+        extra, packet_files = self.plant("second")
+        self.assertIn(self.good[0], rows)
+        after = rows + [r for r in extra if r["batch"] == "second"]
+        for changed in (files[1:], [dict(files[0], content="edited"), *files[1:]]):
+            self.assertNotIn(files[0], changed)
+            with self.assertRaisesRegex(ValueError, "held batch file"):
+                route.batch_delta((rows, files), (after, changed + packet_files))
+        self.assertEqual(route.main_head(self.db), self.last)
+
     def test_A1_forty(self):
         self.assertNotEqual(self.start, self.result)
         rows, files = route.snapshot(self.db, self.result)
-        self.assertEqual(len(rows), len(sample.OLD) + 40)
+        self.assertEqual(len(rows), len(self.original) + 40)
         self.assertEqual(len(files), 4)
 
     def test_A2_bytes(self):
@@ -277,7 +417,7 @@ class Route(unittest.TestCase):
         [bases] = sql(self.agent, "select parents from dolt_log('good','--parents') limit 1;")
         self.assertEqual(bases, [{"parents": self.start}])
         self.assertEqual(sql(self.agent, "select parents from dolt_log('second','--parents') limit 1;"), [bases])
-        self.assertEqual(len(route.snapshot(self.db, self.last)[0]), len(sample.OLD) + 41)
+        self.assertEqual(len(route.snapshot(self.db, self.last)[0]), len(self.original) + 41)
         self.assertEqual(json.loads((route.receipts(self.db) / self.last).read_bytes())["body"]["digest"], self.second)
 
     def test_A5_release(self):
@@ -357,7 +497,7 @@ class Route(unittest.TestCase):
         rows, files = self.plant("removed")
         self.assertNotIn("before-facts", {r["batch"] for r in rows})
         self.assertNotIn("REMOVALS.csv", {r["path"] for r in files})
-        self.reject("removed", "REMOVALS.csv differs", reviews(route.fetch(self.plants, "removed")[1]))
+        self.reject("removed", "REMOVALS.csv differs", self.approved("removed"))
         [tables], [schema] = [sql(self.agent, q)[0] for q in ("select count(*) as n from dolt_schema_diff('main','dropped') where from_table_name='batch_file'",
                                                             "show create table fact as of 'columns'")]
         self.assertEqual(tables["n"], 1)
@@ -478,7 +618,7 @@ class Route(unittest.TestCase):
         log = io.StringIO()
         with contextlib.redirect_stderr(log), patch.object(route.rules, "check_size", wraps=route.rules.check_size) as size:
             with self.assertRaisesRegex(ValueError, "validate.py refused"):
-                route.check(tree, checkout, (sample.OLD, []), self.plant("good"), self.good, "good", "anthropic", body)
+                route.check(tree, checkout, (self.original, []), self.plant("good"), self.good, "good", "anthropic", body)
         self.assertIn("NOT RUN: " + route.rules.REPLAY_NOT_RUN, log.getvalue())
         self.assertEqual(size.call_args.args[0]["baseline_labels"], [])
         with patch.object(route.rules, "REPO", tree):
