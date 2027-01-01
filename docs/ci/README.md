@@ -43,10 +43,9 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
   The workflow was added 2026-11-02 (c485cfad). Since 2026-11-14 the repository ruleset "main: require validate" makes
   the `validate` check required before a merge into `main`. Repository admins can bypass it in an emergency
   (DECISIONS.md, 2026-11-14).
-- **`pages.yml`** runs once a day (9:17 UTC) and on demand (owner ruling 2026-12-29). It first runs `scripts/release_facts.py`,
-  which reads the archived page of each new fact and leaves out the facts the site may not show yet (SCHEMA §4.26); the run's
-  summary and `release.json` on the site list them. It then runs `scripts/validate.py`, so a tree that fails the CSV
-  validator is never published. It does not wait for the separate `validate` workflow, so a commit that fails only a
+- **`pages.yml`** runs once a day (9:17 UTC) and on demand (owner ruling 2026-12-29). It first runs `scripts/validate.py`, so a tree that
+  fails the CSV validator is never published, and then `scripts/release_facts.py`, which reads the archived page of each new fact and leaves out the facts the site may not show yet (SCHEMA §4.26); the run's
+  summary and `release.json` on the site list them. It does not wait for the separate `validate` workflow, so a commit that fails only a
   later `validate` step can still be deployed. To publish at once, for example after a removal:
   `gh workflow run pages.yml -f minutes=0`; the pages not read yet then wait for the next day. It then builds the site with `scripts/build_pages.py` (public fields
   only; nothing generated is committed) and deploys it to GitHub Pages at

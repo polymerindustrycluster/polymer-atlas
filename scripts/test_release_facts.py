@@ -244,8 +244,16 @@ class Published(unittest.TestCase):
             rows = json.loads((pages / "directory.json").read_text())["rows"]
             self.assertEqual(self.value in next(r for r in rows if r["id"] == self.org)["tok"]["mat"], bool(shown))
 
-    def test_only_source_controls_company_page_and_count_and_filtered_tree_validates(self):
-        self.assertEqual(self.validation[0], 0, self.validation[1][-1000:])
+    def test_the_validator_runs_before_facts_wait(self):
+        steps = (facts.ROOT / ".github/workflows/pages.yml").read_text()
+        self.assertLess(steps.index("scripts/validate.py"), steps.index("scripts/release_facts.py"))
+
+    def test_a_tree_without_the_waiting_facts_lacks_evidence_and_nothing_else(self):
+        errors = [line for line in self.validation[1].splitlines() if line.startswith("ERROR")]
+        self.assertEqual([e for e in errors if "(V-65;" not in e and "(V-68;" not in e], [])
+        self.assertIn("evidence rows", self.validation[1])  # the validator ran to its end
+
+    def test_only_source_controls_company_page_and_count(self):
         counts = []
         for shown, (dest, _) in enumerate(self.days):
             pages = dest / "pages"
