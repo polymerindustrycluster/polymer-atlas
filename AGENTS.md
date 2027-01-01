@@ -179,7 +179,10 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    batch's task folder exists with a `check.py` and executes nothing from
    the PR tree. Own-site web rows need a per-row proof in
    `tasks/<folder>/BINDING_PROOF.csv` and capture replay in the gate
-   (owner ruling 2026-11-23, SCHEMA §4.13). The lane and reviewing family
+   (owner ruling 2026-11-23, SCHEMA §4.13). For a new row in `data/facts/` the
+   gate checks the proof and the daily release reads the archived page: it
+   leaves out what the page does not print (owner ruling 2026-12-29, SCHEMA
+   §4.26). The lane and reviewing family
    run packet replays. The binding gate does not replay a packet and does not sample rows.
    Registry links, people and program rows remain
    outside this admission path.
@@ -190,7 +193,8 @@ each check cannot catch is in `tasks/working-rules-2026-11-22/README.md`.
    matched positively and the quote contains no unexplained detail. Other
    rows are held for reading. PASS is a minimum condition for admission;
    source replay and independent review still apply.
-   Own-site web rows must also clear the web mechanics, replay against
+   Own-site web rows must also clear the web mechanics, replay (in the gate,
+   or for a new fact in the daily release) against
    the cited main text, and carry a reading with a self-reported family
    different from the builder’s.
    Two further routes (owner ruling 2026-11-24 10:29, SCHEMA §4.13): a

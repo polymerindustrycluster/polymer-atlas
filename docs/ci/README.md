@@ -43,9 +43,12 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
   The workflow was added 2026-11-02 (c485cfad). Since 2026-11-14 the repository ruleset "main: require validate" makes
   the `validate` check required before a merge into `main`. Repository admins can bypass it in an emergency
   (DECISIONS.md, 2026-11-14).
-- **`pages.yml`** runs on every push to `main`. It runs `scripts/validate.py` first, so a tree that fails the CSV
+- **`pages.yml`** runs once a day (9:17 UTC) and on demand (owner ruling 2026-12-29). It first runs `scripts/release_facts.py`,
+  which reads the archived page of each new fact and leaves out the facts the site may not show yet (SCHEMA §4.26); the run's
+  summary and `release.json` on the site list them. It then runs `scripts/validate.py`, so a tree that fails the CSV
   validator is never published. It does not wait for the separate `validate` workflow, so a commit that fails only a
-  later `validate` step can still be deployed. It then builds the site with `scripts/build_pages.py` (public fields
+  later `validate` step can still be deployed. To publish at once, for example after a removal:
+  `gh workflow run pages.yml -f minutes=0`; the pages not read yet then wait for the next day. It then builds the site with `scripts/build_pages.py` (public fields
   only; nothing generated is committed) and deploys it to GitHub Pages at
   https://polymerindustrycluster.github.io/polymer-atlas/. The Pages source is set to GitHub Actions.
 - **`nightly-watch.yml`** runs once a day (11:17 UTC) and on demand. It runs `scripts/nightly_watch.py` over the last 24
@@ -72,7 +75,7 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
     - a PR that adds evidence rows or registry links adds `tasks/<folder>/INPUTS.sha256` (`<sha256>  <path>`, a file
       below `raw/` or `provenance/`, or an existing repo file); format only, a reviewer checks the hashes against the
       shared store.
-  - **`binding-gate`** (rules 2 and 3) checks out the PR merge result as data into `./pr`. Both checkouts use
+  - **`binding-gate`** (rules 2 and 3; with `--facts-later`, which leaves the archived page of a new fact to the daily release) checks out the PR merge result as data into `./pr`. Both checkouts use
     `persist-credentials: false`, and the job has `permissions: {}`. It runs main's checker with `--tree pr` in
     two modes, `--verify-proofs origin/main` and `--provenance-since origin/main`. If the base checker is missing
     or cannot run either mode, the published check fails with `cannot_inspect`. A separate trusted job posts

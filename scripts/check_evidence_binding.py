@@ -100,6 +100,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+LATER = False  # --facts-later: release_facts.py reads the saved pages of new facts before the site shows them
 KEPT = None  # the folder of archived pages that --pages names
 TREE = ROOT  # where data/ and tasks/ are read when no git ref is given; --tree moves it, ROOT stays the trusted code
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -3062,7 +3063,12 @@ def read_page(url, digest, fetch):
     return data
 
 
-def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, website_witness=False):
+def page_waits(eid, link):
+    """--facts-later leaves the page of a new fact with a saved copy (its archive row) to release_facts.py. Every other page is read before the merge."""
+    return eid.startswith("FCT-") and link is not None and urlsplit(link["archive_ref"]).hostname == "web.archive.org"
+
+
+def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, website_witness=False, later=False):
     if r["record_id"] != ev["record_id"] or r["claim_sha256"] != claim_sha256(ev):
         return "proof record_id or claim_sha256 differs from the evidence row"
     if r["verdict"] != "VERIFIED":
@@ -3083,6 +3089,8 @@ def proof_problem(r, ev, idx, base_idx, archive, observed, builder, fetch, *, we
         return str(e)
     if ev["claim_type"] == "offers_line_from" and urlsplit(url).hostname != "web.archive.org":
         return "line offer needs an archived id_ capture"
+    if later:  # the release reads saved copies only, so a proof on a live page would be read by nobody
+        return "" if ARCHIVE_RE.fullmatch(r["capture"]) else "the proof must name the saved copy"
     try:
         data = read_page(url, r["capture_sha256"], fetch)
     except Exception as e:  # Any fetch or decoding failure blocks admission.
@@ -3184,15 +3192,16 @@ def check_proofs(results, evs, idx, load_base, merge, pr_head, archive, read, fe
             if not previously_held and abs((observed - merge_date).days) > 30:
                 result.update(verdict="HELD", reason="observed_date more than 30 days from merge commit committer date")
                 continue
+            later = LATER and not website_witness and page_waits(eid, archive.get(eid))
             why = proof_problem(row, ev, idx, base_idx, archive.get(eid), observed, builder, cached_fetch,
-                                website_witness=website_witness)
+                                website_witness=website_witness, later=later)
             if why:
                 problems.append(f"{at}: {eid}: {why}")
                 if ev["claim_type"] == "offers_line_from":
                     result.update(verdict="HELD", reason="line_offer_replay_failed")
             else:
                 route = result["reason"]
-                result.update(verdict="PASS", reason="web_proof_replayed" if route == "mechanics_clear"
+                result.update(verdict="PASS", reason="page_read_at_release" if later else "web_proof_replayed" if route == "mechanics_clear"
                               else f"{route}_proof_replayed")
     return problems
 
@@ -3729,7 +3738,7 @@ def resolve_base(ref, head, pr_head=None):
 
 
 def main(argv=None):
-    global TREE, KEPT
+    global TREE, KEPT, LATER
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--all", action="store_true", help="report every evidence row by verdict, created_by and source")
@@ -3747,13 +3756,14 @@ def main(argv=None):
     ap.add_argument("--out", help="write per-row verdicts to this CSV")
     ap.add_argument("--map-store", type=Path, help="the shared store root: also replay map captures (raw/map-listings/) and LinkedIn captures (raw/linkedin/<sha256>.txt) when gating changes")
     ap.add_argument("--pages", type=Path, metavar="DIR", help="keep each archived page that matches its checksum here, and read it from here the next time")
+    ap.add_argument("--facts-later", action="store_true", help="check the proof of each new fact, but leave its saved page to release_facts.py")
     a = ap.parse_args(argv)
     if a.map_store is not None and not (a.new_since or a.verify_proofs):
         ap.error("--map-store requires --new-since or --verify-proofs")
     TREE = Path(a.tree).resolve() if a.tree else ROOT
     if a.pages:
         a.pages.mkdir(parents=True, exist_ok=True)
-    KEPT = a.pages
+    KEPT, LATER = a.pages, a.facts_later
     gate = a.new_since or a.verify_proofs
     try:
         if a.pr_head and facts.tree(TREE) != facts.tree(TREE, "HEAD"):  # an encoding or a filter in .gitattributes: git would keep other bytes than those read here

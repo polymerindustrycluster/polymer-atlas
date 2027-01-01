@@ -107,7 +107,7 @@ count benchmarks, not matched coverage.
 ## Publishing (owner decision)
 
 **Current setup:** the `pages` workflow (`.github/workflows/pages.yml`, live since 2026-11-02) builds the site with
-`scripts/build_pages.py` and deploys it to GitHub Pages on every push to `main`, with the Pages source set to GitHub
+`scripts/build_pages.py` and deploys it to GitHub Pages once a day (SCHEMA §4.26), with the Pages source set to GitHub
 Actions (docs/ci/README.md). The two options below are alternatives. Choosing one changes the hosting configuration,
 which is the repository owner's decision.
 `AGENTS.md` lets only `data/`, `docs/`, `scripts/` and `tasks/` travel in commits, so the generated site must

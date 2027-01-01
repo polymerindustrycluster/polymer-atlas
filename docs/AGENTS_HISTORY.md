@@ -206,3 +206,7 @@ test. A WARN notice alone still settles nothing. Recorded in `DECISIONS.md`. No 
 markets and certificates live in `data/facts/`; §3 that a fact takes no number; §4 that the order of values means nothing, that
 words off the list go in the notes, that every fact says how it is proven, and that taking one out needs a reason. The full
 form is SCHEMA §4.26. Recorded in `DECISIONS.md`.*
+
+*Revision note — 2026-12-29 (owner rulings, multiple choice, "Yes, but daily" and "Yes, that rule (Recommended)"): §2a rules 2 and 3
+say that the daily release, not the merge check, reads the archived page of a new fact. The full rule is SCHEMA §4.26. Recorded in
+`DECISIONS.md`.*
