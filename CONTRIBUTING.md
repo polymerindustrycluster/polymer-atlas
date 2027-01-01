@@ -21,7 +21,7 @@ Rows: evidence +153 ~0 -0; sites +0 ~153 -0
 - **Sources** are `source_id` values from `docs/sources_registry.csv`, each with
   its row in `docs/SOURCES.md`. Write `none` when no row is added.
 - **Rows** gives added, changed and removed rows for each table. All evidence
-  files count as `evidence`.
+  files count as `evidence`, and all files in `data/facts/` as `facts`.
 
 Each reviewing model posts one comment, for the commit it read:
 

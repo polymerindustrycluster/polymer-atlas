@@ -5,4 +5,5 @@ __pycache__/
 # NCES complete data files for scripts/ipeds_fetch_nces.py (re-downloadable, ~80 MB)
 .cache/
 # written by scripts/facts.py fill
+data/value_basis.csv
 data/facts-as-filled.json

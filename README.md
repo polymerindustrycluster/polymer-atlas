@@ -35,6 +35,10 @@ The 2026-10-31 reports ([final count and accounting reconciliation](docs/reviews
   - `data/sites_<TAG>.csv` — one row per physical establishment (plant, HQ, R&D
     center, lab, warehouse). **This is the unit PIC maps and counts.**
   - `data/ecosystem.csv` — Ring 5 entities (schools, associations, EDOs…)
+- `data/facts/*.csv` — processes, materials, markets and certificates: one row
+  for each value and source (SCHEMA §4.26). `python3 scripts/facts.py fill` writes
+  them into the tables above, `strip` takes them out again. The website and its
+  downloads hold them as columns.
 - `data/events.csv` — recurring industry event series (SCHEMA §4.12)
 - `data/event_participation.csv` — harvested per-edition participation (exhibitor / sponsor / speaker / organizer / host) for held organizations
 - Canonical = the shards; merged `organizations_all.csv` / `sites_all.csv`
@@ -66,9 +70,11 @@ A record's tier is the tier of its *weakest must-have field*.
 ## Using the data
 
 ```bash
+python3 scripts/facts.py fill          # writes the facts into the tables
 python3 scripts/build_sqlite.py        # builds build/polymer-atlas.db
 sqlite3 build/polymer-atlas.db "SELECT legal_name, hq_city FROM organizations WHERE ring_primary=1;"
 python3 scripts/validate.py            # run before every PR
+python3 scripts/facts.py strip         # before you commit
 ```
 
 ## Contributing — especially for agents

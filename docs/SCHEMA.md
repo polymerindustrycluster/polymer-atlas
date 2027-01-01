@@ -1,7 +1,7 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.24.16 — 2026-12-28 (§4.13 lets a new plant of a held company enter on an OSHA filing that uses another name of that company).
+**Version:** v1.25.0 — 2026-12-29 (§4.26: processes, materials, markets and certificates live in `data/facts/`, one row for each value and source).
 
 Previous: v1.24.15 — 2026-12-28 (§4.13 lets a page on an owner's own website show that it owns a company).
 
@@ -3371,6 +3371,33 @@ host, and a scope names one exact site.
   No contact data: no email, phone number or named person in any field.
 - **Release.** Each table publishes as a single CSV and a SQLite table. `valid_to` is typed as a date.
 
+### 4.26 Facts **[v1.25.0]** (`data/facts/*.csv`)
+
+**Owner rulings 2026-12-29.** Every process, material, market and certificate of a company or plant stands here, one row for
+each value and source. These columns (§4.3, §4.4), their evidence rows (§4.13), their archive rows (§4.22) and
+`value_basis.csv` (§4.24) are no longer committed: `scripts/facts.py fill` writes them from the facts, and everything those
+sections say holds for the filled tree. The website and the releases are built from the filled tree.
+
+One file for each batch, named after its task folder. `scripts/facts.sql` is the schema; `facts.py check` holds every row to it.
+
+| Field | Notes |
+|---|---|
+| `record_id` | `ORG-######` or `SITE-######` |
+| `field`, `value` | `processes`, `materials`, `markets_served` or `certifications` (companies only), and one term from §3 |
+| `basis` | `quoted`: the source's words are here. `listed`: a source is named, but no words were kept. `mentioned`: an evidence row in `data/` names the value. `unproven`: nothing names it. A value new to its record must be `quoted`; the other three are only for values from before 2026-12-29 |
+| `source_class`, `source_ref`, `quote`, `tier` | as `source_class`, `source_ref`, the quote in `claim_detail` and `tier_effect` in §4.13 |
+| `archive_ref`, `captured_on` | the saved copy, as in §4.22 |
+| `observed_on` | as `observed_date` in §4.13 |
+| `evidence_id` | blank on a new fact. Its id is `FCT-` and twelve characters made from record, field, value and source, so the same fact twice is refused. Facts from before keep their `EVD-######` |
+| `in_record` | `yes`; `no` when a source states the value and the record does not hold it |
+| `batch`, `note` | the `created_by` label, and anything the reader needs |
+
+Taking a fact out, or turning `in_record` to `no`, needs a line in the batch's `REMOVALS.csv`: table `facts`, key
+`record_id|field|value`, and the reason. The row-loss guard prints any other line it needs. `data/facts/legacy/forms.csv` holds how older evidence rows were worded, so that
+`fill` writes them back letter for letter; it never grows.
+
+`scripts/facts_dolt.py` puts the facts into a Dolt database and back. The files stay the master copy.
+
 ## 5. Entity Resolution Rules — Dedupe Identically
 
 **Goal:** Three researchers given the same firm reach the same Parent/Site split, the same canonical name, and the same merge decision. When in doubt, **do not merge** — link with `related_org_ids[]` + note and flag for review. A false merge destroys data; a false split is cheap to fix.
@@ -4194,3 +4221,4 @@ unchanged.
 - **v1.24.15 — 2026-12-28 (owner ruling 2026-12-28, "Yes, with a sale check").** §4.13 lets a page on the owner's own website show that it owns a company the Atlas holds. No vocabulary, column or data row changes.
 
 - **v1.24.16 — 2026-12-28 (owner ruling 2026-12-28, "Yes, two AIs must agree").** §4.13 lets a new plant of a company the Atlas holds enter on an OSHA filing that uses another name of that company, on two saved readings. No vocabulary, column or data row changes.
+- **v1.25.0 — 2026-12-29 (owner rulings 2026-12-29, "Approve all five (Recommended)").** New §4.26. The four fields leave the company and plant tables, and their evidence and archive rows leave theirs; `scripts/facts.py fill` writes them back. `data/value_basis.csv` is no longer committed. No fact is added or lost.

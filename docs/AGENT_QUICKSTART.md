@@ -8,7 +8,8 @@ You do not need all 355 KB of SCHEMA.md (355,392 bytes).
 ## 1. Orient (5 minutes)
 
 ```bash
-python3 scripts/validate.py              # must pass on a clean checkout
+python3 scripts/facts.py fill            # writes processes, materials, markets and certificates into data/
+python3 scripts/validate.py              # must pass on a filled tree
 python3 scripts/build_sqlite.py          # builds build/polymer-atlas.db (generated, never committed)
 python3 scripts/atlas.py next-id --all   # every ID namespace and its next free ID
 ```
@@ -19,6 +20,8 @@ python3 scripts/atlas.py next-id --all   # every ID namespace and its next free 
   (unworked ideas and sources).
 - **Allowed values:** `docs/schema/vocab.json`, a derived copy of the validator's
   vocabularies. A value not listed there goes in notes and gets flagged. Never invent one.
+- **One company or plant:** `python3 scripts/facts.py show ORG-000001` prints each process, material, market and
+  certificate with its source and quote.
 - **Query instead of grep:** the read-only MCP server (`docs/AGENT_MCP.md`), or
   `python3 scripts/atlas.py show ORG-000001`.
 
@@ -76,7 +79,9 @@ python3 scripts/atlas.py next-id --all   # every ID namespace and its next free 
 ## 3. Before you open a PR
 
 ```bash
-python3 scripts/validate.py                       # must print "OK — validation passed."
+python3 scripts/validate.py                       # on a filled tree; must print "OK — validation passed."
+python3 scripts/facts.py strip                    # before you commit: the facts live in data/facts/ only
+python3 scripts/facts.py check                    # what CI runs first
 python3 scripts/check_row_loss.py --base origin/main  # no keyed row may vanish; declare intended removals in REMOVALS.csv
 python3 scripts/export_vocab.py --check           # if you touched validator vocabularies
 python3 scripts/run_tests.py                       # all tests (parallel runner, as in CI since PR #417)
@@ -92,7 +97,9 @@ python3 scripts/run_tests.py                       # all tests (parallel runner,
   - A create with no row in `data/evidence_*.csv` fails the validator. Records that had none on 2026-11-20 are
     baselined; adding a row to one only warns you to drop it from the baseline. See
     `tasks/evidence-presence-floor-2026-11-20/`.
-- **A data batch needs its own `check.py`.** Import `scripts/batch_check.py` for the shared parts: reading both commits
+- **A batch of processes, materials, markets or certificates** goes through `scripts/packet_integrator.py`: `plan`, `apply`
+  and `verify`. It writes one file, `data/facts/<task folder>.csv`, and the proof files (SCHEMA §4.26).
+- **Any other data batch needs its own `check.py`.** Import `scripts/batch_check.py` for the shared parts: reading both commits
   whole, the checksums, the rebuild and the planted errors. It reads `data/`; your check must also cover the proofs and the side files
   in your batch's folder. State the right answer again for each record, with the proof it rests on. Its docstring has the pattern.
 - **PR description:** state the board card (`ATLAS-<number>`), the task claimed, sources used, rows added or

@@ -40,6 +40,11 @@ commitment that exists only in chat does not exist.
   Appendix C; every other table is a single file. SQLite and the
   merged `*_all.csv` exports are generated (`scripts/build_sqlite.py`);
   never edit or commit a hand-modified .db or a merged export.
+- **Processes, materials, markets and certificates live in `data/facts/`**, one
+  row for each value and source (SCHEMA §4.26, owner ruling 2026-12-29).
+  `python3 scripts/facts.py fill` writes the old columns and evidence rows from
+  them into `data/` for the scripts that read those; `strip` takes them out
+  again. Commit only a stripped tree: `facts.py check` refuses a filled one.
 - Schema, ring rules, NAICS map, and controlled vocabularies live in
   `docs/SCHEMA.md`. Vocabulary/ring changes require a dated schema
   revision in that file — never improvise a new tag, ring, or status
@@ -352,7 +357,8 @@ Revision notes: docs/AGENTS_HISTORY.md.
 records, scan **all** shards of the target table and allocate above the
 tree-wide maximum ID in that table. Row counts are not the maximum:
 gaps exist and are permanent. Never reuse an ID — including a
-tombstoned one — and never fill a gap.
+tombstoned one — and never fill a gap. Facts take no number: a fact's id is
+made from its record, field, value and source (SCHEMA §4.26).
 
 When in doubt, **do not merge** — create/link and flag for review.
 A false merge destroys data; a false split is cheap to fix.
@@ -397,7 +403,8 @@ force-place it into a US shard or the residual.
   and a confidence. A directory repeating a code is still
   `directory_assigned`.
 - Multi-value fields use `;` as the separator, values from the controlled
-  vocabularies in `docs/SCHEMA.md` only.
+  vocabularies in `docs/SCHEMA.md` only. The order of the values means nothing.
+  Words that are not on the list go in the notes, as written.
 - County is required for every Ohio site, from the physical address —
   never inferred from the mailing city (ZIP codes straddle boundaries).
 - Date fields carry a full ISO date or are empty. A year-only value
@@ -408,6 +415,10 @@ force-place it into a US shard or the residual.
   minimum, per SCHEMA.md §4.13, which also sets the per-source-class
   tier ceilings. A platform or roster category is a discovery lead:
   it can never support a scope claim.
+- **Every fact says how it is proven:** `quoted`, `listed`, `mentioned` or
+  `unproven`. A value that is new to a record must be `quoted`, with its source;
+  the binding gate refuses any other. Taking a fact out needs a line with the
+  reason in the batch's `REMOVALS.csv`.
 - **Relationships are generated, not authored.** `parent_of`,
   `successor_of`, and `merged_into` edges in `data/relationships.csv`
   are generated from the organization columns and parity-checked
