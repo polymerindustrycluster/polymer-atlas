@@ -1,0 +1,17 @@
+{
+  "task_folder": "company-markets-2-2026-12-29",
+  "created_by": "claude-code company-markets-2-2026-12-29",
+  "observed_date": "2026-12-29",
+  "builder_family": "anthropic",
+  "chunk_index": 0,
+  "chunk_size": 1000,
+  "evidence_rows_added": 470,
+  "archive_rows_added": 470,
+  "unique_records_updated": 204,
+  "inputs": [
+    "ADMITTED.csv",
+    "READS.csv",
+    "HELD.csv",
+    "SCORECARD.json"
+  ]
+}

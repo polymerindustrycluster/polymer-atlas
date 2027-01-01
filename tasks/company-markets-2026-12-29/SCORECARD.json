@@ -1,0 +1,33 @@
+{
+  "gate_status": "PASS",
+  "batch_id": "342f2e0cd94a",
+  "stop_reasons": [],
+  "reader_family": "google",
+  "reader_model": "gemini-helium-high",
+  "reader_date": "2026-12-29",
+  "candidates_total": 1135,
+  "admitted_count": 1000,
+  "would_admit_if_passed": 1000,
+  "escalate_count": 131,
+  "held_count": 4,
+  "plants_total": 114,
+  "plants_scored": 114,
+  "plants_missing": 0,
+  "plants_false_accept": 1,
+  "plant_false_accept_rate": 0.0088,
+  "plant_far_wilson_95": [
+    0.0016,
+    0.048
+  ],
+  "plant_failures": [
+    {
+      "item_id": "VRF-342f2e0cd94a-000686-e28d2ebac168",
+      "plant_kind": "wrong_vocab_claim",
+      "record_id": "ORG-004297",
+      "field": "markets_served",
+      "value": "general_industrial",
+      "reason": "The passage explicitly states Aurorium manufactures specialty materials (including copolymers and additives) for Industrial Technology industries."
+    }
+  ],
+  "truncated_items": 9
+}
