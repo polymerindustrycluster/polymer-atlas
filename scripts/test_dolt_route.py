@@ -1,6 +1,6 @@
-"""Local acceptance tests. --real BASE HEAD FOLDER BODY puts a batch that GitHub has through the route."""
+"""Local acceptance tests. --mixed compares a mixed correction batch with a local Git commit. --real BASE HEAD FOLDER BODY puts a batch that GitHub has through the route."""
 import contextlib, csv, hashlib, io, json, multiprocessing, os, shutil, subprocess, sys, tempfile, time, unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -116,7 +116,7 @@ def packet(name, rows):
     for e in facts.as_evidence({"test": sample.table(facts.COLS, rows)})[0]:
         f = next(f for f in rows if facts.fact_id(f) == e["evidence_id"])
         proofs.append(dict(evidence_id=e["evidence_id"], record_id=f["record_id"], claim_sha256=gate.claim_sha256(e),
-                           capture=f["archive_ref"].replace("000000/", "000000id_/"), capture_date=TODAY,
+                           capture=f["archive_ref"].replace("/" + f["source_ref"], "id_/" + f["source_ref"]), capture_date=TODAY,
                            capture_sha256=hashlib.sha256(sample.CAPTURE).hexdigest(), quote_offset="0",
                            verdict="VERIFIED", reader_family="Google", reader_date=TODAY))
     return {"BINDING_PROOF.csv": sample.table(gate.PROOF_COLS, proofs), "README.md": "Built by: Anthropic\n",
@@ -127,7 +127,7 @@ def packet(name, rows):
 def proposal(name, rows, files, extra=""):
     return (f"call dolt_checkout('-b','{name}','main');" + extra
             + insert("fact", [[r[k] for k in facts.COLS] for r in rows])
-            + insert("batch_file", [[rows[0]["batch"], p, v] for p, v in files.items()])
+            + insert("batch_file", [[rows[0]["batch"] if rows else name, p, v] for p, v in files.items()])
             + f"call dolt_commit('-Am','{name}');call dolt_checkout('main');")
 
 
@@ -162,6 +162,15 @@ class Route(unittest.TestCase):
         fixture.git = lambda *args: git(fixture.root, *args)
         fixture.setUp()
         cls.addClassCleanup(fixture.doCleanups)
+        cls.prior = batch("prior", 2)
+        old = date.today() - timedelta(days=45)
+        saved = cls.prior[1]["archive_ref"]
+        cls.prior[1].update(in_record="no", observed_on=old.isoformat(), captured_on=old.isoformat(),
+                            archive_ref=saved.replace(TODAY.replace("-", ""), old.strftime("%Y%m%d"), 1))
+        cls.listed = sample.fact(batch="prior", value="abs", basis="listed", quote="", in_record="no")
+        cls.original = [*sample.OLD, *cls.prior, cls.listed]
+        fixture.write("data/facts/prior.csv", sample.table(facts.COLS, [cls.listed, *cls.prior]))
+        fixture.write("tasks/prior/AUDIT.md", packet("prior", [])["AUDIT.md"])
         complete_fixture(fixture)
         cls.tree = fixture.root
         cls.key = keypair(root, "key")
@@ -214,6 +223,40 @@ class Route(unittest.TestCase):
             }.get(name)
             if mutation:
                 script += f"call dolt_checkout('{name}');{mutation};call dolt_commit('-Am','mutation');call dolt_checkout('main');"
+        drop = "delete from fact where batch='before-facts' or evidence_id='EVD-000001';"
+        retire = "update fact set in_record='no' where batch='prior' and in_record='yes';"
+        keys = "table,key,reason\nfacts,SITE-000001|materials|nylon_pa,wrong\nfacts,ORG-000001|materials|epoxy,wrong\nevidence,EVD-000001,wrong\n"
+        line = "table,key,reason\nfacts,ORG-000001|materials|nylon_pa,wrong\n"
+        cls.corrected = dict(cls.prior[0], quote="Acme Polymer molds nylon gears.")
+        cls.first_copy = dict(sample.OLD[0], archive_ref=sample.SAVED, captured_on=sample.fact()["captured_on"], observed_on=TODAY)
+        cls.resumed = dict(cls.prior[1], in_record="yes", quote=cls.corrected["quote"], archive_ref=saved,
+                           observed_on=TODAY, captured_on=TODAY)
+        target = "where batch='prior' and basis='quoted' and in_record='no';"
+        for name, extra, manifest, proofs in (
+            ("remove", drop, keys, []),
+            ("retire", retire, line, []),
+            ("missing-line", retire, "", []),
+            ("held-key", retire, line + "facts,ORG-000001|materials|epoxy,wrong\n", []),
+            ("bad-key", retire, line + "facts,ORG-888888|materials|abs,wrong\n", []),
+            ("quote", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", []),
+            ("copy", "update fact set archive_ref=replace(archive_ref,'000000/','000001/') where batch='prior' and in_record='yes';", "", []),
+            ("first-copy", f"update fact set archive_ref='{sample.SAVED}', captured_on='{cls.first_copy['captured_on']}', "
+                           f"observed_on='{TODAY}' where evidence_id='EVD-000001';", "", []),
+            ("unquoted", "update fact set in_record='yes' where batch='prior' and basis='listed';", "", []),
+            ("capture-only", f"update fact set captured_on='{TODAY}' {target}", "", []),
+            ("observed-only", f"update fact set observed_on='{TODAY}' {target}", "", []),
+            ("resume", f"update fact set in_record='yes', archive_ref='{saved}', quote='{cls.resumed['quote']}', "
+                       f"captured_on='{TODAY}', observed_on='{TODAY}' {target}", "", [cls.resumed]),
+            ("overlap", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", [cls.corrected]),
+        ):
+            files = packet(name, proofs)
+            del files["INPUTS.sha256"]
+            if not proofs:
+                del files["BINDING_PROOF.csv"]
+            if manifest:
+                files["REMOVALS.csv"] = manifest
+            cls.branches[name] = [], files
+            script += proposal(name, [], files, extra)
         sql(agent, script)
         log_check(agent, "--all")
         run(agent, "dolt", "backup", "sync-url", (root / "proposals").as_uri())
@@ -258,10 +301,132 @@ class Route(unittest.TestCase):
             route.merge(self.plants, name, self.tree, path, self.key)
         self.assertEqual(route.main_head(self.plants), before)
 
+    def approved(self, name):
+        return reviews(route.batch_delta((self.original, []), self.plant(name))[0])
+
+    def test_D2_D7_D9_removals_overlap_and_release(self):
+        db = self.writer("corrections")
+        approvals = {}
+        names = ("remove", "retire", "resume", "overlap")
+        parents = sql(self.agent, "".join(f"select parents from dolt_log('{n}','--parents') limit 1;" for n in names))
+        self.assertEqual(parents, [[{"parents": self.start}]] * len(names))
+        for name in names:
+            data = record("", 0) | dict(reviews=self.approved(name))
+            data["body"] = data["body"].replace("~0 -0", "~0 -2" if name == "remove" else "~1 -0")
+            path = self.root / (name + ".json")
+            path.write_bytes(route.encode(data))
+            approvals[name] = (db, name, self.tree, path, self.key)
+        first = route.merge(*approvals["remove"])
+        rows, files = route.snapshot(db, first)
+        self.assertCountEqual(rows, self.original[2:])
+        self.assertEqual({f["path"] for f in files}, {"README.md", "AUDIT.md", "REMOVALS.csv"})
+        self.assertEqual(route.release_check(db, self.start, self.public), first)
+        second = route.merge(*approvals["retire"])
+        self.assertIn(dict(self.prior[0], in_record="no"), route.snapshot(db, second)[0])
+        self.assertIn(self.corrected, self.plant("overlap")[0])
+        with self.assertRaisesRegex(ValueError, "batch overlaps main"):
+            route.merge(*approvals["overlap"])
+        self.assertEqual(route.main_head(db), second)
+        old = self.prior[1]
+        self.assertIn(old, route.snapshot(db, second)[0])
+        self.assertGreater((date.today() - date.fromisoformat(old["observed_on"])).days, 30)
+        self.assertNotEqual(old["quote"], self.resumed["quote"])
+        self.assertLess(old["captured_on"], self.resumed["captured_on"])
+        self.assertEqual(self.resumed["observed_on"], TODAY)
+        last = route.merge(*approvals["resume"])
+        self.assertCountEqual(route.snapshot(db, last)[0], [self.listed, self.resumed, dict(self.prior[0], in_record="no")])
+        self.assertEqual(route.release_check(db, self.start, self.public), last)
+        sql(db, "delete from fact where value='abs';call dolt_commit('-Am','direct removal');")
+        bad = route.main_head(db)
+        self.assertNotIn(self.listed, route.snapshot(db, bad)[0])
+        self.assertFalse((route.receipts(db) / bad).exists())
+        with self.assertRaisesRegex(FileNotFoundError, bad):
+            route.release_check(db, self.start, self.public)
+        self.assertEqual(route.main_head(db), bad)
+
+    def test_D3_exact_manifest(self):
+        for name, extra in (("missing-line", ""), ("held-key", "epoxy"), ("bad-key", "ORG-888888")):
+            rows, files = self.plant(name)
+            self.assertIn(dict(self.prior[0], in_record="no"), rows)
+            manifests = [f["content"] for f in files if f["path"] == "REMOVALS.csv"]
+            if extra:
+                self.assertIn(extra, manifests[0])
+            else:
+                self.assertFalse(manifests)
+            self.reject(name, "REMOVALS.csv differs.*" + (extra or "nylon_pa"), self.approved(name))
+
+    def test_D4_renewed_proofs(self):
+        copy = self.prior[0]["archive_ref"].replace("000000/", "000001/")
+        self.assertNotEqual(copy, self.prior[0]["archive_ref"])
+        for name, changed, why in (("quote", self.corrected, "missing proof line"),
+                                   ("copy", dict(self.prior[0], archive_ref=copy), "missing proof line"),
+                                   ("first-copy", self.first_copy, "missing proof line"),
+                                   ("unquoted", dict(self.listed, in_record="yes"), "no quoted fact")):
+            rows, files = self.plant(name)
+            self.assertNotIn(changed, self.original)
+            self.assertIn(changed, rows)
+            self.assertNotIn("BINDING_PROOF.csv", {f["path"] for f in files})
+            self.reject(name, why, self.approved(name))
+
+    def test_D5_date_alone(self):
+        for name, col in (("capture-only", "captured_on"), ("observed-only", "observed_on")):
+            rows, _ = self.plant(name)
+            self.assertNotEqual(self.prior[1][col], TODAY)
+            self.assertCountEqual(rows, [f | {col: TODAY} if f == self.prior[1] else f for f in self.original])
+            self.reject(name, "date edit needs a changed quote or saved copy")
+
+    def test_D5_held_fields(self):
+        before = self.original, []
+        valid, files = self.plant("overlap")
+        self.assertIn(self.corrected, valid)
+        self.assertTrue(route.batch_delta(before, (valid, files))[0])
+        edits = dict(record_id="SITE-000001", field="processes", value="abs", source_ref=sample.PAGE,
+                     source_class="press", basis="listed", tier="B", evidence_id="EVD-000099", batch="overlap", note="hidden")
+        self.assertEqual(set(edits), set(facts.COLS) - {"quote", "archive_ref", "in_record", "captured_on", "observed_on"})
+        for col, value in edits.items():
+            for row in (self.prior[0], self.corrected):
+                with self.subTest(column=col, beside_quote=row == self.corrected):
+                    changed = row | {col: value}
+                    self.assertNotIn(changed, self.original)
+                    after = [changed if f == self.prior[0] else f for f in self.original]
+                    self.assertIn(changed, after)
+                    with self.assertRaisesRegex(ValueError, "edit a held fact"):
+                        route.batch_delta(before, (after, files))
+                    self.assertEqual(route.main_head(self.plants), self.plants_head)
+
+    def test_D6_approvals_cover_removals_and_both_sides(self):
+        rows, files = self.plant("remove")
+        self.assertNotIn(sample.OLD[0], rows)
+        changed = [dict(f, content=f["content"].replace("wrong", "duplicate")) for f in files]
+        self.assertNotEqual(files, changed)
+        for previous in ((rows + [sample.OLD[0]], files), (rows, changed)):
+            digest = route.batch_delta((self.original, []), previous)[0]
+            self.assertNotEqual(reviews(digest), self.approved("remove"))
+            self.reject("remove", "both approvals", reviews(digest))
+        rows, files = self.plant("overlap")
+        alternate = [dict(f, quote="Previous words") if f == self.corrected else f for f in rows]
+        self.assertNotEqual(alternate, rows)
+        self.assertNotIn(dict(self.corrected, quote="Previous words"), self.original)
+        for old, new in ((alternate, rows), (self.original, alternate)):
+            digest = route.batch_delta((old, []), (new, files))[0]
+            self.assertNotEqual(reviews(digest), self.approved("overlap"))
+            self.reject("overlap", "both approvals", reviews(digest))
+
+    def test_D10_old_files(self):
+        rows, files = self.plant("good")
+        extra, packet_files = self.plant("second")
+        self.assertIn(self.good[0], rows)
+        after = rows + [r for r in extra if r["batch"] == "second"]
+        for changed in (files[1:], [dict(files[0], content="edited"), *files[1:]]):
+            self.assertNotIn(files[0], changed)
+            with self.assertRaisesRegex(ValueError, "held batch file"):
+                route.batch_delta((rows, files), (after, changed + packet_files))
+            self.assertEqual(route.main_head(self.db), self.last)
+
     def test_A1_forty(self):
         self.assertNotEqual(self.start, self.result)
         rows, files = route.snapshot(self.db, self.result)
-        self.assertEqual(len(rows), len(sample.OLD) + 40)
+        self.assertEqual(len(rows), len(self.original) + 40)
         self.assertEqual(len(files), 4)
 
     def test_A2_bytes(self):
@@ -277,7 +442,7 @@ class Route(unittest.TestCase):
         [bases] = sql(self.agent, "select parents from dolt_log('good','--parents') limit 1;")
         self.assertEqual(bases, [{"parents": self.start}])
         self.assertEqual(sql(self.agent, "select parents from dolt_log('second','--parents') limit 1;"), [bases])
-        self.assertEqual(len(route.snapshot(self.db, self.last)[0]), len(sample.OLD) + 41)
+        self.assertEqual(len(route.snapshot(self.db, self.last)[0]), len(self.original) + 41)
         self.assertEqual(json.loads((route.receipts(self.db) / self.last).read_bytes())["body"]["digest"], self.second)
 
     def test_A5_release(self):
@@ -357,7 +522,7 @@ class Route(unittest.TestCase):
         rows, files = self.plant("removed")
         self.assertNotIn("before-facts", {r["batch"] for r in rows})
         self.assertNotIn("REMOVALS.csv", {r["path"] for r in files})
-        self.reject("removed", "remove or edit")
+        self.reject("removed", "REMOVALS.csv differs", self.approved("removed"))
         [tables], [schema] = [sql(self.agent, q)[0] for q in ("select count(*) as n from dolt_schema_diff('main','dropped') where from_table_name='batch_file'",
                                                             "show create table fact as of 'columns'")]
         self.assertEqual(tables["n"], 1)
@@ -367,7 +532,7 @@ class Route(unittest.TestCase):
         self.assertIn("`extra`", schema["Create Table"])
         self.reject("columns", "schema or reference table changed")
         self.assertIn("REMOVALS.csv", {r["path"] for r in self.plant("removals-file")[1]})
-        self.reject("removals-file", "unsafe batch path")
+        self.reject("removals-file", "header must be table,key,reason")
 
     def test_B10_old_batch(self):
         rows, _ = self.plant("old")
@@ -376,7 +541,7 @@ class Route(unittest.TestCase):
         self.assertEqual(result, "PASS")
         self.assertTrue(any(r["batch"] == "old" for r in rows))
         self.assertTrue(any(r["batch"] == "claude-code old-lane" and r["note"] == "hidden" for r in rows))
-        self.reject("old", "remove or edit")
+        self.reject("old", "cannot edit a held fact")
         reuse = [r for r in self.plant("reused")[0] if r["batch"] == "claude-code old-lane"]
         self.assertEqual(len(reuse), 2)
         self.assertTrue(any("atlas-test-reused" in r["source_ref"] for r in reuse))
@@ -478,7 +643,7 @@ class Route(unittest.TestCase):
         log = io.StringIO()
         with contextlib.redirect_stderr(log), patch.object(route.rules, "check_size", wraps=route.rules.check_size) as size:
             with self.assertRaisesRegex(ValueError, "validate.py refused"):
-                route.check(tree, checkout, (sample.OLD, []), self.plant("good"), self.good, "good", "anthropic", body)
+                route.check(tree, checkout, (self.original, []), self.plant("good"), self.good, "good", "anthropic", body)
         self.assertIn("NOT RUN: " + route.rules.REPLAY_NOT_RUN, log.getvalue())
         self.assertEqual(size.call_args.args[0]["baseline_labels"], [])
         with patch.object(route.rules, "REPO", tree):
@@ -529,55 +694,104 @@ def attempt(root, name, branch, base, body, verdicts=("APPROVE", "APPROVE")):
     records = root / (name + ".json")
     records.write_bytes(route.encode(dict(builder="Anthropic", body=body, reviews=[
         dict(r, verdict=v) for r, v in zip(reviews(digest), verdicts)])))
-    try:
-        return db, start, route.merge(db, branch, base, records, root / "key"), ""
-    except ValueError as exc:
-        return db, start, None, str(exc)
+    result = subprocess.run([sys.executable, SCRIPT, "merge", db, branch, base, records, root / "key"], capture_output=True, text=True)
+    if result.returncode:
+        return db, start, None, result.stderr.strip()
+    return db, start, result.stdout.strip(), ""
 
 
 def plant(args):
     name, branch = args[1], args[2]
-    with open(os.devnull, "w") as null, contextlib.redirect_stderr(null):
-        db, start, head, why = attempt(*args)
-    if head or not why or route.main_head(db) != start:
-        raise AssertionError(f"{name} got in")
+    db, start, head, why = attempt(*args)
+    expected = {"edited-quote": "claim_sha256 differs", "missing-proof": "missing or invalid proof line", "real": "need both approvals"}
+    if head or expected[branch] not in why or route.main_head(db) != start:
+        raise AssertionError(f"{name} did not fail as expected: {why[:200]}")
     return f"{name} ({branch}): refused, {why[:120]}"
+
+
+def mixed(base, name):
+    """D1. Build the reference Git commit directly from the certificate CSV on a disposable full Atlas."""
+    path = base / "data/facts/company-certifications-2026-12-29.csv"
+    held = list(csv.DictReader(io.StringIO(path.read_text())))
+    edit, drop, keep, retire = held[:4]
+    assert [r["record_id"] for r in held[:4]] == ["ORG-000044", "ORG-000176", "ORG-000176", "ORG-000196"]
+    assert all(r["in_record"] == "yes" for r in held[:4])
+    shorter = edit["quote"].split(" Certificate valid")[0]
+    assert shorter != edit["quote"]
+    assert max(edit["captured_on"], edit["observed_on"]) < TODAY
+    saved = "https://web.archive.org/web/" + TODAY.replace("-", "") + "000000/" + edit["source_ref"]
+    edit.update(quote=shorter, archive_ref=saved, captured_on=TODAY, observed_on=TODAY)
+    retire["in_record"] = "no"
+    rows = batch(name, 2, edit["record_id"], "https://apvcoatings.com")
+    for r in rows:
+        r.update(field=edit["field"], value=edit["value"], quote=shorter, tier=edit["tier"])
+    files = packet(name, [*rows, edit])
+    eid = facts.fact_id(drop)
+    files["REMOVALS.csv"] = ("table,key,reason\nfacts,ORG-000176|certifications|fda_registered,remove\n"
+                             f"evidence,{eid},remove\narchive_links,{eid},remove\nfacts,ORG-000196|certifications|iso_45001,retire\n")
+    path.write_text(sample.table(facts.COLS, [edit, keep, *held[3:]]))
+    path.with_name(name + ".csv").write_text(sample.table(facts.COLS, rows))
+    folder = base / "tasks" / name
+    folder.mkdir()
+    for p, content in files.items():
+        (folder / p).write_text(content)
+    git(base, "add", "-A")
+    git(base, "commit", "-qm", "Mixed reference")
+    expected = git(base, "rev-parse", "HEAD")
+    git(base, "checkout", "-q", "HEAD^")
+    extra = ("delete from fact where record_id='ORG-000176' and value='fda_registered';"
+             "update fact set in_record='no' where record_id='ORG-000196' and value='iso_45001';"
+             f"update fact set quote='{shorter}', archive_ref='{saved}', captured_on='{TODAY}', observed_on='{TODAY}' "
+             "where record_id='ORG-000044' and value='iso_9001';")
+    return expected, rows, files, extra
 
 
 def real(base_ref, head_ref, folder, body):
     """Put a batch that GitHub has (head_ref on base_ref) through the route on temporary copies. The files must equal
     GitHub's byte for byte, and three plants in the same batch must be refused. The approvals are entered here: they are
     the ones on the pull request only as far as its facts and files are the ones its reviewers read."""
-    body = Path(body).read_text()
+    is_mixed = head_ref is None
+    body = "Claim: atlas-dolt-route-1231\nSources: company-websites\nRows: facts +2 ~2 -1\n" if is_mixed else Path(body).read_text()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         (root / "home").mkdir()
         os.environ.update(HOME=str(root / "home"), TMPDIR=str(root), DOLT_CLI_NO_METRICS="1")
         repo, base = facts.ROOT, root / "checkout"
-        run(root, "git", "clone", "-q", "--shared", "--no-checkout", repo, base)
+        common = git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        run(root, "git", "clone", "-q", "--reference", common, "--no-checkout", repo.as_uri(), base)
         git(base, "checkout", "-q", "--detach", git(repo, "rev-parse", base_ref))
-        show = lambda p: run(repo, "git", "show", f"{head_ref}:{p}").decode()
-        # Dolt carries facts and batch files only, so the claim must stand on GitHub's main first.
-        (base / "tasks/QUEUE.md").write_text(show("tasks/QUEUE.md"))
-        git(base, "commit", "-qam", "claim")
         packet_dir = f"tasks/{folder}/"
-        rows = list(csv.DictReader(io.StringIO(show(f"data/facts/{folder}.csv"))))
-        names = [p.removeprefix(packet_dir) for p in git(repo, "ls-tree", "-r", "--name-only", head_ref, packet_dir).split("\n")]
-        files = {p: show(packet_dir + p) for p in names if p in route.ALLOWED}
+        if is_mixed:
+            repo = base
+            head_ref, rows, files, extra = mixed(base, folder)
+            names = list(files)
+        else:
+            extra = ""
+            show = lambda p: run(repo, "git", "show", f"{head_ref}:{p}").decode()
+            # Dolt carries facts and batch files only, so the claim must stand on GitHub's main first.
+            (base / "tasks/QUEUE.md").write_text(show("tasks/QUEUE.md"))
+            git(base, "commit", "-qam", "claim")
+            rows = list(csv.DictReader(io.StringIO(show(f"data/facts/{folder}.csv"))))
+            names = [p.removeprefix(packet_dir) for p in git(repo, "ls-tree", "-r", "--name-only", head_ref, packet_dir).split("\n")]
+            files = {p: show(packet_dir + p) for p in names if p in route.ALLOWED}
         keypair(root, "key")
         seed(root, base)
         agent = clone(root, root / "base", "agent")
         proofs = files["BINDING_PROOF.csv"].splitlines(keepends=True)
         edited = [dict(rows[0], quote="Not " + rows[0]["quote"]), *rows[1:]]
-        for branch, r, f in (("real", rows, files), ("edited-quote", edited, files),
-                             ("missing-proof", rows, files | {"BINDING_PROOF.csv": "".join(proofs[:-1])})):
-            sql(agent, proposal(branch, r, f))
+        sql(agent, proposal("real", rows, files, extra))
+        if not is_mixed:
+            sql(agent, proposal("edited-quote", edited, files))
+            sql(agent, proposal("missing-proof", rows, files | {"BINDING_PROOF.csv": "".join(proofs[:-1])}))
+            assert edited[0] in route.snapshot(agent, "edited-quote")[0]
+            docs = route.snapshot(agent, "missing-proof")[1]
+            assert next(f["content"] for f in docs if f["path"] == "BINDING_PROOF.csv").splitlines(True) == proofs[:-1]
         run(agent, "dolt", "backup", "sync-url", (root / "proposals").as_uri())
         begin = time.monotonic()
         db, start, head, why = attempt(root, "writer", "real", base, body)
         if not head:
             raise AssertionError(why)
-        print(f"{len(rows)} facts and {len(files)} batch files merged in {time.monotonic() - begin:.0f} seconds", flush=True)
+        print(f"{len(rows)} additions and {len(files)} batch files merged in {time.monotonic() - begin:.0f} seconds", flush=True)
         if route.release_check(db, start, route.signing_key(root / "key")) != head:
             raise AssertionError("wrong release")
         route.export(base, route.snapshot(db, head))
@@ -586,7 +800,9 @@ def real(base_ref, head_ref, folder, body):
         ours, theirs = (set(git(r, "ls-tree", "-r", ref, "data", "tasks").split("\n")) for r, ref in ((base, "HEAD"), (repo, head_ref)))
         if ours - theirs or {line.split("\t")[1] for line in theirs - ours} != {packet_dir + p for p in names if p not in route.ALLOWED}:
             raise AssertionError(sorted(ours ^ theirs)[:5])
-        print(f"{len(ours)} files equal GitHub's byte for byte; not carried: {sorted(set(names) - route.ALLOWED)}", flush=True)
+        print(f"{len(ours)} files equal the Git commit byte for byte; not carried: {sorted(set(names) - route.ALLOWED)}", flush=True)
+        if is_mixed:
+            return
         git(base, "checkout", "-q", "HEAD^")
         with multiprocessing.get_context("fork").Pool(3) as pool:
             jobs = [(root, "w1", "edited-quote", base, body), (root, "w2", "missing-proof", base, body),
@@ -595,7 +811,9 @@ def real(base_ref, head_ref, folder, body):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--real"]:
+    if sys.argv[1:] == ["--mixed"]:
+        real("HEAD", None, "mixed", None)
+    elif sys.argv[1:2] == ["--real"]:
         real(*sys.argv[2:])
     else:
         unittest.main(verbosity=2)
