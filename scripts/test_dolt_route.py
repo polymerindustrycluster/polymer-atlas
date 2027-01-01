@@ -116,7 +116,7 @@ def packet(name, rows):
     for e in facts.as_evidence({"test": sample.table(facts.COLS, rows)})[0]:
         f = next(f for f in rows if facts.fact_id(f) == e["evidence_id"])
         proofs.append(dict(evidence_id=e["evidence_id"], record_id=f["record_id"], claim_sha256=gate.claim_sha256(e),
-                           capture=f["archive_ref"].replace("000000/", "000000id_/"), capture_date=TODAY,
+                           capture=f["archive_ref"].replace("/" + f["source_ref"], "id_/" + f["source_ref"]), capture_date=TODAY,
                            capture_sha256=hashlib.sha256(sample.CAPTURE).hexdigest(), quote_offset="0",
                            verdict="VERIFIED", reader_family="Google", reader_date=TODAY))
     return {"BINDING_PROOF.csv": sample.table(gate.PROOF_COLS, proofs), "README.md": "Built by: Anthropic\n",
@@ -220,22 +220,23 @@ class Route(unittest.TestCase):
             }.get(name)
             if mutation:
                 script += f"call dolt_checkout('{name}');{mutation};call dolt_commit('-Am','mutation');call dolt_checkout('main');"
-        cls.drop = "delete from fact where batch='before-facts' or evidence_id='EVD-000001';"
-        cls.retire = "update fact set in_record='no' where batch='prior' and in_record='yes';"
-        cls.keys = "table,key,reason\nfacts,SITE-000001|materials|nylon_pa,wrong\nfacts,ORG-000001|materials|epoxy,wrong\nevidence,EVD-000001,wrong\n"
-        cls.line = "table,key,reason\nfacts,ORG-000001|materials|nylon_pa,wrong\n"
+        drop = "delete from fact where batch='before-facts' or evidence_id='EVD-000001';"
+        retire = "update fact set in_record='no' where batch='prior' and in_record='yes';"
+        keys = "table,key,reason\nfacts,SITE-000001|materials|nylon_pa,wrong\nfacts,ORG-000001|materials|epoxy,wrong\nevidence,EVD-000001,wrong\n"
+        line = "table,key,reason\nfacts,ORG-000001|materials|nylon_pa,wrong\n"
         cls.corrected = dict(cls.prior[0], quote="Acme Polymer molds nylon gears.")
-        cls.resumed = dict(cls.prior[1], in_record="yes")
+        saved = cls.prior[1]["archive_ref"].replace("000000/", "000001/")
+        cls.resumed = dict(cls.prior[1], in_record="yes", archive_ref=saved)
         for name, extra, manifest, proofs in (
-            ("remove", cls.drop, cls.keys, []),
-            ("retire", cls.retire, cls.line, []),
-            ("missing-line", cls.retire, "", []),
-            ("held-key", cls.retire, cls.line + "facts,ORG-000001|materials|epoxy,wrong\n", []),
-            ("bad-key", cls.retire, cls.line + "facts,ORG-888888|materials|abs,wrong\n", []),
+            ("remove", drop, keys, []),
+            ("retire", retire, line, []),
+            ("missing-line", retire, "", []),
+            ("held-key", retire, line + "facts,ORG-000001|materials|epoxy,wrong\n", []),
+            ("bad-key", retire, line + "facts,ORG-888888|materials|abs,wrong\n", []),
             ("quote", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", []),
             ("copy", "update fact set archive_ref=replace(archive_ref,'000000/','000001/') where batch='prior' and in_record='yes';", "", []),
             ("unquoted", "update fact set in_record='yes' where batch='prior' and basis='listed';", "", []),
-            ("resume", "update fact set in_record='yes' where batch='prior' and basis='quoted';", "", [cls.resumed]),
+            ("resume", f"update fact set in_record='yes', archive_ref='{saved}' where batch='prior' and basis='quoted' and in_record='no';", "", [cls.resumed]),
             ("overlap", f"update fact set quote='{cls.corrected['quote']}' where batch='prior' and in_record='yes';", "", [cls.corrected]),
         ):
             files = packet(name, proofs)
@@ -296,10 +297,11 @@ class Route(unittest.TestCase):
     def test_D2_D7_D9_removals_overlap_and_release(self):
         db = self.writer("corrections")
         approvals = {}
-        for name in ("remove", "retire", "resume", "overlap"):
-            tip, digest = route.fetch(db, name)
-            self.assertEqual(sql(db, f"select parents from dolt_log('{tip}','--parents') limit 1;"), [[{"parents": self.start}]])
-            data = record(digest, 0)
+        names = ("remove", "retire", "resume", "overlap")
+        parents = sql(self.agent, "".join(f"select parents from dolt_log('{n}','--parents') limit 1;" for n in names))
+        self.assertEqual(parents, [[{"parents": self.start}]] * len(names))
+        for name in names:
+            data = record("", 0) | dict(reviews=self.approved(name))
             data["body"] = data["body"].replace("~0 -0", "~0 -2" if name == "remove" else "~1 -0")
             path = self.root / (name + ".json")
             path.write_bytes(route.encode(data))
@@ -367,7 +369,7 @@ class Route(unittest.TestCase):
                     self.assertIn(changed, after)
                     with self.assertRaisesRegex(ValueError, "edit a held fact"):
                         route.batch_delta(before, (after, files))
-        self.assertEqual(route.main_head(self.plants), self.plants_head)
+                    self.assertEqual(route.main_head(self.plants), self.plants_head)
 
     def test_D6_approvals_cover_removals_and_both_sides(self):
         rows, files = self.plant("remove")
@@ -379,11 +381,11 @@ class Route(unittest.TestCase):
             self.assertNotEqual(reviews(digest), self.approved("remove"))
             self.reject("remove", "both approvals", reviews(digest))
         rows, files = self.plant("overlap")
-        for old, new in ((self.original, rows), (rows, self.original)):
-            alternate = [dict(f, quote="Previous words") if f["source_ref"] == self.corrected["source_ref"] else f for f in old]
-            self.assertNotEqual(alternate, old)
-            sides = ((alternate, []), (new, files)) if old is self.original else ((new, []), (alternate, files))
-            digest = route.batch_delta(*sides)[0]
+        alternate = [dict(f, quote="Previous words") if f == self.corrected else f for f in rows]
+        self.assertNotEqual(alternate, rows)
+        self.assertNotIn(dict(self.corrected, quote="Previous words"), self.original)
+        for old, new in ((alternate, rows), (self.original, alternate)):
+            digest = route.batch_delta((old, []), (new, files))[0]
             self.assertNotEqual(reviews(digest), self.approved("overlap"))
             self.reject("overlap", "both approvals", reviews(digest))
 
@@ -396,7 +398,7 @@ class Route(unittest.TestCase):
             self.assertNotIn(files[0], changed)
             with self.assertRaisesRegex(ValueError, "held batch file"):
                 route.batch_delta((rows, files), (after, changed + packet_files))
-        self.assertEqual(route.main_head(self.db), self.last)
+            self.assertEqual(route.main_head(self.db), self.last)
 
     def test_A1_forty(self):
         self.assertNotEqual(self.start, self.result)
@@ -669,18 +671,18 @@ def attempt(root, name, branch, base, body, verdicts=("APPROVE", "APPROVE")):
     records = root / (name + ".json")
     records.write_bytes(route.encode(dict(builder="Anthropic", body=body, reviews=[
         dict(r, verdict=v) for r, v in zip(reviews(digest), verdicts)])))
-    try:
-        return db, start, route.merge(db, branch, base, records, root / "key"), ""
-    except ValueError as exc:
-        return db, start, None, str(exc)
+    result = subprocess.run([sys.executable, SCRIPT, "merge", db, branch, base, records, root / "key"], capture_output=True, text=True)
+    if result.returncode:
+        return db, start, None, result.stderr.strip()
+    return db, start, result.stdout.strip(), ""
 
 
 def plant(args):
     name, branch = args[1], args[2]
-    with open(os.devnull, "w") as null, contextlib.redirect_stderr(null):
-        db, start, head, why = attempt(*args)
-    if head or not why or route.main_head(db) != start:
-        raise AssertionError(f"{name} got in")
+    db, start, head, why = attempt(*args)
+    expected = {"edited-quote": "claim_sha256 differs", "missing-proof": "missing or invalid proof line", "real": "need both approvals"}
+    if head or expected[branch] not in why or route.main_head(db) != start:
+        raise AssertionError(f"{name} did not fail as expected: {why[:200]}")
     return f"{name} ({branch}): refused, {why[:120]}"
 
 
@@ -734,7 +736,7 @@ def real(base_ref, head_ref, folder, body):
         (root / "home").mkdir()
         os.environ.update(HOME=str(root / "home"), TMPDIR=str(root), DOLT_CLI_NO_METRICS="1")
         repo, base = facts.ROOT, root / "checkout"
-        run(root, "git", "clone", "-q", "--shared", "--no-checkout", repo, base)
+        run(root, "git", "clone", "-q", "--reference", repo, "--no-checkout", repo.as_uri(), base)
         git(base, "checkout", "-q", "--detach", git(repo, "rev-parse", base_ref))
         packet_dir = f"tasks/{folder}/"
         if is_mixed:
@@ -755,11 +757,13 @@ def real(base_ref, head_ref, folder, body):
         agent = clone(root, root / "base", "agent")
         proofs = files["BINDING_PROOF.csv"].splitlines(keepends=True)
         edited = [dict(rows[0], quote="Not " + rows[0]["quote"]), *rows[1:]]
-        for branch, r, f in (("real", rows, files), ("edited-quote", edited, files),
-                             ("missing-proof", rows, files | {"BINDING_PROOF.csv": "".join(proofs[:-1])})):
-            sql(agent, proposal(branch, r, f, extra))
-            if is_mixed:
-                break
+        sql(agent, proposal("real", rows, files, extra))
+        if not is_mixed:
+            sql(agent, proposal("edited-quote", edited, files))
+            sql(agent, proposal("missing-proof", rows, files | {"BINDING_PROOF.csv": "".join(proofs[:-1])}))
+            assert edited[0] in route.snapshot(agent, "edited-quote")[0]
+            docs = route.snapshot(agent, "missing-proof")[1]
+            assert next(f["content"] for f in docs if f["path"] == "BINDING_PROOF.csv").splitlines(True) == proofs[:-1]
         run(agent, "dolt", "backup", "sync-url", (root / "proposals").as_uri())
         begin = time.monotonic()
         db, start, head, why = attempt(root, "writer", "real", base, body)

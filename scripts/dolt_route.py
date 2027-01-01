@@ -105,10 +105,11 @@ def batch_delta(before, after):
     rows, files = delta
     if gone:
         delta.append(gone)  # Bind both sides of every edit, including an edit merged onto a newer main.
-    held = {tuple(r[c] for c in loss.COMPOSITE["facts"]): r for r in gone}
+    key = lambda r: tuple(r[c] for c in loss.COMPOSITE["facts"])
+    held = {key(r): r for r in gone}
     added = []
     for r in rows:
-        was = held.get(tuple(r[c] for c in loss.COMPOSITE["facts"]))
+        was = held.get(key(r))
         if was is None:
             added.append(r)
         else:
@@ -235,7 +236,7 @@ def paperwork(tree, rows, label, body):
 
 
 def removals(packet):
-    lost = loss.removed_keys(loss.read_tree("HEAD^"), loss.read_tree("HEAD"))
+    lost = loss.removed_keys(loss.read_tree("HEAD^"), loss.read_tree(None))  # the just-checked export
     gone = loss.removed_files(loss.tracked_files("HEAD^"), loss.tracked_files("HEAD"))
     require(not gone, "tracked file removed")
     expected = {(t, k) for t, keys in lost.items() for k in keys}
@@ -267,9 +268,9 @@ def check(tree, checkout, before, after, rows, label, builder, body):
     require(facts.check(tree).startswith(f"{len(after[0])} facts,"), "fact check did not cover the export")
     saved = gate.ROOT, gate.TREE, rules.REPO, loss.ROOT
     try:
+        binding(tree, rows, folder, builder)
         loss.ROOT = tree
         removals(tree / "tasks" / folder)
-        binding(tree, rows, folder, builder)
         paperwork(tree, rows, label, body)
     finally:
         gate.ROOT, gate.TREE, rules.REPO, loss.ROOT = saved
