@@ -18,6 +18,7 @@ import facts as F
 import years as B
 
 require = C.require
+BASELINE = "scripts/validate_debt_baseline.json"
 MANIFEST = "cf5cab23af8daf342605a37c2e22103e28e11eb25c3b19906474c1611a90ebe7"
 RIGHT = {
     "ORG-000013": ('1946', 'E&T Plastics was founded in 1946.'),
@@ -225,9 +226,20 @@ def facts(base, head, rows, proof):
                  r["quote_offset"], "VERIFIED", "google", "2027-01-01"], k + " wrong proof")
 
 
+def baseline(before, after):
+    for org in ("ORG-000381", "ORG-000548", "ORG-000561", "ORG-001038", "ORG-002402"):
+        line = f'   "{org}",\n'.encode()
+        require(before.count(line) == 1, org + " missing or repeated in the base")
+        before = before.replace(line, b"")
+    require(after == before, "expected only the five V-65 deletions")
+
+
 def main():
     a = C.arguments(__doc__)
-    with C.commits(a.base) as (base, head, built, scratch):
+    ref = C.git("rev-parse", "--verify", a.base + "^{commit}").decode().strip()
+    with C.commits(ref, changes=(BASELINE,)) as (base, head, built, scratch):
+        old = C.git("show", f"{ref}:{BASELINE}")
+        baseline(old, C.git("show", "HEAD:" + BASELINE))
         listed = (HERE / "INPUTS.sha256").read_bytes()
         require(hashlib.sha256(listed).hexdigest() == MANIFEST, "different sources or reader files")
         files = B.inputs(a.store)
@@ -246,6 +258,7 @@ def main():
         C.rebuilt(head, built, lambda: B.apply(built, rows))
 
         tests = C.Planted()
+        tests.refuse("expected only the five V-65 deletions", lambda: baseline(old, old))
         tests.inputs(listed.decode(), list(files), a.store)
         first, second = rows[:2]
         k = first["org_id"]
