@@ -55,6 +55,10 @@ def save(db, root=facts.ROOT):
     held = int(dolt(db, 'dolt sql -r csv -q "SELECT count(*) FROM fact"').split()[-1])
     if not rows or len(rows) != held:
         raise facts.FactError(f"{len(rows)} facts read from Dolt, which holds {held}")
+    return write_files(rows, root)
+
+
+def write_files(rows, root):
     place = {}
     old = {path: text for path, text in facts.texts(root).items() if path != facts.FORMS_FILE}
     for path, text in old.items():

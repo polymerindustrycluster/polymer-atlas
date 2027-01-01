@@ -36,7 +36,7 @@ The workflows are live in `.github/workflows/`. Edit them there; there is no sec
       reviewing family; their results go in the PR, not in this job.
     - `--sample N --seed S` is an audit and admits nothing. Rows already on `main` are reported by `--all`, not failed;
   - the vocabulary export check;
-  - the unit and mutation tests;
+  - the unit and mutation tests, with a pinned Dolt (version and checksum in the workflow) for `test_dolt_route.py`;
   - the SQLite build;
   - the generated-artifact guard.
 
