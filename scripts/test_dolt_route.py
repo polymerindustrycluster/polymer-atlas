@@ -1,4 +1,4 @@
-"""Local acceptance tests. --real BASE HEAD FOLDER BODY puts a batch that GitHub has through the route."""
+"""Local acceptance tests. --mixed compares a mixed correction batch with a local Git commit. --real BASE HEAD FOLDER BODY puts a batch that GitHub has through the route."""
 import contextlib, csv, hashlib, io, json, multiprocessing, os, shutil, subprocess, sys, tempfile, time, unittest
 from datetime import date
 from pathlib import Path
@@ -127,7 +127,7 @@ def packet(name, rows):
 def proposal(name, rows, files, extra=""):
     return (f"call dolt_checkout('-b','{name}','main');" + extra
             + insert("fact", [[r[k] for k in facts.COLS] for r in rows])
-            + insert("batch_file", [[rows[0]["batch"], p, v] for p, v in files.items()])
+            + insert("batch_file", [[rows[0]["batch"] if rows else name, p, v] for p, v in files.items()])
             + f"call dolt_commit('-Am','{name}');call dolt_checkout('main');")
 
 
@@ -357,7 +357,7 @@ class Route(unittest.TestCase):
         rows, files = self.plant("removed")
         self.assertNotIn("before-facts", {r["batch"] for r in rows})
         self.assertNotIn("REMOVALS.csv", {r["path"] for r in files})
-        self.reject("removed", "remove or edit")
+        self.reject("removed", "REMOVALS.csv differs", reviews(route.fetch(self.plants, "removed")[1]))
         [tables], [schema] = [sql(self.agent, q)[0] for q in ("select count(*) as n from dolt_schema_diff('main','dropped') where from_table_name='batch_file'",
                                                             "show create table fact as of 'columns'")]
         self.assertEqual(tables["n"], 1)
@@ -367,7 +367,7 @@ class Route(unittest.TestCase):
         self.assertIn("`extra`", schema["Create Table"])
         self.reject("columns", "schema or reference table changed")
         self.assertIn("REMOVALS.csv", {r["path"] for r in self.plant("removals-file")[1]})
-        self.reject("removals-file", "unsafe batch path")
+        self.reject("removals-file", "header must be table,key,reason")
 
     def test_B10_old_batch(self):
         rows, _ = self.plant("old")
@@ -376,7 +376,7 @@ class Route(unittest.TestCase):
         self.assertEqual(result, "PASS")
         self.assertTrue(any(r["batch"] == "old" for r in rows))
         self.assertTrue(any(r["batch"] == "claude-code old-lane" and r["note"] == "hidden" for r in rows))
-        self.reject("old", "remove or edit")
+        self.reject("old", "cannot edit a held fact")
         reuse = [r for r in self.plant("reused")[0] if r["batch"] == "claude-code old-lane"]
         self.assertEqual(len(reuse), 2)
         self.assertTrue(any("atlas-test-reused" in r["source_ref"] for r in reuse))
@@ -544,11 +544,51 @@ def plant(args):
     return f"{name} ({branch}): refused, {why[:120]}"
 
 
+def mixed(base, name):
+    """D1. Build the reference Git commit directly from the certificate CSV on a disposable full Atlas."""
+    path = base / "data/facts/company-certifications-2026-12-29.csv"
+    held = list(csv.DictReader(io.StringIO(path.read_text())))
+    edit, drop, keep, retire = held[:4]
+    assert [r["record_id"] for r in held[:4]] == ["ORG-000044", "ORG-000176", "ORG-000176", "ORG-000196"]
+    assert all(r["in_record"] == "yes" for r in held[:4])
+    shorter = edit["quote"].split(" Certificate valid")[0]
+    assert shorter != edit["quote"]
+    edit["quote"] = shorter
+    retire["in_record"] = "no"
+    rows = batch(name, 2, edit["record_id"], "https://apvcoatings.com")
+    for r in rows:
+        r.update(field=edit["field"], value=edit["value"], quote=shorter, tier=edit["tier"])
+    files = packet(name, rows)
+    proof = base / "tasks/company-certifications-2026-12-29/BINDING_PROOF.csv"
+    reading = next(r for r in csv.DictReader(io.StringIO(proof.read_text())) if r["evidence_id"] == facts.fact_id(edit))
+    ev = facts.as_evidence({"test": sample.table(facts.COLS, [edit])})[0][0]
+    reading["claim_sha256"] = gate.claim_sha256(ev)
+    files["BINDING_PROOF.csv"] += sample.table(gate.PROOF_COLS, [reading]).split("\n", 1)[1]
+    eid = facts.fact_id(drop)
+    files["REMOVALS.csv"] = ("table,key,reason\nfacts,ORG-000176|certifications|fda_registered,remove\n"
+                             f"evidence,{eid},remove\narchive_links,{eid},remove\nfacts,ORG-000196|certifications|iso_45001,retire\n")
+    path.write_text(sample.table(facts.COLS, [edit, keep, *held[3:]]))
+    path.with_name(name + ".csv").write_text(sample.table(facts.COLS, rows))
+    folder = base / "tasks" / name
+    folder.mkdir()
+    for p, content in files.items():
+        (folder / p).write_text(content)
+    git(base, "add", "-A")
+    git(base, "commit", "-qm", "Mixed reference")
+    expected = git(base, "rev-parse", "HEAD")
+    git(base, "checkout", "-q", "HEAD^")
+    extra = ("delete from fact where record_id='ORG-000176' and value='fda_registered';"
+             "update fact set in_record='no' where record_id='ORG-000196' and value='iso_45001';"
+             f"update fact set quote='{shorter}' where record_id='ORG-000044' and value='iso_9001';")
+    return expected, rows, files, extra
+
+
 def real(base_ref, head_ref, folder, body):
     """Put a batch that GitHub has (head_ref on base_ref) through the route on temporary copies. The files must equal
     GitHub's byte for byte, and three plants in the same batch must be refused. The approvals are entered here: they are
     the ones on the pull request only as far as its facts and files are the ones its reviewers read."""
-    body = Path(body).read_text()
+    is_mixed = head_ref is None
+    body = "Claim: atlas-dolt-route-1231\nSources: company-websites\nRows: facts +2 ~2 -1\n" if is_mixed else Path(body).read_text()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         (root / "home").mkdir()
@@ -556,14 +596,20 @@ def real(base_ref, head_ref, folder, body):
         repo, base = facts.ROOT, root / "checkout"
         run(root, "git", "clone", "-q", "--shared", "--no-checkout", repo, base)
         git(base, "checkout", "-q", "--detach", git(repo, "rev-parse", base_ref))
-        show = lambda p: run(repo, "git", "show", f"{head_ref}:{p}").decode()
-        # Dolt carries facts and batch files only, so the claim must stand on GitHub's main first.
-        (base / "tasks/QUEUE.md").write_text(show("tasks/QUEUE.md"))
-        git(base, "commit", "-qam", "claim")
         packet_dir = f"tasks/{folder}/"
-        rows = list(csv.DictReader(io.StringIO(show(f"data/facts/{folder}.csv"))))
-        names = [p.removeprefix(packet_dir) for p in git(repo, "ls-tree", "-r", "--name-only", head_ref, packet_dir).split("\n")]
-        files = {p: show(packet_dir + p) for p in names if p in route.ALLOWED}
+        if is_mixed:
+            repo = base
+            head_ref, rows, files, extra = mixed(base, folder)
+            names = list(files)
+        else:
+            extra = ""
+            show = lambda p: run(repo, "git", "show", f"{head_ref}:{p}").decode()
+            # Dolt carries facts and batch files only, so the claim must stand on GitHub's main first.
+            (base / "tasks/QUEUE.md").write_text(show("tasks/QUEUE.md"))
+            git(base, "commit", "-qam", "claim")
+            rows = list(csv.DictReader(io.StringIO(show(f"data/facts/{folder}.csv"))))
+            names = [p.removeprefix(packet_dir) for p in git(repo, "ls-tree", "-r", "--name-only", head_ref, packet_dir).split("\n")]
+            files = {p: show(packet_dir + p) for p in names if p in route.ALLOWED}
         keypair(root, "key")
         seed(root, base)
         agent = clone(root, root / "base", "agent")
@@ -571,13 +617,15 @@ def real(base_ref, head_ref, folder, body):
         edited = [dict(rows[0], quote="Not " + rows[0]["quote"]), *rows[1:]]
         for branch, r, f in (("real", rows, files), ("edited-quote", edited, files),
                              ("missing-proof", rows, files | {"BINDING_PROOF.csv": "".join(proofs[:-1])})):
-            sql(agent, proposal(branch, r, f))
+            sql(agent, proposal(branch, r, f, extra))
+            if is_mixed:
+                break
         run(agent, "dolt", "backup", "sync-url", (root / "proposals").as_uri())
         begin = time.monotonic()
         db, start, head, why = attempt(root, "writer", "real", base, body)
         if not head:
             raise AssertionError(why)
-        print(f"{len(rows)} facts and {len(files)} batch files merged in {time.monotonic() - begin:.0f} seconds", flush=True)
+        print(f"{len(rows)} additions and {len(files)} batch files merged in {time.monotonic() - begin:.0f} seconds", flush=True)
         if route.release_check(db, start, route.signing_key(root / "key")) != head:
             raise AssertionError("wrong release")
         route.export(base, route.snapshot(db, head))
@@ -586,7 +634,9 @@ def real(base_ref, head_ref, folder, body):
         ours, theirs = (set(git(r, "ls-tree", "-r", ref, "data", "tasks").split("\n")) for r, ref in ((base, "HEAD"), (repo, head_ref)))
         if ours - theirs or {line.split("\t")[1] for line in theirs - ours} != {packet_dir + p for p in names if p not in route.ALLOWED}:
             raise AssertionError(sorted(ours ^ theirs)[:5])
-        print(f"{len(ours)} files equal GitHub's byte for byte; not carried: {sorted(set(names) - route.ALLOWED)}", flush=True)
+        print(f"{len(ours)} files equal the Git commit byte for byte; not carried: {sorted(set(names) - route.ALLOWED)}", flush=True)
+        if is_mixed:
+            return
         git(base, "checkout", "-q", "HEAD^")
         with multiprocessing.get_context("fork").Pool(3) as pool:
             jobs = [(root, "w1", "edited-quote", base, body), (root, "w2", "missing-proof", base, body),
@@ -595,7 +645,9 @@ def real(base_ref, head_ref, folder, body):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--real"]:
+    if sys.argv[1:] == ["--mixed"]:
+        real("HEAD", None, "mixed", None)
+    elif sys.argv[1:2] == ["--real"]:
         real(*sys.argv[2:])
     else:
         unittest.main(verbosity=2)
