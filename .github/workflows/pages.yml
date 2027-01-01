@@ -1,11 +1,16 @@
-# Publish the Atlas site to GitHub Pages on every push to main (validate -> build -> deploy).
+# Publish the Atlas site to GitHub Pages once a day (validate -> read new pages -> build -> deploy). Owner ruling 2026-12-29.
+# At once, for example after a removal: gh workflow run pages.yml -f minutes=0   (pages not read yet wait for the next day)
 # Requires Settings -> Pages -> Source: GitHub Actions. See docs/ci/README.md.
 name: pages
 
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "17 9 * * *"
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to ask archive.org for new pages
+        default: "240"
 
 permissions:
   contents: read
@@ -14,12 +19,12 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,12 +34,18 @@ jobs:
           python-version: "3.12"
       - name: Every fact obeys facts.sql
         run: python3 scripts/facts.py check
+      # Before facts wait: a record leaves the validator's debt list in the PR that adds its first fact, so it would fail while that fact waits.
+      - name: Validate canonical CSVs (never publish a red tree)
+        run: python3 scripts/facts.py fill && python3 scripts/validate.py && python3 scripts/facts.py strip
+      - name: Read the page of each new fact, and leave out the facts that the site may not show yet
+        shell: bash
+        env:
+          MINUTES: ${{ inputs.minutes || '240' }}
+        run: python3 scripts/release_facts.py --minutes "$MINUTES" --out build/release.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Write the facts into data/ for the scripts that read them there
         run: python3 scripts/facts.py fill
-      - name: Validate canonical CSVs (never publish a red tree)
-        run: python3 scripts/validate.py
       - name: Build the site
-        run: python3 scripts/build_pages.py
+        run: python3 scripts/build_pages.py && cp build/release.json build/pages/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

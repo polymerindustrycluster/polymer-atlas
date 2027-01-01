@@ -107,7 +107,7 @@ jobs:
               echo "main's gate has no $mode: cannot inspect" | tee -a "$log"; r=2
             else
               for try in 1 2 3 4 5 6 7 8; do  # archived pages it has read stay on this machine until the job ends; only those that did not answer are asked for again
-                timeout $(( end - $(date +%s) )) python3 scripts/check_evidence_binding.py "$mode" "$BASE" --tree pr --pr-head "$head" --pages /tmp/pages 2>&1 | tee /tmp/try
+                timeout $(( end - $(date +%s) )) python3 scripts/check_evidence_binding.py "$mode" "$BASE" --tree pr --pr-head "$head" --pages /tmp/pages --facts-later 2>&1 | tee /tmp/try
                 r=${PIPESTATUS[0]}
                 if [ "$r" -eq 0 ] || [ "$try" -eq 8 ] || [ $(( end - $(date +%s) )) -lt 1200 ] || ! grep "could not inspect capture" /tmp/try | grep -qv "returned HTTP 4[01]"; then break; fi
                 echo "try $try: some pages did not answer; asking for them again in ten minutes"

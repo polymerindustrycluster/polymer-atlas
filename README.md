@@ -7,6 +7,8 @@ that supports them.
 
 Live site: https://polymerindustrycluster.github.io/polymer-atlas/
 
+Raw GitHub files can include facts the site [lists as waiting or left out](https://polymerindustrycluster.github.io/polymer-atlas/release.json).
+
 Built for the Polymer Industry Cluster (PIC), Greater Akron Chamber — and
 built to be built *by many hands*: human researchers and multiple AI agent
 harnesses (Muse, Claude Code, Codex, Grok, others) contributing through

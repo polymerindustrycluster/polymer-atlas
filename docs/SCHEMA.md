@@ -1,7 +1,9 @@
 # Polymer / Plastics / Rubber Industry Database — Taxonomy & Record Schema
 
 **Owner:** Polymer Industry Cluster (PIC), Greater Akron Chamber — Director of Innovation Portfolio
-**Version:** v1.25.0 — 2026-12-29 (§4.26: processes, materials, markets and certificates live in `data/facts/`, one row for each value and source).
+**Version:** v1.26.0 — 2026-12-29 (§4.26: a daily release reads the archived page of each new fact and publishes the site).
+
+Previous: v1.25.0 — 2026-12-29 (§4.26: processes, materials, markets and certificates live in `data/facts/`, one row for each value and source).
 
 Previous: v1.24.15 — 2026-12-28 (§4.13 lets a page on an owner's own website show that it owns a company).
 
@@ -1859,8 +1861,8 @@ reader checks the actual page for any boilerplate the heuristic misses.
 
 The folder README identifies the builder on a `Built by:` line. A
 different model family reads the page against the record and claim and
-self-reports its family, `VERIFIED` verdict and date. The gate replays
-the bytes and quote and applies the existing site street and unit
+self-reports its family, `VERIFIED` verdict and date. The gate, or for a
+new fact the daily release (§4.26), replays the bytes and quote and applies the existing site street and unit
 checks. The lane and reviewing family run the packet replay.
 
 **Evidence binding routes [2026-11-23, ATLAS-38 G8].** The gate accepts
@@ -3397,6 +3399,18 @@ Taking a fact out, or turning `in_record` to `no`, needs a line in the batch's `
 `record_id|field|value`, and the reason. The row-loss guard prints any other line it needs. `data/facts/legacy/forms.csv` holds how older evidence rows were worded, so that
 `fill` writes them back letter for letter; it never grows.
 
+**The daily release [v1.26.0].** The merge check holds a new fact to its proof but does not read its archived page. Once a day
+`scripts/release_facts.py` reads each page that no earlier release has read, and the site is built from the facts it lets through:
+
+- A fact whose page does not answer waits for the next day.
+- A fact whose page lacks its quote, or that has no proof line, is left out until a PR repairs it.
+- When more than 1 in 20 of the pages that answered lack a quote, and at least three do, the release stops and the site of the day
+  before stays up.
+
+`release.json` on the site lists the facts read, those that wait and those left out, with the reason. Until a page is read, the raw
+files in the repo hold a fact that the site does not show. A new fact without a saved copy (`archive_ref`) and every evidence row
+outside `data/facts/` are still read before the merge.
+
 `scripts/facts_dolt.py` puts the facts into a Dolt database and back. The files stay the master copy.
 
 ## 5. Entity Resolution Rules — Dedupe Identically
@@ -4222,4 +4236,5 @@ unchanged.
 - **v1.24.15 — 2026-12-28 (owner ruling 2026-12-28, "Yes, with a sale check").** §4.13 lets a page on the owner's own website show that it owns a company the Atlas holds. No vocabulary, column or data row changes.
 
 - **v1.24.16 — 2026-12-28 (owner ruling 2026-12-28, "Yes, two AIs must agree").** §4.13 lets a new plant of a company the Atlas holds enter on an OSHA filing that uses another name of that company, on two saved readings. No vocabulary, column or data row changes.
+- **v1.26.0 — 2026-12-29 (owner rulings 2026-12-29, "Yes, but daily" and "Yes, that rule (Recommended)").** §4.26 adds the daily release: it reads the archived page of each new fact and leaves out what it could not read or what lacks its quote. No data change.
 - **v1.25.0 — 2026-12-29 (owner rulings 2026-12-29, "Approve all five (Recommended)").** New §4.26. The four fields leave the company and plant tables, and their evidence and archive rows leave theirs; `scripts/facts.py fill` writes them back. `data/value_basis.csv` is no longer committed. No fact is added or lost.
