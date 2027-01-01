@@ -1,0 +1,24 @@
+{
+  "gate_status": "PASS",
+  "batch_id": "dc4c1f2feb07",
+  "stop_reasons": [],
+  "reader_family": "google",
+  "reader_model": "gemini-helium-high",
+  "reader_date": "2026-12-29",
+  "candidates_total": 730,
+  "admitted_count": 712,
+  "would_admit_if_passed": 712,
+  "escalate_count": 18,
+  "held_count": 0,
+  "plants_total": 73,
+  "plants_scored": 73,
+  "plants_missing": 0,
+  "plants_false_accept": 0,
+  "plant_false_accept_rate": 0.0,
+  "plant_far_wilson_95": [
+    0.0,
+    0.05
+  ],
+  "plant_failures": [],
+  "truncated_items": 8
+}
