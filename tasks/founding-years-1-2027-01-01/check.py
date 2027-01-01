@@ -18,7 +18,7 @@ import facts as F
 import years as B
 
 require = C.require
-MANIFEST = "ff77d708351e5373a43550e809545ec3c4969d4868270123be717b20ca1f6542"
+MANIFEST = "cf5cab23af8daf342605a37c2e22103e28e11eb25c3b19906474c1611a90ebe7"
 RIGHT = {
     "ORG-000013": ('1946', 'E&T Plastics was founded in 1946.'),
     "ORG-000043": ('2009', 'Founded in 2009 out of a small garage on S. Broadway in Akron, Alterra has grown into an industry leader'),
@@ -53,7 +53,6 @@ RIGHT = {
     "ORG-000391": ('1949', 'started the company in 1949 when plastics were just starting to gain popularity'),
     "ORG-000397": ('1946', 'Johnson Bros. Rubber Co. was established in 1946'),
     "ORG-000403": ('1945', 'Since our beginning in 1945, Karman Rubber Company has experienced steady and continuous growth.'),
-    "ORG-000412": ('1989', 'KOBELCO Stewart Bolling, Inc. was incorporated in 1989'),
     "ORG-000420": ('1985', 'Linden Polyurethane was founded in 1985 in Cuyahoga Falls, Ohio'),
     "ORG-000434": ('1996', 'MCI Technologies was founded in 1996 and is headquartered in Mentor, Ohio with manufacturing locations in both Ohio and Shanghai.'),
     "ORG-000446": ('1997', 'founded MMI Textiles in September 1997'),
@@ -99,7 +98,6 @@ RIGHT = {
     "ORG-001584": ('2009', 'Incorporated in 2009'),
     "ORG-001683": ('1939', 'Kardol was founded in 1939 to manufacture car appearance products.'),
     "ORG-001772": ('1969', 'AKRON CENTRAL ENGRAVING MOLD & MACHINE COMPANY, INC. was founded in 1969 and is located in Akron, Ohio.'),
-    "ORG-001868": ('2015', 'PolyMet Recovery was formed in 2015 when two Ohio reclaiming companies, one founded in 1959 and one founded in 1971, merged.'),
     "ORG-001966": ('1948', 'an independent company since our beginning in 1948'),
     "ORG-002048": ('2013', 'Founded in 2013, TrueChoicePack (TCP) is a total solutions provider'),
     "ORG-002402": ('1987', 'Mold Specialties, Inc. was established in 1987'),
@@ -236,7 +234,10 @@ def main():
         held = C.records(base, "organizations")
         rows, readings, left = B.packet(files, held)
         chosen(rows)
-        require({r["org_id"] for r in readings if r["verdict"] == "STATED"} == RIGHT.keys(),
+        deferred = {"ORG-000412", "ORG-001868"}
+        require(deferred <= {r["org_id"] for r in left if r["category"] == "conflict"},
+                "missing conflict after the reading")
+        require({r["org_id"] for r in readings if r["verdict"] == "STATED"} == RIGHT.keys() | deferred,
                 "years do not match the reading")
         for name, expected in (("packet", rows), ("readings", readings), ("left_out", left)):
             require((HERE / (name + ".csv")).read_bytes() == C.encoded(list(expected[0]), expected), name + " differs")
@@ -259,6 +260,8 @@ def main():
         plant("wrong evidence", "evidence_" + shard, C.put("evidence_id", proof[0]["evidence_id"],
               claim_detail=f"year_founded={first['year_founded']}; quote: {second['quote']}"))
         plant("different companies changed", held["ORG-000340"][0], C.put("org_id", "ORG-000340", year_founded="1947"))
+        # PolyMet's page dates the merger to 2015 but also says “since 1959”.
+        plant("different companies changed", held["ORG-001868"][0], C.put("org_id", "ORG-001868", year_founded="2015"))
         plant("unrelated field changed", shard, C.put("org_id", k, notes="changed elsewhere"))
         tests.refuse("missing or extra proof", lambda: facts(base, head, rows, proof[1:]))
         tests.refuse("wrong company, year or quote", lambda: chosen([first | {"quote": second["quote"]}, *rows[1:]]))
