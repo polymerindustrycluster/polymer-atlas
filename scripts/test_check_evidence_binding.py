@@ -1065,6 +1065,7 @@ class WebProofs(unittest.TestCase):
             contextlib.redirect_stdout(out),
             patch.object(b, "tasks_file", side_effect=read_task),
             patch.object(b, "resolve_base", return_value=self.BASE),
+            patch.object(b.facts, "tree", return_value={}),  # this folder is no git checkout; test_facts_move.py compares a real one
             patch.object(b, "rows", side_effect=tree_rows),
             patch.object(b, "git", side_effect=git_read, return_value=f"{self.BASE} {self.PR_HEAD}\n2026-11-23\n") as git,
             patch.object(b, "fetch_url", return_value=self.capture, side_effect=self.fetch_error) as fetch,

@@ -25,7 +25,8 @@ class TheMove(test_facts.Tree):
         for p in ("data/facts/before.csv", facts.FORMS_FILE, "data/" + facts.AS_FILLED):
             (self.root / p).unlink()
         self.write("data/ipeds/raw.json", "{}\n")
-        self.git("add", "-A", "-f", "--", "data")
+        self.write("tasks/saver/AUDIT.md", "Label: claude-code saver\nResult: PASS\nSample: all\nReviewers: two\n")
+        self.git("add", "-A", "-f", "--", "data", "tasks")
         self.git("commit", "-qm", "as it was")
         self.git("checkout", "-q", "-B", "pr")
         self.moved = facts_move.moved(facts.tree(self.root, "main"))
@@ -52,9 +53,19 @@ class TheMove(test_facts.Tree):
             self.assertIn(words, out)
             self.rules_refuse()
 
+    def pr_rules(self):
+        """(exit code, output) of the PR rules on the branch, with two approvals, an audit, inputs and a description in order."""
+        head, out = self.git("rev-parse", "pr"), []
+        notes = [dict(created_at=str(i), association="MEMBER", body=f"**Review record**\nModel: {m}\nHead: {head}\nVerdict: APPROVE") for i, m in enumerate(("OpenAI", "Google"))]
+        with mock.patch.object(rules, "REPO", self.root), mock.patch.object(rules, "gh_json", test_facts.gh_says(head, comments=notes)):
+            f = rules.collect(1, "main")
+        rows = rules.paper.rows_line({k: v for k, v in f.get("table_rows", {}).items() if any(v)})
+        return rules.run(f | dict(body=f"Built by: Claude\nClaim: facts-x\nSources: own_sites\n{rows}"), out.append), "\n".join(out)
+
     def rules_refuse(self):
-        with mock.patch.object(rules, "REPO", self.root), self.assertRaises((rules.InspectionError, facts.FactError)):
-            rules.added_without_source("main", "pr")
+        code, out = self.pr_rules()
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, "COULD NOT COLLECT: (the move into data/facts/ differs|reading the pull request's files)")
 
     def edit(self, name, old, new):
         content = self.moved[name].decode()
@@ -70,8 +81,8 @@ class TheMove(test_facts.Tree):
         code, out = test_facts.GateOnFacts.gate(self)
         self.assertEqual(code, 0, out)
         self.assertIn("0 rows added or changed", out)
-        with mock.patch.object(rules, "REPO", self.root):
-            self.assertEqual(rules.added_without_source("main", "pr"), 0)
+        code, out = self.pr_rules()
+        self.assertEqual(code, 0, out)
         self.assertEqual(self.guard()[0], 0)
         got = facts.parse(FACTS, self.moved[FACTS].decode(), facts.COLS)
         self.assertEqual({tuple(f[c] for c in facts.COLS) for f in got}, {tuple(f[c] for c in facts.COLS) for f in OLDER})
