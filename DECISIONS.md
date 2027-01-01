@@ -1827,13 +1827,14 @@ Asked as multiple choice. They follow the rulings of the morning of December 29 
 
 ## 2026-12-31 · Owner ruling: one map for the files outside the repo
 
-Asked as multiple choice. The owner chose **"Go, delete nothing (Recommended)"** for the folder plan:
+Asked as multiple choice. The owner chose **"Go, delete nothing (Recommended)"** for the folder plan. The option read: "I copy the unsaved work to the NAS first, after checking it for keys and personal details. Then I build the map, the scripts and the check, and move the loose logs with a list to undo it. You get a separate list of what could be deleted."
 
-1. Each kind of file has one home. `MAP.md` at the top of the Atlas folder on PIC's file server is the table, and AGENTS.md points to it.
-2. Finished work leaves the agents' own folders for that server, screened for keys and for personal contact data, with checksums and a receipt.
-3. Raw downloads enter the store only through the landing script, which refuses a path the map lacks, a wrong checksum and a source list that does not name its files.
-4. Nothing is deleted. The owner gets a separate list of what could go.
+How it is built (working details, not part of the ruling):
 
-**Test:** on January 31, 2027 we count files that fit no row, threads without a receipt, and the minutes a new agent needs to find a given raw file. If the check has caught nothing by then, it goes.
+- `MAP.md` at the top of the Atlas folder on PIC's file server gives each kind of file one home, and AGENTS.md points to it.
+- Work is copied there, never moved: screened for keys and for personal contact data, with checksums and a receipt. Only the loose logs moved, and `MOVED.tsv` beside them lists the old and the new path of each.
+- Raw downloads enter the store through the landing script, which refuses a path the map lacks, a wrong checksum and a source list that does not name its files.
+- What a check needs stays in the repo: packets, proof CSVs and replay checks in `tasks/<folder>/`.
+- On January 31, 2027 we count files that fit no row, threads without a receipt, and the minutes a new agent needs to find a given raw file, and ask the owner whether the daily check stays.
 
 **Decided by:** the repo owner, in session, 2026-12-31 (ATLAS-88).
