@@ -1106,3 +1106,4 @@ Every line below is a merged PR, verified with `gh pr list` on 2026-11-17; count
 - [ ] `claimed:dolt-corrections 2026-12-31` **Check corrections and removals in a local Dolt batch against the GitHub rules (ATLAS-87).** First user: the agent that merges fact batches. Check use on 2027-01-31.
 
 - [ ] `claimed:years-builder-0101 2027-01-01` **ATLAS-89 · Fill blank founding years for active companies from archived company pages.** Require one unambiguous year for the company, a second reading and byte-for-byte replay. First user is a PIC researcher checking a company's history. Check use on 2027-02-01.
+- [ ] `claimed:websites-builder-0101 2027-01-01` **ATLAS-89 · Fill blank websites for active companies from archived company pages.** Require an own domain, a held name and place in one quote, a second reading and byte-for-byte replay. First user is a PIC researcher opening a company website. Check use on 2027-02-01.
